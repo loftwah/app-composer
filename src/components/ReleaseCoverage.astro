@@ -28,9 +28,9 @@ const url=(n:number)=>"?"+new URLSearchParams({project,show:filter,page:String(n
   <p>Check the files behind Share, including posters, captions and social sizes. This report covers Maestro’s committed files and declared watch links. Check a bucket link to see if the file is available. Hiding artwork from the gallery leaves the web file in place.</p>
   <p>Release <code>{revision.slice(0,12)}</code> · <a href="?download=1" download>Download all projects as JSON</a></p>
   <details>
-    <summary>Find a local or Studio original</summary>
-    <p>Download an original from <a href="https://media.loftwah.com/studio?media=all">your Studio library</a> or choose a file you already have. Compare its bytes with this release across all projects. The file stays on this device. Limit 64 MiB.</p>
-    <label>Choose a file <input type="file" id="release-file" data-revision={revision}/></label>
+    <summary>Find local or Studio originals</summary>
+    <p>Download an original from <a href="https://media.loftwah.com/studio?media=all">your Studio library</a> or choose up to 24 files from this device. Compare their contents with every project in this release, even if the names changed. Files stay on this device. Limit 64 MiB each.</p>
+    <label>Choose files <input multiple type="file" id="release-file" data-revision={revision}/></label>
     <p role="status" id="file-match"></p>
   </details>
   <form>
@@ -70,20 +70,33 @@ import type {CoverageRow} from "../lib/share-coverage.ts";
 const file=document.querySelector<HTMLInputElement>("#release-file")!;
 const result=document.querySelector<HTMLElement>("#file-match")!;
 file.addEventListener("change",async()=>{
- const original=file.files?.[0];
- if(!original)return;
- if(original.size>64*1024*1024){result.textContent="Choose a file up to 64 MiB.";return}
+ const originals=Array.from(file.files??[]);
+ if(!originals.length)return;
+ if(originals.length>24){file.value="";result.textContent="Choose up to 24 files at a time.";return}
  file.disabled=true;
- result.textContent="Checking this file…";
+ result.textContent="Checking this release…";
  try{
   const response=await fetch("?download=1",{cache:"no-store"});
   if(!response.ok)throw Error();
   const data=await response.json() as {revision:string;rows:CoverageRow[]};
   if(data.revision!==file.dataset.revision){result.textContent="A new release is available. Refresh this page and try again.";return}
-  const hash=await crypto.subtle.digest("SHA-256",await original.arrayBuffer());
-  const sha=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
-  const matches=data.rows.filter(r=>r.sha===sha&&r.state!=="withdrawn");
-  result.textContent=matches.length?matches.map(r=>r.project+" · "+r.path).join("\n"):"No exact match in the current web files. Private Studio files and bucket contents are outside this check.";
+  const lines:string[]=[];
+  const seen=new Map<string,string>();
+  for(const [i,original] of originals.entries()){
+   result.textContent="Checking file "+(i+1)+" of "+originals.length+"…";
+   const label=(i+1)+". "+original.name.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu," ");
+   if(original.size>64*1024*1024){lines.push(label+" · Over 64 MiB. Skipped.");continue}
+   try{
+    const hash=await crypto.subtle.digest("SHA-256",await original.arrayBuffer());
+    const sha=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
+    const earlier=seen.get(sha);
+    if(earlier){lines.push(label+" · Identical to "+earlier);continue}
+    seen.set(sha,label);
+    const matches=data.rows.filter(r=>r.sha===sha&&r.state!=="withdrawn"&&r.state!=="missing"&&r.state!=="remote");
+    lines.push(label+"\n"+(matches.length?matches.map(r=>r.project+" · "+r.path+(r.state==="listed"?" · In Share":r.state==="changed"?" · Digest changed":" · Outside Share")).join("\n"):"No exact match in the current web files."));
+   }catch{lines.push(label+" · Couldn’t read this file. Try it again.")}
+  }
+  result.textContent=lines.join("\n\n")+"\n\nPrivate Studio files and bucket contents are outside this check.";
  }catch{result.textContent="Couldn’t check this file. Refresh and check your sign-in."}
  finally{file.disabled=false;file.value=""}
 });
