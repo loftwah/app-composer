@@ -206,3 +206,39 @@ test('a broken second Worker stops the entire pair before any connection or uplo
   }finally{f.cleanup();}
  });
 });
+
+test('full local root crosses both bindings and holds a swapped pair before either service upload',async()=>{
+ const {rehearseRoot}=await import('../scripts/root-rehearsal.mjs');
+ const source='9'.repeat(40);
+ for(const swapped of [true,false]){
+  const f=fixture();
+  try{
+   const output=join(f.workspace,'.cloudflare/output/v1/workers/default');
+   mkdirSync(join(output,'bundle'),{recursive:true});
+   const main=join(output,'bundle','entry.mjs');
+   writeFileSync(main,`export default {
+    fetch(req, env){
+     const path=new URL(req.url).pathname;
+     if(path==='/build.json')return Response.json({commit:'${source}'});
+     if(path==='/_emdash/admin/setup')return new Response(null,{status:403});
+     return env[path.split('/')[1].toUpperCase()].fetch(req);
+    }
+   };`);
+   const service=id=>({type:'worker',worker:'composer-'+id+'-'+'b'.repeat(16)});
+   const env={GUESTBOOK:service('guestbook'),SHOWCASE:service('showcase'),PUBLIC_ORIGIN:{value:'https://composer.loftwah.com'}};
+   if(swapped)[env.GUESTBOOK,env.SHOWCASE]=[env.SHOWCASE,env.GUESTBOOK];
+   writeFileSync(join(output,'worker.config.json'),JSON.stringify({manifest:{mainModule:'entry.mjs',modules:{}},compatibilityDate:'2026-10-13',compatibilityFlags:[],env}));
+   let verify;
+   const run=()=>promoteComposition({...f,checkRoot:inputs=>{verify=rehearseRoot({...inputs,source});}});
+   if(swapped){
+    assert.throws(run,/Root rehearsal failed/);
+    assert.ok(f.calls().every(c=>!c.credential));
+   }else{
+    run();
+    verify();
+    writeFileSync(main,'export default {};');
+    assert.throws(verify,/Rehearsed root Worker changed/);
+   }
+  }finally{f.cleanup();}
+ }
+});

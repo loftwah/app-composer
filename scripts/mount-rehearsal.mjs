@@ -5,7 +5,7 @@ import {join} from 'node:path';
 
 // Runs in a separate workerd isolate. Use the binding at the mounted path,
 // with no standalone URL fallback and no transport to the public origin.
-function probe(app) {
+export function probe(app) {
   return {
     async test(_, env) {
       const root = 'https://composer.loftwah.com/' + app.id;

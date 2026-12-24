@@ -165,7 +165,8 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
  import{existsSync}from'node:fs';
  import{DatabaseSync}from'node:sqlite';
  registerHooks({resolve(specifier,context,next){
-  if(${changedMount}&&specifier==='./promotion-boundary.mjs')return{url:'data:text/javascript,export const promoteComposition=()=>console.log("fixture services")',shortCircuit:true};
+  if(${changedMount}&&specifier==='./promotion-boundary.mjs')return{url:'data:text/javascript,export const promoteComposition=({checkRoot})=>{checkRoot({});console.log("fixture services")}',shortCircuit:true};
+  if(${changedMount}&&specifier==='./root-rehearsal.mjs')return{url:'data:text/javascript,export const rehearseRoot=()=>{console.log("fixture rehearsal");return ()=>console.log("fixture retained")}',shortCircuit:true};
   if(${changedMount}&&specifier==='./audit-publication.mjs')return{url:'data:text/javascript,export const auditPublication=async()=>({ok:true})',shortCircuit:true};
   if(specifier==='./package-get-ready.mjs')return{url:'data:text/javascript,export const assertReleasePackage=()=>{}',shortCircuit:true};
   if(specifier==='./package-get-ready-mcp.mjs')return{url:'data:text/javascript,export const assertMcpReleasePackage=()=>{}',shortCircuit:true};
@@ -422,7 +423,7 @@ test("a lost changed-mount upload response blocks duplicate build and resumes li
   const active = ()=>db.prepare("SELECT id FROM composer_releases WHERE state='active'").get().id;
   const old = active();
   assert.throws(()=>f.deploy(["--promote-mount"]),error=>{
-    assert.match(error.stdout,/fixture services/);
+    assert.match(error.stdout,/fixture rehearsal[\s\S]*fixture services[\s\S]*fixture retained[\s\S]*fixture retained[\s\S]*fixture code-only upload/);
     assert.match(error.stdout,/fixture code-only upload/);
     return true;
   });

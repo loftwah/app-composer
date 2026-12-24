@@ -122,7 +122,11 @@ For a reviewed code-only change, stage the checked pair with `node scripts/compo
 
 If Composer already holds the four owner and member connections in its private mini-app file, use `pnpm compose:promote --installed-connections` for that step. This selects the two sibling checkouts and passes only each service’s existing connections. It leaves the original file and the sibling checkouts untouched. Use `pnpm compose:promote --dry-run --installed-connections` to check the build without reading the file.
 
-Both commands run each compiled Worker through a local service binding before the first service upload. The check compares the mounted build and manifest with the reviewed pin, follows the owner route only as far as its redirect and expects a cross-origin configuration write to fail. It uses no live database or app credentials. If either Worker fails, inspect the named app and rerun the dry run with the corrected sources. The local check cannot test the deployed root, live bindings or production data.
+Both commands run each compiled Worker through a local service binding before the first service upload. The check compares the mounted build and manifest with the reviewed pin, follows the owner route only as far as its redirect and expects a cross-origin configuration write to fail. It uses no live database or app credentials. If either Worker fails, inspect the named app and rerun the dry run with the corrected sources. The dry run ends after the individual app checks.
+
+On a mount change the release command also starts the built root Worker locally and sends the same requests through its two service bindings. A missing or swapped binding, a stale build or an open admin setup route stops the release before either service upload. Composer checks for changes to the tested root modules before uploading the root. If the check fails, keep the current release and inspect the built files and service names.
+
+This rehearsal has no production databases, secrets or network routes. The provider can still serve the new version before live checks finish. If those checks fail, follow the recovery steps below.
 
 When the reviewed mount differs from the active one, the Composer deploy command claims one slot before auditing or building the root Worker. Other operators must wait. The claim checks both exact manifests again before upload. A failed build frees its slot. Once the upload begins, a missing response leaves the slot occupied. The provider may already have changed the live Worker. A timer cannot settle that question.
 

@@ -174,7 +174,7 @@ const compositionRelease = await stage("exact composition release record", () =>
 promotion = await claimMount(releaseQuery,compositionRelease,sha,resume);
 if (prepareMount !== Boolean(promotion && !resume))
   throw Error("For a staged mount change use pnpm compose:promote exactly once. For unchanged pins use pnpm deploy.");
-let checkBase, prepareServices, confirmMount;
+let checkBase, prepareServices, confirmMount, verifyRoot;
 if (promotion) {
   const {history, servingMount} = await import("./mount-recovery.mjs");
   let observed;
@@ -198,7 +198,9 @@ if (prepareMount) {
     if (deployment((await read())[0]).id !== before.id) throw Error("Serving deployment changed during preparation.");
   };
   const {promoteComposition} = await import("./promotion-boundary.mjs");
+  const {rehearseRoot} = await import("./root-rehearsal.mjs");
   prepareServices = () => promoteComposition({workspace:process.cwd(),installedConnections,
+    checkRoot:inputs=>{ verifyRoot = rehearseRoot({...inputs,source:sha}); },
     env:{...process.env,CLOUDFLARE_API_TOKEN:credential}});
   recoverMount = () => restoreMount({before,source:sha,read,verify,
     verifyClaim:()=>claimMount(releaseQuery,compositionRelease,sha,promotion.claim),
@@ -249,8 +251,10 @@ if (promotion) {
   await stage("paired service preparation", prepareServices);
   guard();
   await checkBase();
+  verifyRoot();
   await promotion.upload();
   guard();
+  verifyRoot();
 }
 const snapshot = validatedSecrets
   ? snapshotAdminSecrets(validatedSecrets, process.cwd())

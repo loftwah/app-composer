@@ -45,7 +45,7 @@ function installedTokens(workspace) {
 
 // Compile captured reviewed bytes without credentials, ignored owner files,
 // package scripts or inherited Node controls. Upload gets selected credentials.
-export function promoteComposition({workspace,dryRun=false,env=process.env,sources={},installedConnections=false}){
+export function promoteComposition({workspace,dryRun=false,env=process.env,sources={},installedConnections=false,checkRoot}){
  workspace=realpathSync(workspace);
  if(installedConnections && Object.keys(sources).length)throw Error('Use the installed sibling checkouts.');
  const lockPath=resolve(workspace,'composition.lock.json'),rootConfigPath=resolve(workspace,'wrangler.jsonc');
@@ -128,6 +128,7 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
    item.wrangler(['deploy','--config',item.uploadConfigPath,'--no-bundle','--dry-run']);item.verify();item.verifyArtifact();
   }
   for(const item of prepared){item.verifyArtifact();rehearseMount(item,temp,buildEnv);item.verifyArtifact();item.verify();}
+  checkRoot?.({workspace,prepared,temp});
   if(!dryRun){
    // Every app must compile before the first secret or deployment mutation.
    const verifyAll=()=>{for(const other of prepared){other.verify();other.verifyArtifact();}};
