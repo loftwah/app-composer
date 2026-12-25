@@ -4,7 +4,7 @@ import DeviceSupport from '../components/DeviceSupport.astro';
 import paperworkSource from '../../lib/paperwork/source.json';
 import { appDeviceSupport } from '../lib/app-device-support';
 import { deviceFilterTokens } from '../lib/device-support.mjs';
-import { apps, appDetails } from '../lib/apps';
+import { apps, appDetails, dockDrop, topNine, isMiniApp } from '../lib/apps';
 import { spinArtwork, spinDiscovery as spin, spinIcon } from '../lib/spin-site.mjs';
 import { printsShare, printsDiscovery, printsIcon } from '../lib/prints-site.mjs';
 import { filmTitle, filmWidgetHref } from '../lib/studio-film-starter';
@@ -27,16 +27,6 @@ const benchmarks = {
   id: 'benchmarks', name: 'Benchmarks Studio', category: 'Development',
   description: 'Inspect test suites, recorded runs and compare results for models, Maestro and other applications.',
   href: '/benchmarks',
-} as const;
-const topNine = {
-  id: 'top-nine', name: 'Your Top Nine', category: 'Creative',
-  description: 'Make a 3×3 board of your favourites and download it as an image.',
-  href: '/top-nine',
-} as const;
-const dockDrop = {
-  id: 'dock-drop', name: 'Dock Drop', category: 'Games',
-  description: 'Stack cargo with a tap. Try a faster crossing or make your own game with different rules.',
-  href: 'https://composer-dock-drop.loftwah.workers.dev/',
 } as const;
 const entries = [...apps.filter(app => app.id === 'media-studio'), printsDiscovery, ...apps.filter(app => app.id === 'showcase'), topNine, spin, dockDrop, share, benchmarks,
   ...apps.filter(app => app.id !== 'media-studio' && app.id !== 'showcase'), widgets];
@@ -98,7 +88,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
     <details class="directory-filters">
       <summary>Filters<span id="filter-count"></span> <ChevronDown size={16} aria-hidden="true" /></summary>
       <div>
-        <label>Category<select id="app-category"><option value="">All categories</option>{[...new Set(entries.map(app => app.category))].map(category => <option>{category}</option>)}</select></label>
+        <label>Category<select id="app-category"><option value="">All categories</option><option value="mini-app">Maestro mini apps</option>{[...new Set(entries.map(app => app.category))].map(category => <option>{category}</option>)}</select></label>
         <label>Device support<select id="app-device"><option value="">All assessments</option><option value="desktop">Desktop supported</option><option value="phone">Phone supported</option><option value="tablet">Tablet supported</option><option value="limited">Limited support</option><option value="unknown">Not checked yet</option></select></label>
       </div>
     </details>
@@ -123,8 +113,8 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
       const thumbnail = app.id === spin.id ? spinIcon : isPrints ? printsIcon : 'thumbnail' in app ? app.thumbnail : null;
       return (
         <article id={app.id} class="directory-entry" data-app
-          data-category={app.category} data-devices={deviceTokens}
-          data-search={[app.name, app.description, app.category, label, isStudio ? "edit images video audio sound" : "", taskSearch[app.id]].join(' ').toLowerCase()}>
+          data-product={isMiniApp(app.id) ? 'mini-app' : undefined} data-category={app.category} data-devices={deviceTokens}
+          data-search={[app.name, app.description, app.category, label, isMiniApp(app.id) ? 'mini app mini-app mini apps mini-apps' : '', isStudio ? "edit images video audio sound" : "", taskSearch[app.id]].join(' ').toLowerCase()}>
           <a class="entry-cover" href={href} aria-label={label}>
             {cover ?
             <img src={cover} srcset={app.id === "dock-drop" ? undefined
@@ -267,7 +257,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
     for (const entry of entries) {
       const text = entry.dataset.search!;
       const matches = (text.includes(query) || (terms.length > 0 && terms.every(term => text.includes(term))))
-        && (!category.value || entry.dataset.category === category.value)
+        && (!category.value || entry.dataset.category === category.value || entry.dataset.product === category.value)
         && (!device.value || entry.dataset.devices!.split(' ').includes(device.value));
       entry.hidden = !matches;
       if (matches) count++;

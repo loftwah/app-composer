@@ -23,7 +23,7 @@ const afterlightCopy = [
 const sites = new Map([
   [composerOrigin, [
     ['What Maestro (App Composer) does', '/docs/how-it-works', 'maestro by loftwah app composer application build compose composition cloudflare deploy owned product create ship run software',
-      'Maestro by Loftwah, originally App Composer, brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.'],
+      'Maestro runs on the reusable App Composer platform. Bring your own coding agent. Some mini apps share the platform release. Others have independent source, data and releases. Cloudflare is the supported deployment path.'],
     ['Projects', '/projects', 'projects portfolio showcase browse project family', 'Browse public Maestro project records and open their working sites.'],
     ...creationSearchEntries,
     ...playSearchEntries,
@@ -187,7 +187,7 @@ const sites = new Map([
     ['Carry / forward fictional vault', '/state',
       'carry forward fictional vault portable encrypted assistant memory mira profile cover',
       'Open Mira’s fictional example. The [published cover](https://ai.loftwah.com/brand/carryforward-share-20261018.jpg) belongs to the standalone vault. The encrypted profile and its key stay on your device.'],
-    [spinDiscovery.name, '/articles/why-we-built-spin', spinDiscovery.keywords, spinDiscovery.description],
+    [spinDiscovery.name, '/articles/why-we-built-spin', spinDiscovery.keywords + ' mini app', 'Spin is a Maestro mini app released with App Composer. ' + spinDiscovery.description],
     ['Search this site from your agent', '/articles/cloudflare-search-for-agents', 'app composer search find agent discovery discover public documentation cloudflare markdown endpoint benchmarks get query',
       'Maestro advertises public documentation search in its HTML and agent guide. Use GET or HTTP QUERY to read sourced Markdown excerpts. The article links the live demo, measurements and fallback.'],
     ['App capabilities for agents', '/capabilities', 'app composer agent capability catalogue catalog operations machine readable json contract supported find discover mini',

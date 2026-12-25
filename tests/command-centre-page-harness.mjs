@@ -24,6 +24,7 @@ export async function loadCommandCentrePage(t) {
   const compile = (sourcePath, output) => {
     const source = readFileSync(join(root, sourcePath), "utf8")
       .replace(/^import "\.\.?\/[^"]+\.css";$/gm, "")
+      .replace('from "./game-capture-panel"', 'from "./capture.mjs"')
       .replace('from "../components/OwnerFeedback"', 'from "./feedback.mjs"')
       .replace('from "../components/Explain"', 'from "./explain.mjs"')
       .replace(/^import \{ mapStations, type MapStation \} from "[^"]+";$/m, 'const mapStations = ["work", "review", "live", "handoff"];')
@@ -41,6 +42,7 @@ export async function loadCommandCentrePage(t) {
     writeFileSync(output, compiled.outputText);
   };
   const target = join(directory, "page.mjs");
+  compile("src/plugins/game-capture-panel.tsx", join(directory, "capture.mjs"));
   compile("src/components/OwnerFeedback.tsx", join(directory, "feedback.mjs"));
   compile("src/components/Explain.tsx", join(directory, "explain.mjs"));
   compile("src/plugins/command-centre-page.tsx", target);

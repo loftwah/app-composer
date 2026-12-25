@@ -24,14 +24,7 @@ export const spinBrandFiles = {
   faviconSmall: brand + 'spin-16.png',
   touch: brand + 'spin-180.png',
 };
-export const spinDiscovery = Object.freeze({
-  id: 'spin',
-  name: 'Spin by Maestro',
-  category: 'Creative',
-  description: 'Pick dinner or choose a game on a wheel or three reels. Play one round, a best-of series or an open tally.',
-  href: spinOrigin + '/',
-  keywords: 'slots reels slot machine decision wheel spin the wheel random picker wheel of names roulette choose dinner game night takeaway best of',
-});
+export { spinDiscovery } from './spin-origin.mjs';
 
 const originalOrigin = 'https://composer.loftwah.com';
 const allowRead = ['GET', 'HEAD'];

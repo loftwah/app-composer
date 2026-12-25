@@ -1,3 +1,4 @@
+import dockSource from '../../lib/dock-drop/source.json' with { type: 'json' };
 import { mediaStudioShareArtwork } from './site-share-artwork.mjs';
 import ldrawSource from '../../lib/ldraw/source.json' with { type: 'json' };
 // Public, shipped applications only. Catalogue publishing remains owned by EmDash.
@@ -50,3 +51,20 @@ export const appDetails = {
   hello:{features:['Prove a small application is deployed at an HTTPS address.','Keep the independent source and customise its greeting.','Use the supported Hello Init handoff to change the existing operator deployment.'],example:'A first release before you have an application idea.',configuration:'Change the title, introduction and reader theme. Fresh account, domain and fork setup are still being completed.',connection:'Get Ready verifies this reference; Init supplies its portable configuration.'},
   state:{features:['Create and encrypt a fictional assistant profile locally.','Export the encrypted vault, import it and unlock it with your passphrase.','Choose exactly which fictional information to copy into a provider handoff.'],example:'Explore portable assistant memory with invented characters only.',configuration:'Edit fictional profiles and disclosure choices. Real private data is not permitted until the security gate is proven.',connection:'Independent from Composer administration and the planned shared game identity app.'}
 } as const;
+
+export const topNine = {
+  id: 'top-nine', name: 'Your Top Nine', category: 'Creative',
+  description: 'Make a 3×3 board of your favourites and download it as an image.',
+  href: '/top-nine',
+} as const;
+export const dockDrop = {
+  id: 'dock-drop', name: 'Dock Drop', category: 'Games',
+  description: 'Stack cargo with a tap. Try a faster crossing or make your own game with different rules.',
+  href: dockSource.origin,
+} as const;
+
+// The library also lists studios, tools and links. Only these entries are mini apps.
+export function isMiniApp(id: string) {
+  return id === 'spin' || id === topNine.id || id === dockDrop.id ||
+    apps.some(app => app.id === id && app.id !== 'media-studio');
+}

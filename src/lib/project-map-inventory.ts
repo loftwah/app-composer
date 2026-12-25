@@ -1,6 +1,17 @@
 import inventory from "../../docs/portfolio/woodhouse-inventory-20261116.json" with { type: "json" };
 
+import composition from "../../composition.lock.json" with { type: "json" };
+import dockSource from "../../lib/dock-drop/source.json" with { type: "json" };
+import paperwork from "../../lib/paperwork/source.json" with { type: "json" };
+import { apps, dockDrop, topNine, isMiniApp } from "./apps.ts";
+import { spinDiscovery } from "./spin-origin.mjs";
+
 type ProjectContext = {
+  role: "platform" | "mini-app" | "portfolio" | "support" | "reference";
+  sourceRepository?: string;
+  delivery?: "composer" | "standalone" | "standalone-and-mounted";
+  mount?: { path: string; revision: string };
+  catalogueId?: string;
   id: string;
   name: string;
   summary: string;
@@ -24,9 +35,13 @@ function publicRepository(record: { visibility: string; url?: string }) {
 const portfolio = inventory.projects.map((entry): ProjectContext => {
   const lifecycle = entry.lifecycle === "retired" || entry.lifecycle === "paused" ? entry.lifecycle : "active";
   return {
+    role: entry.id === "app-composer" ? "platform" : "portfolio",
+    sourceRepository: lifecycle === "active" ? publicRepository(entry.repository) : undefined,
     id: entry.id,
     name: entry.id === "app-composer" ? "Maestro" : entry.name,
-    summary: entry.summary,
+    summary: entry.id === "app-composer"
+      ? "Maestro runs on the reusable App Composer platform. Get Ready checks your setup. Init helps you choose a starting point. Use Decisions to review the current focus."
+      : entry.summary,
     lifecycle,
     source: entry.dossier,
     site: entry.live?.url,
@@ -41,66 +56,67 @@ const portfolio = inventory.projects.map((entry): ProjectContext => {
   };
 });
 
-const connectedPurpose: Record<string, string> = {
-  guestbook: "Collect visitor photos and messages in a moderated guestbook.",
-  showcase: "Curate links, projects and approved guestbook photos for publication.",
-  "media-studio": "Organise source media, make images and films, and approve publication in an independent workspace.",
-};
-
-const connected = inventory.connected.flatMap((entry): ProjectContext[] => {
-  const summary = connectedPurpose[entry.id];
-  const repository = publicRepository(entry.repository);
-  return summary && repository ? [{
-    id: entry.id,
-    name: entry.name,
-    summary,
-    lifecycle: "active",
-    source: `https://github.com/${repository}`,
-    site: entry.live?.url,
-    repository,
-  }] : [];
+// Preserve existing map URLs. Public source and the Command centre GitHub
+// allowlist are separate. Adding a catalogue entry cannot enable GitHub reads.
+const mapId: Record<string, string> = { linkcheck: "link-check", state: "carry-forward" };
+const catalogue = [...apps, dockDrop].map((app): ProjectContext => {
+  const source = "source" in app ? app.source : dockSource.repository;
+  const repository = publicRepository({ visibility: "public", url: source.split("/tree/")[0] });
+  const mount = composition.apps.find(pin => pin.id === app.id && pin.repository === source);
+  return {
+    id: mapId[app.id] ?? app.id, catalogueId: app.id, name: app.name,
+    role: isMiniApp(app.id) ? "mini-app" : "platform", lifecycle: "active",
+    source, summary: app.description, sourceRepository: repository,
+    site: app.id === "paperwork" ? paperwork.origin : "standalone" in app ? app.standalone : app.href,
+    delivery: mount ? "standalone-and-mounted" : "standalone",
+    mount: mount && { path: app.href, revision: mount.commit },
+  };
 });
 
+const hosted = [spinDiscovery, topNine].map((app): ProjectContext => ({
+  id: app.id, catalogueId: app.id, name: app.name, summary: app.description,
+  lifecycle: "active", role: "mini-app", delivery: "composer",
+  sourceRepository: "loftwah/app-composer",
+  source: `https://github.com/loftwah/app-composer/blob/main/src/pages/${app.id}.astro`,
+  site: new URL(app.href, "https://maestro.loftwah.com").href,
+}));
+
 const additional: ProjectContext[] = [
-  { id: "woodhouse", name: "Woodhouse", lifecycle: "reference",
+  { id: "woodhouse", name: "Woodhouse", role: "reference", lifecycle: "reference",
     summary: "The preceding software factory and public record of Loftwah projects and their delivery evidence.",
     site: "https://woodhouse.loftwah.com/", source: "https://woodhouse.loftwah.com/" },
-  { id: "prints-desktop", name: "Prints Desktop", lifecycle: "active", repository: "loftwah/prints-desktop",
+  { id: "prints-desktop", name: "Prints Desktop", role: "support", lifecycle: "active", repository: "loftwah/prints-desktop",
     summary: "Compare image versions, preserve originals, and work with a Prints library from a local desktop app.",
     site: "https://prints.loftwah.com/", source: "https://github.com/loftwah/prints-desktop" },
-  { id: "fastfingaz", name: "Fastfingaz", lifecycle: "active", repository: "loftwah/fastfingaz",
+  { id: "fastfingaz", name: "Fastfingaz", role: "support", lifecycle: "active", repository: "loftwah/fastfingaz",
     summary: "A local Chrome extension for measuring composition speed while writing in ChatGPT.",
     source: "https://github.com/loftwah/fastfingaz" },
-  { id: "paperwork", name: "Paperwork", lifecycle: "active", repository: "loftwah/app-composer-paperwork",
-    summary: "Fill PDF forms, draw and add visual signatures from the browser without uploading the document.",
-    site: "https://paperwork.loftwah.com/", source: "https://github.com/loftwah/app-composer-paperwork" },
-  { id: "ldraw", name: "LDraw", lifecycle: "active", repository: "loftwah/app-composer-ldraw",
-    summary: "Make drawings and diagrams in a browser-local Excalidraw workspace.",
-    site: "https://composer.loftwah.com/ldraw", source: "https://github.com/loftwah/app-composer-ldraw" },
-  { id: "link-check", name: "Link Check", lifecycle: "active", repository: "loftwah/app-composer-linkcheck",
-    summary: "Inspect where a public link leads and review its search and sharing metadata.",
-    site: "https://share.loftwah.com/", source: "https://github.com/loftwah/app-composer-linkcheck" },
-  { id: "hello", name: "Hello World", lifecycle: "reference", repository: "loftwah/app-composer-hello",
-    summary: "An independent starter and the deployment reference for the Get Ready journey.",
-    site: "https://ready.loftwah.com/", source: "https://github.com/loftwah/app-composer-hello" },
-  { id: "launch-kit", name: "Launch Kit", lifecycle: "active", repository: "loftwah/app-composer-launch-kit",
-    summary: "Turn local artwork into icons, PWA assets and social images, with optional adoption into a Composer draft.",
-    site: "https://composer.loftwah.com/launch-kit", source: "https://github.com/loftwah/app-composer-launch-kit" },
-  { id: "carry-forward", name: "Carry / forward", lifecycle: "reference", repository: "loftwah/app-composer-state",
-    summary: "A fictional-data demonstration of encrypted, portable assistant context.",
-    site: "https://ai.loftwah.com/", source: "https://github.com/loftwah/app-composer-state" },
-  { id: "creator-hub-guestbook", name: "Creator Hub guestbook", lifecycle: "reference", repository: "loftwah/creator-hub-guestbook",
+  { id: "creator-hub-guestbook", name: "Creator Hub guestbook", role: "reference", lifecycle: "reference", repository: "loftwah/creator-hub-guestbook",
     summary: "The independent fictional guestbook built for the Creator Hub walkthrough.",
     source: "https://github.com/loftwah/creator-hub-guestbook" },
-  { id: "creator-hub-showcase", name: "Creator Hub profile", lifecycle: "reference", repository: "loftwah/creator-hub-showcase",
+  { id: "creator-hub-showcase", name: "Creator Hub profile", role: "reference", lifecycle: "reference", repository: "loftwah/creator-hub-showcase",
     summary: "The independent fictional Linkarooie profile built for the Creator Hub walkthrough.",
     source: "https://github.com/loftwah/creator-hub-showcase" },
-  { id: "tinnitus-lab", name: "Tinnitus Lab", lifecycle: "reference",
+  { id: "tinnitus-lab", name: "Tinnitus Lab", role: "reference", lifecycle: "reference",
     summary: "An interactive care-between-appointments research example built around fictional hearing observations.",
     site: "https://composer.loftwah.com/tinnitus-lab/", source: "https://composer.loftwah.com/articles/tinnitus-lab" },
 ];
 
-export const projectMapInventory: readonly ProjectContext[] = [...portfolio, ...connected, ...additional];
+const enabledRepositories = new Set([
+  "loftwah/app-composer-guestbook", "loftwah/app-composer-showcase", "loftwah/composer-media-studio",
+  "loftwah/app-composer-paperwork", "loftwah/app-composer-ldraw", "loftwah/app-composer-linkcheck",
+  "loftwah/app-composer-hello", "loftwah/app-composer-launch-kit", "loftwah/app-composer-state",
+]);
+
+export const projectMapInventory: readonly ProjectContext[] = [
+  ...portfolio, ...hosted,
+  ...catalogue.map(project => ({
+    ...project,
+    repository: project.sourceRepository && enabledRepositories.has(project.sourceRepository)
+      ? project.sourceRepository : undefined,
+  })),
+  ...additional.map(project => ({ ...project, sourceRepository: project.repository })),
+];
 
 export function projectMapInventoryRead(project?: string) {
   const projects = project === undefined ? projectMapInventory : projectMapInventory.filter(({ id }) => id === project);

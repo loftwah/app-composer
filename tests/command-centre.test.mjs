@@ -1831,6 +1831,7 @@ test("release history fills a short newest page from one preceding page", async 
   const issue = report.repo.plan.items[0];
   const relevant = projectHandoffBrief(report.repo, { ...issue, number: 1432 });
   assert.match(relevant, /loftwah\/app-composer #1432/);
+  assert.match(relevant, /Spin is a Maestro mini app/);
   assert.match(relevant, /"linkedChanges":/);
   assert.match(relevant, /"latestMatchingRelease": \{[^]*"url": "https:\/\/github.com\/loftwah\/app-composer\/issues\/11#issuecomment-103",[^]*"stage": "deployed"/);
   assert.match(relevant, /"pullRequest": "https:\/\/github.com\/loftwah\/app-composer\/pull\/42"/);
@@ -2656,6 +2657,24 @@ test("the portfolio context API uses the same public-safe inventory and no provi
   const all = await read({ view: "portfolio" });
   assert.equal(all.version, "composer.project-context/1");
   assert.deepEqual(all.projects, projectMapInventory);
+  assert.match(all.maestro.focusDecision, /composer-priority-focus$/);
+  const miniApps = all.projects.filter(project => project.role === "mini-app");
+  assert.deepEqual(miniApps.map(project => project.id).sort(), [
+    "carry-forward", "dock-drop", "guestbook", "hello", "launch-kit", "ldraw",
+    "link-check", "paperwork", "showcase", "spin", "top-nine",
+  ]);
+  const spin = (await read({ view: "portfolio", project: "spin" })).projects[0];
+  assert.equal(spin.sourceRepository, "loftwah/app-composer");
+  assert.equal(spin.delivery, "composer");
+  assert.equal(spin.repository, undefined, "avoid a second GitHub picker for the same source");
+  assert.deepEqual(miniApps.filter(project => project.mount).map(project => project.id).sort(), ["guestbook", "showcase"]);
+  assert.ok(miniApps.every(project => project.sourceRepository && project.delivery));
+  for (const id of ["fighter", "loftwahfm"]) {
+    const project = all.projects.find(project => project.id === id);
+    assert.equal(project.role, "portfolio");
+    assert.equal(project.lifecycle, "active");
+    assert.equal(project.sourceRepository, undefined);
+  }
   const bubbles = await read({ view: "portfolio", project: "bubbles" });
   assert.equal(bubbles.projects[0].repository, undefined);
   assert.equal(bubbles.projects[0].id, "bubbles");
@@ -2691,6 +2710,7 @@ test("the Pulse board keeps the existing counts, tabs and empty state", async (t
   assert.doesNotMatch(understanding, /Review focus decision/);
   const picker = renderPicker(ProjectPicker, bubbles);
   assert.match(picker, /<option value="bubbles" selected="">Bubbles<\/option>/);
+  assert.match(picker, /<optgroup label="Maestro mini apps">(?:<option[^>]*>[^<]+<\/option>)*<option value="spin">Spin by Maestro<\/option>/);
   assert.match(picker, /<optgroup label="Paused and retired">/);
   assert.match(html, /v1\.2\.0/);
   assert.match(html, /aaaaaaaaaaaa/);

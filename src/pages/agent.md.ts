@@ -11,7 +11,7 @@ function markdown(searchOrigin: string) {
 
 Version ${agentRequestVersion} · https://composer.loftwah.com/agent
 
-Maestro by Loftwah is the public name of App Composer.
+Maestro by Loftwah runs on the reusable App Composer platform. [Find a mini app](https://maestro.loftwah.com/apps) or [check its source and release owner](https://github.com/loftwah/app-composer/blob/main/docs/project-map.md#choose-the-work). Spin is a Maestro mini app released with App Composer.
 
 Give your existing coding agent this request in a fresh session in your project folder.
 The assessment is read-only. Nothing changes until the owner authorises it.

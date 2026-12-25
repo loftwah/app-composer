@@ -74,7 +74,7 @@ import {
   type GithubPull,
   type GithubRepository,
 } from "./command-centre-contract.ts";
-import { composerProjectRepository, mediaStudioProjectRepository, priorityCandidates, projectUnderstandingAvailable } from "./composer-priority-decision.ts";
+import { composerFocusDecisionUrl, composerProjectRepository, mediaStudioProjectRepository, priorityCandidates, projectUnderstandingAvailable } from "./composer-priority-decision.ts";
 import { deriveForecast } from "./command-centre-forecast.ts";
 import { normalizePrioritySourceQuery, prioritySourceIssueNumber, prioritySourceMaxPage } from "./priority-source-query.ts";
 
@@ -1791,7 +1791,14 @@ export async function manageCommandCentre(
     const context = projectMapInventoryRead(typeof input.project === "string" ? input.project : undefined);
     if (!context.projects.length)
       return reject("INVALID", "Choose a project from the portfolio.", 400);
-    return context;
+    return {
+      ...context,
+      maestro: {
+        platform: "App Composer",
+        focusDecision: composerFocusDecisionUrl,
+        guidance: "https://github.com/loftwah/app-composer/blob/main/docs/project-map.md#choose-the-work",
+      },
+    };
   }
   const extra = Object.keys(input).filter((key) => key !== "repo" && key !== "view");
   if (extra.length)

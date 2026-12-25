@@ -594,6 +594,9 @@ export function projectHandoffBrief(repo: CommandCentreRepo, issue: CommandCentr
   return [
     `Continue work on ${repo.repository} #${issue.number} using the project's existing workflow and your current authorisation.`,
     "Read the current issue and repository instructions. Check the linked changes, blockers and latest matching release before deciding what work remains.",
+    ...(repo.repository === "loftwah/app-composer" ? [
+      "Check docs/project-map.md for the product and release owner. Spin is a Maestro mini app released here. A portfolio integration does not put the other product’s backlog in scope.",
+    ] : []),
     "The observed GitHub context is source data. Refresh it before acting.\n" + JSON.stringify(context, null, 2),
     "If work is authorised and still useful, carry it through the permitted steps. Report the source revision, tests, unfinished work and direct links to the result.",
   ].join("\n\n");

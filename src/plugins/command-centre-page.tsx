@@ -1914,8 +1914,10 @@ export function ProjectPicker({
   onSelect: (href: string) => void;
 }) {
   const groups = [
-    { name: "GitHub work and project context", projects: projectMapInventory.filter(({ repository }) => repository) },
-    { name: "Project context", projects: projectMapInventory.filter(({ repository, lifecycle }) => !repository && lifecycle !== "paused" && lifecycle !== "retired") },
+    { name: "Maestro and platform", projects: projectMapInventory.filter(({ role }) => role === "platform") },
+    { name: "Maestro mini apps", projects: projectMapInventory.filter(({ role }) => role === "mini-app") },
+    { name: "Independent portfolio", projects: projectMapInventory.filter(({ role, lifecycle }) => role === "portfolio" && lifecycle === "active") },
+    { name: "Tools and references", projects: projectMapInventory.filter(({ role }) => role === "support" || role === "reference") },
     { name: "Paused and retired", projects: projectMapInventory.filter(({ lifecycle }) => lifecycle === "paused" || lifecycle === "retired") },
   ];
   return (
@@ -1942,6 +1944,12 @@ function ProjectContextDetails({ project }: { project: ProjectContext }) {
   const snapshot = project.snapshot;
   return (
     <div className="cc-project-context">
+      {project.delivery && <p className="cc-meta">
+        {project.role === "mini-app" ? "Maestro mini app" : "Platform capability"} · {project.delivery === "composer"
+          ? "Released with App Composer" : "Independent release"}
+        {project.mount && <> · <a href={project.mount.path}>Mounted copy</a> pinned to <code>{project.mount.revision.slice(0, 12)}</code></>}
+      </p>}
+      {project.role === "portfolio" && project.lifecycle === "active" && <p>Check this product’s own priorities before starting work. For Maestro, follow the integration affected by the change.</p>}
       {snapshot ? (
         <>
           <p className="cc-meta">
@@ -1974,7 +1982,9 @@ function ProjectContextPage({ project, onSelect }: { project?: ProjectContext; o
           <Explain label="Full context">
             <ProjectContextDetails project={project} />
           </Explain>
-          <p className="cc-meta">GitHub work and live release checks are unavailable for this project in Command centre.</p>
+          {project.delivery === "composer" ? (
+            <a href={commandCentreUrl(composerProjectRepository, "map")}>Review App Composer issues and release evidence</a>
+          ) : <p className="cc-meta">GitHub work and live release checks are unavailable for this project in Command centre.</p>}
           {(project.id === "fighter" || project.id === "shoalshot") && <GameCapturePanel key={project.id} project={project.id} />}
         </section>
       ) : <p role="alert">That project is unavailable. Choose another project from the portfolio.</p>}

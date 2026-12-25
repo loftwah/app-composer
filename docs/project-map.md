@@ -1,5 +1,17 @@
 # Project Map
 
+## Choose the work
+
+For a Maestro round, start with what someone should be able to make, keep or run. App Composer supplies the reusable platform. Maestro is the experience operated with it. Follow the current request and the project focus in Decisions. Read the [owning issue](ambitious-outcomes.md#resume-from-the-owning-issue), reproduce the problem and choose the most useful unblocked step. A release needs its own evidence at the destination. Ask the owner about a change in direction, spending, publication, access or destructive action when it falls outside existing authority.
+
+- **Platform.** Get Ready, Init and discovery lead into configuration, composition and deployment. EmDash and Creator Stacks support administration, Project Map and workspace collaboration. Agents use existing grants. Share presents approved work. Media Studio owns its media operations and independent release.
+- **Mini apps.** Spin and Your Top Nine run in this repository. [Spin](https://spin.loftwah.com/) has its own hostname. For a draw problem, start in [Spin](../src/pages/spin.astro) and [its session API](../src/pages/api/spin.ts). Dock Drop, Hello World, Paperwork, LDraw, Launch Kit, Link Check, Carry / forward, Here / there (Guestbook) and Linkarooie have independent sources. Keep Carry / forward fictional under [#31](https://github.com/loftwah/app-composer/issues/31). Only Guestbook and Linkarooie also have [mounted revisions](../composition.lock.json). Verify each standalone and mounted destination separately.
+- **Wider portfolio.** Fighter, LoftwahFM, Bubbles, Protocol 11, Shoalshot, Bogan Hustler, MAX and Foilbury retain their own priorities. Use them as integration customers where relevant. For example, test the LoftwahFM player when changing Maestro widgets. Leave player features to its own roadmap. A project in Share, Project Map or a dated inventory carries no authorisation to start work. Keep paused and retired projects historical.
+
+The [map inventory](../src/lib/project-map-inventory.ts) joins the [app catalogue](../src/lib/apps.ts), [Spin discovery](../src/lib/spin-site.mjs), composition lock and historical records. Run `node --input-type=module -e "import {projectMapInventory as map} from './src/lib/project-map-inventory.ts'; console.table(map.map(({id,role,sourceRepository,delivery}) => ({id,role,sourceRepository,delivery})))"` to see current routing. When a product moves, update its owning source and check `node --test tests/command-centre.test.mjs`. A source link never expands repository access. Keep private priorities in Decisions.
+
+## Inspect the evidence
+
 [Open the native map](https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/command-centre?view=map) or [play a public replay](https://maestro.loftwah.com/share/project-map).
 
 The picker draws from the [dated Woodhouse inventory](portfolio/woodhouse-inventory-20261116.md), connected apps, maintained public source and named research or reference projects. Project understanding gives the purpose, its source and, where recorded, the date, state and what still needed checking. Paused and retired projects retain their history. Public repositories have a bounded GitHub sample. A public dossier can appear without access to the project's internal source or issues.
@@ -10,7 +22,7 @@ Choose a project and an issue from its bounded GitHub sample. The map remembers 
 
 | Job | Existing interface | Authority and result |
 | --- | --- | --- |
-| List project context, or read one project by ID | `GET /_emdash/api/plugins/composer-stacks/commandCentreRead?view=portfolio`, optionally with `&project=bubbles` | Admitted creator. Returns `composer.project-context/1` with the same names, summaries, lifecycle and dated public evidence as the picker. No provider request. |
+| List project context, or read one project by ID | `GET /_emdash/api/plugins/composer-stacks/commandCentreRead?view=portfolio`, optionally with `&project=bubbles` | Admitted creator. Returns `composer.project-context/1` with the same names, summaries, lifecycle and dated public evidence as the picker. Use `role`, `sourceRepository`, `delivery` and `mount` for routing. Only `repository` enables the GitHub sample. Follow `maestro.focusDecision` in EmDash for the current focus. No provider request. |
 | Read the project and source evidence | `GET /_emdash/api/plugins/composer-stacks/commandCentreRead?repo=loftwah%2Fapp-composer` | Admitted creator. Returns the `app-composer.command-centre/3` envelope with allowlisted project IDs and bounded observations. |
 | Hand off a GitHub issue | Copy the brief at the Hand off station, then use the agent's existing GitHub connection or CLI. | The agent acts under its own existing project access. The issue and resulting PR are the records to return to. |
 | Discover workspace rules and private run receipts | `GET /_emdash/api/plugins/composer-stacks/workflowsRead?action=list&workspace=WORKSPACE_ID` | Admitted creator and current workspace member. Read the `composer.workflow/1` response, the workspace role, account, environment and recipe revision. |
