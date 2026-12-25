@@ -327,7 +327,7 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
             {cassIdentity.dials.map((dial) => (
               <div class="dial">
                 <div class="dial-top"><span>{dial.label}</span><output>{dial.value.toFixed(2)}</output></div>
-                <div class="dial-bar" aria-hidden="true"><i style={`--v:${Math.round(dial.value * 100)}%`}></i></div>
+                <div class="dial-bar" aria-hidden="true"><i class={`d-${Math.round(dial.value * 100)}`}></i></div>
               </div>
             ))}
           </div>
@@ -517,7 +517,7 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
                     <div class="readout"><div class="ro-label">Deflection limit</div><div class="ro-value small" id="rail-limit">0.80 mm</div></div>
                     <div class="readout"><div class="ro-label">Stress</div><div class="ro-value small" id="rail-stress">29.9 MPa</div></div>
                   </div>
-                  <div class="meter" aria-hidden="true"><i id="rail-meter"></i><b></b></div>
+                  <div class="meter-wrap" aria-hidden="true"><progress class="meter" id="rail-meter" max="100" value="0"></progress><b class="meter-mark"></b></div>
                   <div class="status-line"><span class="ro-status fail" id="rail-chip">FAIL</span><span id="rail-note">1.16 mm sag against a 0.80 mm limit.</span></div>
                 </div>
               </div>
@@ -554,7 +554,7 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
                     <div class="readout"><div class="ro-label">Voltage drop</div><div class="ro-value small" id="power-drop">11.67%</div></div>
                     <div class="readout"><div class="ro-label">Copper loss</div><div class="ro-value small" id="power-loss">70.0 W</div></div>
                   </div>
-                  <div class="meter" aria-hidden="true"><i id="power-meter"></i><b></b></div>
+                  <div class="meter-wrap" aria-hidden="true"><progress class="meter" id="power-meter" max="100" value="0"></progress><b class="meter-mark"></b></div>
                   <div class="status-line"><span class="ro-status fail" id="power-chip">FAIL</span><span id="power-note">11.67% drop against a 3% limit.</span></div>
                 </div>
               </div>
@@ -577,7 +577,7 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
                     </div>
                   </div>
                   <div class="readout-grid three">
-                    <div class="readout"><div class="ro-label">Floor target reachable?</div><div class="ro-value small" id="mj-floor">No</div></div>
+                    <div class="readout"><div class="ro-label">Floor target reachable?</div><div class="ro-value small fail" id="mj-floor">No</div></div>
                     <div class="readout"><div class="ro-label">Worst error · feedforward</div><div class="ro-value small" id="mj-worst">0.56 mm</div></div>
                     <div class="readout">
                       <div class="ro-label">Gravity feedforward</div>
@@ -585,7 +585,7 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
                     </div>
                   </div>
                   <div class="droop" aria-hidden="true">
-                    <div class="droop-row" id="mj-row-raw"><span>Raw PD droop</span><div class="droop-bar"><i style="width:100%"></i></div><strong>46.8 mm</strong></div>
+                    <div class="droop-row" id="mj-row-raw"><span>Raw PD droop</span><div class="droop-bar"><i></i></div><strong>46.8 mm</strong></div>
                     <div class="droop-row" id="mj-row-comp"><span>Gravity feedforward</span><div class="droop-bar"><i id="mj-comp-bar"></i></div><strong id="mj-comp-val">0.28 mm</strong></div>
                   </div>
                   <p class="widget-note" id="mj-note">Feedforward on: the gripper settles 0.28 mm from the countertop waypoint instead of 46.8 mm.</p>
@@ -627,7 +627,7 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
                     <div class="readout"><div class="ro-label">Total lateral sway</div><div class="ro-value" id="mast-sway">5.87 mm</div></div>
                     <div class="readout"><div class="ro-label">Screening limit</div><div class="ro-value small">2.00 mm</div></div>
                   </div>
-                  <div class="meter" aria-hidden="true"><i id="mast-meter"></i><b></b></div>
+                  <div class="meter-wrap" aria-hidden="true"><progress class="meter" id="mast-meter" max="100" value="0"></progress><b class="meter-mark"></b></div>
                   <div class="status-line"><span class="ro-status fail" id="mast-chip">FAIL</span><span id="mast-note">5.87 mm against a 2.00 mm limit.</span></div>
                 </div>
               </div>
@@ -765,14 +765,14 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
           <div class="cost-plot" aria-hidden="true">
             <div class="cost-axis">
               <div class="axis-track">
-                {costTicks.map((tick) => (<span style={`left:${tick.left}%`}>{tick.label}</span>))}
+                {costTicks.map((tick, index) => (<span class={`tick-${index}`}>{tick.label}</span>))}
               </div>
             </div>
-            {costs.map((cost) => (
+            {costs.map((cost, index) => (
               <div class="cost-row">
                 <div class="cost-name"><b>{cost.label}</b><small>{cost.note}</small></div>
                 <div class="cost-track">
-                  <i class={`cost-bar ${cost.tone}`} style={`left:${cost.lo}%; width:${Math.max(cost.hi - cost.lo, 1.6)}%`}></i>
+                  <i class={`cost-bar ${cost.tone} bar-${index}`}></i>
                 </div>
                 <strong class={`cost-val ${cost.tone}`}>{cost.range}</strong>
               </div>
@@ -1060,7 +1060,13 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
   .dial-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; font: 600 12px/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: #b8c3cc; }
   .dial-top output { color: var(--c-amber); font-weight: 700; }
   .dial-bar { height: 6px; border-radius: 99px; background: rgba(244, 236, 221, .09); overflow: hidden; }
-  .dial-bar i { display: block; height: 100%; width: var(--v); border-radius: 99px; background: linear-gradient(90deg, #ffb35c, var(--c-amber)); }
+  .dial-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #ffb35c, var(--c-amber)); }
+  .dial-bar i.d-95 { width: 95%; }
+  .dial-bar i.d-85 { width: 85%; }
+  .dial-bar i.d-80 { width: 80%; }
+  .dial-bar i.d-75 { width: 75%; }
+  .dial-bar i.d-25 { width: 25%; }
+  .dial-bar i.d-15 { width: 15%; }
   .console-modes { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 16px; }
   .mode-btn { appearance: none; cursor: pointer; min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(244, 236, 221, .2); background: transparent; color: #c2ccd4; font: 650 .9rem/1 var(--composer-text); }
   .mode-btn:hover { border-color: rgba(255, 157, 58, .6); background: rgba(255, 157, 58, .08); color: var(--c-ink); }
@@ -1137,7 +1143,7 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
   .control-label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 6px; font: 650 .9rem/1.3 var(--composer-text); color: #e4ddd1; }
   .control-label output { font: 700 .95rem/1 var(--mono); color: var(--c-amber); white-space: nowrap; }
   .cass input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; height: 30px; margin: 6px 0 2px; padding: 0; border: 0; background: transparent; accent-color: var(--c-amber); cursor: pointer; }
-  .cass input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--c-amber) 0 var(--p, 0%), rgba(244, 236, 221, .16) var(--p, 0%)); }
+  .cass input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: rgba(244, 236, 221, .18); }
   .cass input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: var(--c-amber); border: 3px solid #0a0f14; box-shadow: 0 0 0 1px rgba(255, 157, 58, .55), 0 4px 12px rgba(0, 0, 0, .5); }
   .cass input[type="range"]::-moz-range-track { height: 6px; border-radius: 99px; background: rgba(244, 236, 221, .16); }
   .cass input[type="range"]::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--c-amber); }
@@ -1160,14 +1166,20 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
   .ro-label { margin-bottom: 6px; font: 700 10px/1.35 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: #8fa0ac; }
   .ro-value { font-family: var(--composer-display), "Space", sans-serif; font-weight: 700; font-size: clamp(1.55rem, 2.4vw, 2rem); line-height: 1; letter-spacing: -.035em; color: var(--c-ink); font-variant-numeric: tabular-nums; }
   .ro-value.small { font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.15; }
+  .ro-value.fail { color: var(--c-coral); }
+  .ro-value.pass { color: var(--c-teal); }
   .ro-status { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 6px 8px; border: 1px solid transparent; border-radius: 999px; font: 700 10.5px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
   .ro-status.pass { color: #9ee7dc; background: rgba(56, 183, 166, .12); border-color: rgba(56, 183, 166, .35); }
   .ro-status.fail { color: #ffb3aa; background: rgba(255, 93, 77, .12); border-color: rgba(255, 93, 77, .35); }
   .widget-note { margin: 10px 0 0; font-size: .82rem; line-height: 1.48; color: var(--c-muted); }
-  .meter { position: relative; height: 8px; margin: 14px 0 10px; border-radius: 99px; background: rgba(244, 236, 221, .09); }
-  .meter i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--c-coral); transition: width .22s ease, background-color .22s ease; }
-  .meter i.pass { background: var(--c-teal); }
-  .meter b { position: absolute; top: -3px; bottom: -3px; left: 25%; width: 2px; background: rgba(244, 236, 221, .75); }
+  .meter-wrap { position: relative; margin: 14px 0 10px; }
+  .meter { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 8px; border: 0; border-radius: 99px; overflow: hidden; background: rgba(244, 236, 221, .09); }
+  .meter::-webkit-progress-bar { background: rgba(244, 236, 221, .09); border-radius: 99px; }
+  .meter::-webkit-progress-value { background: var(--c-coral); border-radius: 99px; transition: width .22s ease; }
+  .meter.pass::-webkit-progress-value { background: var(--c-teal); }
+  .meter::-moz-progress-bar { background: var(--c-coral); border-radius: 99px; }
+  .meter.pass::-moz-progress-bar { background: var(--c-teal); }
+  .meter-mark { position: absolute; top: -3px; bottom: -3px; left: 25%; width: 2px; background: rgba(244, 236, 221, .75); }
   .status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: .82rem; line-height: 1.4; color: var(--c-muted); }
   .status-line .ro-status { margin-top: 0; }
   .lab-verdict { margin: 20px 0 0; padding: 14px 16px; border: 1px solid rgba(255, 157, 58, .25); border-radius: 12px; background: rgba(255, 157, 58, .07); font-size: .93rem; line-height: 1.5; color: #f0e8db; }
@@ -1187,7 +1199,9 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
   .droop-row.dim { opacity: .46; }
   .droop-bar { height: 8px; overflow: hidden; border-radius: 99px; background: rgba(244, 236, 221, .08); }
   .droop-bar i { display: block; height: 100%; border-radius: 99px; background: var(--c-coral); transition: width .25s ease; }
-  #mj-row-comp .droop-bar i { background: var(--c-teal); }
+  #mj-row-raw .droop-bar i { width: 100%; }
+  #mj-row-comp .droop-bar i { width: 2.4%; background: var(--c-teal); }
+  #mj-comp-bar.off { width: 0; }
   .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
   .preset { appearance: none; cursor: pointer; min-height: 40px; padding: 8px 12px; border: 1px solid rgba(244, 236, 221, .24); border-radius: 10px; background: rgba(244, 236, 221, .035); color: #d5dde3; font: 650 .8rem/1.2 var(--composer-text); }
   .preset:hover { border-color: var(--c-amber); background: rgba(255, 157, 58, .08); color: #ffe2c2; }
@@ -1227,8 +1241,12 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
   .cost-axis { padding: 0 146px 0 264px; margin-bottom: 2px; font: 600 10px/1 var(--mono); color: #8194a2; }
   .cost-axis .axis-track { position: relative; height: 18px; border-bottom: 1px solid var(--c-line2); }
   .cost-axis .axis-track span { position: absolute; bottom: 5px; transform: translateX(-50%); white-space: nowrap; }
-  .cost-axis .axis-track span:first-child { transform: none; }
-  .cost-axis .axis-track span:last-child { transform: translateX(-100%); }
+  .cost-axis .axis-track .tick-0 { left: 0; transform: none; }
+  .cost-axis .axis-track .tick-1 { left: 19.4%; }
+  .cost-axis .axis-track .tick-2 { left: 37.1%; }
+  .cost-axis .axis-track .tick-3 { left: 56.4%; }
+  .cost-axis .axis-track .tick-4 { left: 74.1%; }
+  .cost-axis .axis-track .tick-5 { left: 93.5%; transform: translateX(-100%); }
   .cost-row { display: grid; grid-template-columns: 250px 1fr 132px; gap: 14px; align-items: center; }
   .cost-name b { display: block; font: 650 .86rem/1.3 var(--composer-text); color: var(--c-ink); }
   .cost-name small { display: block; margin-top: 2px; font-size: .74rem; line-height: 1.35; color: var(--c-muted); }
@@ -1237,6 +1255,12 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
   .cost-track::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(244, 236, 221, .12); }
   .cost-track::after { box-shadow: none; }
   .cost-bar { position: absolute; top: 7px; height: 16px; min-width: 8px; border-radius: 99px; }
+  .cost-bar.bar-0 { left: 3.2%; width: 4.4%; }
+  .cost-bar.bar-1 { left: 33.9%; width: 2.3%; }
+  .cost-bar.bar-2 { left: 48.2%; width: 8.2%; }
+  .cost-bar.bar-3 { left: 59.4%; width: 5.6%; }
+  .cost-bar.bar-4 { left: 67.6%; width: 14.7%; }
+  .cost-bar.bar-5 { left: 93.5%; width: 6.5%; }
   .cost-bar.teal { background: var(--c-teal); }
   .cost-bar.amber { background: var(--c-amber); }
   .cost-bar.coral { background: var(--c-coral); }
@@ -1354,7 +1378,7 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
     .meta-hide { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .meter i, .dial-bar i, .switch-track, .switch-track::after, .droop-bar i { transition: none; }
+    .dial-bar i, .switch-track, .switch-track::after, .droop-bar i { transition: none; }
   }
 </style>
 
@@ -1373,12 +1397,6 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
       return found;
     };
     const fmt = (v: number, d = 2) => Number(v).toFixed(d);
-    const paintRange = (el: HTMLInputElement) => {
-      const min = Number(el.min);
-      const max = Number(el.max);
-      const value = Number(el.value);
-      el.style.setProperty("--p", `${max > min ? ((value - min) / (max - min)) * 100 : 0}%`);
-    };
 
     const tocLinks = new Map<string, HTMLAnchorElement>();
     for (const link of $$<HTMLAnchorElement>(".toc a[href^='#']", cssRoot)) {
@@ -1520,7 +1538,6 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
     const floorSurface: LabSurface = { z: reach.floorZ, y: reach.floorY };
     const updateReach = () => {
       const drop = Number(reachInput.value);
-      paintRange(reachInput);
       reachOut.textContent = `${fmt(drop)} m`;
       const c = coverage(reach.armReach, drop, counterSurface);
       const f = coverage(reach.armReach, drop, floorSurface);
@@ -1547,13 +1564,12 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
     const railStress = need<HTMLElement>("#rail-stress", cssRoot);
     const railChip = need<HTMLElement>("#rail-chip", cssRoot);
     const railNote = need<HTMLElement>("#rail-note", cssRoot);
-    const railMeter = need<HTMLElement>("#rail-meter", cssRoot);
+    const railMeter = need<HTMLProgressElement>("#rail-meter", cssRoot);
     const railRadios = $$<HTMLInputElement>("input[name='rail-profile'], input[name='rail-mass']", cssRoot);
     const updateRail = () => {
       const profileKey = need<HTMLInputElement>("input[name='rail-profile']:checked", cssRoot).value;
       const mass = Number(need<HTMLInputElement>("input[name='rail-mass']:checked", cssRoot).value);
       const span = Number(railSpan.value);
-      paintRange(railSpan);
       const profile = rail.profiles[profileKey as keyof typeof rail.profiles];
       const g = 9.81;
       const pointLoad = mass * g * rail.dynamicFactor;
@@ -1571,7 +1587,7 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
       railLimit.textContent = `${fmt(limitMm)} mm`;
       railStress.textContent = `${stressMpa.toFixed(1)} MPa`;
       setChip(railChip, pass, pass ? "PASS" : "FAIL");
-      railMeter.style.width = `${Math.min(100, (totalMm / (limitMm * 4)) * 100)}%`;
+      railMeter.value = Math.min(100, (totalMm / (limitMm * 4)) * 100);
       railMeter.classList.toggle("pass", pass);
       railNote.textContent = `${fmt(totalMm)} mm sag against a ${fmt(limitMm)} mm limit${stressMpa <= allowMpa ? "" : " · stress exceeds the allowable check"}.`;
     };
@@ -1587,13 +1603,12 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
     const powerLoss = need<HTMLElement>("#power-loss", cssRoot);
     const powerChip = need<HTMLElement>("#power-chip", cssRoot);
     const powerNote = need<HTMLElement>("#power-note", cssRoot);
-    const powerMeter = need<HTMLElement>("#power-meter", cssRoot);
+    const powerMeter = need<HTMLProgressElement>("#power-meter", cssRoot);
     const powerRadios = $$<HTMLInputElement>("input[name='power-voltage'], input[name='power-gauge']", cssRoot);
     const updatePower = () => {
       const voltage = Number(need<HTMLInputElement>("input[name='power-voltage']:checked", cssRoot).value);
       const gauge = Number(need<HTMLInputElement>("input[name='power-gauge']:checked", cssRoot).value);
       const length = Number(powerLength.value);
-      paintRange(powerLength);
       const current = power.power / voltage;
       const resistance = (power.rho * 2 * length) / gauge;
       const dropV = current * resistance;
@@ -1605,7 +1620,7 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
       powerDrop.textContent = `${dropPct.toFixed(2)}%`;
       powerLoss.textContent = `${loss.toFixed(1)} W`;
       setChip(powerChip, pass, pass ? "PASS" : "FAIL");
-      powerMeter.style.width = `${Math.min(100, (dropPct / 12) * 100)}%`;
+      powerMeter.value = Math.min(100, (dropPct / 12) * 100);
       powerMeter.classList.toggle("pass", pass);
       powerNote.textContent = `${dropPct.toFixed(2)}% drop against a 3% limit (${dropV.toFixed(2)} V lost, ${loss.toFixed(1)} W as heat).`;
     };
@@ -1627,12 +1642,13 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
     const updateMujoco = () => {
       const longMast = need<HTMLInputElement>("input[name='mj-mast']:checked", cssRoot).value === "2.0";
       mjFloor.textContent = longMast ? "Yes" : "No";
-      mjFloor.style.color = longMast ? "var(--c-teal)" : "var(--c-coral)";
+      mjFloor.classList.toggle("pass", longMast);
+      mjFloor.classList.toggle("fail", !longMast);
       mjWorst.textContent = `${longMast ? fmt(mj.worst2p0CompensatedMm) : fmt(mj.worst1p2CompensatedMm)} mm`;
       const on = mjFF.checked;
       mjFFLabel.textContent = on ? "On" : "Off";
       mjCompVal.textContent = on ? `${fmt(mj.compensatedMm)} mm` : "off";
-      mjCompBar.style.width = on ? "2.4%" : "0%";
+      mjCompBar.classList.toggle("off", !on);
       mjRowRaw.classList.toggle("dim", on);
       mjRowComp.classList.toggle("dim", !on);
       if (!on) {
@@ -1652,7 +1668,7 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
     const mastSway = need<HTMLElement>("#mast-sway", cssRoot);
     const mastChip = need<HTMLElement>("#mast-chip", cssRoot);
     const mastNote = need<HTMLElement>("#mast-note", cssRoot);
-    const mastMeter = need<HTMLElement>("#mast-meter", cssRoot);
+    const mastMeter = need<HTMLProgressElement>("#mast-meter", cssRoot);
     const mastLoadRadios = $$<HTMLInputElement>("input[name='mast-load']", cssRoot);
     const mastPresets = $$<HTMLButtonElement>("[data-mast-preset]", cssRoot);
     const updateMast = () => {
@@ -1662,7 +1678,7 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
       const pass = value <= mast.limitMm + 1e-9;
       mastSway.textContent = `${fmt(value)} mm`;
       setChip(mastChip, pass, pass ? "PASS" : "FAIL");
-      mastMeter.style.width = `${Math.min(100, (value / 8) * 100)}%`;
+      mastMeter.value = Math.min(100, (value / 8) * 100);
       mastMeter.classList.toggle("pass", pass);
       mastNote.textContent = `${fmt(value)} mm total lateral sway against a ${fmt(mast.limitMm)} mm screening limit.`;
     };
