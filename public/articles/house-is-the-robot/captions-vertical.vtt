@@ -1,137 +1,81 @@
 WEBVTT
 
 1
-00:00:00.120 --> 00:00:02.660
+00:00:00.220 --> 00:00:03.000
 Every home robot demo looks the same.
 
 2
-00:00:02.960 --> 00:00:03.780
-Build a person.
+00:00:03.040 --> 00:00:05.960
+Build a person. Teach it to walk around a house.
 
 3
-00:00:04.100 --> 00:00:05.700
-Teach it to walk around a house.
-
-4
-00:00:05.940 --> 00:00:07.860
+00:00:06.000 --> 00:00:08.200
 Hope it doesn't fall down the stairs.
 
-5
-00:00:08.020 --> 00:00:10.240
+4
+00:00:08.240 --> 00:00:10.340
 Project Cass flips it.
 
-6
-00:00:10.380 --> 00:00:12.240
+5
+00:00:10.380 --> 00:00:13.000
 The house is already the robot.
 
+6
+00:00:13.040 --> 00:00:16.100
+We ran five cheap experiments first.
+
 7
-00:00:12.440 --> 00:00:13.840
-Project Cass.
+00:00:16.140 --> 00:00:21.620
+A 626-millimetre arm hanging from the ceiling reaches none of the countertop.
 
 8
-00:00:13.960 --> 00:00:17.440
-One ceiling rail, a drop-down mast and a cheap arm,
+00:00:21.660 --> 00:00:25.060
+It needs a drop of about 1.15 metres.
 
 9
-00:00:17.700 --> 00:00:20.000
-doing one job in one room.
+00:00:25.100 --> 00:00:29.880
+A 40-by-40 mast sways almost six millimetres under the bigger arm.
 
 10
-00:00:20.100 --> 00:00:20.920
-Why?
+00:00:29.920 --> 00:00:33.940
+An 80-by-80 brings that down to 0.58.
 
 11
-00:00:21.000 --> 00:00:23.760
-Humanoids fight balance and batteries.
-
-12
-00:00:23.940 --> 00:00:26.780
-A house already has structure and power.
-
-13
-00:00:26.960 --> 00:00:27.820
-Where?
-
-14
-00:00:27.880 --> 00:00:30.280
-One bench, run from a local Mac.
-
-15
-00:00:30.440 --> 00:00:31.280
-When?
-
-16
-00:00:31.320 --> 00:00:32.300
-Prototype now,
-
-17
-00:00:32.380 --> 00:00:33.980
-a two-week pilot next,
-
-18
-00:00:34.040 --> 00:00:36.280
-a useful single room months away.
-
-19
-00:00:36.560 --> 00:00:37.080
-How?
-
-20
-00:00:37.420 --> 00:00:38.060
-Rail,
-
-21
-00:00:38.080 --> 00:00:39.260
-drop, arm,
-
-22
-00:00:39.300 --> 00:00:41.760
-local house model, and hardware safety.
-
-23
-00:00:41.980 --> 00:00:43.600
-The AI proposes.
-
-24
-00:00:43.640 --> 00:00:45.340
-It never owns the stop.
-
-25
-00:00:45.500 --> 00:00:46.720
+00:00:33.980 --> 00:00:35.300
 Five experiments,
 
-26
-00:00:46.920 --> 00:00:48.000
+12
+00:00:35.340 --> 00:00:36.580
 12 tests,
 
-27
-00:00:48.180 --> 00:00:49.560
+13
+00:00:36.620 --> 00:00:38.000
 $0.
 
-28
-00:00:50.580 --> 00:00:51.080
-Yeah, nah,
+14
+00:00:38.040 --> 00:00:41.680
+Two expensive mistakes caught before buying anything.
 
-29
-00:00:51.080 --> 00:00:53.240
-that's overcooked.
+15
+00:00:41.720 --> 00:00:42.800
+It can propose.
 
-30
-00:00:53.900 --> 00:00:55.320
+16
+00:00:42.840 --> 00:00:47.120
+It can't spend money, approve itself, or touch a safety limit.
+
+17
+00:00:47.160 --> 00:00:49.100
 No robot in a home yet.
 
-31
-00:00:55.840 --> 00:00:56.980
+18
+00:00:49.140 --> 00:00:50.660
 No pretending.
 
-32
-00:00:57.100 --> 00:00:58.620
+19
+00:00:50.700 --> 00:00:52.300
 Project Cass.
 
-33
-00:00:58.840 --> 00:01:00.960
+20
+00:00:52.340 --> 00:00:54.600
 The house becomes the robot.
-
-34
-00:01:01.320 --> 00:01:04.040
-Right. What are we breaking today?

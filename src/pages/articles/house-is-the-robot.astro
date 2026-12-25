@@ -55,7 +55,7 @@ const schema = {
       name: "The House Is the Robot — Director's Cut",
       description,
       uploadDate: published,
-      duration: "PT2M41S",
+      duration: "PT1M17S",
       thumbnailUrl: absolute(asset("poster-master.jpg")),
       contentUrl: absolute(film),
       inLanguage: "en-AU",
@@ -65,7 +65,7 @@ const schema = {
       name: "The House Is the Robot — vertical cut",
       description: "The 9:16 vertical cutdown built inside the combined TikTok, Reels and Shorts safe zone.",
       uploadDate: published,
-      duration: "PT1M4S",
+      duration: "PT55S",
       thumbnailUrl: absolute(asset("poster-vertical.jpg")),
       contentUrl: absolute(vertical),
       inLanguage: "en-AU",
@@ -118,7 +118,7 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
   <article class="cass" id="top">
     <div class="draft-note" role="note">
       <span class="draft-tag">Unlisted draft</span>
-      <span>Direct link only. Not in <a href="/articles">Articles</a>, site search, the sitemap or RSS. Marked noindex. Film cuts remain drafts under revision.</span>
+      <span>Direct link only. Not in <a href="/articles">Articles</a>, site search, the sitemap or RSS. Marked noindex. The embedded cuts are the revised v4 master and vertical edit.</span>
     </div>
     <header class="hero">
       <img class="hero-img" src={asset("hero-dawn.jpg")} width="1920" height="1080" alt="" fetchpriority="high" />
@@ -166,24 +166,24 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
           <p class="kicker">The films</p>
           <h2 id="watch-title">Two cuts. One room.</h2>
           <p class="sec-lead">Watch the Director's Cut in 16:9, or the vertical cutdown built inside the safe zone for TikTok, Reels and Shorts. Both are voice-only: no music bed, no sound effects. Burned-in captions, with a caption track on each player.</p>
-          <p class="film-draft-note"><strong>Draft films · revision pending.</strong> The v3 master and vertical cuts are embedded here for review only. They are unlisted, not promoted on social platforms, and known to need a clearer edit and an audio clean-up.</p>
+          <p class="film-draft-note"><strong>Films · v4 master and vertical cut.</strong> One narrator tells the whole story from hook to boundary, with clean voice-only audio and captions on screen and in the track. These cuts stay unlisted and are not promoted on social platforms while this page remains an unlisted draft.</p>
         </div>
         <div class="cinema">
           <figure class="player-main">
-            <video id="film-master" controls playsinline preload="none" width="1920" height="1080" poster={asset("poster-master.jpg")} aria-label="The House Is the Robot — Director's Cut, 2 minutes 41 seconds">
+            <video id="film-master" controls playsinline preload="none" width="1920" height="1080" poster={asset("poster-master.jpg")} aria-label="The House Is the Robot — Director's Cut, 1 minute 17 seconds">
               <source src={film} type="video/mp4" />
               <track kind="captions" src={asset("captions.vtt")} srclang="en" label="English" />
               <p><a href={film}>Watch the Director's Cut</a></p>
             </video>
             <figcaption>
               <span class="fig-k">Director's Cut</span>
-              <span>2:40.8 · 1920×1080 · 30 fps · 50.3 MB</span>
+              <span>1:16.8 · 1920×1080 · 30 fps · 23.4 MB</span>
               <a href={film}>Direct MP4 ↗</a>
             </figcaption>
           </figure>
           <figure class="player-vertical">
             <div class="phone">
-              <video controls playsinline preload="none" width="1080" height="1920" poster={asset("poster-vertical.jpg")} aria-label="The House Is the Robot — vertical cut, 1 minute 4 seconds">
+              <video controls playsinline preload="none" width="1080" height="1920" poster={asset("poster-vertical.jpg")} aria-label="The House Is the Robot — vertical cut, 55 seconds">
                 <source src={vertical} type="video/mp4" />
                 <track kind="captions" src={asset("captions-vertical.vtt")} srclang="en" label="English" />
                 <p><a href={vertical}>Watch the vertical cut</a></p>
@@ -191,31 +191,31 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
             </div>
             <figcaption>
               <span class="fig-k">Vertical cut</span>
-              <span>1:04.4 · 1080×1920 · 30 fps · 14.5 MB</span>
+              <span>0:55.4 · 1080×1920 · 30 fps · 13.0 MB</span>
               <a href={vertical}>Direct MP4 ↗</a>
             </figcaption>
           </figure>
         </div>
         <div class="film-strip" aria-label="Frames from the film">
           <figure>
-            <a href={asset("film-hook.jpg")} target="_blank" rel="noopener"><img src={asset("film-hook.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="A toy humanoid tumbling down the stairs in the film's opening shot." /></a>
-            <figcaption><span>0:06</span> Hook · the humanoid bet</figcaption>
+            <a href={asset("film-hook.jpg")} target="_blank" rel="noopener"><img src={asset("film-hook.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="A toy humanoid tumbling down the stairs beside the ceiling rail in the film's opening shot." /></a>
+            <figcaption><span>0:07</span> Hook · the humanoid bet</figcaption>
           </figure>
           <figure>
-            <a href={asset("film-cass1.jpg")} target="_blank" rel="noopener"><img src={asset("film-cass1.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="Cass's first line on a dark stage: Alright, hear me out. Technically, I don't own a bed." /></a>
-            <figcaption><span>0:22</span> Cass · beat one</figcaption>
+            <a href={asset("film-inversion.jpg")} target="_blank" rel="noopener"><img src={asset("film-inversion.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="Film frame: the ceiling rail and mast over the reference kitchen with the title The house is already the robot." /></a>
+            <figcaption><span>0:11</span> The inversion · the house is already the robot</figcaption>
           </figure>
           <figure>
-            <a href={asset("film-brief.jpg")} target="_blank" rel="noopener"><img src={asset("film-brief.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="The rebuilt five-question brief in the film, showing the WHY beat with humanoid and house imagery." /></a>
-            <figcaption><span>0:35</span> The brief · five questions</figcaption>
+            <a href={asset("film-reach.jpg")} target="_blank" rel="noopener"><img src={asset("film-reach.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="Film frame: the reach diagram with a 1.15 metre Z-drop, showing 100% countertop coverage." /></a>
+            <figcaption><span>0:31</span> Evidence · 0% to 100% with a Z-drop</figcaption>
           </figure>
           <figure>
-            <a href={asset("film-loop.jpg")} target="_blank" rel="noopener"><img src={asset("film-loop.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="The executive loop terminal beside the author's HeyGen presenter cutout and a PROPOSES ONLY stamp." /></a>
-            <figcaption><span>2:14</span> Executive loop · PROPOSES ONLY</figcaption>
+            <a href={asset("film-boundary.jpg")} target="_blank" rel="noopener"><img src={asset("film-boundary.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="Film frame: the boundary stage reads It can propose. It can't. beside rows for spend money, approve itself and touch a safety limit, with a PROPOSES ONLY stamp." /></a>
+            <figcaption><span>0:53</span> The boundary · PROPOSES ONLY</figcaption>
           </figure>
         </div>
         <div class="toc-read-more" aria-label="What the two cuts cover">
-          <p><strong>In the film:</strong> a distinct Cass voice (Paul, Australian presenter) lands three dry beats between the openings; Shot 3 cuts to a new visual or receipt every 3–5 seconds; real <code>uv run pytest</code> and local-dashboard captures take evidence over a slogan; and HeyGen cutouts of the author carry the executive-loop and honest-status sections. <a href="#arithmetic">Try the arithmetic below ↓</a></p>
+          <p><strong>In the film:</strong> one narrator tells the whole story in 77 seconds — the humanoid bet, the inversion, five cheap experiments with real repo numbers, the boundary, and an honest status. The rail, mast and arm are reference-room renders; no hardware exists yet. <a href="#arithmetic">Try the arithmetic below ↓</a></p>
         </div>
       </div>
     </section>
@@ -237,8 +237,8 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
         </div>
 
         <figure class="wide figure">
-          <a href={asset("film-inversion.jpg")} target="_blank" rel="noopener"><img src={asset("film-inversion.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="Film frame: the rail carriage has slid out along the ceiling and the title The house is already the robot appears over the reference kitchen." /></a>
-          <figcaption><span class="fig-k">From the film · 0:10</span> The rail wakes, the carriage slides in, and the title lands. Reference room render, not a measured house.</figcaption>
+          <a href={asset("film-inversion.jpg")} target="_blank" rel="noopener"><img src={asset("film-inversion.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="Film frame: the ceiling rail and mast over the reference kitchen with the title The house is already the robot." /></a>
+          <figcaption><span class="fig-k">From the film · 0:11</span> The house is already the robot. The ceiling rail, carriage and drop-down mast sit over the reference kitchen. Reference room render, not a measured house.</figcaption>
         </figure>
 
         <div class="prose">
@@ -690,8 +690,8 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
         </div>
 
         <figure class="wide figure">
-          <a href={asset("film-loop.jpg")} target="_blank" rel="noopener"><img src={asset("film-loop.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="Film frame: the local executive loop terminal lists backlog.json, experiments.json, what_failed.md and human_queue.json. Beside it, a HeyGen cutout of Dean Lofts in headphones appears next to a PROPOSES ONLY stamp." /></a>
-          <figcaption><span class="fig-k">From the film · 2:14</span> The local executive loop, the author's HeyGen cutout, and the stamp that summarises the boundary. The loop is specified and seeded; the two-week pilot is pending approval, not running.</figcaption>
+          <a href={asset("film-boundary.jpg")} target="_blank" rel="noopener"><img src={asset("film-boundary.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="Film frame: the boundary stage reads It can propose. It can't. beside rows for spend money, approve itself and touch a safety limit, with a PROPOSES ONLY stamp." /></a>
+          <figcaption><span class="fig-k">From the film · 0:53</span> “It can propose. It can't.” The stamp that summarises the boundary. The local loop is specified and seeded; the two-week pilot is pending approval, not running.</figcaption>
         </figure>
 
         <div class="prose">
@@ -835,8 +835,8 @@ const labData = JSON.stringify(cassLab).replaceAll("<", "\\u003c");
         </div>
 
         <figure class="wide figure">
-          <a href={asset("film-status.jpg")} target="_blank" rel="noopener"><img src={asset("film-status.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="Film frame: over the warm dawn kitchen, the title Mk. I. Digital only appears beside a HeyGen cutout of Dean Lofts in headphones." /></a>
-          <figcaption><span class="fig-k">From the film · 2:19</span> “Mk. I. Digital only.” The author's HeyGen cutout carries the honest-status section of the Director's Cut.</figcaption>
+          <a href={asset("film-status.jpg")} target="_blank" rel="noopener"><img src={asset("film-status.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="Film frame: over the warm dawn kitchen, the titles read Mk. I · digital only and Cass is a brain on a Mac and a very honest manifesto." /></a>
+          <figcaption><span class="fig-k">From the film · 0:57</span> “Mk. I · digital only.” Cass is a brain on a Mac and a very honest manifesto: no robot in a home yet, and no pretending.</figcaption>
         </figure>
 
         <ol class="wide days">
@@ -878,8 +878,8 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
         </div>
 
         <figure class="wide figure closing-fig">
-          <a href={asset("film-end.jpg")} target="_blank" rel="noopener"><img src={asset("film-end.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="End card from the film: PROJECT CASS in large cream and amber type over the reference kitchen at dusk." /></a>
-          <figcaption><span class="fig-k">From the film · 2:39</span> Cass closes the cut with a question: “Right. What are we breaking today?”</figcaption>
+          <a href={asset("film-end.jpg")} target="_blank" rel="noopener"><img src={asset("film-end.jpg")} width="1440" height="810" loading="lazy" decoding="async" alt="End card from the film: PROJECT CASS in large cream and amber type over the reference kitchen at dawn." /></a>
+          <figcaption><span class="fig-k">From the film · 1:14</span> The end card: “The house becomes the robot.”</figcaption>
         </figure>
       </div>
     </section>
@@ -889,13 +889,13 @@ uv run python scripts/render_cass_prompt.py --mode workshop</code></pre>
         <div class="colophon-grid">
           <div>
             <p class="kicker">Production notes</p>
-            <p>Director's Cut v3: 2:40.8, 1920×1080, 30 fps. Vertical cut: 1:04.4, 1080×1920, 30 fps, built inside the combined TikTok / Reels / Shorts clear zone. Rendered on 25 December 2026 with HyperFrames 0.10.70 and Baku 0.7.5 (Blender 5.3).</p>
-            <p>Audio is voice only: Loftwah Pro for the author and vertical brief; Paul – Australian Professional Presenter for Cass; HeyGen Avatar 6 Pro cutouts on the Dean Lofts digital twin, lip-synced to the Loftwah Pro reads. No music, no SFX.</p>
+            <p>Director's Cut v4: 1:16.8, 1920×1080, 30 fps. Vertical cut v4: 0:55.4, 1080×1920, 30 fps, built inside the combined TikTok / Reels / Shorts clear zone. Rendered on 25 December 2026 with HyperFrames 0.10.70 and Baku 0.7.5 (Blender 5.3).</p>
+            <p>Audio is voice only: Loftwah Pro narrates both cuts over the clean original takes. One narrator, no music, no SFX, no second voice or avatar cutout.</p>
           </div>
           <div>
             <p class="kicker">Provenance</p>
             <p>Words, film and Baku scenes by <a href="https://loftwah.com/dean/">Dean Lofts</a> (@loftwah). Web layout, interactive labs and production edit built with AI assistance (OpenCode). All stills are frames from the rendered film or real captures of local repo output; no AI-generated imagery is presented as a screenshot. The workshop-mate render is a labelled Baku in-joke.</p>
-            <p>Numbers come from <code>experiments/phase0/</code> results on 25 December 2026 and are screening models only: not FEA, not hardware tests, not structural or electrical sign-off. The vignette in section 07 is fiction. Publishing status: unlisted draft page (direct link only, noindex, excluded from Articles, search and sitemap). The films are draft cuts under revision and not published or promoted elsewhere.</p>
+            <p>Numbers come from <code>experiments/phase0/</code> results on 25 December 2026 and are screening models only: not FEA, not hardware tests, not structural or electrical sign-off. The vignette in section 07 is fiction. Publishing status: unlisted draft page (direct link only, noindex, excluded from Articles, search and sitemap). The v4 films stay unlisted and are not promoted elsewhere.</p>
           </div>
         </div>
         <div class="colophon-links">

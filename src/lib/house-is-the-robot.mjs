@@ -5,8 +5,8 @@ export const houseRobot = {
     "Why we stopped dreaming of a bipedal butler, gave a ceiling rail a personality, and let three hours of arithmetic break our design before spending a single dollar.",
   path: "/articles/house-is-the-robot",
   cover: "/articles/house-is-the-robot/cover.jpg",
-  film: "/media-studio/watch/house-robot-master-840cc974.mp4",
-  vertical: "/media-studio/watch/house-robot-vertical-67b917ff.mp4",
+  film: "/media-studio/watch/house-robot-master-e4d9137e.mp4",
+  vertical: "/media-studio/watch/house-robot-vertical-701fd367.mp4",
   published: "2026-12-25",
 };
 
