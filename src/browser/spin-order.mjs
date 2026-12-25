@@ -1,3 +1,4 @@
+import { mountParty } from './spin-party.mjs';
 import { mountOrderFiles } from './spin-order-files.mjs';
 import { splitTeams, drawOrder, orderText, readNames, remaining, restoreOrder } from '../lib/spin-order.mjs';
 import { paintSpinWheel, spinAngleAt, spinDistance, winnerAngle } from './spin-wheel.mjs';
@@ -48,6 +49,8 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     const n = entries?.length ?? 0;
     find('count').textContent = n ? n + ' choices' : '';
     find('error').textContent = list.value.trim() ? (error ?? '') : '';
+    find('pass').hidden = teamMode;
+    find('pass').disabled = !n;
     find('size').hidden = teamMode;
     find('teams').hidden = !teamMode;
     find('single').setAttribute('aria-pressed', String(!teamMode));
@@ -133,6 +136,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     edit([]);
   };
   find('close').onclick = () => dialog.close();
+  find('open').disabled = false;
   find('open').onclick = () => {
     slots = root.dataset.display === 'slots';
     dialog.showModal();
@@ -256,15 +260,13 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     slots = !slots;
     render();
   };
-  mountOrderFiles(
-    find,
-    () => state,
-    (draw) => {
-      state = draw;
-      resume();
-      persist();
-    },
-  );
+  function replaceDraw(draw) {
+    state = draw;
+    resume();
+    persist();
+  }
+  mountOrderFiles(find, () => state, replaceDraw);
+  mountParty(find, validate, () => Boolean(state), replaceDraw);
   function draw(batch) {
     if (frame || state.picks.length === state.limit) return;
     arm();

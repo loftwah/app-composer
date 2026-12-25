@@ -1,9 +1,10 @@
 ---
 import { FolderOpen, ListOrdered, X, Copy, Download, Zap, ArrowRight } from '@lucide/astro';
+import { spinIcon } from '../lib/spin-site.mjs';
 import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
 ---
-<button type="button" data-order-open aria-haspopup="dialog">
-  <ListOrdered size={23}/><span>Draw without repeats</span><small data-order-summary>Shortlists, turn order and teams</small><ArrowRight size={20}/>
+<button type="button" data-order-open disabled aria-haspopup="dialog">
+  <ListOrdered size={23}/><span>Draw without repeats</span><small data-order-summary>Pass the phone, take turns or split teams</small><ArrowRight size={20}/>
 </button>
 <dialog data-order aria-labelledby="order-title">
   <header>
@@ -16,7 +17,7 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
       <button type="button" data-order-split aria-pressed="false">Split teams</button>
     </div>
     <div class="row">
-      <label for="order-list">One name per line</label>
+      <label for="order-list">One choice per line</label>
       <button type="button" data-order-current>Use current list</button>
     </div>
     <textarea id="order-list" data-order-list rows="5" maxlength={spinChoiceLimit*60} autocomplete="off" spellcheck="false" placeholder="Paste names or choices"></textarea>
@@ -24,6 +25,7 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
       <output data-order-count></output>
       <button type="button" data-order-clear>Clear list</button>
     </div>
+    <button type="button" data-order-pass>Pass the phone · Pick together</button>
     <div class="row" data-order-size>
       <label for="order-limit">How many?</label>
       <select id="order-limit" data-order-limit></select>
@@ -77,6 +79,47 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
     </section>
   </div>
   <button type="button" data-order-manage aria-haspopup="dialog"><FolderOpen size={18}/> Draw files</button>
+  <dialog data-order-party aria-labelledby="party-heading">
+    <header>
+      <img src={spinIcon} width="48" height="48" alt="" />
+      <h2 id="party-heading" tabindex="-1" data-order-title>Pass the phone</h2>
+      <button type="button" data-order-exit aria-label="Close shortlist"><X size={20}/></button>
+    </header>
+    <section data-order-setup>
+      <p>Everyone gets the same list. Cross off anything you can’t do, then pass the phone. Only choices everyone keeps go into the draw.</p>
+      <div class="row">
+        <label for="party-size">How many people?</label>
+        <select id="party-size" data-order-people>
+          {Array.from({length: 19}, (_, i) => <option>{i+2}</option>)}
+        </select>
+      </div>
+      <p>Spin hides each turn from the next person. The group can still guess who ruled something out. Reloading clears the turns.</p>
+      <button class="main" type="button" data-order-begin>Take the first turn</button>
+    </section>
+    <section data-order-turn hidden>
+      <p>Cross off anything you can’t do. Tap again to put it back.</p>
+      <input type="search" data-order-filter aria-label="Find choices" placeholder="Find choices" autocomplete="off" spellcheck="false" />
+      <div class="row">
+        <button type="button" data-order-none>Cross off all</button>
+        <button type="button" data-order-every>Keep all</button>
+      </div>
+      <div data-order-ballot role="group" aria-label="Choices to keep"></div>
+      <output data-order-countdown></output>
+      <button type="button" class="main" data-order-commit>Lock in my turn</button>
+    </section>
+    <section data-order-handoff hidden>
+      <p>Hand the phone over before you continue.</p>
+      <button class="main" type="button" data-order-ready>My turn</button>
+    </section>
+    <section data-order-final hidden>
+      <p data-order-reason></p>
+      <ul data-order-agreed></ul>
+      <p data-order-caution></p>
+      <button type="button" class="main" data-order-use>Draw from this list</button>
+      <button type="button" data-order-again>Start over</button>
+      <button type="button" data-order-revise>Change the list</button>
+    </section>
+  </dialog>
   <dialog data-order-files aria-labelledby="order-files-title">
     <header>
       <h2 id="order-files-title">Draw files</h2>
@@ -119,6 +162,7 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
   }
   :global(.spin[data-spin]) dialog[data-order]:has([data-order-game][hidden]) {width:min(94vw,500px)}
   :global(.spin[data-spin]) [data-order] button[data-order-manage] {margin:12px auto 0;width:100%}
+  [data-order] dialog[data-order-party],
   [data-order] dialog[data-order-files] {
     box-sizing:border-box;margin:auto;padding:16px;width:min(94vw,460px);max-height:90dvh;
     background:#1c0d3e;color:white;border:2px solid #b4a1ff;border-radius:18px;overscroll-behavior:contain;overflow:auto;
@@ -130,7 +174,7 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
     border-radius:12px;background:#0c0525;color:white;font:500 1rem/1.4 system-ui;padding:14px;margin:0;
   }
   [data-order-files] [data-order-file-message] {color:#ffe569}
-  [data-order-files]::backdrop,[data-order]::backdrop {background:#0e0527d9}
+  [data-order-party]::backdrop,[data-order-files]::backdrop,[data-order]::backdrop {background:#0e0527d9}
   [data-order] :is(header,.row,.actions) {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
   [data-order] :is(h2,h3,label,p,output,form,section) {color:white;margin:0;line-height:1.3}
   [data-order] header {margin-bottom:14px;flex-wrap:nowrap}
@@ -176,6 +220,27 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
   [data-order] summary {padding:10px 0;cursor:pointer;color:#e7dcff}
   [data-order] [data-order-error] {color:#ffe361}
   :global(.spin[data-spin]) [data-order] [hidden] {display:none}
+  [data-order-party] header {justify-content:flex-start}
+  [data-order-party] img {border-radius:12px}
+  [data-order-exit] {margin-left:auto !important}
+  [data-order-party] section:not([hidden]) {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+  [data-order-party] input[data-order-filter] {
+    box-sizing:border-box;min-width:0;width:100%;min-height:44px;padding:8px 12px;margin:0;
+    background:#0f062a;color:white;border:1px solid #ae95f5;border-radius:12px;font-size:16px;
+  }
+  [data-order-party] input::placeholder {color:#d9c8f5}
+  [data-order-party] [data-order-ballot] {display:grid;grid-auto-rows:max-content;gap:6px;overflow:auto;max-height:38dvh;overscroll-behavior:contain;padding:5px}
+  :global(.spin[data-spin]) [data-order-party] [data-order-ballot] :global(button) {
+    display:grid;grid-template-columns:1.25rem minmax(0,1fr);height:auto;line-height:1.35;text-align:left;overflow-wrap:anywhere;white-space:normal;
+    background:#2d1959;color:white;border:1px solid #9a80ce;
+  }
+  [data-order-party] [data-order-ballot] :global(button[hidden]) {display:none}
+  [data-order-ballot] :global(button)::before {content:'✓';color:#65ffe6;font-weight:900}
+  [data-order-ballot] :global(button[aria-pressed=false]) {text-decoration:line-through}
+  [data-order-ballot] :global(button[aria-pressed=false])::before {content:'✕';color:#ff9ad4}
+  [data-order-party] [data-order-agreed] {background:#0d072c;border-radius:14px;padding:12px 16px 12px 34px}
+  [data-order-party] [data-order-agreed]:empty {display:none}
+  [data-order-party] [data-order-countdown] {color:#e0ff5a;font-weight:750}
   @media(max-width:660px) {
     :global(.spin[data-spin]) button[data-order-open] {grid-template-columns:auto 1fr auto;gap:1px 10px;padding:12px}
     [data-order-open] small {grid-area:2/2;font-size:.8rem}
