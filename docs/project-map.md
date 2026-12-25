@@ -57,6 +57,16 @@ The agent can create up to 30 briefings and 30 proposal versions per minute per 
 
 [Replay the fictional guestbook](../tests/ordinary-proposal.browser.mjs) from the repository root with dependencies, Chrome and Playwright installed. Run `node scripts/identity.mjs`, `node tests/ordinary-proposal.browser.mjs` and `pnpm test:agents`. The replay mounts the native controls against isolated SQLite data, drives the local MCP endpoint over stdio and compares two copies from the first receipt. It supplies fictional session identities locally and makes no hosted request.
 
+### Which app comes first?
+
+In **Creator stacks**, make a draft and choose **Make a page for an event** on the empty page. You can introduce the host first or invite a message straight away. Select **Put first** beside the app you want visitors to see. **Preview this order** shows the app descriptions. Select **Back to save draft**, save, then bookmark **Reopen saved stack**. The link opens the current saved revision for a workspace member. Saving leaves the public page alone.
+
+An owner with a proposal connection for a visible app can ask for advice. Open **Ask an agent or check its reply**, check connections and prepare a brief. Copy it to the connected agent. The brief includes that app's position and the visible count. It omits the other apps and the page copy. On return, check replies and compare the proposal ID, version and digest with the receipt. Open **Agent proposals** for the evidence, decisions and older records. The stack shows matches from the latest 20 workspace proposals. A new saved revision needs a new brief.
+
+Other editors can use the [ordering and reply helpers](../src/plugins/stacks/visitor-plan.ts) with the [visitor panel](../src/plugins/stacks/visitor-panel.tsx). Keep instance IDs and hidden positions stable. Match one investigation to the saved stack, revision and instance, then check the current grant and workspace. The owner chooses the order and saves through the usual revision check. Advice cannot edit or publish the page.
+
+Run `node tests/visitor-plan.browser.mjs` to replay the handoff on a fictional event page, including the return from a second device, an outdated tab and a read-only member.
+
 ## Inspect a game capture
 
 In Command centre, open [SHOALSHOT](https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/command-centre?view=map&project=shoalshot) or [Fighter](https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/command-centre?view=map&project=fighter). Under **Developer**, choose one summary JSON file. Compare the source, build, capture ID, revision and result with the local run. Check the SHA-256 against the native file in the game. A match identifies those bytes. It cannot establish that a game ran, a score is valid or a replay is complete.

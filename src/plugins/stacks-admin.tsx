@@ -19,6 +19,7 @@ import {
   Upload as UploadIcon,
 } from "lucide-react";
 import { PlatformPage } from "./platform-page";
+import { VisitorPlan } from "./stacks/visitor-panel";
 import { EditorSession } from "./stacks/editor-session";
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
 import { WorkspaceAccessPage } from "./workspace-access";
@@ -1098,7 +1099,7 @@ function WorkspaceStudio({ search }: { search: string }) {
       {lead && (
         <section className="ca-task-lead" aria-labelledby="ca-task-title">
           <p className="ca-task-kicker">Next</p>
-          <h2 id="ca-task-title">{leadTitle}</h2>
+          <h2 id="ca-task-title" tabIndex={-1}>{leadTitle}</h2>
           <p className="ca-task-state">{leadState}</p>
           {lead.kind !== "governed" && lead.kind !== "create" && lead.stack && (
             <p className="ca-task-facts">
@@ -1122,6 +1123,10 @@ function WorkspaceStudio({ search }: { search: string }) {
                 Status <strong>{lead.stack.status}</strong>
               </span>
             </p>
+          )}
+          {editable && current && workspace && document && (
+            <VisitorPlan workspace={workspace} stack={current} instances={document.instances}
+              dirty={dirty} busy={busy} make={newInstance} setInstances={instances => update({ instances })} />
           )}
           <div className="ca-actions">
             {lead.kind === "create" && (
@@ -1885,6 +1890,22 @@ function WorkspaceStudio({ search }: { search: string }) {
                   )}
                 </section>
               )}
+              <section
+                className="ca-stack-preview"
+                aria-labelledby="stack-preview-title"
+              >
+                <h2 id="stack-preview-title" tabIndex={-1}>Preview</h2>
+                <p className="ca-muted">
+                  This shows the page order, labels and settings. Each app opens
+                  separately on the published page. Previewing makes nothing public.
+                </p>
+                {editable && <button type="button" onClick={() => {
+                  const lead = window.document.getElementById("ca-task-title");
+                  lead?.focus();
+                  lead?.scrollIntoView({ block: "start" });
+                }}>{dirty ? "Back to save draft" : "Back to visitor order"}</button>}
+                <StackView document={resourcesReady ? resourcePreview(document, resources) : document} />
+              </section>
               <div className="ca-stack-actions" id="ca-stack-actions">
                 {editable && (
                   <button
@@ -1997,17 +2018,6 @@ function WorkspaceStudio({ search }: { search: string }) {
                   </button>
                 )}
               </div>
-              <section
-                className="ca-stack-preview"
-                aria-labelledby="stack-preview-title"
-              >
-                <h2 id="stack-preview-title">Preview</h2>
-                <p className="ca-muted">
-                  The same renderer the published page uses, applied to your
-                  draft. A preview never publishes anything.
-                </p>
-                <StackView document={resourcesReady ? resourcePreview(document, resources) : document} />
-              </section>
               {publications.length > 0 && (
                 <section className="ca-stack-history">
                   <h2>Published revisions</h2>
