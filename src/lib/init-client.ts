@@ -24,6 +24,30 @@ const shareButton = document.querySelector<HTMLButtonElement>('#share-handoff')!
 const copyButton = document.querySelector<HTMLButtonElement>('#copy')!;
 const downloadButton = document.querySelector<HTMLButtonElement>('#download')!;
 const pageButton = document.querySelector<HTMLButtonElement>('#download-page')!;
+const trail=document.querySelector<HTMLTextAreaElement>('#page-trail')!;
+const activity=document.querySelector<HTMLDetailsElement>('#page-activity')!;
+const tryPage=document.querySelector<HTMLButtonElement>('#page-try')!;
+const pageError=document.querySelector<HTMLElement>('#page-error')!;
+const dialog=document.querySelector<HTMLDialogElement>('#page-test')!;
+const example=document.querySelector<HTMLButtonElement>('#trail-example')!;
+let reviewedTrail = '';
+function setTrail(text='') {
+ trail.value=text;
+ activity.open=!!text;
+ example.hidden=!!text;
+ pageError.textContent='';
+}
+trail.addEventListener('input',()=>{
+ revision++;dismissImport();clearHandoffStatus();
+ example.hidden=!!trail.value;
+ pageError.textContent='';
+});
+example.addEventListener('click',()=>{
+ if(trail.value)return;
+ setTrail('What has a face and two hands but no arms? | A clock.\nWhat runs around a garden without moving? | A fence.\nWhat gets wetter as it dries? | A towel.');
+ trail.dispatchEvent(new Event('input'));
+ trail.focus();
+});
 const canvas = document.querySelector<HTMLCanvasElement>('#page-canvas')!;
 const alt = document.querySelector<HTMLInputElement>('#page-alt')!;
 const pictureStatus = document.querySelector<HTMLElement>('#picture-status')!;
@@ -65,7 +89,7 @@ document.querySelector<HTMLInputElement>('#page-file')!.addEventListener('change
   }
  }
 });
-const exportButtons = [shareButton, copyButton, downloadButton, pageButton];
+const exportButtons = [shareButton, copyButton, downloadButton, pageButton, tryPage];
 const workflowPanel = document.querySelector<HTMLElement>('#delivery-workflow')!;
 const workflowButton = document.querySelector<HTMLButtonElement>('#download-delivery-workflow')!;
 shareButton.hidden = typeof navigator.share !== 'function';
@@ -155,7 +179,7 @@ function beginHandoff(text: string) {
  return () => attemptId === exportAttempt && startedAt === revision && prompt.textContent === text;
 }
 function dismissImport() {
- reviewed = undefined;
+ reviewedTrail=''; reviewed = undefined;
  pendingImport = null;
  importReview.hidden = true;
  if (pendingWorkbench === null) return;
@@ -368,7 +392,7 @@ function previewRecommendation(){
 function applyStartingPoint(id:string){
  const next=candidateStartingPoint(id);(form.elements.namedItem('preset') as HTMLSelectElement).value=next.preset;
  (form.elements.namedItem('title') as HTMLInputElement).value=next.config.title;(form.elements.namedItem('intro') as HTMLTextAreaElement).value=next.config.intro;if(next.mediaStudio){const media=next.mediaStudio;for(const [name,value] of Object.entries({mediaProjectName:media.projectName,mediaFocus:media.focus,mediaImageModel:media.imageModel,mediaVideoModel:media.videoModel,mediaAudioModel:media.audioModel,mediaAudioSeconds:String(media.audioSeconds),mediaAspect:media.aspect,mediaDuration:String(media.durationSeconds)}))(form.elements.namedItem(name) as HTMLInputElement).value=value;}
- changePicture();decisions=next.decisions;importedStudioSource=undefined;displayedPreset=next.preset;goal.value=next.preset;edited();show();previewRecommendation();message.textContent='Starting point changed. Your draft has not been saved or deployed.';
+ decisions=next.decisions;importedStudioSource=undefined;displayedPreset=next.preset;goal.value=next.preset;edited();show();previewRecommendation();message.textContent='Starting point changed. Your draft has not been saved or deployed.';
 }
 goal.disabled=false;goal.addEventListener('change',previewRecommendation);useGoal.addEventListener('click',()=>{try{applyStartingPoint(goal.value);}catch(e){report(e);}});
 window.addEventListener('composer:assistance-choice',()=>{
@@ -395,7 +419,7 @@ form.addEventListener('submit',e=>{e.preventDefault();show(true);});form.addEven
  localStorage.removeItem(key);
  storageFailure = null;
  loadedDraft = null;
- revision++;dismissImport();savedDraftUnreadable=false;form.reset();changePicture();fillProjectDirection();for(const toggle of form.querySelectorAll<HTMLInputElement>('[data-separate-settings]'))delete toggle.dataset.initialised;decisions={};importedStudioSource=undefined;savedSnapshot=null;document.querySelector('#card-rows')!.replaceChildren();displayedPreset=value('preset');goal.value=displayedPreset;edited();show();previewRecommendation();
+ revision++;dismissImport();savedDraftUnreadable=false;form.reset();setTrail();changePicture();fillProjectDirection();for(const toggle of form.querySelectorAll<HTMLInputElement>('[data-separate-settings]'))delete toggle.dataset.initialised;decisions={};importedStudioSource=undefined;savedSnapshot=null;document.querySelector('#card-rows')!.replaceChildren();displayedPreset=value('preset');goal.value=displayedPreset;edited();show();previewRecommendation();
  });
 });
 copyButton.addEventListener('click', async () => {
@@ -441,7 +465,10 @@ workflowButton.addEventListener('click', () => {
  link.click();
  setTimeout(() => URL.revokeObjectURL(url), 0);
 });
-pageButton.addEventListener('click', () => {
+document.querySelector('#page-close')!.addEventListener('click',()=>dialog.close());
+dialog.addEventListener('close',()=>dialog.querySelector('iframe')!.removeAttribute('srcdoc'));
+function exportPage(preview:boolean) {
+ pageError.textContent='';
  exportAttempt++;
  clearHandoffStatus();
  try {
@@ -450,8 +477,13 @@ pageButton.addEventListener('click', () => {
   if(loadingPicture) throw Error('Wait for the picture preview.');
   const picture = png ? {png,alt:alt.value} : undefined;
   const html = spec.preset === 'hello'
-    ? pocketPage(spec.config, [], picture)
-    : pocketPage(appConfiguration(spec, 'showcase'), spec.cards, picture);
+    ? pocketPage(spec.config, [], picture, trail.value)
+    : pocketPage(appConfiguration(spec, 'showcase'), spec.cards, picture, trail.value);
+  if(preview){
+   dialog.querySelector('iframe')!.srcdoc=html;
+   dialog.showModal();
+   return;
+  }
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
   link.download = 'my-page.html';
@@ -462,9 +494,11 @@ pageButton.addEventListener('click', () => {
    window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   }
  } catch (error) {
-  handoffStatus.textContent = 'Could not prepare the page. ' + (error instanceof Error ? error.message : String(error));
+  pageError.textContent = handoffStatus.textContent = 'Could not prepare the page. ' + (error instanceof Error ? error.message : String(error));
  }
-});
+}
+pageButton.addEventListener('click',()=>exportPage(false));
+tryPage.addEventListener('click',()=>exportPage(true));
 downloadButton.addEventListener('click', () => {
  exportAttempt++;
  clearHandoffStatus();
@@ -492,7 +526,7 @@ importInput.addEventListener('change',async()=>{
   const text=await file.text();
   if(selectedRevision!==revision)return;
   if (text.startsWith('<!doctype html>')) {
-   const {config,cards,picture} = recoverPocketPage(text);
+   const {config,cards,picture,trail:clues} = recoverPocketPage(text);
    if(picture) {
     const preview=document.createElement('canvas');
     const bytes=Uint8Array.from(atob(picture.png.split(',')[1]),c=>c.charCodeAt(0));
@@ -503,12 +537,13 @@ importInput.addEventListener('change',async()=>{
     if(selectedRevision!==revision)return;
     reviewed={canvas:preview,png:data,alt:picture.alt};
    }
+   reviewedTrail=clues??'';
    const preset = cards.length ? 'showcase' : 'hello';
    const apps = presets[preset].apps;
    const restored = validateSpec({...firstSignalStarter, preset, apps, config:{...config,layout:'grid'}, cards,
     sources:selectedSources(apps), decisions:{goal:preset}});
    reviewCandidate(restored, 'Check this page before loading it.', 'Load page',
-    [config.title, config.intro, ...(picture ? [picture.alt || "Includes a decorative picture"] : []), ...cards.map(c=>c.title+' → '+c.url),
+    [config.title, config.intro, ...(clues ? [clues] : []), ...(picture ? [picture.alt || "Includes a decorative picture"] : []), ...cards.map(c=>c.title+' → '+c.url),
      'Preview only. Project settings stay out of the HTML file.'].join(' · '));
    importReview.scrollIntoView({block:'center',behavior:'instant'});
    return;
@@ -538,7 +573,7 @@ importInput.addEventListener('change',async()=>{
 });
 document.querySelector('#replace-import')!.addEventListener('click',()=>{
  if(!pendingImport)return;
- const candidate=pendingImport;const photo=reviewed;revision++;dismissImport();fill(candidate);changePicture(photo);goal.value=value('preset');edited();show();previewRecommendation();message.textContent='Draft loaded into the form. Choose Save draft to keep it on this device.';(form.elements.namedItem('title') as HTMLInputElement).focus();
+ const candidate=pendingImport;const photo=reviewed;const clues=reviewedTrail;revision++;dismissImport();fill(candidate);setTrail(clues);changePicture(photo);goal.value=value('preset');edited();show();previewRecommendation();message.textContent=clues||photo?'Download the HTML page to keep its clues and picture.':'Draft loaded into the form. Choose Save draft to keep it on this device.';(form.elements.namedItem('title') as HTMLInputElement).focus();
 });
 document.querySelector('#cancel-import')!.addEventListener('click',()=>{revision++;dismissImport();message.textContent='Kept your current draft.';importInput.focus();});
 show();

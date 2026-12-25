@@ -41,3 +41,13 @@ test('only an embedded PNG travels with an illustrated page',()=>{
   assert.throws(()=>recoverPocketPage(html.replace(picture.png,png)));
  assert.throws(()=>recoverPocketPage(html+'<script>'));
 });
+
+test('offline clues reopen without scripts, hidden settings or changed answers',()=>{
+ const trail='First & second?|<script> & "yes"\nLast?|One | two';
+ const html=pocketPage(page,[],undefined,trail);
+ assert.doesNotMatch(html, /<script|secret/);
+ assert.equal(recoverPocketPage(html).trail,trail);
+ assert.throws(()=>recoverPocketPage(html.replace('<div>', '<div onclick="bad()">')));
+ for(const bad of ['Question','|answer','question| ',Array(13).fill('a|b').join('\n')])
+  assert.throws(()=>pocketPage(page,[],undefined,bad));
+});
