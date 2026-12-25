@@ -45,6 +45,7 @@ import { projectMapInventory } from "../lib/project-map-inventory.ts";
 import { Explain } from "../components/Explain";
 import OwnerFeedback, { ProjectEvidenceRequests } from "../components/OwnerFeedback";
 import { mapStations, type MapStation } from "../components/ProjectMap";
+import { GameCapturePanel } from "./game-capture-panel";
 import { ProjectMapPanel } from "./project-map-panel";
 import { bindControlMaterial } from "../browser/control-material.ts";
 import "./command-centre-page.css";
@@ -1974,6 +1975,7 @@ function ProjectContextPage({ project, onSelect }: { project?: ProjectContext; o
             <ProjectContextDetails project={project} />
           </Explain>
           <p className="cc-meta">GitHub work and live release checks are unavailable for this project in Command centre.</p>
+          {(project.id === "fighter" || project.id === "shoalshot") && <GameCapturePanel key={project.id} project={project.id} />}
         </section>
       ) : <p role="alert">That project is unavailable. Choose another project from the portfolio.</p>}
     </>
