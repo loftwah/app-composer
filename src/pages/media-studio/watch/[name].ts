@@ -36,6 +36,14 @@ const files: Record<string, { type: string; key: string }> = {
   ])),
   "bodyboarding-e5304a3c.mp4": { type: "video/mp4", key: "articles/loftwah-pro-bodyboarding/20261215/film-e5304a3c.mp4" },
   "bodyboarding-e4e9b501.mp4": { type: "video/mp4", key: "articles/loftwah-pro-bodyboarding/20261215/film-e4e9b501.mp4" },
+  "house-robot-master-840cc974.mp4": {
+    type: "video/mp4",
+    key: "articles/house-is-the-robot/20261225/film-master-840cc974.mp4",
+  },
+  "house-robot-vertical-67b917ff.mp4": {
+    type: "video/mp4",
+    key: "articles/house-is-the-robot/20261225/film-vertical-67b917ff.mp4",
+  },
   "developer-advocate-52bff8e1.mp4": {
     type: "video/mp4",
     key: "articles/developer-advocate-2027/20261213/film-52bff8e1.mp4",
