@@ -15,14 +15,22 @@ const supported =
 
 // Do not read checkout files. A local edit, Git symlink or replacement object
 // must not supply a digest under the identity of a released blob.
-async function scan(cwd) {
+async function scan(cwd, ref) {
   const git = (...args) =>
     execFileSync("git", ["--no-replace-objects", ...args], {
       cwd,
       encoding: "utf8",
       maxBuffer: 32 * 1024 * 1024,
     });
-  const source = git("rev-parse", "--verify", "HEAD^{commit}").trim();
+  if (ref !== undefined && !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(ref))
+    throw Error("Use a full Git commit ID");
+  const source = git(
+    "rev-parse",
+    "--verify",
+    (ref ?? "HEAD") + "^{commit}",
+  ).trim();
+  if (ref !== undefined && source !== ref)
+    throw Error("Source revision changed");
   const tree = git("ls-tree", "-rzl", source, "--", "public")
     .split("\0")
     .filter(Boolean);
@@ -109,7 +117,7 @@ function group(rows) {
   }
   return map;
 }
-export async function report(release, project, cwd, previous) {
+export async function report(release, project, cwd, previous, ref) {
   if (
     !/^[a-z0-9][a-z0-9_-]{0,99}$/i.test(project) ||
     !revision.test(release.revision) ||
@@ -123,7 +131,7 @@ export async function report(release, project, cwd, previous) {
       !Array.isArray(previous.entries))
   )
     throw Error("Use the previous report for this project only");
-  const { source, entries, excluded } = await scan(cwd);
+  const { source, entries, excluded } = await scan(cwd, ref);
   const catalog = group(
     release.rows.filter((row) =>
       ["listed", "changed", "unlisted"].includes(row.state),

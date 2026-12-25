@@ -93,3 +93,82 @@ test("inventory follows committed bytes across moves, copies, replacement, withd
     ["/copy.png"],
   );
 });
+
+test("private project reports retain boundaries, last known identities and pinned versions", async (t) => {
+  const { compareProjects } =
+    await import("../scripts/share-project-report.mjs");
+  const cwd = mkdtempSync(join(tmpdir(), "share-project-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) =>
+    execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=test@example.test",
+        ...args,
+      ],
+      { cwd, encoding: "utf8" },
+    ).trim();
+  git("init", "-q");
+  mkdirSync(join(cwd, "public"));
+  const file = join(cwd, "public", "one.jpg");
+  const commit = (data) => {
+    writeFileSync(file, data);
+    git("add", "public");
+    git("commit", "-qm", "change");
+    return git("rev-parse", "HEAD");
+  };
+  const revision = commit("one");
+  const release = {
+    revision,
+    rows: [
+      {
+        sha: hash("sha256", "one"),
+        state: "listed",
+        project: "first",
+        uses: [],
+      },
+    ],
+  };
+  const first = { project: "first", cwd, revision };
+  const second = { project: "second", cwd };
+  const missing = await compareProjects(release, [
+    { ...second, cwd: join(cwd, "missing") },
+  ]);
+  const start = await compareProjects(release, [first, second], missing);
+  assert.equal(start.projects[1].entries[0].change, "baseline");
+  assert.equal(start.shared.length, 1);
+  assert.equal(start.totals.listed, 2);
+  const lost = await compareProjects(
+    release,
+    [first, { ...second, cwd: join(cwd, "missing") }],
+    start,
+  );
+  assert.equal(lost.totals.inaccessible, 1);
+  assert.equal(lost.projects[1].entries, undefined);
+  assert.equal(lost.shared.length, 0);
+  commit("two");
+  const now = await compareProjects(release, [first, second], lost);
+  assert.equal(now.projects[0].entries[0].change, "unchanged");
+  assert.equal(now.projects[1].entries[0].change, "replaced");
+  assert.equal(now.totals.unmatched, 1);
+  assert.equal(now.distinct, 2);
+  const hidden = await compareProjects(
+    {
+      ...release,
+      rows: [{ ...release.rows[0], state: "withdrawn", path: "/hidden.jpg" }],
+    },
+    [first, second],
+    now,
+  );
+  assert.equal(hidden.totals.withdrawn, 1);
+  assert.equal(hidden.totals.unmatched, 1);
+  assert.equal(hidden.projects[0].entries[0].matches.length, 0);
+  assert.ok(!JSON.stringify(hidden).includes("hidden.jpg"));
+  await assert.rejects(compareProjects(release, [second, second]));
+  await assert.rejects(
+    compareProjects(release, [{ ...first, revision: "HEAD" }]),
+  );
+});
