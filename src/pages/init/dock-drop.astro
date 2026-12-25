@@ -24,6 +24,9 @@ const labels: Record<string,string> = {title:'Game title',intro:'Instructions',t
  <p>Links include every field above. Keep private details out of your game.</p>
  <div class="actions"><a class="button" id="try" href={source.origin} target="_blank" rel="noopener noreferrer">Play in a new tab ↗</a>
  <button type="button" id="save">Save route</button></div>
+ <label>Open a saved route<input type="file" id="open-route" accept=".json,application/json"/></label>
+ <button id="undo-route" type="button" hidden>Undo import</button>
+ <p id="route-status" role="status"></p>
  <h2>Build your own copy</h2>
  <p>Paste the request into Codex to build a local copy from the <a href={source.repository+'/tree/'+source.commit}>reviewed source</a>. You decide when to publish.</p>
  <button id="copy" type="button">Copy Codex request</button>
@@ -41,7 +44,42 @@ const manual=document.querySelector<HTMLTextAreaElement>('#manual')!;
 function route(){
  return JSON.stringify({version:1,app:'dock-drop',settings:Object.fromEntries(new FormData(form))});
 }
+const picker=document.querySelector<HTMLInputElement>('#open-route')!;
+const undo=document.querySelector<HTMLButtonElement>('#undo-route')!;
+const notice=document.querySelector<HTMLElement>('#route-status')!;
+let revision=0;
+function apply(settings:Record<string,string>){
+ for(const [key,value] of Object.entries(settings))
+  (form.elements.namedItem(key) as HTMLInputElement|HTMLSelectElement).value=value;
+ refresh();
+}
+picker.onchange=async()=>{
+ const file=picker.files?.[0];
+ picker.value='';
+ if(!file)return;
+ const current=++revision;
+ try{
+  if(file.size>16384)throw Error();
+  const data=JSON.parse(await file.text());
+  if(current!==revision)return;
+  if(!data || data.version!==1 || data.app!=='dock-drop' || Object.keys(data).length!==3 ||
+    !data.settings || Object.keys(data.settings).length!==Object.keys(manifest.configuration).length)throw Error();
+  for(const [key,field] of Object.entries(manifest.configuration)){
+   const value=data.settings[key];
+   if(typeof value!=='string'||('options' in field?!field.options.includes(value):
+    !value.trim()||value.length>field.maxLength||/[\u0000-\u001f\u007f]/.test(value)))throw Error();
+  }
+  const previous=JSON.parse(route()).settings;
+  apply(data.settings);
+  undo.hidden=false;
+  undo.onclick=()=>{apply(previous);notice.textContent='Previous route restored.';picker.focus()};
+  notice.textContent='Route loaded. Check the rules before playing. Editing ends undo.';
+ }catch{
+  if(current===revision)notice.textContent='Choose a Dock Drop version 1 file up to 16 KB. Your route is unchanged.';
+ }
+};
 function refresh(){
+ revision++;undo.hidden=true;undo.onclick=null;notice.textContent='';
  feedback.textContent='';manual.hidden=true;
  for(const input of form.querySelectorAll('input'))input.setCustomValidity(input.value.trim() && !/[\u0000-\u001f\u007f]/.test(input.value)?'':'Enter readable text.');
  const data=new FormData(form);
