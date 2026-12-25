@@ -6,7 +6,7 @@ export const houseRobot = {
   path: "/articles/house-is-the-robot",
   cover: "/articles/house-is-the-robot/cover.jpg",
   film: "/media-studio/watch/house-robot-master-e4d9137e.mp4",
-  vertical: "/media-studio/watch/house-robot-vertical-701fd367.mp4",
+  vertical: "/media-studio/watch/house-robot-vertical-4083e896.mp4",
   published: "2026-12-25",
 };
 

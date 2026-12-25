@@ -40,9 +40,9 @@ const files: Record<string, { type: string; key: string }> = {
     type: "video/mp4",
     key: "articles/house-is-the-robot/20261225/film-master-e4d9137e.mp4",
   },
-  "house-robot-vertical-701fd367.mp4": {
+  "house-robot-vertical-4083e896.mp4": {
     type: "video/mp4",
-    key: "articles/house-is-the-robot/20261225/film-vertical-701fd367.mp4",
+    key: "articles/house-is-the-robot/20261225/film-vertical-4083e896.mp4",
   },
   "house-robot-master-840cc974.mp4": {
     type: "video/mp4",
