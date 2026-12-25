@@ -26,7 +26,19 @@ import back from "../data/broadcast-kit-back-cue.json" with { type: "json" };
 import lock from "../data/broadcast-kit-lock-to-frame.json" with { type: "json" };
 import splice from "../data/broadcast-kit-edit-splice.json" with { type: "json" };
 
+// Browser metadata for exact released URLs. Unknown or replaced paths
+// stay out of frame and duration filters until measured.
+import playbackFacts from "../data/share-playback.json" with { type: "json" };
+
 export interface Media {
+  width?: number;
+  height?: number;
+  seconds?: number;
+  poster?: boolean;
+  recipe?: string;
+  sourceLicence?: string;
+  sourceManifest?: string;
+  kit?: string;
   title: string;
   project: string;
   kind: "image" | "video" | "audio";
@@ -43,6 +55,10 @@ export interface Media {
 }
 
 const playback: Record<string, [string, string]> = {
+  "tool-call-race": [
+    "/media-studio/watch/tool-call-race-feature-f7be2613.mp4",
+    "/articles/tool-call-race/feature.vtt",
+  ],
   "app-composer-tour": [
     appComposerTourMedia.film.url,
     appComposerTourMedia.captions.url,
@@ -69,6 +85,7 @@ const playback: Record<string, [string, string]> = {
   ],
 };
 const posters: Record<string, string> = {
+  "tool-call-race": "/articles/tool-call-race/feature-poster.jpg",
   "app-composer-tour": appComposerTourMedia.poster.url,
   "doom-edge": doomEdge.cover,
   "tinnitus-lab": tinnitusLabMedia.poster,
@@ -113,6 +130,9 @@ export function publishedMedia(
       href: "/share/artwork/" + a.assetId,
       thumb: a.thumbnailUrl.replace("https://composer.loftwah.com/", "/"),
       alt: a.alt,
+      kit: a.kitUrl ?? undefined,
+      width: a.original?.url === a.previewUrl ? a.original.width ?? undefined : undefined,
+      height: a.original?.url === a.previewUrl ? a.original.height ?? undefined : undefined,
       file: a.previewUrl.replace("https://composer.loftwah.com/", "/"),
       filenames: artworkFiles(a).map((f) => f.url.split("/").pop()!),
     }));
@@ -129,7 +149,7 @@ export function publishedMedia(
           : f.title,
     tags: [f.id],
     href: f.href,
-    file: playback[f.id]?.[0],
+    file: f.id === "creator-hub" ? f.href : playback[f.id]?.[0],
     captions: playback[f.id]?.[1],
     thumb: posters[f.id],
     social: f.id === "studio-social-kit",
@@ -162,6 +182,19 @@ export function publishedMedia(
     social: true,
   });
   videos.push(
+    {
+      title: "Tool Call Race · Portrait",
+      project: "app-composer",
+      kind: "video",
+      category: "Films",
+      detail: "The first four runs in 41 seconds.",
+      tags: ["tool-call-race", "short"],
+      href: "/demo/examples/tool-call-race#short-film",
+      file: "/media-studio/watch/tool-call-race-portrait-874c588d.mp4",
+      captions: "/articles/tool-call-race/portrait.vtt",
+      thumb: "/articles/tool-call-race/portrait-poster.jpg",
+      social: true,
+    },
     {
       title: bodyboarding.name + " · Short",
       project: "loftwah-pro-bodyboarding",
@@ -196,6 +229,9 @@ export function publishedMedia(
       href: splice.share,
       thumb: splice.preview.poster,
       file: splice.preview.path,
+      recipe: splice.masterRecipe,
+      sourceLicence: splice.licence,
+      sourceManifest: splice.sourceManifest,
     },
   );
   const sounds = new Map([
@@ -210,6 +246,10 @@ export function publishedMedia(
     kind: "audio",
     category: "Sound effects",
     file: a.master,
+    seconds: a.durationSeconds,
+    recipe: a.renderRecipe,
+    sourceLicence: a.licence,
+    sourceManifest: a.sourceManifest,
     detail:
       sounds.get(a.id) +
       " " +
@@ -241,7 +281,15 @@ export function publishedMedia(
     .map(({ item }) => item);
   for (let i = 0; i < videos.length; i++) mix.splice(1 + i * 6, 0, videos[i]!);
   for (let i = 0; i < audio.length; i++) mix.splice(8 + i * 15, 0, audio[i]!);
-  return mix;
+  return mix.map(measured);
+}
+
+function measured(item: Media): Media {
+  const facts: Record<string, number[]> = playbackFacts;
+  const values = item.file && facts[item.file];
+  if (!values) return item;
+  const [width, height, seconds] = values;
+  return { ...item, width, height, seconds };
 }
 
 export function combinedMedia(published: Media[], files: Media[]) {
@@ -309,7 +357,21 @@ export function mediaPage(all: Media[], params: URLSearchParams) {
   const project = get("project"),
     category = get("category"),
     tag = get("tag");
-  const matches = all.filter((m) => {
+  const frame = get("frame"), duration = get("duration"), has = get("has");
+  const properties = (m: Media) => {
+    if (frame) {
+      if (!m.width || !m.height) return false;
+      const shape = m.width === m.height ? "square" : m.width > m.height ? "landscape" : "portrait";
+      if (shape !== frame) return false;
+    }
+    if (duration && (!m.seconds || (duration === "short" ? m.seconds > 30 : duration === "minute" ? m.seconds > 60 : m.seconds <= 60))) return false;
+    if (has === "captions") return !!m.captions;
+    if (has === "kit") return !!m.kit;
+    if (has === "recipe") return !!m.recipe;
+    if (has === "cc0") return m.sourceLicence?.startsWith("CC0-1.0 ") === true;
+    return true;
+  };
+  const candidates = all.filter((m) => {
     if (
       (project && project !== m.project) ||
       (category && category !== m.category) ||
@@ -335,6 +397,7 @@ export function mediaPage(all: Media[], params: URLSearchParams) {
     );
     return query.every((w) => text.includes(w));
   });
+  const matches = candidates.filter(properties);
   const counts = {
     all: matches.length,
     image: 0,
@@ -349,8 +412,8 @@ export function mediaPage(all: Media[], params: URLSearchParams) {
   // A film stays one result in All. Its published poster can also be
   // opened directly in Images. Several cuts can share the same artwork.
   const images = matches.filter((m) => m.kind === "image");
-  const known = new Set(images.flatMap((m) => [m.file, m.thumb]));
-  for (const m of matches) {
+  const known = new Set(images.map((m) => m.file));
+  for (const m of candidates) {
     if (
       m.kind !== "video" ||
       m.category === "Web files" ||
@@ -359,7 +422,8 @@ export function mediaPage(all: Media[], params: URLSearchParams) {
     )
       continue;
     known.add(m.thumb);
-    images.push({
+    const poster = measured({
+      poster: true,
       title: m.title + " · Poster",
       project: m.project,
       category: m.category,
@@ -371,6 +435,7 @@ export function mediaPage(all: Media[], params: URLSearchParams) {
       thumb: m.thumb,
       alt: m.title,
     });
+    if (properties(poster)) images.push(poster);
   }
   counts.image = images.length;
   const kind = get("kind");

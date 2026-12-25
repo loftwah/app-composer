@@ -60,3 +60,26 @@ test("film posters open as images without repeating the film or leaking raw file
   const raw = webFile("/campaign/spin/wheel-demo-20261127d.mp4");
   assert.equal(mediaPage([raw], new URLSearchParams("kind=image")).total, 0);
 });
+
+test("poster identity follows the file even when a different original shares its thumbnail", () => {
+  const cuts = find("kind=video&q=tool+call+race").items;
+  assert.equal(cuts.length, 2);
+  const [wide, tall] = cuts.map(m => ({...m, href:"/same"}));
+  const posters = rows => mediaPage(rows, new URLSearchParams("kind=image")).items;
+  assert.deepEqual(posters([wide,tall]).map(m=>m.file), [wide.thumb,tall.thumb]);
+  assert.equal(posters([wide,{...tall,thumb:wide.thumb}]).length,1);
+  const alias = {...wide,kind:"image",file:"/another.jpg"};
+  assert.equal(posters([alias,wide]).length,2);
+  assert.equal(posters([{...alias,file:wide.thumb},wide]).length,1);
+});
+
+test("frame, duration and source filters use properties of the selected file", () => {
+  assert.equal(find("kind=video&frame=portrait&duration=short&project=spin&has=captions").total,1);
+  assert.equal(find("kind=video&frame=portrait&duration=minute&q=tool+call+race").total,1);
+  assert.equal(find("kind=image&frame=portrait&project=loftwah-pro-bodyboarding").total,0);
+  assert.equal(find("kind=image&has=captions").total,0);
+  assert.equal(find("kind=audio&has=cc0").total,4);
+  assert.equal(find("kind=audio&has=recipe").total,4);
+  assert.equal(find("kind=image&has=cc0").total,0);
+  assert.ok(find("has=kit").total>0);
+});

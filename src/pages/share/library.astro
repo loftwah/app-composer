@@ -25,7 +25,7 @@ const list=get('view')==='list';
 const facets=(key:'project'|'category')=>[...new Set(all.map(m=>m[key]))].sort();
 function href(change:Record<string,string>){
   const next=new URLSearchParams();
-  for(const key of ['project','q','category','tag','kind','sort','source','view']) if(get(key))next.set(key,get(key));
+  for(const key of ['project','q','category','tag','kind','sort','source','view','frame','duration','has']) if(get(key))next.set(key,get(key));
   for(const [key,value] of Object.entries(change)) if(value)next.set(key,value);else next.delete(key);
   return '/share/library'+(next.size?'?'+next:'');
 }
@@ -47,6 +47,17 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
     <select name="project" aria-label="Project"><option value="">All projects</option>{facets("project").map(p=><option selected={get("project")===p} value={p}>{artworkLabel(p)}</option>)}</select>
     <select name="category" aria-label="Category"><option value="">All categories</option>{facets("category").map(c=><option selected={get("category")===c}>{c}</option>)}</select>
     {['kind','view','source','tag','sort'].map(k=>get(k)&&<input type="hidden" name={k} value={get(k)}/>)}
+    <details class="filters" open={Boolean(get("frame")||get("duration")||get("has"))}>
+      <summary>More filters</summary>
+      <div>
+        {([
+          ["frame","Frame",[["","Any shape"],["landscape","Landscape"],["portrait","Portrait"],["square","Square"]]],
+          ["duration","Duration",[["","Any length"],["short","Up to 30 seconds"],["minute","Up to a minute"],["long","Over a minute"]]],
+          ["has","Includes",[["","Any files"],["captions","Captions"],["kit","Download kit"],["recipe","Render recipe"],["cc0","CC0 sound sources"]]],
+        ] as const).map(([name,label,choices])=><label>{label}<select name={name}>{choices.map(([value,text])=><option value={value} selected={get(name)===value}>{text}</option>)}</select></label>)}
+      </div>
+      <p>Filters use recorded file details. A source licence only covers that source. Check the finished work before reuse.</p>
+    </details>
     <button class="button">Search</button>
   </form>
   <div class="toolbar">
@@ -72,15 +83,23 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
       <div class="info">
         <div class="byline"><a href={href({project:m.project})}>{artworkLabel(m.project)}</a> · {m.kind}</div>
         <h2><a href={m.href}>{m.title}</a></h2>
+        {(m.width || m.seconds || m.captions) && <div class="facts">{[m.width && m.height && m.width+" × "+m.height,m.seconds && Number(m.seconds.toFixed(2))+" s",m.captions && "CC"].filter(Boolean).join(" · ")}</div>}
         {list&&<p>{m.detail}</p>}
         <details><summary>Details</summary>
           {!list&&<p>{m.detail}</p>}
           <div class="tags">{m.tags.map(tag=><a href={href({tag})}>#{tag}</a>)}</div>
           {m.file && m.kind==='audio'&&<audio controls preload="none" src={m.file} aria-label={m.title}/>}
-          {m.file && <a href={m.file}>Open {m.kind} file</a>}
+          <div class="tags">
+            {m.file && <a href={m.file}>Open {m.poster?"poster":m.kind} file</a>}
+            {m.captions && <a href={m.captions}>Captions</a>}
+            {m.kit && <a href={m.kit}>Download kit</a>}
+            {m.recipe && <a href={m.recipe}>Render recipe</a>}
+            {m.sourceManifest && <a href={m.sourceManifest}>{m.sourceLicence}</a>}
+          </div>
+          {m.recipe && <p>Check rights for the finished work separately.</p>}
         </details>
       </div>
-      <button type="button" data-copy={m.href} aria-label={'Copy link to '+m.title} title="Copy link"><Link2 size={17}/></button>
+      <button type="button" data-copy={m.poster?m.file:m.href} aria-label={(m.poster?'Copy poster link for ':'Copy link to ')+m.title} title={m.poster?"Copy poster link":"Copy link"}><Link2 size={17}/></button>
     </article>)}
   </div>
   <nav class="pages" aria-label="Results">
@@ -232,6 +251,12 @@ header,.toolbar,nav,form,.tags{display:flex;align-items:center;flex-wrap:wrap;ga
 header,.toolbar{justify-content:space-between}
 h1{font-size:clamp(2.25rem,5vw,4.4rem);letter-spacing:-.04em;line-height:1.08;margin:0}
 form input,select{min-height:46px;border:1px solid color-mix(in srgb,var(--color-foreground) 40%,transparent);border-radius:10px;background:var(--color-surface);color:inherit;font:inherit;padding:.65rem;min-width:0}
+.filters{flex-basis:100%;order:5;grid-column:1/-1;margin:0;min-width:0}
+.filters summary{width:fit-content;cursor:pointer;font-weight:600;padding:.55rem 0}
+.filters>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem}
+.filters label{display:grid;gap:.3rem;font-weight:600}
+.filters select{width:100%;max-width:none}
+.filters p,.facts{color:var(--color-muted);font-size:.875rem}
 form input{flex:3 1 20rem}select{flex:1 1 10rem;max-width:23rem}
 .toolbar nav,.sources{gap:.2rem}
 .toolbar a,.sources a,button[data-copy]{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:42px;padding:.5rem .7rem;border-radius:9px;color:inherit;font-weight:600;text-decoration:none}
