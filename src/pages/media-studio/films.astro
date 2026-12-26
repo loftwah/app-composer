@@ -1,4 +1,5 @@
 ---
+import MossReplay from "../../components/MossReplay.astro";
 import Base from '../../layouts/Base.astro';
 import ShareFilmFeedback from '../../components/ShareFilmFeedback.astro';
 import ShareFilmVotes from '../../components/ShareFilmVotes.astro';
@@ -90,6 +91,7 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
         <nav class="film-links" aria-label="Linkarooie workshop">
           <a href={paperworkSource.origin + '/?sample=workshop'}>Fill the Moss workshop ballot</a>
           <a href={depotArticle + '#four-deliveries'}>Who stole Moss’s click?</a>
+          <a href="#moss-replay">Check your workshop receipt</a>
         </nav>
       </li>
       <li><a href="/pitch/briefing#watch">From Idea to Operation</a><p>6 min 41 sec · A NotebookLM explainer on the App Composer vision</p></li>
@@ -107,6 +109,7 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
     {!canReview && <p>Private feedback is for invited collaborators. <a href="/_emdash/admin/login?redirect=/media-studio/films">Invited sign-in</a></p>}
   </section>
 
+  <MossReplay />
   <section class="film-library" id="studio-showcase-films" aria-labelledby="showcase-films-title">
     <h2 id="showcase-films-title">Made in Media Studio</h2>
     <article class="motion-story" aria-labelledby="motion-story-title">
