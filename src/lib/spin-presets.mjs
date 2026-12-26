@@ -191,14 +191,17 @@ export function findWheels(query = '', group = '') {
   function rank(wheel) {
     const title = fold(wheel.label);
     if (title === needle || wheel.id === needle) return 0;
-    if (title.startsWith(needle) || fold(wheel.question).replace(/[?!]+$/, '') === needle) return 1;
-    if (wheel.entries.some(entry => fold(entry) === needle)) return 2;
-    if (title.includes(needle)) return 2;
-    if (fold(wheel.question).includes(needle) || suggestions[wheel.id]?.includes(needle)) return 3;
+    const question = fold(wheel.question);
+    if (title.startsWith(needle) || question.replace(/[?!]+$/, '') === needle) return 1;
+    if (title.includes(needle) || wheel.entries.some(entry => fold(entry) === needle)) return 2;
+    if (question.includes(needle) || suggestions[wheel.id]?.includes(needle)) return 3;
     return 4;
   }
   const matches = wheels.filter(wheel => (!group || group === wheel.group) && tags.every(tag=>wheel.tags.includes(tag))
     && (!needle || terms.every((term, i) => words[i] ? words[i].test(searchText(wheel)) : searchText(wheel).includes(term))));
-  if (!needle && group) return matches;
-  return matches.sort((a,b) => (needle && rank(a) - rank(b)) || priority.get(a.id) - priority.get(b.id));
+  if ((!needle && group) || matches.length < 2) return matches;
+  // Calculate relevance once per match. Priority remains the tie-breaker.
+  if (!needle) return matches.sort((a,b) => priority.get(a.id) - priority.get(b.id));
+  const ranks = new Map(matches.map(wheel => [wheel.id, rank(wheel)]));
+  return matches.sort((a,b) => ranks.get(a.id) - ranks.get(b.id) || priority.get(a.id) - priority.get(b.id));
 }

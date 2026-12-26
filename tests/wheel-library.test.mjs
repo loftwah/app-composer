@@ -19,3 +19,13 @@ test("all discoverable presets have distinct playable choices and a stable link 
     assert.match(wheel.id, /^[a-z0-9-]+$/);
   }
 });
+
+test("broad wheel searches preserve priority ties and do not carry ranks into the next query", () => {
+  const ids = query => findWheels(query).map(wheel => wheel.id);
+  const initial = ids("pizza");
+  assert.ok(initial.indexOf("dinner") >= 0);
+  assert.ok(initial.indexOf("takeaway") > initial.indexOf("dinner"));
+  assert.deepEqual(ids("s"), ids("S?"));
+  assert.deepEqual(ids("pizza"), initial);
+  assert.equal(new Set(initial).size, initial.length);
+});
