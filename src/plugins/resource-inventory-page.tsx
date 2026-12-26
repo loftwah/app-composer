@@ -18,6 +18,7 @@ import {
   launcherWorkspaceHref,
 } from "../lib/launcher-recents.ts";
 import { workspaceSelection, confirmWorkspace } from "./stacks/workspace-scope";
+import { ServiceOwnership } from "./service-ownership-page";
 import { ProviderCheckPanel } from "./provider-check-panel";
 import { focusStoredRecord } from "./record-anchor";
 import { InvitationCheck } from "./invitation-check";
@@ -249,8 +250,8 @@ export function ResourceInventory({
           <p>
             See the app resources Composer has recorded for this workspace,
             which saved stacks use them, and their last confirmed settings and
-            actions. This read-only screen is separate from the public Resources
-            library.
+            actions. Review service ownership here. Only workspace owners can
+            assign responsibility.
           </p>
         </div>
         <button
@@ -321,6 +322,12 @@ export function ResourceInventory({
       <p className="ri-status" role="status">
         {busy ? "Reading this workspace’s recorded resources…" : ""}
       </p>
+      {snapshot && !snapshot.synthetic && (
+        <ServiceOwnership
+          key={snapshot.workspace.id}
+          workspace={snapshot.workspace.id}
+        />
+      )}
       <p className="ri-boundary">
         The saved inventory does not create, change, tag or retire Cloudflare
         resources, and it sends no app request. Provider tags remain unverified
