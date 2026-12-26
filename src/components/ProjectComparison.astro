@@ -1,0 +1,138 @@
+<details id="project-comparison">
+  <summary>Compare a project report</summary>
+  <p>Choose a <a href="https://github.com/loftwah/app-composer/blob/main/docs/share-file-check.md">project or Studio report</a> to see where each file appears in this release. Only the release list is fetched. Your report stays on this device.</p>
+  <label>Project report (JSON, up to 32 MiB)<input id="project-report" type="file" accept=".json,application/json" /></label>
+  <p role="status" id="comparison-status"></p>
+  <section hidden id="comparison-results" aria-label="Project comparison">
+    <div class="filters">
+      <label>Source project<select id="comparison-project"></select></label>
+      <label>Match<select id="comparison-filter"></select></label>
+      <label>Find a name or SHA-256<input type="search" id="comparison-search" autocomplete="off" /></label>
+    </div>
+    <p id="comparison-count" aria-live="polite"></p>
+    <div id="comparison-files"></div>
+    <button type="button" id="comparison-more">Show more files</button>
+    <button type="button" id="comparison-clear">Close report</button>
+  </section>
+</details>
+<script>
+import {compareInventory} from "../lib/share-project-coverage.ts";
+const root = document.querySelector<HTMLDetailsElement>("#project-comparison")!;
+const picker = root.querySelector<HTMLInputElement>("#project-report")!;
+const status = root.querySelector<HTMLElement>("#comparison-status")!;
+const results = root.querySelector<HTMLElement>("#comparison-results")!;
+const project = root.querySelector<HTMLSelectElement>("#comparison-project")!;
+const filter = root.querySelector<HTMLSelectElement>("#comparison-filter")!;
+const search = root.querySelector<HTMLInputElement>("#comparison-search")!;
+const count = root.querySelector<HTMLElement>("#comparison-count")!;
+const list = root.querySelector<HTMLElement>("#comparison-files")!;
+const more = root.querySelector<HTMLButtonElement>("#comparison-more")!;
+const clear = root.querySelector<HTMLButtonElement>("#comparison-clear")!;
+const labels:Record<string,string> = {listed:"In Share",changed:"Digest changed",unlisted:"Outside Share",withdrawn:"Hidden from gallery",unmatched:"No match",duplicates:"Identical files",description:"Missing description"};
+let data:ReturnType<typeof compareInventory>|undefined;
+let limit = 12;
+const node = (tag:string,text:string) => {
+  const n = document.createElement(tag);
+  n.textContent=text;
+  return n;
+};
+function render(){
+  if(!data)return;
+  const q=search.value.trim().toLowerCase();
+  const totals=new Map<string,number>();
+  const matches:typeof data.files=[];
+  let scope=0;
+  for(const f of data.files){
+    if(project.value && f.project!==project.value)continue;
+    if(q && !f.path.toLowerCase().includes(q) && !f.sha.includes(q) && !f.matches.some(m=>m.uses.some(u=>!u.hidden&&u.title.toLowerCase().includes(q))))continue;
+    scope++;
+    const keys=[f.state];
+    if(f.missingDescription)keys.push("description");
+    if(data.copies.get(f.sha)!>1)keys.push("duplicates");
+    for(const key of keys)totals.set(key,(totals.get(key)??0)+1);
+    if(!filter.value||keys.includes(filter.value))matches.push(f);
+  }
+  for(const option of filter.options)option.textContent=(labels[option.value]??"All files")+" ("+(option.value?(totals.get(option.value)??0):scope)+")";
+  count.textContent=matches.length ? "Showing "+Math.min(limit,matches.length)+" of "+matches.length+" files." : "No files match these filters.";
+  list.replaceChildren();
+  for(const f of matches.slice(0,limit)){
+    const card=document.createElement("article");
+    const copies=data.copies.get(f.sha)!;
+    card.append(node("strong",labels[f.state]+" · "+f.project),node("p",f.path));
+    const detail=document.createElement("details");
+    detail.append(node("summary","Source and matches"+(copies>1?" · "+copies+" identical files":"")),node("p","Revision "+data.projects.get(f.project)),node("code",f.sha));
+    for(const m of f.matches){
+      detail.append(node("p",m.project+" · "+m.path));
+      for(const u of m.uses){
+        if(u.hidden)continue;
+        const line=node("p",[u.title,u.role,u.version,u.credit,!u.description.trim()&&"Missing description"].filter(Boolean).join(" · "));
+        detail.append(line);
+      }
+    }
+    card.append(detail);
+    list.append(card);
+  }
+  more.hidden=matches.length<=limit;
+}
+function reset(){
+  data=undefined;
+  list.replaceChildren();
+  project.replaceChildren();
+  filter.replaceChildren();
+  count.textContent=status.textContent=search.value=picker.value="";
+  results.hidden=true;
+  limit=12;
+}
+window.addEventListener("pagehide",reset);
+clear.onclick=()=>{reset();picker.focus()};
+more.onclick=()=>{
+  const first=limit;
+  limit+=12;
+  render();
+  list.children[first]?.querySelector("summary")?.focus();
+};
+for(const control of [project,filter,search])control.oninput=()=>{limit=12;render()};
+picker.onchange=async()=>{
+  const file=picker.files?.[0];
+  if(!file)return;
+  picker.disabled=true;
+  status.textContent="Checking the current release…";
+  try{
+    if(file.size>32*1024*1024)throw Error();
+    const input=JSON.parse(await file.text());
+    const response=await fetch("?download=1",{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
+    if(!response.ok){reset();status.textContent="Check your sign-in and reopen Release files.";return}
+    const current=await response.json();
+    if(current.revision!==document.querySelector<HTMLElement>("#release-file")?.dataset.revision){
+      reset();status.textContent="The release changed. Refresh before comparing.";return;
+    }
+    const next=compareInventory(input,current);
+    reset();
+    data=next;
+    project.add(new Option("All scanned projects",""));
+    for(const name of data.projects.keys())project.add(new Option(name,name));
+    filter.add(new Option("All files",""));
+    for(const [key,label] of Object.entries(labels))filter.add(new Option(label,key));
+    status.textContent=(data.stale?"This report is from another release. Matches use this page’s release. ":"")+
+      data.files.length+" source files across "+data.projects.size+" projects. "+
+      (data.unavailable.length?"Couldn’t check "+data.unavailable.join(", ")+". ":"")+
+      "Matching bytes don’t grant reuse rights.";
+    results.hidden=false;
+    render();
+  }catch{
+    status.textContent="Couldn’t compare this report. Check the JSON and your connection."+(data?" The earlier comparison is still open.":"");
+  }finally{picker.value="";picker.disabled=false}
+};
+</script>
+<style>
+#project-comparison{overflow-wrap:anywhere;margin-block:1rem}
+summary{cursor:pointer;padding-block:.75rem;font-weight:650;min-height:44px}
+label{display:grid;gap:.5rem;min-width:0}
+input,select,button{min-width:0;max-width:100%;min-height:44px;color:inherit;font:inherit}
+button,select,input[type=search]{background:var(--color-surface);border-radius:10px;border:1px solid color-mix(in srgb,currentColor 40%,transparent);padding:.55rem .75rem}
+button{cursor:pointer;margin:.5rem .3rem .5rem 0}
+.filters{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+#comparison-files :global(article){border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-block:1rem .5rem}
+#comparison-files :global(p){margin-block:.4rem}
+#comparison-files :global(summary){cursor:pointer;padding-block:.65rem;min-height:44px}
+</style>
