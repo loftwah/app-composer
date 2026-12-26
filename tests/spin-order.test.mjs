@@ -4,6 +4,7 @@ import {
   splitTeams,
   readNames,
   remaining,
+  withoutPreviousPicks,
   restoreOrder,
   drawOrder,
   orderText,
@@ -64,4 +65,14 @@ test('invalid saved team labels or partial team limits cannot be resumed', () =>
   for (const teams of [[], ['A'], ['A', 'a'], ['A', 'B', 'C', 'D'], null, 42])
     assert.equal(restoreOrder({ ...start, teams }), null);
   assert.equal(restoreOrder({ ...start, teams: ['A', 'B'], limit: 2 }), null);
+});
+
+test('previous picks follow names through edits but never apply to a team allocation', () => {
+  const previous = { entries: ['Café', 'Tea', 'Rail'], picks: [2, 0], limit: 2 };
+  const choices = ['rail', 'Train', 'CAFE\u0301', 'Tea', 'Railway'];
+  assert.deepEqual(withoutPreviousPicks(choices, previous), ['Train', 'Tea', 'Railway']);
+  assert.deepEqual(withoutPreviousPicks(choices, { ...previous, teams: ['A', 'B'], limit: 3 }), choices);
+  assert.deepEqual(withoutPreviousPicks(choices, null), choices);
+  assert.equal(choices.length, 5);
+  assert.deepEqual(previous.picks, [2, 0]);
 });

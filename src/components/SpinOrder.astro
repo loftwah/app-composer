@@ -25,6 +25,8 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
       <output data-order-count></output>
       <button type="button" data-order-clear>Clear list</button>
     </div>
+    <button type="button" data-order-skip hidden aria-pressed="false" aria-describedby="order-skipping">Skip previous picks</button>
+    <output id="order-skipping" data-order-skipping></output>
     <button type="button" data-order-pass>Pass the phone · Pick together</button>
     <div class="row" data-order-size>
       <label for="order-limit">How many?</label>
@@ -187,7 +189,7 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
     margin:0;background:#2f1959;border:1px solid #ae95f5;border-radius:12px;
     color:white;font-size:.92rem;font-weight:700;padding:6px 12px;box-sizing:border-box;
   }
-  :global(.spin[data-spin]) [data-order] button:enabled:hover {background:#55309a}
+  :global(.spin[data-spin]) [data-order] button:enabled:hover:not([aria-pressed=true]) {background:#55309a}
   :global(.spin[data-spin]) [data-order] button.main {background:#5bfff1;color:#1b0837;border-color:#affff8;font-weight:850}
   :global(.spin[data-spin]) [data-order] button.main:hover {background:white}
   :global(.spin[data-spin]) [data-order] button:disabled {opacity:.6}

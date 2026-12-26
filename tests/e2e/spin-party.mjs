@@ -71,6 +71,39 @@ try {
     await at('results').locator('li').nth(1).waitFor();
     assert.deepEqual((await at('results').locator('li').allTextContents()).sort(), entries.slice(3).sort());
     await press('edit');
+    // A new group can leave last time's picks out without changing the old draw.
+    const previous = await page.evaluate(() => sessionStorage.getItem('spin-order-v1'));
+    await press('skip');
+    await at('skip').hover();
+    assert.equal(
+      await at('skip').evaluate((el) => getComputedStyle(el).backgroundColor),
+      await at('single').evaluate((el) => getComputedStyle(el).backgroundColor),
+    );
+    assert(await at('pass').isDisabled());
+    assert(await at('start').isDisabled());
+    assert.match(await at('error').innerText(), /at least two/);
+    const changed = ['RICE SCOOP', 'Sunbury', 'Squires Loft', 'Gisborne', 'Woodend'];
+    await at('list').fill(changed.join('\n'));
+    assert.equal(await at('skip').getAttribute('aria-pressed'), 'true');
+    assert.match(await at('skipping').innerText(), /2 skipped · 3 left/);
+    assert.equal(await at('limit').locator('option').count(), 3);
+    await press('skip');
+    assert.equal(await at('limit').locator('option').count(), 5);
+    assert.equal(await at('list').inputValue(), changed.join('\n'));
+    await press('skip');
+    await press('pass');
+    await at('people').selectOption('2');
+    await press('begin');
+    assert.deepEqual(await options.allTextContents(), ['Sunbury', 'Gisborne', 'Woodend']);
+    await press('commit');
+    await press('ready');
+    await press('commit');
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('spin-order-v1')), previous);
+    await press('revise');
+    await press('split');
+    assert(await at('skip').isHidden());
+    await press('single');
+    assert.equal(await at('skip').getAttribute('aria-pressed'), 'false');
     const large = Array.from({ length: 160 }, (_, i) => 'Workshop ' + i + ' ' + 'x'.repeat(40));
     await at('list').fill(large.join('\n'));
     await press('pass');

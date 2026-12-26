@@ -40,6 +40,15 @@ export function restoreOrder(value) {
   return { entries: valid.entries, limit, picks };
 }
 
+// Use the same spelling rules as readNames. Indexes belong to the old draw,
+// so editing or reordering the new list must never exclude a different choice.
+export function withoutPreviousPicks(entries, previous) {
+  if (!previous?.picks.length || previous.teams) return entries;
+  const key = (label) => label.trim().normalize('NFC').toLocaleLowerCase('en-AU');
+  const picked = new Set(previous.picks.map((index) => key(previous.entries[index])));
+  return entries.filter((entry) => !picked.has(key(entry)));
+}
+
 export function remaining({ entries, picks }) {
   const drawn = new Set(picks);
   return entries.map((_, i) => i).filter((i) => !drawn.has(i));

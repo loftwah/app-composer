@@ -1,6 +1,6 @@
 import { mountParty } from './spin-party.mjs';
 import { mountOrderFiles } from './spin-order-files.mjs';
-import { splitTeams, drawOrder, orderText, readNames, remaining, restoreOrder } from '../lib/spin-order.mjs';
+import { splitTeams, drawOrder, orderText, readNames, remaining, restoreOrder, withoutPreviousPicks } from '../lib/spin-order.mjs';
 import { paintSpinWheel, spinAngleAt, spinDistance, winnerAngle } from './spin-wheel.mjs';
 import { paintSlots } from './spin-slots.mjs';
 
@@ -18,6 +18,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
   const game = find('game');
   const list = find('list');
   const limit = find('limit');
+  const skip = find('skip');
   const canvas = find('canvas');
   const ctx = canvas.getContext('2d');
   const next = find('next');
@@ -45,10 +46,23 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
   summary();
 
   function validate() {
-    const { entries, error } = readNames(list.value);
+    const { entries: listed, error } = readNames(list.value);
+    const fresh = listed && !teamMode ? withoutPreviousPicks(listed, state) : listed;
+    const matches = listed ? listed.length - fresh.length : 0;
+    const skipping = matches > 0 && skip.getAttribute('aria-pressed') === 'true';
+    const available = skipping ? fresh : listed;
+    const entries = available?.length >= 2 ? available : undefined;
     const n = entries?.length ?? 0;
-    find('count').textContent = n ? n + ' choices' : '';
-    find('error').textContent = list.value.trim() ? (error ?? '') : '';
+    skip.hidden = !matches;
+    find('count').textContent = listed ? listed.length + ' choices' : '';
+    find('skipping').textContent = !matches
+      ? ''
+      : skipping
+        ? matches + ' skipped · ' + fresh.length + ' left for this draw.'
+        : matches + (matches === 1 ? ' choice was' : ' choices were') + ' picked in the previous draw.';
+    find('error').textContent = skipping && !n
+      ? 'Add more choices or turn off Skip previous picks. You need at least two.'
+      : list.value.trim() ? (error ?? '') : '';
     find('pass').hidden = teamMode;
     find('pass').disabled = !n;
     find('size').hidden = teamMode;
@@ -77,11 +91,16 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     if (Number(before) < n && before) limit.value = before;
     return teamError ? undefined : entries;
   }
+  skip.onclick = () => {
+    skip.setAttribute('aria-pressed', String(skip.getAttribute('aria-pressed') !== 'true'));
+    validate();
+  };
   find('single').onclick = () => {
     teamMode = false;
     validate();
   };
   find('split').onclick = () => {
+    skip.setAttribute('aria-pressed', 'false');
     teamMode = true;
     validate();
   };
@@ -92,6 +111,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     validate();
   };
   function edit(entries) {
+    skip.setAttribute('aria-pressed', 'false');
     teamMode = Boolean(state?.teams);
     names.value = (state?.teams ?? ['Team 1', 'Team 2']).join('\n');
     list.value = entries.join('\n');
