@@ -189,33 +189,31 @@ export async function privateOutcomeReport(
     priorFrom = shift(priorTo, -days + 1),
     retainedFrom = shift(today, -OUTCOME_RETENTION_DAYS + 1);
   const traffic = input.traffic ?? "unclassified";
-  const scopeValues = [
-    workspace,
-    input.stack ?? "",
-    input.instance ?? "",
-    traffic,
-  ];
-  const scope = `workspace_id=? AND (?='' OR stack_id=?) AND (?='' OR instance_id=?) AND (?='all' OR traffic=?)`;
-  const values = [
-    scopeValues[0],
-    scopeValues[1],
-    scopeValues[1],
-    scopeValues[2],
-    scopeValues[2],
-    scopeValues[3],
-    scopeValues[3],
-  ];
+  // With one stack selected, probe the existing (workspace_id, day, stack_id)
+  // index for each retained UTC day instead of scanning every stack in range.
+  const stackValues = input.stack ? [input.stack] : [];
+  const windowScope = input.stack
+    ? "stack_id=? AND day IN (SELECT value FROM json_each(?))"
+    : "day>=? AND day<=?";
+  const scope = `workspace_id=? AND (?='' OR instance_id=?) AND (?='all' OR traffic=?) AND ${windowScope}`;
+  function values(start: string, end: string) {
+    const first = start > retainedFrom ? start : retainedFrom;
+    const window = input.stack
+      ? [input.stack, JSON.stringify(dateRange(first, end))]
+      : [first, end];
+    return [workspace, input.instance ?? "", input.instance ?? "", traffic, traffic, ...window];
+  }
   const rowQuery = db
     .prepare(
-      `SELECT day,event,SUM(n) AS n FROM creator_outcome_daily WHERE ${scope} AND day>=? AND day<=? GROUP BY day,event ORDER BY day,event`,
+      `SELECT day,event,SUM(n) AS n FROM creator_outcome_daily WHERE ${scope} GROUP BY day,event ORDER BY day,event`,
     )
-    .bind(...values, priorFrom > retainedFrom ? priorFrom : retainedFrom, to);
+    .bind(...values(priorFrom, to));
   const coverageQuery = db
     .prepare(
-      `SELECT event,MIN(day) AS first FROM creator_outcome_daily WHERE ${scope} AND day>=? AND day<=? GROUP BY event`,
+      `SELECT event,MIN(day) AS first FROM creator_outcome_daily WHERE ${scope} GROUP BY event`,
     )
-    .bind(...values, retainedFrom, today);
-  const snapshotScope = `s.workspace_id=? AND (?='' OR s.id=?) AND (?='' OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(p.document_json) THEN p.document_json ELSE '{}' END,'$.instances') i WHERE json_extract(i.value,'$.id')=?))`;
+    .bind(...values(retainedFrom, today));
+  const snapshotScope = `s.workspace_id=? ${input.stack ? "AND s.id=?" : ""} AND (?='' OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(p.document_json) THEN p.document_json ELSE '{}' END,'$.instances') i WHERE json_extract(i.value,'$.id')=?))`;
   const snapshotQuery = db
     .prepare(
       `SELECT substr(p.published_at,1,10) AS day,COUNT(*) AS n FROM creator_stack_publications p JOIN creator_stacks s ON s.id=p.stack_id
@@ -223,8 +221,7 @@ export async function privateOutcomeReport(
     )
     .bind(
       workspace,
-      input.stack ?? "",
-      input.stack ?? "",
+      ...stackValues,
       input.instance ?? "",
       input.instance ?? "",
       priorFrom,
@@ -232,10 +229,10 @@ export async function privateOutcomeReport(
     );
   const targetQuery = db
     .prepare(
-      `SELECT stack_id AS stack,instance_id AS instance,event,SUM(n) AS n FROM creator_outcome_daily WHERE ${scope} AND day>=? AND day<=?
+      `SELECT stack_id AS stack,instance_id AS instance,event,SUM(n) AS n FROM creator_outcome_daily WHERE ${scope}
     GROUP BY stack_id,instance_id,event ORDER BY n DESC,stack_id,instance_id,event LIMIT 40`,
     )
-    .bind(...values, from > retainedFrom ? from : retainedFrom, to);
+    .bind(...values(from, to));
   // Metrics, coverage, history and targets share one D1 transaction snapshot.
   // A new arrival cannot create a target that is absent from the metric total.
   const batch = await db.batch([
