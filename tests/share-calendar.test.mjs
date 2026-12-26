@@ -2047,3 +2047,15 @@ test("native and Intl local schedules agree across folds, gaps, leap days and UT
   }
   assert.equal(melbourneLocalInstant("2027-04-04T02:30"),"2027-04-03T16:30:00.000Z");
 });
+
+test("calendar labels follow the Melbourne clock change across alternating zones", () => {
+  const first = "2027-04-03T15:30:00Z";
+  const second = "2027-04-03T16:30:00Z";
+  assert.match(localTimeLabel(first), /^2027\/04\/04 02:30 /);
+  assert.match(localTimeLabel(first, "UTC"), /^2027\/04\/03 15:30 /);
+  assert.match(localTimeLabel(first, "Asia/Kathmandu"), /^2027\/04\/03 21:15 /);
+  assert.match(localTimeLabel(second), /^2027\/04\/04 02:30 /);
+  assert.notEqual(localTimeLabel(first), localTimeLabel(second));
+  assert.equal(localTimeLabel("invalid"), "Unknown time");
+  assert.throws(() => localTimeLabel(first, "invalid/zone"), RangeError);
+});

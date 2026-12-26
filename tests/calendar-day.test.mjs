@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { melbournePublication } from '../src/lib/calendar-day.ts';
+import { calendarFormatter, melbournePublication } from '../src/lib/calendar-day.ts';
 
 test('RSS dates use Melbourne midnight on both sides of the clock changes', () => {
   for (const runtime of [null, globalThis.Temporal]) {
@@ -17,4 +17,14 @@ test('RSS dates use Melbourne midnight on both sides of the clock changes', () =
       assert.throws(() => melbournePublication(day, runtime), RangeError);
     }
   }
+});
+
+test('only Melbourne and UTC reuse formatters within each calendar format', () => {
+  const formatter = calendarFormatter('en-CA', { hour: '2-digit' });
+  for (const zone of ['UTC', 'Australia/Melbourne']) {
+    assert.equal(formatter(zone), formatter(zone));
+    assert.equal(formatter(zone).resolvedOptions().timeZone, zone);
+  }
+  assert.notEqual(formatter('Asia/Kathmandu'), formatter('Asia/Kathmandu'));
+  assert.throws(() => formatter('invalid/zone'), RangeError);
 });

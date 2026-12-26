@@ -4,6 +4,7 @@
 // copied/downloaded/exported by the owner. The separate Bluesky delivery
 // module records a provider receipt only after an explicit send of an exact
 // approval; this contract stores no credential or token.
+import { calendarFormatter, zonedParts, wallClockInstants } from "./calendar-day.ts";
 import { z } from "zod";
 import { blueskyObservationSchema, type BlueskyObservation } from "./bluesky-observation-contract.ts";
 import { shareCalendarEntry } from "./share-calendar-entry.ts";
@@ -1299,28 +1300,28 @@ export function sqliteInstant(value: unknown): string {
   return Number.isFinite(time) ? new Date(time).toISOString() : "";
 }
 
+const labelFormatter = calendarFormatter("en-AU", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZoneName: "short",
+});
+
 export function localTimeLabel(
   value: string,
   timeZone = "Australia/Melbourne",
 ): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Unknown time";
-  const parts = new Intl.DateTimeFormat("en-AU", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZoneName: "short",
-  }).formatToParts(date);
+  const parts = labelFormatter(timeZone).formatToParts(date);
   const part = (type: string) =>
     parts.find((entry) => entry.type === type)?.value ?? "";
   return `${part("year")}/${part("month")}/${part("day")} ${part("hour")}:${part("minute")} ${part("timeZoneName")}`;
 }
 
-import { zonedParts, wallClockInstants } from "./calendar-day.ts";
 export { wallClockInstants };
 
 export function melbourneLocalInstant(value: string): string | null {
