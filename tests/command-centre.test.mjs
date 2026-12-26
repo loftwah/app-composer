@@ -2847,6 +2847,23 @@ test("the Pulse board keeps the existing counts, tabs and empty state", async (t
   assert.doesNotMatch(emptyDelivery, /cc-forecast-band/);
 });
 
+test("the Plan lens keeps UTC update times separate from milestone dates across renders", async (t) => {
+  const { report } = await readNormal();
+  const board = (await loadCommandCentrePage(t)).CommandCentreBoard;
+  const item = report.repo.plan.items.find(issue => issue.milestone);
+  for (const instant of ["2024-02-29T23:55:00Z", "2025-01-01T00:05:00Z"]) {
+    item.updatedAt = instant;
+    item.milestone.dueOn = instant;
+    const html = renderBoard(board, report, "plan");
+    const date = new Date(instant);
+    const fields = { year: "numeric", month: "short", day: "2-digit", timeZone: "UTC" };
+    assert.ok(html.includes("Due " + new Intl.DateTimeFormat("en-AU", fields).format(date)));
+    assert.ok(html.includes("Updated " + new Intl.DateTimeFormat("en-AU", {
+      ...fields, hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "short",
+    }).format(date)));
+  }
+});
+
 test("the Plan lens shows explicit relationships and an accessible table", async (t) => {
   const { report } = await readNormal();
   const board = (await loadCommandCentrePage(t)).CommandCentreBoard;
