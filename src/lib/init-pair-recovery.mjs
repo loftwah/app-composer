@@ -5,7 +5,11 @@ import { selectedSources } from "./app-settings.mjs";
 import { validateSpec } from "./spec.mjs";
 
 const pairs = [
-  // 0cbd713c, 5fd78ccf, f7ddb3ea and d96af683 respectively.
+  // d42687ff, 0cbd713c, 5fd78ccf, f7ddb3ea and d96af683 respectively.
+  [
+    "0709b77a4d78699d70eec90114d9c377793f0515",
+    "ee60f8574e545606712919bbb57f4ba742ff4388",
+  ],
   [
     "0709b77a4d78699d70eec90114d9c377793f0515",
     "d871cba6cc21f6c0ae8ab29ac8cf7f1f2bf1d15d",

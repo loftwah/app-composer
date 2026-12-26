@@ -31,3 +31,21 @@ test("unknown schema, contract, source, extra data and unreviewed combinations c
     assert.equal(reviewPairUpgrade(input), null);
   }
 });
+
+test("the last live pair can be reviewed together but cannot be mixed with newer pins", () => {
+  const previous = structuredClone(prior);
+  previous.sources[1].commit = "ee60f8574e545606712919bbb57f4ba742ff4388";
+  assert.throws(() => validateSpec(previous));
+  const { candidate, changes } = reviewPairUpgrade(previous);
+  assert.deepEqual(candidate, creatorHubEventSpec());
+  assert.deepEqual(
+    changes.map((change) => change.from),
+    previous.sources.map((source) => source.commit),
+  );
+  for (const index of [0, 1]) {
+    const mixed = structuredClone(previous);
+    mixed.sources[index] = candidate.sources[index];
+    assert.equal(reviewPairUpgrade(mixed), null);
+    assert.throws(() => validateSpec(mixed));
+  }
+});
