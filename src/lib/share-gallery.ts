@@ -193,6 +193,8 @@ export function compareArtworkScores(a?: SocialReview, b?: SocialReview) {
   return (b?.score ?? -1) - (a?.score ?? -1);
 }
 
+let titleCollator: Intl.Collator | undefined;
+
 export function galleryPage(
   catalogue: CatalogueArtwork[],
   curation: ArtworkCuration[],
@@ -284,10 +286,8 @@ export function galleryPage(
           idOrder(a, b)
         );
       case "title":
-        return (
-          a.title.localeCompare(b.title, "en", { sensitivity: "base" }) ||
-          idOrder(a, b)
-        );
+        titleCollator ??= new Intl.Collator("en", { sensitivity: "base" });
+        return titleCollator.compare(a.title, b.title) || idOrder(a, b);
       case "similar":
         return relations.get(b.assetId)!.score - relations.get(a.assetId)!.score || newest(a, b);
       case "random":
