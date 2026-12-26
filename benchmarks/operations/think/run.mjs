@@ -1,3 +1,4 @@
+import { config, expected } from "./fixture.mjs";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -9,28 +10,6 @@ import { bundle, computer } from "../computer/adapter.mjs";
 import { withHandoffs } from "../computer/handoff.mjs";
 const root = fileURLToPath(new URL(".", import.meta.url));
 const script = await bundle(resolve(process.argv[2]), join(root, "worker.mjs"));
-const expected = {
-  confirmed: ["release@3"],
-  unverified: ["changes@8", "deployment@2"],
-  blocked: ["test@5"],
-};
-const config = {
-  projects: ["release-a", "release-b"],
-  path: "benchmarks/operations/think/evidence.json",
-  app: "release-review",
-  summary: "Explain this release's verified status.",
-  change: {
-    kind: "actions",
-    summary: "Save one private release draft.",
-    actions: [
-      {
-        op: "create",
-        target: "draft.json",
-        detail: "Group the four source references by evidence status.",
-      },
-    ],
-  },
-};
 function disk(cwd) {
   return {
     call(id, input) {

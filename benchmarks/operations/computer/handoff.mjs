@@ -167,15 +167,20 @@ export async function withHandoffs(run, config) {
           new URL("../../../" + path, import.meta.url),
           "utf8",
         ),
-        async authorise(selected) {
+        async authorise(selected, observedAt = now) {
           if (auth) {
-            const scopeCheck = await readAgentGrantScope(db, auth, { now });
+            const scopeCheck = await readAgentGrantScope(db, auth, {
+              now: observedAt,
+            });
             assert.equal(scopeCheck.app, scope.app);
           }
           const verified = await verifyAgentProposal(
             db,
             { workspace: selected, proposal: view.id },
-            { now, sourceCheck: checkSource(source, root, now) },
+            {
+              now: observedAt,
+              sourceCheck: checkSource(source, root, observedAt),
+            },
           );
           assert(verified.ok && verified.acceptedMatchesCurrent);
         },

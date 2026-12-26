@@ -2,16 +2,12 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 const require = createRequire(import.meta.url);
+// Follow the frozen dependency graph rather than a pnpm peer suffix.
+const { Miniflare, convertV4MiniflareOptions } = createRequire(
+  require.resolve("cf"),
+)("miniflare");
+const { build } = createRequire(require.resolve("wrangler"))("esbuild");
 const dir = fileURLToPath(new URL(".", import.meta.url));
-const modules = join(dir, "../../../node_modules/.pnpm");
-const { Miniflare, convertV4MiniflareOptions } = require(
-  join(
-    modules,
-    "miniflare@5.20261208.1_@types+node@26.6.5/node_modules/miniflare",
-  ),
-);
-const { build } = require(join(modules, "esbuild@0.28.2/node_modules/esbuild"));
-
 export async function bundle(scratch, entry = join(dir, "worker.mjs")) {
   const result = await build({
     entryPoints: [entry],
