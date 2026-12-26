@@ -2,6 +2,7 @@
 import QualityReview from "../../components/QualityReview.astro";
 import {scoutReview} from '../../lib/scout-review';
 import assembly from '../../../benchmarks/operations/assembly/results.json';
+import RebuildProof from '../../components/RebuildProof.astro';
 import Base from '../../layouts/Base.astro';
 import BenchmarksNav from '../../components/BenchmarksNav.astro';
 import { benchmarkSuiteCatalogue } from '../../lib/benchmark-suite-catalogue';
@@ -222,6 +223,12 @@ const stateClass = (state: string) =>
       <div><dt>Owner</dt><dd><a href={selfRebuild.owners[0]}>Self-rebuild challenge</a></dd></div>
     </dl>
 
+    <ol class="generations" aria-label="Planned rebuild sequence">
+      <li><strong>A</strong> Pinned source</li>
+      <li><strong>B</strong> New account</li>
+      <li><strong>C</strong> Built from B</li>
+    </ol>
+    <RebuildProof />
     <h3>The A → B → C sequence</h3>
     <ol class="packs-limits">
       <li><strong>Pin A.</strong> Freeze a baseline and publish the permitted blueprints and contracts.</li>
@@ -235,6 +242,15 @@ const stateClass = (state: string) =>
       Routine releases continue independently of this challenge.
     </p>
 
+    <details>
+      <summary>Attempt the independent build with your own agent</summary>
+      <p>Use the pinned checkout above. Follow “Run locally” in its README and open /demo with the downloaded file. Give your agent the public source, composition.lock.json, <a href="/blueprints">app recipes</a> and fictional fixtures. Record every other input. Stop if a required right or independent grant is missing.</p>
+      <p>Freeze expected behaviour before provisioning. Use disposable targets with explicit permission for writes and spending. Never copy the original account’s secrets, databases or private files. The local blueprint describes two apps. There is no verified installer for an independent Composer account.</p>
+      <ol class="packs-limits">{selfRebuild.steps.map(step => <li>{step}</li>)}</ol>
+      <p>Compare against a manual install. Have a second reviewer check public and admin journeys, tenant boundaries, screenshots and fixture values. Exercise updates, backup, restore, rollback and removal. Record functional differences even when the source matches.</p>
+      <ul class="packs-limits">{selfRebuild.negativeCases.map(item => <li>{item.scenario}. {item.expected}.</li>)}</ul>
+      <p>Record versions, hashes, fixture seed, services, regions, grants, agent and model, UTC and Melbourne times, retries, failures, human help, tokens and spend. Compare two authorised routes where available. Remove credentials and private material before sharing.</p>
+    </details>
     <h3>Before a run</h3>
     <ul class="packs-limits">
       {selfRebuild.prerequisites.map((prerequisite) => <li>{prerequisite}</li>)}
@@ -243,6 +259,7 @@ const stateClass = (state: string) =>
     <ul class="packs-limits">
       <li><a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/cases/real-product-profiles.json">CF-R08 definition and acceptance checks</a></li>
       <li><a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/README.md">Versioned CF-COMPOSE protocol</a></li>
+      <li><a href="https://github.com/loftwah/app-composer/issues/601">Benchmark records</a> and <a href="https://github.com/loftwah/app-composer/issues/11">release receipts</a></li>
       <li><a href="https://github.com/loftwah/app-composer/issues/600">Portable LEGO blueprints</a> and <a href="https://github.com/loftwah/app-composer/issues/603">technical demo</a></li>
     </ul>
   </section>
@@ -767,6 +784,11 @@ const stateClass = (state: string) =>
   #local-result-command{margin-top:10px}
   #self-rebuild h3{font-size:1.05rem;margin:24px 0 8px}
   .self-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:18px 0;padding:14px;background:var(--color-surface);border-radius:8px}
+  .generations{display:flex;gap:24px;max-width:62ch;list-style:none;padding:0;text-align:center;font-size:.9rem}
+  .generations li{position:relative;flex:1;line-height:1.4}
+  .generations li+li::before{content:"→";position:absolute;left:-21px;font-size:1.25rem;top:6px}
+  .generations strong{display:block;font-size:1.35rem}
+  #self-rebuild summary{font-weight:700;cursor:pointer;padding:12px 0}
   .self-facts dt{font-size:12px;color:var(--color-muted)}
   .self-facts dd{margin:4px 0 0;font-size:14px;overflow-wrap:anywhere}
   @media(max-width:600px){

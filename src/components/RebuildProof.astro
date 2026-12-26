@@ -1,0 +1,73 @@
+---
+import result from '../../benchmarks/results/flow-01/result.json';
+import blueprint from '../../benchmarks/results/flow-01/ring-market.json';
+import pack from '../../benchmarks/suites/flow-01.json';
+import { parseLocalBenchmarkResult } from '../lib/benchmark-local-result';
+
+const repo = 'https://github.com/loftwah/app-composer';
+const parsed = parseLocalBenchmarkResult(result);
+const suite = parsed.suites.find(item => item.id === pack.id);
+if (!suite || parsed.packId !== pack.id) throw Error('Missing FLOW-01 record');
+const json = (data: unknown) => 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2) + '\n');
+const date = (zone: string) => new Date(result.generatedAt).toLocaleString('en-AU', {
+  timeZone: zone, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
+const rerun = `git clone https://github.com/loftwah/app-composer.git
+cd app-composer
+git switch --detach ${result.source}
+node benchmarks/runner.mjs --suite ${pack.id} > flow-01-result.json`;
+const coverage = [
+  ['Composer editor and creator tools', 'Partial', 'Saved edits reopen and the sandbox exports a blueprint. Admin journeys remain untested.'],
+  ['LEGO registry and independent apps', 'Partial', 'The blueprint carries Guestbook and Showcase pins. Neither app was installed.'],
+  ['Identity and permissions', 'Blocked', 'A local restore keeps a hidden note hidden. Tenant isolation and new owner access need a second account.'],
+  ['Media Studio and Share', 'Blocked', 'No independent store, private media restore or playback check.'],
+  ['Agents and integrations', 'Blocked', 'No scoped provider grants or comparison between authorised agents.'],
+  ['Deployment and operations', 'Blocked', 'No second target for migration, health checks, backup, rollback or removal.'],
+  ['Other portfolio projects', 'Out of scope', 'Each project keeps its own owner, licence, data and release process.']
+];
+---
+<article id="flow-proof" aria-labelledby="flow-title">
+  <p class="tier">Local component test · {suite.id}</p>
+  <h3 id="flow-title">Can you take your edits with you?</h3>
+  <p><strong>{parsed.totals.pass} passed · {parsed.totals.fail} failed · {parsed.totals.blocked} blocked · {suite.durationMs} ms</strong></p>
+  <p>The editor reopened a saved project, kept a hidden note private and imported a blueprint it had exported. This test ran in Node. It did not deploy Composer or test a browser.</p>
+  <p class="stamp"><time datetime={result.generatedAt}>{date('UTC')} UTC · {date('Australia/Melbourne')} AEDT</time><br/>
+    Baseline <a href={repo + '/tree/' + result.source}><code>{result.source.slice(0,12)}</code></a></p>
+  <div class="actions">
+    <a class="button" data-file="blueprint" href={json(blueprint)} download="ring-market.json">Download Ring market</a>
+    <a class="button secondary" data-file="evidence" href={json(result)} download="flow-01-result.json">Download result</a>
+  </div>
+  <p>Open <a href="/demo">the demo</a>, choose <strong>Import a blueprint</strong>, select ring-market.json and choose <strong>Apply blueprint</strong>. Look for Ring market and three links. Download the blueprint again to compare. Gallery and accent stay in the preview.</p>
+  <p><a href="/benchmarks/suites#flow-proof">Link to this result</a> · <a href="#local-result">Inspect the result in this browser</a></p>
+  <details>
+    <summary>Repeat the test and check the files</summary>
+    <p>Use Git and Node {result.node} in a fresh directory. The run used {result.platform}. After checkout the test needs no network, credentials, model or cloud spend. The recorded run needed no retries or manual intervention. The time above covers the suite only.</p>
+    <pre><code>{rerun}</code></pre>
+    <p>Select {suite.id} in the <a href="#local-result">local result viewer</a> and open flow-01-result.json. Compare the source and individual checks. The timestamp and duration will differ. The pack’s evidence field points to its older reference run.</p>
+    <ul>{suite.checks.map(check => <li><strong>{check.status}</strong> · {check.detail}</li>)}</ul>
+    <p>For a separate exercise, <a href="https://github.com/loftwah/app-composer/blob/main/docs/replay-ring-market.md">Run both app handlers locally</a>. Once you have the source and dependencies, you can run both handlers offline. FLOW-01 only tests the editor.</p>
+    <p>Blueprint SHA-256<br/><code>8b630685d8828a1c121105550a312c14942fccf74c82b632d4c3e9eec20634ea</code></p>
+    <p><a href={repo + '/blob/' + result.source + '/benchmarks/suites/blueprint-roundtrip.mjs'}>Inspect the Ring market inputs</a> · <a href={repo + '/blob/' + result.source + '/benchmarks/suites/flow-01.json'}>Read the checklist</a></p>
+  </details>
+</article>
+<details id="rebuild-coverage">
+  <summary>What can we reproduce? · {date('UTC')} UTC</summary>
+  <p>No generation has verified parity. The local test covers part of the editor. Security, user journeys and recovery in an independent installation remain untested. There are no installation times, costs, failure counts or human steps to report.</p>
+  <dl>{coverage.map(([name,status,reason]) => <div><dt>{name} · {status}</dt><dd>{reason}</dd></div>)}</dl>
+  <p>The <a href={repo + '/issues/1051'}>music release trial</a> is planned. It requires cleared recordings, artwork, lyrics, release history and separate checks of private and public playback.</p>
+</details>
+<style>
+  article,details{overflow-wrap:anywhere;max-width:74ch;scroll-margin-top:5rem}
+  article{margin:24px 0;padding:clamp(16px,3vw,28px);background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px}
+  .tier,.stamp{font-size:.9rem;color:var(--color-muted)}
+  .tier{margin:0}
+  h3{margin:.4rem 0;font-size:1.45rem}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere}
+  code{white-space:normal;overflow-wrap:anywhere}
+  pre code{white-space:pre-wrap}
+  summary{font-weight:700;cursor:pointer;padding:12px 0}
+  li,dd{line-height:1.6;margin:0 0 12px}
+  dt{font-weight:700}
+  ul{padding-left:20px}
+  p{line-height:1.6}
+</style>

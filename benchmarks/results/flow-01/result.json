@@ -1,0 +1,75 @@
+{
+  "source": "02215c74b3da93125ce24b1e1078f956c0a9c9bb",
+  "generatedAt": "2026-12-26T04:38:33.899Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 6,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 6
+  },
+  "suites": [
+    {
+      "id": "FLOW-01",
+      "name": "Sandbox flow: save, reopen and export a blueprint",
+      "status": "pass",
+      "durationMs": 3,
+      "checks": [
+        {
+          "id": "edit-survives-reopen",
+          "name": "An edit survives JSON save and reopen exactly",
+          "status": "pass",
+          "detail": "7 edits (name, tagline, theme, accent, layout, block, link) reopened byte-identically after JSON.stringify/parse.",
+          "module": "sandbox-save-reopen"
+        },
+        {
+          "id": "tampered-save-rejected",
+          "name": "A tampered save is rejected and reported as recovered",
+          "status": "pass",
+          "detail": "A save with no contributions and a save with version 2 were both refused; each recovered to the initial sandbox instead of half-applying.",
+          "module": "sandbox-save-reopen"
+        },
+        {
+          "id": "restore-keeps-moderation",
+          "name": "Restoring an older version does not republish a hidden note",
+          "status": "pass",
+          "detail": "Version 1 restored the saved name while note-1 stayed hidden and note-2 stayed pending; appearance and moderation travel separately.",
+          "module": "sandbox-save-reopen"
+        },
+        {
+          "id": "export-still-reads-restored-state",
+          "name": "A restored sandbox still exports a valid blueprint",
+          "status": "pass",
+          "detail": "Export after restore produced preset “composition” with 2 links.",
+          "module": "sandbox-save-reopen"
+        },
+        {
+          "id": "export-succeeds",
+          "name": "The sandbox exports a validated blueprint",
+          "status": "pass",
+          "detail": "Exported version 2 preset “composition” with 3 links.",
+          "module": "blueprint-roundtrip"
+        },
+        {
+          "id": "fields-survive",
+          "name": "Re-importing carries the supported fields",
+          "status": "pass",
+          "detail": "Name, introduction, theme, layout, both enabled blocks and 3 links survived export → JSON → re-import.",
+          "module": "blueprint-roundtrip"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "FLOW-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "recorded",
+      "file": "benchmarks/results/latest.json",
+      "source": "951b31384a6abb85f947fbc46c87a3ee95363c63",
+      "recordedAt": "2026-11-15T13:30:04.758Z"
+    }
+  }
+}

@@ -5,6 +5,10 @@ Reviewed 17 November 2026. Sources include the owner’s creation and operations
 ## Platform
 web
 
+## Can App Composer build App Composer?
+
+Our long-term goal is for a creator to rebuild and operate App Composer and its supported apps in their own account, then repeat the process from that installation. That would show creators how to take their own projects with them. The [public challenge](https://composer.loftwah.com/benchmarks/suites#self-rebuild) separates the local editor test from the planned independent builds. Neither build has been verified.
+
 ## Stack
 EmDash, Astro, TypeScript, Cloudflare Workers, D1/R2, Access, GitHub and external Codex. App Composer owns current creator, project/portfolio, agent-orchestration and delivery/SRE product direction. Independent applications retain their own runtime and release authority. Woodhouse is a preserved predecessor, not an implementation dependency.
 
