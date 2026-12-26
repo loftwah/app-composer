@@ -171,20 +171,32 @@ function paintPointer(context, bend) {
 // sectors depend solely on count, palette and scale. Drop the layer at rest.
 const sectorLayers = new WeakMap();
 
+function releaseSectors(context) {
+  const cached = sectorLayers.get(context);
+  if (!cached) return;
+  sectorLayers.delete(context);
+  // Retire the scratch bitmap even if the browser delays garbage collection.
+  cached.canvas.width = 0;
+}
+
 function movingSectors(context, choices, scale) {
   const cached = sectorLayers.get(context);
-  if (cached?.count === choices.length && cached.palette === skin.wheel && cached.scale === scale) {
+  if (cached?.count === choices.length && cached.palette === skin.wheel && cached.scale === scale && !cached.layer.isContextLost?.()) {
     return cached.canvas;
   }
+  releaseSectors(context);
   const canvas = context.canvas.ownerDocument?.createElement('canvas');
   if (!canvas) return null;
   canvas.width = canvas.height = Math.ceil(456 * scale);
   const layer = canvas.getContext('2d');
-  if (!layer) return null;
+  if (!layer || layer.isContextLost?.()) return null;
+  canvas.addEventListener?.('contextlost', () => {
+    if (sectorLayers.get(context)?.canvas === canvas) releaseSectors(context);
+  }, { once: true });
   layer.translate(canvas.width / 2, canvas.height / 2);
   layer.scale(canvas.width / 456, canvas.height / 456);
   paintSectors(layer, choices, 0, -1, false, true);
-  sectorLayers.set(context, { count: choices.length, palette: skin.wheel, scale, canvas });
+  sectorLayers.set(context, { count: choices.length, palette: skin.wheel, scale, canvas, layer });
   return canvas;
 }
 
@@ -332,7 +344,7 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
     context.drawImage(layer, -228, -228, 456, 456);
     context.restore();
   } else {
-    sectorLayers.delete(context);
+    releaseSectors(context);
     paintSectors(context, choices, angle, winner, shade, dial);
   }
   if (dial) paintDial(context, choices, angle, winner);
