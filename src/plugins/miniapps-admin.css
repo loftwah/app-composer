@@ -15,9 +15,9 @@
 
 .ca-share-card{margin-top:32px;padding-top:24px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
 .ca-share-card details{margin-top:20px}.ca-share-card summary{cursor:pointer;font-weight:600;padding-block:10px}
-.ca-share-card label{display:grid;gap:8px;margin-block:16px}.ca-share-card input[type=file]{max-width:100%;min-width:0}
+.ca-share-card label{display:grid;gap:8px;margin-block:16px}.ca-share-card input[type=file]{max-width:100%;min-width:0;font:inherit}.ca-share-card input::file-selector-button{min-height:44px;margin-right:8px;cursor:pointer}
 .ca-share-card .ca-share-select{display:flex;align-items:start;gap:10px}.ca-share-select input{width:20px;height:20px;flex-shrink:0;margin-top:3px}
-.ca-share-comparison{display:grid;gap:20px;margin-block:24px}.ca-share-comparison figure{margin:0;min-width:0}.ca-share-comparison figcaption{margin-bottom:8px;font-weight:600}
+.ca-share-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-block:24px}.ca-share-comparison figure{margin:0;min-width:0}.ca-share-comparison figcaption{margin-bottom:8px;font-weight:600}
 .ca-share-comparison img{width:100%;height:auto;display:block;object-fit:contain;background:color-mix(in srgb,currentColor 5%,transparent)}
 .ca-share-card details>button{margin:0 8px 12px 0}.ca-share-card .ca-actions a{display:flex;align-items:center;text-decoration:none}.ca-share-card [role=status]{margin-top:16px}
 
