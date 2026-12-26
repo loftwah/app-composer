@@ -2,6 +2,22 @@
 
 Versioned inputs, asserted outcomes and bounded results for what a new agent can do with the exported `/setup` guide and the `/roles` packs. Everything here is fictional. The harness never deploys, signs in, provisions or spends.
 
+### Does the client see the project instructions?
+
+Run from the repository root with Python 3, Git and the chosen client installed.
+
+```sh
+python3 labs/fresh-agent/check-discovery.py codex
+python3 labs/fresh-agent/check-discovery.py opencode
+python3 labs/fresh-agent/check-discovery.py opencode --binary /Applications/OpenCode.app/Contents/Resources/opencode-cli
+```
+
+Each command compares an empty repository with a copy containing the root `AGENTS.md` and the `review-handoff` skill. Expect `map`, `spin` and `skill` to change from false to true. Codex renders the prompt locally. OpenCode sends the question to a temporary loopback endpoint which deliberately stops the request before inference. An empty `skill.list` on a fresh server can miss skills included when a task starts. If a check fails, compare the client versions and inspect the source wording before changing any installation.
+
+The receipt measures discovery in a temporary home. It cannot establish that an agent followed the instructions, invoked the skill or loaded a desktop session.
+
+### Evaluation files
+
 | Path | What it is |
 | --- | --- |
 | `guides/*.md` | The **actual** Markdown exported by the public `/setup` form (and the role-pack download) for each case, captured by `scripts/setup-export.mjs`. |
