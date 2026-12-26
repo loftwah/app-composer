@@ -1,0 +1,123 @@
+---
+import { depotArticle, depotFilms } from "../lib/share-films.ts";
+import { depotDocs } from "../lib/depot-field-guide.mjs";
+import { mossSource } from "../lib/moss-replay.ts";
+import { eventTrayDiagrams } from "../lib/event-tray-diagrams.ts";
+import recipe from "../../public/diagrams/event-trays/recipe.json";
+const trays = eventTrayDiagrams["tenant-trays"];
+const [film, next] = depotFilms;
+---
+<section id="moss-replay" aria-labelledby="moss-title" data-film={film.revision} data-archive={recipe.fixtureSha256}>
+  <div>
+    <p class="eyebrow">Workshop replay · Part 1 of 2</p>
+    <h2 id="moss-title">Would you ship this count?</h2>
+    <p>Four deliveries arrive. One is a retry. How many visits should Fern and Moss each see?</p>
+    <img src={trays.src} width={trays.width} height={trays.height} alt={trays.alt} loading="lazy" />
+    <p>Dean Lofts’s independent Depot films</p>
+    <nav aria-label="Watch the workshop films">
+      <a target="_blank" rel="noopener" href={film.href}>Watch {film.title} ({film.duration})</a>
+      <a href={depotArticle + "/depot-transcript.txt"} target="_blank" rel="noopener">Part 1 transcript</a>
+      <a href={next.href}>Next film · {next.title}</a>
+    </nav>
+  </div>
+  <div>
+    <h3>Run the check offline</h3>
+    <p>Open the downloaded HTML file and choose <strong>Catch the duplicate</strong>. Test a rule, then try the fresh case. No account needed.</p>
+    <nav aria-label="Workshop files">
+      <a class="button" href={recipe.fixture + recipe.fixtureFragment} id="moss-start">Download the exercise</a>
+      <a href={mossSource} target="_blank" rel="noopener">Inspect the Linkarooie worker</a>
+    </nav>
+    <div id="moss-local" hidden>
+      <label for="moss-file">Choose the receipt from “Download my receipt”</label>
+      <input id="moss-file" type="file" accept=".json,application/json" />
+      <p role="status" id="moss-result">Only this tab reads the file. The check compares practice results with the example.</p>
+      <details>
+        <summary>Count runs on this device</summary>
+        <p>For a group replay, start a count before downloading. Count one visit per run. Untick the box or close the tab to clear all totals. Counts stay here.</p>
+        <label><input type="checkbox" id="moss-opt" autocomplete="off" /> Count this replay in this tab</label>
+        <div id="moss-counts" hidden>
+          <p aria-live="polite" id="moss-totals"></p>
+          <button type="button" id="moss-next">Start another visit</button>
+          <button type="button" id="moss-save">Save totals</button>
+        </div>
+      </details>
+    </div>
+    <nav aria-label="After the exercise">
+      <a href={depotDocs.ci} id="moss-provider" target="_blank" rel="noopener noreferrer">Optional · Read the Depot CI quickstart</a>
+      <a href="/demo/examples/event-trays#comparison">Compare the original diagrams</a>
+    </nav>
+  </div>
+</section>
+<script>
+  import { checkMossReceipt, localReplayCounts } from "../lib/moss-replay.ts";
+  const root = document.querySelector<HTMLElement>("#moss-replay")!;
+  const file = root.querySelector<HTMLInputElement>("#moss-file")!;
+  const result = root.querySelector<HTMLElement>("#moss-result")!;
+  const opt = root.querySelector<HTMLInputElement>("#moss-opt")!;
+  const initial = result.textContent;
+  let counts = localReplayCounts();
+  let revision = 0;
+  function render() {
+    const { arrivals, requests, starts, correct, referrals } = counts.totals();
+    root.querySelector<HTMLElement>("#moss-counts")!.hidden = !opt.checked;
+    root.querySelector("#moss-totals")!.textContent =
+      `Visits ${arrivals} · Downloads requested ${requests}/${arrivals} · Runs with a receipt ${starts}/${requests} · Both checks passed ${correct}/${starts} · Quickstart clicks after a match ${referrals}/${correct}. Provider use is unknown.`;
+  }
+  function visit() {
+    revision++;
+    file.value = "";
+    result.textContent = initial;
+    if (opt.checked) counts.arrive();
+    else counts = localReplayCounts();
+    render();
+  }
+  opt.checked = false;
+  opt.addEventListener("change", visit);
+  root.querySelector("#moss-next")!.addEventListener("click", visit);
+  root.querySelector("#moss-start")!.addEventListener("click", () => { counts.request(); render(); });
+  root.querySelector("#moss-provider")!.addEventListener("click", () => { counts.provider(); render(); });
+  file.addEventListener("change", async () => {
+    const receipt = file.files?.[0];
+    if (!receipt) return;
+    file.value = "";
+    const id = ++revision;
+    const state = await checkMossReceipt(receipt);
+    if (id !== revision) return;
+    result.textContent = {
+      invalid: "Choose linkarooie-handoff.json after running Catch the duplicate in this download.",
+      retry: "Check whether a retry and a visit from another tenant both count. Run the check again.",
+      transfer: "Fern has 2 visits and Moss has 1. Try a fresh case, then download the new receipt.",
+      complete: "Both checks match. Fern goes from 2 visits to 3 when C arrives. Moss keeps its one visit.",
+    }[state];
+    if (state !== "invalid") counts.start();
+    if (state === "complete") counts.complete();
+    render();
+  });
+  root.querySelector("#moss-save")!.addEventListener("click", () => {
+    const link = document.createElement("a");
+    const report = { version: 1, type: "moss-replay", film: root.dataset.film, archive: root.dataset.archive,
+      unit: "ci", basis: "opted-in visits, exercise requests, receipts with a practice attempt, both checks matched, then quickstart clicks",
+      ...counts.totals(), providerUse: null };
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type: "application/json"}));
+    link.download = "moss-replay-totals.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+  root.querySelector<HTMLElement>("#moss-local")!.hidden = false;
+</script>
+<style>
+  #moss-replay { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1rem,4vw,3rem); border-top:1px solid var(--color-border); padding-block:2rem; scroll-margin-top:1rem; }
+  #moss-replay > div { min-width:0; }
+  h2,h3,p { margin:0 0 .75rem; }
+  h3 { font-size:1.3rem; }
+  .eyebrow,label { font-weight:600; }
+  img { display:block; width:100%; height:auto; margin-block:1rem; border-radius:.65rem; }
+  nav { display:flex; flex-wrap:wrap; gap:.35rem 1rem; }
+  a,summary,label { display:flex; align-items:center; min-height:44px; gap:.5rem; }
+  summary { display:list-item; cursor:pointer; padding-block:.6rem; }
+  #moss-local { margin-block:1rem; padding:1rem; border:1px solid var(--color-border); border-radius:.8rem; }
+  #moss-opt { flex:none; width:1.25rem; height:1.25rem; margin:0; }
+  #moss-file { display:block; width:100%; max-width:100%; margin-block:.5rem 1rem; }
+  button { min-height:44px; margin:.25rem; }
+  @media(max-width:740px) { #moss-replay { grid-template-columns:minmax(0,1fr); } }
+</style>
