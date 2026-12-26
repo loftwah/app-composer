@@ -6,47 +6,7 @@ Use this path for two owner-operated Workers with existing private connections. 
 
 Keep one JSON file per app outside both checkouts. These fictional examples share a Cloudflare account and an admin site. Each has its own repository, Worker, custom domain and D1 database. The provider points back to the visitor book. Never include keys, personal records or passwords.
 
-### guest.json
-
-```json
-{
-  "version": 1,
-  "app": "guestbook",
-  "repository": "https://github.com/fictional/pier",
-  "accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "worker": "pier-guestbook",
-  "publicOrigin": "https://guest.pier.test",
-  "composerOrigin": "https://studio.pier.test",
-  "database": {
-    "name": "pier-records",
-    "id": "12345678-1234-4234-8234-123456789abc"
-  },
-  "bucket": "pier-photos"
-}
-
-```
-
-### links.json
-
-```json
-{
-  "version": 1,
-  "app": "showcase",
-  "repository": "https://github.com/fictional/pier-links",
-  "accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "worker": "pier-profile",
-  "publicOrigin": "https://links.pier.test",
-  "composerOrigin": "https://studio.pier.test",
-  "provider": {
-    "worker": "pier-guestbook",
-    "publicOrigin": "https://guest.pier.test"
-  },
-  "database": {
-    "id": "c872435a-2cc0-4aae-a334-cddba03451cb",
-    "name": "pier-links-db"
-  }
-}
-```
+Download [guest.json](../public/examples/init/guest.json) and [links.json](../public/examples/init/links.json) from the repository or open the destination check in [Init](https://composer.loftwah.com/init). Save both examples, then select them together. Use your own verified settings for an actual release.
 
 ## Check both before uploading either
 

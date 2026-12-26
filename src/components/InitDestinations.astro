@@ -1,6 +1,12 @@
 <details id="pair-destinations">
  <summary>Do both apps point to the right place?</summary>
  <p>Ask your agent for the two destination files. Check whether Linkarooie points to your visitor book and each app has its own database. This check reads the files on your device and makes no changes.</p>
+ <div class="samples">
+  <strong>Try the fictional Pier project</strong>
+  <p>Save both examples, then choose them together below. You don’t need an account.</p>
+  <a href="/examples/init/guest.json" download="guest.json">Save Guestbook JSON</a>
+  <a href="/examples/init/links.json" download="links.json">Save Linkarooie JSON</a>
+ </div>
  <label for="pair-files">Two destination JSON files, up to 16 KiB each</label>
  <input type="file" multiple accept=".json,application/json" id="pair-files" aria-describedby="pair-safety" />
  <p class="small" id="pair-safety">Keep passwords and tokens out of these files. The check can’t verify ownership or access.</p>
@@ -30,4 +36,7 @@ details{margin-block:1rem}
 summary{cursor:pointer;min-height:44px}
 input{max-width:100%;min-height:44px}
 label{display:block;margin-bottom:.5rem}
+.samples{margin-block:1rem;padding:1rem;border:1px solid var(--color-border);border-radius:12px}
+.samples p{margin-block:.4rem}
+.samples a{text-decoration:underline;text-underline-offset:.22em;display:inline-flex;align-items:center;min-height:44px;margin-inline-end:1rem}
 </style>

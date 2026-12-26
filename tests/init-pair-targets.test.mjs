@@ -74,3 +74,14 @@ test("the agent can repeat the same comparison without printing private input", 
     assert(!/private-value|studio.test/.test(child.stdout + child.stderr));
   }
 });
+test("the two examples in Init work together and use fictional domains", async () => {
+  const {readFile} = await import("node:fs/promises");
+  const records = await Promise.all(["guest","links"].map(async id =>
+    JSON.parse(await readFile(new URL("../public/examples/init/"+id+".json",import.meta.url),"utf8"))
+  ));
+  assert.equal(checkPair(records).ok,true);
+  for(const app of records) {
+    assert.match(app.publicOrigin,/\.test$/);
+    assert.match(app.composerOrigin,/\.test$/);
+  }
+});
