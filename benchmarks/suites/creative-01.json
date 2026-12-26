@@ -25,8 +25,10 @@
     }
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "The measurement replay awaits the final archive checks."
+    "status": "recorded",
+    "file": "benchmarks/results/creative-01.json",
+    "source": "e7fc25689a1d694c5db4d0001ac3c8bc14a2261d",
+    "recordedAt": "2026-12-26T03:32:13.357Z"
   },
   "limits": [
     "This replay checks a record of local work. It cannot open the private originals or establish approval.",
