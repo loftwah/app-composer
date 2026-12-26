@@ -128,6 +128,14 @@ function inboxRowsStatement(
 ) {
   // The first release-email flow stored the exact receipt as an annotation on /release.
   const legacyReceipt = key.startsWith("delivery:") ? deliveryFeedback(key.slice("delivery:".length))?.receipt : null;
+  // A bound "all targets" switch prevents SQLite using the target part of the index.
+  const targetFilter = legacyReceipt
+    ? `AND (json_extract(first.context, '$.key')=? OR (
+        json_extract(first.context, '$.key')='page:/release'
+        AND json_extract(first.context, '$.annotation')=?
+      ))`
+    : key ? "AND json_extract(first.context, '$.key')=?" : "";
+  const targetArgs = legacyReceipt ? [key, legacyReceipt] : key ? [key] : [];
   return db.prepare(`SELECT first.thread_id AS id,
     json_extract(first.context, '$.title') AS title,
     json_extract(first.context, '$.project') AS project,
@@ -138,10 +146,7 @@ function inboxRowsStatement(
       WHERE latest.owner_id=first.owner_id AND latest.thread_id=first.thread_id) AS updatedAt
     FROM composer_owner_feedback first
     WHERE first.owner_id=? AND first.revision=1
-      AND (?='' OR json_extract(first.context, '$.key')=? OR (
-        json_extract(first.context, '$.key')='page:/release'
-        AND json_extract(first.context, '$.annotation')=?
-      ))
+      ${targetFilter}
       AND CASE ?
         WHEN 'research' THEN first.kind='research'
         WHEN 'feedback' THEN first.kind<>'research' AND COALESCE(json_extract(first.context,'$.target.type'),'')<>'project'
@@ -158,7 +163,7 @@ function inboxRowsStatement(
           AND instr(lower(message.note), lower(?)) > 0
       ))
     ORDER BY updatedAt DESC, first.thread_id
-    LIMIT ?`).bind(owner, key, key, legacyReceipt ?? null, view, query, query, query, limit);
+    LIMIT ?`).bind(owner, ...targetArgs, view, query, query, query, limit);
 }
 
 export async function listThreads(db: D1Database, owner: string, key = "", query = "", view: FeedbackView = "") {

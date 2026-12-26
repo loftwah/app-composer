@@ -36,6 +36,28 @@ test("exact source and owner text survive retries and a scoped, searchable read"
   await assert.rejects(save(update("reply", 2, "wrong owner"), "other-admin"), { status: 404 });
 });
 
+test("a scoped Inbox read looks up the owner and target together", async (t) => {
+  const { db, sql, input, save } = fixture(t);
+  const first = await save(input);
+  const plans = [];
+  const traced = {
+    prepare(query) {
+      return {
+        bind(...args) {
+          plans.push(...sql.prepare("EXPLAIN QUERY PLAN " + query).all(...args).map(row => row.detail));
+          return db.prepare(query).bind(...args);
+        },
+      };
+    },
+  };
+  const key = "film:keep-a-copy";
+  assert.deepEqual(await listThreads(traced, "admin", key), [first]);
+  assert.ok(plans.some(plan => /composer_owner_feedback_targets .*owner_id=\? AND <expr>=\?/.test(plan)), plans.join("\n"));
+  assert.deepEqual(await listThreads(db, "another-owner", key), []);
+  assert.deepEqual(await listThreads(db, "admin", "film:missing"), []);
+  assert.deepEqual(await listThreads(db, "admin"), [first]);
+});
+
 test("project evidence requests save the observed project and revision to the private Inbox", async (t) => {
   const { db, sql, input } = fixture(t);
   const fixtureRuntime = "data:text/javascript,export const env={};";
