@@ -77,7 +77,7 @@ const ctx = (user, input, reading = false, headers = {}) => ({
     },
   ),
 });
-function fixture() {
+function fixture({ indexed = true } = {}) {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys=ON");
   for (const name of [
@@ -87,6 +87,7 @@ function fixture() {
     "0006_stack_resources.sql",
     "0008_workspace_access.sql",
     "0011_platform_requests.sql",
+    ...(indexed ? ["0061_member_workspaces.sql"] : []),
   ])
     sqlite.exec(
       readFileSync(new URL("../migrations/" + name, import.meta.url), "utf8"),
@@ -1102,4 +1103,35 @@ test("actual EmDash permission dispatch admits role20 Creator work and refuses l
   } finally {
     f.close();
   }
+});
+
+test("workspace lists use the member index without changing scope or personal priority", async t => {
+  const f = fixture({ indexed: false });
+  t.after(() => f.close());
+  const personal = await workspaceForUser(f.db, owner);
+  await workspaceForUser(f.db, outside);
+  for (let i = 0; i < 40; i++) {
+    const id = "shared-space-" + String(i).padStart(2, "0");
+    f.sqlite.prepare("INSERT INTO creator_workspaces(id,name) VALUES(?,?)").run(id, id);
+    f.sqlite.prepare(
+      "INSERT INTO creator_members(workspace_id,user_id,role,created_at) VALUES(?,?,'viewer','2020-01-01')",
+    ).run(id, owner.id);
+  }
+  const list = () => f.route(owner, { action: "list" }, true);
+  const before = await list();
+  assert.equal(before.workspaces.length, 32);
+  assert.equal(before.workspaces[0].id, personal.id);
+  const migration = readFileSync(new URL("../migrations/0061_member_workspaces.sql", import.meta.url), "utf8");
+  f.sqlite.exec(migration);
+  f.sqlite.exec(migration);
+  const plans = [];
+  f.before((sql, args) => {
+    if (sql.includes("FROM creator_members m JOIN creator_workspaces"))
+      plans.push(f.sqlite.prepare("EXPLAIN QUERY PLAN " + sql).all(...args));
+  });
+  assert.deepEqual(await list(), before);
+  assert.equal(plans.length, 2);
+  for (const plan of plans)
+    assert.ok(plan.some(({ detail }) => detail.includes("creator_members_user")));
+  assert.deepEqual(f.sqlite.prepare("PRAGMA foreign_key_check").all(), []);
 });
