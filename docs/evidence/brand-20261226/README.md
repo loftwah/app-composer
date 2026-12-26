@@ -18,7 +18,7 @@ The comparison uses the [old card](../../../public/brand/share-composer-20261018
 
 Open the image at its original size. Each row shows the old crop and the replacement at 16, 32, 48 and 96 pixels. At 16 the two white blocks stay separate and the arrow still cuts through the larger block. The circular mask leaves space around all three. The last two columns display the 512-pixel maskable asset and the 128-pixel extension icon at 96 pixels.
 
-The live manifest, install icons, touch icon, favicons and Maestro SVG matched the repository bytes. The App Composer return mark on standalone and mounted Guestbook and Showcase matched the same 96-pixel export. The launcher and Maestro header use the blue version.
+The live manifest, install icons, touch icon, favicons and Maestro SVG matched the repository bytes. The App Composer return mark on standalone and mounted Guestbook and Showcase matched the same 96-pixel export. The platform’s own launcher and Maestro header use the blue version. In each independent app, opening Apps and selecting the orange mark returned to Maestro.
 
 ## Starting with an agent
 
