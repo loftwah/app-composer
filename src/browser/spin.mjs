@@ -1,3 +1,4 @@
+import { decodeSpinHistory, historyFormat } from '../lib/spin-history.mjs';
 import {mountKeptDraws} from './spin-kept.mjs';
 import { mountOrder } from './spin-order.mjs';
 import { mountSpinRecord } from './spin-record.mjs';
@@ -599,11 +600,13 @@ function mount(root) {
   }
 
   async function request(id = '', body) {
+    const headers = { 'X-Spin-History': historyFormat };
     const response = await fetch('/api/spin' + (id ? '?id=' + encodeURIComponent(id) : ''), body ? {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    } : undefined);
+      method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    } : { headers });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Spin did not answer.');
+    result.session = decodeSpinHistory(result.session);
     return result;
   }
 

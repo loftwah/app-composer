@@ -196,3 +196,37 @@ test('the record checker distinguishes a running tally, a stopped tally and a co
     assert.equal(checked.record.status, action === 'finish' ? 'completed' : 'abandoned');
   }
 });
+
+test('compact open tallies restore identical records before verification and download', async ctx => {
+  const { encodeSpinHistory, decodeSpinHistory, historyFormat } = await import('../src/lib/spin-history.mjs');
+  const db = database(ctx);
+  const { owner, session } = await createSpin(db, { ...config, bestOf: 0 }, now);
+  let next = session;
+  for (let index = 0; index < 64; index++) {
+    assert.equal(encodeSpinHistory(next, historyFormat), next);
+    next = (await advanceSpin(db, session.id, owner, next.revision, 'spin', now + index)).session;
+  }
+  assert.equal(encodeSpinHistory(next, null), next);
+  assert.equal(encodeSpinHistory(next, 'unknown'), next);
+  assert.equal(decodeSpinHistory(next), next);
+  const fixed = { ...next, config };
+  assert.equal(encodeSpinHistory(fixed, historyFormat), fixed);
+  const encoded = encodeSpinHistory(next, historyFormat);
+  assert.equal(encoded.rounds.rows.length, 64);
+  assert.equal('seed' in encoded, false);
+  assert.throws(() => decodeSpinHistory({ ...encoded, config }));
+  assert.throws(() => decodeSpinHistory({ ...encoded, rounds: { ...encoded.rounds, rows: null } }));
+  assert.deepEqual(decodeSpinHistory(JSON.parse(JSON.stringify(encoded))), next);
+
+  const { session: final } = await advanceSpin(db, session.id, owner, 64, 'finish', now + 65);
+  const wire = JSON.stringify(encodeSpinHistory(final, historyFormat));
+  const restored = decodeSpinHistory(JSON.parse(wire));
+  assert.equal(JSON.stringify(restored, null, 2), JSON.stringify(final, null, 2));
+  assert.equal(await verifySpin(restored), true);
+  const changed = JSON.parse(wire);
+  changed.rounds.rows[1][0] = 42;
+  assert.equal(await verifySpin(decodeSpinHistory(changed)), false);
+  const altered = JSON.parse(wire);
+  altered.rounds.eligible.reverse();
+  assert.equal(await verifySpin(decodeSpinHistory(altered)), false);
+});
