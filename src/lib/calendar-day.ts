@@ -15,19 +15,32 @@ function zoneOffsetMinutes(time: number, timeZone: string): number {
   return sign * (Number(match[2]) * 60 + Number(match[3] ?? 0));
 }
 
+// Keep only the two zones used across calendar rows. Other zones are caller supplied.
+export function calendarFormatter(locale: string, options: Intl.DateTimeFormatOptions) {
+  const create = (timeZone: string) => new Intl.DateTimeFormat(locale, { ...options, timeZone });
+  let melbourne: Intl.DateTimeFormat | undefined;
+  let utc: Intl.DateTimeFormat | undefined;
+  return (timeZone: string) => {
+    if (timeZone === "Australia/Melbourne") return (melbourne ??= create(timeZone));
+    if (timeZone === "UTC") return (utc ??= create(timeZone));
+    return create(timeZone);
+  };
+}
+
+const partsFormatter = calendarFormatter("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 export function zonedParts(
   time: number,
   timeZone: string,
 ): { date: string; time: string } {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date(time));
+  const parts = partsFormatter(timeZone).formatToParts(new Date(time));
   const part = (type: string) =>
     parts.find((entry) => entry.type === type)?.value ?? "";
   return {
