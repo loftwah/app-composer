@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { DatabaseSync } from "node:sqlite";
+import { migration } from "./helpers/stacks-sqlite.mjs";
 import { setTimeout } from "node:timers/promises";
 import { manageOverview } from "../src/lib/overview.ts";
 import { overviewSources } from "../src/lib/overview-contract.ts";
@@ -11,7 +13,7 @@ const origin = "https://composer.loftwah.com";
 const timestamp = "2026-12-02T00:00:00.000Z";
 const dates = { created_at: timestamp, updated_at: timestamp };
 
-function fixture({ role = "owner", finalRole = role, notificationError = false, resourceError = false } = {}) {
+function fixture({ role = "owner", finalRole = role, notificationError = false, resourceError = false, onNotifications } = {}) {
   const events = [];
   let pending = 0;
   let peak = 0;
@@ -38,7 +40,11 @@ function fixture({ role = "owner", finalRole = role, notificationError = false, 
   const db = {
     prepare(sql) {
       const statement = {
-        bind: () => statement,
+        bind: (...params) => {
+          if (sql.includes("FROM creator_enquiry_notification_outbox"))
+            onNotifications?.(sql, params);
+          return statement;
+        },
         first: () => execute("first"),
         all: async () => ({ success: true, results: await execute("all") }),
       };
@@ -121,4 +127,36 @@ test("a rejected inventory read leaves capacity for the remaining source group",
   assert.equal(result.sources.find(({ id }) => id === "plugin-trust").status, "checked");
   assert.ok(events.indexOf("start trust-watch") < events.indexOf("finish resource-operations"));
   assert.equal(peak, 6);
+});
+
+test("Workspace home checks the latest 30 notifications per ready resource before filtering failures", async (t) => {
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  for (const file of ["0003_stacks.sql", "0006_stack_resources.sql", "0013_enquiry_notifications.sql"])
+    db.exec(migration(file));
+  db.prepare("INSERT INTO creator_workspaces(id,name) VALUES(?,?),('other','Other')")
+    .run(workspace.id, workspace.name);
+  const resource = db.prepare(`INSERT INTO creator_app_resources
+    (id,workspace_id,app,account_id,environment,target,state)
+    VALUES(?,?,'guestbook',?,?,'fixture',?)`);
+  const notification = db.prepare(`INSERT INTO creator_enquiry_notification_outbox
+    (id,workspace_id,resource_id,event_id,account_id,environment,target,owner_id,state,created_at,updated_at)
+    VALUES(?,?,?,?,?,?,?,'owner',?,?,?)`);
+  for (const id of ["first", "second", "reserved", "other", "staging", "mismatch"]) {
+    const scope = id === "other" ? "other" : workspace.id;
+    const environment = id === "staging" ? "staging" : target.environment;
+    resource.run(id, scope, target.account, environment, id === "reserved" ? "reserved" : "ready");
+    for (let i = 0; i < 31; i++) {
+      // All timestamps tie. ID 30 falls outside the window even though it failed.
+      const key = id + "-" + String(i).padStart(2, "0");
+      notification.run(key, scope, id, key, target.account, environment,
+        id === "mismatch" ? "wrong" : "fixture", i >= 29 ? "failed" : "accepted", timestamp, timestamp);
+    }
+  }
+  let query;
+  await fixture({ onNotifications(sql, params) { query = { sql, params }; } }).read();
+  const { sql, params } = query;
+  assert.deepEqual(db.prepare(sql).all(...params).map((row) => row.id), ["first-29", "second-29"]);
+  const plan = db.prepare("EXPLAIN QUERY PLAN " + sql).all(...params);
+  assert.ok(plan.some(({ detail }) => detail.includes("SEARCH n USING INTEGER PRIMARY KEY")));
 });

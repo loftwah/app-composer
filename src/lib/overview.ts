@@ -441,7 +441,22 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
       return collect("notifications", async () => {
         const rows = await db
           .prepare(
-            "SELECT n.id,n.event_id,n.resource_id,r.app AS app,n.created_at,n.updated_at FROM creator_enquiry_notification_outbox n JOIN creator_app_resources r ON r.id=n.resource_id AND r.workspace_id=n.workspace_id WHERE n.workspace_id=? AND n.account_id=? AND n.environment=? AND n.state IN ('blocked','failed','uncertain','sending') AND r.app=? AND r.account_id=n.account_id AND r.environment=n.environment AND r.target=n.target AND r.state='ready' AND n.id IN (SELECT id FROM creator_enquiry_notification_outbox WHERE workspace_id=n.workspace_id AND resource_id=n.resource_id ORDER BY created_at DESC,id LIMIT 30) ORDER BY n.updated_at DESC,n.id LIMIT 100",
+            // Keep resources outermost. Look up just their latest 30 rowids
+            // before filtering status. NOT INDEXED on n keeps SQLite from
+            // rescanning each resource's history instead of probing by rowid.
+            `SELECT n.id,n.event_id,n.resource_id,r.app AS app,n.created_at,n.updated_at
+             FROM creator_app_resources r
+             CROSS JOIN creator_enquiry_notification_outbox n NOT INDEXED
+             WHERE r.workspace_id=? AND r.account_id=? AND r.environment=? AND r.app=? AND r.state='ready'
+               AND n.rowid IN (
+                 SELECT rowid FROM creator_enquiry_notification_outbox
+                 WHERE workspace_id=r.workspace_id AND resource_id=r.id
+                 ORDER BY created_at DESC,id LIMIT 30
+               )
+               AND n.id IS NOT NULL AND n.workspace_id=r.workspace_id AND n.resource_id=r.id
+               AND n.account_id=r.account_id AND n.environment=r.environment AND n.target=r.target
+               AND n.state IN ('blocked','failed','uncertain','sending')
+             ORDER BY n.updated_at DESC,n.id LIMIT 100`,
           )
           .bind(
             workspace.id,
