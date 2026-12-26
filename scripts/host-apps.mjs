@@ -20,6 +20,7 @@ const hash = (data) => createHash("sha256").update(data).digest("hex");
 const git = (at, ...args) =>
   execFileSync("git", ["--no-replace-objects", "-C", at, ...args], {
     encoding: "utf8",
+    env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
     maxBuffer: 8 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -70,6 +71,39 @@ export function checkPackage(app, pkg, m) {
     "The host has not approved this route, configuration, capability or resource",
   );
 }
+function checkRoute(app, read) {
+  const path = app.path;
+  const route = "src/pages" + app.route + ".astro";
+  const specifier = posix.relative(posix.dirname(route), path + "/App.astro");
+  requireMatch(
+    read(route).trim() ===
+      '---\nimport App from "' + specifier + '";\n---\n\n<App />',
+    "Review the host route " + app.route,
+  );
+}
+
+// Only read paths already approved in this checkout. A deployed version may
+// predate the current package layout, or be absent in a shallow checkout.
+export function releasePackage(workspace, commit, id) {
+  requireMatch(/^[a-f0-9]{40}$/.test(commit), "Expected an exact revision");
+  const read = (path) => JSON.parse(blob(workspace, commit, path));
+  const deployed = read("config/host-apps.json");
+  const entries = deployed.apps.filter((app) => app.id === id);
+  const approved = registry.apps.find((app) => app.id === id);
+  requireMatch(
+    approved && deployed.contract === registry.contract &&
+      deployed.repository === registry.repository &&
+      entries.length === 1 && isDeepStrictEqual(entries[0], approved),
+    "Unverified host package",
+  );
+  const path = approved.path;
+  const manifest = read(path + "/app.manifest.json");
+  checkPackage(approved, read(path + "/package.json"), manifest);
+  checkRoute(approved, (file) => blob(workspace, commit, file));
+  blob(workspace, commit, path + "/" + manifest.entry);
+  return { path, version: manifest.version };
+}
+
 export async function hostApps({
   workspace = process.cwd(),
   commit,
@@ -156,13 +190,7 @@ export async function hostApps({
       "Review the package file list",
     );
     checkPackage(app, JSON.parse(read(path + "/package.json")), manifest);
-    const route = "src/pages" + app.route + ".astro";
-    const specifier = posix.relative(posix.dirname(route), path + "/App.astro");
-    requireMatch(
-      read(route).trim() ===
-        '---\nimport App from "' + specifier + '";\n---\n\n<App />',
-      "Review the host route " + app.route,
-    );
+    checkRoute(app, read);
     manifests.set(app.id, manifest);
     modules.push({ app, source: read(path + "/App.astro") });
   }

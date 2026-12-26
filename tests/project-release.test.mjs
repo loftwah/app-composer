@@ -38,6 +38,8 @@ test('only mini apps have these public checks, and Spin uses the platform build'
   await assert.rejects(checkRelease('https://example.org'), /Choose a mini app/);
   const spin = await checkRelease('spin', response());
   assert.equal(spin.release.revision, composer);
+  assert.equal(spin.status, "unknown");
+  assert.equal(spin.release.package, undefined);
   assert.equal(spin.site, 'https://spin.loftwah.com/');
   assert.equal((await checkRelease('hello', response())).status, 'unknown');
   assert.equal((await checkRelease('ldraw', async () => Response.json({app:'ldraw', source:sha}))).release.field,'source');
@@ -57,6 +59,7 @@ test('public handoff points to each actual build and includes only reviewed pins
   for(const project of projectMapInventory.filter(p=>p.verification)) {
     const row = body.split('\n').find(line=>line.startsWith('[' + project.name + ']('));
     assert.ok(row?.includes(project.verification.identity));
+    if (project.delivery === "composer") assert.ok(row.includes("/tree/main/src/miniapps/" + project.id + ")"));
     if(project.mount) {
       assert.ok(row.includes(project.verification.mountedIdentity));
       assert.ok(row.includes(project.mount.revision));

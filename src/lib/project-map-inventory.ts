@@ -1,3 +1,4 @@
+import host from "../../config/host-apps.json" with { type: "json" };
 import inventory from "../../docs/portfolio/woodhouse-inventory-20261116.json" with { type: "json" };
 
 import composition from "../../composition.lock.json" with { type: "json" };
@@ -82,13 +83,17 @@ const catalogue = [...apps, dockDrop].map((app): ProjectContext => {
   };
 });
 
-const hosted = [spinDiscovery, topNine].map((app): ProjectContext => ({
-  id: app.id, catalogueId: app.id, name: app.name, summary: app.description,
-  lifecycle: "active", role: "mini-app", delivery: "composer",
-  sourceRepository: "loftwah/app-composer",
-  source: `https://github.com/loftwah/app-composer/blob/main/src/pages/${app.id}.astro`,
-  site: new URL(app.href, "https://maestro.loftwah.com").href,
-}));
+const hosted = [spinDiscovery, topNine].map((app): ProjectContext => {
+  const packages = host.apps.filter(item => item.id === app.id);
+  if (packages.length !== 1) throw Error("Expected one host package for " + app.id);
+  return {
+    id: app.id, catalogueId: app.id, name: app.name, summary: app.description,
+    lifecycle: "active", role: "mini-app", delivery: "composer",
+    sourceRepository: "loftwah/app-composer",
+    source: `${host.repository}/tree/main/${packages[0].path}`,
+    site: new URL(app.href, "https://maestro.loftwah.com").href,
+  };
+});
 
 const additional: ProjectContext[] = [
   { id: "woodhouse", name: "Woodhouse", role: "reference", lifecycle: "reference",

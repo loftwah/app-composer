@@ -1,6 +1,7 @@
 // Read only the public destinations in Project Map. No API key, browser session or remote Git operation.
 import {execFileSync} from 'node:child_process';
-import {pathToFileURL} from 'node:url';
+import {releasePackage} from './host-apps.mjs';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {projectMapInventory} from '../src/lib/project-map-inventory.ts';
 
 const commit = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
@@ -30,6 +31,17 @@ export async function checkRelease(id, fetcher = fetch, loadLock = lockAt) {
   const release = await read(check.identity, check.app, check.field);
   const result = {id, source: project.source, site: project.site, delivery: project.delivery,
     checkedAt: new Date().toISOString(), release, next: check.next};
+  if (project.delivery === 'composer') {
+    try {
+      if (!release.revision) throw Error();
+      const pkg = releasePackage(fileURLToPath(new URL('..', import.meta.url)), release.revision, id);
+      return {...result, status: 'observed', release: {...release,
+        package: {...pkg, source: release.tree + '/' + pkg.path}}};
+    } catch {
+      return {...result, status: 'unknown',
+        next: 'Check the served Composer commit and its package registry in a full checkout. The catalogue link follows main.'};
+    }
+  }
   if (!check.mountedIdentity) return {...result, status: release.revision ? 'observed' : 'unknown'};
 
   const composer = await read('https://composer.loftwah.com/build.json', 'app-composer', 'commit');

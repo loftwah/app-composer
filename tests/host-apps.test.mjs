@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
-import { hostApps } from "../scripts/host-apps.mjs";
+import { hostApps, releasePackage } from "../scripts/host-apps.mjs";
 import { composeSources } from "../scripts/compose-sources.mjs";
 import registry from "../config/host-apps.json" with { type: "json" };
 
@@ -132,4 +132,15 @@ test("reject a changed route, sibling binding, application authority, script or 
   git("restore", "--source=" + first, "--", "src/miniapps");
   writeFileSync(join(workspace, "pnpm-workspace.yaml"), "packages: [bad]\n");
   await assert.rejects(check(commit()), /root toolchain/);
+});
+
+test("served packages follow the observed commit and its actual route", (ctx) => {
+  const { workspace, first, commit } = fixture(ctx);
+  writeFileSync(join(workspace, "src/pages/spin.astro"), "changed route");
+  const changed = commit();
+  assert.equal(releasePackage(workspace, first, "spin").path, "src/miniapps/spin");
+  assert.throws(() => releasePackage(workspace, changed, "spin"), /host route/);
+  assert.equal(releasePackage(workspace, changed, "top-nine").path, "src/miniapps/top-nine");
+  assert.throws(() => releasePackage(workspace, "HEAD", "spin"), /exact revision/);
+  assert.throws(() => releasePackage(workspace, first, "unknown"), /Unverified/);
 });
