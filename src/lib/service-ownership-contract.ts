@@ -92,6 +92,7 @@ const serviceRecord = z.object({
 });
 export const serviceCatalogue = z.object({
   ok: z.literal(true),
+  viewerId: z.string().min(1),
   workspace: z.string(),
   role,
   accessRevision: version,

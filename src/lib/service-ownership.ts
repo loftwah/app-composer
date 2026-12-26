@@ -246,6 +246,7 @@ export async function readServiceOwnership(
   }
   return serviceCatalogue.parse({
     ok: true,
+    viewerId: actorId,
     workspace,
     role: current.role,
     accessRevision: current.access_revision,

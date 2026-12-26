@@ -5,6 +5,7 @@ import WorkspaceSources from "../components/WorkspaceSources.astro";
 import ProjectDirection from '../components/ProjectDirection.astro';
 import { appDeviceSupport } from '../lib/app-device-support';
 import { deviceAssessment, deviceSummary } from '../lib/device-support.mjs';
+import { serviceOwnershipHref } from '../lib/launcher-recents';
 import Base from '../layouts/Base.astro';
 import AssistanceControl from '../components/AssistanceControl.astro';
 import { questions, deliveryModes, deliveryProfiles } from '../lib/spec.mjs';
@@ -16,6 +17,7 @@ const agentQuery = handoffQuery(undefined, handoffAgentFromParams(Astro.url.sear
 const profiles = Astro.url.searchParams.getAll('profile');
 const platformSelected = profiles.length === 1 && profiles[0] === 'platform';
 const workspaces = Astro.url.searchParams.getAll('workspace');
+const ownership = serviceOwnershipHref(workspaces);
 const workspace = workspaces.length === 1 && /^[a-z0-9-]{6,64}$/.test(workspaces[0]) ? workspaces[0] : undefined;
 const nativePlatform = '/_emdash/admin/plugins/composer-stacks/platform' + (workspace ? '?' + new URLSearchParams({workspace}) : '');
 const memberPlatform = '/me?' + new URLSearchParams({view:'platform', ...(workspace ? {workspace} : {})});
@@ -53,7 +55,7 @@ const deviceExamples = [
     <h2 id="platform-plan-heading">What the validated plan contains</h2>
     <p>The plan and request share the same validated state.</p>
     <dl>
-     <div><dt>Owner and authority</dt><dd>Your confirmed workspace, current role, saved policy revision and exact plan digest. A profile or exported specification does not grant operator access.</dd></div>
+     <div><dt>Owner and authority</dt><dd>Your confirmed workspace, current role, saved policy revision and exact plan digest. A profile or exported specification does not grant operator access. {ownership ? <><a href={ownership}>Review service ownership</a> in Composer to record who looks after the visitor book, what depends on it and who can help if it breaks.</> : 'Choose one workspace before reviewing service ownership.'}</dd></div>
      <div><dt>Maintained recipe</dt><dd>Moderated Guestbook visitor book, pinned to <code>{source.commit}</code>. Each app retains its independent source and records.</dd></div>
      <div><dt>Target and resources</dt><dd>The native plan identifies the actual selected account and runtime environment. The supported request creates an app-owned resource in the existing Guestbook Worker/database and a Maestro presentation page.</dd></div>
      <div><dt>Data and limits</dt><dd>Fictional synthetic data, small quota class and your workspace’s application limit. Australian-only handling cannot be substantiated here and produces an unsupported outcome.</dd></div>

@@ -7,7 +7,7 @@ import {
   readWorkspaceAccess,
   changeWorkspaceAccess,
 } from "../src/lib/workspace-access.ts";
-import { loadLauncherRecents } from "../src/lib/launcher-recents.ts";
+import { loadLauncherRecents, serviceOwnershipHref } from "../src/lib/launcher-recents.ts";
 import { creatorPlugin } from "../src/lib/creator-plugin.ts";
 import { manageMiniapps } from "../src/lib/miniapp-admin.mjs";
 import { manageStacks } from "../src/lib/stacks-admin.mjs";
@@ -941,6 +941,9 @@ test("native route origin, account role, selectors and strict decoder cannot sup
 test("actual EmDash permission dispatch admits role20 Creator work and refuses legacy/global administration", async () => {
   const f = fixture();
   try {
+    for (const file of ["0016_agent_proposals.sql", "0018_agent_grant_connections.sql", "0062_service_ownership.sql"]) {
+      f.sqlite.exec(readFileSync(new URL("../migrations/" + file, import.meta.url), "utf8"));
+    }
     const definition = creatorPlugin("fictional-admin-entry", f.runtime);
     let invocations = 0;
     const host = {
@@ -1002,6 +1005,14 @@ test("actual EmDash permission dispatch admits role20 Creator work and refuses l
         caller ? 403 : 401,
       );
       assert.equal(
+        (await dispatch(caller, "/serviceOwnershipRead", { action: "list" })).status,
+        caller ? 403 : 401,
+      );
+      assert.equal(
+        (await dispatch(caller, "/serviceOwnershipChange", { action: "assign" })).status,
+        caller ? 403 : 401,
+      );
+      assert.equal(
         invocations,
         0,
         "Host refuses before a Creator handler runs",
@@ -1015,6 +1026,17 @@ test("actual EmDash permission dispatch admits role20 Creator work and refuses l
       assert.equal((await response.json()).data.ok, true);
     }
     const personal = await workspaceForUser(f.db, owner);
+    const selected = { action: "list", workspace: personal.id };
+    f.sqlite.prepare("INSERT INTO creator_app_resources(id,workspace_id,app,account_id,environment,target,state) VALUES(?,?,'guestbook','winter-account','production','https://composer.loftwah.com/guestbook','ready')").run("winter-wall", personal.id);
+    const catalogue = (await (await dispatch(owner, "/serviceOwnershipRead", selected)).json()).data;
+    assert.equal(catalogue.workspace, personal.id);
+    assert.equal(catalogue.services[0].status, "individual");
+    assert.equal(catalogue.services[0].id, "resource:winter-wall");
+    const denied = await dispatch(outside, "/serviceOwnershipRead", selected);
+    assert.doesNotMatch(await denied.text(), /winter-wall|winter-account/);
+    const missingHeader = await dispatch(owner, "/serviceOwnershipChange",
+      { action: "assign" }, "composer-stacks", { "X-EmDash-Request": "" });
+    assert.equal(missingHeader.status, 403);
     const createdResponse = await dispatch(owner, "/write", {
       action: "create",
       workspace: personal.id,
@@ -1145,4 +1167,13 @@ test("workspace lists use the member index without changing scope or personal pr
   assert.deepEqual(await list(), before);
   assert.deepEqual(await launch(), priorLaunch);
   assert.deepEqual(f.sqlite.prepare("PRAGMA foreign_key_check").all(), []);
+});
+
+test("setup links to the protected resource view without substituting a different team", () => {
+  const page = "https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/resources";
+  assert.equal(serviceOwnershipHref([]), page + "#service-ownership");
+  assert.equal(serviceOwnershipHref(["winter-team"]), page + "?workspace=winter-team#service-ownership");
+  for (const values of [[""], ["winter-team", "other-team"], ["winter-team", "winter-team"], ["winter-team&other"]]) {
+    assert.equal(serviceOwnershipHref(values), undefined);
+  }
 });

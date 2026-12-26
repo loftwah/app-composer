@@ -66,6 +66,16 @@ export function launcherWorkspaceHref(workspace: string) {
   );
 }
 
+// Public setup pages can link to the native owner view. Never silently switch
+// a malformed or ambiguous selection to the signed-in person's default team.
+export function serviceOwnershipHref(workspaces: string[]) {
+  if (workspaces.length > 1 || (workspaces.length && !workspaceId.test(workspaces[0]))) return;
+  const url = new URL("https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/resources");
+  if (workspaces.length) url.searchParams.set("workspace", workspaces[0]);
+  url.hash = "service-ownership";
+  return url.href;
+}
+
 function eligible(row: LauncherStackRow) {
   return (
     (row.status === "draft" || row.status === "published") &&

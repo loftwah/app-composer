@@ -119,3 +119,32 @@ optional roster profile fields and recipient-bound invitation records. Existing
 personal selections, owner memberships, stack documents and publication bytes
 are retained. Fictional-only local tests and browser fixtures do not establish
 new-person admission, a real invitation send or live collaboration acceptance.
+
+## Who looks after a service?
+
+Open **App resources → Service ownership** in the selected workspace.
+Get Ready and Init link there from their internal platform views.
+A personal workspace with one owner starts with that person. In a shared
+workspace, the owner chooses a current member and a different deputy, names
+the team and records an escalation contact and reason. Review the account,
+environment and target before saving. Responsibility changes no permissions.
+
+A resource comes from Composer’s recorded app inventory. A grant identifies
+a local or preview proposal target and proves no deployment. If a contact
+leaves, the target changes or a source disconnects, review the record before
+relying on it. Saving a new decision retains the earlier assignment. After
+a failed save, refresh and review the latest revision before restoring a
+draft. Recovery is limited to the current page, actor, workspace, access
+revision and service target.
+
+**Save incident contacts** checks the current workspace again and downloads
+a private file. Check the listed dependencies and possible downstream impact.
+Missing links and stale contacts need review. Nobody receives a notification.
+Keep the file inside the authorised team.
+
+High-risk proposal acceptance and handoff check current ownership in the
+decision write. An ownership change invalidates the earlier handoff basis.
+Open the signed-in proposal review to make a new decision. The local CLI
+cannot establish the identity of an approver. Production grants remain
+unsupported. Migration 0062 adds the assignment history, a view over existing
+sources and a nullable assignment version on saved reviews.
