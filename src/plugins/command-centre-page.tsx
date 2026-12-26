@@ -77,10 +77,13 @@ export async function loadCommandCentre(
   return parsed.data;
 }
 
+let timestampFormat: Intl.DateTimeFormat | undefined;
+let dayFormat: Intl.DateTimeFormat | undefined;
+
 function stamp(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "an unreadable time";
-  return new Intl.DateTimeFormat("en-AU", {
+  timestampFormat ??= new Intl.DateTimeFormat("en-AU", {
     year: "numeric",
     month: "short",
     day: "2-digit",
@@ -89,19 +92,21 @@ function stamp(value: string) {
     hourCycle: "h23",
     timeZone: "UTC",
     timeZoneName: "short",
-  }).format(date);
+  });
+  return timestampFormat.format(date);
 }
 
 function dayStamp(value: string | null) {
   if (!value) return "an unreadable date";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "an unreadable date";
-  return new Intl.DateTimeFormat("en-AU", {
+  dayFormat ??= new Intl.DateTimeFormat("en-AU", {
     year: "numeric",
     month: "short",
     day: "2-digit",
     timeZone: "UTC",
-  }).format(date);
+  });
+  return dayFormat.format(date);
 }
 
 function Unknown({
