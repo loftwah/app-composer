@@ -74,7 +74,7 @@ import { safeguards } from '../lib/migration-pair.mjs';
   }
   document.querySelector<HTMLButtonElement>('#compare-pair')!.onclick=run;
   document.querySelector<HTMLButtonElement>('#slow-example')!.onclick=()=>{
-    const fields=Array.from(form.querySelectorAll('textarea,input,select'));
+    const fields=Array.from(form.querySelectorAll<HTMLTextAreaElement | HTMLInputElement | HTMLSelectElement>('textarea,input,select'));
     if(fields.some(x=>x.value)&&!confirm('Replace these readings and checks with the fictional example?'))return;
     form.reset();
     demo.hidden=false;
