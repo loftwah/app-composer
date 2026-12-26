@@ -4,7 +4,7 @@ import { ProfileSettings } from "./profile-settings-admin";
 import type { PluginAdminExports } from "emdash";
 import { appSettings } from "../lib/app-settings.mjs";
 import { Settings } from "./miniapps/settings";
-import { GuestbookWorkspace } from "./miniapps/guestbook-workspace";
+import { GuestbookWorkspace, PhotoDraft } from "./miniapps/guestbook-workspace";
 import { ShowcaseWorkspace } from "./miniapps/showcase-workspace";
 import { useMiniapps } from "./miniapps/use-miniapps";
 import { CollectionSources } from "./miniapps/collection-sources";
@@ -63,6 +63,8 @@ function AppPage() {
     collectionRequest,
     shareCardRequest,
     upload,
+    photoDirty,
+    setPhotoDirty,
     addLink,
     newLink,
     changeNewLink,
@@ -110,6 +112,10 @@ function AppPage() {
             disabled={busy}
             aria-pressed={selected === app}
             onClick={() => {
+              if (photoDirty && app !== selected) {
+                setMessage("Submit or clear your photo draft before switching apps.");
+                return;
+              }
               setSelected(app);
               setMessage("");
             }}
@@ -132,6 +138,10 @@ function AppPage() {
       {site === "creator-hub" && selected === "guestbook" ? (
         <PostcardJourney />
       ) : null}
+      {selected === "guestbook" && (
+        <PhotoDraft key={site} busy={busy} ready={!!snapshot} dirty={photoDirty}
+          setDirty={setPhotoDirty} upload={upload} />
+      )}
       {errors[selected] ? (
         <div className="ca-connection-error" role="alert">
           <p>{errors[selected]}</p>
@@ -220,7 +230,6 @@ function AppPage() {
                 <GuestbookWorkspace
                   capacity={snapshot.site === site ? snapshot.capacity : null}
                   busy={busy}
-                  upload={upload}
                   showHidden={showHidden}
                   setShowHidden={setShowHidden}
                   setVisible={setVisible}

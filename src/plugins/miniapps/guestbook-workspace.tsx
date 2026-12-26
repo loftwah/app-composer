@@ -57,10 +57,64 @@ function Capacity({ report }: { report: PostcardCapacity }) {
     </details>
   );
 }
+export function PhotoDraft({
+  busy,
+  ready,
+  dirty,
+  setDirty,
+  upload,
+}: {
+  busy: boolean;
+  ready: boolean;
+  dirty: boolean;
+  setDirty: (value: boolean) => void;
+  upload: (event: SubmitEvent<HTMLFormElement>) => Promise<void>;
+}) {
+  if (!ready && !dirty) return null;
+  return (
+    <details className="ca-disclosure">
+      <summary>Add a photo for review</summary>
+      <form
+        onSubmit={upload}
+        onChange={() => setDirty(true)}
+        onReset={() => setDirty(false)}
+        className="ca-form"
+      >
+        <label>
+          Image
+          <input name="image" type="file" accept="image/*" required />
+        </label>
+        <p className="ca-muted">
+          We resize to 1200 pixels and remove metadata. The app independently
+          validates a PNG under 1 MB.
+        </p>
+        <label>
+          Image description
+          <input name="caption" maxLength={160} required />
+        </label>
+        <label>
+          Name or alias
+          <input name="author" maxLength={60} />
+        </label>
+        <label className="ca-check">
+          <input name="consent" type="checkbox" required />I have permission to
+          publish this image.
+        </label>
+        <button disabled={busy || !ready} type="submit">
+          Submit for review
+        </button>
+        {dirty && (
+          <button disabled={busy} type="reset">
+            Clear photo draft
+          </button>
+        )}
+      </form>
+    </details>
+  );
+}
 interface Props {
   capacity?: PostcardCapacity | null;
   busy: boolean;
-  upload: (event: SubmitEvent<HTMLFormElement>) => Promise<void>;
   showHidden: boolean;
   setShowHidden: Dispatch<SetStateAction<boolean>>;
   setVisible: Dispatch<SetStateAction<number>>;
@@ -73,7 +127,6 @@ interface Props {
 export function GuestbookWorkspace({
   capacity,
   busy,
-  upload,
   showHidden,
   setShowHidden,
   setVisible,
@@ -95,34 +148,6 @@ export function GuestbookWorkspace({
           Postcard limits unavailable. You can still review contributions.
         </p>
       ) : null}
-      <details className="ca-disclosure">
-        <summary>Add a photo for review</summary>
-        <form onSubmit={upload} className="ca-form">
-          <label>
-            Image
-            <input name="image" type="file" accept="image/*" required />
-          </label>
-          <p className="ca-muted">
-            We resize to 1200 pixels and remove metadata. The app independently
-            validates a PNG under 1 MB.
-          </p>
-          <label>
-            Image description
-            <input name="caption" maxLength={160} required />
-          </label>
-          <label>
-            Name or alias
-            <input name="author" maxLength={60} />
-          </label>
-          <label className="ca-check">
-            <input name="consent" type="checkbox" required />I have permission
-            to publish this image.
-          </label>
-          <button disabled={busy} type="submit">
-            Submit for review
-          </button>
-        </form>
-      </details>
       <h2>Review contributions</h2>
       <p className="ca-muted">
         Only approved photos can appear publicly or be featured. Hiding a source

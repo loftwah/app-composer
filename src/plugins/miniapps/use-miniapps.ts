@@ -74,6 +74,7 @@ export function useMiniapps() {
     {},
   );
   const [errors, setErrors] = useState<Partial<Record<AppID, string>>>({});
+  const [photoDirty, setPhotoDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [drafts, setDrafts] = useState<
@@ -83,6 +84,7 @@ export function useMiniapps() {
   const generation = useRef(0);
   const unsaved =
     busy ||
+    photoDirty ||
     Object.values(newLink).some(Boolean) ||
     profileFileUnsaved(profileFileDraft) ||
     achievementUnsaved(achievementDraft) ||
@@ -306,7 +308,7 @@ export function useMiniapps() {
   };
   const upload = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (mutating.current) return;
+    if (mutating.current || !snapshots.guestbook || selected !== "guestbook") return;
     const form = event.currentTarget,
       values = new FormData(form),
       file = values.get("image") as File;
@@ -446,6 +448,8 @@ export function useMiniapps() {
     collectionRequest,
     shareCardRequest,
     upload,
+    photoDirty,
+    setPhotoDirty,
     addLink,
     snapshot,
     contributions,
