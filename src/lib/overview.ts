@@ -300,19 +300,21 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
       }
     }
     const readPlatform = () => collect("platform", async () => {
+      // Request IDs are global primary keys. Scope the newest 50 to this workspace
+      // once per query so SQLite can look up plans by ID instead of scanning history.
       const malformed = await db
         .prepare(
-          "SELECT COUNT(*) AS n FROM creator_platform_requests WHERE workspace_id=? AND id IN (SELECT id FROM creator_platform_requests WHERE workspace_id=? ORDER BY created_at DESC,id LIMIT 50) AND status='needs-attention' AND (CASE WHEN json_valid(plan_json) THEN COALESCE(json_type(plan_json,'$.target.account'),'missing') ELSE 'invalid' END != 'text' OR CASE WHEN json_valid(plan_json) THEN COALESCE(json_type(plan_json,'$.target.environment'),'missing') ELSE 'invalid' END != 'text')",
+          "SELECT COUNT(*) AS n FROM creator_platform_requests WHERE id IN (SELECT id FROM creator_platform_requests WHERE workspace_id=? ORDER BY created_at DESC,id LIMIT 50) AND status='needs-attention' AND (CASE WHEN json_valid(plan_json) THEN COALESCE(json_type(plan_json,'$.target.account'),'missing') ELSE 'invalid' END != 'text' OR CASE WHEN json_valid(plan_json) THEN COALESCE(json_type(plan_json,'$.target.environment'),'missing') ELSE 'invalid' END != 'text')",
         )
-        .bind(workspace.id, workspace.id)
+        .bind(workspace.id)
         .first<{ n: number }>();
       if (malformed?.n)
         throw Error("A retained platform target cannot be assessed.");
       const rows = await db
         .prepare(
-          "SELECT id,plan_json,created_at,updated_at FROM creator_platform_requests WHERE workspace_id=? AND status='needs-attention' AND CASE WHEN json_valid(plan_json) THEN json_extract(plan_json,'$.target.account') ELSE NULL END=? AND CASE WHEN json_valid(plan_json) THEN json_extract(plan_json,'$.target.environment') ELSE NULL END=? AND id IN (SELECT id FROM creator_platform_requests WHERE workspace_id=? ORDER BY created_at DESC,id LIMIT 50) ORDER BY updated_at DESC,id LIMIT 50",
+          "SELECT id,plan_json,created_at,updated_at FROM creator_platform_requests WHERE id IN (SELECT id FROM creator_platform_requests WHERE workspace_id=? ORDER BY created_at DESC,id LIMIT 50) AND status='needs-attention' AND CASE WHEN json_valid(plan_json) THEN json_extract(plan_json,'$.target.account') ELSE NULL END=? AND CASE WHEN json_valid(plan_json) THEN json_extract(plan_json,'$.target.environment') ELSE NULL END=? ORDER BY updated_at DESC,id LIMIT 50",
         )
-        .bind(workspace.id, target.account, environment, workspace.id)
+        .bind(workspace.id, target.account, environment)
         .all<BaseRow & { plan_json: string }>();
       const matched = rows.results.filter((row) => {
         const plan = z
