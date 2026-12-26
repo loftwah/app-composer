@@ -1,0 +1,181 @@
+// Appended only to a disposable copy of the pinned workshop-changes.test.ts.
+// The upstream harness provides the local Worker and fail-closed network mock.
+it("Composer notebook comparison", async () => {
+  const { entries, extra } = JSON.parse(
+    (await import("node:fs")).readFileSync(process.env.NOTEBOOK_BRIEF!, "utf8"),
+  );
+  const source = (
+    place: boolean,
+  ) => `import { DurableObject } from "cloudflare:workers";
+export class Gadget extends DurableObject {
+ async get(){ return (await this.ctx.storage.get('note')) ?? null; }
+ async save(note) {
+   const {title,body${place ? ",place" : ""}}=note;
+   await this.ctx.storage.put('note',{title,body${place ? ",...(place ? {place} : {})" : ""}});
+ }
+}`;
+  const sessions = [];
+  try {
+    for (const entry of entries) {
+      const model = models.script([
+        toolCall("createGadget", {
+          title: "Private notebook",
+          bindingName: "APP",
+        }),
+        toolCall(
+          "writeFile",
+          { workpiece: "APP", filename: "server.js", content: source(false) },
+          "initial",
+        ),
+        { text: "Ready." },
+        toolCall("readFile", { workpiece: "APP", filename: "server.js" }),
+        toolCall("writeFile", {
+          workpiece: "APP",
+          filename: "server.js",
+          content: source(true),
+        }),
+        { text: "Draft ready." },
+      ]);
+      const session = await openAgentSession(harness.url, {
+        modelId: SCRIPTED_MODEL_ID,
+        mode: "review",
+        userModel: model.userModel,
+      });
+
+      sessions.push({ session, entry, model });
+    }
+    for (const [index, { session, entry, model }] of sessions.entries()) {
+      const started = performance.now();
+      const start = await session.runTurn(
+        "Prepare a private project notebook.",
+      );
+      expect(start.outcome).toEqual({ status: "completed" });
+      const [{ gadgetId: appId }] = start.history.flatMap((m) =>
+        m.type === "changes" ? (m.createdGadgets ?? []) : [],
+      );
+      const { gadgetId, head } = await reopen(
+        session.username,
+        async (client) => {
+          expect(
+            await client.ws.mergeChanges(start.history[0]!.chatId),
+          ).toEqual({ outcome: "merged" });
+          const first = {
+            gadgetId: appId,
+            head: await headOf(client.workpieces, appId),
+          };
+          using gadget = await client.ws.getGadget(first.gadgetId);
+          using facet = await gadget.connectToGadget();
+          await facet.save(entry);
+          expect(await facet.get()).toEqual(entry);
+          return first;
+        },
+      );
+      const ms = Math.round(performance.now() - started);
+      const edited = { ...entry, body: entry.body + " Check again on Friday." };
+      const changed = { ...edited, [extra.key]: "Hall " + (index + 1) };
+      await reopen(session.username, async ({ ws }) => {
+        using gadget = await ws.getGadget(gadgetId);
+        using facet = await gadget.connectToGadget();
+        expect(await facet.get()).toEqual(entry);
+        await facet.save(edited);
+        expect(await facet.get()).toEqual(edited);
+      });
+      const { outcome, history } = await session.runTurn(
+        "Add optional Place to APP. Keep existing notes.",
+      );
+      expect(outcome).toEqual({ status: "completed" });
+      expect(model.remainingSteps()).toBe(0);
+      const calls = history.flatMap((m) =>
+        m.type === "message" ? (m.toolCalls ?? []) : [],
+      );
+      expect(calls.map((c) => c.toolName)).toEqual([
+        "createGadget",
+        "writeFile",
+        "readFile",
+        "writeFile",
+      ]);
+      expect(calls.filter((c) => c.error)).toEqual([]);
+      const chat = history[0]!.chatId;
+      const next = await reopen(
+        session.username,
+        async ({ ws, workpieces }) => {
+          await expectText(ws, head, "server.js", source(false));
+          expect(await headOf(workpieces, gadgetId)).toBe(head);
+          expect(
+            (await ws.listChats()).find((c) => c.id === chat)
+              ?.proposedChangeWorkpieces,
+          ).toContain(gadgetId);
+          expect(await ws.mergeChanges(chat)).toEqual({ outcome: "merged" });
+          const next = await headOf(workpieces, gadgetId, head);
+          await expectText(ws, next, "server.js", source(true));
+          using gadget = await ws.getGadget(gadgetId);
+          using facet = await gadget.connectToGadget();
+          expect(await facet.get()).toEqual(edited);
+          await facet.save(changed);
+          expect(await facet.get()).toEqual(changed);
+          return next;
+        },
+      );
+      const viewer = sessions[1 - index]!.session.username;
+      await reopen(session.username, async ({ ws }) => {
+        using other = connect(harness.url);
+        using api = await logIn(other, viewer);
+        const id = (await ws.getMetadata()).id;
+        await expect(api.openWorkspace(id)).rejects.toThrow();
+        if (index === 0) {
+          const grant = await ws.addCollaborator(viewer, {
+            gadgetId,
+            mode: "view",
+          });
+          if (!grant) throw Error("No local fixture grant");
+          using view = await api.openWorkspace(id);
+          await expect(view.getGadget(gadgetId)).rejects.toThrow();
+          await expect(
+            view.readFilesAtCommit(next, ["server.js"]),
+          ).rejects.toThrow();
+          using snapshot = await view.getGadgetSnapshot(gadgetId);
+          using reader = await snapshot.connectToGadget();
+          expect(await reader.get()).toEqual(changed);
+          await reader.save(entry);
+          expect(await reader.get()).toEqual(entry);
+          using live = await ws.getGadget(gadgetId);
+          using owner = await live.connectToGadget();
+          expect(await owner.get()).toEqual(changed);
+          await ws.removeCollaborator(grant.profile.id, []);
+          await settleRestart();
+          await expect(api.openWorkspace(id)).rejects.toThrow();
+        }
+      });
+      await reopen(session.username, async ({ ws }, api) => {
+        using gadget = await ws.getGadget(gadgetId);
+        using facet = await gadget.connectToGadget();
+        const backup = JSON.stringify(await facet.get());
+        expect(JSON.parse(backup)).toEqual(changed);
+        const bp = await gadget.createBlueprint(
+          "Private notebook",
+          "Source only",
+        );
+        using restored = await api.newWorkspaceFromBlueprint(bp.id, {});
+        const copyId = (await restored.getMetadata()).defaultGadgetId;
+        if (copyId === undefined) throw Error("Missing installed gadget");
+        using copy = await restored.getGadget(copyId);
+        using recovered = await copy.connectToGadget();
+        expect(await recovered.get()).toBeNull();
+        await recovered.save(JSON.parse(backup));
+        expect(await recovered.get()).toEqual(changed);
+        console.log(
+          JSON.stringify({
+            project: entry.title,
+            firstReadMs: ms,
+            scriptedTools: calls.length,
+            readback: changed,
+            sourceOnly: null,
+            roles: index === 0 ? "isolated snapshot" : "private",
+          }),
+        );
+      });
+    }
+  } finally {
+    for (const { session } of sessions) await session[Symbol.asyncDispose]();
+  }
+});
