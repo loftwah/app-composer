@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node scripts/workbench-source.mjs --check && node scripts/content-source.mjs --check && node scripts/enquiry-assets.mjs --check && node scripts/creator-source.mjs --check && node scripts/identity.mjs && node scripts/stack-status.mjs && node scripts/package-downloads.mjs && cf dev -- --host 127.0.0.1",
     "build": "pnpm source:check && node scripts/cf-build.mjs && node scripts/check-publication.mjs .cloudflare/output/v1",
-    "check": "pnpm check:types && pnpm lint",
+    "check": "pnpm source:check && node scripts/check-project.mjs",
     "identity:check": "node scripts/commit-identity.mjs --check-config",
     "identity:install": "node scripts/commit-identity.mjs --install",
     "portfolio:check": "node scripts/portfolio-inventory.mjs --check",
@@ -75,7 +75,7 @@
     "diagrams:manifest": "node scripts/diagram-manifest.mjs --write",
     "diagrams:check": "node scripts/diagram-manifest.mjs",
     "source:check": "node scripts/portfolio-inventory.mjs --check && node scripts/source-check.mjs",
-    "test:all": "node --test tests/*.test.mjs",
+    "test:all": "node scripts/identity.mjs && node --test tests/*.test.mjs",
     "generate-types": "cf workers types && tsc --ignoreConfig --noEmit --strict --skipLibCheck --module nodenext --types node --target es2024 cloudflare.config.ts .cloudflare/types/index.d.ts"
   },
   "dependencies": {

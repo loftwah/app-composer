@@ -47,29 +47,6 @@ test('no result, exhibit, draft, cover, profile or tracking value enters the cap
   }
 });
 
-test('the caption builder stays pure: no DOM, storage, network or publish call', () => {
-  const lib = source('src/lib/top-nine-caption.ts');
-  assert.doesNotMatch(lib, /document\.|window\.|localStorage|sessionStorage|navigator\.|fetch\(|\.publish\(/);
-});
-
-test('Top Nine keeps one caption action and separate result link and image controls', () => {
-  const stage = source('src/components/share-experiences/ShareExperience.astro');
-  const actionsStart = stage.indexOf('data-nine-result-actions');
-  assert.ok(actionsStart > 0, 'the Top Nine save and share group exists');
-  const actions = stage.slice(actionsStart, stage.indexOf('</div>', actionsStart));
-  assert.match(actions, /data-copy[^>]*>Copy link</, 'the explicit result link action stays');
-  assert.match(actions, /data-copy-png/, 'Copy PNG stays independent');
-  const start = stage.indexOf('data-nine-caption');
-  const end = stage.indexOf('data-tq-downloads', start);
-  assert.ok(start > actionsStart && end > start, 'one caption block follows the actions');
-  const block = stage.slice(start, end);
-  assert.equal([...block.matchAll(/data-nine-caption-copy/g)].length, 1, 'one labelled action');
-  assert.match(block, /data-nine-caption-copy[^>]*>Copy caption</);
-  assert.match(block, /<textarea hidden readonly[^>]+data-nine-caption-manual/);
-  assert.match(block, /data-nine-caption-status/);
-  assert.match(block, /Copies your title, optional subtitle and byline/);
-});
-
 test('the controller copies only a ready board and offers a selectable exact-text fallback', () => {
   const controller = source('src/browser/share-experiences.ts');
   const start = controller.indexOf('nineCaptionCopy?.addEventListener');

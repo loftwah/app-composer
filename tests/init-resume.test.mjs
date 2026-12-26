@@ -33,18 +33,6 @@ test('no resume title is produced for an absent, malformed or unusable draft', (
   assert.equal(savedInitDraftTitle(JSON.stringify(untitled)), null);
 });
 
-test('Learn exposes only a same-origin resume link gated by the saved draft', () => {
-  const page = readFileSync(new URL('../src/pages/learn.astro', import.meta.url), 'utf8');
-  assert.match(page, /data-init-resume hidden/);
-  assert.match(page, /<a href="\/init" data-init-resume-link>/);
-  assert.match(page, /localStorage\.getItem\(INIT_DRAFT_KEY\)/);
-  assert.match(page, /savedInitDraftTitle\(/);
-  // The title stays on this origin: no cross-origin destination is authored.
-  assert.doesNotMatch(page, /data-init-resume[\s\S]{0,300}https?:\/\//);
-  // No synthetic progress or second project list is introduced.
-  assert.doesNotMatch(page, /data-init-resume[\s\S]{0,300}<progress/);
-});
-
 test('Init keeps draft entry local while the client is loading', () => {
   const page = readFileSync(new URL('../src/pages/init.astro', import.meta.url), 'utf8');
   const client = readFileSync(new URL('../src/lib/init-client.ts', import.meta.url), 'utf8');

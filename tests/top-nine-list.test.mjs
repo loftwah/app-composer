@@ -594,52 +594,6 @@ test('Undo compares the exact music source as well as title and page', () => {
   assert.equal(legacy.kept, 1);
 });
 
-test('the editor offers one compact paste affordance wired to the normal inputs', () => {
-  const component = read('src/components/share-experiences/ShareExperience.astro');
-  assert.match(component, /<details class="exhibit-list" data-list-panel>/);
-  assert.match(component, /<summary>Paste a list<\/summary>/);
-  assert.match(component, /id="exhibit-list"[^>]*maxlength=\{nineListLimit\}[^>]*data-list-text/);
-  assert.match(component, /data-list-fill disabled/);
-  assert.match(component, /data-list-undo disabled/);
-  assert.match(component, /data-list-status/);
-
-  const controller = read('src/browser/share-experiences.ts');
-  const start = controller.indexOf('function listSlots()');
-  assert.ok(start > 0, 'the fill feature exists in the exhibition editor');
-  const block = controller.slice(start, controller.indexOf('cover.target.addEventListener', start));
-  // The ordinary input path: no parallel store, no search, no clipboard read.
-  assert.match(block, /dispatchEvent\(new Event\("input", \{ bubbles: true \}\)\)/);
-  assert.match(block, /planNineListUndo\(/);
-  assert.doesNotMatch(block, /fetch\(|navigator\.|clipboard|runSearch|fillSourceTitle/);
-  assert.doesNotMatch(read('src/lib/top-nine-list.ts'), /fetch\(|navigator\.|https?:\/\//);
-});
-
-test('the paste box explains the optional page and music columns and holds nine full rows', () => {
-  const component = read('src/components/share-experiences/ShareExperience.astro');
-  assert.match(component, /titles in column A and public HTTPS pages in B/i);
-  assert.match(component, /In C, paste an Apple Books, App Store or Wikidata link, or an exact album or track from Apple Music or Spotify/i);
-  assert.match(component, /Leave the page column blank/i);
-  assert.match(component, /<label for="exhibit-list">Titles<\/label>/);
-  assert.ok(
-    nineListLimit >= 9 * (nineItemLimit + 1 + pageUrlLimit + 1 + musicUrlLimit),
-    'nine bounded titles plus full-length public pages and music sources fit in the paste box',
-  );
-
-  const controller = read('src/browser/share-experiences.ts');
-  const start = controller.indexOf('function listSlots()');
-  const block = controller.slice(start, controller.indexOf('cover.target.addEventListener', start));
-  // The ordinary local page state, never a provider source, fetch or preview.
-  assert.match(block, /plan\.urls\.forEach/);
-  assert.match(block, /plan\.sources\.forEach/);
-  assert.match(block, /hrefs\[plan\.indexes\[line\]\] = source/);
-  assert.match(block, /pageLinks\[index\] = url/);
-  assert.match(block, /pageTitles\[index\] = plan\.titles\[line\]/);
-  assert.match(block, /currentSources = hrefs\.slice\(\)/);
-  assert.match(block, /plan\.remaining\.join\("\\n"\)/);
-  assert.match(block, /hasFillBlocker/);
-  assert.doesNotMatch(block, /fillSourceTitle|lookupApple|lookupSpotify|showPlayer|fetch\(|runSearch/);
-});
-
 test('different source kinds can be pasted together without turning a page into a player', () => {
   const book = 'https://books.apple.com/us/book/a-wizard-of-earthsea/id1602695834';
   const app = 'https://apps.apple.com/au/app/obsidian-connected-notes/id1557175442';

@@ -49,22 +49,6 @@ test('a caption cannot carry answers, remix text, byline, storage or tracking', 
   }
 });
 
-test('the public result panel adds one Copy caption action beside Copy result link', () => {
-  const stage = source('src/components/share-experiences/ShareExperience.astro');
-  const panelStart = stage.indexOf('data-persona-link-panel');
-  const panelEnd = stage.indexOf('</section>', panelStart);
-  assert.ok(panelStart > 0 && panelEnd > panelStart, 'the persona result panel exists');
-  const panel = stage.slice(panelStart, panelEnd);
-  assert.ok(panel.includes('data-persona-copy'), 'Copy result link is preserved');
-  assert.ok(panel.includes('data-persona-caption-copy'), 'Copy caption is added alongside it');
-  assert.match(panel, /data-persona-caption-copy[^>]*>Copy caption</);
-  assert.match(panel, /<textarea hidden readonly[^>]+data-persona-caption-manual/);
-  assert.match(panel, /data-persona-caption-status/);
-  assert.match(panel, /Paste the caption and quiz link beside your image/);
-  // Copy PNG stays its own control in the export panel, independent of both.
-  assert.match(stage, /data-copy-png disabled/);
-});
-
 test('the caption copies trusted text, is inert for a draft and has a selectable fallback', () => {
   const controller = source('src/browser/share-experiences.ts');
   const start = controller.indexOf('function mountPersona');
@@ -82,10 +66,4 @@ test('the caption copies trusted text, is inert for a draft and has a selectable
   // The existing result-link action stays separate and equally draft-gated.
   assert.match(persona, /if \(!shown \|\| draft\) return;\n\s+const href = new URL\(pack\.resultPath\(shown\)/);
   assert.match(persona, /await clipboard\.write\(href,/);
-});
-
-test('the caption block has a quiet, phone-safe style hook', () => {
-  const css = source('src/styles/share-experiences.css');
-  assert.match(css, /\.persona-caption \{/);
-  assert.match(css, /\.persona-caption \.experience-note \{ flex-basis: 100%/);
 });

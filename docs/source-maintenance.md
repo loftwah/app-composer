@@ -79,7 +79,7 @@ record or model call.
 | Signed-in recents selection | `src/lib/launcher-recents.ts` |
 | Session-derived recents endpoint | `src/pages/api/launcher/recents.ts` |
 | Runnable study | `/launcher`, authored at `src/pages/launcher.astro` |
-| Contract check | `node scripts/launcher-assets.mjs --check` and `node --test tests/launcher-recipe.test.mjs` |
+| Contract check | `node scripts/launcher-assets.mjs --check` and `node --test tests/launcher-destinations.test.mjs tests/launcher-recents.test.mjs` |
 | Focused behaviour checks | `node --test tests/launcher-destinations.test.mjs tests/launcher-recents.test.mjs` |
 
 The rendering contract is the markup contract above. A shell may change row
