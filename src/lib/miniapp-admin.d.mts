@@ -167,7 +167,7 @@ export declare function manageMiniapps(ctx: MiniappContext, runtime: unknown, pi
     message: string;
 } | {
     ok: boolean;
-    observation: import("./postcard-journey.ts").PostcardObservation;
+    observation: import("./postcard-observation.ts").PostcardObservation;
     png?: undefined;
     id?: undefined;
 } | {
