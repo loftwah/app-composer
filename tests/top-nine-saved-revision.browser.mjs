@@ -187,11 +187,21 @@ async function race(browser, name, viewport) {
     assert.equal(savedA.covers[0].fit, 'contain');
     assert.equal(savedA.covers[1].fit, 'contain');
 
+    // Moving the same artwork and editing fit must preserve the PNG bytes.
+    await page.evaluate(() => {
+      const encode = HTMLCanvasElement.prototype.toBlob;
+      window.coverEncodes = 0;
+      HTMLCanvasElement.prototype.toBlob = function (...args) {
+        window.coverEncodes++;
+        return encode.apply(this, args);
+      };
+    });
     // A second save persists B; a real reload restores those exact bytes and
     // the decoded artwork in its new slots.
     await saveButton(page).click();
     await waitForRevision(page, 'Fictional board B');
     assert.doesNotMatch((await revisionNote(page).textContent()).trim(), /not saved yet/i);
+    assert.equal(await page.evaluate(() => window.coverEncodes), 0);
     const savedB = await readStoredBoard(page);
     assert.equal(savedB.title, 'Fictional board B');
     assert.equal(savedB.items[0], 'Fixture A2');

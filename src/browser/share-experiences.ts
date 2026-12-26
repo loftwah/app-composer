@@ -2540,13 +2540,20 @@ function mountNine(
     return board ? { board } : null;
   }
 
+  // Reuse encoded pixels only while the canvas is still held by this editor.
+  // Each new image gets a new canvas. Fit and focus can change independently.
+  const encodedCovers = new WeakMap<HTMLCanvasElement, Blob>();
+
   function coverForDevice(cover: CoverSlot | null): Promise<DeviceCover | null> {
     if (!cover || cover.approved) return Promise.resolve(null);
+    const { art, fit, focus } = cover;
+    const saved = encodedCovers.get(art);
+    if (saved) return Promise.resolve({ blob: saved, fit, focus });
     return new Promise((resolve, reject) => {
-      const { fit, focus } = cover;
-      cover.art.toBlob((blob) => {
-        if (blob) resolve({ blob, fit, focus });
-        else reject(new Error("Could not encode custom artwork"));
+      art.toBlob((blob) => {
+        if (!blob) return reject(new Error("Could not encode custom artwork"));
+        encodedCovers.set(art, blob);
+        resolve({ blob, fit, focus });
       }, "image/png");
     });
   }
