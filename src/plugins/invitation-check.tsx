@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
   invitationCapture,
@@ -18,6 +18,8 @@ export function InvitationCheck({
   resource: InventoryResource;
   source: string;
 }) {
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<{ report: SupportReport; hash: string }>();
@@ -31,7 +33,9 @@ export function InvitationCheck({
     return () => window.clearTimeout(timeout);
   }, [saved]);
   async function check() {
-    if (busy) return;
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
     setSaved(undefined);
     setExpired(false);
     setBusy(true);
@@ -44,7 +48,13 @@ export function InvitationCheck({
       });
       const response = await apiFetch(
         "/_emdash/api/plugins/composer-stacks/resourcesRead?" + params,
-        { cache: "no-store", signal: AbortSignal.timeout(20000) },
+        {
+          cache: "no-store",
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(20000),
+          ]),
+        },
       );
       const raw = await parseApiResponse<{ ok: boolean; report: unknown }>(
         response,
@@ -55,6 +65,7 @@ export function InvitationCheck({
       const scope = report.scope;
       if (
         !currentCapture(report) ||
+        report.resourceVersion !== resource.version ||
         scope.resource !== resource.id ||
         scope.workspace !== workspace ||
         scope.source !== source ||
@@ -63,13 +74,16 @@ export function InvitationCheck({
         scope.environment !== resource.environment
       )
         throw Error();
-      setSaved({ report, hash: await reportDigest(report) });
+      const hash = await reportDigest(report);
+      if (!controller.signal.aborted) setSaved({ report, hash });
     } catch {
+      if (controller.signal.aborted) return;
       setError(
         "This invitation could not be checked. Refresh App resources and confirm your owner access and the connected app version.",
       );
     } finally {
-      setBusy(false);
+      pending.current = null;
+      if (!controller.signal.aborted) setBusy(false);
     }
   }
   const report = saved?.report;
