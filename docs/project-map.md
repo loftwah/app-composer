@@ -20,7 +20,7 @@ Choose a project and an issue from its bounded GitHub sample. The map remembers 
 
 ## Check the release before choosing a fix
 
-For a Linkarooie problem, run `node --experimental-strip-types scripts/check-project-release.mjs showcase` in an App Composer checkout. For other mini apps, use the [map ID in the agent guide](https://maestro.loftwah.com/agent.md). Each command reads public build records without credentials. Spin and Your Top Nine use Composer’s release.
+For a Linkarooie problem, run `node --experimental-strip-types scripts/check-project-release.mjs showcase` in an App Composer checkout. For other mini apps, use the [map ID in the agent guide](https://maestro.loftwah.com/agent.md). Each command reads public build records without credentials. Open `release.tree` for the exact source reported by the serving app and `mounted.tree` for the installed copy. A catalogue manifest can still refer to an older reviewed revision. Spin and Your Top Nine use Composer’s release.
 
 - `observed` gives a revision to compare with the owning source. Repeat the reported task in the app.
 - `same-revision` means the standalone and mounted copies agree with the lock at the served Composer commit. Check the affected task in both.

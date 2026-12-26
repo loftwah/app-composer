@@ -74,7 +74,8 @@ const catalogue = [...apps, dockDrop].map((app): ProjectContext => {
   return {
     id: mapId[app.id] ?? app.id, catalogueId: app.id, name: app.name,
     role: isMiniApp(app.id) ? "mini-app" : "platform", lifecycle: "active",
-    source, summary: app.description, sourceRepository: repository,
+    // Catalogue trees pin the reviewed manifest. The project link follows the owning repository.
+    source: repository ? `https://github.com/${repository}` : source, summary: app.description, sourceRepository: repository,
     site: app.id === "paperwork" ? paperwork.origin : "standalone" in app ? app.standalone : app.href,
     delivery: mount ? "standalone-and-mounted" : "standalone",
     mount: mount && { path: app.href, revision: mount.commit },

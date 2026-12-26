@@ -63,3 +63,14 @@ test('public handoff points to each actual build and includes only reviewed pins
     }
   }
 });
+
+test('live trees follow the build owner even when the catalogue or installation is older', async () => {
+  const drawing = await checkRelease('ldraw', async () => Response.json({app:'ldraw', source:newer}));
+  assert.equal(drawing.source, 'https://github.com/loftwah/app-composer-ldraw');
+  assert.equal(drawing.release.tree, drawing.source + '/tree/' + newer);
+  const pair = await checkRelease('showcase', response(newer, sha), loadLock);
+  assert.equal(pair.release.tree, pair.source + '/tree/' + newer);
+  assert.equal(pair.mounted.tree, pair.source + '/tree/' + sha);
+  assert.equal(pair.composer.tree, 'https://github.com/loftwah/app-composer/tree/' + composer);
+  assert.equal((await checkRelease('hello', response())).release.tree, undefined);
+});

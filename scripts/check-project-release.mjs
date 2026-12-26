@@ -21,7 +21,8 @@ export async function checkRelease(id, fetcher = fetch, loadLock = lockAt) {
       if (!response.ok) throw Error();
       const data = await response.json();
       if (data.app !== app || !commit(data[field])) throw Error();
-      return {url, field, revision: data[field]};
+      const repository = url === 'https://composer.loftwah.com/build.json' ? 'loftwah/app-composer' : project.sourceRepository;
+      return {url, field, revision: data[field], tree: `https://github.com/${repository}/tree/${data[field]}`};
     } catch {
       return {url, field, revision: null};
     }

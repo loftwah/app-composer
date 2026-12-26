@@ -42,7 +42,7 @@ Send GET with the q parameter or HTTP QUERY with a plain-text body to ${searchOr
 
 ## Find the mini app that owns a change
 
-Start with the source below. For a mounted app, check the pinned commit against the live build before changing either copy. A repository link gives no permission to write.
+Use Source to find the maintainer. For the code behind a live result, open the tree returned by the build check. For a mounted app, check the pinned commit against the live build before changing either copy. A repository link gives no permission to write.
 
 From an App Composer checkout run \`node --experimental-strip-types scripts/check-project-release.mjs showcase\`. Replace showcase with the map ID below. Compare the installed build with the lock at the served Composer commit. A standalone release can move ahead independently. Repeat the affected task at each destination. Use fictional records only for Carry / forward.
 
