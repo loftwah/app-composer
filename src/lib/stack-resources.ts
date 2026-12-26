@@ -77,14 +77,22 @@ async function guard(ctx: MutationContext) {
 // Every reservation, journal/status write and binding change advances the same
 // stack revision. The unique nonce makes later statements conditional on THIS
 // successful CAS, even if a competing lifecycle write reached revision + 1.
-async function change(ctx: MutationContext, build: (condition: string, values: string[]) => D1PreparedStatement[], document?: StackDocument) {
+async function change(ctx: MutationContext, build: (condition: string, values: string[]) => D1PreparedStatement[], document?: StackDocument, reuse?: { selected: ResourceRow; previous: string | null }) {
   await guard(ctx);
   const nonce = crypto.randomUUID();
   const condition = 'EXISTS(SELECT 1 FROM creator_stacks WHERE id=? AND workspace_id=? AND resource_mutation=?)';
   const values = [ctx.row.id, ctx.workspace, nonce];
+  // Another stack can advance the selected book without changing this
+  // draft's revision. Check both journals and the observed version inside
+  // the same CAS that attaches the shared binding.
+  const ready = reuse ? ` AND EXISTS(SELECT 1 FROM creator_app_resources
+    WHERE id=? AND workspace_id=? AND state='ready' AND version=? AND configuration_digest=? AND configuration_source=?)
+    AND NOT EXISTS(SELECT 1 FROM creator_resource_operations WHERE resource_id IN (?,?) AND state IN ('pending','unknown'))` : '';
+  const targets = reuse ? [reuse.selected.id, ctx.workspace, reuse.selected.version, reuse.selected.configuration_digest,
+    reuse.selected.configuration_source, reuse.selected.id, reuse.previous] : [];
   const results = await ctx.db.batch([
-    ctx.db.prepare("UPDATE creator_stacks SET revision=revision+1,resource_mutation=?,draft_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND revision=? AND draft_json=? AND status!='archived' AND EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role IN ('owner','editor')) RETURNING *")
-      .bind(nonce, document ? JSON.stringify(normaliseStack(document)) : ctx.row.draft_json, ctx.row.id, ctx.workspace, ctx.row.revision, ctx.row.draft_json, ctx.workspace, ctx.user),
+    ctx.db.prepare("UPDATE creator_stacks SET revision=revision+1,resource_mutation=?,draft_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND revision=? AND draft_json=? AND status!='archived' AND EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role IN ('owner','editor'))" + ready + " RETURNING *")
+      .bind(nonce, document ? JSON.stringify(normaliseStack(document)) : ctx.row.draft_json, ctx.row.id, ctx.workspace, ctx.row.revision, ctx.row.draft_json, ctx.workspace, ctx.user, ...targets),
     ...build(condition, values),
   ]);
   const row = results[0]?.results?.[0] as unknown as StackRow | undefined;
@@ -142,7 +150,9 @@ async function unfinished(db: D1Database, resource: string): Promise<OperationRo
 
 async function record(ctx: MutationContext, operation: OperationRow, outcome: RemoteOutcome) {
   const reply = outcome.reply, configuration = reply?.configuration;
-  const active = configuration ? configuration : null;
+  // A stage receipt is only a candidate. A lost response must not make
+  // unactivated settings look ready to this stack or a reconnecting one.
+  const active = operation.action !== 'stage' && configuration && reply?.resource.activeRevision === configuration.revision ? configuration : null;
   // Content and control writes do not change the publishable configuration.
   // Their outcome belongs to the operation journal; writing it into the
   // resource state made a refused moderation look like a refused
@@ -253,10 +263,13 @@ export async function applyStackResources(db: D1Database, user: string | object,
     // A local own/default override must never write to a shared resource.
     if (selected.mode === 'shared') continue;
     const desired = effectiveGuestbookConfiguration(instance.config), digest = await configurationDigest(desired);
+    let recoveredStage: RemoteOutcome | undefined;
     const pending = await unfinished(db, selected.id);
     if (pending) {
       const recovered = await operation(ctx, instance, selected, connection, pending.action, {}, true);
       if (recovered.outcome !== 'applied') { problems.push({ instance: instance.id, outcome: recovered.outcome, message: recovered.message ?? 'Reconcile this resource before continuing.' }); break; }
+      if (pending.action === 'stage' && recovered.reply?.configuration?.digest === digest &&
+          recovered.reply.configuration.source === connection.source) recoveredStage = recovered;
       selected = (await binding(db, workspace, stack, instance.id))!;
     }
     if (!selected.configuration_revision && !await db.prepare("SELECT id FROM creator_resource_operations WHERE resource_id=? AND action='create' AND state='confirmed'").bind(selected.id).first()) {
@@ -265,7 +278,7 @@ export async function applyStackResources(db: D1Database, user: string | object,
       selected = (await binding(db, workspace, stack, instance.id))!;
     }
     if (selected.state === 'ready' && selected.configuration_digest === digest && selected.configuration_source === connection.source) continue;
-    const staged = await operation(ctx, instance, selected, connection, 'stage', { expectedVersion: selected.version, configuration: desired }, false);
+    const staged = recoveredStage ?? await operation(ctx, instance, selected, connection, 'stage', { expectedVersion: selected.version, configuration: desired }, false);
     if (staged.outcome !== 'applied' || !staged.reply?.configuration) { problems.push({ instance: instance.id, outcome: staged.outcome === 'refused' ? 'refused' : 'unknown', message: staged.message ?? 'The app did not confirm staging.' }); break; }
     const activated = await operation(ctx, instance, selected, connection, 'activate', { expectedVersion: staged.reply.resource.version, configurationRevision: staged.reply.configuration.revision, configurationDigest: staged.reply.configuration.digest }, false);
     if (activated.outcome !== 'applied') { problems.push({ instance: instance.id, outcome: activated.outcome, message: activated.message ?? 'The app did not confirm activation.' }); break; }
@@ -315,8 +328,16 @@ export async function reuseStackResource(db: D1Database, user: string, workspace
   const selected = await db.prepare("SELECT * FROM creator_app_resources WHERE id=? AND workspace_id=? AND state='ready'").bind(resourceId, workspace).first<ResourceRow>();
   if (!selected) throw new StackError('FORBIDDEN', 'This resource is not ready in the selected workspace.', 403);
   sameTarget(selected, connection);
+  const previous = await binding(db, workspace, stack, instanceId);
+  if (previous) sameTarget(previous, connection);
+  if ((previous && await unfinished(db, previous.id)) || await unfinished(db, selected.id))
+    throw new StackError('CONFLICT', 'Reconcile outstanding app operations before changing the linked book.', 409);
   const actual = await connection.status(resourceId);
   if (!actual.configuration || actual.resource.activeRevision !== actual.configuration.revision) throw new StackError('UNAVAILABLE', 'The selected resource has no confirmed active configuration.');
+  if (actual.resource.version < selected.version || actual.configuration.source !== connection.source ||
+      (actual.resource.version === selected.version && (actual.configuration.digest !== selected.configuration_digest ||
+        actual.configuration.revision !== selected.configuration_revision || actual.configuration.source !== selected.configuration_source)))
+    throw new StackError('CONFLICT', 'The app returned an older or inconsistent book. Check the source and reconcile its settings before linking.', 409);
   const inherited = { ...ctx.document, instances: ctx.document.instances.map(entry => entry.id === instanceId ? { ...entry, config: actual.configuration!.values } : entry) };
   await change(ctx, (condition, values) => [
     db.prepare(`UPDATE creator_app_resources SET version=?,state='ready',configuration_revision=?,configuration_digest=?,configuration_source=?,configuration_json=?
@@ -325,7 +346,7 @@ export async function reuseStackResource(db: D1Database, user: string, workspace
     db.prepare(`INSERT INTO creator_stack_resource_bindings(stack_id,instance_id,resource_id,mode) SELECT ?,?,?,'shared' WHERE ${condition}
       ON CONFLICT(stack_id,instance_id) DO UPDATE SET resource_id=excluded.resource_id,mode='shared'`)
       .bind(stack, instanceId, resourceId, ...values),
-  ], inherited);
+  ], inherited, { selected, previous: previous?.id ?? null });
   return { outcome: 'applied', stack: stackView(ctx.row), resources: await listStackResources(db, workspace, stack), completed: [instanceId], problems: [], publicationUnchanged: true };
 }
 
