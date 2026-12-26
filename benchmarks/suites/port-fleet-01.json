@@ -145,8 +145,10 @@
     }
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "Awaiting a replay at the pinned source revision."
+    "status": "recorded",
+    "file": "benchmarks/results/port-fleet-01.json",
+    "source": "c62ea79f6734a78536d6dbe805295de123e16165",
+    "recordedAt": "2026-12-26T05:54:21.029Z"
   },
   "limits": [
     "Port’s reported scores and cost estimates are imported observations. The queue uses simulated ticks and credits.",

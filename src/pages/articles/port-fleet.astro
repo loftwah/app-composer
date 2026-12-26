@@ -1,0 +1,76 @@
+---
+import Article from "../../layouts/Article.astro";
+import PortComparison from "../../components/PortComparison.astro";
+import { portStudy } from "../../lib/port-study";
+import report from "../../../benchmarks/port/receipts/summary.json";
+const upstream = "https://github.com/acoyfellow/port";
+const pin = "37138276ba02d8eb59a52bf57aaefc6a02bd24a1";
+const tree = upstream + "/tree/" + pin;
+const source = upstream + "/blob/" + pin;
+const kit = "https://github.com/loftwah/app-composer/tree/main/benchmarks/port";
+---
+<Article frontmatter={portStudy}>
+  <p>Look at <a href={source+"/proof/fleet-search/report.json"}>seat five in the pull-fleet run</a>. The coding agent worked on a pattern matcher called <code>sku-glob</code>. It passed all three tests the agent couldn’t see. It also missed one of the eleven tests it could see.</p>
+  <p>Did the agent finish the job?</p>
+  <p><a href={source+"/scripts/fleet-search/bench.mjs#L217-L222"}>Port’s grader</a> asks whether the code passes the hidden tests. That’s a useful way to check whether a solution works beyond the examples the agent saw. If you’re about to merge that code, you might also want every visible test to pass.</p>
+  <p>The same question comes up when you release a website. In <a href="/share/noticeboard-release">our noticeboard experiment</a>, a page returned HTTP 200 and advertised the wrong event.</p>
+  <h2>Try both rules</h2>
+  <p>Choose <strong>All tests pass too</strong>. Watch the first row. We’ve kept the cost of every attempt, including the ones that failed.</p>
+  <PortComparison/>
+  <p>The price per success rises by 12.5% without running another line of code. The same estimated bill now buys eight accepted results instead of nine.</p>
+  <p>That difference belongs to this batch. Port ran five TypeScript tasks twice for each ten-seat comparison. Each seat gets one task and can retry it. Repeating a task gives us another observation of that task. It doesn’t give us a new kind of problem.</p>
+  <h2>What would you run in a container?</h2>
+  <p>Suppose the agent has to edit a TypeScript file and then run a Python tool. A lightweight JavaScript environment can handle the first part. Starting a container for every edit could leave it sitting idle while the agent decides what to do next.</p>
+  <p>In <a href={tree+"/shapes/tiered-pull-fleet"}>Port’s tiered pull design</a>, a worker takes a job from a queue. It starts with the lightweight environment and can request a container when a command needs one. In the ten-task run, 73 of 96 commands stayed in the lighter environment.</p>
+  <figure class="flow">
+    <div><strong>Queue</strong><span>Claim one task</span></div>
+    <div><strong>Isolate</strong><span>Try the command</span></div>
+    <div><strong>Container</strong><span>Only when needed</span></div>
+    <figcaption>One task can use both environments. Before another worker takes over, check that it can reopen the latest files.</figcaption>
+  </figure>
+  <p>Port recorded 37.24 seconds of container use for tiered pull, down from 718.13 for pull-fleet. The whole tiered run still took 358.133 seconds. Those clocks measure different things. A ten-second wait for a model can add ten seconds to the job even when no container is running.</p>
+  <p>Tiered pull finished all ten tasks. Container-per-thread was cheaper per pass at about 0.971 US cents, but left five tasks unfinished. Which would you pick if the next step required all ten?</p>
+  <h2>Which designs could you install?</h2>
+  <p><a href={tree}>Jordan Coeyman’s Port project</a> lists 26 designs at the revision we inspected. Its metadata labels 24 verified and marks 17 ready for installation. Those labels answer different questions. A working demonstration can still need manual setup.</p>
+  <p>We also checked the dates. Of 23 matching smoke test files, 22 put the test before the recorded setup. The files alone can’t show that those checks ran against the installation in question. We’d want one ordered record of setup, use and removal before relying on it.</p>
+  <details class="directory">
+    <summary>Inspect all 26 designs</summary>
+    <p>Each link opens the pinned source. These are Port’s labels. We haven’t installed these designs in a customer account.</p>
+    <ul>{report.shapes.map(shape=><li><a href={tree+"/shapes/"+shape.slug}>{shape.name}</a><br/>{shape.stage} · installation {shape.install}<br/><small>{shape.parts.join(" · ")}</small></li>)}</ul>
+  </details>
+  <h2>What we checked in App Composer</h2>
+  <p>Our <a href="/benchmarks/suites#port-fleet-01">Benchmarks Studio pack</a> reads the saved Port results and recomputes the pass counts and cost per accepted task. The local checks also ask what happens when a job fails, its worker disappears or the next worker gets the wrong files.</p>
+  <figure>
+    <a href="/benchmarks/suites#port-fleet-01"><img src="/articles/port-fleet/record.png" width="1072" height="405" loading="lazy" alt="Benchmarks Studio showing the recorded local run with 33 checks, no credentials and no provider spend." /></a>
+    <figcaption>Open the recorded run, download its JSON and choose it under <a href="/benchmarks/suites#local-result">Inspect a local run result</a>. You can keep a copy in your browser and compare it with your own run.</figcaption>
+  </figure>
+  <p>Run the pack in an App Composer checkout with the project tools installed. The <a href={kit}>replay guide</a> lists the local requirements and the parts you can run independently.</p>
+  <pre><code>node benchmarks/runner.mjs --suite PORT-FLEET-01</code></pre>
+  <h3>When does a retry pay off?</h3>
+  <p>We ran 19 of Port’s own queue and execution tests locally. Then we gave a separate <a href={kit+"/queue"}>scheduling model</a> ten fictional jobs. We deliberately made two recoverable and one impossible. A credit is a unit in the model. It has no dollar value.</p>
+  <p>With two workers and no retries, seven jobs finished for 48 credits. Let each job retry once and nine finished for 66 credits. That’s nine extra credits for each additional success. If you only budgeted for the two recoveries, you’d miss the cost of trying the impossible job twice.</p>
+  <p>That’s the first question we’d ask before trusting a spending limit. Does each attempt report its own cost or the total so far? We supplied Port’s coordinator with three failure amounts of 0.001, 0.002 and 0.008. It settled 0.008. That works for a running total. Separate charges would add up to 0.011. The test cannot tell us which convention a live provider uses.</p>
+  <h3>Could another worker finish the release?</h3>
+  <p>We gave a local Cloudflare Worker and a Node process the same job. Rename a 1,048,591-byte test file, discard an old note and write a release manifest. Both returned the same result. We interrupted a local database update after the first file and checked that the previous version survived. After a retry, a fresh process restored every byte.</p>
+  <p>Try the <a href={kit+"/exec"}>Night ferry rehearsal</a> with Node 26 and the locked project dependencies. Preview shows the scope. Keep writes a private receipt in your current directory. Copy its full ID in place of <code>RECEIPT_ID</code> to reopen it, repeat the task or remove that receipt.</p>
+  <pre><code>node benchmarks/port/exec/index.mjs preview
+node benchmarks/port/exec/index.mjs keep
+node benchmarks/port/exec/index.mjs reopen RECEIPT_ID
+node benchmarks/port/exec/index.mjs replay RECEIPT_ID
+node benchmarks/port/exec/index.mjs remove RECEIPT_ID</code></pre>
+  <p>This checks a local handover. It leaves an important question open. If a program inside a cloud container edits the file, will the next worker see those edits?</p>
+  <h2>What we’d keep</h2>
+  <p>Keep the scoring rule with the receipt. If a team changes its mind about a pass, it can rerun the calculation and see exactly which task changed the price. Keep the installation decision separate until a worker can hand its files to a replacement and every attempt has a cost record.</p>
+  <p>Our replay made no paid model calls. The prices above combine Port’s reported model costs with projected infrastructure. Port also reports 281 unpriced orchestration turns. The full bill is unknown. We had no approved disposable account with an all-in spending limit, so the live fleet and customer installation remain untested.</p>
+  <p>Sources include <a href={source+"/proof/fleet-search/FRONTIER.md"}>Port’s comparison</a>, the <a href={source+"/proof/tiered-pull/report.json"}>tiered run</a> and the <a href={source+"/LICENSE"}>MIT licence</a>. The <a href="https://github.com/loftwah/app-composer/issues/1469">experiment record</a> tracks the remaining checks.</p>
+</Article>
+<style>
+  .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .flow div{border-top:3px solid currentColor;padding:.7rem 0}
+  .flow span,.flow strong{display:block}
+  .flow span,.flow figcaption,.directory small{color:var(--color-muted);font-size:.95rem}
+  .flow figcaption{grid-column:1/-1}
+  .directory summary{cursor:pointer;font-weight:700;padding:12px 0}
+  .directory li{margin-bottom:1rem;overflow-wrap:anywhere}
+  @media(max-width:560px){.flow{grid-template-columns:1fr}.flow div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}}
+</style>

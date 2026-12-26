@@ -1,0 +1,78 @@
+---
+import report from "../../benchmarks/port/receipts/summary.json";
+const order = ["pull-fleet","tiered-pull-fleet","container-per-thread","shared-container","isolate-agents","tiered-fleet"];
+const cents = (amount:number, count:number) => count ? (amount*100/count).toFixed(3)+"¢" : "No passes";
+---
+<section id="rescore" aria-label="Compare Port runs" data-port>
+  <div class="settings">
+    <label>Tasks in the run
+      <select data-seats><option value="10">Ten tasks</option><option value="1">One task</option></select>
+    </label>
+    <label>Count a pass when
+      <select data-rule><option value="reported">Port accepts it</option><option value="strict">All tests pass too</option></select>
+    </label>
+  </div>
+  <p role="status" data-verdict>Port accepted nine of ten pull-fleet tasks.</p>
+  <div class="legend"><span>Architecture</span><span>Passes</span><span>US cost per pass</span></div>
+  {[10,1].map(seats=> <div data-group={seats} hidden={seats===1}>
+    {order.map(slug=>{
+      const row=report.rows.find(r=>r.slug===slug && r.seats===seats)!;
+      const cost=row.aiUsd+row.projectedInfraUsd;
+      return <div class="result" data-shape={slug}>
+        <strong>{slug}</strong>
+        <span class="dots" aria-hidden="true">{Array.from({length:seats},(_,i)=><i class:list={{yes:i<row.strictPassed,disputed:i>=row.strictPassed && i<row.passed}} />)}</span>
+        {(["reported","strict"] as const).map(rule=>{
+          const count=rule==="reported"?row.passed:row.strictPassed;
+          return <span class="numbers" data-kind={rule} hidden={rule==="strict"}><b>{count}/{seats}</b><span>{cents(cost,count)}</span></span>
+        })}
+      </div>
+    })}
+  </div>)}
+  <p class="caption">US cents per accepted task, using all reported model costs and projected infrastructure. The first row changes when the visible tests count in the ten-task run.</p>
+  <details><summary>Check the arithmetic</summary>
+    <p>Ten pull-fleet tasks cost an estimated US$0.138570. Divide by nine passes to get 1.540 cents, or by eight for 1.732 cents. When nothing passes, there’s no price per pass.</p>
+    <p>Both controls use saved results. Changing the task count switches to a different run. It doesn’t predict what running ten copies of a single job would cost.</p>
+  </details>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>("[data-port]");
+  if(root) {
+    const seats = root.querySelector<HTMLSelectElement>("[data-seats]")!;
+    const rule = root.querySelector<HTMLSelectElement>("[data-rule]")!;
+    function render(panel:HTMLElement){
+      for(const el of panel.querySelectorAll<HTMLElement>("[data-group]")) el.hidden=el.dataset.group!==seats.value;
+      for(const el of panel.querySelectorAll<HTMLElement>("[data-kind]")) el.hidden=el.dataset.kind!==rule.value;
+      panel.classList.toggle("strict",rule.value==="strict");
+      panel.querySelector("[data-verdict]")!.textContent=seats.value==="1" ?
+        "Five architectures passed their one task. The extra rule changes none of them." :
+        rule.value==="strict" ? "Eight pull-fleet tasks passed every test. The same spend now covers one fewer success." :
+        "Port accepted nine of ten pull-fleet tasks.";
+    }
+    root.addEventListener("change",()=>render(root));
+    render(root);
+  }
+</script>
+<style>
+  section{padding:clamp(14px,3vw,28px);border:1px solid #49637a;border-radius:16px;background:#111e30;color:#fff;font-size:1rem;line-height:1.4;scroll-margin-top:6rem}
+  .settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+  label{font-weight:600;font-size:.95rem;color:#dbe8fc}
+  select{display:block;box-sizing:border-box;width:100%;min-height:46px;padding:8px;border:1px solid #70869d;border-radius:8px;color:#fff;background:#203550;font:inherit;margin-top:6px}
+  .legend,.result{display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:center;gap:10px}
+  .legend,.caption{font-size:.875rem;color:#c7d6eb}
+  .legend span:last-child{text-align:right}
+  .result{padding:12px 0;border-top:1px solid #3e5165;font-variant-numeric:tabular-nums}
+  .numbers:not([hidden]){display:flex;justify-content:space-between;gap:6px}
+  .dots{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+  i{background:#435573;aspect-ratio:1;border-radius:2px}
+  i.yes{background:#60dfbc}
+  i.disputed{background:repeating-linear-gradient(45deg,#fdba67 0 3px,#9f5e29 3px 5px)}
+  .strict i.disputed{background:transparent;outline:1px dashed #fdba67;outline-offset:-1px}
+  summary{cursor:pointer;min-height:44px;display:list-item;padding-top:10px;color:#9bf1dc}
+  :focus-visible{outline:3px solid #ffc376;outline-offset:3px}
+  @media(max-width:700px){
+    .legend,.result{grid-template-columns:1fr 1.1fr}
+    .result strong,.legend span:first-child{grid-column:1/-1}
+    .legend span:first-child{display:none}
+    .numbers{font-size:.91rem}
+  }
+</style>

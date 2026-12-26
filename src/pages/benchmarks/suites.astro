@@ -128,6 +128,12 @@ const stateClass = (state: string) =>
             <span class="pack-state">{stateLabel(summary.evidenceState)}</span>
           </header>
           <p class="pack-description">{summary.description}</p>
+          {summary.id === 'PORT-FLEET-01' && (
+            <div>
+              <p><a href="/articles/port-fleet#rescore">Change the scoring rule</a> on ten imported tasks. Compare those results with our simulated queues and local file recovery. A live cloud installation remains untested.</p>
+              <a download="port-fleet-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download the local run</a>
+            </div>
+          )}
           {summary.id === 'AI-GOV-42001-01' && (
             <div>
               <p><strong>In this test, the proposal changed after approval.</strong> Check the new version before accepting it. The old decision no longer applies. You can keep the current workflow while you review the <a href="/benchmarks#handoff-decision">handoff pilot</a>.</p>

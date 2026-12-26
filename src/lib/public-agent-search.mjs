@@ -188,6 +188,8 @@ const sites = new Map([
       'carry forward fictional vault portable encrypted assistant memory mira profile cover',
       'Open Mira’s fictional example. The [published cover](https://ai.loftwah.com/brand/carryforward-share-20261018.jpg) belongs to the standalone vault. The encrypted profile and its key stay on your device.'],
     [spinDiscovery.name, '/articles/why-we-built-spin', spinDiscovery.keywords + ' mini app', 'Spin is a Maestro mini app released with App Composer. ' + spinDiscovery.description],
+    ['What counts as a passing agent task?', '/articles/port-fleet', 'Port fleet pull-fleet hidden visible tests grading estimated cost per accepted task PORT-FLEET-01',
+      'Rescore the same ten Port tasks. See why the price per success changes and run the local Benchmarks Studio checks. Hosted deployment remains untested.'],
     ['Search this site from your agent', '/articles/cloudflare-search-for-agents', 'app composer search find agent discovery discover public documentation cloudflare markdown endpoint benchmarks get query',
       'Maestro advertises public documentation search in its HTML and agent guide. Use GET or HTTP QUERY to read sourced Markdown excerpts. The article links the live demo, measurements and fallback.'],
     ['App capabilities for agents', '/capabilities', 'app composer agent capability catalogue catalog operations machine readable json contract supported find discover mini',

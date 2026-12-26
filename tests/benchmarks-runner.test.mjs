@@ -153,6 +153,7 @@ test("discovery runs the real suites in order and skips helpers", async () => {
       "opengame-01",
       "perf-hill-01",
       "personal-model-01",
+      "port-fleet-01",
       "responsibility-01",
       "sandbox-save-reopen",
       "scene-swarm-01",
