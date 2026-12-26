@@ -56,7 +56,7 @@ test('verification waits for independently propagating identities and alias refu
     const pauses = [];
     await verifyLive(source, {apps}, 'https://example.test', alias, ms => pauses.push(ms));
     assert.deepEqual(pauses, [500, 500, 500]);
-    assert.equal(batch, 4, 'waits for direct alias denial after all identities are current');
+    assert.equal(batch, 5, 'ordinary URLs are checked after identities and direct denials agree');
     assert.equal(peakInFlight, 6, 'every identity and refusal is checked in parallel');
   } finally {
     globalThis.fetch = original;
@@ -71,4 +71,27 @@ test('persistent mismatch exhausts the original propagation budget', async (t) =
   assert.equal(read.mock.callCount(), 20);
   assert.equal(pauses.length, 19);
   assert.equal(pauses.reduce((sum, ms) => sum + ms, 0), 28500);
+});
+
+test('a new verification URL cannot mask stale ordinary traffic on either host or a mounted app', async (t) => {
+  const hosts = ['https://composer.test','https://maestro.test'];
+  const pin = {id:'guestbook',commit:'current',manifest:{dataVersion:1}};
+  const seen = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const {pathname,search} = new URL(url);
+    if (!pathname.endsWith('build.json')) return new Response(null,{status:404});
+    const direct = !search;
+    if (direct) {
+      assert.equal(options.redirect, 'manual');
+      seen.push(url);
+    }
+    const revision = direct && seen.length <= 3 ? 'old' : 'current';
+    return Response.json(pathname === '/build.json' ? {commit:revision} :
+      {app:pin.id,revision,dataVersion:1});
+  });
+  const pauses = [];
+  await verifyLive('current',{apps:[pin]},...hosts,ms=>pauses.push(ms));
+  assert.deepEqual(pauses,[500]);
+  for (const url of [...hosts.map(host=>host+'/build.json'),hosts[0]+'/guestbook/build.json'])
+    assert.equal(seen.filter(value=>value===url).length,2);
 });

@@ -3,23 +3,23 @@ export async function verifyLive(source, lock, origin = 'https://composer.loftwa
   let reason = 'Deployment has not propagated';
   for (let attempt = 0; attempt < 20; attempt++) {
     try {
-      const identity = async (path, host = origin) => {
-        const res = await fetch(host + path + '?verification=' + Date.now(), {
+      const identity = async (path, host = origin, direct = false) => {
+        const res = await fetch(host + path + (direct ? '' : '?verification=' + Date.now()), {
           headers: {'User-Agent': 'Mozilla/5.0 (AppComposer verification)'},
           cache: 'no-store',
-          ...(host !== origin && {redirect: 'manual'}),
+          redirect: 'manual',
           signal: AbortSignal.timeout(10000),
         });
         if (!res.ok) throw Error('HTTP ' + res.status + ' at ' + host + path);
         return res.json();
       };
 
-      const checkSource = async (host) => {
-        const root = await identity('/build.json', host);
+      const checkSource = async (host, direct) => {
+        const root = await identity('/build.json', host, direct);
         if (root.commit !== source) throw Error('Source at ' + host + ' is still ' + root.commit);
       };
-      const checkApp = async (app) => {
-        const mounted = await identity('/' + app.id + '/build.json');
+      const checkApp = async (app, direct) => {
+        const mounted = await identity('/' + app.id + '/build.json', origin, direct);
         if (mounted.app !== app.id || mounted.revision !== app.commit || mounted.dataVersion !== app.manifest.dataVersion)
           throw Error('Mounted pin differs: ' + app.id);
       };
@@ -35,11 +35,20 @@ export async function verifyLive(source, lock, origin = 'https://composer.loftwa
       // Settle each batch before retrying so requests do not overlap attempts.
       const results = await Promise.allSettled([
         checkSource(origin),
-        ...lock.apps.map(checkApp),
+        ...lock.apps.map(app => checkApp(app, false)),
         ...(publicAlias ? [checkSource(publicAlias), checkAliasDenial('/_emdash/admin'), checkAliasDenial('/.env')] : []),
       ]);
       const failed = results.find((r) => r.status === 'rejected');
       if (failed) throw failed.reason;
+      // A versioned probe and the URL a visitor opens can disagree.
+      // Only spend the second set of reads on an otherwise passing batch.
+      const ordinary = await Promise.allSettled([
+        checkSource(origin, true),
+        ...lock.apps.map(app => checkApp(app, true)),
+        ...(publicAlias ? [checkSource(publicAlias, true)] : []),
+      ]);
+      const stale = ordinary.find(r => r.status === 'rejected');
+      if (stale) throw stale.reason;
       return;
     } catch (error) {
       reason = error.message;
