@@ -121,7 +121,7 @@ const application = JSON.stringify({
             <button type="button" data-pack-badge aria-haspopup="dialog" hidden={!startingPack}>{startingPack && startingPack.entries.length+' choices · '+startingPack.label}</button>
             <div class="question-cycle">
               <button type="button" data-step="-1" aria-label="Previous question"><ChevronRight size={22}/></button>
-              <h1 class="wheel-question" data-spin-heading aria-live="polite">{replay ? 'Opening draw…' : defaultWheel.question}</h1>
+              <h1 class="wheel-question" data-spin-heading aria-live="polite">{sessionLink ? 'Shared draw' : example ? 'Example draw' : defaultWheel.question}</h1>
               <button type="button" data-step="1" aria-label="Next question"><ChevronRight size={22}/></button>
             </div>
             <ul class="choice-preview" data-choice-preview aria-label="Choices">

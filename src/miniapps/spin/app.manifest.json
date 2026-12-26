@@ -2,7 +2,7 @@
   "contract": 1,
   "id": "spin",
   "name": "Spin by Maestro",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "repository": "https://github.com/loftwah/app-composer",
   "runtime": "cloudflare-worker",
   "entry": "App.astro",
