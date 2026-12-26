@@ -1,0 +1,112 @@
+---
+import { safeguards } from '../lib/migration-pair.mjs';
+---
+<section id="compare" aria-labelledby="compare-title">
+  <h2 id="compare-title">Would readers wait longer?</h2>
+  <p>Compare one route at a time. Start with a story on your cached WordPress site and its EmDash preview. Use the same location and cache conditions. Repeat with an empty cache.</p>
+  <p>Enter one request per line, with the wait for the first byte and the total time in milliseconds. For example, <code>90 250</code> means the page began arriving after 90 ms and finished after 250 ms. These readings stay in this tab.</p>
+  <form id="pair-check" autocomplete="off" hidden>
+    <div class="controls">
+      <button type="button" class="button" id="slow-example">Try a slow page</button>
+      <button type="reset">Clear readings and checks</button>
+    </div>
+    <strong id="example-label" hidden>Fictional readings for a cold story page. Clear these before testing your site.</strong>
+    <div class="pair">
+      {['WordPress','EmDash'].map((label,i)=><label>{label}<textarea name={i?'candidate':'source'} rows="4" placeholder="90 250" maxlength="26000" spellcheck="false"></textarea></label>)}
+    </div>
+    <p>Set the limits agreed for this site. At least 95% of responses should meet each limit.</p>
+    <div class="pair">
+      <label>First byte limit (ms)<input type="number" min="0.001" step="any" name="first" /></label>
+      <label>Total time limit (ms)<input type="number" min="0.001" step="any" name="total" /></label>
+    </div>
+    <div class="controls">
+      <button type="button" class="button" id="compare-pair">Compare readings</button>
+      <button type="button" id="save-pair" disabled>Save review</button>
+    </div>
+    <div id="pair-result" tabindex="-1" aria-live="polite"></div>
+    <fieldset><legend>What else did you verify?</legend>
+      {safeguards.map(([id,label])=><label>{label}<select name={id}><option value="">Unchecked</option><option value="yes">Passed</option><option value="no">Failed</option></select></label>)}
+    </fieldset>
+  </form>
+  <p>Compare the homepage, archive, story, image, sitemap, robots file, redirect, missing page and private editor separately. Keep WordPress running until you can restore the latest edits and uploads, reverse the DNS change and confirm who can switch. Check crawl and error reports again after 7 and 28 days.</p>
+</section>
+<script>
+  import { compareRoute } from '../lib/migration-pair.mjs';
+  const form=document.querySelector<HTMLFormElement>('#pair-check')!;
+  form.hidden=false;
+  form.onsubmit=e=>e.preventDefault();
+  const result=document.querySelector<HTMLElement>('#pair-result')!;
+  const demo=document.querySelector<HTMLElement>('#example-label')!;
+  const save=document.querySelector<HTMLButtonElement>('#save-pair')!;
+  let review='';
+  function resetReview(){
+    review='';
+    result.textContent='Compare again after changing the readings or checks.';
+    save.disabled=true;
+  }
+  form.oninput=resetReview;
+  form.onreset=()=>{demo.hidden=true;resetReview();result.textContent=''};
+  function run(){
+    const data=Object.fromEntries(new FormData(form)) as Record<string,string>;
+    const {source,candidate,first,total}=data;
+    const {wp,em,reasons}=compareRoute({source,candidate,first,total,checks:data});
+    const lines=[demo.hidden?'Single route · owner readings':'Fictional example · cold story page',
+      reasons.length?'Hold the switch':'Ready for wider testing',
+      'This sheet cannot approve a switch.',
+      'Limits in ms · first byte '+(first||'unset')+' · total '+(total||'unset')];
+    for(const [label,stats] of [['WordPress',wp],['EmDash',em]] as const){
+      if(!stats){lines.push(label+' · no usable readings');continue}
+      lines.push('',label+' · '+stats.count+' requests');
+      for(const [name,s] of [['First byte',stats.first],['Total',stats.total]] as const)
+        lines.push(name+' · median '+s.p50+' · p95 '+s.p95+' · max '+s.max+' ms');
+    }
+    lines.push('','The median uses the lower middle reading for even counts. P95 is the time 95% of responses met. With fewer than 20 readings it is the slowest request. Small samples cannot predict busy periods.','',...reasons);
+    if(!reasons.length)lines.push('Repeat across routes, regions and cache conditions. Check cost and recovery with the site owner.');
+    review=lines.join('\n');
+    result.replaceChildren();
+    for(const [i,line] of lines.entries()){
+      const el=document.createElement(i===1?'h3':'div');
+      el.textContent=line;
+      result.append(el);
+    }
+    save.disabled=false;
+    result.focus();
+  }
+  document.querySelector<HTMLButtonElement>('#compare-pair')!.onclick=run;
+  document.querySelector<HTMLButtonElement>('#slow-example')!.onclick=()=>{
+    const fields=Array.from(form.querySelectorAll('textarea,input,select'));
+    if(fields.some(x=>x.value)&&!confirm('Replace these readings and checks with the fictional example?'))return;
+    form.reset();
+    demo.hidden=false;
+    const sample={source:'100 300\n120 310\n90 250',candidate:'90 250\n100 300\n920 1200',first:'130',total:'320'};
+    for(const [name,value] of Object.entries(sample))(form.elements.namedItem(name) as HTMLInputElement).value=value;
+    run();
+  };
+  save.onclick=()=>{
+    if(!review)return;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([review+'\n'],{type:'text/plain'}));
+    a.download='migration-review.txt';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  };
+</script>
+<style>
+  section{margin:40px 0;border-block:1px solid var(--color-border);padding:24px 0;scroll-margin-top:100px}
+  p{max-width:74ch;line-height:1.7}h2{font-size:clamp(1.7rem,4vw,2.3rem)}
+  .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px;margin-top:18px}
+  label{display:grid;gap:8px;font-weight:600;min-width:0}
+  textarea,input,button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--color-border);border-radius:8px;padding:12px;min-height:46px;max-width:100%}
+  input,textarea{width:100%;box-sizing:border-box;font-weight:400}textarea{resize:vertical}
+  button{cursor:pointer}
+  #pair-check button.button{background:#16547e;color:#fff;border:1px solid #5586ab}
+  #pair-check button.button:hover{background:#103c59}
+  #pair-check button:not(.button){color:#183044;background:#e4eff6;border:1px solid #7992a7}
+  #pair-check button:disabled{opacity:.72;cursor:default}
+  code{white-space:nowrap}
+  .controls{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+  fieldset{border:1px solid var(--color-border);border-radius:12px;padding:16px;min-width:0;margin:24px 0}
+  fieldset label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0}
+  #pair-result{line-height:1.6;scroll-margin-top:100px;overflow-wrap:anywhere}
+  #pair-result:not(:empty){border-left:4px solid currentColor;padding:12px 20px}
+  #pair-result :global(div:empty){height:12px}
+</style>

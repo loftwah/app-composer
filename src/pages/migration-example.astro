@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import MigrationPair from "../components/MigrationPair.astro";
 ---
 <Base title="A WordPress publisher, migrated and edited" description="Inspect the fictional Macedon Weekender migration: native EmDash import, owned media, preserved URLs, editable stories and source-off checks.">
   <article class="migration-example">
@@ -7,6 +8,7 @@ import Base from '../layouts/Base.astro';
     <a href="/wordpress-plugins">Check your WordPress plugins before you move</a>
     <p class="lede">Macedon Weekender is a fictional magazine used to test an ordinary publishing job: import from WordPress, repair the details, edit a story and keep publishing after the source is turned off.</p>
     <div class="example-actions"><a class="button" href="/init/content">Try an editable content model</a><a href="https://github.com/loftwah/app-composer/tree/main/labs/wordpress/weekender">Inspect and run the publisher recipe</a></div>
+    <a href="#compare">Compare response times before switching</a>
     <figure>
       <a href="/evidence/weekender-reader-20261025.png" aria-label="Inspect the complete source-off article capture"><img src="/evidence/weekender-reader-20261025.png" width="1440" height="2245" alt="Actual local Macedon Weekender article rendered from native EmDash after its WordPress source was stopped." /></a>
       <figcaption>Actual local browser capture, 25 October 2026. Fictional content, EmDash 1.3.1. The imported photograph's caption identifies its source; it is not a photograph of Macedon.</figcaption>
@@ -32,6 +34,7 @@ import Base from '../layouts/Base.astro';
       <p>The earlier trial upgraded the same destination database and media from EmDash 1.2 to 1.3.1. This continuation separately exercised a fresh 1.3.1 import. Neither establishes universal WordPress plugin compatibility.</p>
       <div class="example-actions"><a href="https://github.com/loftwah/app-composer/blob/main/labs/wordpress/weekender/OBSERVATIONS.md">Read the exact observations and go/no-go boundary</a><a href="/plugin-trust">Review plugin evidence</a></div>
     </section>
+    <MigrationPair />
   </article>
 </Base>
 <style>
