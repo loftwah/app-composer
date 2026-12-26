@@ -3,6 +3,14 @@
  <p>Ask your agent for the two destination files. Check whether Linkarooie points to your visitor book and each app has its own database. This check reads the files on your device and makes no changes.</p>
  <div class="samples">
   <strong>Try the fictional Pier project</strong>
+  <p>The Pier profile sends visitors to the Harbour book. Can you get them back to the Pier?</p>
+  <label for="practice-book">Visitor book for the Pier profile</label>
+  <select id="practice-book">
+   <option value="harbour">Harbour</option>
+   <option value="pier">Pier</option>
+  </select>
+  <button type="button" class="secondary" id="practice-check">Check practice link</button>
+  <p id="practice-result" role="status">Practice uses fictional examples. It never checks your files.</p>
   <p>Save both examples, then choose them together below. You don’t need an account.</p>
   <a href="/examples/init/guest.json" download="guest.json">Save Guestbook JSON</a>
   <a href="/examples/init/links.json" download="links.json">Save Linkarooie JSON</a>
@@ -16,13 +24,42 @@
 import {checkPair} from "../lib/init-pair-targets.mjs";
 const files=document.querySelector<HTMLInputElement>("#pair-files")!;
 const result=document.querySelector<HTMLElement>("#pair-result")!;
+const book=document.querySelector<HTMLSelectElement>("#practice-book")!;
+const practice=document.querySelector<HTMLElement>("#practice-result")!;
+const intro=practice.textContent;
+let exampleRevision=0;
+function clearExample(){
+ exampleRevision++;
+ practice.textContent=intro;
+}
+book.addEventListener("change",clearExample);
+document.querySelector("#practice-check")!.addEventListener("click",async()=>{
+ const current=++exampleRevision;
+ practice.textContent="Opening the practice files…";
+ try {
+  const [guest,links]=await Promise.all(["guest","links"].map(async name=>{
+   const response=await fetch("/examples/init/"+name+".json",{credentials:"omit",redirect:"error"});
+   if(!response.ok)throw Error();
+   return response.json();
+  }));
+  if(current!==exampleRevision)return;
+  if(!checkPair([guest,links]).ok)throw Error();
+  if(book.value!=="pier")links.provider={worker:"harbour-guestbook",publicOrigin:"https://guest.harbour.test"};
+  practice.textContent=checkPair([guest,links]).ok
+   ?"Practice complete. Visitors now reach the Pier book in this example. Your own files still need a separate check."
+   :"The practice profile still points to Harbour. Choose Pier, then check the link again.";
+ }catch{
+  if(current===exampleRevision)practice.textContent="The practice files couldn’t open. Try again or check your own files below.";
+ }
+});
 let revision=0;
-function reset(){revision++;files.value="";result.textContent=""}
+function resetFiles(){revision++;files.value="";result.textContent=""}
+function reset(){resetFiles();book.value="harbour";clearExample()}
 window.addEventListener('pagehide',reset)
 document.addEventListener("init-destination-reset",reset)
 files.addEventListener("change",async()=>{
  const picked=Array.from(files.files??[]);
- reset()
+ resetFiles()
  const current=revision
  if(picked.length!==2||picked.some(f=>f.size>16384)){result.textContent="Choose two JSON files up to 16 KiB each.";return}
  try{
@@ -38,5 +75,7 @@ input{max-width:100%;min-height:44px}
 label{display:block;margin-bottom:.5rem}
 .samples{margin-block:1rem;padding:1rem;border:1px solid var(--color-border);border-radius:12px}
 .samples p{margin-block:.4rem}
+.samples select{width:100%;margin-bottom:.7rem}
+.samples button{min-height:44px;white-space:normal}
 .samples a{text-decoration:underline;text-underline-offset:.22em;display:inline-flex;align-items:center;min-height:44px;margin-inline-end:1rem}
 </style>
