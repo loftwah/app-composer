@@ -1831,44 +1831,110 @@ function ShareCalendar({ search }: { search: string }) {
     preview: QueueNextPreview;
   }>();
   const [queueChecking, setQueueChecking] = useState(false);
-  const classified = snapshot
-    ? snapshot.items.map((item) => {
-        const now = Date.parse(snapshot.now);
-        const status = shareDeliveryStatus(snapshot, item, now);
-        return { item, status, filters: shareListItemFilters(snapshot, item, status) };
-      })
-    : [];
-  const statusById = new Map(classified.map(({ item, status }) => [item.id, status]));
   const searchTerm = calendarQuery.trim().toLowerCase();
-  const statusItems = classified
-    .filter(({ filters }) => filters.includes(listFilter))
-    .map(({ item }) => item);
-  const visibleItems = searchTerm && snapshot
-    ? statusItems.filter((item) => {
-        const { approval } = itemApprovalAndDelivery(snapshot, item);
-        const account = approval?.accountHandle ??
-          (item.catalogue ? snapshot.bluesky.configuredHandle : null);
-        const values = [
-          item.stackName,
-          item.caption,
-          item.destination,
-          SHARE_CHANNEL_LABELS[item.channel],
-          account ? `@${account}` : null,
-        ];
-        return values.some((value) => value?.toLowerCase().includes(searchTerm));
-      })
-    : statusItems;
-  // The agenda is derived from the same filtered items; it owns no state and
-  // only shows intended dates, never a new action or permission.
-  const today = melbourneLocalInput(snapshot?.now ?? null).slice(0,10);
-  const dated = calendarView !== "list" ? shareCalendarAgenda(visibleItems) : [];
-  const month = calendarView === "month" && today
-    ? calendarMonth(monthCursor || today.slice(0,7), dated) : null;
-  const agendaDays = month ? month.inMonth.filter(day => !dayFilter || day.date === dayFilter) : dated;
+  const { classified, statusById, statusItems, visibleItems, today, month, agendaDays } = useMemo(() => {
+    const classified = snapshot
+      ? snapshot.items.map((item) => {
+          const now = Date.parse(snapshot.now);
+          const status = shareDeliveryStatus(snapshot, item, now);
+          return { item, status, filters: shareListItemFilters(snapshot, item, status) };
+        })
+      : [];
+    const statusById = new Map(classified.map(({ item, status }) => [item.id, status]));
+    const statusItems = classified
+      .filter(({ filters }) => filters.includes(listFilter))
+      .map(({ item }) => item);
+    const visibleItems = searchTerm && snapshot
+      ? statusItems.filter((item) => {
+          const { approval } = itemApprovalAndDelivery(snapshot, item);
+          const account = approval?.accountHandle ??
+            (item.catalogue ? snapshot.bluesky.configuredHandle : null);
+          const values = [
+            item.stackName,
+            item.caption,
+            item.destination,
+            SHARE_CHANNEL_LABELS[item.channel],
+            account ? `@${account}` : null,
+          ];
+          return values.some((value) => value?.toLowerCase().includes(searchTerm));
+        })
+      : statusItems;
+    // The agenda is derived from the same filtered items; it owns no state and
+    // only shows intended dates, never a new action or permission.
+    const today = melbourneLocalInput(snapshot?.now ?? null).slice(0,10);
+    const dated = calendarView !== "list" ? shareCalendarAgenda(visibleItems) : [];
+    const month = calendarView === "month" && today
+      ? calendarMonth(monthCursor || today.slice(0,7), dated) : null;
+    const agendaDays = month ? month.inMonth.filter(day => !dayFilter || day.date === dayFilter) : dated;
+    return { classified, statusById, statusItems, visibleItems, today, month, agendaDays };
+  }, [snapshot, listFilter, searchTerm, calendarView, monthCursor, dayFilter]);
   // "Open in list" only switches back to the full list and moves focus to the
   // same item. Nothing is saved, approved or sent, and no new permission is
   // introduced for the read-only agenda.
   const openInListId = useRef<string | null>(null);
+  // Caption edits and the send-window clock do not change the saved agenda.
+  const agenda = useMemo(() => calendarView !== "list" ? (
+    <div
+      className="sc-agenda"
+      aria-label="Agenda by intended Melbourne date"
+    >
+      {agendaDays.map((group) => (
+        <section
+          className="sc-agenda-group"
+          key={group.date}
+          aria-label={`Intended date ${group.date}`}
+        >
+          <h3 className="sc-agenda-date">
+            Intended date · {group.date}
+          </h3>
+          <ol className="sc-agenda-items">
+            {group.items.map((item) => {
+              const labels = item.scheduledAt
+                ? scheduleLabels(item.scheduledAt)
+                : null;
+              const status = statusById.get(item.id)!;
+              return (
+                <li key={item.id} className="sc-agenda-item">
+                  <div className="sc-item-top">
+                    <span
+                      className={`sc-badge sc-badge-${status.category}`}
+                    >
+                      {status.label}
+                    </span>
+                    <span className="sc-channel">
+                      {SHARE_CHANNEL_LABELS[item.channel]}
+                    </span>
+                    {labels && (
+                      <span className="sc-when">
+                        Intended time · {labels.melbourne} ·{" "}
+                        {labels.utc}
+                      </span>
+                    )}
+                  </div>
+                  <p className="sc-source-line">
+                    <strong>{item.stackName}</strong>
+                  </p>
+                  <p className={`sc-caption sc-caption-${item.state}`}>
+                    {item.caption}
+                  </p>
+                  <button
+                    type="button"
+                    className="sc-agenda-open"
+                    onClick={() => {
+                      openInListId.current = item.id;
+                      setCalendarView("list");
+                    }}
+                  >
+                    Open in list <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))}
+    </div>
+  ) : null, [calendarView, agendaDays, statusById]);
   useEffect(() => {
     if (calendarView !== "list" || !openInListId.current) return;
     const id = openInListId.current;
@@ -3923,68 +3989,7 @@ function ShareCalendar({ search }: { search: string }) {
                   <p>Open List to see undated items in this view.</p>
                 </div>
               )}
-            {calendarView !== "list" ? (
-              <div
-                className="sc-agenda"
-                aria-label="Agenda by intended Melbourne date"
-              >
-                {agendaDays.map((group) => (
-                  <section
-                    className="sc-agenda-group"
-                    key={group.date}
-                    aria-label={`Intended date ${group.date}`}
-                  >
-                    <h3 className="sc-agenda-date">
-                      Intended date · {group.date}
-                    </h3>
-                    <ol className="sc-agenda-items">
-                      {group.items.map((item) => {
-                        const labels = item.scheduledAt
-                          ? scheduleLabels(item.scheduledAt)
-                          : null;
-                        const status = statusById.get(item.id)!;
-                        return (
-                          <li key={item.id} className="sc-agenda-item">
-                            <div className="sc-item-top">
-                              <span
-                                className={`sc-badge sc-badge-${status.category}`}
-                              >
-                                {status.label}
-                              </span>
-                              <span className="sc-channel">
-                                {SHARE_CHANNEL_LABELS[item.channel]}
-                              </span>
-                              {labels && (
-                                <span className="sc-when">
-                                  Intended time · {labels.melbourne} ·{" "}
-                                  {labels.utc}
-                                </span>
-                              )}
-                            </div>
-                            <p className="sc-source-line">
-                              <strong>{item.stackName}</strong>
-                            </p>
-                            <p className={`sc-caption sc-caption-${item.state}`}>
-                              {item.caption}
-                            </p>
-                            <button
-                              type="button"
-                              className="sc-agenda-open"
-                              onClick={() => {
-                                openInListId.current = item.id;
-                                setCalendarView("list");
-                              }}
-                            >
-                              Open in list <ChevronRight size={16} aria-hidden="true" />
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  </section>
-                ))}
-              </div>
-            ) : null}
+            {agenda}
             {calendarView === "list" && <ol className="sc-items">
               {visibleItems.map((item) => {
                 const exportEvent = scheduledById.get(item.id);
