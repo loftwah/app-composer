@@ -1,3 +1,4 @@
+import { StudioDiagnosticViewer } from "./studio-diagnostic";
 import "../styles/loading.css";
 import { withFinder } from "./admin-finder";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -326,6 +327,7 @@ export function MediaPage() {
         </p>
       ) : null}
 
+      <StudioDiagnosticViewer key={status.workspace?.id} />
       <section aria-labelledby="switch">
         <h2 id="switch">The switch</h2>
         {!status.enabled ? (

@@ -234,3 +234,12 @@
     transition: none !important;
   }
 }
+.composer-media .cm-report {
+  overflow-wrap:anywhere;
+  padding:1rem;
+  border:1px solid var(--cm-rule);
+  border-radius:12px;
+}
+.composer-media .cm-report summary { cursor:pointer;font-weight:600 }
+.composer-media .cm-report input { display:block;box-sizing:border-box;min-width:0;max-width:100%;min-height:44px }
+.composer-media .cm-report code { white-space:normal }
