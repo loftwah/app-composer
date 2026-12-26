@@ -17,6 +17,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { reviewPairUpgrade } from "../src/lib/init-pair-recovery.mjs";
 import { validateSpec } from "../src/lib/spec.mjs";
 import { appConfigurationPatch } from "../src/lib/app-settings.mjs";
 
@@ -28,13 +29,27 @@ for (const name of ["BUILD_SHA", "MANIFEST"])
     get: () => identity.getStore()[name],
   });
 
+// Only return fixed guidance. Never print the supplied text, paths or parser errors.
+class HandoffError extends Error {}
 function decode(text) {
   const marker = "Specification (version 2):\n";
   const parts = text.replaceAll("\r\n", "\n").split(marker);
-  assert.equal(parts.length, 2, "Copy one complete Init handoff.");
+  if (parts.length !== 2)
+    throw new HandoffError(
+      "Save one full handoff from Init as plain text. A downloaded JSON file belongs in Init’s import control. Retry --handoff with the text file.",
+    );
   const data = JSON.parse(parts[1].split("\n\n")[0]);
   assert.equal(data.version, 2);
-  const spec = validateSpec(data); // Enforces exact reviewed pins, repositories and manifest digests.
+  let spec;
+  try {
+    spec = validateSpec(data);
+  } catch (error) {
+    if (reviewPairUpgrade(data))
+      throw new HandoffError(
+        "This handoff uses earlier app versions. Keep the original. Open /init and import the saved JSON or choose Review saved app versions. Check both sources with the owner before copying a fresh handoff. Do not edit the commits by hand.",
+      );
+    throw error;
+  }
   assert.equal(spec.preset, "composition");
   return spec;
 }
@@ -494,9 +509,11 @@ if (process.argv[2] === "--handoff") {
         "Verified both local app handlers, configuration readback and repeated link application. Temporary state discarded. No deployment.",
       );
     });
-  } catch {
+  } catch (error) {
     console.error(
-      "Local check failed. Check the complete handoff, reviewed source commits, app settings, migrations and card conflicts. No remote changes.",
+      error instanceof HandoffError
+        ? error.message + " No remote changes."
+        : "Local check failed. Check the complete handoff, reviewed source commits, app settings, migrations and card conflicts. No remote changes.",
     );
     process.exitCode = 1;
   }
