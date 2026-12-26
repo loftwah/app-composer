@@ -45,8 +45,10 @@
     }
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "The frozen plan awaits local verification."
+    "status": "recorded",
+    "file": "benchmarks/results/netlify-01.json",
+    "source": "2c960556736eabba8a4245320d582a1baa6c3728",
+    "recordedAt": "2026-12-26T01:59:56.464Z"
   },
   "limits": [
     "The cases test evidence requirements. Only the Composer handoff has a separate observed rehearsal.",
