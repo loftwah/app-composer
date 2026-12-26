@@ -270,11 +270,16 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     if (tasteAddAll.hidden) tasteButtons.find(button => pickedTastes.has(button.dataset.taste))?.focus({preventScroll: true});
   });
 
-  function renderRows(focus) {
-    list.replaceChildren();
+  let renderedMatches = [];
+  function renderRows(focus, { searchOnly = false } = {}) {
     const term = normalized(search.value);
     const matches = matching();
     const count = find('filter-count');
+    // Only a search can reuse the controls. Edits and reorders need fresh indices and handlers.
+    const sameRows = searchOnly && matches.length === renderedMatches.length &&
+      matches.every((choice, i) => choice === renderedMatches[i]);
+    find('sample').hidden = matches.filter(row => row.label.trim()).length <= 6;
+    if (sameRows && count.hidden === !term) return;
     count.hidden = !term;
     count.textContent = matches.length
       ? `Showing ${matches.length} of ${draft.choices.length}. Select, deselect or pick six from these matches.`
@@ -283,7 +288,9 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       button.disabled = !matches.length;
       button.lastChild.textContent = (button.dataset.enable === 'all' ? ' Select ' : ' Deselect ') + (term ? '' : 'all');
     }
-    find('sample').hidden = matches.filter(row => row.label.trim()).length <= 6;
+    if (sameRows) return;
+    renderedMatches = matches;
+    list.replaceChildren();
     let enabledIndex = 0;
     draft.choices.forEach((choice, index) => {
       if (choice.enabled && choice.label.trim()) enabledIndex++;
@@ -678,7 +685,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   list.addEventListener('keydown', event => {
     if (event.key === 'Enter' && event.target.matches('input[type="text"]')) event.preventDefault();
   });
-  search.addEventListener('input', () => renderRows());
+  search.addEventListener('input', () => renderRows(undefined, { searchOnly: true }));
   question.addEventListener('input', update);
   question.addEventListener('keydown', event => {
     if (event.key === 'Enter') event.preventDefault();

@@ -36,6 +36,24 @@ for (const [engine, w] of [
     );
     await p.click("[data-replace-choices]");
     await p.click(".choice-editor summary");
+    const first = p.locator("[data-choices-list] li").first();
+    const original = await first.elementHandle();
+    await search.fill("s");
+    assert(await original.evaluate((row) => row.isConnected));
+    assert(await p.locator("[data-filter-count]").isVisible());
+    await search.press("a");
+    const salad = await first.elementHandle();
+    await search.press("l");
+    assert(await salad.evaluate((row) => row.isConnected));
+    assert(await search.evaluate((field) => field === document.activeElement));
+
+    // Equal counts can still refer to different choices.
+    await search.fill("soup 1");
+    await search.fill("soup 2");
+    await first.getByRole("checkbox", { name: "Include Soup 2" }).press("Space");
+    await search.fill("");
+    assert.deepEqual(await rows(), Array.from({ length: 16 }, (_, i) => i !== 2));
+    await p.getByRole("checkbox", { name: "Include Soup 2" }).press("Space");
     await search.fill("salad");
     await p.click("[data-enable=none]");
     await search.fill("");
