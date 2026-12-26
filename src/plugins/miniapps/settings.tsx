@@ -4,11 +4,13 @@ import type { AppID, Snapshot } from "./types";
 export function Settings({
   app,
   config,
+  saved,
   change,
   save,
   busy,
 }: {
   app: AppID;
+  saved: Snapshot["config"];
   config: Snapshot["config"];
   change: (value: Snapshot["config"]) => void;
   save: (
@@ -55,6 +57,46 @@ export function Settings({
           onChange={(event) => change({ ...config, intro: event.target.value })}
         />
       </label>
+      <details className="ca-heading-review">
+        <summary>Compare title and introduction</summary>
+        <div>
+          <img
+            alt=""
+            width="72"
+            height="72"
+            loading="lazy"
+            src={
+              app === "showcase"
+                ? "/showcase/brand/linkarooie-art-20261018-480.webp"
+                : "/guestbook/brand/herethere-art-v4-480.webp"
+            }
+          />
+          <p>
+            Compare the words before you save. Your visitors still see the saved
+            version.
+          </p>
+        </div>
+        {[saved, config].map((value, i) => (
+          <section key={i} aria-label={i ? "Preview" : "Saved heading"}>
+            <small>{i ? "Preview" : "Saved"}</small>
+            <h3>{value.title.trim() || "Enter a title"}</h3>
+            <p>{value.intro || "No introduction"}</p>
+          </section>
+        ))}
+        <button
+          type="button"
+          disabled={
+            busy ||
+            (config.title === saved.title && config.intro === saved.intro)
+          }
+          onClick={() => {
+            setStatus("");
+            change({ ...config, title: saved.title, intro: saved.intro });
+          }}
+        >
+          Restore saved wording
+        </button>
+      </details>
       <div className="ca-fields">
         <label>
           Theme

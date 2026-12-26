@@ -265,11 +265,17 @@ function AppPage() {
                 <p className="ca-muted">Unsaved app settings</p>
               )}
               <Settings
-                key={selected}
+                key={site+selected}
+                saved={snapshot.config}
                 app={selected}
                 config={drafts[selected] ?? snapshot.config}
                 change={(value) =>
-                  setDrafts((previous) => ({ ...previous, [selected]: value }))
+                  setDrafts((previous) => {
+                    const next = { ...previous, [selected]: value };
+                    if (JSON.stringify(value) === JSON.stringify(snapshot.config))
+                      delete next[selected];
+                    return next;
+                  })
                 }
                 busy={busy}
                 save={async (fields, failed) => {

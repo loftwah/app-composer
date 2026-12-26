@@ -150,8 +150,9 @@ export function GuestbookWorkspace({
       ) : null}
       <h2>Review contributions</h2>
       <p className="ca-muted">
-        Only approved photos can appear publicly or be featured. Hiding a source
-        also removes its controlled Showcase view.
+        Approval puts a postcard on the public wall. Hiding it removes the
+        postcard from the wall and Linkarooie. People can keep copies they
+        downloaded.
       </p>
       <label className="ca-check ca-filter">
         <input
@@ -191,7 +192,9 @@ export function GuestbookWorkspace({
             <article key={item.id}>
               <PhotoPreview item={item} refresh={refresh} site={site} />
               <div>
-                <span className="ca-state">{item.status}</span>
+                <span className="ca-state" data-review-state={item.status}>
+                  {item.status}
+                </span>
                 <h3>{item.caption}</h3>
                 <p className="ca-muted">{item.author || "No alias supplied"}</p>
                 <div className="ca-actions">
