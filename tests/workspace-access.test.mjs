@@ -7,6 +7,7 @@ import {
   readWorkspaceAccess,
   changeWorkspaceAccess,
 } from "../src/lib/workspace-access.ts";
+import { loadLauncherRecents } from "../src/lib/launcher-recents.ts";
 import { creatorPlugin } from "../src/lib/creator-plugin.ts";
 import { manageMiniapps } from "../src/lib/miniapp-admin.mjs";
 import { manageStacks } from "../src/lib/stacks-admin.mjs";
@@ -1110,17 +1111,23 @@ test("workspace lists use the member index without changing scope or personal pr
   t.after(() => f.close());
   const personal = await workspaceForUser(f.db, owner);
   await workspaceForUser(f.db, outside);
-  for (let i = 0; i < 40; i++) {
+  for (let i = 39; i >= 0; i--) {
     const id = "shared-space-" + String(i).padStart(2, "0");
-    f.sqlite.prepare("INSERT INTO creator_workspaces(id,name) VALUES(?,?)").run(id, id);
+    f.sqlite.prepare("INSERT INTO creator_workspaces(id,name,created_at) VALUES(?,?,'2020-01-01')").run(id, id);
     f.sqlite.prepare(
-      "INSERT INTO creator_members(workspace_id,user_id,role,created_at) VALUES(?,?,'viewer','2020-01-01')",
-    ).run(id, owner.id);
+      "INSERT INTO creator_members(workspace_id,user_id,role,created_at) VALUES(?,?,?,'2020-01-01')",
+    ).run(id, owner.id, i % 2 ? "owner" : "viewer");
   }
   const list = () => f.route(owner, { action: "list" }, true);
   const before = await list();
   assert.equal(before.workspaces.length, 32);
   assert.equal(before.workspaces[0].id, personal.id);
+  assert.equal(before.workspaces[1].id, "shared-space-00");
+  assert.equal(before.workspaces.at(-1).id, "shared-space-30");
+  // Launcher prefers the oldest owner workspace, while the picker prefers personal.
+  const launch = () => loadLauncherRecents(f.db, owner.id);
+  const priorLaunch = await launch();
+  assert.equal(priorLaunch.workspace.name, "shared-space-01");
   const migration = readFileSync(new URL("../migrations/0061_member_workspaces.sql", import.meta.url), "utf8");
   f.sqlite.exec(migration);
   f.sqlite.exec(migration);
@@ -1133,5 +1140,9 @@ test("workspace lists use the member index without changing scope or personal pr
   assert.equal(plans.length, 2);
   for (const plan of plans)
     assert.ok(plan.some(({ detail }) => detail.includes("creator_members_user")));
+  assert.deepEqual(await launch(), priorLaunch);
+  f.sqlite.exec("DROP INDEX creator_members_user");
+  assert.deepEqual(await list(), before);
+  assert.deepEqual(await launch(), priorLaunch);
   assert.deepEqual(f.sqlite.prepare("PRAGMA foreign_key_check").all(), []);
 });
