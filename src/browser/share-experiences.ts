@@ -1801,7 +1801,10 @@ function mountNine(
     update();
   }
 
-  root.addEventListener("input", () => {
+  root.addEventListener("input", (event) => {
+    // Search and pasted text have their own feedback. Only applying a pick
+    // or filling slots changes the board and retires its prepared export.
+    if (event.target === music.query || event.target === list.text) return;
     renderPreview();
     update();
   });
