@@ -24,8 +24,8 @@ bucket.
 
 | App | Source | Pin | Licence |
 | --- | --- | --- | --- |
-| Here / there (guestbook) | [loftwah/app-composer-guestbook](https://github.com/loftwah/app-composer-guestbook) | `c95cacdbf75278180fba0aef6bd214fd88e55c44` | MIT |
-| Linkarooie (showcase) | [loftwah/app-composer-showcase](https://github.com/loftwah/app-composer-showcase) | `da250c878ba104d2fbe089f2356d96344beb3171` | MIT |
+| Here / there (guestbook) | [loftwah/app-composer-guestbook](https://github.com/loftwah/app-composer-guestbook) | `b205a558b6d463ad15f539c796939e4d2c4a4b78` | MIT |
+| Linkarooie (showcase) | [loftwah/app-composer-showcase](https://github.com/loftwah/app-composer-showcase) | `1c10a84bc4b3d42865a7e0719a7a6117db30c200` | MIT |
 
 The pins match `composition.lock.json`. Each standalone reference can release independently. Independent setup of the blueprint still needs a replay.
 
@@ -46,8 +46,8 @@ The pins match `composition.lock.json`. Each standalone reference can release in
    ```sh
    git clone https://github.com/<your-account>/app-composer-guestbook
    git clone https://github.com/<your-account>/app-composer-showcase
-   git -C app-composer-guestbook checkout c95cacdbf75278180fba0aef6bd214fd88e55c44
-   git -C app-composer-showcase checkout da250c878ba104d2fbe089f2356d96344beb3171
+   git -C app-composer-guestbook checkout b205a558b6d463ad15f539c796939e4d2c4a4b78
+   git -C app-composer-showcase checkout 1c10a84bc4b3d42865a7e0719a7a6117db30c200
    ```
 
 2. Replace the first-party deployment identity in each `wrangler.jsonc`. The
