@@ -66,6 +66,7 @@ and for the same source and timestamp. If they disagree, the pack is not run.
 | --- | --- | --- |
 | `FLOW-01` | Public sandbox save/reopen, tamper refusal, moderation after restore and blueprint export | `benchmarks/results/latest.json` (recorded 15 November 2026) |
 | [`MOTION-EDIT-01`](../creative-production/motion-edit-01.md) | Title and reveal changes, sound and recovery in two event cuts | `benchmarks/results/motion-edit-01.json` |
+| [`SCENE-SWARM-01`](../creative-production/scene-swarm-01.md) | Five local Blender tasks, protected objects and portable exports | `benchmarks/results/scene-swarm-01.json` |
 | `UNDERSTANDING-01` | Scoped project direction, exact release evidence, unknown sources and immutable Inbox reviews | `benchmarks/results/understanding-01.json` |
 
 ## RUN ONE

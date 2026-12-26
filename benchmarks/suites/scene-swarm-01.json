@@ -1,0 +1,39 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "SCENE-SWARM-01",
+  "name": "Can you edit one part of a harbour scene?",
+  "description": "Compare five objects built one at a time and two at a time. Check what survived a change to the buoy and dinghy, including the three objects that had to stay put.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "scene-swarm-01",
+      "id": "builds"
+    },
+    {
+      "module": "scene-swarm-01",
+      "id": "isolation"
+    },
+    {
+      "module": "scene-swarm-01",
+      "id": "delivery"
+    },
+    {
+      "module": "scene-swarm-01",
+      "id": "controls"
+    }
+  ],
+  "limits": [
+    "One local Blender trial. The replay checks the recorded measurements without opening the private source or rendering the scene.",
+    "Visual quality and human approval require separate review. No cloud rendering price or larger scene throughput is inferred."
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "Awaiting the first replay against the preserved measurements."
+  }
+}

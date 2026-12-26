@@ -154,6 +154,7 @@ test("discovery runs the real suites in order and skips helpers", async () => {
       "personal-model-01",
       "responsibility-01",
       "sandbox-save-reopen",
+      "scene-swarm-01",
       "scout-01",
       "scout-04",
       "spin-copy-01",
