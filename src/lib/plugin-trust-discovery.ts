@@ -74,6 +74,7 @@ export function workerDiscovery(fetcher: typeof fetch = fetch): Discovery {
           value.profile && typeof value.profile === "object"
             ? (value.profile as Record<string, unknown>)
             : null,
+        labels: value.labels,
         releaseHistoryComplete: value.releaseHistoryComplete === true,
       };
     },

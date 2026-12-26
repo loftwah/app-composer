@@ -44,6 +44,32 @@ export async function registryFetch(input, init, fetcher = fetch) {
   });
 }
 
+export async function installedDiscovery(fetcher = fetch) {
+  const requireEmdash = createRequire(import.meta.resolve("emdash"));
+  const clientPackage = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../package.json",
+        pathToFileURL(
+          requireEmdash.resolve("@emdash-cms/registry-client/discovery"),
+        ),
+      ),
+      "utf8",
+    ),
+  );
+  // Resolve the exact dependency already installed by EmDash, never acquire a
+  // second registry package or execute registry configuration.
+  if (clientPackage.version !== "0.7.3")
+    throw Error("Unreviewed registry client version");
+  const { DiscoveryClient } = await import(
+    requireEmdash.resolve("@emdash-cms/registry-client/discovery")
+  );
+  return new DiscoveryClient({
+    aggregatorUrl: aggregator,
+    fetch: (input, init) => registryFetch(input, init, fetcher),
+  });
+}
+
 if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
@@ -51,35 +77,21 @@ if (
   try {
     if (process.argv.length !== 2)
       throw Error("This command accepts no target overrides.");
-    const requireEmdash = createRequire(import.meta.resolve("emdash"));
-    const clientPackage = JSON.parse(
-      readFileSync(
-        new URL(
-          "../../package.json",
-          pathToFileURL(
-            requireEmdash.resolve("@emdash-cms/registry-client/discovery"),
-          ),
-        ),
-        "utf8",
-      ),
+    const discovery = await installedDiscovery();
+    const { dependencies } = JSON.parse(
+      readFileSync(new URL("../package.json", import.meta.url), "utf8"),
     );
-    // Resolve the exact dependency already installed by EmDash, never acquire a
-    // second registry package or execute registry configuration.
-    if (clientPackage.version !== "0.7.1")
-      throw Error("Unreviewed registry client version");
-    const { DiscoveryClient } = await import(
-      requireEmdash.resolve("@emdash-cms/registry-client/discovery")
-    );
-    const discovery = new DiscoveryClient({
-      aggregatorUrl: aggregator,
-      fetch: registryFetch,
-    });
     const input = JSON.parse(
       readFileSync(
-        new URL("../src/data/plugin-trust-20261025.json", import.meta.url),
+        new URL("../src/data/plugin-trust-20261107.json", import.meta.url),
         "utf8",
       ),
     );
+    input.host = {
+      emdash: dependencies.emdash,
+      cloudflare: dependencies["@emdash-cms/cloudflare"],
+      astro: dependencies.astro,
+    };
     const output = await refreshPluginTrust(input, discovery);
     console.log(JSON.stringify(output, null, 2));
     if (output.packages.some((plugin) => plugin.refreshFailed))
