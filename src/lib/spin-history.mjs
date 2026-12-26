@@ -18,12 +18,19 @@ export function encodeSpinHistory(session, requested) {
 export function decodeSpinHistory(session) {
   const { rounds } = session;
   if (Array.isArray(rounds)) return session;
+  const invalid = () => new Error('Invalid spin history.');
   if (session.config.bestOf !== openSpinMode || rounds?.format !== historyFormat ||
-      !Array.isArray(rounds.eligible) || !Array.isArray(rounds.rows)) throw new Error('Invalid spin history.');
+      !Array.isArray(rounds.eligible) || rounds.eligible.length !== session.config.entries.length ||
+      !Array.isArray(rounds.rows) || rounds.rows.length + Number(session.status !== 'open') !== session.revision)
+    throw invalid();
   return {
     ...session,
-    rounds: rounds.rows.map(([index, winner, at]) => ({
-      index, winner, eligible: rounds.eligible, tieBreak: false, at,
-    })),
+    rounds: rounds.rows.map(row => {
+      if (!Array.isArray(row) || row.length !== 3) throw invalid();
+      const [index, winner, at] = row;
+      if (!Number.isSafeInteger(index) || !Number.isSafeInteger(winner) ||
+          winner < 0 || winner >= rounds.eligible.length || typeof at !== 'string') throw invalid();
+      return { index, winner, eligible: rounds.eligible, tieBreak: false, at };
+    }),
   };
 }

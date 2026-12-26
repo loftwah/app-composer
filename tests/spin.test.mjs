@@ -220,6 +220,17 @@ test('compact open tallies restore identical records before verification and dow
 
   const { session: final } = await advanceSpin(db, session.id, owner, 64, 'finish', now + 65);
   const wire = JSON.stringify(encodeSpinHistory(final, historyFormat));
+  for (const damage of [
+    history => history.rows.pop(),
+    history => history.rows[0].pop(),
+    history => history.rows[0][1] = -1,
+    history => history.eligible.pop(),
+    history => history.format = 'unknown',
+  ]) {
+    const damaged = JSON.parse(wire);
+    damage(damaged.rounds);
+    assert.throws(() => decodeSpinHistory(damaged), /Invalid spin history/);
+  }
   const restored = decodeSpinHistory(JSON.parse(wire));
   assert.equal(JSON.stringify(restored, null, 2), JSON.stringify(final, null, 2));
   assert.equal(await verifySpin(restored), true);
