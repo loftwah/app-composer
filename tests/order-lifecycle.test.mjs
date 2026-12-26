@@ -302,3 +302,78 @@ test("checkout completion alone cannot establish payment and refunds cannot regr
     /regressed|undo a recorded refund/,
   );
 });
+
+test("Orders reads the latest 30 events per visible order in one scoped query", async (t) => {
+  const f = await prepared();
+  t.after(() => f.db.cleanup());
+  const queries = [];
+  let failedRead;
+  const list = () => manageOrders({
+    user: { id: userId, role: 50 },
+    input: { action: "list", workspace: workspaceId },
+    request: new Request(origin + "/_emdash/api/plugins/composer-stacks/ordersRead"),
+  }, {
+    PUBLIC_ORIGIN: origin,
+    RESOURCE_ACCOUNT_ID: "fixture-account",
+    RESOURCE_ENVIRONMENT: "production",
+    DB: {
+      prepare(sql) {
+        queries.push(sql);
+        if (failedRead && sql.includes(failedRead))
+          return { bind: () => ({ all: async () => ({ success: false, results: [] }) }) };
+        return f.db.prepare(sql);
+      },
+    },
+  });
+  assert.deepEqual((await list()).orders, []);
+  assert.ok(!queries.some(sql => sql.includes("creator_order_")));
+  await f.create();
+  await f.create();
+  const initial = await list();
+  assert.equal(initial.orders.length, 2);
+  await f.db.prepare("INSERT INTO creator_workspaces(id,name) VALUES('other-orders','Other')").run();
+  const event = f.db.prepare(
+    "INSERT INTO creator_order_events(operation,workspace_id,order_id,kind,digest,event_json,outcome,created_at) VALUES(?,?,?,'fixture','digest','{}','applied',?)",
+  );
+  const expected = new Map();
+  for (const { order } of initial.orders) {
+    const ids = Array.from({ length: 33 }, uuid);
+    await f.db.batch([
+      ...ids.map(id => event.bind(id, workspaceId, order.id, "2026-01-01")),
+      event.bind(uuid(), "other-orders", order.id, "2027-01-01"),
+    ]);
+    expected.set(order.id, ids.sort().reverse().slice(0, 30));
+  }
+  const fulfilmentId = uuid();
+  await f.db.prepare(
+    "INSERT INTO creator_order_actions(id,workspace_id,order_id,kind,state) VALUES(?,?,?,'prepare-fulfilment','prepared')",
+  ).bind(fulfilmentId, workspaceId, initial.orders[0].order.id).run();
+  queries.length = 0;
+  const result = await list();
+  assert.equal(result.ok, true, result.message);
+  assert.equal(result.orders.length, 2);
+  assert.equal(queries.filter(sql => sql.includes("FROM creator_order_events")).length, 1);
+  assert.equal(queries.filter(sql => sql.includes("FROM creator_order_actions")).length, 1);
+  for (const { order, events, actions } of result.orders) {
+    assert.deepEqual(events.map(({ operation }) => operation), expected.get(order.id));
+    const actionIds = [order.attempt.id];
+    if (order.id === initial.orders[0].order.id) actionIds.push(fulfilmentId);
+    assert.deepEqual(actions.map(({ id }) => id), actionIds);
+  }
+  for (const source of ["creator_orders", "creator_order_events", "creator_order_actions"]) {
+    failedRead = "FROM " + source;
+    const failed = await list();
+    assert.equal(failed.ok, false);
+    assert.equal(failed.code, "UNAVAILABLE");
+  }
+  failedRead = undefined;
+  await f.db.prepare("UPDATE creator_orders SET installation_account='other' WHERE id=?")
+    .bind(initial.orders[1].order.id).run();
+  const scoped = await list();
+  assert.deepEqual(scoped.orders.map(view => view.order.id), [initial.orders[0].order.id]);
+  await f.db.prepare("UPDATE creator_order_actions SET workspace_id='other-orders' WHERE order_id=?")
+    .bind(initial.orders[0].order.id).run();
+  const missing = await list();
+  assert.equal(missing.ok, false);
+  assert.equal(missing.code, "UNAVAILABLE");
+});
