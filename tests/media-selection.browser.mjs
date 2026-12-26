@@ -22,7 +22,23 @@ for (const [engine, width] of [
     const bad = [];
     await page.route("**/*", async (r) => {
       const q = r.request();
-      if (q.method() !== "GET" || q.url().includes("nightshift")) {
+      const url = new URL(q.url());
+      if (
+        [q.url(), q.postData() || ""].some((value) =>
+          value.includes("nightshift"),
+        )
+      ) {
+        bad.push("tag left the page");
+        return r.abort();
+      }
+      if (
+        q.method() !== "GET" &&
+        url.origin === new URL(page.url()).origin &&
+        (url.pathname === "/cdn-cgi/rum" ||
+          url.pathname.startsWith("/cdn-cgi/challenge-platform/"))
+      )
+        return r.abort();
+      if (q.method() !== "GET") {
         bad.push(q.method());
         return r.abort();
       }
@@ -43,13 +59,11 @@ for (const [engine, width] of [
       return readFileSync(await (await pending).path(), "utf8");
     }
     const load = (s) =>
-      panel
-        .locator("input[type=file]")
-        .setInputFiles({
-          name: "keep.json",
-          mimeType: "application/json",
-          buffer: Buffer.from(s),
-        });
+      panel.locator("input[type=file]").setInputFiles({
+        name: "keep.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(s),
+      });
     if (!raw) {
       for (const q of [
         "project=spin&kind=video",
