@@ -23,7 +23,9 @@ const title = artwork?.title ?? (result.status === 404 ? 'Artwork unavailable' :
 const canonical = artwork ? publicPageCanonical(`/share/artwork/${artwork.assetId}`).href : undefined;
 const filters = artworkBrowseParams(Astro.url.searchParams);
 const fromDiscovery = filters.has('from');
-const browseHref = '/share' + (filters.size ? `?${filters}` : '') + (artwork ? `#artwork-${artwork.assetId}` : '');
+const browseParams = new URLSearchParams(filters);
+if (artwork) browseParams.set('locate', artwork.assetId);
+const browseHref = '/share' + (browseParams.size ? `?${browseParams}` : '') + (artwork ? `#artwork-${artwork.assetId}` : '');
 const returnToDiscovery = fromDiscovery && !filters.has('related');
 const returnHref = returnToDiscovery ? '/discover#from-share' : browseHref;
 const feedbackRevision = artwork && Astro.locals.user?.role === 50 ? await artworkRevision(artwork) : null;

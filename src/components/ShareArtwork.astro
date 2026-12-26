@@ -153,6 +153,8 @@ const options = {
         </a>
       ))}
       {facets.length > 1 && <a href={href({ related: '', query: '', project: '', category: '', orientation: 'any', tag: '' })}>Clear filters</a>}
+      {filters.locate && catalogue && !catalogue.located && <span>This artwork isn’t in the current results.</span>}
+      {filters.locate && catalogue && catalogue.start > 0 && <a href={href()}>First page of results</a>}
       {subjectHref && <a href={subjectHref}><ArrowLeft size={14} aria-hidden="true" /> Back to original artwork</a>}
     </div>
     <details class="gallery-more">

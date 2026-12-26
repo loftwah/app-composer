@@ -1317,3 +1317,9 @@ html:has(.art-board[open]) {overflow:hidden}
   padding-top: .5rem;
   border-top: 1px solid var(--color-border);
 }
+
+.gallery-tile:target {
+  scroll-margin-top: 5rem;
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}

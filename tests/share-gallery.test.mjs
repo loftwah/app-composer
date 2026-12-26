@@ -60,6 +60,22 @@ test("artwork facets and featured picks apply before pagination and shuffle stay
     artworkFilters(new URL(value, "https://composer.test").searchParams);
   const featured = galleryPage(entries, curation, forURL("/share?sort=featured"));
   assert.equal(featured.items[0].assetId, "asset-52");
+  const landing = forURL("/share?sort=featured&locate=asset-9");
+  const resumed = galleryPage(entries, curation, landing);
+  assert.ok(!featured.items.some(item => item.assetId === "asset-9"));
+  assert.equal(resumed.items[0].assetId, "asset-9");
+  assert.equal(resumed.total, 53);
+  assert.equal(resumed.located, true);
+  assert.equal(galleryHref(landing), "/share");
+  const outside = galleryPage(entries, curation, forURL("/share?project=bubbles&locate=asset-9"));
+  assert.equal(outside.located, false);
+  assert.ok(outside.items.every(item => item.project === "bubbles"));
+  const privateResult = galleryPage(entries, curation, forURL("/share?view=liked&locate=asset-9"), new Set(["asset-5"]));
+  assert.equal(privateResult.located, false);
+  assert.equal(privateResult.total, 1);
+  const early = galleryPage(entries, curation, forURL("/share?sort=featured&locate=asset-52"));
+  assert.deepEqual(early.items, featured.items);
+  assert.ok(!galleryHref(landing,{after:featured.nextAfter}).includes("locate="));
   assert.deepEqual(
     galleryPage(
       entries,

@@ -5,6 +5,8 @@
 /downloads/get-ready-core.json
   Cache-Control: no-store
   X-Content-Type-Options: nosniff
+/campaign/:collection/provenance.json
+  Content-Type: application/json; charset=utf-8
 /brand/campaign/take-it-with-you-20261118.txt
   Content-Type: text/plain; charset=utf-8
 /downloads/app-composer/technical-pitch-20261120.pdf

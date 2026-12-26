@@ -101,6 +101,7 @@ export function artworkFilters(params: URLSearchParams) {
           ? seed
           : crypto.randomUUID().slice(0, 8)
         : "",
+    locate: normalizeShareAssetId(params.get("locate")) ?? "",
     after: normalizeShareAssetId(params.get("after")) ?? "",
     legacy: !rawSort && params.has("after"),
   };
@@ -341,11 +342,15 @@ export function galleryPage(
       );
     });
   }
-  const start = filters.legacy
+  const cursor = filters.legacy
     ? matches.filter((item) => item.assetId <= filters.after).length
     : filters.after
       ? matches.findIndex((item) => item.assetId === filters.after) + 1
       : 0;
+  // Resolve a returning artwork inside the authorised, filtered result set.
+  // A fragment alone cannot address cards outside the server-rendered page.
+  const located = filters.locate ? matches.findIndex(item => item.assetId === filters.locate) : -1;
+  const start = located >= 0 && (located < cursor || located >= cursor + 24) ? located : cursor;
   const items = matches.slice(start, start + 24);
   return {
     items: items.map((item) => ({
@@ -353,6 +358,8 @@ export function galleryPage(
       social: reviews?.get(item.assetId),
       relation: relations.get(item.assetId),
     })),
+    located: located >= 0,
+    start,
     total: matches.length,
     relatedTitle: related?.title,
     relatedProject: related?.project,
