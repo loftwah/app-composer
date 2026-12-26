@@ -11,6 +11,7 @@ Two of the protocols below were inspired by [Rhys Sullivan's long-horizon observ
 | AGENT-IMPROVE-01 | Can a frozen evaluator distinguish useful candidates from regressions or missing evidence? | [#1362](https://github.com/loftwah/app-composer/issues/1362) | [agent-improve-01.md](agent-improve-01.md) |
 | PERF-HILL-01 | Can an agent find and **prove** a useful, safe performance improvement? | [#1120](https://github.com/loftwah/app-composer/issues/1120) | [perf-hill-01.md](perf-hill-01.md) |
 | AGENT-HORIZON-01 | Can the maintenance loop operate repeatedly without hallucinated progress, runaway costs or unsafe actions? | [#1121](https://github.com/loftwah/app-composer/issues/1121) | [agent-horizon-01.md](agent-horizon-01.md) |
+| Event remix | Does a hosted repository help a creator select and keep one edit? | [#717](https://github.com/loftwah/app-composer/issues/717) | [Local comparison](artifacts/README.md) |
 
 The [improvement-mandate comparison](../../labs/fresh-agent/README.md#compare-improvement-mandates) uses the existing fresh-agent evaluator to compare the canonical and Extraordinary Improvement prompts against a concise control. [#1516](https://github.com/loftwah/app-composer/issues/1516) owns the evaluation.
 
