@@ -1,0 +1,75 @@
+// Copy beside the pinned VibeSDK checkpoint tests with the same brief.json.
+// The notebook record is a workspace file here, not an installed app database.
+import { it, expect } from "vitest";
+import { env, runInDurableObject } from "cloudflare:test";
+import { CheckpointStore } from "../src/space/checkpoint";
+import { entries, model, extra } from "./brief.json";
+import type {} from "./test-env";
+
+it("keeps unpublished notebook files separate from a source-only copy", async () => {
+  const write = (store: CheckpointStore, path: string, value: unknown) =>
+    store.save(path, new TextEncoder().encode(JSON.stringify(value)));
+  const read = (store: CheckpointStore) =>
+    Object.fromEntries(
+      store
+        .load()
+        .files.map(([path, bytes]) => [
+          path,
+          JSON.parse(new TextDecoder().decode(bytes)),
+        ]),
+    );
+  const objects = entries.map(() => env.FsHarnessDO.newUniqueId());
+  for (const [i, entry] of entries.entries()) {
+    const id = objects[i]!;
+    const start = Date.now();
+    await runInDurableObject(
+      env.FsHarnessDO.get(id),
+      async (_instance, state) => {
+        const store = new CheckpointStore(state.storage);
+        write(store, "/schema.json", model);
+        write(store, "/note.json", entry);
+      },
+    );
+    const edited = { ...entry, body: entry.body + " Check again on Friday." };
+    const final = { ...edited, [extra.key]: "Hall " + (i + 1) };
+    const next = { ...model, fields: [...model.fields, extra] };
+    await runInDurableObject(
+      env.FsHarnessDO.get(id),
+      async (_instance, state) => {
+        const store = new CheckpointStore(state.storage);
+        expect(read(store)["/note.json"]).toEqual(entry);
+        const ms = Date.now() - start;
+        write(store, "/note.json", edited);
+        write(store, "/schema.json", next);
+        expect(read(new CheckpointStore(state.storage))["/note.json"]).toEqual(
+          edited,
+        );
+        write(store, "/note.json", final);
+        console.log(
+          JSON.stringify({ project: entry.title, firstFileReadMs: ms }),
+        );
+      },
+    );
+  }
+  for (const [i, id] of objects.entries()) {
+    const data = await runInDurableObject(
+      env.FsHarnessDO.get(id),
+      async (_instance, state) => read(new CheckpointStore(state.storage)),
+    );
+    expect(data["/note.json"]).toEqual({
+      ...entries[i],
+      body: entries[i]!.body + " Check again on Friday.",
+      [extra.key]: "Hall " + (i + 1),
+    });
+    await runInDurableObject(
+      env.FsHarnessDO.get(env.FsHarnessDO.newUniqueId()),
+      async (_instance, state) => {
+        const store = new CheckpointStore(state.storage);
+        write(store, "/schema.json", data["/schema.json"]);
+        expect(read(store)["/note.json"]).toBeUndefined();
+        write(store, "/note.json", data["/note.json"]);
+        expect(read(store)).toEqual(data);
+      },
+    );
+  }
+});
