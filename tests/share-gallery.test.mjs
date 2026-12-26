@@ -117,6 +117,35 @@ test("artwork facets and featured picks apply before pagination and shuffle stay
   assert.notDeepEqual(walk("1234abcd"), walk("4321abcd"));
 });
 
+test("title order uses asset IDs to break case and accent ties across pages", () => {
+  const titles = ["Éclair", "eclair", "ECLAIR", "E\u0301clair", "Alpha", "Zebra"];
+  const entries = Array.from({ length: 54 }, (_, i) => ({
+    assetId: `piece-${53 - i}`,
+    project: "maestro",
+    title: titles[i % titles.length],
+    category: "illustration",
+    tags: [],
+    reviewedAt: "2026-11-14",
+  }));
+  const expected = [...entries].sort((a, b) =>
+    a.title.localeCompare(b.title, "en", { sensitivity: "base" }) ||
+    a.assetId.localeCompare(b.assetId, "en"),
+  );
+  let filters = artworkFilters(new URLSearchParams("sort=title"));
+  for (const start of [0, 24, 48]) {
+    const page = galleryPage(entries, [], filters);
+    assert.equal(page.start, start);
+    assert.deepEqual(page.items.map(item => item.assetId),
+      expected.slice(start, start + 24).map(item => item.assetId));
+    assert.equal(page.nextAfter, expected[start + 23]?.assetId ?? null);
+    if (page.nextAfter) {
+      const href = galleryHref(filters, { after: page.nextAfter });
+      filters = artworkFilters(new URL(href, "https://composer.test").searchParams);
+      assert.equal(filters.sort, "title");
+    }
+  }
+});
+
 test("Share mixes projects by default and keeps explicit Latest when paging", () => {
   const recent = composerShareCollection("maestro-brand");
   const older = Array.from({ length: 12 }, (_, index) => ({
