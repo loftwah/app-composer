@@ -14,9 +14,21 @@ for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]) {
   await p.locator('[data-nine-preview]').waitFor();
   await p.click('[data-nine-paste-shortcut]');
   const box=p.locator('[data-list-text]');
+  // Drafting a list or search term must leave the live board alone.
+  const preview=p.locator('[data-nine-preview]');
+  await preview.evaluate(board=>{
+    const changes=new MutationObserver(()=>{ board.dataset.changed='yes'; changes.disconnect(); });
+    changes.observe(board,{subtree:true,childList:true,characterData:true});
+  });
   await box.fill(input);
+  await p.locator('[data-music-query]').evaluate(query=>{
+    query.value='Example';
+    query.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.equal(await preview.getAttribute('data-changed'),null);
   await p.click('[data-list-fill]');
   assert.equal(await box.inputValue(),bad);
+  assert.equal(await preview.getAttribute('data-changed'),'yes');
   assert.deepEqual(await p.locator('[data-music-linked] a').evaluateAll(links=>links.map(a=>a.href)),urls);
   assert.match(await p.innerText('[data-list-status]'),/3 catalogue links/);
   await p.click('[data-nine-edit-slot="1"]');
