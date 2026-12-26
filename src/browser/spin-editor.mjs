@@ -286,7 +286,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   }
 
   let renderedMatches = [];
-  function renderRows(focus, { searchOnly = false } = {}) {
+  function renderRows(focus, { searchOnly = false, movedFrom } = {}) {
     const term = normalized(search.value);
     const matches = matching();
     const count = find('filter-count');
@@ -306,10 +306,13 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     }
     if (sameRows) return;
     renderedMatches = matches;
-    list.replaceChildren();
+    // An adjacent swap changes only two handlers and ranks. Filtered rows can disappear.
+    const swap = movedFrom !== undefined && !term && list.children.length === draft.choices.length;
+    if (!swap) list.replaceChildren();
     let enabledIndex = 0;
     draft.choices.forEach((choice, index) => {
       if (choice.enabled && choice.label.trim()) enabledIndex++;
+      if (swap && index !== movedFrom && index !== focus.index) return;
       if (term && !normalized(choice.label).includes(term)) return;
       const item = document.createElement('li');
       const label = document.createElement('label');
@@ -350,7 +353,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
         button.disabled = target < 0 || target >= draft.choices.length;
         button.addEventListener('click', () => {
           [draft.choices[index], draft.choices[target]] = [draft.choices[target], draft.choices[index]];
-          renderRows({ index: target, control: button.dataset.control });
+          renderRows({ index: target, control: button.dataset.control }, { movedFrom: index });
           update();
         });
         return button;
@@ -367,7 +370,8 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       item.dataset.index = String(index);
       item.dataset.enabled = String(choice.enabled);
       item.append(label, field, step(-1, '↑', 'Move up'), step(1, '↓', 'Move down'), remove);
-      list.append(item);
+      if (swap) list.children[index].replaceWith(item);
+      else list.append(item);
     });
     if (focus) {
       const row = list.querySelector(`[data-index="${focus.index}"]`);
