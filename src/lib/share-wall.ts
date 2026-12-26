@@ -2,6 +2,7 @@
 // those rows through publicStacks() and passes them here, so this module decides
 // what a visitor sees without touching the database: which filters are valid,
 // which cards match and what an empty result honestly says.
+import { longUtcDate } from "./date-label.mjs";
 import { STACK_APPS, THEMES } from "./stacks.mjs";
 import type { PublicStack } from "./stacks.mjs";
 import { publicStackDescription } from "./stack-sharing.ts";
@@ -57,12 +58,7 @@ function appName(id: string): string {
 export function publishedLabel(value: string): string {
   const date = new Date(value.replace(" ", "T") + "Z");
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-AU", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  return longUtcDate(date);
 }
 
 // One published stack, one card. Only visible instances name apps, matching the
