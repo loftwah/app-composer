@@ -40,7 +40,8 @@ const runtime = (db) => ({
 const admin = { id: "fictional-owner-0001", role: 50 };
 
 function context({ method = "GET", body = null, search = "", role = 50 } = {}) {
-  const url = origin + "/_emdash/api/plugins/composer-stacks/pluginTrustRead" + search;
+  const url =
+    origin + "/_emdash/api/plugins/composer-stacks/pluginTrustRead" + search;
   const request = new Request(url, {
     method,
     headers: { Origin: origin, "Content-Type": "application/json" },
@@ -111,7 +112,9 @@ test("unsupported or over-broad actions are refused without writes", async () =>
       JSON.stringify(body),
     );
   assert.equal(
-    sqlite.prepare("SELECT COUNT(*) AS count FROM composer_plugin_trust_watch").get().count,
+    sqlite
+      .prepare("SELECT COUNT(*) AS count FROM composer_plugin_trust_watch")
+      .get().count,
     0,
   );
   assert.equal(
@@ -133,7 +136,10 @@ test("query overrides are refused", async () => {
 test("another environment or origin is refused", async () => {
   const { db } = database();
   await assert.rejects(
-    managePluginTrust(context(), { ...runtime(db), RESOURCE_ENVIRONMENT: "preview" }),
+    managePluginTrust(context(), {
+      ...runtime(db),
+      RESOURCE_ENVIRONMENT: "preview",
+    }),
     (error) => error.status === 403,
   );
   const other = context();
@@ -162,4 +168,49 @@ test("resolving an unknown review reports not found", async () => {
     ),
     () => true,
   );
+});
+
+test("the last complete watched pair drives the report even after a failed refresh", async () => {
+  const { db, sqlite } = database();
+  const original = await managePluginTrust(context(), runtime(db));
+  const snapshot = structuredClone(original.snapshot);
+  snapshot.observedAt = new Date(Date.now() - 3600_000).toISOString();
+  snapshot.packages[0].name = "Fictional watched release";
+  snapshot.host.emdash = "1.0.0";
+  const store = (value) =>
+    sqlite
+      .prepare(
+        "INSERT OR REPLACE INTO composer_plugin_trust_watch (id,enabled,last_state,last_run_at,snapshot_json,updated_at) VALUES ('default',1,'failed',?,?,?)",
+      )
+      .run(
+        new Date().toISOString(),
+        JSON.stringify(value),
+        new Date().toISOString(),
+      );
+  store(snapshot);
+  const view = await managePluginTrust(context(), runtime(db));
+  assert.equal(view.snapshot.observedAt, snapshot.observedAt);
+  assert.equal(view.snapshot.packages[0].name, snapshot.packages[0].name);
+  assert.equal(view.watch.previousAt, original.snapshot.observedAt);
+  assert.equal(view.watch.latestAt, snapshot.observedAt);
+  assert.equal(view.watch.stale, true);
+  assert.equal(
+    view.snapshot.packages.every((p) => p.refreshFailed),
+    true,
+  );
+  assert.equal(view.watchState.state, "failed");
+  assert.equal(view.snapshot.host.emdash, original.snapshot.host.emdash);
+  assert(!("snapshot" in view.watchState));
+  for (const bad of [
+    { ...snapshot, packages: [] },
+    { ...snapshot, packages: [snapshot.packages[0], snapshot.packages[0]] },
+    { ...snapshot, observedAt: "2099-01-01T00:00:00Z" },
+    { ...snapshot, observedAt: "2020-01-01T00:00:00Z" },
+    {},
+  ]) {
+    store(bad);
+    const result = await managePluginTrust(context(), runtime(db));
+    assert.equal(result.snapshot.observedAt, original.snapshot.observedAt);
+    assert.equal(result.watchState.latestSnapshotAt, null);
+  }
 });

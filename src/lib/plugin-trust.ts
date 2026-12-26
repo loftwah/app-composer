@@ -14,7 +14,8 @@ import {
 import {
   resolveReview,
   setWatchEnabled,
-  watchView,
+  watchReport,
+  buildHost,
 } from "./plugin-trust-watch-run.ts";
 
 const origin = "https://composer.loftwah.com";
@@ -109,8 +110,7 @@ export async function managePluginTrust(ctx: Context, runtime: Runtime) {
           "That review item is not open. Reload before retrying.",
           404,
         );
-    } else
-      return reject("INVALID", "Select one supported action.", 400);
+    } else return reject("INVALID", "Select one supported action.", 400);
   } else if (ctx.input && Object.keys(ctx.input as object).length)
     return reject(
       "INVALID",
@@ -118,8 +118,8 @@ export async function managePluginTrust(ctx: Context, runtime: Runtime) {
       400,
     );
   try {
-    const snapshot = pluginTrustSnapshot.parse(snapshotData);
-    const previous = pluginTrustSnapshot.parse(previousSnapshotData);
+    const baseline = pluginTrustSnapshot.parse(snapshotData);
+    const older = pluginTrustSnapshot.parse(previousSnapshotData);
     const checkedAt = new Date();
     let inventory: {
       available: boolean;
@@ -152,7 +152,36 @@ export async function managePluginTrust(ctx: Context, runtime: Runtime) {
     } catch {
       /* A failed query is unavailable, never an empty inventory. */
     }
-    const watchState = await watchView(runtime.DB);
+    // One read for the run status and the matching observation. A saved
+    // snapshot is eligible only for the exact curated publisher/slug set.
+    const { observation, state: watchState } = await watchReport(runtime.DB);
+    const watched =
+      observation &&
+      watchState.state !== "never" &&
+      Date.parse(observation.observedAt) > Date.parse(baseline.observedAt) &&
+      Date.parse(observation.observedAt) <= checkedAt.getTime() &&
+      observation.packages.length === baseline.packages.length &&
+      baseline.packages.every(({ did, slug }) =>
+        observation.packages.some(
+          (p) => p.did === did && p.slug === slug && !p.refreshFailed,
+        ),
+      )
+        ? observation
+        : null;
+    const latest = watched ?? baseline;
+    const previous = watched ? baseline : older;
+    const incomplete =
+      watchState.state === "failed" ||
+      watchState.state === "partial" ||
+      (watchState.state === "ok" && !watched);
+    const snapshot = {
+      ...latest,
+      host: buildHost,
+      packages: incomplete
+        ? latest.packages.map((p) => ({ ...p, refreshFailed: true }))
+        : latest.packages,
+    };
+    const status = watchStatus([latest, previous], checkedAt);
     return {
       ok: true,
       site: origin,
@@ -163,12 +192,16 @@ export async function managePluginTrust(ctx: Context, runtime: Runtime) {
         evaluatePlugin(plugin, snapshot, checkedAt),
       ),
       watch: {
-        ...watchStatus([snapshot, previous], checkedAt),
+        ...status,
+        stale: incomplete || status.stale,
         automatic: watchState.enabled,
       },
-      changes: diffObservation(previous, snapshot),
-      reviews: reviewItems(previous, snapshot),
-      watchState,
+      changes: diffObservation(previous, latest),
+      reviews: reviewItems(previous, latest),
+      watchState: {
+        ...watchState,
+        latestSnapshotAt: watched?.observedAt ?? null,
+      },
       inventory,
       installation: {
         state: "unqualified",

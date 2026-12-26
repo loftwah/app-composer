@@ -128,11 +128,11 @@ export function PluginTrustEvidence({
   return (
     <div className="pt-evidence">
       <p className="pt-scope">
-        Curated observation:{" "}
+        Registry evidence from{" "}
         <time dateTime={snapshot.observedAt}>{utc(snapshot.observedAt)}</time> ·
-        Policy {snapshot.policy} · Evaluated host EmDash {snapshot.host.emdash}{" "}
-        / Cloudflare adapter {snapshot.host.cloudflare} / Astro{" "}
-        {snapshot.host.astro}.
+        Policy {snapshot.policy} · Checked against this build of EmDash{" "}
+        {snapshot.host.emdash} / Cloudflare adapter {snapshot.host.cloudflare} /
+        Astro {snapshot.host.astro}.
       </p>
       <p>
         These are dated checks on two selected releases. “Policy blocked”
@@ -319,7 +319,9 @@ export function PluginWatch({
     target.focus({ preventScroll: true });
   }, [shown.length, watchState.enabled, watchState.lastRunAt]);
   async function act(
-    body: { action: "watch"; enabled: boolean } | { action: "resolve"; key: string },
+    body:
+      | { action: "watch"; enabled: boolean }
+      | { action: "resolve"; key: string },
   ) {
     if (busy) return;
     setBusy(true);
@@ -346,11 +348,12 @@ export function PluginWatch({
   }
   return (
     <section className="pt-watch" id="plugin-trust-watch">
-      <h2>What changed since the last observation</h2>
+      <h2>Which evidence informed this review?</h2>
       <p className="pt-scope">
         {watch.latestAt ? (
           <>
-            Observed <time dateTime={watch.latestAt}>{utc(watch.latestAt)}</time>
+            Observed{" "}
+            <time dateTime={watch.latestAt}>{utc(watch.latestAt)}</time>
           </>
         ) : (
           "No observation is available"
@@ -364,13 +367,29 @@ export function PluginWatch({
         ) : null}{" "}
         · {watch.retained} retained observation{watch.retained === 1 ? "" : "s"}
         {watch.stale ? " · evidence is stale" : ""} · automatic refresh{" "}
-        {watch.automatic ? "is on" : "is off"} · when enabled, every{" "}
-        {watch.cadenceHours} hours · owner {watch.owner}.
+        {!watchState.available
+          ? "status unavailable"
+          : watch.automatic
+            ? "is on"
+            : "is off"}{" "}
+        · when enabled, every {watch.cadenceHours} hours · owner {watch.owner}.
+      </p>
+      <p>
+        {!watchState.available
+          ? "Ratings use the saved baseline. The watch history is unavailable."
+          : watchState.latestSnapshotAt
+            ? "Ratings use the last complete watch result. Changes compare it with the saved baseline."
+            : "Ratings use the saved baseline. There is no newer complete watch result for these plugins."}
+        {watch.stale && " Recheck the releases before acting."}
       </p>
       <div className="pt-watch-controls">
         <p className="pt-scope">
           <strong>
-            {watchState.enabled ? "Daily watch is on." : "Daily watch is off."}
+            {!watchState.available
+              ? "Watch status unavailable."
+              : watchState.enabled
+                ? "Daily watch is on."
+                : "Daily watch is off."}
           </strong>{" "}
           {watchState.lastRunAt ? (
             <>
@@ -380,9 +399,9 @@ export function PluginWatch({
               </time>{" "}
               · {watchState.state}.
             </>
-          ) : (
+          ) : watchState.available ? (
             "No automatic run yet."
-          )}{" "}
+          ) : null}{" "}
           {watchState.latestSnapshotAt ? (
             <>
               Last successful observation{" "}
@@ -394,8 +413,8 @@ export function PluginWatch({
           ) : null}{" "}
           {watchState.error ? (
             <>
-              Last failure <code>{watchState.error}</code>; the last good
-              observation is unchanged.
+              The last check failed (<code>{watchState.error}</code>). The
+              earlier evidence is still available.
             </>
           ) : null}
         </p>
@@ -403,9 +422,7 @@ export function PluginWatch({
           type="button"
           className="pt-watch-action"
           disabled={busy || !watchState.available}
-          onClick={() =>
-            act({ action: "watch", enabled: !watchState.enabled })
-          }
+          onClick={() => act({ action: "watch", enabled: !watchState.enabled })}
         >
           {busy
             ? "Saving…"
@@ -449,9 +466,7 @@ export function PluginWatch({
                     type="button"
                     className="pt-review-action"
                     disabled={busy}
-                    onClick={() =>
-                      act({ action: "resolve", key: item.key })
-                    }
+                    onClick={() => act({ action: "resolve", key: item.key })}
                   >
                     Mark reviewed
                   </button>
@@ -678,7 +693,9 @@ export function PluginTrustPage() {
         <p>Composer production · administrator-only · read-only</p>
       </header>
       {!report && !error && (
-        <p role="status" data-skeleton="report">Loading this site's inventory and curated evidence…</p>
+        <p role="status" data-skeleton="report">
+          Loading this site's inventory and curated evidence…
+        </p>
       )}
       {error && (
         <div role="alert">
