@@ -633,8 +633,8 @@ importInput.addEventListener('change',async()=>{
    const restored = project ?? validateSpec({...firstSignalStarter, preset, apps, config:{...config,layout:'grid'}, cards,
     sources:selectedSources(apps), decisions:{goal:preset}});
    reviewCandidate(restored, 'Check this page before loading it.', project ? 'Load editable copy' : 'Load page',
-    [config.title, config.intro, ...(clues ? [clues] : []), ...(picture ? [picture.alt || "Includes a decorative picture"] : []), ...cards.map(c=>c.title+' → '+c.url),
-     project ? [project.preset==='hello'?'Hello':'Linkarooie',project.config.title,project.deployment.mode,project.deployment.hostname,project.delivery.profile,project.delivery.runner,project.projectDirection?'Includes creative direction':'',project.maintenance?.task,'Loading does not deploy or save.'].filter(Boolean).join(' · ') : 'Preview only. Project settings stay out of the HTML file.'].join(' · '));
+    [config.title, config.intro, ...(clues ? [clues.split('\n').filter(Boolean).length + ' clues with answers'] : []), ...(picture ? [picture.alt || "Includes a decorative picture"] : []), ...cards.map(c=>c.title+' → '+c.url),
+     project ? [project.preset==='hello'?'Hello':'Linkarooie',project.deployment.mode,project.deployment.hostname,project.delivery.profile,project.delivery.runner,project.projectDirection?'Includes creative direction':'',project.maintenance?.task,'Loading does not deploy or save.'].filter(Boolean).join(' · ') : 'Preview only. Project settings stay out of the HTML file.'].join(' · '));
    importReview.scrollIntoView({block:'center',behavior:'instant'});
    return;
   }
