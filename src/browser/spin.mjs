@@ -422,18 +422,23 @@ function mount(root) {
     heading.scrollTop = 0;
   }
 
-  function updatePreview(labels, problem = '', brokenLink = false, preset = packId) {
-    if(packId!==preset || labels.length!==wheelLabels.length || labels.some((v,i)=>v!==wheelLabels[i])) {game=initialMatch();spark.reset();}
+  function updatePreview(labels, problem = '', brokenLink = false, preset = packId, questionOnly = false) {
+    const changed = packId !== preset || labels.length !== wheelLabels.length || labels.some((v, i) => v !== wheelLabels[i]);
+    if (changed) {game=initialMatch();spark.reset();}
     packId=preset;
     const best = Number(bestOf.value);
     get('rules').textContent = rules({ entries: labels, bestOf: best });
     if (!session) {
       setHeading(question.value.trim() || 'What should we pick?');
-      wheelLabels = labels;
-      restorePackLinks();
-      showChoices(labels);
-      warmWheelIcons(labels);
-      paint(ctx, labels, angle);
+      // The heading sits outside the wheel. Keep the existing labels so a
+      // pending icon load can still paint the current choices when it finishes.
+      if (!questionOnly || changed || slots) {
+        wheelLabels = labels;
+        restorePackLinks();
+        showChoices(labels);
+        warmWheelIcons(labels);
+        paint(ctx, labels, angle);
+      }
       get('result-label').textContent = brokenLink ? 'Couldn’t open this link' : problem ? 'Edit wheel' : 'Ready to spin';
       if(problem)showResult(problem);else describeGame();
       get('share').disabled = playing || get('spin-now').disabled;

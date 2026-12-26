@@ -171,7 +171,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     find('undo-paste').hidden = true;
   }
 
-  function update(remember = true) {
+  function update(remember = true, { questionOnly = false } = {}) {
     if (remember !== false) discardUndo();
     const entries = active();
     if (paste.value) previewPaste();
@@ -210,7 +210,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       }
       if(url.href!==location.href) history.replaceState(null,'',url);
     }
-    onPreview(entries, problem, brokenLink, draft.preset);
+    onPreview(entries, problem, brokenLink, draft.preset, questionOnly);
     renderTasteSuggestions();
   }
 
@@ -686,7 +686,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     if (event.key === 'Enter' && event.target.matches('input[type="text"]')) event.preventDefault();
   });
   search.addEventListener('input', () => renderRows(undefined, { searchOnly: true }));
-  question.addEventListener('input', update);
+  question.addEventListener('input', () => update(true, { questionOnly: true }));
   question.addEventListener('keydown', event => {
     if (event.key === 'Enter') event.preventDefault();
   });

@@ -50,6 +50,35 @@ for (const [engine, w] of [
     );
     await p.click("[data-replace-choices]");
     await p.click(".choice-editor summary");
+    // Editing only the heading must not redraw an unchanged dial. Count
+    // synchronous clears so a late icon load is free to paint between edits.
+    const edits = await p.evaluate(() => {
+      const question = document.querySelector('[name="question"]');
+      const ctx = document.querySelector("[data-wheel]").getContext("2d");
+      const clear = ctx.clearRect;
+      let paints = 0;
+      ctx.clearRect = function (...args) {
+        paints++;
+        return clear.apply(this, args);
+      };
+      try {
+        return ["", "Which dish?"].map((text) => {
+          question.value = text;
+          question.dispatchEvent(new Event("input", { bubbles: true }));
+          return [
+            paints,
+            document.querySelector("[data-spin-now]").disabled,
+            document.querySelector("[data-spin-heading]").textContent,
+          ];
+        });
+      } finally {
+        ctx.clearRect = clear;
+      }
+    });
+    assert.deepEqual(edits, [
+      [0, true, "What should we pick?"],
+      [0, false, "Which dish?"],
+    ]);
     const first = p.locator("[data-choices-list] li").first();
     const original = await first.elementHandle();
     await search.fill("s");
