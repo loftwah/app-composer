@@ -835,7 +835,7 @@ function mount(root) {
           paint(ctx, choices, rotation, {motion:{from,target:last.winner,progress:fraction,boost,pull:power,outgoing}});
         } else {
           show.rush(rotation, fraction, power);
-          paint(ctx, choices, rotation, { bend });
+          paint(ctx, choices, rotation, { bend, moving: fraction < 1 });
         }
         if (fraction < 1) frameId = requestAnimationFrame(frame);
         else {
