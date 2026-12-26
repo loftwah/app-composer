@@ -9,6 +9,9 @@ const route = (origin, query) => new Request(`${origin}/.well-known/search?q=${e
 
 test('product questions return canonical Markdown sources for the requested host', async () => {
   for (const [origin, query, source] of [
+    [composer, 'Hello Worker local config', '/articles/agent-and-app'],
+    [composer, 'Paperwork offline', '/articles/paperwork-offline'],
+    [composer, 'postcard moderation', '/articles/one-postcard-two-apps'],
     [composer, 'Maestro', '/docs/how-it-works'],
     [composer, 'deploy owned Cloudflare app', '/docs/how-it-works'],
     [composer, 'Maestro by Loftwah', '/docs/how-it-works'],

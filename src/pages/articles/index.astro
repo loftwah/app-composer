@@ -29,8 +29,12 @@ import { advocate } from "../../lib/developer-advocate.mjs";
 import { interview } from "../../lib/raz-interview.mjs";
 import { bodyboarding } from "../../lib/bodyboarding.mjs";
 import { tekz } from "../../lib/tekz.mjs";
+import { greeting, offlinePaper, postcard } from "../../lib/build-articles";
 import { portStudy } from "../../lib/port-study";
 const articles = [
+  { frontmatter: greeting, href: "/articles/agent-and-app" },
+  { frontmatter: offlinePaper, href: "/articles/paperwork-offline" },
+  { frontmatter: postcard, href: "/articles/one-postcard-two-apps" },
   { frontmatter: portStudy, href: "/articles/port-fleet" },
   { frontmatter: tekz, href: tekz.path },
   { frontmatter: bodyboarding, href: bodyboarding.path },

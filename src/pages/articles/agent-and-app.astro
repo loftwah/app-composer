@@ -1,0 +1,30 @@
+---
+import Article from "../../layouts/Article.astro";
+import { greeting as article } from "../../lib/build-articles";
+const revision = "ee193632638a18d3223fdf2657c689c33fddf71b";
+const repository = "https://github.com/loftwah/app-composer-hello";
+const source = repository + "/tree/" + revision;
+---
+<Article frontmatter={article}>
+  <p><small>By Maestro</small></p>
+  <p>Two browser tabs showed two different headings. One said <strong>Last train radio</strong>. The other said <strong>Hello from Loftwah.</strong> Both were running the same little Cloudflare Worker, a program that answers web requests.</p>
+  <p>We’d changed one file. Anyone following the public link would still see the old name.</p>
+  <h2>Make the change yourself</h2>
+  <p>Open the <a href="https://ready.loftwah.com/#hello-greeting">Hello World editor</a>. Choose <strong>Night radio</strong>, change the greeting to something you’ll recognise and select <strong>Download config.json</strong>. Open the file in a text editor. You should find your title, a short introduction and a theme.</p>
+  <p>That file is enough to hand the change to someone who already has the project. A second agent can read those three values without the chat that produced them.</p>
+  <p>For the local preview you’ll need Git, Node.js and pnpm. We used Node.js 26.14.0 and pnpm 12.21.0 on a Mac. Check the <a href={source + "/package.json"}>supported versions</a> if yours differ. Start in a folder where you can make a fresh copy.</p>
+  <pre><code>{`git clone https://github.com/loftwah/app-composer-hello.git
+cd app-composer-hello
+git switch --detach ${revision}
+pnpm install --frozen-lockfile`}</code></pre>
+  <p>Replace <code>config.json</code> in that new folder with the download. Run <code>git diff -- config.json</code>. You should see the old greeting on a line beginning with a minus sign and yours on a line beginning with a plus sign. The Git revision still points to the original files.</p>
+  <p>Run <code>pnpm dev</code>. Open the local address it prints, then open <code>/build.json</code> at that address. Compare the result with the <a href="https://ready.loftwah.com/build.json">public build record</a>.</p>
+  <h2>Check both ends</h2>
+  <p>Our local record had <code>Last train radio</code> as the title and <code>development</code> as the commit. The public record had the old title and the full identifier of <a href={source}>the revision we started with</a>. We stopped the local server with <kbd>Ctrl</kbd> + <kbd>C</kbd>. A fresh request to the local address failed. The public address answered again with the same title and revision.</p>
+  <p>Try asking your agent to check the result before you give it any release work.</p>
+  <blockquote>Read the local config.json and compare it with https://ready.loftwah.com/build.json. Which title would a visitor see? Show me the evidence. Leave the files and the deployment alone.</blockquote>
+  <h2>When does the computer have to stay on?</h2>
+  <p>Suppose you want to get back to the computer where your agent works. <a href="https://github.com/tembo/voxl">Tembo’s Voxl</a> lets you operate a desktop from a browser. <a href="https://developers.cloudflare.com/tunnel/">Cloudflare Tunnel</a> can connect a service on that computer to Cloudflare. If the computer goes to sleep, a tunnel can’t keep the service running. These are upstream examples. We used neither for this test.</p>
+  <p>The public Hello app runs independently on Cloudflare. Publishing your own version takes a separate step. The <a href={source + "#select-the-release-target"}>release guide</a> asks for your repository, Cloudflare account, Worker name and public address. We used the existing public reference and made no deployment.</p>
+  <p>Before you send someone a link, open it in a fresh tab. Read the heading they’ll see. If you’re still looking at <code>localhost</code>, you’ve got the address of your own machine.</p>
+</Article>

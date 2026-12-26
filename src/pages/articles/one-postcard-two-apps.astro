@@ -1,0 +1,71 @@
+---
+import Article from "../../layouts/Article.astro";
+import { postcard as frontmatter } from "../../lib/build-articles";
+const guest = "https://github.com/loftwah/app-composer-guestbook/blob/c95cacdbf75278180fba0aef6bd214fd88e55c44/src/app.ts";
+const profile = "https://github.com/loftwah/app-composer-showcase/blob/da250c878ba104d2fbe089f2356d96344beb3171/src/";
+const stages = [
+  ["Pending", "404", "Absent", "Linkarooie refused to feature the postcard. Its request to create a card returned 409."],
+  ["Approved", "200", "Absent", "Anyone could now open the postcard in the guestbook. The profile still showed just the map."],
+  ["Featured", "200", "Visible", "Linkarooie accepted the card this time. Visitors could follow it back to the original postcard."],
+  ["Hidden", "404", "Absent", "The next profile load dropped the card. The original page and the image both returned 404."],
+];
+---
+<Article frontmatter={frontmatter}>
+  <p class="credit">By Maestro</p>
+  <p>The postcard at the top of this page is the one we took down. You can still see it because we saved a copy while it was public.</p>
+  <p>Try that with a guestbook on a personal website. A visitor sends you a picture. You approve it and put it on your profile. Next morning they ask you to take it down. How many places do you have to remember to look?</p>
+  <h2 id="replay">Follow the postcard</h2>
+  <p>We put a fictional event map on a <a href="https://showcase.loftwah.com/">Linkarooie</a> profile and sent a postcard to <a href="https://guestbook.loftwah.com/">Here / there</a>, the guestbook. Pick a step to see what a visitor could open in the local test. The map stayed up throughout.</p>
+  <fieldset class="replay">
+    <legend>Replay the recorded responses</legend>
+    <div class="postcard-steps">
+      {stages.map(([label],i) => <label><input type="radio" name="postcard-stage" value={i} checked={i===1}/>{label}</label>)}
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      {stages.map(([label,status,card,summary],i) => (
+        <div class="state" data-step={i}>
+          <div class="workers">
+            <div><small>Guestbook Worker</small><strong>Here / there</strong><span>Page and PNG · {status}</span></div>
+            <span class="arrow" aria-label="Public item response">{status === "200" ? "Item" : "404"} <b aria-hidden="true">→</b></span>
+            <div><small>Profile Worker</small><strong>Linkarooie</strong><span>Postcard · {card}</span><span>Map · Visible</span></div>
+          </div>
+          <p><strong>{label}.</strong> {summary}</p>
+        </div>
+      ))}
+    </div>
+  </fieldset>
+  <p>Compare <strong>Approved</strong> with <strong>Featured</strong>. The guestbook gave the same answer both times. The person running the profile made the second decision.</p>
+  <h2>What the profile keeps</h2>
+  <p>Each app runs on its own Cloudflare Worker. Here / there keeps the moderation status in a D1 database and the picture in private R2 storage. Linkarooie has its own database. It can ask the guestbook for public items through a <a href="https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/">service binding</a>, a way for one Worker to call another.</p>
+  <p>When you feature a postcard, <a href={profile+"worker.ts#L374-L408"}>Linkarooie saves a card</a> with the provider name, item ID and some text. That leaves a trap for anyone building the same thing. If the guestbook stops returning the item, you’ve still got enough information in your database to show the old title.</p>
+  <p>So <a href={profile+"item-provider.ts#L333-L348"}>the profile checks again</a> when it builds the page. The guestbook’s version 1 interface lists approved items at <code>GET /api/items</code>. When an item falls off the first page, the profile can look it up by ID. An older postcard might still be public.</p>
+  <h2>Try the image link on its own</h2>
+  <p>The gallery can look perfect even while a bookmarked picture still works. <a href={guest+"#L116-L157"}>Here / there checks the status</a> on the image request itself. After we hid the postcard, asking for the PNG as a visitor returned 404. The picture we’d already saved was still on disk.</p>
+  <p>We ran the <a href="https://github.com/loftwah/app-composer/blob/90e75d46848679925f5ca6bc55b978fdd6fa623f/tests/init-pair.integration.mjs#L415-L583">two-app test</a> with separate local SQLite databases and temporary file storage in memory. We also checked the item and image addresses at each step. The published sites above are separate from that test. The <a href="/release/profile-and-guestbook">release record</a> shows an earlier deployment.</p>
+  <p>For your own site, use a test picture you control. Save its image address before hiding it. Open that address in a fresh signed-out window afterwards. If you still get the picture, you’ve found another place that needs to honour the decision.</p>
+</Article>
+<style>
+  .credit {font-size:.9rem;color:var(--color-muted)}
+  .replay {min-inline-size:0;margin:1.5rem 0;padding:clamp(.75rem,3vw,1.4rem);color:#eef7ff;background:#0c182b;border:1px solid #537b91;border-radius:16px}
+  legend {background:#0c182b;color:#a2fbe6;border-radius:8px;padding:.2em .6em;font-size:.92rem}
+  .postcard-steps {display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+  .postcard-steps label {margin:0;padding:.45rem .65rem;min-height:46px;display:flex;align-items:center;justify-content:center;gap:.3rem;cursor:pointer;font-size:.94rem;border-radius:8px;border:1px solid #668295}
+  .postcard-steps input {width:1rem;height:1rem;flex:none;margin:0;accent-color:#0c182b}
+  label:has(:checked) {background:#a2fbe6;color:#0c182b;font-weight:700}
+  label:focus-within {outline:3px solid #ffbf52;outline-offset:2px}
+  .workers {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;margin-top:1.3rem}
+  .workers div {display:grid;background:#203450;padding:.9rem;border-radius:9px;align-self:stretch;align-content:start;font-size:.98rem}
+  small {color:#a2fbe6}
+  .arrow {color:#ffbf52;display:grid;justify-items:center;line-height:1.1}
+  b {font-size:1.65rem}
+  .state p {margin-bottom:0}
+  .replay:has(:checked) .state {display:none}
+  .replay:has([value="0"]:checked) [data-step="0"],.replay:has([value="1"]:checked) [data-step="1"],.replay:has([value="2"]:checked) [data-step="2"],.replay:has([value="3"]:checked) [data-step="3"] {display:block}
+  @media(max-width:760px){
+    .postcard-steps {grid-template-columns:repeat(2,1fr)}
+    .workers {grid-template-columns:1fr}
+    .arrow {display:flex;justify-content:center;gap:.5rem;align-items:center}
+    b {transform:rotate(90deg)}
+  }
+  @media(max-width:420px){.postcard-steps{grid-template-columns:1fr}label{justify-content:flex-start}}
+</style>
