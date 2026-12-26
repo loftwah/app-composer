@@ -1,9 +1,10 @@
+import { projectMapInventory } from '../lib/project-map-inventory.ts';
 import type { APIRoute } from 'astro';
 import { agentSearchFrontmatter, publicAgentContentSignal } from '../lib/public-agent-search.mjs';
 import { composerOrigin, maestroPublicOrigin } from '../lib/public-pages.mjs';
 import { renderPrompt } from '../lib/prompt-library.ts';
 
-export const agentRequestVersion = '2026-12-07';
+export const agentRequestVersion = '2026-12-26';
 
 function markdown(searchOrigin: string) {
   const request = renderPrompt('assess').text;
@@ -38,6 +39,16 @@ When the owner asks you to use an earlier decision:
 ## Search public documentation
 
 Send GET with the q parameter or HTTP QUERY with a plain-text body to ${searchOrigin}/.well-known/search. Use a few topic keywords. The endpoint returns public Markdown excerpts with source links. Open a canonical source before quoting it. If search is unavailable or finds no match, follow the public guides below. See the public experiment and working demo at https://composer.loftwah.com/articles/cloudflare-search-for-agents.
+
+## Find the mini app that owns a change
+
+Start with the source below. For a mounted app, check the pinned commit against the live build before changing either copy. A repository link gives no permission to write.
+
+Mini app | Source | Delivery | Mounted revision
+--- | --- | --- | ---
+${projectMapInventory.filter(app => app.role === 'mini-app').map(app =>
+  `[${app.name}](${app.site}) | [${app.sourceRepository}](${app.source}) | ${app.delivery === 'composer' ? 'App Composer' : app.mount ? 'Standalone and mounted' : 'Standalone'} | ${app.mount ? app.mount.path + ' ' + app.mount.revision : '—'}`
+).join('\n')}
 
 ## Public starting points
 
