@@ -146,6 +146,7 @@ test("discovery runs the real suites in order and skips helpers", async () => {
       "email-comms-01",
       "github-portfolio-01",
       "live-demo",
+      "motion-edit-01",
       "netlify-01",
       "obs-01",
       "opengame-01",
