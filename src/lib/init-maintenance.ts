@@ -1,7 +1,7 @@
 import { currentClipboard } from "./current-clipboard";
 import { promptModule, renderPrompt } from "./prompt-library";
 import { withHandoffAgent, type HandoffAgent } from "./ready-handoff";
-import { maintenanceRevision, validateMaintenance } from "./spec.mjs";
+import { journeyInstructions, maintenanceRevision, validateMaintenance } from "./spec.mjs";
 
 export function initMaintenance(form: HTMLFormElement, agent: HandoffAgent) {
   const panel = form.querySelector<HTMLElement>("#maintenance-once")!;
@@ -30,6 +30,7 @@ export function initMaintenance(form: HTMLFormElement, agent: HandoffAgent) {
   function update() {
     const task = field("maintenanceTask");
     panel.hidden = !task;
+    panel.querySelector<HTMLElement>("[data-maintenance-journey]")!.hidden = task !== "health";
     link.href = "/prompts#" + (task || "health");
     if (selected !== task) {
       selected = task;
@@ -76,7 +77,7 @@ export function initMaintenance(form: HTMLFormElement, agent: HandoffAgent) {
       ? "Draft the smallest fixes and a test plan in this chat for review. Do not apply them."
       : "Report findings and supporting evidence only.";
     const text = withHandoffAgent(
-      [boundary, result.text, ask].join("\n\n"),
+      [boundary, result.text, task === "health" ? journeyInstructions(field("maintenanceJourney")) : "", ask].filter(Boolean).join("\n\n"),
       agent,
     );
     if (preview.textContent !== text) {

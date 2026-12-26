@@ -2,81 +2,10 @@ import type {
   HTMLRewriter as WorkerHTMLRewriter,
   Response as WorkerResponse,
 } from "@cloudflare/workers-types";
-import reference from "../../config/creator-hub-reference.json" with { type: "json" };
+import { observation, postcardJourney, type PostcardObservation } from "./postcard-observation.ts";
+export { postcardJourney, readPostcardObservation, type PostcardObservation } from "./postcard-observation.ts";
 
-export const postcardJourney = {
-  format: "composer.journey-observation/v1",
-  definition: "creator-hub.postcard-form/v1",
-  site: "creator-hub",
-  app: "guestbook",
-  environment: "production",
-  url: reference.apps.guestbook.origin + "/contribute",
-  method: "synthetic-http-get",
-} as const;
-
-const outcomes = {
-  "form-present": {
-    outcome: "passed",
-    label: "Postcard form served",
-    next: "Open the public form to inspect it in a browser.",
-  },
-  "form-missing": {
-    outcome: "failed",
-    label: "Postcard form missing from the page",
-    next: "Check that guest postcards are enabled, then open the public form.",
-  },
-  "route-failed": {
-    outcome: "failed",
-    label: "Postcard page returned an error",
-    next: "Open the public form and check the Guestbook deployment.",
-  },
-  "response-unverified": {
-    outcome: "unavailable",
-    label: "Could not verify the postcard form",
-    next: "Open the public form in a browser and run the check again.",
-  },
-} as const;
-
-type Reason = keyof typeof outcomes;
-
-export type PostcardObservation = typeof postcardJourney & {
-  checkedAt: string;
-  reason: Reason;
-} & (typeof outcomes)[Reason];
-
-function observation(reason: Reason, checkedAt: string): PostcardObservation {
-  return {
-    ...postcardJourney,
-    checkedAt,
-    reason,
-    ...outcomes[reason],
-  };
-}
-
-// Check the exact fixed scope before making the downloadable derivative. No
-// page contents, credential-bearing fields or extra metadata are copied.
-export function readPostcardObservation(value: unknown): PostcardObservation {
-  if (!value || typeof value !== "object")
-    throw Error("The postcard check returned no observation.");
-  const raw = value as Record<string, unknown>;
-  const { reason, checkedAt } = raw;
-  if (
-    !Object.entries(postcardJourney).every(
-      ([key, expected]) => raw[key] === expected,
-    ) ||
-    typeof reason !== "string" ||
-    !Object.hasOwn(outcomes, reason) ||
-    typeof checkedAt !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(checkedAt) ||
-    !Number.isFinite(Date.parse(checkedAt)) ||
-    new Date(checkedAt).toISOString() !== checkedAt ||
-    raw.outcome !== outcomes[reason as Reason].outcome
-  )
-    throw Error("The postcard check returned an unconfirmed observation.");
-  return observation(reason as Reason, checkedAt);
-}
-
-async function inspectForm(body: ReadableStream<Uint8Array>): Promise<boolean> {
+async function inspectForm(body: ReadableStream<Uint8Array>) {
   const Rewriter = (
     globalThis as unknown as { HTMLRewriter: typeof WorkerHTMLRewriter }
   ).HTMLRewriter;
@@ -97,6 +26,7 @@ async function inspectForm(body: ReadableStream<Uint8Array>): Promise<boolean> {
       },
     });
   }
+  const content = new Uint8Array(128 * 1024);
   let bytes = 0;
   const limited = body.pipeThrough(
     new TransformStream<Uint8Array, Uint8Array>({
@@ -104,6 +34,7 @@ async function inspectForm(body: ReadableStream<Uint8Array>): Promise<boolean> {
         bytes += chunk.length;
         if (bytes > 128 * 1024)
           throw Error("Postcard response exceeds the check limit.");
+        content.set(chunk, bytes - chunk.length);
         controller.enqueue(chunk);
       },
     }),
@@ -112,13 +43,18 @@ async function inspectForm(body: ReadableStream<Uint8Array>): Promise<boolean> {
     new Response(limited) as unknown as WorkerResponse,
   ) as unknown as Response;
   await scanned.body!.pipeTo(new WritableStream());
-  return fields.size === required.length;
+  const hash = await crypto.subtle.digest("SHA-256", content.subarray(0, bytes));
+  return {
+    present: fields.size === required.length,
+    digest: Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join(""),
+  };
 }
 
 export async function checkPostcardJourney(
   request: typeof fetch = fetch,
 ): Promise<PostcardObservation> {
-  let reason: Reason = "response-unverified";
+  let contentSha256: string | undefined;
+  let reason: PostcardObservation["reason"] = "response-unverified";
   try {
     const response = await request(postcardJourney.url, {
       method: "GET",
@@ -144,7 +80,9 @@ export async function checkPostcardJourney(
         .trim()
         .toLowerCase() === "text/html"
     ) {
-      reason = (await inspectForm(response.body))
+      const page = await inspectForm(response.body);
+      contentSha256 = page.digest;
+      reason = page.present
         ? "form-present"
         : "form-missing";
     } else {
@@ -153,5 +91,5 @@ export async function checkPostcardJourney(
   } catch {
     // A blocked or incomplete probe is an unavailable observation.
   }
-  return observation(reason, new Date().toISOString());
+  return observation(reason, new Date().toISOString(), contentSha256);
 }

@@ -4,10 +4,21 @@ import {
   readPostcardObservation,
   type PostcardObservation,
 } from "../../lib/postcard-journey.ts";
+import { reviewPostcardExport } from "../../lib/postcard-observation";
 import { call } from "./api";
 
 export function PostcardJourney() {
   const [result, setResult] = useState<PostcardObservation | null>(null);
+  const [previous, setPrevious] = useState<PostcardObservation | null>(null);
+  const [now, setNow] = useState(Date.now);
+  const assessment = result && reviewPostcardExport(result, now);
+  useEffect(() => {
+    if (!result) return;
+    const remaining = Date.parse(result.checkedAt) + 900000 - Date.now();
+    if (remaining <= 0) return;
+    const timer = setTimeout(() => setNow(Date.now()), remaining + 1);
+    return () => clearTimeout(timer);
+  }, [result]);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
   const generation = useRef(0);
@@ -22,6 +33,7 @@ export function PostcardJourney() {
     const requestGeneration = ++generation.current;
     setChecking(true);
     setError("");
+    if (result) setPrevious(result);
     setResult(null);
     try {
       const response = await call(
@@ -30,8 +42,10 @@ export function PostcardJourney() {
         {},
         "creator-hub",
       );
-      if (requestGeneration === generation.current)
+      if (requestGeneration === generation.current) {
+        setNow(Date.now());
         setResult(readPostcardObservation(response.observation));
+      }
     } catch {
       if (requestGeneration === generation.current)
         setError(
@@ -56,10 +70,10 @@ export function PostcardJourney() {
       <div role="status" aria-live="polite">
         {checking ? <p>Checking the public Guestbook…</p> : null}
         {error ? <p>{error}</p> : null}
-        {result ? (
+        {result && assessment ? (
           <>
             <p>
-              <strong>{result.label}.</strong> {result.next}
+              <strong>{assessment.result}.</strong> {assessment.next}
             </p>
             <p className="ca-muted">
               Observed at{" "}
@@ -69,16 +83,23 @@ export function PostcardJourney() {
                   timeStyle: "medium",
                 })}
               </time>{" "}
-              (local time).
+              (local time). {assessment.coverage} of 1 checks completed. Check again after 15 minutes.
             </p>
           </>
         ) : null}
       </div>
+      {previous && <p className="ca-muted">Previous check in this tab · {previous.label} · {new Date(previous.checkedAt).toLocaleString()}
+        {previous.contentSha256 && result?.contentSha256 && (previous.contentSha256 === result.contentSha256 ? " · Same page bytes" : " · Page bytes changed")}
+      </p>}
+      {assessment && <details>
+        <summary>Service owner and agent handoff</summary>
+        <textarea aria-label="Read-only form check" rows={8} readOnly value={assessment.brief} onFocus={event => event.currentTarget.select()} />
+      </details>}
       <div className="ca-links">
         <a href={postcardJourney.url} target="_blank" rel="noopener noreferrer">
           Open public form ↗
         </a>
-        {result ? (
+        {result && assessment ? (
           <a
             download="creator-hub-postcard-form-check.json"
             href={

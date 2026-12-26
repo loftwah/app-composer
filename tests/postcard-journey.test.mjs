@@ -132,3 +132,22 @@ test("only the production admin can check the selected Creator Hub Guestbook", a
   assert.equal(transport.mock.callCount(), 1);
   assert.equal(transport.mock.calls[0].arguments[0], postcardJourney.url);
 });
+
+test("offline review keeps a one-page sample separate from actual traffic and rejects mismatched or private records", async () => {
+  const { observation, reviewPostcardExport: review } = await import("../src/lib/postcard-observation.ts");
+  assert.equal(postcardJourney.url, reference.apps.guestbook.origin + "/contribute");
+  const time = Date.parse("2026-12-25T23:59:00Z");
+  const date = new Date(time).toISOString();
+  const sample = observation("form-present", date, "a".repeat(64));
+  assert.equal(review(sample, time).state, "passed");
+  assert.equal(review(sample, time + 900000).state, "unknown");
+  assert.equal(review(sample, time - 1).state, "unknown");
+  assert.equal(review(observation("form-present", date), time).state, "unknown");
+  assert.equal(review(observation("form-missing", date, "b".repeat(64)), time).state, "failed");
+  const incomplete = review(observation("response-unverified", date), time);
+  assert.equal(incomplete.state, "unknown");
+  assert.equal(incomplete.coverage, 0);
+  assert.match(review(sample, time).brief, /No submission, moderation, customer traffic or uptime measured/);
+  for (const patch of [{environment:"test"}, {definition:"obsolete"}, {outcome:"failed"}, {label:"untrusted"}, {extra:"private"}, {contentSha256:"x"}])
+    assert.throws(() => review({...sample,...patch},time));
+});

@@ -3,6 +3,7 @@
 // BUILD_SHA emulates the configured pin. Verify deployed source separately.
 import { readFileSync } from "node:fs";
 
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import {
   fixture,
@@ -217,6 +218,22 @@ async function run(engine, width, mode = "allow") {
   try {
     const { resource, space: workspace, runtime, guestdb } = f,
       owner = { ...user, role: 20, email: "owner@example.test" };
+    // Compare the same isolated contact journey before cutover, with
+    // notifications broken after migration, and after a subsequent edit.
+    const migration = mode.startsWith("migration-");
+    const mailKeys = [];
+    if (migration) {
+      Object.assign(runtime, {
+        ENQUIRY_NOTIFICATIONS_ENABLED: "true",
+        ENQUIRY_NOTIFICATION_RECIPIENT: owner.email,
+        RESEND_API_KEY: "fixture-only",
+        RESEND_FROM_ADDRESS: "studio@example.test",
+        RESEND_ALLOWED_RECIPIENTS: owner.email,
+      });
+      f.sqlite.prepare(
+        "INSERT INTO creator_enquiry_notification_preferences(workspace_id,resource_id,owner_id,enabled,destination_digest,revision,updated_at) VALUES(?,?,?,1,?,1,?)"
+      ).run(workspace.id, resource, owner.id, createHash("sha256").update(owner.email).digest("hex"), new Date().toISOString());
+    }
     const instanceID = "fictional-enquiry-instance";
     const command = {
       action: "configure",
@@ -267,7 +284,7 @@ async function run(engine, width, mode = "allow") {
               "",
               source,
               origin,
-              "Fictional studio",
+              mode === "migration-edited" ? "Revised studio" : "Fictional studio",
               form.selected.key,
               2,
             ),
@@ -302,7 +319,7 @@ async function run(engine, width, mode = "allow") {
       return route.abort();
     });
     for (const yes of [false, true]) {
-      await page.goto(origin + path);
+      assert.equal((await page.goto(origin + path)).status(), 200);
       await page.locator("[data-send]:enabled").waitFor();
       await page.fill("[name=title]", yes ? "Consent brief" : "No address");
       await page.fill("[name=goal]", "A fictional studio event");
@@ -370,6 +387,12 @@ async function run(engine, width, mode = "allow") {
           ),
         },
         selected,
+        async (_url, options) => {
+          mailKeys.push(options.headers["Idempotency-Key"]);
+          return mode === "migration-cutover" && mailKeys.length === 1
+            ? new Response("{}", { status: 429 })
+            : Response.json({ id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" });
+        },
       );
     const journey = (selected = runtime, caller = owner) =>
       call(
@@ -387,6 +410,28 @@ async function run(engine, width, mode = "allow") {
       const read = await journey();
       assert(read.ok, read.message);
       assert.equal(read.reply.eligible, yes);
+      if (migration) {
+        if (!yes) continue;
+        const run = action => call({action, item: selectedItem.id});
+        const ready = await run("process");
+        assert.equal(ready.delivery?.state, "ready", JSON.stringify(ready.next ?? ready.code));
+        assert.equal(mailKeys.length, 0);
+        let result = await run("send");
+        if (mode === "migration-cutover") {
+          assert.equal(result.delivery.state, "failed");
+          assert.equal(result.next.kind, "send");
+          assert.equal((await journey()).enquiry.id, selectedItem.id);
+          assert.equal((await page.goto(origin + path)).status(), 200);
+          console.log(mode, "form 200, saved, owner retrieved, provider rejected, retry available");
+          result = await run("send");
+        }
+        assert.equal(result.delivery.state, "accepted");
+        assert.match(result.delivery.reason, /Delivery and reading have not been verified/);
+        assert.equal((await run("send")).code, "CONFLICT");
+        assert.equal(new Set(mailKeys).size, 1);
+        console.log(mode, "form 200, saved, owner retrieved, notification accepted, delivery unknown", mailKeys.length, "attempt(s)");
+        continue;
+      }
       const drafted = await draft(ctx);
       if (!yes) {
         assert(!drafted.ok);
@@ -482,7 +527,7 @@ async function run(engine, width, mode = "allow") {
     f.guestdb.close();
   }
 }
-for (const mode of ["expired", "erased", "closed", "allow"])
+for (const mode of ["migration-before", "migration-cutover", "migration-edited", "expired", "erased", "closed", "allow"])
   await run(chromium, 1440, mode);
 for (const [engine, width] of [
   [webkit, 390],

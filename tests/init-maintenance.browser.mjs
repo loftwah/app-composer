@@ -47,6 +47,12 @@ for (const [engine, width] of [
       "verify",
     ]) {
       await field("maintenanceTask").selectOption(id);
+      if (id === "health") {
+        await field("maintenanceJourney").selectOption("enquiry/v1");
+        assert.match(await preview.textContent(), /notification acceptance/);
+        await field("maintenanceJourney").selectOption("postcard-form/v1");
+        assert.match(await preview.textContent(), /missing form even on HTTP 200/);
+      } else assert.equal(await field("maintenanceJourney").isVisible(), false);
       const item = promptModule(id);
       const period = page.locator("#maintenance-period");
       assert.equal(await period.isVisible(), id === "costs");
@@ -104,6 +110,7 @@ for (const [engine, width] of [
         focus,
       ),
     );
+    await page.locator("#draft-status").filter({hasText:"Saved on this device"}).waitFor();
     await note.fill(focus + " Test twice.");
     assert.equal(
       await page.locator("#draft-status").innerText(),
@@ -158,6 +165,14 @@ for (const [engine, width] of [
     await page.waitForSelector("#init-form:not([inert])");
     assert.equal(await note.inputValue(), "");
     assert.equal(await field("maintenanceTask").inputValue(), "verify");
+    await field("maintenanceTask").selectOption("health");
+    await field("maintenanceJourney").selectOption("enquiry/v1");
+    await page.click("#save-draft");
+    await page.locator("#draft-status").filter({hasText:"Saved on this device"}).waitFor();
+    await page.reload();
+    await page.waitForSelector("#init-form:not([inert])");
+    assert.equal(await field("maintenanceJourney").inputValue(), "enquiry/v1");
+    assert.match(await page.locator("#prompt").textContent(), /notification acceptance/);
     assert.deepEqual(errors, []);
     console.log(
       width,

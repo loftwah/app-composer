@@ -121,6 +121,9 @@ const deviceExamples = [
  </select></label>
  <label id="maintenance-scope-label" hidden>Action<select name="maintenanceScope"><option value="assess">Check and report</option><option value="prepare">Draft fixes in chat</option></select></label>
  <div id="maintenance-once" hidden>
+  <label data-maintenance-journey hidden>Visitor check (optional, saved with your task)
+    <select name="maintenanceJourney"><option value="">General health</option><option value="postcard-form/v1">Can visitors open the postcard form?</option><option value="enquiry/v1">Can the owner retrieve an enquiry?</option></select>
+  </label>
   <p data-maintenance-purpose></p>
   <label><span data-focus-label></span><textarea id="maintenance-focus" rows="3" maxlength="1200" autocomplete="off" aria-describedby="maintenance-boundary"></textarea></label>
   <label data-cost-period hidden>Periods to compare (optional)<textarea id="maintenance-period" rows="2" maxlength="160" autocomplete="off" placeholder="The last two complete weeks"></textarea><small>Leave out invoices and account details.</small></label>

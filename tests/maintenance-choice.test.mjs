@@ -71,3 +71,14 @@ test("costs survives export and re-import without adding billing scope", () => {
     ),
   );
 });
+
+test("a visitor check travels with its health task without credentials or a target override", () => {
+  for (const journey of ["postcard-form/v1", "enquiry/v1"]) {
+    const spec = validateSpec(valid({ maintenance: { task: "health", journey } }));
+    assert.deepEqual(validateSpec(JSON.parse(JSON.stringify(spec))), spec);
+    assert.match(handoff(spec), /one on-demand sample within 15 minutes/);
+    assert.throws(() => validateSpec(valid({maintenance:{task:"costs",journey}})));
+  }
+  for (const journey of ["postcard-form/v2", "constructor", { target: "foreign" }, null, ""])
+    assert.throws(() => validateSpec(valid({maintenance:{task:"health",journey}})));
+});
