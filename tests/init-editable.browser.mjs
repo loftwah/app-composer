@@ -37,7 +37,12 @@ try{
   if(out && w===320)assert(copy.picture.alt.includes('board'));
   const q=await open(second,w);
   const load=payload=>q.setInputFiles('#import',{name:'copy.json',mimeType:'application/json',buffer:Buffer.from(payload)});
+  await q.selectOption('[name=preset]','hello');
+  await q.fill('[name=title]','Unfinished first project');
   await load(data);
+  const original=JSON.parse(await get(q,'#backup-current'));
+  assert.equal(original.spec.config.title,'Unfinished first project');
+  assert(await q.locator('#import-review').isVisible());
   await q.tap('#cancel-import');
   assert.notEqual(await q.inputValue('[name=title]'),title);
   await load(data);
@@ -46,6 +51,11 @@ try{
   assert.equal(await q.inputValue('#page-trail'),copy.trail);
   assert.equal(await q.inputValue('[name=deviceTarget]'),'both');
   if(copy.picture)assert.equal(await q.inputValue('#page-alt'),copy.picture.alt);
+  await load(data);
+  const before=JSON.parse(await get(q,'#backup-current'));
+  assert.equal(before.trail,copy.trail);
+  assert.equal(before.picture?.alt,copy.picture?.alt);
+  await q.tap('#cancel-import');
   await q.fill('[name=title]',title+' revised');
   for(const bad of [data.slice(0,-4),JSON.stringify({...copy,format:'init.editable/9'}),JSON.stringify({...copy,picture:{png:'broken',alt:''}}),JSON.stringify({...copy,trail:'no answer'})]){
    await load(bad);

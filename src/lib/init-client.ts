@@ -204,6 +204,20 @@ function dismissImport() {
 }
 function reviewCandidate(candidate: ReturnType<typeof validateSpec>, status: string, loadLabel = 'Replace current draft', summary?: string) {
  pendingImport = candidate;
+ const backup = document.querySelector<HTMLButtonElement>('#backup-current')!;
+ const feedback = document.querySelector<HTMLElement>('#backup-status')!;
+ const page = ['hello','showcase'].includes(value('preset'));
+ backup.textContent = page ? 'Keep an editable copy first' : 'Download current spec first';
+ feedback.textContent = 'Unsaved edits will be replaced. Keep a private copy before loading this file.';
+ backup.onclick = () => {
+   if (pendingImport !== candidate) return;
+   if (page) exportPage(false,true);
+   else downloadButton.click();
+   feedback.textContent = !page && downloadButton.disabled
+     ? 'Keep the current draft and fix its highlighted fields before downloading.'
+     : handoffStatus.textContent;
+ };
+
  const names = candidate.apps.map((id: string) => id === 'media-studio' ? 'Media Studio' : appSettings[id]?.name ?? 'Hello World reference');
  const count = candidate.cards.length;
  document.querySelector('#import-summary')!.textContent = summary ??
