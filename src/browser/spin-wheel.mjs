@@ -167,47 +167,38 @@ function paintPointer(context, bend) {
   context.restore();
 }
 
-export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend = 0, shade = true } = {}) {
-  if (!context) return;
-  const choices = labels.length > 1 ? labels : ['Add choices', 'Make a wheel'];
+// Dense wheels keep all text and leaders on the live dial. Only the coloured
+// sectors depend solely on count, palette and scale. Drop the layer at rest.
+const sectorLayers = new WeakMap();
+
+function movingSectors(context, choices, scale) {
+  const cached = sectorLayers.get(context);
+  if (cached?.count === choices.length && cached.palette === skin.wheel && cached.scale === scale) {
+    return cached.canvas;
+  }
+  const canvas = context.canvas.ownerDocument?.createElement('canvas');
+  if (!canvas) return null;
+  canvas.width = canvas.height = Math.ceil(456 * scale);
+  const layer = canvas.getContext('2d');
+  if (!layer) return null;
+  layer.translate(canvas.width / 2, canvas.height / 2);
+  layer.scale(canvas.width / 456, canvas.height / 456);
+  paintSectors(layer, choices, 0, -1, false, true);
+  sectorLayers.set(context, { count: choices.length, palette: skin.wheel, scale, canvas });
+  return canvas;
+}
+
+function paintSectors(context, choices, angle, winner, shade, dial) {
   const count = choices.length;
   const spacing = turn / count;
   const radius = 222;
-  const pegs = teeth(count);
-  const scale = context.canvas.width / 560;
-  context.clearRect(0, 0, context.canvas.width, context.canvas.height);
-  context.save();
-  context.scale(scale, scale);
-  context.translate(280, 280);
-
-  disc(context, 0, 9, 254, '#100827');
-  disc(context, 0, 0, 253, '#653de0', ink, 5);
-  disc(context, 0, 0, 249, ink, '#d6caff', 3);
-  disc(context, 0, 0, 225, paper);
-  for (let index = 0; index < pegs; index++) {
-    const bearing = angle - Math.PI / 2 + (index * turn) / pegs;
-    const x = Math.cos(bearing) * 236;
-    const y = Math.sin(bearing) * 236;
-    const light = Math.cos(bearing * 3 + angle) > -0.25;
-    const size = Math.min(7, 590 / pegs);
-    disc(context, x, y, size + 2, light ? '#ff993c' : '#583fa0');
-    disc(context, x, y, size, light ? paper : '#ad87ff');
-    if (pegs < 45) {
-      context.save();
-      context.rotate(bearing + Math.PI / pegs);
-      context.fillStyle = '#7761b9';
-      context.fillRect(234, -6, 4, 12);
-      context.restore();
-    }
-  }
-
   const sheen = context.createRadialGradient(0, 0, 60, 0, 0, radius);
   sheen.addColorStop(0, '#23004744');
   sheen.addColorStop(0.4, '#ffffff00');
   sheen.addColorStop(0.86, '#ffffff16');
   sheen.addColorStop(1, '#27064636');
-  const stickers = count === 8 && choices.every((label) => spinChoiceIcon(label));
-  const dial = count >= 7 && !stickers;
+  const stickers = count === 8 && !dial;
+
   for (const [index, label] of choices.entries()) {
     const bearing = angle - Math.PI / 2 + index * spacing;
     const first = bearing - spacing / 2;
@@ -296,6 +287,53 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
     context.fillStyle = ink;
     lines.forEach((line, i) => context.fillText(line, 0, (i - (lines.length - 1) / 2) * size * 1.05));
     context.restore();
+  }
+}
+
+export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend = 0, shade = true, moving = false } = {}) {
+  if (!context) return;
+  const choices = labels.length > 1 ? labels : ['Add choices', 'Make a wheel'];
+  const count = choices.length;
+  const pegs = teeth(count);
+  const scale = context.canvas.width / 560;
+  context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+  context.save();
+  context.scale(scale, scale);
+  context.translate(280, 280);
+
+  disc(context, 0, 9, 254, '#100827');
+  disc(context, 0, 0, 253, '#653de0', ink, 5);
+  disc(context, 0, 0, 249, ink, '#d6caff', 3);
+  disc(context, 0, 0, 225, paper);
+  for (let index = 0; index < pegs; index++) {
+    const bearing = angle - Math.PI / 2 + (index * turn) / pegs;
+    const x = Math.cos(bearing) * 236;
+    const y = Math.sin(bearing) * 236;
+    const light = Math.cos(bearing * 3 + angle) > -0.25;
+    const size = Math.min(7, 590 / pegs);
+    disc(context, x, y, size + 2, light ? '#ff993c' : '#583fa0');
+    disc(context, x, y, size, light ? paper : '#ad87ff');
+    if (pegs < 45) {
+      context.save();
+      context.rotate(bearing + Math.PI / pegs);
+      context.fillStyle = '#7761b9';
+      context.fillRect(234, -6, 4, 12);
+      context.restore();
+    }
+  }
+
+  const dial = count >= 7 && !(count === 8 && choices.every((label) => spinChoiceIcon(label)));
+  const layer = moving && winner < 0 && count >= 24 && scale > 0 && scale <= 2
+    ? movingSectors(context, choices, scale)
+    : null;
+  if (layer) {
+    context.save();
+    context.rotate(angle);
+    context.drawImage(layer, -228, -228, 456, 456);
+    context.restore();
+  } else {
+    sectorLayers.delete(context);
+    paintSectors(context, choices, angle, winner, shade, dial);
   }
   if (dial) paintDial(context, choices, angle, winner);
 
