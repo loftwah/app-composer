@@ -1,3 +1,4 @@
+import { encodeSpinHistory } from '../../lib/spin-history.mjs';
 import type { APIRoute } from 'astro';
 import type { D1Database, RateLimit } from '@cloudflare/workers-types';
 import { env } from 'cloudflare:workers';
@@ -12,6 +13,7 @@ const messages = { tooLarge: 'This wheel is too large.', missing: 'Send wheel de
 export const ALL: APIRoute = async ({ request, url }) => {
   const { DB, USAGE_LIMIT } = env as unknown as { DB?: D1Database; USAGE_LIMIT?: RateLimit };
   if (!DB) return fail(503, 'Spin is temporarily unavailable.');
+  const history = request.headers.get('X-Spin-History');
   const now = Date.now();
   const id = url.searchParams.get('id');
   if (id !== null && !spinIdPattern.test(id)) return fail(400, 'Choose a valid session link.');
@@ -23,7 +25,7 @@ export const ALL: APIRoute = async ({ request, url }) => {
     if (request.method === 'GET') {
       if (!id) return fail(400, 'Open a session link.');
       const session = await readSpin(DB, id, now);
-      return session ? Response.json({ session }, { headers }) : fail(404, 'This session is unavailable or has expired.');
+      return session ? Response.json({ session: encodeSpinHistory(session, history) }, { headers }) : fail(404, 'This session is unavailable or has expired.');
     }
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
     if (request.headers.get('Origin') !== url.origin) return fail(403, 'Use the controls on Spin.');
@@ -39,7 +41,7 @@ export const ALL: APIRoute = async ({ request, url }) => {
         typeof input.revision !== 'number' || !Number.isSafeInteger(input.revision) || input.revision < 0 ||
         (input.action !== 'spin' && input.action !== 'abandon' && input.action !== 'finish')) return fail(400, 'Invalid session operation.');
     const result = await advanceSpin(DB, id, input.owner, input.revision, input.action, now);
-    return result.status === 200 ? Response.json({ session: result.session }, { headers }) :
+    return result.status === 200 ? Response.json({ session: encodeSpinHistory(result.session, history) }, { headers }) :
       fail(result.status, result.status === 409 ? 'Start an open session and spin before finishing it.' :
           result.status === 403 ? 'Only the creator’s browser can change this session.' : 'This session is unavailable or has expired.');
   } catch {
