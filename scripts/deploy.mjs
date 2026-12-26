@@ -220,6 +220,10 @@ if (prepareMount) {
     recoverMount = result.restore;
   };
 }
+const inventory = await stage("Share inventory", async () => {
+  const { shareRelease } = await import("./share-registration.mjs");
+  return shareRelease(sha);
+});
 if (!resume) {
 await stage("dependency audit", () =>
   runPnpm(["run", "audit"]),
@@ -371,6 +375,10 @@ await stage("release record", async () => {
 console.log("Verified active composition " + lock.id + " with manifest " +
   compositionManifestDigest(compositionRelease.target.manifest_json));
 console.log("Verified exact live Composer source " + sha);
+await stage("private Share registration", async () => {
+  const { registerShare } = await import("./share-registration.mjs");
+  console.log("Private Share inventory saved to " + registerShare(inventory, sha));
+});
 const receipt = await releaseRun.finish({
   status: "passed",
   target: "https://composer.loftwah.com",

@@ -5,6 +5,28 @@ import { hash } from "node:crypto";
 import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+// Only the named release companions belong in the owner inventory.
+// Keep these out of preview results and leave arbitrary text files alone.
+const companions = new Set([
+  "public/articles/depot-agent-feedback-loop/depot-transcript.txt",
+  "public/articles/depot-agent-feedback-loop/part-two/transcript.txt",
+  "public/articles/tool-call-race/feature-transcript.txt",
+  "public/articles/tool-call-race/portrait-transcript.txt",
+  "public/campaign/maestro-authorship-20261203/film-transcript.txt",
+  "public/campaign/spin/spin-captions-20261127d.txt",
+  "public/campaign/spin/spin-captions-20261127e.txt",
+  "public/campaign/spin/spin-captions-20261127f.txt",
+  "public/campaign/tinnitus-lab-20261202/care-film-transcript.txt",
+  "public/creator-hub/creator-hub-film-20261117.txt",
+  "public/creator-hub/workshop-film-20261117.txt",
+  "public/doom-edge/doom-transcript-v3.txt",
+  "public/media-studio/watch/overview.txt",
+  "public/media-studio/watch/walkthrough.txt",
+]);
+export const reportAttachment = (path) =>
+  companions.has(path) ||
+  /\.(?:zip|vtt|srt|ass|pdf|docx|pptx|excalidraw|d2|mmd)$/i.test(path);
+
 export function releaseFiles(cwd = process.cwd()) {
   const git = (...args) =>
     execFileSync("git", args, {
@@ -12,9 +34,6 @@ export function releaseFiles(cwd = process.cwd()) {
       encoding: "utf8",
       maxBuffer: 8 * 1024 * 1024,
     });
-  // Documents and editable sources belong in the owner report only. The
-  // preview library would otherwise try to render them as images.
-  const attachment = /\.(?:zip|vtt|srt|ass|pdf|docx|pptx|excalidraw|d2|mmd)$/i;
   const paths = [],
     digests = [],
     extras = [];
@@ -29,10 +48,7 @@ export function releaseFiles(cwd = process.cwd()) {
     "public",
   ).split("\0")) {
     if (!/^public\/[a-z0-9_./-]+$/i.test(path)) continue;
-    const reportOnly =
-      attachment.test(path) ||
-      path === "public/creator-hub/workshop-film-20261117.txt" ||
-      /^public\/media-studio\/watch\/(?:overview|walkthrough)\.txt$/.test(path);
+    const reportOnly = reportAttachment(path);
     if (
       !reportOnly &&
       !/\.(?:png|webp|jpe?g|svg|gif|mp4|mp3|wav|webm|ogg|m4a|mov|avif|flac|opus|aac)$/i.test(path)

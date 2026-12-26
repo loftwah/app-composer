@@ -165,6 +165,7 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
  import{existsSync,readFileSync}from'node:fs';
  import{DatabaseSync}from'node:sqlite';
  registerHooks({resolve(specifier,context,next){
+  if(specifier==='zod')return{url:${JSON.stringify(import.meta.resolve("zod"))},shortCircuit:true};
   if(${changedMount}&&specifier==='./promotion-boundary.mjs')return{url:'data:text/javascript,export const promoteComposition=({checkRoot})=>{checkRoot({});console.log("fixture services")}',shortCircuit:true};
   if(${changedMount}&&specifier==='./root-rehearsal.mjs')return{url:'data:text/javascript,export const rehearseRoot=()=>{console.log("fixture rehearsal");return ()=>console.log("fixture retained")}',shortCircuit:true};
   if(${changedMount}&&specifier==='./audit-publication.mjs')return{url:'data:text/javascript,export const auditPublication=async()=>({ok:true})',shortCircuit:true};
@@ -451,6 +452,7 @@ test("a lost changed-mount upload response blocks duplicate build and resumes li
     assert.ok(existsSync(join(f.root,'.private/activated')));
     return true;
   });
+  assert.equal(existsSync(join(f.root, ".release/share")), false);
   const record = db.prepare("SELECT claim,target_id,phase FROM composer_mount_promotion").get();
   assert.equal(record.phase,"uploading");
   assert.equal(active(),old);
@@ -473,6 +475,10 @@ test("a lost changed-mount upload response blocks duplicate build and resumes li
   rmSync(drift);
   const output = f.deploy(["--resume-mount",record.claim]);
   assert.match(output,/Verified exact live Composer source/);
+  const sha = output.match(/Verified exact live Composer source ([a-f0-9]{40})/)[1];
+  const report = JSON.parse(readFileSync(join(f.root, ".release/share", sha + ".json"), "utf8"));
+  assert.equal(report.revision, sha);
+  assert.ok(report.rows.some(row => row.state === "remote"));
   assert.doesNotMatch(output,/fixture command|fixture services/);
   assert.equal(active(),record.target_id);
   assert.equal(db.prepare("SELECT count(*) AS n FROM composer_mount_promotion").get().n,0);

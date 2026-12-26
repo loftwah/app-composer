@@ -6,12 +6,13 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { reportAttachment } from "./share-release-files.mjs";
 import { once } from "node:events";
 
 const digest = /^[a-f0-9]{64}$/;
 const revision = /^[a-f0-9]{40,64}$/;
 const supported =
-  /\.(png|webp|jpe?g|svg|gif|mp4|mp3|wav|webm|ogg|m4a|mov|avif|flac|opus|aac|zip|vtt|srt|ass|pdf|docx|pptx|excalidraw|d2|mmd)$/i;
+  /\.(png|webp|jpe?g|svg|gif|mp4|mp3|wav|webm|ogg|m4a|mov|avif|flac|opus|aac)$/i;
 
 // Do not read checkout files. A local edit, Git symlink or replacement object
 // must not supply a digest under the identity of a released blob.
@@ -46,10 +47,7 @@ async function scan(cwd, ref) {
       kind !== "blob" ||
       !/^100(644|755)$/.test(mode) ||
       !/^public\/[a-zA-Z0-9_./-]+$/.test(path) ||
-      !(
-        supported.test(path) ||
-        /^public\/media-studio\/watch\/(overview|walkthrough)\.txt$/.test(path)
-      )
+      !(supported.test(path) || reportAttachment(path))
     ) {
       excluded.push(path);
       continue;
