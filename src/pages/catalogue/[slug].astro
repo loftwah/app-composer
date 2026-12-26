@@ -6,6 +6,11 @@ import {getEmDashEntry} from 'emdash';
 import {noindexFor} from '../../lib/indexing.mjs';
 import {reviewLabel} from '../../lib/date-label.mjs';
 import {apps,appDetails} from '../../lib/apps';
+import {appSettings} from '../../lib/app-settings.mjs';
+import composition from '../../../composition.lock.json';
+const bookSource = appSettings.guestbook.source;
+const book = composition.apps.find(app => app.id === bookSource.id);
+const bookRevision = bookSource.repository + '/tree/' + bookSource.commit;
 const {entry,error}=await getEmDashEntry('catalogue',Astro.params.slug!);
 if(error)Astro.response.status=503;
 else if(!entry)Astro.response.status=404;
@@ -15,6 +20,9 @@ const description=error?'The published catalogue entry could not be loaded. The 
 // this app's own artwork, share card and a real screenshot when it already runs here.
 const shipped=apps.find(app=>app.id===entry?.data.slug||app.id===Astro.params.slug);
 const shareImage=shipped?`https://composer.loftwah.com${shipped.share}`:undefined;
+// A catalogue description cannot nominate a repository or grant stack access.
+const isBook = shipped?.id === 'guestbook' && Astro.params.slug === bookSource.id &&
+  entry?.data.source === bookSource.repository && entry.data.href.replace(/\/$/, '') === shipped.standalone;
 const reviewed=entry?reviewLabel(entry.data.reviewed):null;
 ---
 <Base title={title} description={description} noindex={noindexFor(Astro.url.hostname,Boolean(entry)&&!error)} shareImage={shareImage} shareType={shipped?.shareType} shareAlt={shipped?.shareAlt}>
@@ -44,6 +52,7 @@ const reviewed=entry?reviewLabel(entry.data.reviewed):null;
     <DeviceSupport support={appDeviceSupport(shipped?.id ?? entry.data.slug ?? Astro.params.slug!)}/>
     <div class="actions">
      <a class="button" href={entry.data.href}>Open {entry.data.title}</a>
+     {isBook && <a href="#visitor-book">Set up a visitor book</a>}
      <a href={entry.data.source}>GitHub source ↗</a>
     </div>
    </div>
@@ -60,6 +69,20 @@ const reviewed=entry?reviewLabel(entry.data.reviewed):null;
   {shipped&&<figure class="app-screen"><a href={entry.data.href}><picture><source type="image/webp" srcset={`${shipped.preview} 960w, ${shipped.previewWide} 1440w`} sizes="(max-width: 800px) calc(100vw - 64px), 720px"/><img src={shipped.preview} width="960" height="600" alt={shipped.previewAlt} loading="lazy" decoding="async"/></picture></a><figcaption>Real screenshot of <a href={('previewOrigin' in shipped?shipped.previewOrigin:shipped.standalone)}>{entry.data.title} at {new URL(('previewOrigin' in shipped?shipped.previewOrigin:shipped.standalone)).host}</a>, captured {new Date(shipped.previewCaptured+'T00:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}.</figcaption></figure>}
   </div>
   {shipped&&<section class="section"><h2>Try it yourself</h2><p>{appDetails[shipped.id].example}</p><ul>{appDetails[shipped.id].features.map(feature=><li>{feature}</li>)}</ul><p><strong>Make it yours.</strong> {appDetails[shipped.id].configuration}</p><p><strong>Works with.</strong> {appDetails[shipped.id].connection}</p></section>}
+  {isBook && book && <section id="visitor-book" class="section" aria-labelledby="book-title">
+   <h2 id="book-title">Set up a visitor book</h2>
+   <p>Open <a href="/s/fictional-launch-board">Launch Board</a>. Expand “Configuration and app details” and look for “Guest contributions closed”. Open Here / there to see the same setting on the visitor page.</p>
+   <p><strong>Reuse a book.</strong> In <a href="/s/fictional-trail-notes">Trail Notes</a>, two entries share the same settings and records. An edit to one affects both.</p>
+   <p><strong>Start a separate book.</strong> In the stack editor, add Here / there and choose “Independently configured”. Set the title, introduction, theme, layout and guest access. Save the draft, then apply the settings. The app keeps messages in D1 and photos in R2. Only an authorised workspace member can change the book.</p>
+   <div class="actions"><a class="button" href="/_emdash/admin/plugins/composer-stacks/stacks">Open stack editor</a><a href="/manage">Check owner access</a></div>
+   <details>
+    <summary>How to check what went live</summary>
+    <p>Saving selects the app. A reserved book is still waiting for activation. If a request was refused or the reply is missing, check the operation before retrying. The previous publication stays in place.</p>
+    <p>Use “Open confirmed visitor book” to check the applied settings. Publish the stack, then open the visitor link and compare the page with your saved settings. The stack revision and the book configuration have separate numbers.</p>
+   </details>
+   <p><strong>Use your own repository.</strong> <a href="/studio#remix">Remix the reviewed source</a> and keep the copyright and permission notice. An external app needs a supported connection and its own permissions. Pasting a repository URL cannot install it.</p>
+   <p>Reviewed source · <a href={bookRevision}>Here / there {book.manifest.version} · <code>{bookSource.commit.slice(0,12)}</code></a> · <a href={bookSource.repository + '/blob/' + bookSource.commit + '/LICENSE'}>MIT licence</a></p>
+  </section>}
   <section class="section"><h2>Build with this app</h2>
    {shipped?.id==='ldraw' ? (
     <>
@@ -79,6 +102,9 @@ const reviewed=entry?reviewLabel(entry.data.reviewed):null;
 </Base>
 
 <style>
+ #visitor-book{max-width:72ch;overflow-wrap:anywhere;scroll-margin-top:5rem}
+ #visitor-book summary{cursor:pointer;padding:12px 0;font-weight:650}
+ #visitor-book .actions{margin:18px 0}
  .back { display:inline-flex;align-items:center;min-height:44px;color:var(--color-muted) }
  .app-intro,.app-notes { display:grid;align-items:center;gap:clamp(20px,4vw,64px);padding:24px 0 40px;border-bottom:1px solid var(--color-border) }
  .illustrated,.app-notes:has(figure) { grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr) }
