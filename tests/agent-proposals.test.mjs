@@ -19,6 +19,10 @@ import {
   verifyAgentProposal,
 } from "../src/lib/agent-proposals.ts";
 import { inspectSource, checkSource } from "../scripts/lib/agent-source.mjs";
+import {
+  assignServiceOwnership,
+  readServiceOwnership,
+} from "../src/lib/service-ownership.ts";
 import { replaySitrep } from "../src/lib/incident-replay.ts";
 
 const NOW = "2026-10-25T01:00:00Z";
@@ -67,7 +71,7 @@ const source = {
   checkedAt: NOW,
 };
 
-async function prepared(t) {
+async function prepared(t, creator = user) {
   const f = fixture();
   t.after(() => f.close());
   for (const file of [
@@ -78,7 +82,7 @@ async function prepared(t) {
     f.sqlite.exec(
       readFileSync(new URL("../migrations/" + file, import.meta.url), "utf8"),
     );
-  const workspace = await workspaceForUser(f.db, user);
+  const workspace = await workspaceForUser(f.db, creator);
   const grant = await provisionAgentGrant(
     f.db,
     {
@@ -1649,4 +1653,251 @@ test("briefing bursts respect grant revision and preserve exact saved briefings"
   for (let i = 1; i < 30; i++) await brief(observation(i));
   await assert.rejects(brief(observation(30)), code("RATE_LIMIT"));
   assert.equal((await brief(evidence)).id, f.briefing.id);
+});
+
+// Exercise the signed-in review handler, including its session-derived actor,
+// against real grants, digest checks, workspace memberships and assignments.
+async function serviceReview(t) {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse(NOW) });
+  const f = await prepared(t, OWNER);
+  f.sqlite.exec(
+    readFileSync(
+      new URL("../migrations/0062_service_ownership.sql", import.meta.url),
+      "utf8",
+    ),
+  );
+  const workspace = f.workspace.id;
+  const id = "grant:" + f.grant.id;
+  f.sqlite
+    .prepare(
+      "INSERT INTO creator_members(workspace_id,user_id,role) VALUES (?,?,'editor')",
+    )
+    .run(workspace, FALLBACK.id);
+  const assign = async (patch = {}) => {
+    const catalogue = await readServiceOwnership(f.db, OWNER.id, workspace);
+    const service = catalogue.services.find((record) => record.id === id);
+    return assignServiceOwnership(f.db, OWNER.id, {
+      action: "assign",
+      workspace,
+      id,
+      version: service.version,
+      evidence: service.evidence,
+      accessRevision: 1,
+      reason: "Check the support contacts before reviewing the change.",
+      assignment: {
+        primary: OWNER.id,
+        deputy: FALLBACK.id,
+        team: "Trail operations",
+        escalation: "Call the duty manager",
+        lifecycle: "active",
+        dependencies: [],
+        ...patch,
+      },
+    });
+  };
+  const { view } = await f.submit({ risk: "high" });
+  const write = (actor, action, extra) =>
+    manageAgentProposals(
+      {
+        user: { ...user, ...actor },
+        request: new Request(
+          origin + "/_emdash/api/plugins/composer-stacks/proposalsWrite",
+          {
+            method: "POST",
+            headers: { Origin: origin, "X-EmDash-Request": "1" },
+          },
+        ),
+        input: {
+          action,
+          workspace,
+          proposal: view.id,
+          environment: view.environment.id,
+          expectedDigest: view.digest,
+          ...extra,
+        },
+      },
+      f.runtime,
+    );
+  const decide = (actor = OWNER, patch = {}) =>
+    write(actor, "review", {
+      decision: "accept",
+      expectedVersion: view.version,
+      reason: "Reviewed the proposed validation change.",
+      ...patch,
+    });
+  const handoff = (actor = OWNER) => write(actor, "handoff");
+  const review = () =>
+    f.sqlite
+      .prepare(
+        "SELECT * FROM creator_agent_proposal_reviews WHERE proposal_id=?",
+      )
+      .get(view.id);
+  return { ...f, view, assign, decide, handoff, reviewRecord: review };
+}
+
+test("high risk needs an existing workspace owner and current service assignment, never a supplied identity", async (t) => {
+  const f = await serviceReview(t);
+  await assert.rejects(f.review(f.view), code("FORBIDDEN"));
+  await assert.rejects(
+    f.review(f.view, "accept", { actorKind: "agent" }),
+    code("SELF_APPROVAL"),
+  );
+  await assert.rejects(f.decide(AGENT), code("FORBIDDEN"));
+  await assert.rejects(f.decide(FALLBACK), code("FORBIDDEN"));
+  await assert.rejects(f.decide(FALLBACK, { actor: OWNER }), code("INVALID"));
+  await assert.rejects(f.decide(), code("OWNERSHIP_HOLD"));
+  assert.equal(f.reviewRecord(), undefined);
+  await f.assign();
+  const accepted = await f.decide();
+  assert.equal(accepted.proposal.state, "accepted");
+  assert.equal(accepted.execution, "not-performed");
+  assert.equal(f.reviewRecord().actor_id, OWNER.id);
+  assert.equal(f.reviewRecord().ownership_version, 1);
+  await assert.rejects(f.handoff(FALLBACK), code("FORBIDDEN"));
+  const first = await f.handoff();
+  assert.equal(first.execution, "not-performed");
+  assert.deepEqual((await f.handoff()).artifact, first.artifact);
+  await f.assign({ team: "Trail operations, second shift" });
+  await assert.rejects(f.handoff(), code("CONFLICT"));
+});
+
+test("an orphan or conflicting source holds acceptance but still allows a request for changes", async (t) => {
+  const f = await serviceReview(t);
+  await f.assign({ lifecycle: "conflict" });
+  await assert.rejects(f.decide(), code("OWNERSHIP_HOLD"));
+  await f.assign();
+  f.sqlite
+    .prepare("DELETE FROM creator_members WHERE user_id=?")
+    .run(FALLBACK.id);
+  await assert.rejects(f.decide(), code("OWNERSHIP_HOLD"));
+  assert.equal(f.reviewRecord(), undefined);
+  const revision = await f.decide(OWNER, { decision: "request-changes" });
+  assert.equal(revision.proposal.state, "changes-requested");
+  assert.equal(f.reviewRecord().ownership_version, null);
+});
+
+test("another owner with a similar identifier cannot review for the named owner", async (t) => {
+  const f = await serviceReview(t);
+  const other = { id: OWNER.id.toUpperCase(), name: OWNER.name };
+  f.sqlite
+    .prepare(
+      "INSERT INTO creator_members(workspace_id,user_id,role) VALUES (?,?,'owner')",
+    )
+    .run(f.workspace.id, other.id);
+  await f.assign();
+  await assert.rejects(f.decide(other), code("REVIEWER_NOT_AUTHORISED"));
+  assert.equal(f.reviewRecord(), undefined);
+});
+
+test("a removed personal workspace owner cannot bootstrap membership by reviewing", async (t) => {
+  const f = await serviceReview(t);
+  await f.assign();
+  f.sqlite.prepare("DELETE FROM creator_members WHERE user_id=?").run(OWNER.id);
+  await assert.rejects(f.decide(), code("FORBIDDEN"));
+  assert.equal(
+    f.sqlite
+      .prepare("SELECT role FROM creator_members WHERE user_id=?")
+      .get(OWNER.id),
+    undefined,
+  );
+  assert.equal(f.reviewRecord(), undefined);
+});
+
+for (const [race, sql] of [
+  [
+    "assignment changes",
+    "INSERT INTO creator_service_ownership SELECT workspace_id,service_id,version+1,evidence,assignment,actor,reason,recorded_at FROM creator_service_ownership",
+  ],
+  [
+    "grant target changes",
+    "UPDATE creator_agent_grants SET account_id='other-account'",
+  ],
+  [
+    "proposal target changes",
+    "UPDATE creator_agent_proposals SET app='other-service'",
+  ],
+  ["deputy removed", "DELETE FROM creator_members WHERE role='editor'"],
+  [
+    "owner demoted",
+    "UPDATE creator_members SET role='viewer' WHERE role='owner'",
+  ],
+]) {
+  test(
+    "no high-risk decision survives a race before the write when " + race,
+    async (t) => {
+      const f = await serviceReview(t);
+      await f.assign();
+      let raced = false;
+      f.beforeBatch((statements) => {
+        if (
+          statements[0].sql.includes(
+            "INSERT INTO creator_agent_proposal_reviews",
+          )
+        ) {
+          f.sqlite.exec(sql);
+          raced = true;
+        }
+      });
+      await assert.rejects(f.decide(), code("CONFLICT"));
+      assert.equal(raced, true);
+      assert.equal(f.reviewRecord(), undefined);
+      assert.equal(
+        f.sqlite.prepare("SELECT state FROM creator_agent_proposals").get()
+          .state,
+        "submitted",
+      );
+    },
+  );
+}
+
+test("after a valid high-risk decision retirement prevents the first handoff", async (t) => {
+  const f = await serviceReview(t);
+  await f.assign();
+  await f.decide();
+  await f.assign({ lifecycle: "retired" });
+  await assert.rejects(f.handoff(), code("OWNERSHIP_HOLD"));
+  assert.equal(
+    f.sqlite.prepare("SELECT * FROM creator_agent_proposal_handoffs").get(),
+    undefined,
+  );
+});
+
+test("an active grant is still needed for a high-risk handoff after approval", async (t) => {
+  const f = await serviceReview(t);
+  await f.assign();
+  await f.decide();
+  await revokeAgentGrant(f.db, {
+    workspace: f.workspace.id,
+    grant: f.grant.id,
+    actor: OWNER,
+    reason: "The team withdrew this proposal scope after approval.",
+  });
+  await assert.rejects(f.handoff(), code("OWNERSHIP_HOLD"));
+  assert.equal(
+    f.sqlite.prepare("SELECT * FROM creator_agent_proposal_handoffs").get(),
+    undefined,
+  );
+});
+
+test("a reviewer removed during handoff gets no artifact and leaves no prepared record", async (t) => {
+  const f = await serviceReview(t);
+  await f.assign();
+  await f.decide();
+  const prepare = f.db.prepare;
+  let raced = false;
+  f.db.prepare = (sql) => {
+    if (sql.includes("INSERT OR IGNORE INTO creator_agent_proposal_handoffs")) {
+      f.sqlite
+        .prepare("DELETE FROM creator_members WHERE user_id=?")
+        .run(OWNER.id);
+      raced = true;
+    }
+    return prepare(sql);
+  };
+  await assert.rejects(f.handoff(), code("CONFLICT"));
+  assert.equal(raced, true);
+  assert.equal(
+    f.sqlite.prepare("SELECT * FROM creator_agent_proposal_handoffs").get(),
+    undefined,
+  );
 });

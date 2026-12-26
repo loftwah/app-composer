@@ -1,8 +1,14 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { PluginRouteError } from "emdash";
+import { serviceOwnershipGuard } from "./service-ownership.ts";
 import { isCreatorRole } from "./creator-access.ts";
-import { resolveWorkspace, requireCapability, StackError } from "./stacks.mjs";
+import {
+  resolveExistingWorkspace,
+  resolveWorkspace,
+  requireCapability,
+  StackError,
+} from "./stacks.mjs";
 import { apps } from "./apps.ts";
 import {
   AgentProposalError,
@@ -1775,6 +1781,74 @@ export async function showAgentProposal(
   return buildView(db, row, now);
 }
 
+// Production is already refused at grant time. High-risk isolated work
+// requires a current human owner in the authenticated workspace too. A
+// reviewer name supplied on the local CLI cannot establish that authority.
+async function highRiskGuard(
+  db: D1Database,
+  row: ProposalRow,
+  grant: GrantRow,
+  actor: AgentActor,
+  options: AgentStoreOptions,
+  now: string,
+) {
+  if (options.workspaceRole !== "owner")
+    fail(
+      "FORBIDDEN",
+      "Open this high-risk proposal as the workspace owner in Composer.",
+      403,
+    );
+  if (
+    actor.id !== grant.owner_id &&
+    (row.state === "accepted" || actor.id !== grant.fallback_id)
+  )
+    fail(
+      "REVIEWER_NOT_AUTHORISED",
+      "Use the exact account named in this grant.",
+      403,
+    );
+  const guard = await serviceOwnershipGuard(db, {
+    workspace: row.workspace_id,
+    app: row.app,
+    account: row.account_id,
+    environment: row.environment_id,
+    kind: row.environment_kind,
+    grant: row.grant_id,
+    now,
+  });
+  // Bind the exact proposal target and reviewer in the same write as
+  // the ownership check, even if the session was valid at page load.
+  return {
+    version: guard.version,
+    sql: `(${guard.sql})
+      AND EXISTS (SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role='owner')
+      AND EXISTS (SELECT 1 FROM creator_agent_grants WHERE id=? AND revision=? AND owner_id=? AND fallback_id=? AND agent_id=? AND role_pack=?)
+      AND EXISTS (SELECT 1 FROM creator_agent_proposals WHERE id=? AND workspace_id=? AND grant_id=?
+        AND app=? AND account_id=? AND environment_id=? AND environment_kind=? AND current_version=? AND digest=? AND state=?)`,
+    bindings: [
+      ...guard.bindings,
+      row.workspace_id,
+      actor.id,
+      grant.id,
+      grant.revision,
+      grant.owner_id,
+      grant.fallback_id,
+      row.proposer_id,
+      row.role_pack,
+      row.id,
+      row.workspace_id,
+      row.grant_id,
+      row.app,
+      row.account_id,
+      row.environment_id,
+      row.environment_kind,
+      row.current_version,
+      row.digest,
+      row.state,
+    ],
+  };
+}
+
 /** Human decision. Accept stores the exact digest but performs no execution. */
 export async function reviewAgentProposal(
   db: D1Database,
@@ -1879,11 +1953,22 @@ export async function reviewAgentProposal(
     requireCurrentSource(decodeSource(version), options, now, "review");
   const reviewId = crypto.randomUUID();
   const accepted = command.decision === "accept";
+  const guard =
+    accepted && version.risk === "high"
+      ? await highRiskGuard(db, row, grant, command.actor, options, now)
+      : null;
   try {
     const results = await db.batch([
       db
         .prepare(
-          "INSERT INTO creator_agent_proposal_reviews (id,proposal_id,version,digest,decision,actor_id,actor_name,reason,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM creator_agent_proposals WHERE id=? AND workspace_id=? AND current_version=? AND digest=? AND (?=0 OR EXISTS (SELECT 1 FROM creator_agent_grants WHERE id=? AND revision=? AND revoked_at IS NULL)) AND (?=0 OR EXISTS (SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role=?)))",
+          `INSERT INTO creator_agent_proposal_reviews
+            (id,proposal_id,version,digest,decision,actor_id,actor_name,reason,created_at${guard ? ",ownership_version" : ""})
+            SELECT ?,?,?,?,?,?,?,?,?${guard ? ",?" : ""}
+            WHERE EXISTS (SELECT 1 FROM creator_agent_proposals
+              WHERE id=? AND workspace_id=? AND current_version=? AND digest=?
+              AND (?=0 OR EXISTS (SELECT 1 FROM creator_agent_grants WHERE id=? AND revision=? AND revoked_at IS NULL))
+              AND (?=0 OR EXISTS (SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role=?)))
+            ${guard ? "AND " + guard.sql : ""}`,
         )
         .bind(
           reviewId,
@@ -1895,6 +1980,7 @@ export async function reviewAgentProposal(
           command.actor.name,
           command.reason,
           now,
+          ...(guard ? [guard.version] : []),
           row.id,
           row.workspace_id,
           row.current_version,
@@ -1906,6 +1992,7 @@ export async function reviewAgentProposal(
           row.workspace_id,
           command.actor.id,
           options.workspaceRole ?? null,
+          ...(guard?.bindings ?? []),
         ),
       db
         .prepare(
@@ -2024,9 +2111,9 @@ export async function prepareAgentHandoff(
   const grant = await grantRow(db, row.grant_id, row.workspace_id);
   if (!grant)
     fail("GRANT_NOT_FOUND", "This proposal grant does not exist.", 404);
-  // The handoff is a human release action on an already accepted digest. It
-  // remains available after the agent grant expires or is revoked, provided
-  // the named accountable owner is still the caller.
+  // A human can prepare an accepted low- or medium-risk handoff after the
+  // grant expires. High-risk handoffs also require a current service record
+  // and active grant, checked again when the artifact is saved and read.
   if (key(command.actor.id) !== key(grant.owner_id))
     fail(
       "REVIEWER_NOT_AUTHORISED",
@@ -2060,18 +2147,24 @@ export async function prepareAgentHandoff(
       409,
     );
   requireCurrentSource(decodeSource(version), options, now, "review");
-  const existing = await db
-    .prepare(
-      "SELECT * FROM creator_agent_proposal_handoffs WHERE proposal_id=? AND version=?",
-    )
-    .bind(row.id, row.current_version)
-    .first<HandoffRow>();
-  if (existing) {
-    return {
-      view: await buildView(db, row, now),
-      artifact: agentHandoffArtifact.parse(JSON.parse(existing.artifact_json)),
-    };
-  }
+  const guard =
+    version.risk === "high"
+      ? await highRiskGuard(db, row, grant, command.actor, options, now)
+      : null;
+  // A later assignment, even a valid one, needs a fresh decision.
+  const predicate = guard
+    ? `${guard.sql} AND EXISTS (SELECT 1 FROM creator_agent_proposal_reviews
+        WHERE proposal_id=? AND version=? AND digest=? AND decision='accept' AND ownership_version=?)`
+    : "1";
+  const bindings = guard
+    ? [
+        ...guard.bindings,
+        row.id,
+        row.current_version,
+        recomputed,
+        guard.version,
+      ]
+    : [];
   const artifact = agentHandoffArtifact.parse({
     version: "composer.agent-handoff/1",
     id: crypto.randomUUID(),
@@ -2103,7 +2196,8 @@ export async function prepareAgentHandoff(
   });
   await db
     .prepare(
-      "INSERT OR IGNORE INTO creator_agent_proposal_handoffs (id,proposal_id,version,digest,destination,actor_id,actor_name,artifact_json,state,execution,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+      `INSERT OR IGNORE INTO creator_agent_proposal_handoffs (id,proposal_id,version,digest,destination,actor_id,actor_name,artifact_json,state,execution,created_at)
+        SELECT ?,?,?,?,?,?,?,?,?,?,? WHERE ${predicate}`,
     )
     .bind(
       artifact.id,
@@ -2117,8 +2211,24 @@ export async function prepareAgentHandoff(
       "prepared",
       "not-performed",
       now,
+      ...bindings,
     )
     .run();
+  // A duplicate request returns the persisted artifact. Never return a
+  // locally constructed artifact after a refused or concurrent insert.
+  const saved = await db
+    .prepare(
+      `SELECT * FROM creator_agent_proposal_handoffs
+      WHERE proposal_id=? AND version=? AND digest=? AND ${predicate}`,
+    )
+    .bind(row.id, row.current_version, recomputed, ...bindings)
+    .first<HandoffRow>();
+  if (!saved)
+    fail(
+      "CONFLICT",
+      "The service or approval changed. Review the current assignment and proposal.",
+      409,
+    );
   const fresh = await db
     .prepare(
       "SELECT * FROM creator_agent_proposals WHERE id=? AND workspace_id=?",
@@ -2126,7 +2236,10 @@ export async function prepareAgentHandoff(
     .bind(row.id, row.workspace_id)
     .first<ProposalRow>();
   if (!fresh) fail("UNAVAILABLE", "The handoff could not be confirmed.", 500);
-  return { view: await buildView(db, fresh, now), artifact };
+  return {
+    view: await buildView(db, fresh, now),
+    artifact: agentHandoffArtifact.parse(JSON.parse(saved.artifact_json)),
+  };
 }
 
 /** Recompute the exact reviewable content and report every consistency check. */
@@ -2488,7 +2601,7 @@ export async function manageAgentTools(
     if (!input) fail("INVALID", "Choose a supported agent tool.", 400);
     const db = runtime.DB;
     const user = ctx.user;
-    const workspace = await resolveWorkspace(db, user, input.workspace);
+    const workspace = await resolveExistingWorkspace(db, user, input.workspace);
     requireCapability(workspace.role, "read");
     const now = new Date().toISOString();
     const row = requireActiveGrant(
@@ -2654,11 +2767,9 @@ export async function manageAgentProposals(
         ctx.input,
         "The proposal view could not be read.",
       );
-      const workspace = await resolveWorkspace(
-        db,
-        user,
-        input.workspace ?? null,
-      );
+      const workspace = input.workspace
+        ? await resolveExistingWorkspace(db, user, input.workspace)
+        : await resolveWorkspace(db, user, null);
       requireCapability(workspace.role, "read");
       if (input.action === "show")
         return agentProposalView.parse(
@@ -2731,7 +2842,8 @@ export async function manageAgentProposals(
       ctx.input,
       "The proposal decision could not be read.",
     );
-    const workspace = await resolveWorkspace(db, user, input.workspace);
+    // A decision must rely on existing membership, never recreate it.
+    const workspace = await resolveExistingWorkspace(db, user, input.workspace);
     requireCapability(workspace.role, "save");
     if (workspace.role === "viewer")
       fail("FORBIDDEN", "A viewer cannot review a proposal.", 403);
