@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildFindings,
+  dateLabel,
+  longDateLabel,
   daySelection,
   dayState,
   metricDays,
@@ -155,4 +157,16 @@ test("the aggregate contract carries per-day capped state without losing zeroes"
   const postcards = report.metrics.find((metric) => metric.key === "guest_postcards_received");
   assert.equal(postcards.daily.find((day) => day.date === "2026-11-08").capped, false);
   assert.equal(report.apps.find((app) => app.app === "guestbook").limited, true);
+});
+
+test("activity date labels keep Australian UTC formatting across years and invalid input", () => {
+  for (const value of ["2023-12-31", "2024-01-01", "2024-02-29", "2024-10-06", "invalid", "", "2025-02-29"]) {
+    const date = new Date(value + "T00:00:00Z");
+    const short = { day: "numeric", month: "short", timeZone: "UTC" };
+    assert.equal(dateLabel(value), date.toLocaleDateString("en-AU", short));
+    assert.equal(dateLabel(value, true), date.toLocaleDateString("en-AU", { ...short, year: "numeric" }));
+    assert.equal(longDateLabel(value), date.toLocaleDateString("en-AU", {
+      ...short, weekday: "short", year: "numeric",
+    }));
+  }
 });
