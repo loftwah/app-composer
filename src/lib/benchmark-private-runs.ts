@@ -21,6 +21,7 @@ export const MAX_PRIVATE_BENCHMARK_BYTES = 1024 * 1024;
 export type PrivateBenchmarkCheck = {
   id: string;
   name: string;
+  module?: string;
   status: "pass" | "fail" | "blocked";
   detail: string;
 };
@@ -28,6 +29,7 @@ export type PrivateBenchmarkCheck = {
 export type PrivateBenchmarkSuite = {
   id: string;
   name: string;
+  durationMs?: number;
   checks: PrivateBenchmarkCheck[];
 };
 
