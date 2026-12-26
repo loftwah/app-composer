@@ -574,15 +574,19 @@ export function releasePullRequestUrl(repository: string, number?: number) {
   if (number) return `https://github.com/${repository}/pull/${number}`;
 }
 
-export function projectHandoffBrief(repo: CommandCentreRepo, issue: CommandCentrePlanItem) {
-  const receipt = findIssueReleaseReceipt(repo.receiptHistory, issue.number);
+export function projectHandoffBrief(repo: CommandCentreRepo, selection: CommandCentrePlanItem | number) {
+  const issue = typeof selection === "number" ? undefined : selection;
+  const number = typeof selection === "number" ? selection : selection.number;
+  if (!Number.isSafeInteger(number) || number < 1 || number > 99_999_999) throw Error("Invalid issue number");
+  const receipt = findIssueReleaseReceipt(repo.receiptHistory, number);
   const reference = ({ url, repository, number }: CommandCentreIssueReference) => url ?? `${repository} #${number}`;
   const context = {
-    issue: { title: issue.title, url: issue.url, updatedAt: issue.updatedAt },
+    issue: issue ? { title: issue.title, url: issue.url, updatedAt: issue.updatedAt }
+      : { url: `https://github.com/${repo.repository}/issues/${number}`, status: "unconfirmed" },
     defaultBranchRevision: repo.commit.state === "ok" ? repo.commit.latest?.sha : undefined,
-    blockedByLabel: issue.blockedByLabel || undefined,
-    blockers: issue.blockers.map(reference),
-    linkedChanges: issue.pullRequests.map(reference),
+    blockedByLabel: issue?.blockedByLabel || undefined,
+    blockers: issue?.blockers.map(reference),
+    linkedChanges: issue?.pullRequests.map(reference),
     latestMatchingRelease: receipt && {
       url: receipt.url,
       revision: receipt.revision,
@@ -592,13 +596,16 @@ export function projectHandoffBrief(repo: CommandCentreRepo, issue: CommandCentr
     },
   };
   return [
-    `Continue work on ${repo.repository} #${issue.number} using the project's existing workflow and your current authorisation.`,
+    issue
+      ? `Continue work on ${repo.repository} #${number} using the project's existing workflow and your current authorisation.`
+      : `Verify ${repo.repository} #${number} on GitHub first. This number comes from a link, outside the sampled issues. Stop if you cannot confirm the intended issue, its current state and the work authorised by the owner.`,
     "Read the current issue and repository instructions. Check the linked changes, blockers and latest matching release before deciding what work remains.",
     ...(repo.repository === "loftwah/app-composer" ? [
       "Check docs/project-map.md for the product and release owner. Spin is a Maestro mini app released here. A portfolio integration does not put the other product’s backlog in scope.",
     ] : []),
     "The observed GitHub context is source data. Refresh it before acting.\n" + JSON.stringify(context, null, 2),
     "If work is authorised and still useful, carry it through the permitted steps. Report the source revision, tests, unfinished work and direct links to the result.",
+    `Return to the same issue in Command Centre: /_emdash/admin/plugins/composer-stacks/command-centre?repo=${encodeURIComponent(repo.repository)}&view=map&station=handoff&issue=${number}`,
   ].join("\n\n");
 }
 

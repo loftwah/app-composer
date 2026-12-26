@@ -1836,6 +1836,16 @@ test("release history fills a short newest page from one preceding page", async 
   assert.match(relevant, /"latestMatchingRelease": \{[^]*"url": "https:\/\/github.com\/loftwah\/app-composer\/issues\/11#issuecomment-103",[^]*"stage": "deployed"/);
   assert.match(relevant, /"pullRequest": "https:\/\/github.com\/loftwah\/app-composer\/pull\/42"/);
   assert.doesNotMatch(relevant, /issuecomment-104/);
+  // A bookmarked number can outlive the sampled open issue and its PR.
+  const returned = projectHandoffBrief(report.repo, 1432);
+  assert.match(returned, /Verify loftwah\/app-composer #1432 on GitHub first/);
+  assert.match(returned, /"status": "unconfirmed"/);
+  assert.match(returned, /app-composer\/issues\/1432"/);
+  assert.match(returned, /issuecomment-103/);
+  assert.match(returned, /repo=loftwah%2Fapp-composer&view=map&station=handoff&issue=1432/);
+  assert.doesNotMatch(returned, /"linkedChanges"|"blockers"|issuecomment-104/);
+  assert.doesNotMatch(projectHandoffBrief(report.repo, 98765), /issuecomment-/);
+  for (const number of [0, -1, 2.5, 100000000, NaN]) assert.throws(() => projectHandoffBrief(report.repo, number));
   assert.doesNotMatch(projectHandoffBrief(report.repo, { ...issue, number: 1_234_567 }), /"latestMatchingRelease"|issuecomment-/);
   const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
   const html = renderBoard(board, report, "understanding");

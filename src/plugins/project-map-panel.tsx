@@ -22,14 +22,14 @@ export function ProjectMapPanel({
   const issue = issueNumber
     ? issues.find(({ number }) => number === issueNumber)
     : issues.find((entry) => !entry.blockedByLabel && !entry.blockers.length) ?? issues[0];
-  const unlistedIssue = Boolean(issueNumber && !issue && repo.plan.state === "ok");
+  const unlistedIssue = Boolean(issueNumber && !issue);
   const reviewIssueNumber = issue?.number ?? issueNumber;
   const pull = reviewIssueNumber
     ? issue && findIssueOpenPullRequest(repo, issue)
     : repo.openPullRequests.state === "ok" ? repo.openPullRequests.items[0] : undefined;
   const live = repo.liveIdentity.state === "ok" ? repo.liveIdentity : undefined;
   const blocked = Boolean(issue?.blockedByLabel || issue?.blockers.length);
-  const issueReceipt = issue && findIssueReleaseReceipt(repo.receiptHistory, issue.number);
+  const issueReceipt = reviewIssueNumber ? findIssueReleaseReceipt(repo.receiptHistory, reviewIssueNumber) : undefined;
   const releasedPullNumber = issueReceipt?.pullRequestNumber;
   const releasedPullUrl = releasePullRequestUrl(repo.repository, releasedPullNumber);
   const [automationOpen, setAutomationOpen] = useState(false);
@@ -37,7 +37,17 @@ export function ProjectMapPanel({
     : live?.receipt?.stage === "deployed" ? "Deployment recorded"
     : live ? "Build observed" : "Source unconfirmed";
 
-  const brief = issue && projectHandoffBrief(repo, issue);
+  const brief = reviewIssueNumber && projectHandoffBrief(repo, issue ?? reviewIssueNumber);
+  const issueUrl = issue?.url ?? `https://github.com/${repo.repository}/issues/${reviewIssueNumber}`;
+  const receipt = issueReceipt && (
+    <p className="project-map-meta">
+      {issueReceipt.stage === "verified" ? "Live check recorded" : "Deployment recorded"} for #{reviewIssueNumber}
+      {" · "}<a href={issueReceipt.url} target="_blank" rel="noreferrer">{issueReceipt.title}</a>
+      {" · "}<a href={`https://github.com/${repo.repository}/commit/${issueReceipt.revision}`} target="_blank" rel="noreferrer">{issueReceipt.revision.slice(0, 8)}</a>
+      {releasedPullUrl && <>{" · "}<a href={releasedPullUrl} target="_blank" rel="noreferrer">PR #{releasedPullNumber}</a></>}
+      {issueReceipt.verificationScope && <>{" · "}{issueReceipt.verificationScope}</>}
+    </p>
+  );
 
   return (
     <ProjectMap
@@ -46,7 +56,7 @@ export function ProjectMapPanel({
       signals={{
         work: {
           label: issue ? (blocked ? `#${issue.number} · Blocked` : `#${issue.number} · Open`)
-            : repo.plan.state === "ok" ? "No sampled issues" : "Issues unavailable",
+            : unlistedIssue ? `#${reviewIssueNumber} · Check status` : repo.plan.state === "ok" ? "No sampled issues" : "Issues unavailable",
           state: blocked ? "attention" : undefined,
         },
         review: { label: pull ? `PR #${pull.number}` : releasedPullUrl ? `Released PR #${releasedPullNumber}`
@@ -57,7 +67,7 @@ export function ProjectMapPanel({
     >
       {station === "work" && (
         <>
-          <h2>{issue ? issue.title : "Choose what to work on"}</h2>
+          <h2>{issue ? issue.title : unlistedIssue ? `Check issue #${reviewIssueNumber}` : "Choose what to work on"}</h2>
           {issues.length > 0 && (
             <label className="project-map-field">
               Open issues in the latest sample
@@ -69,9 +79,10 @@ export function ProjectMapPanel({
               </select>
             </label>
           )}
-          {issue ? (
+          {reviewIssueNumber ? (
             <>
-              {blocked && (
+              {unlistedIssue && <p>This number comes from the map link. Check the issue on GitHub for its current status.</p>}
+              {issue && blocked && (
                 <p>Blocked {issue.blockers.length ? `· ${issueCountLabel(issue.blockers.length, "recorded dependency")}` : "by a source label"}.{issue.blockers.map((entry) => (
                   <span key={entry.repository + entry.number}>{" "}{entry.url
                     ? <a href={entry.url}>{entry.repository} #{entry.number}</a>
@@ -79,23 +90,17 @@ export function ProjectMapPanel({
                 ))}</p>
               )}
               <div className="project-map-actions">
-                <a className="project-map-primary" href={issue.url} target="_blank" rel="noreferrer">Open issue #{issue.number}</a>
+                <a className="project-map-primary" href={issueUrl} target="_blank" rel="noreferrer">Open issue #{reviewIssueNumber}</a>
                 <button type="button" onClick={(event) => {
                   const map = event.currentTarget.closest(".project-map");
-                  onNavigate("handoff", issue.number);
+                  onNavigate("handoff", reviewIssueNumber);
                   map?.querySelector<HTMLButtonElement>('[data-map-station="handoff"]')?.focus();
                 }}>Hand off this issue</button>
                 {focusDecisionHref && <a href={focusDecisionHref}>Set project focus</a>}
               </div>
-              {issueReceipt && <p className="project-map-meta">
-                {issueReceipt.stage === "verified" ? "Live check recorded" : "Deployment recorded"}
-                {" · "}<a href={issueReceipt.url} target="_blank" rel="noreferrer">{issueReceipt.title}</a>
-                {releasedPullUrl && <>{" · "}
-                  <a href={releasedPullUrl} target="_blank" rel="noreferrer">PR #{releasedPullNumber}</a>
-                </>}
-              </p>}
+              {receipt}
             </>
-          ) : <p>{repo.plan.state !== "ok" ? repo.plan.reason : unlistedIssue ? `#${issueNumber} is outside the latest sample. Choose a listed issue or open the repository to find it.` : "The latest read found no open issues in its sample."}</p>}
+          ) : <p>{repo.plan.state !== "ok" ? repo.plan.reason : "The latest read found no open issues in its sample."}</p>}
           <p className="project-map-meta">Issue selection follows this map’s address. Project focus is saved in Decisions.</p>
         </>
       )}
@@ -110,10 +115,7 @@ export function ProjectMapPanel({
           ) : <p>{repo.openPullRequests.state === "ok"
             ? reviewIssueNumber ? "No open pull request is linked to this issue in the latest sample." : "No open pull requests in the latest sample."
             : repo.openPullRequests.reason}</p>}
-          {releasedPullUrl && <div className="project-map-actions">
-            <a className={pull ? undefined : "project-map-primary"} href={releasedPullUrl}>Review released PR #{releasedPullNumber}</a>
-            {issueReceipt && <a href={issueReceipt.url}>Read its release receipt</a>}
-          </div>}
+          {receipt}
           <div className="project-map-actions"><a href={repo.links.pullRequests}>View all repository pull requests</a></div>
         </>
       )}
@@ -136,12 +138,18 @@ export function ProjectMapPanel({
       )}
       {station === "handoff" && (
         <>
-          <h2>{issue ? `Hand off #${issue.number}` : "Hand off project work"}</h2>
-          {brief && issue ? (
+          <h2>{reviewIssueNumber ? `Hand off #${reviewIssueNumber}` : "Hand off project work"}</h2>
+          {brief && reviewIssueNumber ? (
             <>
-              <p>Paste this into your chosen agent. It can use its existing GitHub access. Its results stay with the linked issue or pull request.</p>
-              <CopyProjectBrief key={issue.number} brief={brief}
-                fileName={`${repo.repository.split("/").at(-1)}-issue-${issue.number}.md`} />
+              {receipt}
+              <p>
+                <a href={issueUrl} target="_blank" rel="noreferrer">Open issue #{reviewIssueNumber}</a>
+                {unlistedIssue && " · Outside the current sample. Confirm the issue and its status on GitHub first."}
+                {!receipt && " · No matching release in this view."}
+              </p>
+              <p>Give the brief to your agent using its existing access. Copying starts no job. Reload this page for recent release evidence.</p>
+              <CopyProjectBrief key={reviewIssueNumber} brief={brief}
+                fileName={`${repo.repository.split("/").at(-1)}-issue-${reviewIssueNumber}.md`} />
             </>
           ) : <p>Choose an issue from the project sample to prepare an agent brief.</p>}
           <div className="project-map-actions">
