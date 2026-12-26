@@ -9,7 +9,7 @@ export const composerShareArtwork = {
   path: '/brand/campaign/maestro-make-an-app-20261203.png',
   alt: 'Maestro. Make an app you own. Large black type on signature orange.',
 };
-const ready = campaignCard('ready', 'Even your grandma should be able to get started. An older woman wearing orange glasses works at her laptop.', '20261203');
+const ready = campaignCard('ready', 'Even your grandma should be able to get started. With AI agents on Cloudflare. An older woman wearing orange glasses works at her laptop.', '20261203');
 const init = campaignCard('init', 'Describe your app in plain English. An orange sketch on a laptop turns into a simple list.', '20261203');
 const firstApp = campaignCard('first-app', 'What would make your Saturday easier? A smartphone shows a warmly lit market stall.', '20261203');
 export const shareGalleryArtwork = {

@@ -2,6 +2,16 @@
 
 Approved by MP on 22 October 2026. This record accompanies the supplied source files, the editable vector and the shipped derivatives. The icon and campaign artwork are MP-supplied; the square and vertical campaign cards are deliberate reflows of the same approved copy, not new art direction. The icon's sampled orange `#fc5b05` is the canonical brand orange. The supplied campaign master uses a nearby orange; exported derivatives are colour-corrected to the icon orange, while the supplied master is retained unchanged.
 
+## What the mark means
+
+App Composer lets you join independent apps and keep their source. The two blocks on the left feed one working app on the right. Start with what a visitor can make and keep. Leave the setup steps on the page.
+
+> Even your grandma should be able to get started with AI agents on Cloudflare.
+
+That’s the goal behind [Get Ready](https://composer.loftwah.com/ready). Choose **Set up my first agent** for the computer setup guide. The first project can be a Hello page on your own Cloudflare account. Keep “should” in the copy until the [newcomer trial](https://github.com/loftwah/app-composer/issues/425) establishes what someone can complete unaided.
+
+Maestro runs on App Composer. Use the orange product card for App Composer in the portfolio. Use the [page artwork](../../../src/lib/site-share-artwork.mjs) for Maestro, Get Ready and Init. See the [rendered comparisons](../../evidence/brand-20261226/README.md) before changing either.
+
 ## Supplied masters
 
 | File | SHA-256 | Notes |
@@ -27,7 +37,7 @@ Shipped derivatives:
 - `src/assets/composer-icon-20261022b-96.png.bin` for the server-rendered stack card
 - `extension/icon.png` (128 × 128)
 
-The icon is used by the header, favicon links, manifest, launcher, extension and generated content projects. Independent mini-app identities are unchanged.
+The Maestro header, launcher and SVG favicon use the blue treatment in `maestro-ink.svg`. The PNG favicons, touch icon, manifest, extension and independent apps’ App Composer return links use the orange treatment. Each app keeps its own icon.
 
 ## Campaign assets
 
@@ -40,7 +50,7 @@ Source files: `.artwork/campaign/php2shell-square.html`, `.artwork/campaign/php2
 | `public/brand/campaign/php2shell-australia-20261022b-1080x1920.jpg` | 1080 × 1920 | Vertical social card. Deliberate reflow of the approved copy. |
 | `public/brand/campaign/php2shell-australia-20261022b-1200x630.webp` and smaller widths | 1200/800/480 wide | Responsive in-page landscape artwork. |
 | `public/brand/campaign/php2shell-australia-20261022b-1080x1080.webp` | 1080 × 1080 | Mobile in-page artwork. |
-| `public/brand/campaign/product-og-20261022b.jpg` | 1200 × 630 | Product-focused homepage and default sharing card. |
+| `public/brand/campaign/product-og-20261022b.jpg` | 1200 × 630 | App Composer product card for Woodhouse. Maestro has its own homepage card. |
 | `public/brand/campaign/product-og-20261022b.png` | 1200 × 630 | Editable-render source for the product card. |
 | `public/brand/campaign/product-x-banner-20261022b.jpg` | 1500 × 500 | Product X profile banner. Keeps the lockup, headline and URL inside the central crop and away from the avatar overlap. |
 | `public/brand/campaign/product-x-banner-20261022b.png` | 1500 × 500 | Editable-render source for the X banner. |
