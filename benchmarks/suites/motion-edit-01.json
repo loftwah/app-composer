@@ -29,8 +29,10 @@
     }
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "Run the local comparison to record the checks."
+    "status": "recorded",
+    "file": "benchmarks/results/motion-edit-01.json",
+    "source": "1062755a1a426eb2c8e4e0bc3d7677205e4be81d",
+    "recordedAt": "2026-12-26T02:04:39.075Z"
   },
   "limits": [
     "One matched pair in HyperFrames 0.10.70. No hosted inference, human preference study or comparison between engines.",
