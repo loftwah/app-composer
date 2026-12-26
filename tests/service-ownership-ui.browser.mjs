@@ -65,6 +65,7 @@ const beta = {
   app: "Tides",
   environment: "preview",
   target: "weather",
+  bindings: [],
   version: 2,
   status: "current",
   assignment: {
@@ -183,7 +184,7 @@ for (const [engine, width] of [
             : "textbox",
         { name, exact: true },
       );
-    const album = "Harbour · port · production";
+    const album = "Harbour · Harbour / launch · production · alpha";
     async function capture(name) {
       assert.equal(
         await p.evaluate(
@@ -279,8 +280,9 @@ for (const [engine, width] of [
     await section.getByText(/Could not confirm the current contacts/).waitFor();
     assert.equal(files.length, 1);
     forbidden = false;
+    assert.match(await section.innerText(), /You \(owner\)/);
     await capture("detail");
-    await click("Tides · weather · preview");
+    await click("Tides · preview · beta");
     await click(album);
     stale = true;
     await click("Edit assignment");

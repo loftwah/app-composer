@@ -59,12 +59,16 @@ const actions: CSSProperties = {
 };
 const endpoint = "/_emdash/api/plugins/composer-stacks/serviceOwnership";
 const serviceName = (s: Service) =>
-  [s.app, s.target, s.environment].join(" · ");
+  s.source === "resource"
+    ? [s.app, s.bindings[0], s.environment, s.id.slice("resource:".length)]
+        .filter(Boolean)
+        .join(" · ")
+    : [s.app, s.target, s.environment].join(" · ");
 function member(c: ServiceCatalogue, id?: string | null) {
   if (!id) return "Not assigned";
   const found = c.members.find((m) => m.id === id);
   return found
-    ? found.name + " (" + found.role + ")"
+    ? (found.id === c.viewerId ? "You" : found.name) + " (" + found.role + ")"
     : "Former or unavailable member";
 }
 function describe(c: ServiceCatalogue, a: Assignment, key: keyof Assignment) {
@@ -558,6 +562,8 @@ function ServiceDetail({
           {s.source === "grant" ? "Agent grant" : "Resource inventory"} ·{" "}
           <code>{s.id}</code>
         </dd>
+        <dt>Target</dt>
+        <dd>{s.target || "Unknown"}</dd>
         <dt>Account</dt>
         <dd>{s.account || "Unknown"}</dd>
         <dt>Recorded state</dt>
@@ -708,7 +714,8 @@ function Editor({
           </option>
           {c.members.map((m) => (
             <option key={m.id} value={m.id}>
-              {m.name} · {m.role} · {m.id}
+              {m.id === c.viewerId ? "You" : m.name} · {m.role}
+              {m.name !== m.id ? " · " + m.id : ""}
             </option>
           ))}
         </select>
