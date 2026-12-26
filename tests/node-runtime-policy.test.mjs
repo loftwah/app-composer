@@ -40,3 +40,15 @@ test("development pins, manifests and the local runtime gate agree", () => {
     assert.equal(isSupportedNode(previous.join(".")), false);
   }
 });
+
+import { readyNodeMinimums, readyNodeLabel } from "../src/lib/ready-node.mjs";
+
+test("the first-agent guide names precisely the adapter's lowest supported patches", () => {
+  assert.deepEqual(readyNodeMinimums, ["22.23.5", "24.22.3", "26.13.1"]);
+  for (const minimum of readyNodeMinimums) {
+    assert(readyNodeLabel.includes(minimum + "+"));
+    assert(isSupportedNode(minimum));
+    const [major, minor, patch] = minimum.split(".").map(Number);
+    assert(!isSupportedNode([major, minor, patch - 1].join(".")));
+  }
+});
