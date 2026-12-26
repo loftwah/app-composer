@@ -1,6 +1,10 @@
 # Maestro
 
-Maestro is an open-source platform for creating, shipping and running projects with AI agents. It brings together creative tools, reusable building blocks and production infrastructure so people can direct the work and keep control of what they make.
+Maestro is an open-source platform for creating, shipping and running projects with AI agents. Use the full stack with a WordPress-style editor (EmDash), a backend on Cloudflare Workers, a D1 database and R2 file storage. Or keep your own frontend and connect just the service you need.
+
+For example, [Guestbook](https://github.com/loftwah/app-composer-guestbook) can take postcards, hold them for review and show the approved ones on your site. If you use TanStack or Effect UI, your agent can wire that API into your existing frontend. You can deploy Guestbook from its own repository and moderate it from its own studio, even after you stop using Maestro. [Add it to an existing app](https://maestro.loftwah.com/creator-hub#prompt-add) · [See what you keep](https://maestro.loftwah.com/creator-hub#own)
+
+Try the [browser noticeboard](https://maestro.loftwah.com/jobs/first-app#try) for free. When you deploy to your own Cloudflare account, some apps fit the free tier. Workers Paid starts at US$5 per month per account, with extra charges for usage above the included amounts. [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)
 
 ## Origins: from Woodhouse to App Composer
 
