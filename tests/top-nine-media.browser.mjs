@@ -143,7 +143,16 @@ for (const [engine, width] of [
     assert(!approved.equals(textOnly));
     await p.click("[data-copy]");
     const url = await p.evaluate(() => window.copied);
-    assert(url.startsWith(origin));
+    // Maestro can hand this route to Composer's canonical editor.
+    const editor = new URL(p.url());
+    if (editor.origin !== origin) {
+      assert.equal(origin, "https://maestro.loftwah.com");
+      assert.equal(editor.origin, "https://composer.loftwah.com");
+    }
+    assert.equal(editor.pathname, "/top-nine");
+    assert.equal(new URL(url).origin, editor.origin);
+    assert.equal(new URL(url).pathname, editor.pathname);
+    assert.match(new URL(url).hash, /^#result=/);
     const recipient = await browser.newPage();
     await recipient.goto(url);
     await recipient.waitForFunction(
