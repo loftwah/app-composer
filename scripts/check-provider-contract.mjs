@@ -22,7 +22,7 @@ try {
   const load = (file) => import(pathToFileURL(join(directory, file)).href);
   for (const [file, digest] of Object.entries({
     "item-provider.ts":
-      "acc8ae4da551924602b480d15023e6df1eddeb4dcc4c08bb8479441f4beebed6",
+      "aa67032d94cdcac56490f5986e7a42ab8eadaf9e91d380d07e4976dda7af84b3",
     "card-view.ts":
       "0e8de0e57ef798aa8506da40743580a6aadde796487a8f90bd2a1864f48e23b8",
   })) {
@@ -38,9 +38,9 @@ try {
     );
     writeFileSync(join(directory, file), source, { flag: "wx" });
   }
-  const { providerItems, resolveCard } = await load("item-provider.ts");
+  const { providerItems, resolveCard, resolvePublicCards } = await load("item-provider.ts");
   const { cardDestination } = await load("card-view.ts");
-  await exercise(providerItems, resolveCard, cardDestination);
+  await exercise(providerItems, resolveCard, resolvePublicCards, cardDestination);
   console.log(
     "Field Notes passed discovery, revision, open and withdrawal against Linkarooie " +
       pin.commit,
@@ -49,7 +49,7 @@ try {
   rmSync(directory, { recursive: true, force: true });
 }
 
-async function exercise(providerItems, resolveCard, cardDestination) {
+async function exercise(providerItems, resolveCard, resolvePublicCards, cardDestination) {
   const origin = "https://notes.example.invalid";
   const provider = manifest.id;
   const [operation] = manifest.agentCapabilities.operations;
@@ -77,6 +77,7 @@ async function exercise(providerItems, resolveCard, cardDestination) {
         assert.equal(request.redirect, "manual");
         assert.equal(request.headers.has("authorization"), false);
         assert.equal(request.headers.has("cookie"), false);
+        assert.equal(request.headers.has("Guestbook-Item-Ids"), false);
         if (request.url === origin + path)
           return Response.json({
             contract: 1,
@@ -114,6 +115,18 @@ async function exercise(providerItems, resolveCard, cardDestination) {
   assert.equal(second.title, current.title);
   assert.equal(second.image, current.image);
   assert.equal(reads, 3);
+  // Large profiles still use the generic item contract for Field Notes.
+  const cards = Array.from({ length: 32 }, (_, index) => ({
+    ...card,
+    id: "feature-" + index,
+  }));
+  const visible = await resolvePublicCards(env, cards);
+  assert.deepEqual(visible.map((entry) => entry.title), cards.map(() => current.title));
+  current = { ...current, visibility: "hidden" };
+  assert.deepEqual(await resolvePublicCards(env, cards), cards.map(() => null));
+  current = item;
+  const reopened = await resolvePublicCards(env, cards);
+  assert.equal(reopened[0].image, item.image);
   for (const change of [
     { visibility: "hidden" },
     { contract: 2 },
