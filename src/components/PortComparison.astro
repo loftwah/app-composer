@@ -6,10 +6,10 @@ const cents = (amount:number, count:number) => count ? (amount*100/count).toFixe
 <section id="rescore" aria-label="Compare Port runs" data-port>
   <div class="settings">
     <label>Tasks in the run
-      <select data-seats><option value="10">Ten tasks</option><option value="1">One task</option></select>
+      <select disabled data-seats><option value="10">Ten tasks</option><option value="1">One task</option></select>
     </label>
     <label>Count a pass when
-      <select data-rule><option value="reported">Port accepts it</option><option value="strict">All tests pass too</option></select>
+      <select disabled data-rule><option value="reported">Port accepts it</option><option value="strict">All tests pass too</option></select>
     </label>
   </div>
   <p role="status" data-verdict>Port accepted nine of ten pull-fleet tasks.</p>
@@ -49,6 +49,7 @@ const cents = (amount:number, count:number) => count ? (amount*100/count).toFixe
         "Port accepted nine of ten pull-fleet tasks.";
     }
     root.addEventListener("change",()=>render(root));
+    seats.disabled = rule.disabled = false;
     render(root);
   }
 </script>

@@ -26,7 +26,7 @@ for (const [engine, width] of [
     );
     await page.goto(origin + "/articles", { waitUntil: "domcontentloaded" });
     await page.locator('a[href="/articles/port-fleet"]').first().click();
-    await page.waitForSelector("[data-port]");
+    await page.waitForSelector("[data-port] [data-rule]:enabled");
     const cover = page.locator('meta[property="og:image"]');
     const src = await cover.getAttribute("content");
     const size = await page.evaluate(
@@ -36,7 +36,7 @@ for (const [engine, width] of [
         await img.decode();
         return [img.naturalWidth, img.naturalHeight];
       },
-      new URL(new URL(src, origin).pathname, origin).href,
+      new URL(new URL(src, page.url()).pathname, page.url()).href,
     );
     assert.deepEqual(size, [1200, 630]);
     const view = page.locator("[data-port]");
