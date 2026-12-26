@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Tide Pool · Three moving postcards" description="Light up a microscopic reef, tilt a planet’s rings or move the sun across a mountain lake. Take a still or keep the editable scene." shareImage="/share/tide-pool.png" shareAlt="Three glowing, translucent organisms in deep blue water.">
+ <article id="pool">
+  <a href="/share">← Share</a>
+  <h1>Tide Pool</h1>
+  <p>Choose a scene. Drag the light, find a frame and save it as artwork.</p>
+  <div class="choices">
+   <button type="button" data-pool="reef" aria-pressed="true" title="Three luminous shells in dark water">Glass reef</button>
+   <button type="button" data-pool="transit" aria-pressed="false" title="A moon circling a ringed planet">Transit</button>
+   <button type="button" data-pool="ridge" aria-pressed="false" title="A pink sky reflected in a mountain lake">Afterglow</button>
+  </div>
+  <canvas width="1200" height="630" id="pool-view" role="img" aria-label="Three luminous shells in dark water" hidden></canvas>
+  <img width="1200" height="630" id="pool-still" src="/share/tide-pool.png" alt="Three translucent organisms outlined in light." />
+  <div class="settings">
+    <label>Time <span id="pool-frame">0.00 s</span><input id="pool-time" type="range" min="0" max="6" step=".001" value="0" /></label>
+    <label>Light <input id="pool-light" type="range" min="0" max="100" value="42" /></label>
+    <label>Seed <span id="pool-number">23</span><input id="pool-seed" type="range" min="1" max="99" value="23"/></label>
+  </div>
+  <div class="choices">
+    <button id="pool-play" type="button">Play loop</button>
+    <button id="pool-reset" type="button">Reset</button>
+    <button id="pool-save" type="button">Save PNG</button>
+    <a href="/share/tide-pool.zip" download>Get editable scenes</a>
+  </div>
+  <p role="status" id="pool-status"></p>
+  <details>
+   <summary>What changes in each scene?</summary>
+   <p><strong>Glass reef.</strong> The small chambers repeat around a circle. Move the light and the highlights slide across them. The colours come from the angle between the surface and the light.</p>
+   <p><strong>Transit.</strong> Tilt the rings by changing the light control. Watch the moon cross behind the planet. The far side of the ring disappears wherever the planet covers it.</p>
+   <p><strong>Afterglow.</strong> Move the sun across the lake. The trees move faster than the distant peaks. Below the shoreline, a second view of the sky breaks into strips as the water ripples.</p>
+   <p>Every loop lasts six seconds. The seed changes the pattern. Unzip the download and open <code>index.html</code> to play offline. The three fragment shaders are plain text. The editor runs only the bundled code.</p>
+   <p>For a profile card, save a frame and open the PNG in <a href="/launch-kit">Launch Kit</a>. All edits here stay on your device.</p>
+  </details>
+ </article>
+</Base>
+<style>
+ #pool{max-width:960px;margin:auto;padding:1rem 0 3rem}
+ h1{font-size:clamp(2.3rem,7vw,4.4rem);letter-spacing:-.045em;margin:.35em 0 0;line-height:1}
+ canvas,img{width:100%;height:auto;border-radius:16px;background:#081a28}
+ [hidden]{display:none!important}
+ .choices{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin:1rem 0}
+ button,.choices a{min-height:44px;padding:.65rem .9rem;border-radius:2rem;font:inherit;font-weight:650}
+ button{cursor:pointer;background:transparent;border:1px solid currentColor;color:inherit}
+ button[aria-pressed=true],#pool-save{background:#9ff8dd;color:#0f2634;border:1px solid #286c60}
+ .settings{display:grid;grid-template-columns:2fr 1fr 1fr;gap:1rem;margin-top:.7rem}
+ label{min-width:0;font-weight:650}
+ span{float:right;font-variant-numeric:tabular-nums}
+ input{display:block;box-sizing:border-box;min-height:44px;margin:0;width:100%;accent-color:#248e86}
+ details{max-width:68ch}summary{cursor:pointer;font-weight:700;padding-block:.8rem}
+ @media(max-width:600px){.settings{grid-template-columns:1fr 1fr;gap:.25rem .9rem}label:first-child{grid-column:1/-1}.choices button{font-size:.94rem;padding-inline:.7rem}}
+</style>
+<script>
+ import {startPool} from '../../lib/tide-pool/player.mjs';
+ import reef from '../../lib/tide-pool/reef.frag?raw';
+ import transit from '../../lib/tide-pool/transit.frag?raw';
+ import ridge from '../../lib/tide-pool/ridge.frag?raw';
+ startPool(document.querySelector('#pool'),{reef,transit,ridge});
+</script>
