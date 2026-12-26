@@ -26,6 +26,20 @@ for (const [engine, w] of [
     await p.goto(url, { waitUntil: "domcontentloaded" });
     await p.locator("[data-spin-hub]:enabled").waitFor();
     await edit();
+    // In a light editor the wheel’s white play controls disappear on the list.
+    for (const colorScheme of ["light", "dark"]) {
+      await p.emulateMedia({ colorScheme });
+      const remove = p.locator(".choice-list li > button:visible").first();
+      await remove.waitFor();
+      assert.ok(
+        await remove.evaluate(
+          (button) =>
+            getComputedStyle(button).color ===
+            getComputedStyle(button.parentElement).color,
+        ),
+        colorScheme + " choice controls inherit the row colour",
+      );
+    }
     await p.click(".choice-editor summary");
     await p.fill(
       "textarea[name=paste]",
