@@ -306,6 +306,7 @@ export function useMiniapps() {
   };
   const upload = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (mutating.current) return;
     const form = event.currentTarget,
       values = new FormData(form),
       file = values.get("image") as File;
@@ -313,39 +314,76 @@ export function useMiniapps() {
       setMessage("Choose an image under 10 MB.");
       return;
     }
+    mutating.current = true;
+    setBusy(true);
+    setMessage("Preparing your photo…");
+    let changed = false;
+    const retain = () => {
+      changed = true;
+    };
+    form.addEventListener("input", retain);
+    form.addEventListener("change", retain);
+    let sent = false;
     try {
       const bitmap = await createImageBitmap(file);
-      const scale = Math.min(1, 1200 / bitmap.width, 1200 / bitmap.height),
-        canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      canvas
-        .getContext("2d")!
-        .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      bitmap.close();
+      const canvas = document.createElement("canvas");
+      try {
+        const scale = Math.min(1, 1200 / bitmap.width, 1200 / bitmap.height);
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        canvas
+          .getContext("2d")!
+          .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      } finally {
+        bitmap.close();
+      }
       const png = canvas.toDataURL("image/png").split(",")[1];
       if (png.length > 1400000) {
         setMessage("This image remains too large. Choose a smaller image.");
         return;
       }
-      if (
-        await act(
-          "guestbook",
-          "upload",
-          {
-            png,
-            caption: values.get("caption"),
-            author: values.get("author"),
-            consent: values.has("consent"),
-          },
-          "Photo submitted for review. Approve it when it is ready to publish.",
-        )
-      )
-        form.reset();
-    } catch {
-      setMessage(
-        "This image could not be prepared. Choose a supported image file.",
+      if (!form.isConnected) return;
+      if (changed || !new FormData(form).has("consent")) {
+        setMessage(
+          "Nothing sent. Check your changes and submit again when ready.",
+        );
+        return;
+      }
+      setMessage("Uploading your photo for review…");
+      sent = true;
+      await call(
+        "guestbook",
+        "upload",
+        {
+          png,
+          caption: values.get("caption"),
+          author: values.get("author"),
+          consent: values.has("consent"),
+        },
+        site,
       );
+      if (!changed) form.reset();
+      setMessage(
+        changed
+          ? "Photo submitted for review. Your newer edits are still here."
+          : "Photo submitted for review. Approve it when it is ready to publish.",
+      );
+      await reload();
+    } catch (error) {
+      setMessage(
+        !sent
+          ? "This image could not be prepared. Choose a supported image file."
+          : error instanceof Error &&
+              "code" in error &&
+              error.code === "INVALID"
+            ? error.message
+            : "Upload unconfirmed. Refresh apps and check the review list before sending again.",
+      );
+    } finally {
+      form.removeEventListener("input", retain);
+      form.removeEventListener("change", retain);
+      mutating.current = false;
+      setBusy(false);
     }
   };
   const addLink = async (event: SubmitEvent<HTMLFormElement>) => {
