@@ -93,7 +93,7 @@ test("the launcher registry is a complete, unique inventory with real routes", (
 test("every relative destination resolves to an authored Composer page", () => {
   const pages = new URL("../src/pages/", import.meta.url);
   const exists = route => {
-    const clean = route.split("#")[0].replace(/\/$/, "") || "/";
+    const clean = new URL(route, "https://composer.test").pathname.replace(/\/$/, "") || "/";
     if (clean === "/share/experiences/twenty-one-questions") return existsSync(new URL("share/experiences/[game].astro", pages)) && read("src/lib/share-experiences.ts").includes('"twenty-one-questions":');
     if (clean.startsWith("/_emdash/")) return true; // Native plugin pages, gated by EmDash.
     if (clean === "/leave-a-message") return read("src/pages/apps.astro").includes(clean);
@@ -206,6 +206,7 @@ test("independent apps include each play destination together without needing th
 
 test("renamed tasks remain findable by their previous names", () => {
   assert.equal(ranked("init")[0], "Create a site");
+  for (const term of ["gig","running order","event programme"]) assert.equal(ranked(term)[0], "Event programmes");
   assert.equal(ranked("content and form builder")[0], "Shape your content");
   assert.equal(ranked("follow-along tutorial")[0], "Follow the tutorial");
   assert.equal(ranked("explore app composer")[0], "Browse by task");
