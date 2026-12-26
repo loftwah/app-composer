@@ -1,0 +1,92 @@
+.arcade-episode {
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.arcade-episode summary {
+  padding-block: 0.75rem;
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 44px;
+}
+.arcade-episode .episode-body {
+  background: var(--sc-surface);
+  padding: 1rem;
+  border: 1px solid var(--sc-line);
+  border-radius: 12px;
+  min-width: 0;
+}
+.arcade-episode .episode-banner,
+.arcade-episode .episode-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: center;
+  gap: 1rem;
+}
+.arcade-episode .episode-columns {
+  align-items: start;
+}
+.arcade-episode :is(video, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  max-height: 62vh;
+  object-fit: contain;
+}
+.arcade-episode video {
+  background: #101834;
+}
+.arcade-episode nav {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.arcade-episode a {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  color: inherit;
+}
+.arcade-episode nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+}
+.arcade-episode :is(input, textarea, select, button) {
+  display: block;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--sc-line);
+  padding: 0.65rem;
+  min-height: 44px;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-block: 0.5rem 1rem;
+  border-radius: 0.4rem;
+}
+.arcade-episode :is(input, textarea, select) {
+  width: 100%;
+}
+.arcade-episode button {
+  cursor: pointer;
+}
+.arcade-episode .episode-run {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.75rem;
+  margin-block: 1rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--sc-line);
+}
+.arcade-episode .episode-run b {
+  grid-column: 2;
+  grid-row: 1/3;
+  align-self: center;
+}
+.arcade-episode .episode-copy {
+  white-space: pre-line;
+}
+.arcade-episode .episode-caption {
+  min-height: 3.2em;
+}
