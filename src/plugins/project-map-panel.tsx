@@ -135,7 +135,8 @@ export function ProjectMapPanel({
                 <a href={live.url}>Inspect live build</a>
               </div>
             </>
-          ) : check ? (
+          ) : <p>{repo.liveIdentity.state !== "ok" && repo.liveIdentity.reason}</p>}
+          {check && (
             <>
               <p>{check.next}</p>
               <div className="project-map-actions">
@@ -145,7 +146,7 @@ export function ProjectMapPanel({
               <p>Run this in the App Composer checkout</p>
               <code style={{ overflowWrap: "anywhere" }}>{check.command}</code>
             </>
-          ) : <p>{repo.liveIdentity.state !== "ok" && repo.liveIdentity.reason}</p>}
+          )}
         </>
       )}
       {station === "handoff" && (
