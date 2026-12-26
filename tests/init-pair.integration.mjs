@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   mkdirSync,
   mkdtempSync,
@@ -19,7 +19,11 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { reviewPairUpgrade } from "../src/lib/init-pair-recovery.mjs";
 import { validateSpec } from "../src/lib/spec.mjs";
-import { appConfigurationPatch } from "../src/lib/app-settings.mjs";
+import {
+  applyConfiguration,
+  configurationPlan,
+} from "../scripts/app-configuration.mjs";
+import { manageMiniapps } from "../src/lib/miniapp-admin.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const origin = "https://fictional.example.test";
@@ -54,7 +58,7 @@ function decode(text) {
   return spec;
 }
 
-async function load(dir, source, provider) {
+async function load(dir, source, provider, token) {
   const { id, commit, manifestDigest } = source;
   const repository =
     process.env[id.toUpperCase() + "_ROOT"] ||
@@ -75,9 +79,9 @@ async function load(dir, source, provider) {
       "public",
       "migrations",
     ],
-    { maxBuffer: 32 * 1024 * 1024 },
+    { maxBuffer: 32 * 1024 * 1024, stdio: "pipe" },
   );
-  execFileSync("tar", ["-xf", "-", "-C", path], { input });
+  execFileSync("tar", ["-xf", "-", "-C", path], { input, stdio: "pipe" });
   const manifest = JSON.parse(readFileSync(resolve(path, "app.manifest.json")));
   assert.equal(manifest.id, id);
   assert.equal(
@@ -104,7 +108,7 @@ async function load(dir, source, provider) {
   const objects = new Map();
   const env = {
     DB: { prepare },
-    OWNER_API_TOKEN: "fictional-" + id + "-owner-only",
+    OWNER_API_TOKEN: token,
     PUBLIC_ORIGIN: origin,
     MEDIA: {
       async put(key, data) {
@@ -158,18 +162,107 @@ async function load(dir, source, provider) {
   return { fetch, request, post, sqlite, path };
 }
 
+// Use exactly the consumer and operator contracts, with no HTTP transport.
+// All origins below are request labels. Only the two in-process services run.
+const adminOrigin = "https://composer.loftwah.com";
+const owners = new WeakMap();
 async function apply(pair, spec) {
-  for (const id of spec.apps) {
-    const patch = appConfigurationPatch(spec, id);
-    await pair[id].post("/api/config", patch);
-    const value = JSON.parse(
-      pair[id].sqlite
-        .prepare("SELECT value FROM settings WHERE id='config'")
-        .get().value,
+  const runtime = owners.get(pair);
+  const apps = spec.sources.map((source) => ({
+    ...source,
+    url: "https://" + source.id + ".loftwah.com",
+  }));
+  const plan = configurationPlan(spec, apps);
+  const pins = Object.fromEntries(apps.map((app) => [app.id, app.commit]));
+  const credential = (id) => runtime[id.toUpperCase() + "_OWNER_TOKEN"];
+  const check = (value) => {
+    for (const { id } of apps)
+      if (value.includes(credential(id)))
+        throw Error("Private local value in response.");
+  };
+  const snapshot = async (app, bindings) => {
+    const result = await manageMiniapps(
+      {
+        user: { id: "local-fixture", role: 50 },
+        input: { app, site: "operator", action: "snapshot" },
+        request: new Request(
+          adminOrigin + "/_emdash/api/plugins/composer-miniapps/read",
+          {
+            headers: { Origin: adminOrigin, "X-EmDash-Request": "1" },
+          },
+        ),
+      },
+      bindings,
+      pins,
     );
-    for (const key of Object.keys(patch))
-      assert.equal(value[key], patch[key], id + " did not preserve " + key);
-    assert.equal((await pair[id].request("/")).status, 200);
+    check(JSON.stringify(result));
+    return result;
+  };
+  for (const { id } of apps) {
+    const other = id === "guestbook" ? "showcase" : "guestbook";
+    let status;
+    const refused = await snapshot(id, {
+      ...runtime,
+      [id.toUpperCase() + "_OWNER_TOKEN"]: credential(other),
+      [id.toUpperCase()]: {
+        async fetch(request) {
+          const response = await pair[id].fetch(request);
+          if (new URL(request.url).pathname === "/" + id + "/api/export")
+            status = response.status;
+          return response;
+        },
+      },
+    });
+    assert.ok(!refused.ok && refused.code === "APP" && status === 401);
+  }
+  await applyConfiguration(plan, {
+    credential,
+    beforeWrite: ({ id }) =>
+      assert.ok(
+        owners.get(pair) === runtime &&
+          pair[id].fetch === runtime[id.toUpperCase()].fetch,
+      ),
+    async request(url, init) {
+      for (const { id, url: base } of apps) {
+        if (
+          url === base + "/build.json" ||
+          url === adminOrigin + "/" + id + "/build.json"
+        )
+          return pair[id].request("/build.json");
+        if (url === base + "/api/config" && init.method === "POST") {
+          const headers = new Headers(init.headers);
+          headers.set("Origin", origin);
+          const response = await pair[id].fetch(
+            new Request(origin + "/" + id + "/api/config", {
+              ...init,
+              headers,
+            }),
+          );
+          check(await response.clone().text());
+          return response;
+        }
+      }
+      throw Error("Unknown local service.");
+    },
+  });
+  for (const { id, configuration } of plan) {
+    const result = await snapshot(id, runtime);
+    assert.ok(
+      result.ok && result.revision === pins[id] && result.site === "operator",
+    );
+    const stored = pair[id].sqlite
+      .prepare("SELECT value FROM settings WHERE id='config'")
+      .get().value;
+    check(stored);
+    const value = JSON.parse(stored);
+    for (const [key, expected] of Object.entries(configuration))
+      assert.ok(
+        value[key] === expected && result.config[key] === expected,
+        id + " did not preserve " + key,
+      );
+    const page = await pair[id].request("/");
+    assert.equal(page.status, 200);
+    check(await page.text());
   }
   for (const card of spec.cards) {
     const prior = pair.showcase.sqlite
@@ -195,11 +288,20 @@ async function withPair(spec, action) {
   const dir = mkdtempSync(resolve(parent, "init-pair-"));
   const pair = {};
   try {
-    for (const source of spec.sources)
-      pair[source.id] = await load(dir, source, pair.guestbook);
+    const runtime = { PUBLIC_ORIGIN: adminOrigin };
+    for (const source of spec.sources) {
+      const token = randomBytes(32).toString("hex");
+      const binding = source.id.toUpperCase();
+      const service = await load(dir, source, pair.guestbook, token);
+      pair[source.id] = service;
+      runtime[binding] = { fetch: service.fetch };
+      runtime[binding + "_OWNER_TOKEN"] = token;
+    }
+    owners.set(pair, runtime);
     await apply(pair, spec);
     await action(pair);
   } finally {
+    owners.delete(pair);
     for (const app of Object.values(pair)) app.sqlite.close();
     rmSync(dir, { recursive: true, force: true });
   }
@@ -442,7 +544,10 @@ async function browserTest(url) {
             ],
             { encoding: "utf8" },
           );
-          assert.match(outcome, /Verified both local app handlers/);
+          assert.match(
+            outcome,
+            /Both apps refused the other key\. .*Temporary state discarded\./,
+          );
         } finally {
           rmSync(files, { recursive: true, force: true });
         }
@@ -505,10 +610,10 @@ if (process.argv[2] === "--handoff") {
       const initial = count();
       await apply(pair, target);
       assert.equal(count(), initial);
-      console.log(
-        "Verified both local app handlers, configuration readback and repeated link application. Temporary state discarded. No deployment.",
-      );
     });
+    console.log(
+      "Verified both local app handlers. Native admin read the saved settings for each app with its temporary key. Both apps refused the other key. Repeated link application passed. Temporary state discarded. No deployment.",
+    );
   } catch (error) {
     console.error(
       error instanceof HandoffError
