@@ -3219,3 +3219,49 @@ test("Command Centre can return to the same filtered issue results", () => {
     view: "priorities", repo: repository, issueStatus: "all", issuePage: "1",
   });
 });
+
+test("a signed-in map can recover a public owner receipt during shared GitHub exhaustion", async () => {
+  const url = "https://github.com/loftwah/app-composer/issues/11";
+  const valid = {
+    url: url + "#issuecomment-8080066508", authorAssociation: "OWNER", isMinimized: false,
+    createdAt: ago(1),
+    body: `### PRODUCTION_VERIFIED · Returned brief\n\n- Production serves [source](https://github.com/${repository}/commit/${headSha("a")}) for [#1789](https://github.com/${repository}/issues/1789).`,
+  };
+  const ledger = {
+    nameWithOwner: repository, visibility: "PUBLIC", isArchived: false,
+    issue: { url, comments: { nodes: [
+      valid,
+      { ...valid, url: url + "#issuecomment-8080066509", isMinimized: true },
+      { ...valid, url: url + "#issuecomment-8080066510", authorAssociation: "MEMBER" },
+      { ...valid, url: url + "#issuecomment-8080066511", createdAt: ago(8) },
+      { ...valid, url: url.replace("11", "12") + "#issuecomment-8080066512" },
+    ] } },
+  };
+  async function run(data, token = "fictional-reader", status = 403) {
+    const responses = baseResponses();
+    responses[`/repos/${repository}/issues/11/comments`] = () =>
+      json({}, { status, headers: { "x-ratelimit-remaining": status === 403 ? "0" : "4" } });
+    const calls = [];
+    responses["/graphql"] = (target, init) => { calls.push([target.href, init]); return json(data); };
+    const fixture = fixtureFetch(responses);
+    const report = await readCommandCentre({ repository, token, now: checkedNow, fetch: fixture.fetch });
+    assert.ok(fixture.requests.filter(({url}) => url.includes("/comments?")).every(({authorisation}) => !authorisation));
+    return { history: report.repo.receiptHistory, calls };
+  }
+  const { history, calls } = await run({ data: { repository: ledger } });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], "https://api.github.com/graphql");
+  assert.equal(calls[0][1].redirect, "manual");
+  assert.equal(calls[0][1].headers.Authorization, "Bearer fictional-reader");
+  assert.match(JSON.parse(calls[0][1].body).query, /comments\(last:20\)/);
+  assert.equal(history.state, "ok");
+  assert.deepEqual(history.items.map(({url, issues}) => [url,issues]), [[valid.url,[1789]]]);
+  for (const invalid of [
+    {data:{repository:{...ledger, visibility:"PRIVATE"}}},
+    {data:{repository:{...ledger, nameWithOwner:"example/other"}}},
+    {data:{repository:{...ledger, issue:{...ledger.issue,url:url+"2"}}}},
+    {data:{repository:ledger},errors:[{message:"untrusted"}]},
+  ]) assert.equal((await run(invalid)).history.state, "unknown");
+  assert.equal((await run({},null)).calls.length,0);
+  assert.equal((await run({},"fictional-reader",404)).calls.length,0);
+});

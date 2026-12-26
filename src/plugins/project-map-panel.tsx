@@ -145,7 +145,9 @@ export function ProjectMapPanel({
               <p>
                 <a href={issueUrl} target="_blank" rel="noreferrer">Open issue #{reviewIssueNumber}</a>
                 {unlistedIssue && " · Outside the current sample. Confirm the issue and its status on GitHub first."}
-                {!receipt && " · No matching release in this view."}
+                {!receipt && (repo.receiptHistory?.reason
+                  ? <> · {repo.receiptHistory.reason} <a href="https://github.com/loftwah/app-composer/issues/11" target="_blank" rel="noreferrer">Check the release record</a></>
+                  : " · No matching release in this view.")}
               </p>
               <p>Give the brief to your agent using its existing access. Copying starts no job. Reload this page for recent release evidence.</p>
               <CopyProjectBrief key={reviewIssueNumber} brief={brief}
