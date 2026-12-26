@@ -24,15 +24,21 @@ export function StudioReleaseViewer() {
     setDate("");
   }
   async function open(file: File) {
-    clear();
-    const seq = sequence.current;
+    const seq = ++sequence.current;
+    setChecking(false);
     try {
       if (file.size > 32768) throw Error();
       const release = readRelease(await file.text());
-      if (seq === sequence.current) setRecord(release);
+      if (seq === sequence.current) {
+        clear();
+        setRecord(release);
+      }
     } catch {
       if (seq === sequence.current)
-        setStatus("Choose a Studio music release record up to 32 KiB.");
+        setStatus(
+          "Choose a Studio music release record up to 32 KiB." +
+            (r ? " The previous record is still open." : ""),
+        );
     }
   }
   async function check(file: File, digest: string) {
@@ -198,9 +204,9 @@ export function StudioReleaseViewer() {
             </>
           )}
           <p>
-            For Share, find the matching originals in{" "}
+            For Share, check the saved cover against published artwork in{" "}
             <a
-              href="https://maestro.loftwah.com/share/library"
+              href="https://maestro.loftwah.com/share/library#release-cover"
               target="_blank"
               rel="noreferrer"
             >

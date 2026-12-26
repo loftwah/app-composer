@@ -3,6 +3,7 @@ import {env} from 'cloudflare:workers';
 import type {D1Database} from '@cloudflare/workers-types';
 import {Grid2X2,List,Play,AudioLines,Link2,ArrowUpRight} from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
+import ShareReleaseMatch from "../../components/ShareReleaseMatch.astro";
 import ShareSections from '../../components/ShareSections.astro';
 import {listShareArtwork,nativeShareArtwork,SHARE_CATALOGUE_ORIGIN} from '../../lib/share-catalogue-asset.ts';
 import {artworkLabel,readArtworkCuration} from '../../lib/share-gallery.ts';
@@ -17,7 +18,8 @@ const owner=Astro.locals.user?.role===50;
 const params=Astro.url.searchParams;
 const get=(key:string)=>(params.get(key)??'').trim().slice(0,120);
 const [art,edits]=await Promise.all([listShareArtwork(),readArtworkCuration((env as unknown as {DB?:D1Database}).DB).catch(()=>[])]);
-const published=publishedMedia(art??nativeShareArtwork(),edits);
+const artwork=art??nativeShareArtwork();
+const published=publishedMedia(artwork,edits);
 const files=owner?[...new Set([...paths,...watchMediaPaths])].map(webFile):[];
 const all=owner && (get("source")==="files" || (get("category")==="Web files" && get("source")!=="published"))?files:owner && get("source")!=="published"?combinedMedia(published,files):published;
 const {items,total,counts,pages,page}=mediaPage(all,params);
@@ -41,6 +43,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
     <a href={href({category:"",source:'files'})} aria-current={get('source')==='files'?'page':undefined}>Web files ({files.length})</a>
     <a href="/share/library/coverage">Check release files</a>
   </nav>}
+  {owner && <ShareReleaseMatch artwork={artwork}/> }
   {!art && <p role="status">The external artwork catalogue is unavailable. Showing Maestro’s own media. <a href={href({})}>Retry</a></p>}
   <form role="search">
     <input name="q" type="search" aria-label="Search media" maxlength="120" value={get("q")} placeholder="Search files and tags"/>
