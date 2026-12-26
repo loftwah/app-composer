@@ -10,7 +10,7 @@ export async function withStartupRetry(response: Response) {
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   const loader =
-    /(<div id="emdash-boot-loader"[^>]*>[\s\S]*?<div class="loader-inner">\s*<div class="spinner"><\/div>\s*<p>[^<]*<\/p>)(?=\s*<\/div>)/;
+    /(<div id="emdash-boot-loader"[^>]*>[\s\S]*?<div class="loader-inner"[^>]*>\s*<div class="spinner"[^>]*><\/div>\s*<p\b[^>]*>[^<]*<\/p>)(?=\s*<\/div>)/;
   return new Response(
     html.replace(
       loader,

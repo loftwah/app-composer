@@ -44,3 +44,14 @@ test("errors, API output and pages without the loader are unchanged", async () =
     assert.equal(await r.text(), body);
   }
 });
+
+test("compiled Astro scope attributes keep the recovery link inside the boot loader", async () => {
+  const scoped = shell.replace(
+    /<(div|p)([^>]*)>/g,
+    "<$1$2 data-astro-cid-example>",
+  );
+  const result = await withStartupRetry(
+    new Response(scoped, { headers: { "content-type": "text/html" } }),
+  );
+  assert.match(await result.text(), /Reload this page/);
+});
