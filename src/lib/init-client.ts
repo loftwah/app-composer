@@ -24,6 +24,7 @@ const shareButton = document.querySelector<HTMLButtonElement>('#share-handoff')!
 const copyButton = document.querySelector<HTMLButtonElement>('#copy')!;
 const downloadButton = document.querySelector<HTMLButtonElement>('#download')!;
 const pageButton = document.querySelector<HTMLButtonElement>('#download-page')!;
+const editableButton = document.querySelector<HTMLButtonElement>('#download-editable')!;
 const trail=document.querySelector<HTMLTextAreaElement>('#page-trail')!;
 const activity=document.querySelector<HTMLDetailsElement>('#page-activity')!;
 const tryPage=document.querySelector<HTMLButtonElement>('#page-try')!;
@@ -39,6 +40,7 @@ function setTrail(text='') {
 }
 trail.addEventListener('input',()=>{
  revision++;dismissImport();clearHandoffStatus();
+ updateDraftStatus();
  example.hidden=!!trail.value;
  pageError.textContent='';
 });
@@ -51,6 +53,7 @@ example.addEventListener('click',()=>{
 const canvas = document.querySelector<HTMLCanvasElement>('#page-canvas')!;
 const alt = document.querySelector<HTMLInputElement>('#page-alt')!;
 const pictureStatus = document.querySelector<HTMLElement>('#picture-status')!;
+alt.addEventListener('input',()=>{revision++;dismissImport();clearHandoffStatus();});
 let pictureId = 0, png = '', loadingPicture = false;
 let reviewed: {canvas:HTMLCanvasElement,png:string,alt:string}|undefined;
 function changePicture(next?:typeof reviewed) {
@@ -62,7 +65,8 @@ function changePicture(next?:typeof reviewed) {
  canvas.width = next?.canvas.width ?? 1;
  canvas.height = next?.canvas.height ?? 1;
  if(next) canvas.getContext('2d')!.drawImage(next.canvas,0,0);
- pictureStatus.textContent = next ? 'Picture ready. Download the HTML before leaving or changing drafts.' : '';
+ updateDraftStatus();
+ pictureStatus.textContent = next ? 'Picture ready. Download an editable copy before leaving or changing drafts.' : '';
  clearHandoffStatus();
 }
 document.querySelector('#page-clear')!.addEventListener('click',()=>{
@@ -89,7 +93,7 @@ document.querySelector<HTMLInputElement>('#page-file')!.addEventListener('change
   }
  }
 });
-const exportButtons = [shareButton, copyButton, downloadButton, pageButton, tryPage];
+const exportButtons = [shareButton, copyButton, downloadButton, pageButton, tryPage, editableButton];
 const workflowPanel = document.querySelector<HTMLElement>('#delivery-workflow')!;
 const workflowButton = document.querySelector<HTMLButtonElement>('#download-delivery-workflow')!;
 shareButton.hidden = typeof navigator.share !== 'function';
@@ -166,7 +170,7 @@ function updateDraftStatus(){
   draftStatus.textContent = 'Browser storage unavailable. Download your edits to keep them.';
   return;
  }
- draftStatus.textContent=!conflict.hidden?'Another tab changed the saved draft':savedDraftUnreadable?'Saved draft could not be loaded':savedSnapshot===null?'New draft · not saved yet':savedSnapshot===snapshot()?'Saved on this device':'Unsaved changes';}
+ draftStatus.textContent=!conflict.hidden?'Another tab changed the saved draft':savedDraftUnreadable?'Saved draft could not be loaded':savedSnapshot===null?'New draft · not saved yet':savedSnapshot===snapshot()?(png||trail.value?'Settings saved. Download an editable copy to keep the picture or clues.':'Saved on this device'):'Unsaved changes';}
 // The handoff changes with the draft and the assistance level, so its feedback
 // belongs beside the buttons that produce it and must not outlive that content.
 function clearHandoffStatus(){handoffStatus.textContent='';delete handoffStatus.dataset.state;}
@@ -467,7 +471,8 @@ workflowButton.addEventListener('click', () => {
 });
 document.querySelector('#page-close')!.addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>dialog.querySelector('iframe')!.removeAttribute('srcdoc'));
-function exportPage(preview:boolean) {
+const editableFormat='init.editable/1';
+function exportPage(preview:boolean, editable=false) {
  pageError.textContent='';
  exportAttempt++;
  clearHandoffStatus();
@@ -479,17 +484,23 @@ function exportPage(preview:boolean) {
   const html = spec.preset === 'hello'
     ? pocketPage(spec.config, [], picture, trail.value)
     : pocketPage(appConfiguration(spec, 'showcase'), spec.cards, picture, trail.value);
+  if(html.length-(picture?.png.length??0)>65536)throw Error('Shorten the page links or clues before downloading.');
   if(preview){
    dialog.querySelector('iframe')!.srcdoc=html;
    dialog.showModal();
    return;
   }
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
-  link.download = 'my-page.html';
+  const file=editable
+    ? new Blob([JSON.stringify({format:editableFormat,spec,picture,trail:trail.value})],{type:'application/json'})
+    : new Blob([html],{type:'text/html;charset=utf-8'});
+  if(file.size>4900000 || (editable && new Blob([JSON.stringify(spec)]).size>65536))
+    throw Error('Use a smaller picture or shorten your project notes.');
+  link.href = URL.createObjectURL(file);
+  link.download = editable ? 'my-editable-page.json' : 'my-page.html';
   try {
    link.click();
-   handoffStatus.textContent = 'Open my-page.html in your browser to check it before sharing. Nothing was published.';
+   handoffStatus.textContent = editable ? 'Import my-editable-page.json in Init to resume. Keep it private.' : 'Open my-page.html in your browser to check it before sharing. Nothing was published.';
   } finally {
    window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   }
@@ -497,6 +508,7 @@ function exportPage(preview:boolean) {
   pageError.textContent = handoffStatus.textContent = 'Could not prepare the page. ' + (error instanceof Error ? error.message : String(error));
  }
 }
+editableButton.addEventListener('click',()=>exportPage(false,true));
 pageButton.addEventListener('click',()=>exportPage(false));
 tryPage.addEventListener('click',()=>exportPage(true));
 downloadButton.addEventListener('click', () => {
@@ -522,11 +534,31 @@ importInput.addEventListener('change',async()=>{
  const file=importInput.files?.[0];if(!file)return;importInput.value='';
  const selectedRevision=++revision;dismissImport();message.textContent='Reading the selected spec…';
  try{
-  if(file.size>4900000 || (file.size>65536 && await file.slice(0,15).text()!=='<!doctype html>'))throw new Error('Choose a spec up to 64 KB or an Init HTML page up to 4.9 MB.');
+  if(file.size>4900000)throw Error('Choose an Init file up to 4.9 MB.');
   const text=await file.text();
   if(selectedRevision!==revision)return;
-  if (text.startsWith('<!doctype html>')) {
-   const {config,cards,picture,trail:clues} = recoverPocketPage(text);
+  const isPage=text.startsWith('<!doctype html>');
+  let copy;
+  if(!isPage){
+   try{copy=JSON.parse(text);}catch{throw Error('This file is not valid JSON. Choose an original download.');}
+  }
+  if (isPage || copy?.format!==undefined) {
+   let project:ReturnType<typeof validateSpec>|undefined;
+   if (!isPage) {
+    if(copy.format!==editableFormat || typeof copy.trail!=='string' ||
+       Object.keys(copy).some(k=>!['format','spec','picture','trail'].includes(k)) ||
+       new Blob([JSON.stringify(copy.spec)]).size>65536 ||
+       (copy.picture!==undefined && (typeof copy.picture?.png!=='string' || typeof copy.picture.alt!=='string')))
+      throw Error('Choose the original editable copy from Init.');
+    const checked=validateSpec(copy.spec);
+    if(!['hello','showcase'].includes(checked.preset))throw Error('Choose a Hello or Linkarooie page.');
+    project=checked;
+   }
+   // Rebuild from validated visitor fields. Never interpret imported markup as a document.
+   const content=project ? pocketPage(
+     project.preset==='hello' ? project.config : appConfiguration(project,'showcase'),
+     project.preset==='hello' ? [] : project.cards,copy.picture,copy.trail) : text;
+   const {config,cards,picture,trail:clues} = recoverPocketPage(content);
    if(picture) {
     const preview=document.createElement('canvas');
     const bytes=Uint8Array.from(atob(picture.png.split(',')[1]),c=>c.charCodeAt(0));
@@ -537,19 +569,19 @@ importInput.addEventListener('change',async()=>{
     if(selectedRevision!==revision)return;
     reviewed={canvas:preview,png:data,alt:picture.alt};
    }
-   reviewedTrail=clues??'';
+   reviewedTrail=project ? copy.trail : clues??'';
    const preset = cards.length ? 'showcase' : 'hello';
    const apps = presets[preset].apps;
-   const restored = validateSpec({...firstSignalStarter, preset, apps, config:{...config,layout:'grid'}, cards,
+   const restored = project ?? validateSpec({...firstSignalStarter, preset, apps, config:{...config,layout:'grid'}, cards,
     sources:selectedSources(apps), decisions:{goal:preset}});
-   reviewCandidate(restored, 'Check this page before loading it.', 'Load page',
+   reviewCandidate(restored, 'Check this page before loading it.', project ? 'Load editable copy' : 'Load page',
     [config.title, config.intro, ...(clues ? [clues] : []), ...(picture ? [picture.alt || "Includes a decorative picture"] : []), ...cards.map(c=>c.title+' → '+c.url),
-     'Preview only. Project settings stay out of the HTML file.'].join(' · '));
+     project ? [project.preset==='hello'?'Hello':'Linkarooie',project.config.title,project.deployment.mode,project.deployment.hostname,project.delivery.profile,project.delivery.runner,project.projectDirection?'Includes creative direction':'',project.maintenance?.task,'Loading does not deploy or save.'].filter(Boolean).join(' · ') : 'Preview only. Project settings stay out of the HTML file.'].join(' · '));
    importReview.scrollIntoView({block:'center',behavior:'instant'});
    return;
   }
-  let spec:unknown;
-  try{spec=JSON.parse(text);}catch{throw new Error('This file is not valid JSON. Choose a saved spec or a Hello config.json.');}
+  if(file.size>65536)throw Error('Choose a spec up to 64 KB or an original Init download.');
+  const spec:unknown=copy;
   // Hello exports only the three editable fields. Never inherit deployment or delivery from the file.
   if (spec && typeof spec === 'object' && !Array.isArray(spec) && !('version' in spec)) {
    if (!('title' in spec && 'intro' in spec && 'theme' in spec) || Object.keys(spec).length !== 3) {
@@ -573,7 +605,7 @@ importInput.addEventListener('change',async()=>{
 });
 document.querySelector('#replace-import')!.addEventListener('click',()=>{
  if(!pendingImport)return;
- const candidate=pendingImport;const photo=reviewed;const clues=reviewedTrail;revision++;dismissImport();fill(candidate);setTrail(clues);changePicture(photo);goal.value=value('preset');edited();show();previewRecommendation();message.textContent=clues||photo?'Download the HTML page to keep its clues and picture.':'Draft loaded into the form. Choose Save draft to keep it on this device.';(form.elements.namedItem('title') as HTMLInputElement).focus();
+ const candidate=pendingImport;const photo=reviewed;const clues=reviewedTrail;revision++;dismissImport();fill(candidate);setTrail(clues);changePicture(photo);goal.value=value('preset');edited();show();previewRecommendation();message.textContent=clues||photo?'Download an editable copy to keep the settings, clues and picture.':'Draft loaded into the form. Choose Save draft to keep it on this device.';(form.elements.namedItem('title') as HTMLInputElement).focus();
 });
 document.querySelector('#cancel-import')!.addEventListener('click',()=>{revision++;dismissImport();message.textContent='Kept your current draft.';importInput.focus();});
 show();
