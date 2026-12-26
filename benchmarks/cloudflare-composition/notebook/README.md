@@ -24,9 +24,8 @@ One timed run, from source generation through first readback, excludes grant set
 
 Restoring source alone would leave the note behind. Reimporting these fields creates a fresh draft ID. The test covers neither revision history, configuration secrets, accounts nor media. All four in-memory databases and the grant fixture close on exit.
 
-## Comparison boundaries for #995
+## What a viewer can change
 
-- [Cloudflare OS at f224c8c](https://github.com/cloudflare/cloudflare-os/blob/f224c8cbc1f9f45c9d3e4b6d7b46c99bf144b6d4/README.md) has a local workshop. Its [Workers AI switch](https://github.com/cloudflare/cloudflare-os/blob/f224c8cbc1f9f45c9d3e4b6d7b46c99bf144b6d4/scripts/run-dev-server.ts) requires Cloudflare login. Leave it off. Cap'n Web can express a narrow notebook capability across a remote boundary. Here the model and draft handlers already serve the test directly. Gatekeeper simulations would be useful before review only. An approved edit still needs the current revision and a separate readback.
-- [VibeSDK at 32c9e42](https://github.com/cloudflare/vibesdk/blob/32c9e429cd2712ea5959a89f65ae434162b89229/README.md) requires account and token setup even for local development. Gateway credentials and production preview entitlements were outside this run. A source restore point cannot establish draft recovery.
+The [local comparison](comparison.md) used the two notes in Cloudflare OS and the checkpoint layer of VibeSDK. Bell's viewer could change a snapshot of Lantern in Workshop. Lantern's original stayed intact. In Composer, the viewer's save failed. Use different labels for a private copy someone can edit and a read-only view of an original. Keep Composer's current authority checks. The source blueprint restored without the note, which required a separate data import.
 
-Both provider comparisons are source reviews. The same-model runs and an approved side-by-side walkthrough remain open. No performance comparison or adoption claim depends on those missing runs.
+The scripted comparison covers neither a hosted model nor a full VibeSDK app. Approval for a public walkthrough remains open.
