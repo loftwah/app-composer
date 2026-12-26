@@ -174,18 +174,19 @@ const compositionRelease = await stage("exact composition release record", () =>
 promotion = await claimMount(releaseQuery,compositionRelease,sha,resume);
 if (prepareMount !== Boolean(promotion && !resume))
   throw Error("For a staged mount change use pnpm compose:promote exactly once. For unchanged pins use pnpm deploy.");
-let checkBase, prepareServices, confirmMount, verifyRoot;
+let checkBase, prepareServices, confirmMount, verifyRoot, releaseMount, observed;
 if (promotion) {
-  const {history, servingMount} = await import("./mount-recovery.mjs");
-  let observed;
+  const {history} = await import("./mount-recovery.mjs");
+  const {servingStage} = await import("./mount-stage.mjs");
   confirmMount = async () => {
-    observed = servingMount(await history(cfg,credential),sha,observed);
+    observed = servingStage(await history(cfg,credential),sha,promotion.claim,observed);
   };
 }
 if (prepareMount) {
-  const {deployment,history,restoreMount,verifyBase} = await import("./mount-recovery.mjs");
+  const {deployment,history,verifyBase} = await import("./mount-recovery.mjs");
   const read = () => history(cfg,credential);
   const before = deployment((await read())[0]);
+  if (before.sha === sha) throw Error("The candidate must have a distinct root revision for the zero traffic rehearsal.");
   const current = compositionRelease.current;
   const {isDeepStrictEqual} = await import("node:util");
   const installation = apps => apps.map(({commit,...app})=>app);
@@ -202,10 +203,22 @@ if (prepareMount) {
   prepareServices = () => promoteComposition({workspace:process.cwd(),installedConnections,
     checkRoot:inputs=>{ verifyRoot = rehearseRoot({...inputs,source:sha}); },
     env:{...process.env,CLOUDFLARE_API_TOKEN:credential}});
-  recoverMount = () => restoreMount({before,source:sha,read,verify,
-    verifyClaim:()=>claimMount(releaseQuery,compositionRelease,sha,promotion.claim),
-    restore:body=>runReleaseCf(["workers","deployments","create","--worker",cfg.name,"--body",JSON.stringify(body)],"pipe"),
-  });
+  const {stageMount,versionList} = await import("./mount-stage.mjs");
+  releaseMount = async () => {
+    const result = await stageMount({
+      before, source:sha, claim:promotion.claim, worker:cfg.name, read, guard, verifyBase:verify,
+      list:()=>versionList(cfg,credential),
+      verifyClaim:()=>claimMount(releaseQuery,compositionRelease,sha,promotion.claim),
+      upload:message=>{
+        verifyRoot();
+        runReleaseCf(["workers","versions","create","--prebuilt","--message",message]);
+      },
+      deploy:body=>runReleaseCf(["workers","deployments","create","--worker",cfg.name,"--body",JSON.stringify(body)],"pipe"),
+      probe:fetcher=>verifyRelease(fetcher,(_name,work)=>work(),false),
+    });
+    observed = result.serving;
+    recoverMount = result.restore;
+  };
 }
 if (!resume) {
 await stage("dependency audit", () =>
@@ -256,6 +269,8 @@ if (promotion) {
   guard();
   verifyRoot();
 }
+if (promotion) await stage("zero traffic rehearsal and promotion", releaseMount);
+else {
 const snapshot = validatedSecrets
   ? snapshotAdminSecrets(validatedSecrets, process.cwd())
   : null;
@@ -279,16 +294,17 @@ await stage("Worker upload", () => {
   }
 });
 }
-try {
-await stage("live source and pinned services", () =>
-  verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin),
+}
+async function verifyRelease(fetcher, measure, live) {
+await measure("live source and pinned services", () =>
+  verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin, undefined, fetcher),
 );
-if (promotion) await stage("serving mount deployment", confirmMount);
-const publication = await stage("live publication privacy", () =>
+if (live && promotion) await measure("serving mount deployment", confirmMount);
+const publication = await measure("live publication privacy", () =>
   Promise.all([
-    auditPublication(maestroPublicOrigin),
+    auditPublication(maestroPublicOrigin, {fetcher}),
     auditPublication(cfg.vars.PUBLIC_ORIGIN, {
-      shellPath: "/ready",
+      fetcher, shellPath: "/ready",
       downloads: [
         "/downloads/get-ready-core.tgz",
         "/downloads/get-ready-mcp.tgz",
@@ -300,14 +316,14 @@ const publication = await stage("live publication privacy", () =>
 console.log(JSON.stringify(publication));
 if (publication.some((site) => !site.ok))
   throw Error("Live publication privacy verification failed.");
-await stage("anonymous administration boundary", async () => {
+await measure("anonymous administration boundary", async () => {
   for (const path of [
     "/_emdash/admin/setup",
     "/_emdash/api/users",
     "/_emdash/api/setup/status",
     "/_emdash/api/plugins/composer-miniapps/read?app=guestbook&action=snapshot",
   ]) {
-    const res = await fetch("https://composer.loftwah.com" + path, {
+    const res = await fetcher("https://composer.loftwah.com" + path, {
       redirect: "manual",
       headers: { "User-Agent": "Mozilla/5.0 (AppComposer verification)" },
     });
@@ -326,9 +342,12 @@ await stage("anonymous administration boundary", async () => {
   }
 });
 // An edge can still serve the previous revision after the first successful read.
-await stage("confirm live identity after publication checks", () =>
-  verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin),
+await measure("confirm live identity after publication checks", () =>
+  verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin, undefined, fetcher),
 );
+}
+try {
+  await verifyRelease(fetch, stage, true);
 } catch (failure) {
   if (recoverMount) {
     try {

@@ -162,7 +162,7 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
     database.close();
   }
   const preloader = `import{registerHooks}from'node:module';
- import{existsSync}from'node:fs';
+ import{existsSync,readFileSync}from'node:fs';
  import{DatabaseSync}from'node:sqlite';
  registerHooks({resolve(specifier,context,next){
   if(${changedMount}&&specifier==='./promotion-boundary.mjs')return{url:'data:text/javascript,export const promoteComposition=({checkRoot})=>{checkRoot({});console.log("fixture services")}',shortCircuit:true};
@@ -183,15 +183,25 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
  }
  let verified=false, historyReads=0;
  globalThis.fetch=async(url,init)=>{
+ const candidate='00000000-0000-4000-8000-000000000002';
+ const base='00000000-0000-4000-8000-000000000001';
+ const fresh=existsSync('.private/activated');
+ if(${changedMount}&&new URL(url).pathname.endsWith('/workers/scripts/app-composer/versions')){
+   const message=readFileSync('.private/version','utf8');
+   return Response.json({success:true,result:{items:[{id:candidate,annotations:{'workers/message':message}}]}});
+ }
  if(${changedMount}&&String(url).endsWith('/workers/scripts/app-composer/deployments')){
    const drift=existsSync('.private/drift')&&++historyReads>1;
-   const id=drift?'00000000-0000-0000-0000-000000000002':'00000000-0000-0000-0000-000000000001';
-   return Response.json({success:true,result:{deployments:[{id,strategy:'percentage',annotations:{'workers/message':'App Composer ${git(["rev-parse","HEAD"])}'},versions:[{version_id:id,percentage:100}]}]}});
+   const deployments=[{id:base,strategy:'percentage',annotations:{'workers/message':'App Composer '+'a'.repeat(40)},versions:[{version_id:base,percentage:100}]}];
+   if(existsSync('.private/stage'))deployments.unshift({id:'00000000-0000-4000-8000-000000000003',...JSON.parse(readFileSync('.private/stage'))});
+   if(fresh)deployments.unshift({id:drift?base:'00000000-0000-4000-8000-000000000004',...JSON.parse(readFileSync('.private/activated'))});
+   return Response.json({success:true,result:{deployments}});
  }
  if(${changedMount}&&['https://composer.loftwah.com','https://maestro.loftwah.com'].includes(new URL(url).origin)){
   const path=new URL(url).pathname;
   if(path==='/api/composition.json')return Response.json({releases:database.prepare('SELECT * FROM composer_releases').all()});
-  if(path==='/build.json')return Response.json({commit:'${git(["rev-parse","HEAD"])}'});
+  const override=new Headers(init.headers).get('Cloudflare-Workers-Version-Overrides')==='app-composer="'+candidate+'"';
+  if(path==='/build.json')return Response.json({commit:!fresh&&!override?'a'.repeat(40):'${git(["rev-parse","HEAD"])}'});
   const app=lock.apps.find(app=>path==='/'+app.id+'/build.json');
   if(app)return Response.json({app:app.id,revision:app.commit,dataVersion:app.manifest.dataVersion});
   return new Response(null,{status:new URL(url).hostname.startsWith('maestro.')?404:403});
@@ -237,6 +247,17 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
  if(args[0]==='cf'&&args[1]==='d1'){
   const expected=['cf','d1','migrations','apply',${JSON.stringify(config.d1_databases[0].database_id)},'--dir','migrations'];
   if(JSON.stringify(args)!==JSON.stringify(expected))process.exit(5);
+ }
+ if(args.slice(0,4).join(' ')==='cf workers versions create'){
+  if(args[4]!=='--prebuilt'||args[5]!=='--message'||args.length!==7)process.exit(6);
+  writeFileSync('.private/version',args[6]);
+  console.log('fixture version only');
+ }
+ if(args.slice(0,4).join(' ')==='cf workers deployments create'){
+  if(args[4]!=='--worker'||args[5]!=='app-composer'||args[6]!=='--body'||args.length!==8)process.exit(6);
+  const body=JSON.parse(args[7]);
+  if(body.versions.length===2)writeFileSync('.private/stage',args[7]);
+  else {writeFileSync('.private/activated',args[7]);process.exit(2);}
  }
  if(args[0]==='cf'&&args[1]==='deploy'){
   if(args[2]!=='--prebuilt'||args[3]!=='--no-provision'||args[4]!=='--message'||!args[5])process.exit(6);
@@ -423,8 +444,11 @@ test("a lost changed-mount upload response blocks duplicate build and resumes li
   const active = ()=>db.prepare("SELECT id FROM composer_releases WHERE state='active'").get().id;
   const old = active();
   assert.throws(()=>f.deploy(["--promote-mount"]),error=>{
-    assert.match(error.stdout,/fixture rehearsal[\s\S]*fixture services[\s\S]*fixture retained[\s\S]*fixture retained[\s\S]*fixture code-only upload/);
-    assert.match(error.stdout,/fixture code-only upload/);
+    assert.match(error.stdout,/fixture rehearsal[\s\S]*fixture services[\s\S]*fixture retained[\s\S]*fixture retained[\s\S]*fixture version only/);
+    assert.match(error.stdout,/fixture command cf workers versions/);
+    assert.doesNotMatch(error.stdout,/fixture command cf deploy/);
+    assert.deepEqual(JSON.parse(readFileSync(join(f.root,'.private/stage'))).versions.map(v=>v.percentage),[100,0]);
+    assert.ok(existsSync(join(f.root,'.private/activated')));
     return true;
   });
   const record = db.prepare("SELECT claim,target_id,phase FROM composer_mount_promotion").get();

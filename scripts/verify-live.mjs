@@ -1,10 +1,10 @@
 import {setTimeout as delay} from 'node:timers/promises';
-export async function verifyLive(source, lock, origin = 'https://composer.loftwah.com', publicAlias, pause = delay) {
+export async function verifyLive(source, lock, origin = 'https://composer.loftwah.com', publicAlias, pause = delay, fetcher = fetch) {
   let reason = 'Deployment has not propagated';
   for (let attempt = 0; attempt < 20; attempt++) {
     try {
       const identity = async (path, host = origin, direct = false) => {
-        const res = await fetch(host + path + (direct ? '' : '?verification=' + Date.now()), {
+        const res = await fetcher(host + path + (direct ? '' : '?verification=' + Date.now()), {
           headers: {'User-Agent': 'Mozilla/5.0 (AppComposer verification)'},
           cache: 'no-store',
           redirect: 'manual',
@@ -24,7 +24,7 @@ export async function verifyLive(source, lock, origin = 'https://composer.loftwa
           throw Error('Mounted pin differs: ' + app.id);
       };
       const checkAliasDenial = async (path) => {
-        const response = await fetch(publicAlias + path, {
+        const response = await fetcher(publicAlias + path, {
           redirect: 'manual',
           cache: 'no-store',
           signal: AbortSignal.timeout(10000),

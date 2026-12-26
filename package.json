@@ -38,7 +38,7 @@
     "test:ready": "node --test tests/readiness-state.test.mjs tests/readiness-report.test.mjs tests/readiness-recovery.test.mjs tests/readiness-target.test.mjs tests/readiness-engine.test.mjs tests/readiness-tools.test.mjs tests/readiness-storage.test.mjs tests/readiness-package.test.mjs tests/readiness-owned-tools.test.mjs",
     "test:access": "node --test tests/access-boundary.test.mjs",
     "test:email": "node --test tests/resend-delivery.test.mjs",
-    "test:release": "node --test tests/verify-live.test.mjs",
+    "test:release": "node --test tests/verify-live.test.mjs tests/mount-stage.test.mjs tests/mount-promotion.test.mjs tests/mount-recovery.test.mjs",
     "test:reports": "node --test tests/inspection-report.test.mjs",
     "test:injection": "node --test tests/injection-boundary.test.mjs",
     "eval:injection": "node scripts/eval-injection-boundary.mjs",
