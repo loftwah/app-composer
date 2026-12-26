@@ -1,0 +1,178 @@
+---
+import { buildIdeas, ideaGroups } from '../lib/build-ideas';
+import { Lightbulb, ArrowRight } from '@lucide/astro';
+---
+<details id="ideas">
+ <summary><span><Lightbulb size={21} aria-hidden="true" /> What could I build?</span></summary>
+ <div class="workshop">
+  <p>Pick a starting point, then change the brief. You can do this here without signing in. Building a new app needs a coding agent and a project you control.</p>
+  <div class="examples" aria-label="Try a starting point">
+   {[[26,'Visitor book'],[28,'Club bookings'],[45,'Podcast']].map(([id,name])=><button type="button" data-idea={id}>{name}</button>)}
+  </div>
+  <div class="filters">
+   <label>Find an idea<input id="idea-find" type="search" placeholder="Try podcast, club or RSVP" autocomplete="off" /></label>
+   <label>Show<select id="idea-filter"><option value="">All ideas</option><option value="demo">With examples</option>{ideaGroups.map(group => <option>{group}</option>)}</select></label>
+  </div>
+  <p role="status" id="idea-count" class="small"></p>
+  <button type="button" id="idea-reset" hidden>Show all ideas</button>
+  <div id="idea-match">
+   <label>What would you like to do?
+    <select id="idea-pick">{buildIdeas.map(item=><option value={item.id}>{item.title}</option>)}</select>
+   </label>
+   <div class="plan">
+    <strong id="idea-state"></strong>
+    <h3 id="idea-title"></h3>
+    <p id="idea-result"></p>
+    <a id="idea-example" target="_blank" rel="noopener">See a related example in a new tab <ArrowRight size={17} aria-hidden="true" /></a>
+    <a id="idea-configure" target="_blank" rel="noopener">Configure the starter in Init ↗</a>
+    <details>
+     <summary>What would it take?</summary>
+     <p id="idea-needs"></p>
+     <p id="idea-check"></p>
+     <p>Use your own GitHub and Cloudflare accounts. Check <a href="https://developers.cloudflare.com/workers/platform/limits/">account limits</a> and <a href="https://developers.cloudflare.com/workers/platform/pricing/">plan costs</a> across all your apps. Some features need a paid plan. Domains, messaging and payment providers can cost extra.</p>
+     <p id="idea-extra"></p>
+     <a id="idea-source" target="_blank" rel="noopener">Related project work ↗</a>
+    </details>
+   </div>
+   <label>Tell me your idea <span class="small">Optional</span>
+    <textarea id="idea-goal" maxlength="500" rows="3" placeholder="Our surf club has 24 places for Saturday. Let a parent cancel a booking."></textarea>
+   </label>
+   <p class="small">Leave out personal details and keys. Get Ready starts with a small app. Your agent still needs to build and test the features you describe.</p>
+   <button class="button" type="button" id="idea-build">Make my brief <ArrowRight size={18} aria-hidden="true" /></button>
+   <button class="button secondary" type="button" id="idea-save">Save idea (.txt)</button>
+   <p class="small" role="status" id="idea-message"></p>
+  </div>
+ </div>
+</details>
+<style>
+ #ideas{margin-block:1rem;scroll-margin-top:6rem;overflow-wrap:anywhere}
+ summary{font-weight:650;cursor:pointer;padding:.8rem 0}
+ #ideas>summary span{display:inline-flex;align-items:center;gap:.4rem;vertical-align:middle}
+ .examples{display:flex;flex-wrap:wrap;gap:.5rem}
+ .examples button{min-height:44px;border-radius:2rem;padding:.55rem .85rem;background:transparent;color:inherit;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+ .examples button:hover,.examples button:focus-visible{border-color:currentColor}
+ #idea-save{margin-block:.5rem}
+ #idea-build{margin-right:.5rem}
+ summary svg{vertical-align:middle;margin-inline:.3rem}
+ .workshop{display:grid;gap:1rem;min-width:0}
+ .workshop p{margin:0}
+ .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:.75rem}
+ label{display:grid;gap:.4rem;min-width:0;font-weight:600}
+ select,input,textarea{min-height:46px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:.7rem;padding:.55rem;background:var(--color-surface);color:inherit;box-sizing:border-box;margin:0;width:100%;min-width:0;max-width:100%;font:inherit;font-weight:400}
+ #idea-match{min-width:0}
+ .plan{padding:1rem;margin:1rem 0;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:1rem;background:var(--color-surface)}
+ .plan h3{max-width:none;margin:.3rem 0;font-size:1.45rem;line-height:1.25}
+ .plan strong{font-size:.85rem;color:var(--color-muted)}
+ .plan p,#idea-match>.small{margin-block:.65rem}
+ .plan>a:not([hidden]){display:flex;gap:.5rem;align-items:center;min-height:44px}
+ [hidden]{display:none!important}
+</style>
+<script>
+ import { buildIdeas, buildIdeaBrief } from '../lib/build-ideas';
+ const panel = document.querySelector<HTMLDetailsElement>('#ideas')!;
+ const get = <T extends HTMLElement = HTMLElement>(name:string) => panel.querySelector<T>('#idea-'+name)!;
+ const search = get<HTMLInputElement>('find');
+ const filter = get<HTMLSelectElement>('filter');
+ const pick = get<HTMLSelectElement>('pick');
+ const goal = get<HTMLTextAreaElement>('goal');
+ const message = get('message');
+ const current = () => buildIdeas.find(item => String(item.id) === pick.value);
+ function show() {
+   const item = current();
+   message.textContent = '';
+   get('match').hidden = !item;
+   if (!item) return;
+   get('state').textContent = item.example ? 'Related example · custom build' : 'Custom build · idea only';
+   get('title').textContent = item.title;
+   get('result').textContent = item.result;
+   get('needs').textContent = item.services + '.';
+   get('check').textContent = item.check;
+   get<HTMLAnchorElement>('source').href = 'https://github.com/loftwah/app-composer/issues/'+item.issue;
+   const extra = get('extra');
+   extra.replaceChildren();
+   for (const [token,route,label] of [
+     ['R2','r2/get-started/','R2 storage requires subscription checkout.'],
+     ['Workers AI','workers-ai/platform/pricing/','Check model access and inference charges for Workers AI.'],
+     ['Realtime','realtime/sfu/platform/pricing/','SFU and TURN share a traffic allowance.'],
+     ['browser rendering','browser-run/pricing/','Cloud browser time has separate limits.'],
+   ]) if (item.services.includes(token)) {
+     const a = document.createElement('a');
+     a.href = 'https://developers.cloudflare.com/'+route;
+     a.textContent = label;
+     extra.append(a, ' ');
+   }
+   const example = get<HTMLAnchorElement>('example');
+   example.hidden = !item.example;
+   if(item.example) example.href = item.example;
+   else example.removeAttribute('href');
+   const configure = get<HTMLAnchorElement>('configure');
+   configure.hidden = !item.preset;
+   if(item.preset) configure.href = '/init?start='+item.preset;
+   else configure.removeAttribute('href');
+ }
+ function refresh() {
+   const terms = search.value.trim().toLowerCase().split(/\s+/);
+   const keep = current();
+   const results = buildIdeas.filter(item => {
+     const text = [item.title,item.result,item.services,item.group].join(' ').toLowerCase();
+     return (!filter.value || (filter.value === 'demo' ? !!item.example : filter.value === item.group)) && terms.every(term=>text.includes(term));
+   });
+   pick.replaceChildren(...results.map(item=>new Option(item.title,String(item.id))));
+   if(keep && results.includes(keep)) pick.value = String(keep.id);
+   get('count').textContent = results.length ? results.length + (results.length === 1 ? ' idea' : ' ideas') : 'No matching ideas. Try a shorter search or show all ideas.';
+   get('reset').hidden = !!results.length;
+   show();
+ }
+ get('reset').onclick = () => { search.value = filter.value = ''; refresh(); search.focus(); };
+ search.oninput = refresh;
+ filter.onchange = refresh;
+ pick.onchange = show;
+ goal.oninput = () => { message.textContent = ''; };
+ panel.querySelectorAll<HTMLButtonElement>('[data-idea]').forEach(button => {
+   button.onclick = () => {
+     search.value = filter.value = '';
+     refresh();
+     pick.value = button.dataset.idea!;
+     show();
+     pick.focus();
+   };
+ });
+ get('save').onclick = () => {
+   const item = current();
+   if (!item) return;
+   const file = new Blob([buildIdeaBrief(item, goal.value)], {type:'text/plain;charset=utf-8'});
+   const link = document.createElement('a');
+   link.href = URL.createObjectURL(file);
+   link.download = 'maestro-idea-'+item.id+'.txt';
+   link.click();
+   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+   message.textContent = 'Open the text file in Get Ready under “Use an idea I already have” to continue on another device.';
+ };
+ get('build').onclick = () => {
+   const item = current();
+   if (!item) return;
+   const field = document.querySelector<HTMLTextAreaElement>('[data-ready-concept-input]')!;
+   const text = buildIdeaBrief(item, goal.value);
+   if(field.value.trim() && field.value !== text && !confirm('Replace the idea in your current handoff? Cancel to keep it.')) {
+     message.textContent = 'Your existing idea is unchanged.';
+     return;
+   }
+   const task = document.querySelector<HTMLSelectElement>('[data-ready-task]')!;
+   task.value = 'setup';
+   task.dispatchEvent(new Event('change',{bubbles:true}));
+   field.closest('details')!.open = true;
+   field.value = text;
+   field.dispatchEvent(new Event('input',{bubbles:true}));
+   field.focus();
+   field.setSelectionRange(0,0);
+   field.scrollIntoView({block:'center'});
+   message.textContent = 'Your editable idea is in the setup handoff. Nothing has been deployed.';
+ };
+ function reveal() {
+   if(location.hash === '#ideas') { panel.open = true; panel.scrollIntoView({block:'start'}); }
+ }
+ refresh();
+ reveal();
+ window.addEventListener('hashchange',reveal);
+ window.addEventListener('pageshow',refresh);
+</script>
