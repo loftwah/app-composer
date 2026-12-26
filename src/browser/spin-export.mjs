@@ -293,6 +293,10 @@ export async function renderSpinVideo(session, link, reduced, audio) {
       let lastTooth = -Infinity;
       let lastKnock = -Infinity;
       let announced = false;
+      // The detached wheel belongs to this recording. Reuse its pixels during still
+      // frames, but keep composing every frame for the recorder and audio clock.
+      let lastWheel;
+      wheel.canvas.addEventListener('contextrestored', () => { lastWheel = null; });
       let stops = 0;
       timer = setTimeout(() => reject(new Error('Keep this tab open while Spin makes the video.')), duration + 3500);
       function draw(now) {
@@ -340,7 +344,11 @@ export async function renderSpinVideo(session, link, reduced, audio) {
           announced = true;
         }
         if (slots) paintSlots(wheel,session.config.entries,{winner,motion,tie:elapsed>=end && winner<0});
-        else paintSpinWheel(wheel, session.config.entries, angle, { winner, bend });
+        else if (winner < 0 || !lastWheel || lastWheel.angle !== angle || lastWheel.winner !== winner ||
+          lastWheel.bend !== bend || lastWheel.skin !== skin || wheel.isContextLost?.()) {
+          paintSpinWheel(wheel, session.config.entries, angle, { winner, bend });
+          lastWheel = { angle, winner, bend, skin };
+        }
         composition(output, wheel.canvas, session, qr, 'story', {...frame,slots}, mark);
         if (elapsed < duration) frameId = requestAnimationFrame(draw);
         else resolve();
