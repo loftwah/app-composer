@@ -290,6 +290,12 @@ const reply = z.object({
       stack: z.string(),
       revision,
       document,
+      sources: z.array(z.object({
+        instance: id,
+        app: z.string(),
+        source: strings.nullable(),
+        capabilities: z.array(z.string()),
+      })).max(12).optional(),
       configuration: z
         .array(
           z.object({
@@ -309,6 +315,7 @@ const reply = z.object({
       name: z.string(),
       instances: z.number().int(),
       shared: z.number().int(),
+      sourceStatus: z.enum(["legacy", "partial", "matched"]).optional(),
       configured: z.number().int(),
       apps: z.array(z.string()),
       covers,

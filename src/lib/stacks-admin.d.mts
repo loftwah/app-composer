@@ -125,6 +125,17 @@ export declare function manageStacks(ctx: StackAdminContext, runtime: unknown): 
         stack: string;
         revision: number;
         document: import("./stacks.mjs").StackDocument;
+        sources: {
+            instance: string;
+            app: string;
+            source: {
+                id: string;
+                repository: string;
+                commit: string;
+                manifestDigest: string;
+            } | null;
+            capabilities: string[];
+        }[];
         configuration: {
             instance: string;
             app: string;
@@ -215,6 +226,7 @@ export declare function manageStacks(ctx: StackAdminContext, runtime: unknown): 
     workspace: import("./stacks.mjs").Workspace;
     stack: import("./stacks.mjs").Stack;
     imported: {
+        sourceStatus: "legacy" | "partial" | "matched";
         name: string;
         instances: number;
         shared: number;

@@ -657,6 +657,7 @@ export function exportStack(stack: Pick<Stack, "draft" | "slug" | "revision">) {
     stack: stack.slug,
     revision: stack.revision,
     document,
+    sources: stackSources(document),
     configuration: document.instances.map((instance) => ({
       instance: instance.id,
       app: instance.app,
@@ -675,6 +676,59 @@ export function exportStack(stack: Pick<Stack, "draft" | "slug" | "revision">) {
   };
 }
 
+function stackSources(document: ReturnType<typeof normaliseStack>) {
+  return document.instances.map(({ id, app }) => ({
+    instance: id,
+    app,
+    source: Object.hasOwn(appSettings, app)
+      ? { ...appSettings[app].source }
+      : null,
+    capabilities: [...appCapabilities(app)].sort(),
+  }));
+}
+
+// The file can describe an earlier catalogue but cannot select executable code.
+// Old exports contain no source snapshot and can only become unpublished drafts.
+function checkSources(
+  payload: Record<string, unknown>,
+  document: ReturnType<typeof normaliseStack>,
+) {
+  if (!Object.hasOwn(payload, "sources")) return "legacy" as const;
+  const expected = stackSources(document);
+  const saved = payload.sources;
+  if (
+    !Array.isArray(saved) ||
+    saved.length !== expected.length ||
+    expected.some(({ instance, app, source, capabilities }, i) => {
+      const row = saved[i];
+      if (
+        !record(row) ||
+        instance !== row.instance ||
+        app !== row.app ||
+        !Array.isArray(row.capabilities) ||
+        row.capabilities.length !== capabilities.length ||
+        JSON.stringify(row.capabilities) !== JSON.stringify(capabilities)
+      )
+        return true;
+      const pin = row.source;
+      if (!source) return pin !== null;
+      return (
+        !record(pin) ||
+        Object.keys(pin).length !== Object.keys(source).length ||
+        Object.entries(source).some(([key, value]) => pin[key] !== value)
+      );
+    })
+  ) {
+    throw new StackError(
+      "INVALID",
+      "An app version or its capabilities have changed. Compare the original stack with the current app before exporting again.",
+    );
+  }
+  return expected.some((row) => !row.source)
+    ? ("partial" as const)
+    : ("matched" as const);
+}
+
 export function describeImport(payload: unknown) {
   if (!record(payload))
     throw new StackError("INVALID", "Choose an exported stack file.");
@@ -688,6 +742,7 @@ export function describeImport(payload: unknown) {
     (instance) => instance.binding.mode === "shared",
   ).length;
   return {
+    sourceStatus: checkSources(payload, document),
     name: document.name,
     instances: document.instances.length,
     shared,

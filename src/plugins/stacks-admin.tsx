@@ -872,7 +872,7 @@ function WorkspaceStudio({ search }: { search: string }) {
       link.download = current.slug + ".stack.json";
       link.click();
       URL.revokeObjectURL(url);
-      return `Exported ${current.slug}.stack.json. It contains the composition and declared instance settings only — no app records, media, credentials or publication history.`;
+      return `Exported ${current.slug}.stack.json. The file includes settings and available app versions. Records, media and credentials stay with each app.`;
     });
 
   // Import always creates a new draft. It never overwrites a stack and never
@@ -894,7 +894,7 @@ function WorkspaceStudio({ search }: { search: string }) {
     }
     if (
       !confirm(
-        `Import ${file.name} as a new draft stack?\n\nImporting brings the composition and the declared instance settings. It does not bring app records, media, credentials or publication history, and it does not publish anything.`,
+        `Import ${file.name} as a new draft stack?\n\n${payload && typeof payload === "object" && "sources" in payload ? "We’ll check the recorded app versions and capabilities." : "This file has no app versions to check. Review the current apps before connecting them."} It does not bring app records, media, credentials or publication history, and it does not publish anything.`,
       )
     )
       return;
@@ -911,7 +911,10 @@ function WorkspaceStudio({ search }: { search: string }) {
       else if (data.stack) setStacks((list) => [data.stack!, ...list]);
       const imported = data.imported;
       if (!imported) return `Imported ${data.stack?.name} as a draft.`;
-      return `Imported ${imported.name} as a draft: ${imported.instances} instance(s) across ${imported.apps.join(", ")}${imported.shared ? `, ${imported.shared} reusing another instance` : ""}${imported.configured ? `, ${imported.configured} with their own settings` : ""}. Nothing was published and no app records or media were copied.`;
+      const sourceNote = imported.sourceStatus === "matched"
+        ? "The recorded app versions and capabilities match the catalogue."
+        : "Some app versions could not be checked. Review the apps before connecting them.";
+      return `Imported ${imported.name} as a draft: ${imported.instances} instance(s) across ${imported.apps.join(", ")}${imported.shared ? `, ${imported.shared} reusing another instance` : ""}${imported.configured ? `, ${imported.configured} with their own settings` : ""}. ${sourceNote} Nothing was published and no app records or media were copied.`;
     });
   };
 
