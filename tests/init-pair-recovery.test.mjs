@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { creatorHubEventSpec } from "../src/lib/creator-hub-event.mjs";
+import { reviewPairUpgrade } from "../src/lib/init-pair-recovery.mjs";
+import { validateSpec } from "../src/lib/spec.mjs";
+
+const prior = creatorHubEventSpec();
+prior.sources[0].commit = "0709b77a4d78699d70eec90114d9c377793f0515";
+prior.sources[1].commit = "d871cba6cc21f6c0ae8ab29ac8cf7f1f2bf1d15d";
+
+test("only the reviewed pins change and the previous handoff stays invalid", () => {
+  assert.throws(() => validateSpec(prior));
+  const { candidate, changes } = reviewPairUpgrade(prior);
+  assert.equal(changes[1].from, prior.sources[1].commit);
+  assert.deepEqual(candidate, creatorHubEventSpec());
+  assert.equal(reviewPairUpgrade(candidate), null);
+  assert.throws(() => validateSpec(prior));
+});
+test("unknown schema, contract, source, extra data and unreviewed combinations cannot migrate", () => {
+  for (const edit of [
+    (s) => (s.version = 3),
+    (s) => (s.sources[0].repository = "https://example.test"),
+    (s) => (s.sources[1].manifestDigest = "sha256:" + "0".repeat(64)),
+    (s) => (s.sources[1].commit = "a".repeat(40)),
+    (s) => (s.sources[0].commit = "40b4b3b92cbad04b781983091544005a742de3a4"),
+    (s) => (s.config.extra = "unsupported"),
+    (s) => s.sources.reverse(),
+  ]) {
+    const input = structuredClone(prior);
+    edit(input);
+    assert.equal(reviewPairUpgrade(input), null);
+  }
+});

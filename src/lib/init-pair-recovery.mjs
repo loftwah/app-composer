@@ -1,0 +1,84 @@
+// Init import only. Handlers and agents still require an exact current spec.
+// Each row is a complete pair from composition.lock.json. Never infer a pair
+// from two separately known commits, or from a digest supplied by a file.
+import { selectedSources } from "./app-settings.mjs";
+import { validateSpec } from "./spec.mjs";
+
+const pairs = [
+  // 0cbd713c, 5fd78ccf, f7ddb3ea and d96af683 respectively.
+  [
+    "0709b77a4d78699d70eec90114d9c377793f0515",
+    "d871cba6cc21f6c0ae8ab29ac8cf7f1f2bf1d15d",
+  ],
+  [
+    "0709b77a4d78699d70eec90114d9c377793f0515",
+    "47ccb9aa6a4e310ccdeb0645b4ac9ea834805890",
+  ],
+  [
+    "40b4b3b92cbad04b781983091544005a742de3a4",
+    "e3169dc0bea5076560cc8916efdd28fd744323c8",
+  ],
+  [
+    "40b4b3b92cbad04b781983091544005a742de3a4",
+    "93d59c86db86c83e2e68eaf0339ebef458991ff5",
+  ],
+];
+const contracts = [
+  [
+    "https://github.com/loftwah/app-composer-guestbook",
+    "sha256:bb3292ac7df558fc76d674e47779c9f69fbb6bf4b89b5628d70ae1a97b1a169b",
+  ],
+  [
+    "https://github.com/loftwah/app-composer-showcase",
+    "sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c",
+  ],
+];
+
+function sameData(a, b) {
+  if (a === b) return true;
+  if (
+    !a ||
+    !b ||
+    typeof a !== "object" ||
+    typeof b !== "object" ||
+    Array.isArray(a) !== Array.isArray(b)
+  )
+    return false;
+  return (
+    Object.keys(a).length === Object.keys(b).length &&
+    Object.keys(a).every((k) => Object.hasOwn(b, k) && sameData(a[k], b[k]))
+  );
+}
+
+export function reviewPairUpgrade(input) {
+  if (
+    input?.preset !== "composition" ||
+    input.version !== 2 ||
+    !Array.isArray(input.sources)
+  )
+    return null;
+  const current = selectedSources(["guestbook", "showcase"]);
+  if (
+    current.length !== 2 ||
+    current.some(
+      (s, i) =>
+        s.repository !== contracts[i][0] ||
+        s.manifestDigest !== contracts[i][1],
+    )
+  )
+    return null;
+  const prior = pairs.find((pair) =>
+    sameData(
+      input.sources,
+      current.map((s, i) => ({ ...s, commit: pair[i] })),
+    ),
+  );
+  if (!prior || prior.every((sha, i) => sha === current[i].commit)) return null;
+  const candidate = validateSpec({ ...input, sources: current });
+  // Only pins may change. Reject unknown fields and any lossy conversion.
+  if (!sameData(input, { ...candidate, sources: input.sources })) return null;
+  return {
+    candidate,
+    changes: current.map((s, i) => ({ ...s, from: prior[i] })),
+  };
+}
