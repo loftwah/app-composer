@@ -506,7 +506,13 @@ const application = JSON.stringify({
         <section data-record-result hidden>
           <h3 data-record-title></h3>
           <p data-record-score></p>
-          <details><summary>Recorded spins</summary><ol data-record-rounds></ol></details>
+          <details>
+            <summary>Recorded spins</summary>
+            <label data-record-range hidden>Show spins
+              <select data-record-page aria-controls="record-rounds"></select>
+            </label>
+            <ol id="record-rounds" data-record-rounds tabindex="0" aria-label="Spin results"></ol>
+          </details>
         </section>
         <p class="note">Spin recalculates the choices, rounds and score. The draw code identifies the wheel and seed. It doesn’t confirm when an open tally ended. It can’t tell you if someone tried other wheels first or chose the seed deliberately.</p>
       </div>
@@ -853,7 +859,9 @@ const application = JSON.stringify({
   }
   .record-check [data-record-score] { white-space: pre-line; }
   .record-check [role=status]:empty { display: none; }
-  .record-check ol { max-height: 16rem; overflow: auto; padding-inline-start: 3.5rem; }
+  .record-check [data-record-range][hidden] { display: none; }
+  .record-check select { max-width: 100%; min-height: 44px; font-size: 1rem; }
+  .record-check ol { max-height: 16rem; overflow: auto; padding-inline-start: 4.5rem; }
   .record-check [data-record-result] { border-inline-start: 4px solid var(--spin-orange); padding-inline-start: 1rem; }
   .spin-guide { margin-top: 36px; padding-top: 8px; border-top: 1px solid var(--color-border); }
   .spin-guide nav { display: flex; flex-wrap: wrap; gap: 0 20px; }

@@ -1,7 +1,21 @@
+import { configHash, seedCommitment, spinOpenRound, spinProgress, spinVersion } from '../src/lib/spin-protocol.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const { chromium, webkit } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const origin = process.argv[2] ?? 'http://127.0.0.1:4487/spin';
+
+async function openTally() {
+  const config = { question: 'Which lighthouse?', entries: ['Bay', 'Pier', 'Point'], bestOf: 0 };
+  const id = 'fb1ee916-495d-4839-b168-62d418853b6c';
+  const seed = 'ab'.repeat(32);
+  const hash = await configHash(id, config);
+  const rounds = [];
+  for (let i = 0; i < 201; i++) rounds.push(await spinOpenRound(seed, hash, config.entries, i));
+  const { totals, winner, tieBreak } = spinProgress(config, rounds, true);
+  return { version: spinVersion, config, id, seed, configHash: hash, commitment: await seedCommitment(hash, seed),
+    rounds, totals, winner, tieBreak, status: 'completed', revision: rounds.length + 1 };
+}
+const long = await openTally();
 
 for (const [engine, width] of [[chromium, 1366], [webkit, 390]]) {
   const browser = await engine.launch();
@@ -67,6 +81,23 @@ for (const [engine, width] of [[chromium, 1366], [webkit, 390]]) {
     assert.equal(await page.inputValue('[data-record-code]'), '');
     assert.equal(await page.textContent('[data-record-score]'), '');
     assert.equal(await page.textContent('[data-result]'), winner);
+    await choose(Buffer.from(JSON.stringify(long)));
+    await check('No earlier code');
+    const list = page.locator('[data-record-rounds]');
+    const range = page.locator('[data-record-page]');
+    for (const start of [0, 100, 200, 0]) {
+      await range.selectOption(String(start));
+      assert.equal(await list.evaluate(e => e.start), start + 1);
+      assert.deepEqual(await list.locator('li').allTextContents(),
+        long.rounds.slice(start, start + 100).map(r => long.config.entries[r.winner]));
+    }
+    await choose(data);
+    await check('No earlier code');
+    assert.equal(await range.isVisible(), false);
+    assert.equal(await range.locator('option').count(), 0);
+    assert.equal(await list.evaluate(e => e.start), 1);
+    await press('[data-clear-file]');
+    assert.equal(await list.locator('li').count(), 0);
     assert.equal(writes, 0);
     console.log(engine.name(), width, winner, record.rounds.length, 'rounds, offline checks passed');
   } finally {

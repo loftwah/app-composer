@@ -19,7 +19,25 @@ export function mountSpinRecord(get, current) {
   const status = get('record-status');
   const result = get('record-result');
   const rounds = get('record-rounds');
+  const range = get('record-range');
+  const page = get('record-page');
+  const pageSize = 100;
   let pending;
+  let checked;
+  // Keep the full verified result, but bound the number of list nodes that
+  // WebKit must tear down when a file is replaced or cleared.
+  function showPage() {
+    if (!checked) return;
+    const start = Math.max(page.selectedIndex, 0) * pageSize;
+    rounds.start = start + 1;
+    rounds.replaceChildren(...checked.rounds.slice(start, start + pageSize).map(round => {
+      const row = document.createElement('li');
+      row.textContent = checked.config.entries[round.winner] + (round.tieBreak ? ' (tie-break)' : '');
+      return row;
+    }));
+    rounds.scrollTop = 0;
+  }
+  page.addEventListener('change', showPage);
   function reset() {
     pending?.abort();
     pending = undefined;
@@ -27,6 +45,9 @@ export function mountSpinRecord(get, current) {
     result.hidden = true;
     get('record-title').textContent = '';
     get('record-score').textContent = '';
+    checked = undefined;
+    range.hidden = true;
+    page.replaceChildren();
     rounds.replaceChildren();
     check.disabled = !file.files.length;
   }
@@ -55,11 +76,16 @@ export function mountSpinRecord(get, current) {
       get('record-title').textContent = question;
       const scores = entries.map((label, i) => label + ' · ' + record.totals[i]);
       get('record-score').textContent = [spinModeLabel(bestOf) + ' · ' + outcome, ...scores].join('\n');
-      rounds.replaceChildren(...record.rounds.map(round => {
-        const row = document.createElement('li');
-        row.textContent = entries[round.winner] + (round.tieBreak ? ' (tie-break)' : '');
-        return row;
-      }));
+      checked = record;
+      const count = record.rounds.length;
+      if (count > pageSize) {
+        for (let i = 0; i < count; i += pageSize) {
+          const end = Math.min(count, i + pageSize);
+          page.add(new Option((i + 1) + '–' + end + ' of ' + count, String(i)));
+        }
+        range.hidden = false;
+      }
+      showPage();
       rounds.parentElement.hidden = !record.rounds.length;
       result.hidden = false;
     } catch {
