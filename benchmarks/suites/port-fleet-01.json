@@ -1,0 +1,156 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "PORT-FLEET-01",
+  "name": "Port receipts, simulated queues and local workspace recovery",
+  "description": "Recalculate Port’s published fleet scores, compare scheduling rules with synthetic jobs and reopen a local release manifest after an interrupted write.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "port-fleet-01",
+      "id": "container-per-thread-1"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "container-per-thread-10"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "isolate-agents-1"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "isolate-agents-10"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "pull-fleet-1"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "pull-fleet-10"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "shared-container-1"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "shared-container-10"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "tiered-fleet-1"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "tiered-fleet-10"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "tiered-pull-fleet-1"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "tiered-pull-fleet-10"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "overlap"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "tasks"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "commands"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "settlement"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "escalation"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "inventory"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "pin"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "reject-pass"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "reject-hidden"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "reject-cost"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "reject-cleanup"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "port-queue-isolation"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "port-queue-budget"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "port-queue-age"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "port-queue-restart"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "port-fleet-dry"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "exec-isolate"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "exec-node"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "exec-tools"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "exec-recovery"
+    },
+    {
+      "module": "port-fleet-01",
+      "id": "exec-install"
+    }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "Awaiting a replay at the pinned source revision."
+  },
+  "limits": [
+    "Port’s reported scores and cost estimates are imported observations. The queue uses simulated ticks and credits.",
+    "Local execution needs Node 26 and the installed workerd binary. The independent tool check needs macOS, Git and Python.",
+    "No hosted fleet, paid model, live container or customer installation was run."
+  ]
+}
