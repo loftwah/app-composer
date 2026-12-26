@@ -95,11 +95,24 @@ export async function verifySpin(receipt, signal) {
   const key = await signingKey(receipt.seed);
   const eligibleOpen = config.entries.map((_, index) => index);
   const replay = [];
+  // Open tallies have the same eligible entries each round. Bound the
+  // outstanding work and still compare every round in its original order.
+  const batchSize = 32;
+  let batch;
   for (const stored of receipt.rounds) {
     signal?.throwIfAborted();
     const progress = open ? { winner: -1, eligible: eligibleOpen, tieBreak: false } : spinProgress(config, replay);
     if (progress.winner >= 0) return false;
-    const expected = await deriveRound(key, hash, replay.length, progress.eligible, progress.tieBreak);
+    const index = replay.length;
+    if (open && receipt.rounds.length >= batchSize && index % batchSize === 0) {
+      batch = await Promise.all(Array.from(
+        { length: Math.min(batchSize, receipt.rounds.length - index) },
+        (_, offset) => deriveRound(key, hash, index + offset, eligibleOpen, false),
+      ));
+      signal?.throwIfAborted();
+    }
+    const expected = batch ? batch[index % batchSize] :
+      await deriveRound(key, hash, index, progress.eligible, progress.tieBreak);
     if (!stored || stored.index !== expected.index || stored.winner !== expected.winner ||
         stored.tieBreak !== expected.tieBreak ||
         JSON.stringify(stored.eligible) !== JSON.stringify(expected.eligible)) return false;

@@ -241,3 +241,21 @@ test('compact open tallies restore identical records before verification and dow
   altered.rounds.eligible.reverse();
   assert.equal(await verifySpin(decodeSpinHistory(altered)), false);
 });
+
+test('open tally verification checks both sides of a batch and its final partial round', async ctx => {
+  const db = database(ctx);
+  const { owner, session } = await createSpin(db, { ...config, bestOf: 0 }, now);
+  for (let i = 0; i < 65; i++)
+    await advanceSpin(db, session.id, owner, i, 'spin', now + i);
+  const { session: receipt } = await advanceSpin(db, session.id, owner, 65, 'finish', now + 66);
+  assert.equal(await verifySpin(receipt), true);
+  for (const index of [0, 31, 32, 63, 64]) {
+    const rounds = receipt.rounds.slice();
+    rounds[index] = { ...rounds[index], index: index + 1 };
+    assert.equal(await verifySpin({ ...receipt, rounds }), false);
+  }
+  const controller = new AbortController();
+  const checking = verifySpin(receipt, controller.signal);
+  controller.abort();
+  await assert.rejects(checking, { name: 'AbortError' });
+});
