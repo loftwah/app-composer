@@ -225,7 +225,7 @@ export function galleryPage(
     : undefined;
   const relatedTags = related ? relatedSubjectTags(related, edits.get(related.assetId)) : new Set<string>();
   const relations = new Map<string, { sharedTags: string[]; sameProject: boolean; score: number }>();
-  const matches = all.filter((item) => {
+  let matches = all.filter((item) => {
     if (filters.project && item.project !== filters.project) return false;
     if (filters.category && item.category !== filters.category) return false;
     if (filters.orientation !== "any") {
@@ -267,7 +267,12 @@ export function galleryPage(
     a.assetId.localeCompare(b.assetId, "en");
   const newest = (a: CatalogueArtwork, b: CatalogueArtwork) =>
     b.reviewedAt.localeCompare(a.reviewedAt) || idOrder(a, b);
-  matches.sort((a, b) => {
+  // A seed belongs to this page request. Compute each key once before sorting.
+  if (filters.sort === "random" && !filters.legacy) {
+    const keyed = matches.map(item => ({ item, key: shuffleKey(item.assetId, filters.seed) }));
+    keyed.sort((a, b) => a.key - b.key || idOrder(a.item, b.item));
+    matches = keyed.map(({ item }) => item);
+  } else matches.sort((a, b) => {
     if (filters.legacy) return a.assetId < b.assetId ? -1 : 1;
     switch (filters.sort) {
       case "clef":
@@ -290,11 +295,6 @@ export function galleryPage(
         return titleCollator.compare(a.title, b.title) || idOrder(a, b);
       case "similar":
         return relations.get(b.assetId)!.score - relations.get(a.assetId)!.score || newest(a, b);
-      case "random":
-        return (
-          shuffleKey(a.assetId, filters.seed) -
-            shuffleKey(b.assetId, filters.seed) || idOrder(a, b)
-        );
       default:
         return newest(a, b);
     }
