@@ -1,3 +1,4 @@
+import { reviewPairUpgrade } from './init-pair-recovery.mjs';
 import {drawPicture} from './pocket-picture';
 import {pocketPage,recoverPocketPage} from './pocket-page';
 import {initMaintenance} from './init-maintenance';
@@ -116,6 +117,9 @@ const referenceRows = document.querySelector<HTMLDivElement>('#project-reference
 const referenceTemplate = document.querySelector<HTMLTemplateElement>('#project-reference-template')!;
 const addReference = document.querySelector<HTMLButtonElement>('#add-project-reference')!;
 const referenceEvidence = bindReferenceEvidence(() => { edited(); show(); previewRecommendation(); });
+const recoverPair = document.querySelector<HTMLButtonElement>('#recover-pair')!;
+const pairChanges = document.querySelector<HTMLElement>('#pair-changes')!;
+let recoveringSavedPair = false;
 let savedDraftUnreadable = false;
 let storageFailure: 'read' | 'write' | null = null;
 let loadedDraft: string | null = null;
@@ -129,6 +133,7 @@ function checkDraft(focus = false) {
  if (storageFailure === 'read') storageFailure = null;
  conflict.hidden = stored === loadedDraft;
  if (!conflict.hidden) {
+  if (recoveringSavedPair) dismissImport();
   const title = savedInitDraftTitle(stored);
   conflictDetail.textContent = stored === null ? 'The saved copy was removed.' :
    title ? 'The saved copy is now “' + title + '”. Your edits are still here.' :
@@ -170,7 +175,7 @@ function updateDraftStatus(){
   draftStatus.textContent = 'Browser storage unavailable. Download your edits to keep them.';
   return;
  }
- draftStatus.textContent=!conflict.hidden?'Another tab changed the saved draft':savedDraftUnreadable?'Saved draft could not be loaded':savedSnapshot===null?'New draft · not saved yet':savedSnapshot===snapshot()?(png||trail.value?'Settings saved. Download an editable copy to keep the picture or clues.':'Saved on this device'):'Unsaved changes';}
+ draftStatus.textContent=!conflict.hidden?'Another tab changed the saved draft':savedDraftUnreadable?(recoverPair.hidden?'Saved draft could not be loaded':'Your saved draft uses earlier app versions'):savedSnapshot===null?'New draft · not saved yet':savedSnapshot===snapshot()?(png||trail.value?'Settings saved. Download an editable copy to keep the picture or clues.':'Saved on this device'):'Unsaved changes';}
 // The handoff changes with the draft and the assistance level, so its feedback
 // belongs beside the buttons that produce it and must not outlive that content.
 function clearHandoffStatus(){handoffStatus.textContent='';delete handoffStatus.dataset.state;}
@@ -184,6 +189,9 @@ function beginHandoff(text: string) {
 }
 function dismissImport() {
  reviewedTrail=''; reviewed = undefined;
+ recoveringSavedPair = false;
+ pairChanges.hidden = true;
+ pairChanges.replaceChildren();
  pendingImport = null;
  importReview.hidden = true;
  if (pendingWorkbench === null) return;
@@ -205,6 +213,39 @@ function reviewCandidate(candidate: ReturnType<typeof validateSpec>, status: str
  message.textContent = status;
  importReview.focus();
 }
+
+function offerPairUpgrade(input: unknown, saved: boolean) {
+ const upgrade = reviewPairUpgrade(input);
+ if (!upgrade) return false;
+ dismissImport();
+ recoveringSavedPair = saved;
+ const { candidate, changes } = upgrade;
+ reviewCandidate(candidate, 'Review the app versions before loading your settings.', 'Load with current versions');
+ const explanation = document.createElement('p');
+ explanation.textContent = 'Only the app versions change. Your settings and links stay the same. Loading replaces the form without changing a live site.';
+ pairChanges.append(explanation);
+ for (const {id,repository,from,commit} of changes) {
+  const row = document.createElement('p');
+  const name = appSettings[id].name;
+  if (from === commit) row.textContent = name + ' · ' + commit.slice(0,12) + ' stays the same';
+  else {
+   const link = document.createElement('a');
+   link.href = repository + '/compare/' + from + '...' + commit;
+   link.textContent = 'Compare ' + name + ' on GitHub';
+   link.target = '_blank';
+   link.rel = 'noopener noreferrer';
+   row.append(link, ' · ' + from.slice(0,12) + ' → ' + commit.slice(0,12));
+  }
+  pairChanges.append(row);
+ }
+ pairChanges.hidden = false;
+ return true;
+}
+recoverPair.addEventListener('click', () => {
+ try {
+  if (loadedDraft && checkDraft(true)) offerPairUpgrade(JSON.parse(loadedDraft), true);
+ } catch (error) { report(error); }
+});
 
 function edited(){const current=snapshot();if(current===observedSnapshot)return;observedSnapshot=current;revision++;dismissImport();message.textContent='';clearHandoffStatus();updateDraftStatus();}
 function saveDraft(spec:ReturnType<typeof validateSpec>){
@@ -406,7 +447,10 @@ window.addEventListener('composer:assistance-choice',()=>{
  previewRecommendation();
 });
 form.addEventListener('input',event=>{if(['reference-report-json','maintenance-focus','maintenance-period'].includes((event.target as HTMLElement).id))return;edited();show();previewRecommendation();});form.addEventListener('change',event=>{if(event.target===importInput||['maintenance-focus','maintenance-period'].includes((event.target as HTMLElement).id))return;edited();previewRecommendation();});
-try{const saved=localStorage.getItem(key);loadedDraft=saved;if(saved!==null){savedDraftUnreadable=true;fill(JSON.parse(saved));savedSnapshot=snapshot();savedDraftUnreadable=false;}else{const choice=localStorage.getItem(setupPreferenceKey);if(choice){const preference=validateSetupPreferences(JSON.parse(choice));(form.elements.namedItem('target') as HTMLSelectElement).value=preference.destination;(form.elements.namedItem('hostname') as HTMLInputElement).value=preference.hostname;}}}catch(e){report(e);}
+try{const saved=localStorage.getItem(key);loadedDraft=saved;if(saved!==null){savedDraftUnreadable=true;
+ const stored=JSON.parse(saved);
+ if (reviewPairUpgrade(stored)) recoverPair.hidden=false;
+ else {fill(stored);savedSnapshot=snapshot();savedDraftUnreadable=false;}}else{const choice=localStorage.getItem(setupPreferenceKey);if(choice){const preference=validateSetupPreferences(JSON.parse(choice));(form.elements.namedItem('target') as HTMLSelectElement).value=preference.destination;(form.elements.namedItem('hostname') as HTMLInputElement).value=preference.hostname;}}}catch(e){report(e);}
 window.addEventListener('pageshow',()=>{show();previewRecommendation();refreshDraft();});
 for(const id of Object.keys(appSettings)){const toggle=form.querySelector<HTMLInputElement>(`[data-separate-settings="${id}"]`)!;toggle.addEventListener('change',()=>{if(toggle.checked&&!toggle.dataset.initialised){for(const control of form.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>(`[data-app-fields="${id}"] [data-app-field]`))control.value=(form.elements.namedItem(control.dataset.appField!) as HTMLInputElement|null)?.value??appSettings[id].fields.find(field=>field.key===control.dataset.appField)?.default??'';toggle.dataset.initialised='true';}show();});form.querySelector(`[data-app-defaults="${id}"]`)!.addEventListener('click',()=>{for(const field of appSettings[id].fields)(form.elements.namedItem(id+'-'+field.key) as HTMLInputElement).value=field.default??value(field.key);edited();show();previewRecommendation();});}
 addReference.addEventListener('click', () => {
@@ -423,7 +467,7 @@ form.addEventListener('submit',e=>{e.preventDefault();show(true);});form.addEven
  localStorage.removeItem(key);
  storageFailure = null;
  loadedDraft = null;
- revision++;dismissImport();savedDraftUnreadable=false;form.reset();setTrail();changePicture();fillProjectDirection();for(const toggle of form.querySelectorAll<HTMLInputElement>('[data-separate-settings]'))delete toggle.dataset.initialised;decisions={};importedStudioSource=undefined;savedSnapshot=null;document.querySelector('#card-rows')!.replaceChildren();displayedPreset=value('preset');goal.value=displayedPreset;edited();show();previewRecommendation();
+ revision++;dismissImport();savedDraftUnreadable=false;recoverPair.hidden=true;form.reset();setTrail();changePicture();fillProjectDirection();for(const toggle of form.querySelectorAll<HTMLInputElement>('[data-separate-settings]'))delete toggle.dataset.initialised;decisions={};importedStudioSource=undefined;savedSnapshot=null;document.querySelector('#card-rows')!.replaceChildren();displayedPreset=value('preset');goal.value=displayedPreset;edited();show();previewRecommendation();
  });
 });
 copyButton.addEventListener('click', async () => {
@@ -597,7 +641,7 @@ importInput.addEventListener('change',async()=>{
    reviewCandidate(candidate, 'Check your Hello greeting before loading it.', 'Load greeting',
     `${title} · Hello · ${theme === 'midnight' ? 'Midnight' : 'Daylight'} · Preview only. ${intro}`);
   } else {
-   reviewCandidate(validateSpec(spec), 'Spec checked. Review it before replacing your current draft.');
+   if (!offerPairUpgrade(spec,false)) reviewCandidate(validateSpec(spec), 'Spec checked. Review it before replacing your current draft.');
   }
   // WebKit can leave the file input in view even after focus moves to the review.
   importReview.scrollIntoView({block: 'center', behavior: 'instant'});
@@ -605,6 +649,11 @@ importInput.addEventListener('change',async()=>{
 });
 document.querySelector('#replace-import')!.addEventListener('click',()=>{
  if(!pendingImport)return;
+ if(recoveringSavedPair){
+  try { if(!checkDraft(true))return; } catch(error){report(error);return;}
+  savedDraftUnreadable=false;
+  recoverPair.hidden=true;
+ }
  const candidate=pendingImport;const photo=reviewed;const clues=reviewedTrail;revision++;dismissImport();fill(candidate);setTrail(clues);changePicture(photo);goal.value=value('preset');edited();show();previewRecommendation();message.textContent=clues||photo?'Download an editable copy to keep the settings, clues and picture.':'Draft loaded into the form. Choose Save draft to keep it on this device.';(form.elements.namedItem('title') as HTMLInputElement).focus();
 });
 document.querySelector('#cancel-import')!.addEventListener('click',()=>{revision++;dismissImport();message.textContent='Kept your current draft.';importInput.focus();});
