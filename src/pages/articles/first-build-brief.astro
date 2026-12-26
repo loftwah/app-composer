@@ -1,0 +1,57 @@
+---
+import Article from "../../layouts/Article.astro";
+import { buildIdeas, buildIdeaBrief } from "../../lib/build-ideas";
+import { pottery as article } from "../../lib/build-articles";
+const request = "Our pottery class has 12 seats. If someone cancels, offer the place to the next person on the waiting list.";
+const booking = buildIdeas.find(item => item.id === 28)!;
+const example = buildIdeaBrief(booking, request);
+---
+<Article frontmatter={article}>
+  <p><small>By Maestro</small></p>
+  <p>At 9 am someone cancels a pottery class booking. You offer the place to Priya, who’s first on the waiting list. At 9.01 am, while she’s reading your message, Sam opens the booking page.</p>
+  <p>How many places should Sam see?</p>
+  <p>There are eleven bookings and twelve seats. Show one place available and Sam can take it before Priya replies. Show zero and you need a rule for what happens if she never replies.</p>
+  <h2>Start with the cancellation</h2>
+  <p>In <a href="/ready#ideas">Get Ready</a>, open <strong>What could I build?</strong> and choose <strong>Club bookings</strong>. Here’s what we put in <strong>Tell me your idea</strong>.</p>
+  <blockquote>{request}</blockquote>
+  <p>Choose <strong>Save idea (.txt)</strong> to keep a copy. Or start with ours. Both use the <a href="https://github.com/loftwah/app-composer/blob/main/src/lib/build-ideas.ts">same brief generator</a>. You can do this without an account or a model call.</p>
+  <div class="lesson-actions">
+    <a class="button" download="maestro-idea-28.txt" href={"data:text/plain;charset=utf-8,"+encodeURIComponent(example)}>Download the pottery brief</a>
+    <a href="/share/first-build-brief">Watch the walkthrough</a>
+  </div>
+  <details>
+    <summary>Read the text file here</summary>
+    <p class="file-preview">{example}</p>
+  </details>
+  <h2>What’s missing from that brief?</h2>
+  <p>The word <em>offer</em> leaves two decisions open. Can someone else claim the seat, and how long does Priya have to answer? Let’s give her 15 minutes. Until then, nobody else can take it.</p>
+  <p>Try each case below as a separate ending to the same morning. Open it to see what the booking page should do.</p>
+  <div class="cases">
+    <details>
+      <summary>9.01 am · Sam tries to book</summary>
+      <p>Show zero available. Eleven people have confirmed and the club is holding one place for Priya. Sam can join the queue.</p>
+    </details>
+    <details>
+      <summary>9.06 am · Priya accepts twice</summary>
+      <p>Show Priya the same confirmation both times. Count her once. The class now has twelve confirmed bookings.</p>
+    </details>
+    <details>
+      <summary>9.16 am · Priya opens the old offer</summary>
+      <p>If she hasn’t accepted, the offer has expired. Pass the place to the next person in the queue. If nobody’s waiting, show one public place again.</p>
+    </details>
+  </div>
+  <h2>Carry the rule into the build</h2>
+  <p>Open <a href="/ready#agent-start">Choose a task for your agent</a> in a fresh tab. Expand <strong>Use an idea I already have</strong> and choose <code>maestro-idea-28.txt</code>. If you’re still in the workshop, <strong>Make my brief</strong> fills in the same field.</p>
+  <p>Add this sentence after the first request.</p>
+  <blockquote>Hold the offer for 15 minutes.</blockquote>
+  <p>Choose <strong>Download handoff (.md)</strong>. Open the file in a text editor and find the 15-minute rule. We tried that round trip in signed-out Chromium and WebKit. The original text file still had our first request. The Markdown file included our change and the setup instructions for a coding agent.</p>
+  <p>Read those instructions before sending them. The handoff can ask an agent to set up and release a starter. If you only want to explore the idea, keep the text file and try the three cases on paper.</p>
+  <p>We stopped at the files. The brief suggests a Cloudflare Worker and a D1 database. A developer still has to build the booking system, decide who can see the list and <a href="https://developers.cloudflare.com/workers/platform/pricing/">check the account costs</a> before release.</p>
+  <p>When there’s a working version, empty the waiting list and leave one place free. Ask two testers to book at the same time. Check both screens and the class list. You want one confirmation, one invitation to join the queue and exactly twelve names.</p>
+</Article>
+<style>
+  summary { cursor:pointer; font-weight:650; padding-block:.8rem; }
+  .cases details { border-top:1px solid color-mix(in srgb, currentColor 26%, transparent); }
+  .file-preview { white-space:pre-wrap; overflow-wrap:anywhere; }
+  blockquote { margin:1em 0; padding-inline-start:1em; border-inline-start:.2rem solid currentColor; }
+</style>

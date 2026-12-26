@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import { pottery } from '../../lib/build-articles';
+const path = '/articles/first-build-brief';
+---
+<Base title="Pottery club walkthrough" description="Watch a booking rule become an editable brief. Save the clip, captions and cards." shareImage={pottery.cover} shareAlt={pottery.coverAlt} shareWidth={1200} shareHeight={630}>
+  <article>
+    <a href="/share">← Share</a>
+    <div class="lesson">
+      <div>
+        <p class="eyebrow">Get Ready · 32 seconds</p>
+        <h1>One place left in pottery class</h1>
+        <p>Someone cancels. Should the next person on the waiting list get first dibs? See how a club could put that rule in a brief for a developer.</p>
+        <p><a class="button" href="/ready#ideas">Make your brief</a></p>
+        <p><a href={path}>Try the cancellation test and download the example</a></p>
+        <details>
+          <summary>Read the walkthrough</summary>
+          <ol>
+            <li>In Get Ready, open “What could I build?” and choose Club bookings.</li>
+            <li>Check what happens if two people try to book the last place at once.</li>
+            <li>Describe the twelve places and who gets the first offer after a cancellation.</li>
+            <li>Choose Save idea to keep a text file. Choose Make my brief to edit it in the handoff.</li>
+            <li>Read it before giving it to your agent. You have a brief. The club still needs a working app.</li>
+          </ol>
+        </details>
+      </div>
+      <figure>
+        <video poster={path+"/share.png"} controls playsinline preload="metadata" width="1080" height="1920" aria-label="Making a booking brief in Get Ready">
+          <source src={path+'/ideas.mp4'} type="video/mp4"/>
+          <track default kind="captions" src={path+'/ideas.vtt'} srclang="en" label="English"/>
+        </video>
+        <figcaption><a download href={path+'/ideas.mp4'}>Save video</a> · <a download href={path+'/ideas.vtt'}>Save captions</a> · <a href={path+'/transcript.txt'}>Transcript</a></figcaption>
+      </figure>
+    </div>
+    <h2>Take the question to your club</h2>
+    <div class="cards">
+      {[[1200,630,'cover'],[1080,1350,'share']].map(([w,h,file])=><a download href={path+'/'+file+'.png'}>
+        <img src={path+'/'+file+'.png'} width={Number(w)} height={Number(h)} alt={pottery.coverAlt}/>
+        Save PNG · {w} × {h}
+      </a>)}
+    </div>
+  </article>
+</Base>
+<style>
+ article{max-width:62rem;margin:auto;overflow-wrap:anywhere}
+ .lesson,.cards{display:grid;gap:clamp(1rem,4vw,3rem);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);margin:2rem 0}
+ .lesson{align-items:center}
+ h1{font-size:clamp(2rem,5vw,4rem);line-height:1.03;letter-spacing:-.035em;margin:.4em 0}
+ summary{cursor:pointer;font-weight:650;padding:.8rem 0}
+ li{margin:.65rem 0}
+ figure{margin:0;text-align:center}
+ video,img{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:.8rem}
+ video{background:#0b2130;max-height:72vh;object-fit:contain}
+ @media(max-width:680px){.lesson,.cards{grid-template-columns:minmax(0,1fr)}}
+</style>

@@ -1,11 +1,21 @@
 ---
 import { buildIdeas, ideaGroups } from '../lib/build-ideas';
+import { ideaPlanSources, ideaPlanSummary } from "../lib/build-idea-evidence";
 import { Lightbulb, ArrowRight } from '@lucide/astro';
 ---
 <details id="ideas">
  <summary><span><Lightbulb size={21} aria-hidden="true" /> What could I build?</span></summary>
  <div class="workshop">
   <p>Pick a starting point, then change the brief. You can do this here without signing in. Building a new app needs a coding agent and a project you control.</p>
+  <p><a href="/articles/first-build-brief">Try a pottery club booking</a> · <a href="/share/first-build-brief">Watch the walkthrough</a></p>
+  <details class="review">
+    <summary>Review my steps in this tab</summary>
+    <p>Start here to keep a list of your choices. It leaves out your text and stays in this tab. Turn it off to clear the list.</p>
+    <label class="opt"><input type="checkbox" id="idea-track" autocomplete="off" /> Record my next steps</label>
+    <ol id="idea-steps" aria-live="polite"></ol>
+    <button type="button" id="idea-report" hidden>Download steps (.json)</button>
+    <p class="small">A prepared handoff doesn’t prove a release. After deployment, ask your agent to compare the public build with the intended commit and test the first result. Keep that evidence separately.</p>
+  </details>
   <div class="examples" aria-label="Try a starting point">
    {[[26,'Visitor book'],[28,'Club bookings'],[45,'Podcast']].map(([id,name])=><button type="button" data-idea={id}>{name}</button>)}
   </div>
@@ -23,16 +33,26 @@ import { Lightbulb, ArrowRight } from '@lucide/astro';
     <strong id="idea-state"></strong>
     <h3 id="idea-title"></h3>
     <p id="idea-result"></p>
+    <p id="idea-customise"></p>
     <a id="idea-example" target="_blank" rel="noopener">See a related example in a new tab <ArrowRight size={17} aria-hidden="true" /></a>
     <a id="idea-configure" target="_blank" rel="noopener">Configure the starter in Init ↗</a>
     <details>
      <summary>What would it take?</summary>
      <p id="idea-needs"></p>
      <p id="idea-check"></p>
+     <dl>
+      {["proof","bindings","permissions","cost","ai","handoff"].map((key,i)=><div><dt>{["What’s been tested","Connect","Who has access","Cost drivers","AI use","Run it yourself"][i]}</dt><dd id={"idea-"+key}></dd></div>)}
+     </dl>
+     <a id="idea-reference" target="_blank" rel="noopener">Check the technical reference ↗</a>
      <p>Use your own GitHub and Cloudflare accounts. Check <a href="https://developers.cloudflare.com/workers/platform/limits/">account limits</a> and <a href="https://developers.cloudflare.com/workers/platform/pricing/">plan costs</a> across all your apps. Some features need a paid plan. Domains, messaging and payment providers can cost extra.</p>
      <p id="idea-extra"></p>
      <a id="idea-source" target="_blank" rel="noopener">Related project work ↗</a>
     </details>
+     <details>
+       <summary>Check plan limits before you build</summary>
+       <p>{ideaPlanSummary}</p>
+       <ul>{ideaPlanSources.map(({label,url})=><li><a href={url}>{label}</a></li>)}</ul>
+     </details>
    </div>
    <label>Tell me your idea <span class="small">Optional</span>
     <textarea id="idea-goal" maxlength="500" rows="3" placeholder="Our surf club has 24 places for Saturday. Let a parent cancel a booking."></textarea>
@@ -51,6 +71,11 @@ import { Lightbulb, ArrowRight } from '@lucide/astro';
  .examples{display:flex;flex-wrap:wrap;gap:.5rem}
  .examples button{min-height:44px;border-radius:2rem;padding:.55rem .85rem;background:transparent;color:inherit;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}
  .examples button:hover,.examples button:focus-visible{border-color:currentColor}
+ .review .opt{display:flex;align-items:center;min-height:44px}
+ .opt input{width:1.2rem;height:1.2rem;min-height:0}
+ .plan dl{display:grid;gap:.85rem}
+ .plan dt{font-weight:700}
+ .plan dd{margin:0}
  #idea-save{margin-block:.5rem}
  #idea-build{margin-right:.5rem}
  summary svg{vertical-align:middle;margin-inline:.3rem}
@@ -69,6 +94,8 @@ import { Lightbulb, ArrowRight } from '@lucide/astro';
 </style>
 <script>
  import { buildIdeas, buildIdeaBrief } from '../lib/build-ideas';
+ import { ideaEvidence } from '../lib/build-idea-evidence';
+ import { ideaTrail } from '../lib/idea-trail';
  const panel = document.querySelector<HTMLDetailsElement>('#ideas')!;
  const get = <T extends HTMLElement = HTMLElement>(name:string) => panel.querySelector<T>('#idea-'+name)!;
  const search = get<HTMLInputElement>('find');
@@ -77,12 +104,47 @@ import { Lightbulb, ArrowRight } from '@lucide/astro';
  const goal = get<HTMLTextAreaElement>('goal');
  const message = get('message');
  const current = () => buildIdeas.find(item => String(item.id) === pick.value);
+ const trail = ideaTrail();
+ const track = get<HTMLInputElement>('track');
+ const report = get('report');
+ function renderSteps() {
+   const data = trail.report();
+   report.hidden = !data;
+   const labels = {opened:'Opened the idea picker',selected:'Chose', 'requested-file':'Requested a text file for', 'prepared-handoff':'Prepared a handoff for'};
+   get('steps').replaceChildren(...(data?.steps ?? []).map(step=>{
+     const li = document.createElement('li');
+     const item = buildIdeas.find(i=>i.id===step.idea);
+     li.textContent = labels[step.action] + (item ? ' “'+item.title+'”' : '');
+     return li;
+   }));
+ }
+ track.onchange = () => {
+   if(track.checked) trail.start(); else trail.clear();
+   renderSteps();
+ };
+ report.onclick = () => {
+   const data = trail.report();
+   if(!data) return;
+   const link = document.createElement('a');
+   link.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+   link.download = 'idea-steps.json';
+   link.click();
+   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ };
+ function selected(){
+   const item = current();
+   if(item) trail.record('selected',item.id);
+   renderSteps();
+ }
  function show() {
    const item = current();
    message.textContent = '';
    get('match').hidden = !item;
    if (!item) return;
    get('state').textContent = item.example ? 'Related example · custom build' : 'Custom build · idea only';
+   const evidence = ideaEvidence(item.id);
+   for(const key of ['proof','customise','bindings','permissions','cost','ai','handoff'] as const) get(key).textContent = evidence[key];
+   get<HTMLAnchorElement>('reference').href = evidence.source;
    get('title').textContent = item.title;
    get('result').textContent = item.result;
    get('needs').textContent = item.services + '.';
@@ -126,7 +188,7 @@ import { Lightbulb, ArrowRight } from '@lucide/astro';
  get('reset').onclick = () => { search.value = filter.value = ''; refresh(); search.focus(); };
  search.oninput = refresh;
  filter.onchange = refresh;
- pick.onchange = show;
+ pick.onchange = () => { show(); selected(); };
  goal.oninput = () => { message.textContent = ''; };
  panel.querySelectorAll<HTMLButtonElement>('[data-idea]').forEach(button => {
    button.onclick = () => {
@@ -134,12 +196,16 @@ import { Lightbulb, ArrowRight } from '@lucide/astro';
      refresh();
      pick.value = button.dataset.idea!;
      show();
+     selected();
      pick.focus();
    };
  });
  get('save').onclick = () => {
    const item = current();
    if (!item) return;
+   selected();
+   trail.record('requested-file',item.id);
+   renderSteps();
    const file = new Blob([buildIdeaBrief(item, goal.value)], {type:'text/plain;charset=utf-8'});
    const link = document.createElement('a');
    link.href = URL.createObjectURL(file);
@@ -163,6 +229,9 @@ import { Lightbulb, ArrowRight } from '@lucide/astro';
    field.closest('details')!.open = true;
    field.value = text;
    field.dispatchEvent(new Event('input',{bubbles:true}));
+   selected();
+   trail.record('prepared-handoff',item.id);
+   renderSteps();
    field.focus();
    field.setSelectionRange(0,0);
    field.scrollIntoView({block:'center'});

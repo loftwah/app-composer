@@ -1,0 +1,11 @@
+Who gets the last seat?
+
+A fictional pottery class has twelve places. Someone cancels. Who should get the spare seat?
+
+In Get Ready, open “What could I build?” and choose “Club bookings”. “Take event bookings and RSVPs” is a custom build idea. Open “What would it take?” to see the suggested tools and a test for two people trying to book at the same time.
+
+Under “Tell me your idea”, type “Our pottery class has 12 seats. If someone cancels, offer the place to the next person on the waiting list.”
+
+“Save idea” downloads a text file. “Make my brief” puts the same text into the editable setup handoff. Check it, then choose “Download handoff” to keep the Markdown file for your coding agent.
+
+You now have a brief. Nothing has been deployed. Try your own example at https://maestro.loftwah.com/ready#ideas.

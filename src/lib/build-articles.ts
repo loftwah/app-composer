@@ -22,3 +22,11 @@ export const postcard = {
   coverCaption: "The test draws this harbour in 120 × 90 pixels. The image on this page is a saved copy.",
   published: "2026-12-26",
 };
+export const pottery = {
+  title: "Who gets the last seat?",
+  description: "A pottery class has twelve places and a waiting list. Use one cancellation to write a booking rule a developer can test.",
+  cover: "/articles/first-build-brief/cover.png",
+  coverAlt: "Eleven colourful mugs and a question mark where the twelfth mug would go. Who gets the last seat?",
+  coverCaption: "A fictional club booking from Maestro’s Get Ready workshop.",
+  published: "2026-12-26",
+};

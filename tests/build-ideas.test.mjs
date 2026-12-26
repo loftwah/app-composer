@@ -35,3 +35,22 @@ test("project text remains quoted data in the existing handoff", () => {
   assert.match(text, /last seat/);
   assert.doesNotMatch(text, /podcast/);
 });
+
+import { ideaTrail } from "../src/lib/idea-trail.ts";
+test("a private trail counts explicit choices only while enabled", () => {
+  const trail = ideaTrail();
+  trail.record("selected", 3);
+  assert.equal(trail.report(), null);
+  trail.start();
+  trail.record("selected", 0);
+  trail.record("selected", 28);
+  trail.record("selected", 28);
+  trail.record("requested-file", 28);
+  trail.record("prepared-handoff", 28);
+  const result = trail.report();
+  assert.deepEqual(result.steps.map(s => s.idea), [null, 28, 28, 28]);
+  assert.equal(result.deployment, "unverified");
+  assert.equal(result.workersAIUsage, "unknown");
+  trail.clear();
+  assert.equal(trail.report(), null);
+});

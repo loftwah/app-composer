@@ -1,5 +1,6 @@
 // Finite source reconciliation for #1331. App identities stay in apps.ts.
 // Each row supplies one falsifiable first result for the existing Get Ready brief.
+import { ideaEvidenceBrief } from './build-idea-evidence.ts';
 export const ideaGroups = [
   "Publish something",
   "Run a service",
@@ -411,6 +412,7 @@ export function buildIdeaBrief(item: BuildIdea, goal: string) {
       item.services +
       ".",
     item.check,
+    ideaEvidenceBrief(item.id),
     "Start with fictional data. Confirm who can view, change and delete it. Use my own GitHub and Cloudflare accounts for an approved release.",
     "Check the current plan, shared allowances and outside fees before enabling services. Ask before any spend or new access.",
     "Show me the first result, a failure case, how to update it, export my work and undo the release. Identify the exact live version if deployed.",
