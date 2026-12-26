@@ -17,6 +17,7 @@ export function mountLibrary(root) {
   const use = panel.querySelector('[data-mix-use]');
   const reset = panel.querySelector('[data-mix-reset]');
   const selection = new Map();
+  const visibleChoices = new Map();
   const key = (value) => value.normalize('NFC').toLowerCase();
   const config = () =>
     validateSpinConfig({
@@ -24,11 +25,36 @@ export function mountLibrary(root) {
       entries: [...selection.values()],
       bestOf: Number(root.querySelector('[name="bestOf"]').value),
     });
+  function updateControls() {
+    use.disabled = !config();
+    reset.disabled = !selection.size && !question.value;
+  }
+  function showChoice(button, chosen) {
+    button.setAttribute('aria-pressed', String(chosen));
+    button.textContent = (chosen ? '✓ ' : '') + button.dataset.choice;
+    button.disabled = !chosen && selection.size >= spinChoiceLimit;
+  }
+  function toggleChoice(id, label) {
+    const wasFull = selection.size >= spinChoiceLimit;
+    if (selection.has(id)) selection.delete(id);
+    else if (!wasFull) selection.set(id, label);
+    else return;
+
+    // Different packs can offer the same choice, including case variants.
+    for (const button of visibleChoices.get(id) ?? []) showChoice(button, selection.has(id));
+    const full = selection.size >= spinChoiceLimit;
+    if (wasFull !== full) {
+      for (const [other, buttons] of visibleChoices) {
+        if (other === id || selection.has(other)) continue;
+        for (const button of buttons) button.disabled = full;
+      }
+    }
+    updatePicks();
+  }
   function updatePicks() {
     const count = selection.size;
     use.textContent = count < 2 ? 'Pick at least two' : 'Use ' + count + ' choices';
-    use.disabled = !config();
-    reset.disabled = !count && !question.value;
+    updateControls();
     picks.replaceChildren(
       ...Array.from(selection, ([id, label], i) => {
         const chip = document.createElement('button');
@@ -36,19 +62,12 @@ export function mountLibrary(root) {
         chip.textContent = label + ' ×';
         chip.setAttribute('aria-label', 'Remove ' + label);
         chip.onclick = () => {
-          selection.delete(id);
-          updatePicks();
+          toggleChoice(id, label);
           (picks.children[Math.min(i, selection.size - 1)] ?? question).focus();
         };
         return chip;
       }),
     );
-    results.querySelectorAll('[data-choice]').forEach((button) => {
-      const chosen = selection.has(key(button.dataset.choice));
-      button.setAttribute('aria-pressed', String(chosen));
-      button.textContent = (chosen ? '✓ ' : '') + button.dataset.choice;
-      button.disabled = !chosen && count >= spinChoiceLimit;
-    });
     if (!panel.hidden && results.childElementCount)
       dialog.querySelector('output').textContent =
         count === spinChoiceLimit
@@ -65,11 +84,12 @@ export function mountLibrary(root) {
       const option = document.createElement('button');
       option.type = 'button';
       option.dataset.choice = label;
+      const id = key(label);
+      if (!visibleChoices.has(id)) visibleChoices.set(id, []);
+      visibleChoices.get(id).push(option);
+      showChoice(option, selection.has(id));
       option.onclick = () => {
-        const id = key(label);
-        if (selection.has(id)) selection.delete(id);
-        else if (selection.size < spinChoiceLimit) selection.set(id, label);
-        updatePicks();
+        toggleChoice(id, label);
         picks.scrollLeft = picks.scrollWidth;
       };
       group.append(option);
@@ -86,7 +106,7 @@ export function mountLibrary(root) {
     question.value = '';
     render();
   };
-  question.oninput = updatePicks;
+  question.oninput = updateControls;
   use.onclick = () => applyWheel(config());
   function applyWheel(wheel) {
     if (!wheel) return;
@@ -225,7 +245,6 @@ export function mountLibrary(root) {
     const batch = matches.slice(next, next + 24);
     next += batch.length;
     results.append(...batch.map(panel.hidden ? card : groupFor));
-    if (!panel.hidden) updatePicks();
   }
   results.addEventListener('scroll', () => {
     if (results.scrollHeight - results.scrollTop - results.clientHeight < 600) appendBatch();
@@ -253,9 +272,10 @@ export function mountLibrary(root) {
         ? 'Saved wheels, favourites and recent picks will appear here.'
         : 'No matches yet';
     surprise.disabled = !count || !panel.hidden || Boolean(list);
+    visibleChoices.clear();
     results.replaceChildren(...buttons);
     appendBatch();
-    if (!matches.length && !panel.hidden) updatePicks();
+    if (!panel.hidden) updatePicks();
     results.scrollTop = 0;
   }
   search.onkeydown = (event) => {
