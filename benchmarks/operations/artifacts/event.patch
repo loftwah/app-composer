@@ -1,0 +1,100 @@
+--- a/simulator/compare.mjs
++++ b/simulator/compare.mjs
+@@ -199,7 +199,8 @@
+   });
+   const seed = join(root, "seed");
++  const input = (name) => readFileSync(name + ".json", "utf8");
+   const commit = (where, line) => {
+-    writeFileSync(join(where, "line.txt"), line + "\n");
+-    cmd(where, ["add", "line.txt"]);
++    writeFileSync(join(where, "event.json"), input(line));
++    cmd(where, ["add", "event.json"]);
+     cmd(where, ["commit", "-qm", line]);
+     return cmd(where, ["rev-parse", "HEAD"]);
+@@ -218,6 +219,8 @@
+     const target = join(root, kind + "-" + name + ".bundle");
+     const result = cmd(task, ["rev-parse", "HEAD"]);
+-    const diff = cmd(task, ["diff", "--no-color", sha, result, "--", "line.txt"]);
+-    assert(diff.includes("-source") && diff.includes("+" + name));
++    const diff = cmd(task, ["diff", "--no-color", sha, result, "--", "event.json"]);
++    assert(diff.includes('-    "title": "My event"') && diff.includes('+    "title":'));
++    cmd(task, ["update-ref", "HEAD", sha, sha], null, true);
++    assert.equal(cmd(task, ["rev-parse", "HEAD"]), result);
+     cmd(task, ["bundle", "create", join(root, "missing", "bad.bundle"), "HEAD"], null, true);
+     assert.equal(cmd(task, ["rev-parse", "HEAD"]), result);
+@@ -227,5 +230,6 @@
+     assert.equal(cmd(restored, ["rev-parse", "HEAD"]), result);
+     assert.equal(cmd(restored, ["rev-parse", "HEAD^"]), sha);
+-    assert.equal(readFileSync(join(restored, "line.txt"), "utf8"), name + "\n");
++    assert.equal(readFileSync(join(restored, "event.json"), "utf8"), input(name));
++    copyFileSync(target, join(process.env.EVENT_OUTPUT, kind + "-" + name + ".bundle"));
+     results.push({ kind, name, sha, result, diff });
+   }
+@@ -246,5 +250,5 @@
+   const left = join(root, "git-left");
+   cmd(left, ["merge", "--no-commit", "right"], null, true);
+-  assert.equal(cmd(left, ["diff", "--name-only", "--diff-filter=U"]), "line.txt");
++  assert.equal(cmd(left, ["diff", "--name-only", "--diff-filter=U"]), "event.json");
+   cmd(left, ["merge", "--abort"]);
+   await measured("simStart", start);
+@@ -259,5 +263,5 @@
+   });
+   assert.equal(denied.status, 403);
+-  const base = await binding("create");
++  const base = await measured("simCreate", () => binding("create"));
+
+   assert.throws(() => remote("https://example.invalid/"));
+@@ -265,5 +269,5 @@
+   assert.throws(() => remote("http://user@127.0.0.1/"));
+   assert.equal((await request("create")).error, "ALREADY_EXISTS");
+-  cmd(seed, ["push", "-q", base.remote, "main"], base.token);
++  measuredSync("simSeed", () => cmd(seed, ["push", "-q", remote(base.remote), "main"], base.token));
+   const minted = await binding("token");
+   const ref = (url, token) =>
+@@ -277,4 +281,5 @@
+     const task = join(root, name);
+     const fork = await measured("simFork-" + name, () => binding("fork", name));
++    remote(fork.remote);
+     forks[name] = fork;
+
+@@ -286,8 +291,8 @@
+     assert.equal(cmd(task, ["rev-parse", "HEAD"]), sha);
+     const result = commit(task, name);
+-    cmd(task, ["push", "origin", "main"], fork.token);
++    measuredSync("simPush-" + name, () => cmd(task, ["push", "origin", "main"], fork.token));
+     cmd(task, ["fetch", "origin"], fork.token);
+     assert.equal(ref(fork.remote, fork.token), result);
+-    assert.equal(await binding("read", name), name + "\n");
++    assert.equal(await binding("read", name), input(name));
+     roundtrip("sim", name, task);
+     assert.equal(result, results.find((r) => r.name === name && r.kind === "git").result);
+@@ -341,7 +346,7 @@
+-    assert.equal(await binding("delete", "left"), true);
++    assert.equal(await measured("simDelete-left", () => binding("delete", "left")), true);
+     const repeat = await request("delete", "left");
+     assert(repeat === false || repeat.error === "NOT_FOUND");
+-    assert.equal(await binding("read", "right"), "right\n");
+-    assert.equal(await binding("read"), "source\n");
++    assert.equal(await binding("read", "right"), input("right"));
++    assert.equal(await binding("read"), input("source"));
+-    await binding("delete", "right");
++    await measured("simDelete-right", () => binding("delete", "right"));
+   } finally {
+@@ -356,5 +361,7 @@
+   for (const { kind, name, result } of results)
+     assert.equal(cmd(join(root, kind + "-clean-" + name), ["rev-parse", "HEAD"]), result);
+-  console.log(JSON.stringify({ timings, results, checks: "passed" }));
++  for (const name of ["left", "right"])
++    measuredSync("gitDelete-" + name, () => cmd(seed, ["worktree", "remove", join(root, "git-" + name)]));
++  console.log(JSON.stringify({ git, wrangler, timings, results, events: required, checks: "passed" }));
+ }
+ async function cleanup() {
+--- a/simulator/worker.ts
++++ b/simulator/worker.ts
+@@ -56,5 +56,5 @@
+       if (op === "read")
+         return Response.json(
+-          await (await repo.readFile({ ref: "main", path: "line.txt" }))?.text()
++          await (await repo.readFile({ ref: "main", path: "event.json" }))?.text()
+         );
+       if (op === "token") return Response.json(await repo.createToken("read", 600));
