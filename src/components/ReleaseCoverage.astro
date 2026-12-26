@@ -1,4 +1,5 @@
 ---
+import ProjectComparison from "./ProjectComparison.astro";
 import type {CoverageRow} from "../lib/share-coverage.ts";
 import {artworkLabel} from "../lib/share-gallery.ts";
 interface Props {rows:CoverageRow[];revision:string}
@@ -33,6 +34,7 @@ const url=(n:number)=>"?"+new URLSearchParams({project,show:filter,page:String(n
     <label>Choose files <input multiple type="file" id="release-file" data-revision={revision}/></label>
     <p role="status" id="file-match"></p>
   </details>
+  <ProjectComparison />
   <form>
     <label>Project<select name="project">
       <option value="">All projects</option>

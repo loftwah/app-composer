@@ -34,3 +34,11 @@ This command reads public build records at the addresses in Project Map. The exp
 Look in `destinations` for the observed revisions. Spin and Top Nine share one Composer tree. Linkarooie and Guestbook each have a standalone address and a mounted address. When the revisions agree, the report counts that source tree once. A separate mounted revision has its own row ending in `-mounted`. Counts describe source paths. A matching digest proves neither public access nor permission to reuse the work.
 
 For a comparison, add `--previous ~/installed-first.json` immediately after the export name and choose a new output file. Exit code 2 means a selected checkout or commit was unavailable. The incomplete report keeps the previous file identities so you can retry after restoring access. An unavailable source does not count as a removal.
+
+## Compare a project report in the browser
+
+Open [Release files](https://maestro.loftwah.com/share/library/coverage) and choose **Compare a project report**. Select the JSON from either command above or the [Studio archive check](https://github.com/loftwah/composer-media-studio/blob/main/docs/portable-project.md). Search by filename, title or SHA-256. Choose **Identical files** to find copies, then open **Source and matches** for their revision and credits. Close the report to clear the comparison.
+
+The browser reads the report locally and checks its hashes against the current owner release list. An older report can still identify a file. Its saved links and visibility are ignored. Hidden-only matches have no release links. If a scan was unavailable, repeat it when the checkout is accessible. A missing match says nothing about unscanned originals.
+
+After a verified Composer deployment, the releasing checkout keeps a private copy of the release list at `.release/share/<commit>.json`. You can supply that file instead of downloading the same revision. Keep it out of the public tree.
