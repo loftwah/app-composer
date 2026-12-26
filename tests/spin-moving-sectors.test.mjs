@@ -18,7 +18,10 @@ test('only moving dense wheels reuse sectors, with live labels and a fresh resul
     }, { get: (target, key) => target[key] ?? noop });
   }
   const ownerDocument = {
-    createElement: () => ({ getContext() { return context(this); } }),
+    createElement: () => ({ addEventListener(event, callback) {
+      assert.equal(event, 'contextlost');
+      this.lost = callback;
+    }, getContext() { return context(this); } }),
   };
   const canvas = { ownerDocument, width: 1120, height: 1120 };
   const ctx = context(canvas);
@@ -41,12 +44,18 @@ test('only moving dense wheels reuse sectors, with live labels and a fresh resul
   frame({ winner: 2 });
   frame({ moving: false });
   assert.equal(layers.length, 5);
+  assert.ok(layers.every(layer => layer.width === 0));
   frame();
   assert.notEqual(layers[5], layers[4]);
+  layers[5].lost();
+  assert.equal(layers[5].width, 0);
+  frame();
+  assert.equal(layers[6].width, 456);
   choices.length = 23;
   frame();
   choices.push('Extra');
   ownerDocument.createElement = () => ({ getContext: () => null });
   frame();
-  assert.equal(layers.length, 6);
+  assert.equal(layers.length, 7);
+  assert.equal(layers[6].width, 0);
 });
