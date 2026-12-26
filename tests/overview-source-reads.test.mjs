@@ -13,7 +13,7 @@ const origin = "https://composer.loftwah.com";
 const timestamp = "2026-12-02T00:00:00.000Z";
 const dates = { created_at: timestamp, updated_at: timestamp };
 
-function fixture({ role = "owner", finalRole = role, notificationError = false, resourceError = false, onNotifications } = {}) {
+function fixture({ role = "owner", finalRole = role, notificationError = false, resourceError = false, onNotifications, onPlatform } = {}) {
   const events = [];
   let pending = 0;
   let peak = 0;
@@ -41,6 +41,8 @@ function fixture({ role = "owner", finalRole = role, notificationError = false, 
     prepare(sql) {
       const statement = {
         bind: (...params) => {
+          if (sql.includes("FROM creator_platform_requests"))
+            onPlatform?.(sql, params);
           if (sql.includes("FROM creator_enquiry_notification_outbox"))
             onNotifications?.(sql, params);
           return statement;
@@ -159,4 +161,40 @@ test("Workspace home checks the latest 30 notifications per ready resource befor
   assert.deepEqual(db.prepare(sql).all(...params).map((row) => row.id), ["first-29", "second-29"]);
   const plan = db.prepare("EXPLAIN QUERY PLAN " + sql).all(...params);
   assert.ok(plan.some(({ detail }) => detail.includes("SEARCH n USING INTEGER PRIMARY KEY")));
+});
+
+test("Workspace home checks plans by ID from the latest 50 requests in this workspace", async (t) => {
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  for (const file of ["0003_stacks.sql", "0011_platform_requests.sql"])
+    db.exec(migration(file));
+  db.prepare("INSERT INTO creator_workspaces(id,name) VALUES(?,?),('other','Other')")
+    .run(workspace.id, workspace.name);
+  const insert = db.prepare(`INSERT INTO creator_platform_requests
+    (id,workspace_id,actor_id,submission_key,request_json,plan_json,plan_digest,
+      policy_revision,decision_json,status,created_at,updated_at)
+    VALUES(?,?,'owner',?,'{}',?,'digest',1,'{}',?,?,?)`);
+  const plan = JSON.stringify({ target });
+  for (let i = 0; i < 52; i++) {
+    // Tied creation times put request 50 outside the window, even though its plan is invalid.
+    const id = String(i).padStart(2, "0");
+    const json = i === 50 ? "{" : i === 1 ? JSON.stringify({ target: { ...target, account: "other" } }) : plan;
+    insert.run(id, workspace.id, id, json, i === 2 ? "complete" : "needs-attention", timestamp, timestamp);
+  }
+  insert.run("other-invalid", "other", "a", "{", "needs-attention", "2027-01-01", timestamp);
+  insert.run("other-valid", "other", "b", plan, "needs-attention", "2027-01-01", timestamp);
+  const reads = [];
+  await fixture({ onPlatform(sql, params) { reads.push({ sql, params }); } }).read();
+  assert.equal(reads.length, 2);
+  const [check, list] = reads;
+  const invalid = () => db.prepare(check.sql).get(...check.params).n;
+  assert.equal(invalid(), 0);
+  const ids = db.prepare(list.sql).all(...list.params).map(row => row.id);
+  assert.deepEqual(ids, ["00", ...Array.from({ length: 47 }, (_, i) => String(i + 3).padStart(2, "0"))]);
+  for (const { sql, params } of reads) {
+    const steps = db.prepare("EXPLAIN QUERY PLAN " + sql).all(...params);
+    assert.ok(steps.some(({ detail }) => detail.includes("(id=?)")));
+  }
+  db.exec("UPDATE creator_platform_requests SET plan_json='{' WHERE id='49'");
+  assert.equal(invalid(), 1);
 });
