@@ -1,4 +1,5 @@
 import "../styles/loading.css";
+import { ArcadeEpisode } from "./arcade-episode";
 import { PrivateCaptionFile } from "./share-caption-file";
 import { MelbourneSchedule, useMelbourneSchedule } from "./melbourne-schedule";
 import {
@@ -3020,6 +3021,7 @@ function ShareCalendar({ search }: { search: string }) {
           Open Audience inbox
         </a></p>
       )}
+      {isOwner && snapshot && <ArcadeEpisode key={snapshot.workspace.id} />}
       <details className="sc-delivery-help">
         <summary>How delivery and dates work</summary>
         <p>
