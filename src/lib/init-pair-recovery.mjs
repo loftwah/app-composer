@@ -26,6 +26,9 @@ const pairs = [
     "40b4b3b92cbad04b781983091544005a742de3a4",
     "93d59c86db86c83e2e68eaf0339ebef458991ff5",
   ],
+  // 1d7a39db and 3ec970c0
+  ["3544c8bdfd7264ebce2ec592a15176eea088440b", "a65c7e6db2afce7ed749ecf0aa2569818fc7c2ff"],
+  ["cbb6534c01f462dfaad89fbafc40ed2eb0269d07", "714ff923db0d19e33a8ca9fa69b59f1728a18e15"],
 ];
 const contracts = [
   [

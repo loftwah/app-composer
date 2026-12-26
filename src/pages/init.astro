@@ -1,5 +1,6 @@
 ---
 import { ChevronDown, ChevronRight, Copy, Download, FilePlusCorner, Plus, Replace, Save, X } from '@lucide/astro';
+import InitDestinations from "../components/InitDestinations.astro";
 import ProjectDirection from '../components/ProjectDirection.astro';
 import { appDeviceSupport } from '../lib/app-device-support';
 import { deviceAssessment, deviceSummary } from '../lib/device-support.mjs';
@@ -182,7 +183,8 @@ const deviceExamples = [
  <div id="pair-release-note" hidden>
   <p><strong>Test both apps locally.</strong> Choose Copy agent handoff and paste it into your coding agent. It can check your settings and links without a Cloudflare account. The test discards its temporary data when it finishes.</p>
   <p>Want to try a change? Keep the first handoff, edit either app and copy again. Ask your agent to test the second version against the first.</p>
-  <p class="small">Publishing a new copy still needs changes to both release scripts and the Linkarooie database setup.</p>
+  <p class="small">The local check gives each app a temporary key and checks what the admin can read. A live release needs separate sites, storage and an authorised connection to each app.</p>
+  <InitDestinations />
   <details id="pair-release-steps"><summary>What publishing would require</summary></details>
  </div>
  <div id="release-plan"><ol id="build-plan"></ol><p id="build-plan-human" class="small"></p></div>

@@ -49,3 +49,13 @@ test("the last live pair can be reviewed together but cannot be mixed with newer
     assert.throws(() => validateSpec(mixed));
   }
 });
+
+test("recent editor and photo releases require review before reuse", () => {
+  for (const pins of [["3544c8bdfd7264ebce2ec592a15176eea088440b", "a65c7e6db2afce7ed749ecf0aa2569818fc7c2ff"], ["cbb6534c01f462dfaad89fbafc40ed2eb0269d07", "714ff923db0d19e33a8ca9fa69b59f1728a18e15"]]) {
+    const draft = structuredClone(prior);
+    draft.sources.forEach((source, i) => source.commit = pins[i]);
+    assert.throws(() => validateSpec(draft));
+    assert.deepEqual(reviewPairUpgrade(draft).candidate, creatorHubEventSpec());
+    assert.throws(() => validateSpec(draft));
+  }
+});

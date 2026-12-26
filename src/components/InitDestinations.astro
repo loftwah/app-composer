@@ -1,0 +1,33 @@
+<details id="pair-destinations">
+ <summary>Do both apps point to the right place?</summary>
+ <p>Ask your agent for the two destination files. Check whether Linkarooie points to your visitor book and each app has its own database. This check reads the files on your device and makes no changes.</p>
+ <label for="pair-files">Two destination JSON files, up to 16 KiB each</label>
+ <input type="file" multiple accept=".json,application/json" id="pair-files" aria-describedby="pair-safety" />
+ <p class="small" id="pair-safety">Keep passwords and tokens out of these files. The check can’t verify ownership or access.</p>
+ <p role="status" id="pair-result"></p>
+</details>
+<script>
+import {checkPair} from "../lib/init-pair-targets.mjs";
+const files=document.querySelector<HTMLInputElement>("#pair-files")!;
+const result=document.querySelector<HTMLElement>("#pair-result")!;
+let revision=0;
+function reset(){revision++;files.value="";result.textContent=""}
+window.addEventListener('pagehide',reset)
+document.addEventListener("init-destination-reset",reset)
+files.addEventListener("change",async()=>{
+ const picked=Array.from(files.files??[]);
+ reset()
+ const current=revision
+ if(picked.length!==2||picked.some(f=>f.size>16384)){result.textContent="Choose two JSON files up to 16 KiB each.";return}
+ try{
+ const records=await Promise.all(picked.map(async f=>JSON.parse(await f.text())))
+ if(revision===current)result.textContent=checkPair(records).message
+ }catch{if(revision===current)result.textContent="One of the files could not be read. Choose both destination files again."}
+})
+</script>
+<style>
+details{margin-block:1rem}
+summary{cursor:pointer;min-height:44px}
+input{max-width:100%;min-height:44px}
+label{display:block;margin-bottom:.5rem}
+</style>

@@ -101,7 +101,10 @@ test('the composition handoff carries an ordered build plan an agent can actuall
  assert.match(text,/a D1 database bound as DB/);
  assert.match(text,/an R2 bucket bound as MEDIA/);
  assert.match(text,/OWNER_API_TOKEN/);
- assert.match(text,/wrangler secret put OWNER_API_TOKEN/);
+ assert.doesNotMatch(text,/wrangler secret put OWNER_API_TOKEN/);
+ assert.match(text,/--check-owner-target FILE/);
+ assert.match(text,/scripts\/check-pair-targets.mjs/);
+ assert.match(text,/--owner-target FILE/);
  assert.match(text,/ITEM_PROVIDER/);
  assert.match(text,/PROVIDER_ORIGIN/);
  assert.match(text,/\/build\.json and \/healthz report the exact owned commit/);
@@ -112,18 +115,17 @@ test('the composition handoff carries an ordered build plan an agent can actuall
  const steps=buildRecipe(spec);
  const targets=steps.findIndex(step=>step.title==="Verify the owner's deployment targets");
  const storage=steps.findIndex(step=>step.title.startsWith('Provision storage'));
- const secret=steps.findIndex(step=>step.title.startsWith('Set the owner credential'));
+ const secret=steps.findIndex(step=>step.title==='Check both owner connections');
  const guestbook=steps.findIndex(step=>step.title==='Deploy Here / there');
  const showcase=steps.findIndex(step=>step.title==='Deploy Linkarooie');
  assert.ok(targets>=0&&targets<storage&&targets<secret,'owned targets are verified before remote writes');
  assert.match(steps[targets].detail,/account, Worker names, routes, storage identifiers and service destinations/);
  assert.ok(guestbook>=0&&showcase>guestbook,'provider deploys first');
- assert.deepEqual(steps.map(step=>step.actor).filter(actor=>actor==='human'),[
-  'human','human',
- ],'only the two owner credentials need the owner during the build');
+ assert.equal(steps.every(step=>step.actor==='agent'),true);
+ assert.ok(guestbook>secret);
  assert.deepEqual(humanOnlyActions(spec).slice(0,2),[
   'sign in to Cloudflare and authorise the account the apps deploy into',
-  'create OWNER_API_TOKEN for Here / there',
+  'confirm the two sites and approve their connections before release',
  ]);
 });
 

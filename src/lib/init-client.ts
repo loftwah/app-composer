@@ -280,6 +280,7 @@ function saveDraft(spec:ReturnType<typeof validateSpec>){
  });
 }
 function renderBuildPlan(s:ReturnType<typeof validateSpec>){
+ document.dispatchEvent(new Event("init-destination-reset"));
  const section=document.querySelector<HTMLElement>('#build-plan-section');if(!section)return;
  const steps=buildRecipe(s);section.hidden=steps.length===0;if(!steps.length)return;
  const list=document.querySelector<HTMLElement>('#build-plan')!;list.replaceChildren();

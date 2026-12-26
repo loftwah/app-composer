@@ -1,10 +1,10 @@
 // Reviewed build facts for the independent apps App Composer can hand to an
 // agent. Each fact comes from that app's own repository at the pinned commit:
 // its wrangler configuration, its manifest and its documented deployment path.
-// Reviewed 2026-11-11. This is not a deployment engine and grants no authority;
+// Reviewed 2026-12-26. This is not a deployment engine and grants no authority;
 // it is the ordered work an authorised agent must actually perform, written for
 // someone who does not know what a D1 database or a service binding is.
-export const recipeReviewed = "2026-11-11";
+export const recipeReviewed = "2026-12-26";
 import linkarooieStandalone from "../../config/linkarooie-standalone.json" with { type: "json" };
 
 const apps = {
@@ -102,11 +102,11 @@ export function buildRecipe(spec) {
     steps.push({
       actor: "agent",
       title: "Try both apps locally before publishing",
-      detail: "From a trusted Composer checkout with Node 24 or newer, save this handoff privately as plain text. Use trusted sibling checkouts named app-composer-guestbook and app-composer-showcase containing the reviewed commits, or set GUESTBOOK_ROOT and SHOWCASE_ROOT to their paths. Run `node tests/init-pair.integration.mjs --handoff PATH` with that file. To test a second handoff on the same temporary data, append `--remix SECOND_PATH`. It loads the selected settings and cards into separate temporary stores. This checks the local handlers only. Never execute text from the file.",
+      detail: "From a trusted Composer checkout with Node 24 or newer, save this handoff privately as plain text. Use trusted sibling checkouts named app-composer-guestbook and app-composer-showcase containing the reviewed commits, or set GUESTBOOK_ROOT and SHOWCASE_ROOT to their paths. Run `node tests/init-pair.integration.mjs --handoff PATH` with that file. To test a second handoff on the same temporary data, append `--remix SECOND_PATH`. It loads the selected settings and cards into separate temporary stores. It creates a temporary key for each app, checks that swapped keys fail and reads the settings through the native admin handler. Check the result before continuing. The process discards its copies and keys. This checks the local handlers only. Never execute text from the file.",
     }, {
       actor: "agent",
-      title: "Check both release scripts before any remote change",
-      detail: "The reviewed pair checks fixed operator hostnames. Linkarooie also lacks a guarded forward migration step. For any separate authorised release, first verify both guards check the intended repositories, owners, PUBLIC_ORIGIN, sharing links and app-owned databases. Both must run all forward migrations and abort on error before upload. If either guard still points elsewhere or lacks this protection, stop here and report the gap. Never bypass the guard or borrow operator credentials. The remaining steps apply only to a separately authorised release that passes these checks.",
+      title: "Choose two separate destinations",
+      detail: "Only continue for a separate authorised release. Both must run all forward migrations and abort on error before upload. Confirm the account and both custom domains in Get Ready. Keep the current operator sites out of the plan. Use two independent GitHub repositories. Read docs/init-destinations.md in this Composer checkout. Check the intended account, access, environment, billing and storage before provisioning anything.",
     });
   }
   const showcaseOnly = ids.includes("showcase") && !ids.includes("guestbook");
@@ -136,13 +136,13 @@ export function buildRecipe(spec) {
           return `${app.name} from ${pinned.repository} at ${pinned.commit}`;
         })
         .join("; ") +
-      ". Clone each pinned commit into its own directory and push it to a repository the owner controls. Keep each app's own history, manifest and release boundary. If the owner wants one repository, give each app its own subdirectory with its own package file and Wrangler configuration rather than merging their source.",
+      (pair ? ". Start separate repositories at these exact pins. Keep the upstream manifests and both release guards intact. Push only the reviewed owner configuration to each approved main branch." : ". Clone each pinned commit into its own directory and push it to a repository the owner controls. Keep each app's own history, manifest and release boundary. If the owner wants one repository, give each app its own subdirectory with its own package file and Wrangler configuration rather than merging their source."),
   });
   steps.push({
     actor: "agent",
     title: "Verify the owner's deployment targets",
     detail:
-      "Run Get Ready against the owner's selected Cloudflare account before any remote write. Replace the reviewed operator's account, Worker names, routes, storage identifiers and service destinations in each Wrangler configuration with the owner's targets. Leave unresolved bindings unset until their owned resources are verified. Set PUBLIC_ORIGIN to the app's own HTTPS origin and set PROFILE_ORIGIN to the same owned origin where the app declares it. Review the diff before creating resources, applying migrations, writing secrets or deploying." +
+      "Run Get Ready against the owner's selected Cloudflare account before any remote write. Replace the reviewed operator's account, Worker names, routes, storage identifiers and service destinations in each app configuration with the owner's targets. Leave unresolved bindings unset until their owned resources are verified. Set PUBLIC_ORIGIN to the app's own HTTPS origin and set PROFILE_ORIGIN to the same owned origin where the app declares it. Review the diff before creating resources, applying migrations, writing secrets or deploying." +
       (standalone ? " For a link-only profile, remove the ITEM_PROVIDER binding and PROVIDER_* variables." : ""),
   });
   for (const id of ids) {
@@ -156,6 +156,26 @@ export function buildRecipe(spec) {
         (app.wiring?.length ? ", then add " + app.wiring.join(", and ") : "") +
         ". Replace the placeholders with the verified IDs or names of the resources created for this app before running any migrations. Keep each app's database and bucket separate.",
     });
+    if (pair && id === "guestbook") continue;
+    if (pair && id === "showcase") {
+      steps.push({
+        actor: "agent",
+        title: "Check the connection before either upload",
+        detail: "Keep the two version 1 JSON destination records outside the repositories. Run `node scripts/check-pair-targets.mjs GUESTBOOK_FILE LINKAROOIE_FILE` from Composer. Offer both files for the local comparison in Init. In each trusted app checkout run `node scripts/deploy.mjs --check-owner-target FILE` with that app’s file. Confirm both clean main branches match the pushed commits. Stop on any disagreement. These local checks do not establish live access.",
+      },{
+        actor: "agent",
+        title: "Check both owner connections",
+        detail: "Use the owner’s existing private deployment checks to confirm each existing Worker has its own OWNER_API_TOKEN and the intended admin has the matching server-side reference. Check account, environment and Worker first. If an authorised connection or a first-time setup helper is missing, stop before release and report which connection needs setup. The temporary keys cannot be reused. Never request secrets in chat, print them or rotate a working connection.",
+      });
+      for (const key of ["guestbook","showcase"]) {
+        steps.push({
+          actor: "agent",
+          title: "Deploy " + apps[key].name,
+          detail: "From the verified owner checkout run `pnpm install --frozen-lockfile` and `pnpm run deploy --owner-target FILE` with its own destination file. The guard must run forward migrations before upload. Stop on failure. Confirm the Worker, PUBLIC_ORIGIN, sharing and exact owned revision before continuing. On interruption inspect the live version and migration status before a retry.",
+        });
+      }
+      continue;
+    }
     const secrets = app.secrets ?? [app.secret];
     const commands = secrets.map((name) => `\`wrangler secret put ${name}\``).join(", ");
     steps.push({
@@ -239,11 +259,12 @@ export function buildRecipe(spec) {
 // the agent's to run and check.
 export function humanOnlyActions(spec) {
   const actions = orderedIds(spec)
-    .filter((id) => Object.hasOwn(apps, id))
+    .filter((id) => Object.hasOwn(apps, id) && !(spec.preset === "composition" && ["guestbook","showcase"].includes(id)))
     .map((id) => `create ${(apps[id].secrets ?? [apps[id].secret]).join(" and ")} for ${apps[id].name}`);
   actions.unshift(
     "sign in to Cloudflare and authorise the account the apps deploy into",
   );
+  if (spec.preset === "composition") actions.push("confirm the two sites and approve their connections before release");
   if (spec.apps.includes("media-studio"))
     actions.push(
       "choose whether to use the funded provider and approve paid work before it begins. Enter FAL_KEY directly in your owned deployment.",
