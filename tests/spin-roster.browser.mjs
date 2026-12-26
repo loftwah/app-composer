@@ -97,6 +97,26 @@ for (const [engine, w] of [
     await search.fill("");
     assert.deepEqual(await rows(), Array.from({ length: 16 }, (_, i) => i !== 2));
     await p.getByRole("checkbox", { name: "Include Soup 2" }).press("Space");
+    // Filtering hides the soups, but they still occupy the first nine numbers.
+    await search.fill("salad");
+    const toggle = first.getByRole("checkbox", { name: "Include Salad 9" });
+    const held = await toggle.elementHandle();
+    const ranks = () =>
+      p.locator("[data-choices-list] li label span").allTextContents();
+    await toggle.press("Space");
+    assert(await held.evaluate((el) => el === document.activeElement));
+    assert.equal(await first.getAttribute("data-enabled"), "false");
+    assert.deepEqual(await ranks(), ["–", "10", "11", "12", "13", "14", "15"]);
+    await toggle.press("Space");
+    assert.deepEqual(await ranks(), ["10", "11", "12", "13", "14", "15", "16"]);
+
+    // Editing a match can remove it from the next filtered render.
+    await first.getByRole("textbox").fill("Greens");
+    await p.getByRole("checkbox", { name: "Include Greens" }).press("Space");
+    assert.equal((await rows()).length, 6);
+    await search.fill("");
+    await p.getByRole("checkbox", { name: "Include Greens" }).press("Space");
+    await p.locator('[data-choices-list] li[data-index="9"] input[type="text"]').fill("Salad 9");
     await search.fill("salad");
     await p.click("[data-enable=none]");
     await search.fill("");

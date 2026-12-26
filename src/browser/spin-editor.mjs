@@ -270,15 +270,31 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     if (tasteAddAll.hidden) tasteButtons.find(button => pickedTastes.has(button.dataset.taste))?.focus({preventScroll: true});
   });
 
+  // The wheel numbers include enabled choices hidden by the current search.
+  function renumberRows() {
+    let rank = 0;
+    let row = list.firstElementChild;
+    draft.choices.forEach((choice, index) => {
+      const included = choice.enabled && choice.label.trim();
+      if (included) rank++;
+      if (!row || Number(row.dataset.index) !== index) return;
+      const order = row.querySelector('[aria-hidden=true]');
+      const text = included ? String(rank) : '–';
+      if (order.textContent !== text) order.textContent = text;
+      row = row.nextElementSibling;
+    });
+  }
+
   let renderedMatches = [];
   function renderRows(focus, { searchOnly = false } = {}) {
     const term = normalized(search.value);
     const matches = matching();
     const count = find('filter-count');
-    // Only a search can reuse the controls. Edits and reorders need fresh indices and handlers.
-    const sameRows = searchOnly && matches.length === renderedMatches.length &&
+    // Search and inclusion changes can reuse controls. Reorders need fresh indices and handlers.
+    const sameRows = (searchOnly || focus?.control === 'include') && matches.length === renderedMatches.length &&
       matches.every((choice, i) => choice === renderedMatches[i]);
     find('sample').hidden = matches.filter(row => row.label.trim()).length <= 6;
+    if (sameRows && focus) renumberRows();
     if (sameRows && count.hidden === !term) return;
     count.hidden = !term;
     count.textContent = matches.length
@@ -303,7 +319,9 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       check.setAttribute('aria-label', 'Include ' + (choice.label || 'choice ' + (index + 1)));
       check.addEventListener('change', () => {
         choice.enabled = check.checked;
+        item.dataset.enabled = String(choice.enabled);
         renderRows({ index, control: check.dataset.control });
+        if (check.isConnected) check.focus();
         update();
       });
       check.dataset.control = 'include';
@@ -321,14 +339,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
         check.setAttribute('aria-label', 'Include ' + (field.value || 'choice ' + (index + 1)));
         update();
       });
-      field.addEventListener('change', () => {
-        // Re-number only once editing settles. Keep focus on the text input.
-        [...list.children].forEach(row => {
-          const rowChoice = draft.choices[Number(row.dataset.index)];
-          const rank = draft.choices.slice(0, Number(row.dataset.index) + 1).filter(entry => entry.enabled && entry.label.trim()).length;
-          row.querySelector('[aria-hidden=true]').textContent = rowChoice.enabled && rowChoice.label.trim() ? String(rank) : '–';
-        });
-      });
+      field.addEventListener('change', renumberRows);
       const step = (delta, text, hint) => {
         const button = document.createElement('button');
         button.type = 'button';
