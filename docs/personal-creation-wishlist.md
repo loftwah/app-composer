@@ -70,7 +70,7 @@ flowchart TD
 
 This is a proposed responsibility map. It does not represent an already deployed integration.
 
-**Existing Fungi pilot:** [#772](https://github.com/loftwah/app-composer/issues/772) retains the agreed Guestbook private preview on one Computer through Oyster/Shed, and a hold on Trellis during its redesign. Newer Trellis documentation is a reason to requalify that choice under #772/#422; it does not itself clear the hold. The template experience can progress using existing qualified operations while this integration is resolved.
+**[Guestbook preview decision](guestbook-preview-decision.md)** [#772](https://github.com/loftwah/app-composer/issues/772) retains the agreed Guestbook private preview on one Computer through Oyster/Shed, and a hold on Trellis during its redesign. Newer Trellis documentation is a reason to requalify that choice under #772/#422; it does not itself clear the hold. The template experience can progress using existing qualified operations while this integration is resolved.
 
 | Responsibility | Preferred route | Qualification needed |
 | --- | --- | --- |
