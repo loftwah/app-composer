@@ -1,3 +1,4 @@
+import { withStartupRetry } from "./lib/admin-startup";
 import { defineMiddleware } from "astro:middleware";
 import { env } from "cloudflare:workers";
 import { posterUrl as widgetFilmPoster, videoUrl as widgetFilmVideo } from "./lib/studio-film-starter";
@@ -63,7 +64,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const teamRejection = await teamHubPageGate(context, runtime);
   if (teamRejection) return teamRejection;
   const appearance = await prepareAdminBrand(context, runtime);
-  const response = await brandAdminResponse(await next(), appearance);
+  const branded = await brandAdminResponse(await next(), appearance);
+  const response = context.locals.user && context.request.method === "GET" &&
+    /^\/_emdash\/admin(?:\/|$)/.test(context.url.pathname)
+      ? await withStartupRetry(branded)
+      : branded;
   // Keep the reviewed player origin and exact published film URLs scoped to
   // the widget catalogue. English captions are served by Composer.
   if (/^\/benchmarks\/suites\/?$/.test(context.url.pathname)) {
