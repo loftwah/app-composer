@@ -1,4 +1,6 @@
 ---
+import QualityReview from "../../components/QualityReview.astro";
+Astro.csp?.insertDirective("media-src 'self' blob:");
 import {scoutReview} from '../../lib/scout-review';
 import assembly from '../../../benchmarks/operations/assembly/results.json';
 import Base from '../../layouts/Base.astro';
@@ -133,6 +135,7 @@ const stateClass = (state: string) =>
               {summary.evidenceState === 'recorded' && <p><a download="agent-review.json" href={governanceEvidence(results)}>Download the review evidence (JSON)</a></p>}
             </div>
           )}
+          {summary.id === 'CREATIVE-01' && <p><a href="#screening">Watch two local cuts</a> · <a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/creative-production/creative-01.md">Read the protocol</a></p>}
           {summary.id === 'NETLIFY-01' && (
             <div>
               <p>Try renaming an event without losing its guestbook. Start in <a href="/init">Init</a> and keep a copy before changing the title.</p>
@@ -257,6 +260,7 @@ const stateClass = (state: string) =>
     </p>
   </section>
 
+  <QualityReview />
   <section class="packs-section" id="local-result" aria-labelledby="local-result-title">
     <h2 id="local-result-title">Inspect a local run result</h2>
     <p>Open a runner result or a completed App Composer Worker release receipt. Keep a baseline, then open a second file to compare. Failed attempts stay visible. Files are self-reported and stay on this device unless you save a report to private history.</p>

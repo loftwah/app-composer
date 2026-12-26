@@ -1,0 +1,35 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "CREATIVE-01",
+  "name": "Two cuts, one brief",
+  "description": "Watch a pair of films, then weigh time and cost. The offline check covers three briefs, two routes and two fresh attempts on each, plus a specialist edit and a correction.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "creative-01",
+      "id": "pairs"
+    },
+    {
+      "module": "creative-01",
+      "id": "faults"
+    },
+    {
+      "module": "creative-01",
+      "id": "scope"
+    }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "The measurement replay awaits the final archive checks."
+  },
+  "limits": [
+    "This replay checks a record of local work. It cannot open the private originals or establish approval.",
+    "The sample cannot establish a preference across products. Time and cost can affect the second choice."
+  ]
+}

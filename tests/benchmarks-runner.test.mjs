@@ -141,6 +141,7 @@ test("discovery runs the real suites in order and skips helpers", async () => {
       "ai-gov-42001-01",
       "appearance-skin",
       "blueprint-roundtrip",
+      "creative-01",
       "delivery-capacity-01",
       "editorial-01",
       "email-comms-01",
