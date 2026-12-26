@@ -212,7 +212,7 @@ export async function hostApps({
     const filename = app.path + "/App.astro";
     const output = await compiler.transform(source, { filename });
     requireMatch(
-      !output.styleError &&
+      output.styleError.length === 0 &&
         !output.diagnostics.some((d) => d.severity === 1) &&
         output.code.length,
       "Cannot compile " + filename,

@@ -13,12 +13,31 @@ A composition may mix both. Sharing a repository never implies a shared Worker,
 database, bucket, secret or deploy. Each mini-app keeps its own manifest,
 logical identity, routes, data ownership and release.
 
-This page documents the authoring and validation slice that exists in the
-repository today. It does not claim that an in-repo app can be promoted through
-`pnpm compose:promote`: that guarded path still accepts only the reviewed
-Guestbook/Showcase pair, so the route, configuration, action and rollback
-acceptance in
-[#408](https://github.com/loftwah/app-composer/issues/408) stays open.
+## Try two apps in one checkout
+
+In [Init](https://maestro.loftwah.com/init#workspace-sources), open **Where should the mini-app source live?** Choose **Same repository** for Spin and Your Top Nine. Choose **Mixed repositories** to include Dock Drop. The usual form keeps separate repositories. Changing the source example leaves your app draft intact.
+
+Use the commands below from the root of a clean, trusted Composer checkout with the reviewed Node and pnpm versions and frozen dependencies. For the mixed case, keep a trusted clone of the independent Dock Drop repository in the sibling directory shown below. The copied request includes the host revision that served the page. Stop if it differs from the checkout.
+
+```sh
+revision="$(git rev-parse HEAD)" &&
+directory="$(mktemp -d)" &&
+plan="$directory/composition.sources.json" &&
+node scripts/host-apps.mjs --commit "$revision" --mixed > "$plan" &&
+pnpm compose:sources --file "$plan" --local spin=. --local top-nine=. --local dock-drop=../app-composer-dock-drop
+```
+
+Omit both `--mixed` and the Dock Drop argument to use only the host. Run `node scripts/host-apps.mjs --commit "$revision" --receipt` twice. Compare the package paths, source and compiled hashes and shared inputs. Use `--only spin` to compile just Spin while checking both contracts. The tool reads Git blobs and uses the host’s installed Astro compiler. It runs no scripts from the plan. A compiled component is an intermediate build. The host still needs its own tests and guarded release.
+
+[Spin](../src/miniapps/spin/App.astro) and [Your Top Nine](../src/miniapps/top-nine/App.astro) are private packages in the same Astro application. They use the root toolchain and share one Worker release. Spin keeps its hostname, draw API and existing data policy. Top Nine keeps its browser editor and export. Neither package receives a new binding or authority through its manifest. Sharing a Worker requires trusted code review. Use separate deployments for untrusted code or independent access boundaries. Dock Drop keeps its own build, assets, release and source pin. The mounted Guestbook and Linkarooie lock and promotion command remain separate.
+
+## Add, change or remove a host package
+
+1. Start with a trusted branch in the host. Use a distinct directory below `src/miniapps`. Keep the three files from the example structure. Give the new app its own ID and unused route. Put its real page in `App.astro`. Match the private package name and version to its manifest. Keep the package free of scripts, services and secrets. Review imports, data access and asset paths as host code.
+2. Add the directory, ID, route and public origin in [the registry](../config/host-apps.json). Connect the corresponding file in `src/pages` using the thin import shown in [Spin](../src/pages/spin.astro). Keep shared modules in the root. This first layout has no child installs or independent dependency graphs. A new dependency needs root review and a frozen lock update. Workspaces with another structure can use the explicit source plan below.
+3. Commit before checking. Discover the tracked manifests with the command above, then run `node --test tests/host-apps.test.mjs tests/source-locator.test.mjs`. Use `pnpm dev` and check the route, its assets, editor, saved work and error recovery. If shared inputs change, test every dependent app. A successful source check grants no deployment permission.
+4. Keep a known good revision and an export of the creator’s settings. Compare the old and new plans in their respective trusted checkouts. Stop on changed authority, incompatible data, a route collision or a missing package. Restore the earlier package files through a reviewed revert, repeat the checks and reopen the export. Reverting source cannot restore private records or uploaded files.
+5. To remove an app, remove the route, imports, registry entry and package together. Review redirects and outstanding links. Keep storage until the owner explicitly decides its future. To move the source out, retain the ID, settings and action contract, replace the locator with the new repository and exact commit, then compare both routes and test recovery before retiring the old one.
 
 ## Source plan
 
