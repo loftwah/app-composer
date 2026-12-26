@@ -1,11 +1,14 @@
 import type { Media } from "./share-library.ts";
 import { shelfLimit } from "./shortlist-library.ts";
 
-export type Choice = { id: string; tags: string[] };
+export type Choice = { id: string; tags: string[]; draft?: string };
+// 24 drafts of 220 UTF-16 units plus tags, including JSON escapes.
+export const listLimit = 65536;
+export const draftLimit = 220;
 export function selection(raw: string): Choice[] {
   const bad = () =>
     Error("Choose a Maestro media selection with up to 24 items.");
-  if (raw.length > 65536) throw bad();
+  if (raw.length > listLimit) throw bad();
   const value = JSON.parse(raw);
   if (
     value?.format !== "maestro.media-selection/1" ||
@@ -19,6 +22,8 @@ export function selection(raw: string): Choice[] {
       typeof item?.id !== "string" ||
       !/^[a-f0-9]{64}$/.test(item.id) ||
       ids.has(item.id) ||
+      (item.draft !== undefined &&
+        (typeof item.draft !== "string" || item.draft.length > draftLimit)) ||
       !Array.isArray(item.tags) ||
       item.tags.length > 12 ||
       new Set(item.tags).size !== item.tags.length ||
@@ -26,7 +31,11 @@ export function selection(raw: string): Choice[] {
     )
       throw bad();
     ids.add(item.id);
-    return { id: item.id, tags: [...item.tags] };
+    return {
+      id: item.id,
+      tags: [...item.tags],
+      ...(item.draft ? { draft: item.draft } : {}),
+    };
   });
 }
 export const tagPattern = /^[\p{L}\p{N}][\p{L}\p{N} _-]{0,31}$/u;

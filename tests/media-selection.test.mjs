@@ -56,3 +56,20 @@ test("separate posters and films, omit web files, invalidate moved and replaced 
   digests.set("/a", "old");
   assert.equal(key, await choiceId(film, digests));
 });
+
+test("private caption drafts stay editable without accepting URLs or rights from a file", () => {
+  const entry = { ...item, draft: "My draft\n#ceramics" };
+  assert.deepEqual(
+    selection(pack([{ ...entry, approved: true, href: "//other" }])),
+    [entry],
+  );
+  for (const draft of [123, {}, null, "x".repeat(221)])
+    assert.throws(() => selection(pack([{ ...entry, draft }])));
+  const full = Array.from({ length: 24 }, (_, i) => ({
+    id: String(i).padStart(64, "0"),
+    draft: "\u0000".repeat(220),
+    tags: Array.from({ length: 12 }, (_, j) => String(j).padStart(32, "棚")),
+  }));
+  assert.ok(Buffer.byteLength(pack(full)) <= 65536);
+  assert.deepEqual(selection(pack(full)), full);
+});

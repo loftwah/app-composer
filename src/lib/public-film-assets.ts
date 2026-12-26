@@ -1,3 +1,4 @@
+import { workshop } from "./creator-hub-films.ts";
 // Only the explicitly listed, reviewed public recordings use this transport. Access checks
 // run in the Worker before this helper; ordinary static/admin routing is intact.
 import { demoFilms, reviewedDemoFilms } from "./platform-demo.ts";
@@ -11,6 +12,10 @@ const films = new Map<string, { href: string; bytes: number; sha256: string }>(
     film.status === "ready" ? [[film.video.href, film.video] as const] : [],
   ),
 );
+for (const cut of workshop.cuts) {
+  const href = cut.path + ".mp4";
+  films.set(href, { href, bytes: cut.bytes, sha256: cut.sha256 });
+}
 // The public Pippa demo is a committed, reviewed asset; changing its bytes
 // requires updating its size and digest so cached ranges cannot mix versions.
 films.set("/media-studio/demos/pippa-clip-workflow-20261115.mp4", {

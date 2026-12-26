@@ -1,3 +1,4 @@
+import { workshop } from "./creator-hub-films.ts";
 import {
   artworkCategories,
   artworkLabel,
@@ -49,6 +50,9 @@ export interface Media {
   thumb?: string;
   file?: string;
   captions?: string;
+  transcript?: string;
+  credit?: string;
+  cut?: (typeof workshop.cuts)[number];
   alt?: string;
   social?: boolean;
   filenames?: string[];
@@ -167,6 +171,17 @@ export function publishedMedia(
       file: f.film,
     })),
   );
+  for (const cut of workshop.cuts) {
+    videos.push({
+      title: "Creator Hub workshop · " + cut.name,
+      project: "creator-hub", kind: "video", category: "Films",
+      detail: "See how Mara’s ceramics profile links to a guestbook. Jules’s postcard appears after approval.",
+      tags: ["linkarooie", "guestbook", "postcard", "profile"],
+      href: workshop.source, file: cut.path + ".mp4", thumb: cut.path + ".jpg",
+      width: cut.width, height: cut.height, seconds: 34.048,
+      cut, credit: workshop.credit, transcript: workshop.transcript,
+    });
+  }
   videos.push({
     title: "Make the call · Spin",
     project: "spin",
@@ -387,6 +402,7 @@ export function mediaPage(all: Media[], params: URLSearchParams) {
         m.kind,
         m.category,
         m.detail,
+        m.credit,
         m.alt,
         m.file,
         m.kind === "video" && m.thumb ? "poster " + m.thumb : "",
@@ -434,6 +450,7 @@ export function mediaPage(all: Media[], params: URLSearchParams) {
       file: m.thumb,
       thumb: m.thumb,
       alt: m.title,
+      width: m.cut?.width, height: m.cut?.height,
     });
     if (properties(poster)) images.push(poster);
   }

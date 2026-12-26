@@ -1,4 +1,6 @@
 import {
+  draftLimit,
+  listLimit,
   pack,
   selection,
   tagPattern,
@@ -94,12 +96,33 @@ function refresh(note: string) {
       );
       remove.onclick = () => {
         commit(
-          items.filter((x) => x !== item),
+          items.filter((x) => x.id !== item.id),
           "Item removed.",
         );
         undo.focus();
       };
       li.append(span, remove);
+      const draft = document.createElement("textarea");
+      draft.rows = 2;
+      draft.maxLength = draftLimit;
+      draft.value = item.draft || "";
+      const label = document.createElement("label");
+      label.textContent = "Private caption draft · up to " + draftLimit + " characters";
+      label.append(draft);
+      draft.oninput = () => {
+        // Keep the editor mounted during input. Replace the item so that an
+        // earlier undo snapshot cannot change underneath us.
+        if (request !== token) return;
+        const next = { ...items[i]!, draft: draft.value };
+        items = items.map((choice, index) => index === i ? next : choice);
+        previous = undefined;
+        undo.disabled = true;
+        persist();
+        status.textContent = lasting
+          ? "Draft saved in this tab."
+          : "Storage unavailable. Download the list before leaving this page.";
+      };
+      li.append(label);
       list.append(li);
     }
   }
@@ -114,15 +137,18 @@ function refresh(note: string) {
     .then((records) => render(records))
     .catch(() => render([], true));
 }
-function commit(next: Choice[], note: string, remember = true) {
-  if (remember) previous = items;
-  items = next;
+function persist() {
   try {
     sessionStorage.setItem(key, pack(items));
     lasting = true;
   } catch {
     lasting = false;
   }
+}
+function commit(next: Choice[], note: string, remember = true) {
+  if (remember) previous = items;
+  items = next;
+  persist();
   if (!lasting && !panel.open) {
     panel.open = true;
     panel.querySelector("summary")!.focus();
@@ -174,12 +200,14 @@ file.onchange = async () => {
   file.value = "";
   if (!source) return;
   try {
-    if (source.size > 65536) throw Error();
+    if (source.size > listLimit) throw Error();
     const incoming = selection(await source.text());
     if (items !== start) {
       status.textContent = "The list changed. Open the file again.";
       return;
     }
+    // A file can be reopened after a withdrawal or a change to the release.
+    publicIndex = undefined;
     const merged = [
       ...items,
       ...incoming.filter((i) => !items.some((x) => x.id === i.id)),
@@ -190,10 +218,10 @@ file.onchange = async () => {
       return;
     }
     if (merged.length === items.length) {
-      status.textContent = "No new items. Your tags are unchanged.";
+      refresh("No new items. Kept your existing tags and drafts.");
       return;
     }
-    commit(merged, "List added. Existing tags kept.");
+    commit(merged, "List added. Kept existing tags and drafts on matching items.");
   } catch {
     status.textContent =
       "Could not open this file. Choose a Maestro selection. Your list is unchanged.";

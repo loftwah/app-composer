@@ -21,8 +21,8 @@ const apps = [
   },
 ] as const;
 
-const film = '/creator-hub/workshop-film-20261117';
-const portrait = '/creator-hub/workshop-portrait-20261117';
+import { workshop } from '../../lib/creator-hub-films.ts';
+const [film, portrait] = workshop.cuts.map(cut => cut.path);
 const release = await readCreatorHubRelease();
 const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
   timeZone: 'Australia/Melbourne',
@@ -52,7 +52,7 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
   </video>
   <div class="film-actions">
    <span>34 seconds · Music by LoftwahFM</span>
-   <a href={film + '.txt'}>Read the transcript</a>
+   <a href={workshop.transcript}>Read the transcript</a>
    <a href={film + '.mp4'} download>Download video</a>
    <a href={portrait + '.mp4'} download>Download vertical video</a>
   </div>

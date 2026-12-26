@@ -31,6 +31,7 @@ export function releaseFiles(cwd = process.cwd()) {
     if (!/^public\/[a-z0-9_./-]+$/i.test(path)) continue;
     const reportOnly =
       attachment.test(path) ||
+      path === "public/creator-hub/workshop-film-20261117.txt" ||
       /^public\/media-studio\/watch\/(?:overview|walkthrough)\.txt$/.test(path);
     if (
       !reportOnly &&

@@ -125,3 +125,51 @@ test("withdrawn assets are private and cannot become a duplicate recommendation"
   assert.equal(rows[0].state, "withdrawn");
   assert.deepEqual(rows[0].duplicates, []);
 });
+
+test("the two public workshop cuts share one source and fail closed when a dependency changes", async () => {
+  const { workshop, verifiedWorkshopCut } =
+    await import("../src/lib/creator-hub-films.ts");
+  const { readFileSync } = await import("node:fs");
+  const cuts = publishedMedia([], []).filter((m) => m.cut);
+  assert.equal(cuts.length, 2);
+  const paths = cuts.flatMap((m) => [m.file, m.thumb]);
+  const encoded = (path) =>
+    hash(
+      "sha256",
+      readFileSync(new URL("../public" + path, import.meta.url)),
+      "base64",
+    );
+  const files = new Map(paths.map((p) => [p, encoded(p)]));
+  const extras = [[workshop.transcript, encoded(workshop.transcript)]];
+  const check = () =>
+    cuts.filter((m) => verifiedWorkshopCut(m, files, new Map(extras)));
+  const report = () =>
+    releaseCoverage(
+      paths,
+      { digests: paths.map((p) => files.get(p)), extras },
+      [],
+      [],
+      cuts,
+    );
+  assert.equal(report().length, 5);
+  assert.ok(
+    report().every(
+      (row) =>
+        row.state === "listed" &&
+        row.uses.length === 1 &&
+        row.uses[0].id === workshop.source &&
+        row.uses[0].credit === workshop.credit,
+    ),
+  );
+  assert.deepEqual(check(), cuts);
+  files.set(paths[1], encoded(paths[3]));
+  assert.deepEqual(check(), [cuts[1]]);
+  assert.equal(report()[1].state, "changed");
+  files.delete(paths[2]);
+  assert.deepEqual(check(), []);
+  files.set(paths[2], encoded(paths[2]));
+  files.set(paths[1], encoded(paths[1]));
+  assert.deepEqual(check(), cuts);
+  extras.pop();
+  assert.deepEqual(check(), []);
+});

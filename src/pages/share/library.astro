@@ -9,6 +9,7 @@ import {listShareArtwork,nativeShareArtwork,SHARE_CATALOGUE_ORIGIN} from '../../
 import {artworkLabel,readArtworkCuration} from '../../lib/share-gallery.ts';
 import {combinedMedia,mediaPage,publishedMedia,webFile} from '../../lib/share-library.ts';
 import {watchMediaPaths} from '../media-studio/watch/[name].ts';
+import {verifiedWorkshopCut} from "../../lib/creator-hub-films.ts";
 import {choiceId,publicChoices} from "../../lib/media-selection.ts";
 import paths,{coverage} from 'virtual:share-web-files';
 
@@ -20,8 +21,9 @@ const params=Astro.url.searchParams;
 const get=(key:string)=>(params.get(key)??'').trim().slice(0,120);
 const [art,edits]=await Promise.all([listShareArtwork(),readArtworkCuration((env as unknown as {DB?:D1Database}).DB).catch(()=>[])]);
 const artwork=art??nativeShareArtwork();
-const published=publishedMedia(artwork,edits);
 const digests=new Map(paths.map((path,i)=>[path,coverage.digests[i]!]));
+const attached=new Map(coverage.extras);
+const published=publishedMedia(artwork,edits).filter(m=>!m.cut||verifiedWorkshopCut(m,digests,attached));
 // This branch must never see private Web files. Imported references resolve
 // against a fresh public catalogue, never an address provided by a file.
 if(get("selection")==="public"){
@@ -89,7 +91,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   </div>
   <details class="selection" data-selection hidden>
     <summary>My selection · <span data-count>0</span></summary>
-    <p>Keep up to 24 public items together in this tab. Download the list to open it in another browser. It holds references and your own tags. Check the original for reuse rights.</p>
+    <p>Keep up to 24 public items together in this tab. Download the list to open it in another browser. The file includes your tags and private caption drafts. Nothing is posted. Check the original for reuse rights.</p>
     <div class="tags">
       <button data-export-list>Download list</button>
       <button data-load-list>Open list</button>
@@ -126,6 +128,8 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
           {m.file && m.kind==='audio'&&<audio controls preload="none" src={m.file} aria-label={m.title}/>}
           <div class="tags">
             {m.file && <a href={m.file}>Open {m.poster?"poster":m.kind} file</a>}
+            {m.transcript && <a href={m.transcript}>Read transcript</a>}
+            {m.credit && <span>{m.credit}</span>}
             {m.captions && <a href={m.captions}>Captions</a>}
             {m.kit && <a href={m.kit}>Download kit</a>}
             {m.recipe && <a href={m.recipe}>Render recipe</a>}
@@ -289,6 +293,8 @@ button[data-pick]{margin-top:.4rem}
 button[data-pick][aria-pressed=true],.selection [data-apply-tag]{background:var(--color-foreground);color:var(--color-background)}
 .selection ol{list-style:none;padding:0}
 .selection :global(li){display:grid;grid-template-columns:1fr auto;align-items:center;gap:.7rem;border-top:1px solid var(--color-border);padding:.55rem 0}
+.selection :global(li label){grid-column:1/-1;min-width:0;font-size:.9rem}
+.selection :global(li textarea){display:block;box-sizing:border-box;margin-top:.35rem;width:100%;max-width:100%;padding:.65rem;border:1px solid var(--color-border);border-radius:.6rem;background:var(--color-surface);color:inherit;font:inherit;font-size:1rem;resize:vertical}
 .selection :global(li span){min-width:0}
 .selection form input{min-width:0;max-width:100%}
 .selection [hidden],button[data-pick][hidden],.selection[hidden]{display:none}

@@ -3,6 +3,7 @@ import {
   shareCollectionName,
   type CatalogueArtwork,
 } from "./share-catalogue-asset.ts";
+import { workshop } from "./creator-hub-films.ts";
 import { webFile, type Media } from "./share-library.ts";
 
 export interface ReleaseIndex {
@@ -88,10 +89,30 @@ export function releaseCoverage(
       id: m.href,
       title: m.title,
       href: m.href,
-      credit: "",
+      credit: m.credit ?? "",
       description: m.detail,
       hidden: false,
     };
+    if (m.cut) {
+      const entry = { ...base, version: workshop.revision };
+      include(m.file, {
+        ...entry,
+        role: m.cut.name + " film",
+        expected: m.cut.sha256,
+      });
+      include(m.thumb, {
+        ...entry,
+        role: m.cut.name + " poster",
+        expected: m.cut.posterSha,
+      });
+      include(m.transcript, {
+        ...entry,
+        title: "Creator Hub workshop",
+        role: "Transcript",
+        expected: workshop.transcriptSha,
+      });
+      continue;
+    }
     include(m.file, { ...base, role: m.social ? "Social export" : "Master" });
     include(m.thumb, { ...base, role: "Poster" });
     include(m.captions, { ...base, role: "Captions" });

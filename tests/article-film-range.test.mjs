@@ -19,6 +19,8 @@ const files = [
 
 for (const path of [
   ...files.map(file => '/articles/' + file),
+  '/creator-hub/workshop-film-20261117.mp4',
+  '/creator-hub/workshop-portrait-20261117.mp4',
   '/campaign/spin/wheel-demo-20261127e.mp4',
   '/creation/broadcast-kit/01-womp-womp.wav',
   '/creation/broadcast-kit/02-radio-squelch.wav',
