@@ -615,6 +615,27 @@ function mountNine(
         music.panel.querySelector("summary")?.focus({ preventScroll: true });
       });
       row.append(label, open, remove);
+      if (approvedCoverForSource(source.href)) {
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "secondary";
+        add.dataset.reviewedArt = String(index);
+        add.textContent = "Add reviewed artwork";
+        add.setAttribute("aria-label", `Add reviewed artwork to exhibit ${index + 1}`);
+        add.hidden = Boolean(covers[index]);
+        add.disabled = pendingCovers.has(index);
+        add.addEventListener("click", async () => {
+          if (covers[index] || pendingCovers.has(index) || hrefs[index] !== source.href) return;
+          const returnFocus = document.activeElement === add;
+          await hangApprovedCover(index, source.href);
+          if (!row.isConnected) return;
+          const added = Boolean(covers[index]?.approved);
+          note(added ? `Artwork added to exhibit ${index + 1}. See Custom artwork for credits.`
+            : "Artwork unavailable. Keep the title, try again or add your own image.");
+          if (returnFocus && document.activeElement === document.body) (added ? open : add).focus();
+        });
+        row.append(add);
+      }
       music.linked.append(row);
     });
     music.linked.hidden = !music.linked.childElementCount;
@@ -657,6 +678,7 @@ function mountNine(
   function cancelCoverLoad(index: number) {
     pendingCovers.get(index)?.abort();
     pendingCovers.delete(index);
+    refreshArtActions();
   }
 
   /** Stop a pending pasted-link lookup for one exhibit, or every exhibit. */
@@ -687,7 +709,16 @@ function mountNine(
     });
   }
 
+  function refreshArtActions() {
+    music.linked.querySelectorAll<HTMLButtonElement>("[data-reviewed-art]").forEach(button => {
+      const index = Number(button.dataset.reviewedArt);
+      button.hidden = Boolean(covers[index]);
+      button.disabled = pendingCovers.has(index);
+    });
+  }
+
   function renderCovers() {
+    refreshArtActions();
     covers.forEach((slot, index) => {
       const state = root.querySelector<HTMLElement>(`[data-cover-slot-state="${index}"]`);
       if (!state) return;
@@ -1077,6 +1108,7 @@ function mountNine(
   function finishCoverLoad(index: number, request: AbortController) {
     if (pendingCovers.get(index) !== request) return;
     pendingCovers.delete(index);
+    refreshArtActions();
     update();
   }
 
@@ -1086,6 +1118,7 @@ function mountNine(
     const run = ++coverRun;
     const request = new AbortController();
     pendingCovers.set(index, request);
+    refreshArtActions();
     update();
     try {
       await hangCoverImage(file, index, () => run === coverRun && pendingCovers.get(index) === request);
@@ -1111,6 +1144,7 @@ function mountNine(
       return;
     }
     for (const job of jobs) pendingCovers.set(job.index, job.request);
+    refreshArtActions();
     addPhotos.disabled = undoPhotos.disabled = true;
     photoNote.textContent = "Preparing photos…";
     update();
@@ -1168,6 +1202,7 @@ function mountNine(
   async function restoreDeviceCover(index: number, cover: DeviceCover) {
     const request = new AbortController();
     pendingCovers.set(index, request);
+    refreshArtActions();
     const applies = () => pendingCovers.get(index) === request;
     try {
       await hangCoverImage(cover.blob, index, applies, { fit: cover.fit, focus: cover.focus, fromDraft: true });
@@ -1185,6 +1220,7 @@ function mountNine(
     if (!approved) return;
     const request = new AbortController();
     pendingCovers.set(index, request);
+    refreshArtActions();
     const applies = () => pendingCovers.get(index) === request && hrefs[index] === href && !covers[index];
     try {
       const response = await fetch(approved.src, {
@@ -1196,6 +1232,10 @@ function mountNine(
       const bytes = await response.blob();
       if (!applies()) return;
       if (bytes.size !== approved.bytes) throw new Error("Artwork size changed.");
+      const digest = await crypto.subtle.digest("SHA-256", await bytes.arrayBuffer());
+      if (!applies()) return;
+      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      if (hash !== approved.sha256) throw new Error("Artwork changed.");
       await hangCoverImage(bytes, index, applies, { approved, fit: fit ?? approved.defaultFit });
     } catch {
       if (applies()) coverNote("Artwork couldn’t load. You can add custom art.");
@@ -1475,6 +1515,17 @@ function mountNine(
     }
   }
 
+  function catalogueLabel(title: string, creator: string) {
+    const full = creator ? `${title} · ${creator}` : title;
+    if (full.length <= 54) return full;
+    // Keep the creator visible when a long release name includes a subtitle.
+    const suffix = creator && creator.length <= 28 ? ` · ${creator}` : "";
+    const room = 54 - suffix.length;
+    if (title.length <= room) return title + suffix;
+    const head = title.slice(0, room - 1).replace(/[\uD800-\uDBFF]$/, "").trimEnd();
+    return head + "…" + suffix;
+  }
+
   function fillFromPick(pick: SearchPick, button: HTMLButtonElement | null = null) {
     const source = sourceLink(pick.href);
     const name = entry(pick.title, 54);
@@ -1491,7 +1542,7 @@ function mountNine(
     // a real Apple Music or Spotify link, never an inferred provider ID.
     const label = entry(source.provider === "Wikidata"
       ? year ? `${name} (${year})` : name
-      : artist ? `${name} · ${artist}` : name, 54);
+      : catalogueLabel(approvedCoverForSource(source.href)?.shortTitle ?? entry(pick.title, 120), artist), 54);
     // An occupied exhibit, or one already carrying a source link, page or local
     // cover, is never overwritten by one tap. The panel names both titles and
     // waits for an explicit choice; an empty, unattached slot keeps its fill.
@@ -1555,7 +1606,7 @@ function mountNine(
       }
       const label = typeof found === "string"
         ? entry(found, 54)
-        : entry(found.artist ? `${found.title} · ${found.artist}` : found.title, 54);
+        : catalogueLabel(approvedCoverForSource(href)?.shortTitle ?? entry(found.title, 120), entry(found.artist, 48));
       if (!objects[slot].isConnected || !label || !untouched()) return;
       if (replaceOffer?.slot === slot) clearReplace();
       objects[slot].value = label;
