@@ -27,7 +27,7 @@
     },
     "@astrojs/react": {
       "supported": "^7.1.8",
-      "reviewed": "7.1.9",
+      "reviewed": "7.1.11",
       "note": "Astro integration for React; must track the installed Astro major."
     },
     "@cloudflare/workers-types": {
@@ -46,11 +46,11 @@
     },
     "@modelcontextprotocol/client": {
       "supported": "^2.4.0",
-      "reviewed": "2.4.0"
+      "reviewed": "2.6.0"
     },
     "@modelcontextprotocol/server": {
       "supported": "^2.4.0",
-      "reviewed": "2.4.0"
+      "reviewed": "2.6.0"
     },
     "@resvg/resvg-wasm": {
       "supported": "^2.6.2",
@@ -66,20 +66,20 @@
       "note": "@emdash-cms/admin pins this exact version; a floating upgrade splits TanStack's React context from the host RouterProvider."
     },
     "@types/node": {
-      "supported": "26.6.5",
-      "reviewed": "26.6.5"
+      "supported": "26.6.12",
+      "reviewed": "26.6.12"
     },
     "@types/react": {
       "supported": "^19.3.0",
-      "reviewed": "19.3.3"
+      "reviewed": "19.3.4"
     },
     "@types/react-dom": {
       "supported": "^19.3.0",
       "reviewed": "19.3.0"
     },
     "astro": {
-      "supported": "7.5.1",
-      "reviewed": "7.5.1"
+      "supported": "7.5.3",
+      "reviewed": "7.5.3"
     },
     "emdash": {
       "supported": "1.7.0",
