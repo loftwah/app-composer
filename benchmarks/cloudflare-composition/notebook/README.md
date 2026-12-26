@@ -13,6 +13,12 @@ Run `node benchmarks/cloudflare-composition/notebook/check.mjs` from the frozen 
 
 The fixture scripts both people and the scoped agent. The test applies Composer's membership checks around native EmDash operations in process. It exercises neither remote login nor a shipped notebook bridge. The local schema change follows the approved handoff, which stays marked `not-performed`. No proposed action becomes a provider receipt.
 
+## Check exactly what changed
+
+The proposal carries the complete field definition. Change Place to a required field after review and the rehearsal refuses the write. Try the old note revision and the schema stays unchanged. The approved edit adds one optional string with a 240 character limit. The test reads every proposed property back from EmDash, checks that a repeat sees the changed schema and tries the operation again after revocation.
+
+Each result includes the accepted digest and the local steps. The approval belongs to the fictional owner in the test. Only the separate EmDash read confirms the local edit. Nothing here authorises an external change or reports a hosted deployment.
+
 ## Results
 
 | Project | First saved draft read | Export bytes | Restored data SHA-256 prefix |

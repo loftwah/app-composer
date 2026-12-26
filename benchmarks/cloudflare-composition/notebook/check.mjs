@@ -23,6 +23,7 @@ const { model, entries, extra } = JSON.parse(
   readFileSync(new URL("brief.json", import.meta.url)),
 );
 const v2 = { ...model, fields: [...model.fields, extra] };
+const field = emdashSeed(v2).collections[0].fields.at(-1);
 const hash = (value) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const config = {
@@ -37,8 +38,7 @@ const config = {
       {
         op: "create",
         target: "notes.place",
-        detail:
-          "Add an optional Place field without replacing the existing draft.",
+        detail: JSON.stringify(field),
       },
     ],
   },
@@ -116,24 +116,59 @@ await withHandoffs(async (jobs, f) => {
         (await save(owner, note._rev, entries[index])).error.code,
         "CONFLICT",
       );
-      // Execute the approved local change once, with the owner in control.
-      await requireRole(owner, "save");
-      await project.authorise(workspace);
-      const next = contentProjectFiles(v2).files;
-      await new SchemaRegistry(db).createField(
-        "notes",
-        emdashSeed(v2).collections[0].fields.at(-1),
+      const registry = new SchemaRegistry(db);
+      const schema = async () =>
+        (await registry.getCollectionWithFields("notes")).fields;
+      const before = await schema();
+      const stages = ["proposed"];
+      const apply = async (requested, revision) => {
+        await requireRole(owner, "save");
+        const artifact = await project.authorise(workspace);
+        assert.equal(artifact.execution, "not-performed");
+        assert.equal(artifact.app, config.app);
+        assert.deepEqual(artifact.change, config.change);
+        const [action] = artifact.change.actions;
+        const approved = JSON.parse(action.detail);
+        assert.equal(action.target, model.collection + "." + approved.slug);
+        assert.deepEqual(requested, approved, "Changed field");
+        assert.equal((await read(owner))._rev, revision, "Stale note");
+        assert.deepEqual(await schema(), before, "Changed schema");
+        stages.push("approved", "executing");
+        await registry.createField(model.collection, approved);
+        const saved = await registry.getField(model.collection, approved.slug);
+        for (const [key, value] of Object.entries(approved))
+          assert.deepEqual(saved[key], value, key);
+        stages.push("local-readback");
+        return artifact.digest;
+      };
+      await assert.rejects(
+        apply({ ...field, required: true }, updated._rev),
+        /Changed field/,
       );
+      await assert.rejects(apply(field, note._rev), /Stale note/);
+      assert.deepEqual(await schema(), before);
+      const accepted = await apply(field, updated._rev);
+      const after = await schema();
+      assert.equal(after.length, before.length + 1);
+      await assert.rejects(apply(field, updated._rev), /Changed schema/);
+      const next = contentProjectFiles(v2).files;
       const current = await read(owner);
       assert.equal(current.item.data.body, edited.body);
       assert.equal(current.item.data.title, edited.title);
       assert.equal(current._rev, updated._rev);
       const final = { ...edited, place: "Hall " + (index + 1) };
-      success(await save(owner, current._rev, final));
+      const placed = success(await save(owner, current._rev, final));
       await project.revoke();
-      await assert.rejects(project.authorise(workspace), {
+      await assert.rejects(apply(field, placed._rev), {
         code: "GRANT_REVOKED",
       });
+      assert.deepEqual(await schema(), after);
+      assert.deepEqual(stages, [
+        "proposed",
+        "approved",
+        "executing",
+        "local-readback",
+      ]);
       const payload = JSON.stringify({
         source: Object.fromEntries(
           Object.entries(next).map(([path, file]) => [
@@ -167,6 +202,9 @@ await withHandoffs(async (jobs, f) => {
           JSON.stringify({
             project: config.projects[index],
             firstReadMs,
+            accepted,
+            stages,
+            field,
             v1: hash(source),
             v2: hash(next),
             data: hash(final),

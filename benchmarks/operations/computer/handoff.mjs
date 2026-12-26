@@ -183,6 +183,11 @@ export async function withHandoffs(run, config) {
             },
           );
           assert(verified.ok && verified.acceptedMatchesCurrent);
+          assert.equal(artifact.digest, verified.acceptedDigest);
+          assert.equal(artifact.proposalVersion, verified.versionNumber);
+          assert.equal(artifact.workspace, selected);
+          assert.deepEqual(artifact.change, view.change);
+          return structuredClone(artifact);
         },
       });
     }
