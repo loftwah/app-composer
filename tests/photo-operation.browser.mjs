@@ -7,14 +7,9 @@ const bundle = await build({
   stdin: {
     contents: `
 import {createRoot} from "react-dom/client";
-import {useMiniapps} from "./src/plugins/miniapps/use-miniapps";
-import {GuestbookWorkspace} from "./src/plugins/miniapps/guestbook-workspace";
-import "./src/plugins/miniapps-admin.css";
+import {pages} from "./src/plugins/miniapps-admin";
 import "./src/browser/stack-share";
-function Page(){
-  const state=useMiniapps();
-  return <><p role="status">{state.message}</p><GuestbookWorkspace {...state} refresh={0}/></>
-}
+const Page=pages["/apps"];
 createRoot(document.getElementById("root")).render(<Page/>)
 `,
     resolveDir: process.cwd(),
@@ -28,6 +23,22 @@ createRoot(document.getElementById("root")).render(<Page/>)
     {
       name: "fixture",
       setup(b) {
+        // Keep AppPage's real loading and failure boundaries. The finder
+        // and unrelated side panels have no role in uploading a photo.
+        b.onResolve(
+          {
+            filter:
+              /^\.\/(admin-finder|profile-settings-admin|miniapps\/(settings|collection-sources|share-card|showcase-workspace|postcard-journey))$/,
+          },
+          ({ path }) => ({ path, namespace: "panels" }),
+        );
+        b.onLoad({ filter: /.*/, namespace: "panels" }, () => ({
+          contents: `
+          export const withFinder=pages=>pages;
+          const Empty=()=>null;
+          export {Empty as Settings,Empty as CollectionSources,Empty as ProfileSettings,Empty as ShareCard,Empty as ShowcaseWorkspace,Empty as PostcardJourney};
+        `,
+        }));
         b.onResolve({ filter: /^\.\/api$/ }, () => ({
           path: "calls",
           namespace: "fixture",
@@ -35,7 +46,10 @@ createRoot(document.getElementById("root")).render(<Page/>)
         b.onLoad({ filter: /.*/, namespace: "fixture" }, () => ({
           contents: `
  export async function call(app,action,data){
- if(action==="snapshot")return {items:[]};
+ if(action==="snapshot"){
+   if(window.failure)throw Error("Refresh failed");
+   return {items:[],config:{title:"Fixture"},revision:"a".repeat(40),site:"operator",url:"https://invalid.example"};
+ }
  window.writes.push(data);
  await new Promise((resolve,reject)=>{window.done=resolve;window.lost=()=>reject(Error("lost"))})
  }
@@ -106,7 +120,9 @@ for (const [engine, width] of [
     await caption.fill("First caption");
     await page.locator("[name=consent]").check();
     await submit.press("Enter");
-    await page.evaluate(() => document.querySelector("form").requestSubmit());
+    await page.evaluate(() =>
+      document.querySelector("[name=caption]").form.requestSubmit(),
+    );
     console.log(
       width,
       await msg.textContent(),
@@ -120,7 +136,19 @@ for (const [engine, width] of [
     await page.waitForFunction(() => window.writes.length === 1);
     assert.match(await msg.textContent(), /Uploading/);
     await caption.fill("New caption");
-    await page.evaluate(() => window.done());
+    await page.evaluate(() => {
+      window.failure = true;
+      window.done();
+    });
+    await page.getByText("Refresh failed").waitFor();
+    assert.equal(await caption.inputValue(), "New caption");
+    assert.ok(await submit.isDisabled());
+    await page.evaluate(() =>
+      document.querySelector("[name=caption]").form.requestSubmit(),
+    );
+    assert.equal(await page.evaluate(() => window.decodes.length), 0);
+    await page.evaluate(() => (window.failure = false));
+    await page.getByText("Check connection again").click();
     await page.waitForFunction(
       () => !document.querySelector("button[type=submit]").disabled,
     );
@@ -130,6 +158,16 @@ for (const [engine, width] of [
       "First caption",
     );
     assert.match(await msg.textContent(), /newer/i);
+    await page
+      .getByRole("button", { name: "Linkarooie Curated collection" })
+      .click();
+    assert.match(await msg.textContent(), /before switching apps/);
+    assert.equal(await caption.inputValue(), "New caption");
+    assert.equal(
+      await page.locator("[name=image]").evaluate((e) => e.files[0].name),
+      "test.png",
+    );
+    assert.ok(await page.locator("[name=consent]").isChecked());
     await submit.click();
     await page.evaluate(() => window.decodes.shift()());
     await page.waitForFunction(() => window.writes.length === 2);
@@ -153,13 +191,11 @@ for (const [engine, width] of [
       () => !document.querySelector("button[type=submit]").disabled,
     );
     assert.equal(await caption.inputValue(), "");
-    await page
-      .locator("[name=image]")
-      .setInputFiles({
-        name: "bad.png",
-        mimeType: "image/png",
-        buffer: Buffer.from("broken"),
-      });
+    await page.locator("[name=image]").setInputFiles({
+      name: "bad.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("broken"),
+    });
     await caption.fill("Retain this");
     await page.locator("[name=consent]").check();
     await submit.click();
@@ -167,13 +203,16 @@ for (const [engine, width] of [
     await page.getByText(/could not be prepared/).waitFor();
     assert.equal(await caption.inputValue(), "Retain this");
     assert.equal(await page.evaluate(() => window.writes.length), 3);
+    await page.getByRole("button", { name: "Clear photo draft" }).click();
+    assert.equal(await caption.inputValue(), "");
+    assert.equal(await page.locator("[name=image]").inputValue(), "");
     await page.locator("[data-stack-copy]").click();
     assert.match(await page.locator("output").textContent(), /Copying/);
     await page.evaluate(() => window.copied());
     await page.getByText("Copied the published stack link.").waitFor();
     console.log(
       width,
-      "preserved pending edit, lost acknowledgement, copy passed",
+      "preserved edits across refresh failure and app switch, lost acknowledgement, copy passed",
     );
   } finally {
     await browser.close();
