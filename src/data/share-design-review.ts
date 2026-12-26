@@ -153,6 +153,6 @@ export const shareDesignReview = {
     confidence: 0.55,
     method: "submitted",
     basis:
-      "Clef preferred the immersive stage on some comparisons. Reversing image order on phone moved every answer to the baseline. Keep the existing stage and test the stage proposal’s nearby feedback placement in the actual product. The recommendation concerns this release attempt.",
+      "The grouped comparison favoured the stage until we reversed the phone images. Clef 2 picked three different layouts for the task in three orders. Keep the artwork stage and group the source and return links with feedback. The inspector puts the source one Tab after the note link.",
   },
 } satisfies Decision;

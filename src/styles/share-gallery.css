@@ -1290,3 +1290,30 @@ html:has(.art-board[open]) {overflow:hidden}
 .sheet-export {margin:1rem 0;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;font-size:.9rem}
 .art-board .sheet-export button {font-weight:700;border:1px solid currentColor;padding:.65rem 1rem}
 .sheet-export [data-face-off]:not([hidden]) {display:inline-flex;align-items:center;min-height:44px;padding:.6rem 1rem;color:#20102a;background:#ff9952;border-radius:.7rem;font-weight:750}
+
+.gallery-inspector {
+  margin-block: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: .85rem;
+  padding: .85rem 1rem;
+}
+.gallery-inspector .gallery-account-state { margin: 0; }
+.gallery-inspector .gallery-feedback { margin-block: .25rem; }
+.gallery-inspector .gallery-account a,
+.gallery-inspector-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 44px;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.gallery-inspector-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-top: .5rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--color-border);
+}
