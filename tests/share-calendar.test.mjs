@@ -2059,3 +2059,47 @@ test("calendar labels follow the Melbourne clock change across alternating zones
   assert.equal(localTimeLabel("invalid"), "Unknown time");
   assert.throws(() => localTimeLabel(first, "invalid/zone"), RangeError);
 });
+
+test("the calendar index preserves the first 200 items across date ties and drafts", async (t) => {
+  let snapshot;
+  const db = sqliteD1({
+    schema,
+    interleave(sql, params) {
+      if (/^SELECT .*FROM creator_share_calendar_items i.*LIMIT 200/s.test(sql))
+        snapshot = { sql, params };
+    },
+  });
+  t.after(() => db.cleanup());
+  const first = await seeded(db);
+  const second = await seeded(db, other, "Other calendar");
+  for (const { workspace, stack } of [first, second]) {
+    await db.prepare(
+      `WITH RECURSIVE numbers(n) AS (
+         VALUES(205) UNION ALL SELECT n-1 FROM numbers WHERE n>1
+       )
+       INSERT INTO creator_share_calendar_items
+         (id,workspace_id,stack_id,stack_revision,channel,caption,scheduled_at,
+          state,created_by,updated_by,created_at,updated_at)
+       SELECT substr(?,1,24) || printf('%012d',n),?,?,1,'other','Example',
+         CASE WHEN n%2 THEN '2026-12-01T00:00:00.000Z' END,
+         CASE WHEN n%2 THEN 'scheduled' ELSE 'draft' END,
+         'fixture','fixture','2026-11-01T00:00:00.000Z','2026-11-01T00:00:00.000Z'
+       FROM numbers`,
+    ).bind(workspace.id, workspace.id, stack.id).run();
+  }
+  const before = await read(db, owner);
+  assert.equal(before.items.length, 200);
+  assert.ok(before.items.every((item) => item.stack === first.stack.id));
+  assert.ok(before.items[102].scheduledAt);
+  assert.equal(before.items[103].scheduledAt, null);
+
+  const index = migration("0060_share_calendar_snapshot.sql");
+  db.migrate(index);
+  db.migrate(index);
+  assert.deepEqual((await read(db, owner)).items, before.items);
+  const plan = await db.prepare("EXPLAIN QUERY PLAN " + snapshot.sql)
+    .bind(...snapshot.params).all();
+  const details = plan.results.map((row) => row.detail).join("\n");
+  assert.match(details, /creator_share_calendar_snapshot/);
+  assert.doesNotMatch(details, /TEMP B-TREE/);
+});
