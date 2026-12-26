@@ -9,7 +9,8 @@ import {listShareArtwork,nativeShareArtwork,SHARE_CATALOGUE_ORIGIN} from '../../
 import {artworkLabel,readArtworkCuration} from '../../lib/share-gallery.ts';
 import {combinedMedia,mediaPage,publishedMedia,webFile} from '../../lib/share-library.ts';
 import {watchMediaPaths} from '../media-studio/watch/[name].ts';
-import paths from 'virtual:share-web-files';
+import {choiceId,publicChoices} from "../../lib/media-selection.ts";
+import paths,{coverage} from 'virtual:share-web-files';
 
 Astro.response.headers.set('Cache-Control','private, no-store');
 Astro.response.headers.set('Vary','Cookie');
@@ -20,9 +21,21 @@ const get=(key:string)=>(params.get(key)??'').trim().slice(0,120);
 const [art,edits]=await Promise.all([listShareArtwork(),readArtworkCuration((env as unknown as {DB?:D1Database}).DB).catch(()=>[])]);
 const artwork=art??nativeShareArtwork();
 const published=publishedMedia(artwork,edits);
+const digests=new Map(paths.map((path,i)=>[path,coverage.digests[i]!]));
+// This branch must never see private Web files. Imported references resolve
+// against a fresh public catalogue, never an address provided by a file.
+if(get("selection")==="public"){
+  const choices=publicChoices(published);
+  const index=await Promise.all(choices.map(async m=>({
+    id:await choiceId(m,digests),title:m.title,kind:m.kind,project:artworkLabel(m.project),
+    href:m.poster?m.file:m.href
+  })));
+  return Response.json(index,{headers:{"Cache-Control":"private, no-store","X-Robots-Tag":"noindex"}});
+}
 const files=owner?[...new Set([...paths,...watchMediaPaths])].map(webFile):[];
 const all=owner && (get("source")==="files" || (get("category")==="Web files" && get("source")!=="published"))?files:owner && get("source")!=="published"?combinedMedia(published,files):published;
 const {items,total,counts,pages,page}=mediaPage(all,params);
+const keys=await Promise.all(items.map(m=>m.category==="Web files"?null:choiceId(m,digests)));
 const list=get('view')==='list';
 const facets=(key:'project'|'category')=>[...new Set(all.map(m=>m[key]))].sort();
 function href(change:Record<string,string>){
@@ -74,10 +87,28 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
       {(!owner || get('source')==='published') && total>0 && <button type="button" class="copy-results" data-copy={href({source:"published",page:String(page)})}><Link2 size={16}/>Copy results link</button>}
     </nav>
   </div>
+  <details class="selection" data-selection hidden>
+    <summary>My selection · <span data-count>0</span></summary>
+    <p>Keep up to 24 public items together in this tab. Download the list to open it in another browser. It holds references and your own tags. Check the original for reuse rights.</p>
+    <div class="tags">
+      <button data-export-list>Download list</button>
+      <button data-load-list>Open list</button>
+      <input hidden type="file" accept=".json" data-list-file/>
+      <button data-undo-list>Undo</button>
+    </div>
+    <p role="status" data-list-status></p>
+    <ol data-picks></ol>
+    <form data-label-list>
+      <input maxlength="32" placeholder="Tag for all items" aria-label="Tag for all items" required/>
+      <button>Preview tag</button>
+      <button type="button" data-apply-tag hidden>Apply tag</button>
+    </form>
+    <p data-tag-preview aria-live="polite"></p>
+  </details>
   <input hidden readonly aria-label="Copy this link" class="manual-copy"/>
   {!total && <p>No files match these filters. <a href="/share/library">Show all media</a></p>}
   <div class:list={["results",{list}]}>
-    {items.map(m=><article>
+    {items.map((m,i)=><article>
       <a class="preview" href={m.href} data-file={m.file} data-kind={m.kind} data-captions={m.captions} data-description={m.detail} aria-label={m.title}>
         {m.thumb && <img src={m.thumb} alt={m.alt||''} loading="lazy" decoding="async"/>}
         {m.kind==='video'&&<Play size={34} fill="currentColor"/>}
@@ -88,6 +119,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
         <h2><a href={m.href}>{m.title}</a></h2>
         {(m.width || m.seconds || m.captions) && <div class="facts">{[m.width && m.height && m.width+" × "+m.height,m.seconds && Number(m.seconds.toFixed(2))+" s",m.captions && "CC"].filter(Boolean).join(" · ")}</div>}
         {list&&<p>{m.detail}</p>}
+        {keys[i] && <button hidden type="button" data-pick={keys[i]} data-name={m.title} aria-pressed="false">Add to selection</button>}
         <details><summary>Details</summary>
           {!list&&<p>{m.detail}</p>}
           <div class="tags">{m.tags.map(tag=><a href={href({tag})}>#{tag}</a>)}</div>
@@ -122,6 +154,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
 </div>
 </Base>
 <script>
+  import "../../browser/media-selection.ts";
   const status=document.querySelector<HTMLOutputElement>('.library output')!;
   let timeout:number;
   for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')){
@@ -248,6 +281,18 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   }));
 </script>
 <style>
+.selection{border-block:1px solid var(--color-border);margin:0;padding:.3rem 0;overflow-wrap:anywhere}
+.selection summary{font-weight:700;font-size:1rem;padding:.65rem 0;color:inherit}
+.selection button,button[data-pick],.selection :global(li button){background:var(--color-surface);color:inherit;border:1px solid var(--color-border);padding:.55rem .8rem;min-height:44px;border-radius:.6rem;font:inherit;font-size:.9rem;cursor:pointer}
+.selection button:disabled{opacity:.55;cursor:default}
+button[data-pick]{margin-top:.4rem}
+button[data-pick][aria-pressed=true],.selection [data-apply-tag]{background:var(--color-foreground);color:var(--color-background)}
+.selection ol{list-style:none;padding:0}
+.selection :global(li){display:grid;grid-template-columns:1fr auto;align-items:center;gap:.7rem;border-top:1px solid var(--color-border);padding:.55rem 0}
+.selection :global(li span){min-width:0}
+.selection form input{min-width:0;max-width:100%}
+.selection [hidden],button[data-pick][hidden],.selection[hidden]{display:none}
+
 .library{max-width:1520px;margin:auto;display:grid;gap:1rem;min-width:0}
 .library>*{min-width:0}
 header,.toolbar,nav,form,.tags{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}

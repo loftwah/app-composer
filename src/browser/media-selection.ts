@@ -1,0 +1,245 @@
+import {
+  pack,
+  selection,
+  tagPattern,
+  type Choice,
+} from "../lib/media-selection.ts";
+const panel = document.querySelector<HTMLDetailsElement>("[data-selection]")!;
+const field = <T extends HTMLElement>(name: string) =>
+  panel.querySelector<T>("[data-" + name + "]")!;
+const count = field("count"),
+  status = field("list-status"),
+  list = field("picks"),
+  file = field<HTMLInputElement>("list-file");
+const undo = field<HTMLButtonElement>("undo-list"),
+  save = field<HTMLButtonElement>("export-list");
+const form = field<HTMLFormElement>("label-list"),
+  input = form.querySelector("input")!,
+  preview = field("tag-preview"),
+  apply = field("apply-tag");
+const buttons = Array.from(
+  document.querySelectorAll<HTMLButtonElement>("[data-pick]"),
+);
+const key = "maestro.media-selection/1";
+let items: Choice[] = [],
+  previous: Choice[] | undefined,
+  token = 0,
+  pending = "";
+let lasting = true;
+try {
+  const raw = sessionStorage.getItem(key);
+  if (raw) items = selection(raw);
+} catch {
+  lasting = false;
+}
+const warn = () =>
+  lasting
+    ? ""
+    : " Storage unavailable. Download the list before leaving this page.";
+function cancel() {
+  pending = "";
+  apply.hidden = true;
+  preview.textContent = "";
+}
+type Entry = {
+  id: string;
+  title: string;
+  project: string;
+  kind: string;
+  href: string;
+};
+let publicIndex: Promise<Entry[]> | undefined;
+function refresh(note: string) {
+  const request = ++token;
+  cancel();
+  count.textContent = String(items.length);
+  status.textContent = note + warn();
+  save.disabled = !items.length;
+  undo.disabled = !previous;
+  form.hidden = !items.length;
+  for (const button of buttons) {
+    const selected = items.some((x) => x.id === button.dataset.pick);
+    const text = selected ? "Remove from selection" : "Add to selection";
+    button.hidden = false;
+    button.setAttribute("aria-pressed", String(selected));
+    button.textContent = text;
+    button.setAttribute("aria-label", text + " · " + button.dataset.name);
+  }
+  list.replaceChildren();
+  if (!panel.open || !items.length) return;
+  function render(records: Entry[], failed = false) {
+    if (request !== token) return;
+    const catalog = new Map(records.map((r) => [r.id, r]));
+    for (const [i, item] of items.entries()) {
+      const record = catalog.get(item.id);
+      const li = document.createElement("li"),
+        span = document.createElement("span"),
+        remove = document.createElement("button");
+      if (record) {
+        const link = document.createElement("a");
+        const url = new URL(record.href, location.origin);
+        if (url.protocol === "https:" || url.origin === location.origin)
+          link.href = url.href;
+        link.textContent = record.title;
+        span.append(link, " · " + record.project + " · " + record.kind);
+      } else
+        span.textContent = failed
+          ? "Could not check this item. Close and reopen the selection to retry."
+          : "Unavailable or changed since selection";
+      for (const t of item.tags) span.append(" · #" + t);
+      remove.textContent = "Remove";
+      remove.setAttribute(
+        "aria-label",
+        "Remove " + (record?.title || "item " + (i + 1)),
+      );
+      remove.onclick = () => {
+        commit(
+          items.filter((x) => x !== item),
+          "Item removed.",
+        );
+        undo.focus();
+      };
+      li.append(span, remove);
+      list.append(li);
+    }
+  }
+  publicIndex ??= fetch("/share/library?selection=public", {
+    credentials: "omit",
+    cache: "no-store",
+  }).then(async (response) => {
+    if (!response.ok) throw Error();
+    return (await response.json()) as Entry[];
+  });
+  void publicIndex
+    .then((records) => render(records))
+    .catch(() => render([], true));
+}
+function commit(next: Choice[], note: string, remember = true) {
+  if (remember) previous = items;
+  items = next;
+  try {
+    sessionStorage.setItem(key, pack(items));
+    lasting = true;
+  } catch {
+    lasting = false;
+  }
+  if (!lasting && !panel.open) {
+    panel.open = true;
+    panel.querySelector("summary")!.focus();
+  }
+  refresh(note);
+}
+for (const button of buttons)
+  button.onclick = () => {
+    const id = button.dataset.pick!;
+    if (items.some((x) => x.id === id))
+      commit(
+        items.filter((x) => x.id !== id),
+        "Item removed.",
+      );
+    else if (items.length < 24)
+      commit([...items, { id, tags: [] }], "Item added.");
+    else {
+      panel.open = true;
+      refresh("Remove an item first. The list holds 24.");
+      panel.querySelector("summary")!.focus();
+    }
+  };
+undo.onclick = () => {
+  if (previous) {
+    const prior = previous;
+    previous = undefined;
+    commit(prior, "Last change undone.", false);
+    panel.querySelector("summary")!.focus();
+  }
+};
+panel.ontoggle = () => {
+  if (!panel.open) publicIndex = undefined;
+  refresh(status.textContent?.replace(warn(), "") || "");
+};
+save.onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([pack(items)], { type: "application/json" }),
+  );
+  a.download = "maestro-selection.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  status.textContent = "List download requested." + warn();
+};
+field("load-list").onclick = () => file.click();
+file.onchange = async () => {
+  const source = file.files?.[0],
+    start = items;
+  file.value = "";
+  if (!source) return;
+  try {
+    if (source.size > 65536) throw Error();
+    const incoming = selection(await source.text());
+    if (items !== start) {
+      status.textContent = "The list changed. Open the file again.";
+      return;
+    }
+    const merged = [
+      ...items,
+      ...incoming.filter((i) => !items.some((x) => x.id === i.id)),
+    ];
+    if (merged.length > 24) {
+      status.textContent =
+        "The combined list exceeds 24 items. Your list is unchanged.";
+      return;
+    }
+    if (merged.length === items.length) {
+      status.textContent = "No new items. Your tags are unchanged.";
+      return;
+    }
+    commit(merged, "List added. Existing tags kept.");
+  } catch {
+    status.textContent =
+      "Could not open this file. Choose a Maestro selection. Your list is unchanged.";
+  }
+};
+input.oninput = cancel;
+form.onsubmit = (e) => {
+  e.preventDefault();
+  cancel();
+  const tag = input.value.trim();
+  if (!tagPattern.test(tag)) {
+    preview.textContent =
+      "Start with a letter or number. Use letters, numbers, spaces, hyphens or underscores.";
+    return;
+  }
+  const missing = items.filter((i) => !i.tags.includes(tag));
+  if (!missing.length) {
+    preview.textContent = "Every item has this tag.";
+    return;
+  }
+  if (missing.some((i) => i.tags.length >= 12)) {
+    preview.textContent = "An item already has 12 tags. No tags changed.";
+    return;
+  }
+  pending = tag;
+  preview.textContent =
+    "Add #" +
+    tag +
+    " to " +
+    missing.length +
+    " of " +
+    items.length +
+    " items in this list only.";
+  apply.hidden = false;
+};
+apply.onclick = () => {
+  const tag = pending;
+  if (!tag || tag !== input.value.trim()) return;
+  commit(
+    items.map((i) =>
+      i.tags.includes(tag) ? i : { ...i, tags: [...i.tags, tag] },
+    ),
+    "Added #" + tag + " to this list only.",
+  );
+  input.value = "";
+  undo.focus();
+};
+panel.hidden = false;
+refresh("");
