@@ -66,6 +66,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const response = await brandAdminResponse(await next(), appearance);
   // Keep the reviewed player origin and exact published film URLs scoped to
   // the widget catalogue. English captions are served by Composer.
+  if (/^\/benchmarks\/suites\/?$/.test(context.url.pathname)) {
+    // The private screening player reads two local object URLs.
+    const policy = response.headers.get("content-security-policy");
+    if (policy && !/(^|;)\s*media-src\s/i.test(policy)) {
+      response.headers.set("content-security-policy", policy.replace("default-src 'self'", "default-src 'self'; media-src 'self' blob:"));
+    }
+  }
   if (context.url.pathname === "/widgets") {
     const csp = response.headers.get("content-security-policy");
     if (csp) {
