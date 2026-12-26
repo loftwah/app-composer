@@ -113,6 +113,11 @@ test("artwork facets and featured picks apply before pagination and shuffle stay
     assert.equal(new Set(ids).size, entries.length);
     return ids;
   };
+  // Shared URLs and cursors must keep their order across releases.
+  assert.deepEqual(walk("1234abcd").slice(0, 24), [
+    23, 36, 43, 15, 45, 46, 9, 12, 0, 26, 8, 7,
+    16, 13, 11, 38, 1, 31, 32, 19, 18, 5, 40, 37,
+  ].map(index => `asset-${index}`));
   assert.deepEqual(walk("1234abcd"), walk("1234abcd"));
   assert.notDeepEqual(walk("1234abcd"), walk("4321abcd"));
 });
