@@ -1,0 +1,27 @@
+{
+  "contract": 1,
+  "reviewed": "2026-12-26",
+  "repository": "https://github.com/loftwah/app-composer",
+  "root": "src/miniapps",
+  "apps": [
+    {
+      "id": "spin",
+      "path": "src/miniapps/spin",
+      "route": "/spin",
+      "url": "https://spin.loftwah.com"
+    },
+    {
+      "id": "top-nine",
+      "path": "src/miniapps/top-nine",
+      "route": "/top-nine",
+      "url": "https://maestro.loftwah.com"
+    }
+  ],
+  "external": [
+    {
+      "id": "dock-drop",
+      "pin": "lib/dock-drop/source.json",
+      "manifest": "lib/dock-drop/app.manifest.json"
+    }
+  ]
+}
