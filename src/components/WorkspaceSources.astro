@@ -1,0 +1,87 @@
+---
+import build from "../lib/build.json";
+import dockDrop from "../../lib/dock-drop/source.json";
+
+const host = "https://github.com/loftwah/app-composer";
+const examples = [
+  { id: "same", name: "Same repository" },
+  { id: "mixed", name: "Mixed repositories" },
+];
+function request(mixed: boolean) {
+  return [
+    "Review a source plan only. Start at the root of my trusted, clean App Composer checkout with the reviewed tools already installed.",
+    `Confirm the repository is ${host} and git rev-parse HEAD returns exactly ${build.commit}. Stop on a mismatch or local changes.`,
+    "Check Spin in src/miniapps/spin and Your Top Nine in src/miniapps/top-nine. Both ship with the host.",
+    ...(mixed ? [`Also verify the trusted sibling checkout ../app-composer-dock-drop at ${dockDrop.repository} contains the exact commit ${dockDrop.commit}. Stop if unavailable. Keep its release independent.`] : []),
+    "Run these commands in order, stopping at the first error. Keep the temporary file private.",
+    "",
+    'directory="$(mktemp -d)" &&',
+    'plan="$directory/composition.sources.json" &&',
+    `node scripts/host-apps.mjs --commit ${build.commit}${mixed ? " --mixed" : ""} > "$plan" &&`,
+    `pnpm compose:sources --file "$plan" --local spin=. --local top-nine=.${mixed ? " --local dock-drop=../app-composer-dock-drop" : ""}`,
+    "",
+    "Report the exact repositories, paths, commits, routes and plan digest. Explain any conflicts and suggest the smallest correction for review. Do not apply the plan, change the active lock, access credentials or deploy anything.",
+  ].join("\n");
+}
+---
+<details id="workspace-sources">
+  <summary>Where should the mini-app source live?</summary>
+  <p>Init keeps each app in its own repository by default. Explore how two apps can share one without changing your draft.</p>
+  <label for="source-layout">Source layout</label>
+  <select id="source-layout" autocomplete="off">
+    <option value="separate">Separate repositories</option>
+    {examples.map(({id, name}) => <option value={id}>{name}</option>)}
+  </select>
+  <p data-default>Continue with the form below and use Copy agent handoff for your own app.</p>
+  {examples.map(({id}) => (
+    <div data-layout-example={id} hidden>
+      <p><a href="https://spin.loftwah.com/">Spin</a> and <a href="https://maestro.loftwah.com/top-nine">Your Top Nine</a> ship with Maestro. They keep their own routes and settings.
+        {id === "mixed" && <> <a href="/init/dock-drop">Dock Drop</a> keeps its own source and release.</>}
+      </p>
+      <p>Check the files at <a href={host + "/commit/" + build.commit}>Composer {build.commit.slice(0, 8)}</a> with your agent. The check saves a temporary plan on your computer. It grants no access and deploys nothing.</p>
+      <label for={"request-" + id}>Source check for your agent</label>
+      <textarea id={"request-" + id} rows="7" readonly spellcheck="false">{request(id === "mixed")}</textarea>
+      <button type="button" class="secondary">Copy source check</button>
+    </div>
+  ))}
+  <p role="status"></p>
+  <a href={host + "/blob/" + build.commit + "/docs/monorepo-composition.md"}>How shared and separate sources work</a>
+</details>
+<script>
+  const panel = document.querySelector<HTMLDetailsElement>("#workspace-sources");
+  if (panel) {
+    const choice = panel.querySelector("select")!;
+    const status = panel.querySelector<HTMLElement>("[role=status]")!;
+    const examples = panel.querySelectorAll<HTMLElement>("[data-layout-example]");
+    const refresh = () => {
+      status.textContent = "";
+      panel.querySelector<HTMLElement>("[data-default]")!.hidden = choice.value !== "separate";
+      examples.forEach(example => { example.hidden = choice.value !== example.dataset.layoutExample; });
+    };
+    choice.addEventListener("change", refresh);
+    refresh();
+    examples.forEach(example => {
+      const text = example.querySelector("textarea")!;
+      example.querySelector("button")!.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(text.value);
+          if (!example.hidden) status.textContent = "Source check copied. Paste it into your coding agent.";
+        } catch {
+          if (example.hidden) return;
+          text.focus();
+          text.select();
+          status.textContent = "Select and copy the instructions above.";
+        }
+      });
+    });
+  }
+</script>
+<style>
+  #workspace-sources { margin-block: 1rem; padding: 1rem; min-width: 0; overflow-wrap: anywhere; }
+  summary { cursor: pointer; font-weight: 650; }
+  select, textarea { width: 100%; max-width: 100%; margin-block: .4rem .85rem; }
+  textarea { font: .95rem/1.45 ui-monospace, monospace; overflow-wrap: anywhere; }
+  [role=status]:empty { display: none; }
+  [hidden] { display: none; }
+  #workspace-sources > a:last-child { display: inline-block; margin-top: .7rem; }
+</style>

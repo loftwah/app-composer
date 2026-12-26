@@ -1,6 +1,7 @@
 ---
 import { ChevronDown, ChevronRight, Copy, Download, FilePlusCorner, Plus, Replace, Save, X } from '@lucide/astro';
 import InitDestinations from "../components/InitDestinations.astro";
+import WorkspaceSources from "../components/WorkspaceSources.astro";
 import ProjectDirection from '../components/ProjectDirection.astro';
 import { appDeviceSupport } from '../lib/app-device-support';
 import { deviceAssessment, deviceSummary } from '../lib/device-support.mjs';
@@ -71,6 +72,7 @@ const deviceExamples = [
 <p id="init-wait" role="status">Opening the editor… If the form stays unavailable, check your connection and <a href={'/init'+Astro.url.search}>try opening it again</a>. Your saved draft stays on this device.</p>
 <p>Already have an app? <a href="#maintenance-field">Check it with your agent</a> without building a new one.</p>
 <p>Making a game? <a href="/init/dock-drop">Remix Dock Drop</a> and play with your own rules.</p>
+<WorkspaceSources />
 <section id="starting-point" class="init-recommendation" data-init-recommendation><div><h2>What should the app do?</h2><label>Your goal<select data-recommendation-goal disabled>{questions.find(q=>q.id==='goal')!.options.map(([id,label])=><option value={id}>{label}</option>)}</select></label><p data-recommendation-reason></p><p data-recommendation-limit class="small"></p><p data-assistance-guided class="small">Choose an outcome. Your agent handles the technical setup. You can inspect another starting point before applying it. Your title, introduction, appearance, address and shared app settings are preserved where they apply.</p><details data-assistance-detail><summary>Apps and source contracts</summary><div data-recommendation-sources></div></details></div><div class="recommendation-visual"><p class="preview-caption">Recommendation preview · fictional content</p><div data-recommendation-preview></div></div><div class="recommendation-actions"><button data-recommendation-use type="button" disabled>Use this starting point</button><p data-recommendation-message role="status" aria-live="polite"></p></div></section><div class="init-setup"><InitReadiness readyHref={'/ready'+agentQuery}/><p class="init-alternatives"><a href={'/init/website'+agentQuery}>Try a new website with Astro and Markdown</a><a href={'/init/paperwork'+agentQuery}>Configure Paperwork, the browser-local PDF editor</a><a href={'/init/content'+agentQuery+(agentQuery?'&':'?')+'pattern=programmes#model-try'}>Make a gig poster and running order</a><a href={'/init/content'+agentQuery}>Design an EmDash content model and try its form</a><a href="#receipt-check">Check a release with TypeScript or Effect</a></p></div>
 <details id="receipt-check" class="receipt-starter">
  <summary>Start a release checker</summary>
