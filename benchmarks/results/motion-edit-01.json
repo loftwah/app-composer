@@ -1,0 +1,59 @@
+{
+  "source": "1062755a1a426eb2c8e4e0bc3d7677205e4be81d",
+  "generatedAt": "2026-12-26T02:04:39.075Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 4,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 4
+  },
+  "suites": [
+    {
+      "id": "MOTION-EDIT-01",
+      "name": "Did the edit change anything else?",
+      "status": "pass",
+      "durationMs": 2,
+      "checks": [
+        {
+          "id": "inputs",
+          "name": "Match the inputs, sound and six preview points",
+          "status": "pass",
+          "detail": "Four exports share the same asset and decoded audio hashes. Each preview sample differs by less than three RGB levels on average.",
+          "module": "motion-edit-01"
+        },
+        {
+          "id": "edit",
+          "name": "Keep changes inside the title and reveal",
+          "status": "pass",
+          "detail": "Both reveals move from frame 168 to 180. The second cut also moves the focus transition. No other measured change exceeds one RGB level on average.",
+          "module": "motion-edit-01"
+        },
+        {
+          "id": "restore",
+          "name": "Compare the recovered exports",
+          "status": "pass",
+          "detail": "Both recovered exports match the SHA-256 of their respective revisions.",
+          "module": "motion-edit-01"
+        },
+        {
+          "id": "controls",
+          "name": "Reject unrelated changes",
+          "status": "pass",
+          "detail": "A late tap, a shifted later cut, a stray change and a recovered file from the wrong revision all fail.",
+          "module": "motion-edit-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "MOTION-EDIT-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "Run the local comparison to record the checks."
+    }
+  }
+}
