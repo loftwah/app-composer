@@ -259,7 +259,7 @@ const stateClass = (state: string) =>
 
   <section class="packs-section" id="local-result" aria-labelledby="local-result-title">
     <h2 id="local-result-title">Inspect a local run result</h2>
-    <p>Open a runner result here to inspect it in this tab.</p>
+    <p>Open a runner result or a completed App Composer Worker release receipt. Keep a baseline, then open a second file to compare. Failed attempts stay visible. Files are self-reported and stay on this device unless you save a report to private history.</p>
     <div class="local-command">
       <label for="local-result-suite">Benchmark suite</label>
       <select id="local-result-suite" disabled>
@@ -271,7 +271,7 @@ const stateClass = (state: string) =>
       <p>Run this command from a checkout of this repository, then open the JSON below.</p>
     </div>
     <div class="packs-actions">
-      <label for="local-result-file">Benchmark result (JSON, up to 1 MB)</label>
+      <label for="local-result-file">Result or release timing (JSON, up to 1 MB)</label>
       <input id="local-result-file" type="file" accept="application/json,.json" disabled />
       <button id="local-result-clear" class="button secondary" type="button" disabled>Clear result</button>
       <button id="local-result-keep" class="button secondary" type="button" disabled>Keep in this browser</button>
@@ -460,14 +460,18 @@ const stateClass = (state: string) =>
     return element;
   };
 
+  const when = (value: string) => new Date(value).toLocaleString(undefined, { timeZoneName: 'short' }) + ' · ' + value;
+  const elapsed = (ms?: number) => ms === undefined ? 'time unknown' : ms + ' ms';
+
   function render(result: LocalResult) {
     const title = node('h3', result.packId ? `Local result · ${result.packId}` : 'Local result');
-    const source = node('p', `Source ${result.source} · Generated ${result.generatedAt}`);
+    const source = node('p', `Source ${result.source} · Generated ${when(result.generatedAt)}`);
     const { checks, pass, fail, blocked } = result.totals;
     const summary = node('p', `${checks} checks · ${pass} passed · ${fail} failed · ${blocked} blocked`);
     const groups = result.suites.map(suite => {
       const group = node('details');
       group.append(node('summary', `${suite.name} · ${suite.checks.length} checks`));
+      if (suite.durationMs !== undefined) group.append(node('p', 'Runner time · ' + elapsed(suite.durationMs)));
       const list = node('ul');
       for (const item of suite.checks) {
         const row = node('li');
@@ -482,29 +486,44 @@ const stateClass = (state: string) =>
   }
 
   const reference = (label: string, result: LocalResult) =>
-    node('p', `${label} · source ${result.source} · generated ${result.generatedAt}`);
+    node('p', `${label} · source ${result.source} · generated ${when(result.generatedAt)}`);
 
   function renderComparison(changes: Changes, baseline: LocalResult, currentResult: LocalResult, titleText: string) {
     const title = node('h3', titleText);
     const sources = [reference('Baseline', baseline), reference('Current', currentResult)];
-    const count = node('p', `${changes.length} changed ${changes.length === 1 ? 'check' : 'checks'}`);
-    if (changes.length === 0) {
-      return [title, ...sources, count, node('p', 'All check statuses match across both results.')];
+    const statuses = changes.filter(c => c.before !== c.after).length;
+    const details = changes.filter(c => c.previousDetail !== c.detail).length;
+    const count = node('p', `Status changes · ${statuses}   Detail changes · ${details}`);
+    const timings = node('ul');
+    for (const suite of currentResult.suites) {
+      const before = baseline.suites.find(s => s.id === suite.id)!;
+      if (before.durationMs === undefined && suite.durationMs === undefined) continue;
+      timings.append(node('li', `${suite.name} · ${elapsed(before.durationMs)} → ${elapsed(suite.durationMs)}`));
     }
-    const list = node('ul');
+    const result = [title, ...sources, count, node('p', 'These differences come from the supplied files. Their source and measurements are unverified.')];
+    if (timings.childElementCount) result.push(node('p', 'Runner time, baseline → current. These files cannot establish identical conditions or a speed improvement.'), timings);
+    if (!changes.length) return [...result, node('p','All check statuses and details match.')];
+    const list = node('ol');
     for (const change of changes) {
       const row = node('li');
-      row.append(node('strong', `${change.suite} · ${change.check}`));
-      row.append(node('p', `${change.before} → ${change.after}`));
+      row.append(node('strong', [change.suite, change.module, change.check].filter(Boolean).join(' · ')));
+      const pair = node('div');
+      pair.className = 'check-pair';
+      for (const [label, state, detail] of [['Baseline', change.before, change.previousDetail], ['Current', change.after, change.detail]]) {
+        const side = node('div');
+        side.append(node('strong', label + ' · ' + state), node('p', detail || 'No detail recorded.'));
+        pair.append(side);
+      }
+      row.append(pair);
       list.append(row);
     }
-    return [title, ...sources, count, list];
+    return [...result, list];
   }
 
   function renderScopeMismatch() {
     return [
       node('h3', 'Cannot compare these results'),
-      node('p', 'The saved result and the current result do not cover the same native suite and check names.'),
+      node('p', 'The saved result and the current result do not cover the same suites, modules, checks and release limits. Older files can lack module names.'),
       node('p', 'Choose a result from the same native suite and check names, then compare again. The current report is still open above.'),
     ];
   }
@@ -576,12 +595,15 @@ const stateClass = (state: string) =>
       status.textContent = 'Reading benchmark result…';
       try {
         const { parseLocalBenchmarkResult: parse } = await import('../../lib/benchmark-local-result');
-        const result = parse(JSON.parse(await file.text()));
+        const data = JSON.parse(await file.text());
+        const result = parse(data?.schema === 'release-timing/v1'
+          ? (await import('../../lib/benchmark-release-timing')).releaseTimingReport(data)
+          : data);
         if (selected === request) show(result, 'Benchmark result opened in this tab.');
       } catch {
         if (selected === request) status.textContent = current
           ? 'This file is not a supported benchmark result. The previous result is still open.'
-          : 'Choose a JSON file produced by the benchmark runner.';
+          : 'Choose a runner result or a finished App Composer Worker receipt with consistent timings.';
       } finally {
         if (selected === request) compare.disabled = false;
       }
@@ -720,7 +742,10 @@ const stateClass = (state: string) =>
   .packs-limits li{margin:10px 0}
   pre{white-space:pre-wrap;overflow-wrap:anywhere}
   #local-result-file{max-width:100%}
-  #local-result-view{overflow-wrap:anywhere}
+  #local-result-view,#local-result-compare-view{overflow-wrap:anywhere}
+  #local-result-compare-view :global(.check-pair){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:1rem;margin:.6rem 0 1.4rem}
+  #local-result-compare-view :global(.check-pair>div){min-width:0;border-inline-start:2px solid var(--color-border);padding-inline-start:.8rem}
+  #local-result-compare-view :global(.check-pair p){white-space:pre-wrap;margin:.3rem 0}
   #suite-definition-file{max-width:100%}
   #suite-definition-view{overflow-wrap:anywhere}
   .suite-author{margin-top:18px;border:1px solid var(--color-border);border-radius:8px;padding:12px 14px}
