@@ -629,7 +629,7 @@ function mountNine(
           const returnFocus = document.activeElement === add;
           await hangApprovedCover(index, source.href);
           if (!row.isConnected) return;
-          const added = Boolean(covers[index]?.approved);
+          const added = Boolean((covers[index] as CoverSlot | null)?.approved);
           note(added ? `Artwork added to exhibit ${index + 1}. See Custom artwork for credits.`
             : "Artwork unavailable. Keep the title, try again or add your own image.");
           if (returnFocus && document.activeElement === document.body) (added ? open : add).focus();

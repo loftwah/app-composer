@@ -61,23 +61,17 @@ test('the active mounted pins and workbench adapters select the exact reviewed a
  const sources=JSON.parse(readFileSync(join(root,'src/vendor/workbench/sources.json'),'utf8'));
  assert.equal(lock.serviceNamespace,undefined);
  assert.equal(lock.id,createHash('sha256').update(JSON.stringify({contract:1,apps:lock.apps,spec:null})).digest('hex'));
- assert.equal(lock.id,'decd7e41a88a846fd1dd9ff7bc5b516604805b5340f62f387ccdfbecadac4200');
  const config=JSON.parse(readFileSync(join(root,'wrangler.jsonc'),'utf8'));
  assertProductionTarget(config,config,lock);
- const reviewed={
-  guestbook:{commit:'3544c8bdfd7264ebce2ec592a15176eea088440b',digest:'sha256:bb3292ac7df558fc76d674e47779c9f69fbb6bf4b89b5628d70ae1a97b1a169b'},
-  showcase:{commit:'a65c7e6db2afce7ed749ecf0aa2569818fc7c2ff',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
- };
+ const reviewed=JSON.parse(readFileSync(join(root,'tests/fixtures/injection/baseline-spec.json'),'utf8')).sources;
+ assert.deepEqual(lock.apps.map(({id,repository,commit,manifestDigest})=>({id,repository,commit,manifestDigest})),reviewed);
  assert.deepEqual(lock.apps.map(app=>app.id),['guestbook','showcase']);
  for(const app of lock.apps){
-  const expected=reviewed[app.id];
   assert.equal(app.repository,'https://github.com/loftwah/app-composer-'+app.id);
-  assert.equal(app.commit,expected.commit);
   assert.equal(app.manifest.id,app.id);
   assert.equal(app.manifest.repository,app.repository);
   assert.deepEqual(app.manifest.routes,['/'+app.id]);
   assert.equal(app.manifest.dataVersion,1);
-  assert.equal(app.manifestDigest,expected.digest);
   assert.equal(app.manifestDigest,'sha256:'+createHash('sha256').update(JSON.stringify(app.manifest)).digest('hex'));
   const source=sources.apps.find(entry=>entry.id===app.id);
   assert.equal(source.repository,app.repository);
