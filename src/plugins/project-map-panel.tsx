@@ -1,4 +1,5 @@
 import { scoutReview, scoutProposal } from "../lib/scout-review";
+import { projectMapInventory } from "../lib/project-map-inventory.ts";
 import { useState } from "react";
 import { CopyProjectBrief, ProjectMap, type MapStation } from "../components/ProjectMap";
 import { findIssueOpenPullRequest, findIssueReleaseReceipt, projectHandoffBrief, releasePullRequestUrl, type CommandCentreReport } from "../lib/command-centre-contract";
@@ -28,6 +29,7 @@ export function ProjectMapPanel({
     ? issue && findIssueOpenPullRequest(repo, issue)
     : repo.openPullRequests.state === "ok" ? repo.openPullRequests.items[0] : undefined;
   const live = repo.liveIdentity.state === "ok" ? repo.liveIdentity : undefined;
+  const check = projectMapInventory.find(project => project.repository === repo.repository)?.verification;
   const blocked = Boolean(issue?.blockedByLabel || issue?.blockers.length);
   const issueReceipt = reviewIssueNumber ? findIssueReleaseReceipt(repo.receiptHistory, reviewIssueNumber) : undefined;
   const releasedPullNumber = issueReceipt?.pullRequestNumber;
@@ -132,6 +134,16 @@ export function ProjectMapPanel({
                 {live.receipt && <a className="project-map-primary" href={live.receipt.url}>Read release receipt</a>}
                 <a href={live.url}>Inspect live build</a>
               </div>
+            </>
+          ) : check ? (
+            <>
+              <p>{check.next}</p>
+              <div className="project-map-actions">
+                <a href={check.identity} target="_blank" rel="noreferrer">Standalone build · {check.field}</a>
+                {check.mountedIdentity && <a href={check.mountedIdentity} target="_blank" rel="noreferrer">Mounted build · revision</a>}
+              </div>
+              <p>Run this in the App Composer checkout</p>
+              <code style={{ overflowWrap: "anywhere" }}>{check.command}</code>
             </>
           ) : <p>{repo.liveIdentity.state !== "ok" && repo.liveIdentity.reason}</p>}
         </>

@@ -12,6 +12,14 @@ type ProjectContext = {
   delivery?: "composer" | "standalone" | "standalone-and-mounted";
   mount?: { path: string; revision: string };
   catalogueId?: string;
+  verification?: {
+    identity: string;
+    field: string;
+    app: string;
+    mountedIdentity?: string;
+    command: string;
+    next: string;
+  };
   id: string;
   name: string;
   summary: string;
@@ -108,7 +116,30 @@ const enabledRepositories = new Set([
   "loftwah/app-composer-hello", "loftwah/app-composer-launch-kit", "loftwah/app-composer-state",
 ]);
 
-export const projectMapInventory: readonly ProjectContext[] = [
+const revisionFields: Record<string, string> = {
+  guestbook: "revision", showcase: "revision", paperwork: "sha",
+  "launch-kit": "sha", "link-check": "sha", ldraw: "source",
+};
+
+function withVerification(project: ProjectContext): ProjectContext {
+  if (project.role !== "mini-app" || !project.site || !project.catalogueId) return project;
+  const hostedHere = project.delivery === "composer";
+  const identity = new URL("/build.json", hostedHere ? "https://composer.loftwah.com" : project.site).href;
+  const next = hostedHere
+    ? "Check the App Composer revision, then open the app itself and repeat the affected task."
+    : project.mount
+      ? "Compare the mounted revision with the lock in the live Composer release. A different standalone revision needs review before promotion. Test both destinations separately."
+      : "Compare the standalone revision with the app’s own source and repeat the affected task there.";
+  return { ...project, verification: {
+    identity, field: revisionFields[project.id] ?? "commit",
+    app: hostedHere ? "app-composer" : project.id === "carry-forward" ? "portable-ai-state" : project.catalogueId,
+    mountedIdentity: project.mount ? new URL(project.mount.path + "build.json", "https://composer.loftwah.com").href : undefined,
+    command: "node --experimental-strip-types scripts/check-project-release.mjs " + project.id,
+    next: next + (project.id === "carry-forward" ? " Use fictional records only." : ""),
+  } };
+}
+
+export const projectMapInventory: readonly ProjectContext[] = ([
   ...portfolio, ...hosted,
   ...catalogue.map(project => ({
     ...project,
@@ -116,7 +147,7 @@ export const projectMapInventory: readonly ProjectContext[] = [
       ? project.sourceRepository : undefined,
   })),
   ...additional.map(project => ({ ...project, sourceRepository: project.repository })),
-];
+] satisfies ProjectContext[]).map(withVerification);
 
 export function projectMapInventoryRead(project?: string) {
   const projects = project === undefined ? projectMapInventory : projectMapInventory.filter(({ id }) => id === project);

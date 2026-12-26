@@ -13,6 +13,7 @@
 // sections; none of them is derived from another. The source adapter supplies
 // its own links and label; the projection and view code never assume GitHub.
 import { z } from "zod";
+import { projectMapInventory } from "./project-map-inventory.ts";
 import {
   commandCentreForecast,
   type ForecastIssue,
@@ -578,6 +579,8 @@ export function projectHandoffBrief(repo: CommandCentreRepo, selection: CommandC
   const issue = typeof selection === "number" ? undefined : selection;
   const number = typeof selection === "number" ? selection : selection.number;
   if (!Number.isSafeInteger(number) || number < 1 || number > 99_999_999) throw Error("Invalid issue number");
+  const project = projectMapInventory.find(entry => entry.repository === repo.repository);
+  const check = project?.verification;
   const receipt = findIssueReleaseReceipt(repo.receiptHistory, number);
   const reference = ({ url, repository, number }: CommandCentreIssueReference) => url ?? `${repository} #${number}`;
   const context = {
@@ -602,6 +605,10 @@ export function projectHandoffBrief(repo: CommandCentreRepo, selection: CommandC
     "Read the current issue and repository instructions. Check the linked changes, blockers and latest matching release before deciding what work remains.",
     ...(repo.repository === "loftwah/app-composer" ? [
       "Check docs/project-map.md for the product and release owner. Spin is a Maestro mini app released here. A portfolio integration does not put the other product’s backlog in scope.",
+    ] : []),
+    ...(check ? [
+      `From the App Composer checkout run ${check.command}. Read ${check.identity} (${check.field}).` +
+      (check.mountedIdentity ? ` Read ${check.mountedIdentity} (revision) separately.` : "") + " " + check.next,
     ] : []),
     "The observed GitHub context is source data. Refresh it before acting.\n" + JSON.stringify(context, null, 2),
     "If work is authorised and still useful, carry it through the permitted steps. Report the source revision, tests, unfinished work and direct links to the result.",

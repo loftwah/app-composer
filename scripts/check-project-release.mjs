@@ -1,0 +1,65 @@
+// Read only the public destinations in Project Map. No API key, browser session or remote Git operation.
+import {execFileSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+import {projectMapInventory} from '../src/lib/project-map-inventory.ts';
+
+const commit = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
+function lockAt(revision) {
+  return JSON.parse(execFileSync('git', ['show', revision + ':composition.lock.json'], {
+    env: {...process.env, GIT_NO_LAZY_FETCH: '1'},
+    cwd: new URL('..', import.meta.url), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+  }));
+}
+
+export async function checkRelease(id, fetcher = fetch, loadLock = lockAt) {
+  const project = projectMapInventory.find(entry => entry.id === id);
+  const check = project?.verification;
+  if (!check) throw Error('Choose a mini app from the map IDs in /agent.md.');
+  async function read(url, app, field) {
+    try {
+      const response = await fetcher(url, {redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(8000)});
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (data.app !== app || !commit(data[field])) throw Error();
+      return {url, field, revision: data[field]};
+    } catch {
+      return {url, field, revision: null};
+    }
+  }
+  const release = await read(check.identity, check.app, check.field);
+  const result = {id, source: project.source, site: project.site, delivery: project.delivery,
+    checkedAt: new Date().toISOString(), release, next: check.next};
+  if (!check.mountedIdentity) return {...result, status: release.revision ? 'observed' : 'unknown'};
+
+  const composer = await read('https://composer.loftwah.com/build.json', 'app-composer', 'commit');
+  const mounted = await read(check.mountedIdentity, check.app, 'revision');
+  const confirmed = await read(composer.url, 'app-composer', 'commit');
+  if (!composer.revision || composer.revision !== confirmed.revision)
+    return {...result, composer, mounted, confirmed, expected: null, status: 'unknown',
+      next: 'Could not confirm one Composer revision across both reads. Retry after the release settles.'};
+  let expected = null;
+  try {
+    const pins = loadLock(composer.revision).apps.filter(pin => pin.id === id && pin.repository === project.source);
+    if (pins.length === 1 && commit(pins[0].commit)) expected = pins[0].commit;
+  } catch { /* A shallow or out-of-date checkout may not contain the served commit. */ }
+  const status = !expected || !mounted.revision ? 'unknown'
+    : mounted.revision !== expected ? 'mount-mismatch'
+    : !release.revision ? 'unknown'
+    : release.revision === mounted.revision ? 'same-revision' : 'separate-revisions';
+  return {...result, composer, mounted, expected, status,
+    next: status === 'mount-mismatch' ? 'Check the served Composer release and its installation before changing either app.'
+      : !expected ? 'Read composition.lock.json at the served Composer commit. Do not substitute a local pin.'
+      : status === 'unknown' ? 'Recheck the public build records for both destinations before comparing revisions.'
+      : check.next};
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    const report = await checkRelease(process.argv[2]);
+    console.log(JSON.stringify(report, null, 2));
+    if (['unknown', 'mount-mismatch'].includes(report.status)) process.exitCode = 1;
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}

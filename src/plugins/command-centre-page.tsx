@@ -1949,6 +1949,13 @@ function ProjectContextDetails({ project }: { project: ProjectContext }) {
           ? "Released with App Composer" : "Independent release"}
         {project.mount && <> · <a href={project.mount.path}>Mounted copy</a> pinned to <code>{project.mount.revision.slice(0, 12)}</code></>}
       </p>}
+      {project.verification && !project.repository && <>
+        <p>{project.verification.next}</p>
+        <div className="cc-work-links">
+          <a href={project.verification.identity}>{project.delivery === "composer" ? "Composer" : "Standalone"} build · {project.verification.field}</a>
+        </div>
+        <p className="cc-meta">From the App Composer checkout <code style={{ overflowWrap: "anywhere" }}>{project.verification.command}</code></p>
+      </>}
       {project.role === "portfolio" && project.lifecycle === "active" && <p>Check this product’s own priorities before starting work. For Maestro, follow the integration affected by the change.</p>}
       {snapshot ? (
         <>
@@ -1965,7 +1972,7 @@ function ProjectContextDetails({ project }: { project: ProjectContext }) {
       ) : <p className="cc-meta">{project.lifecycle === "reference" ? "Reference project" : "Project purpose from the linked source"}</p>}
       <div className="cc-work-links">
         <a href={project.source}>Read project source</a>
-        {project.site && project.site !== project.source && <a href={project.site}>Open project</a>}
+        {project.site && project.site !== project.source && <a href={project.site}>{project.lifecycle === "paused" || project.lifecycle === "retired" ? "Historical site" : "Open project"}</a>}
       </div>
     </div>
   );

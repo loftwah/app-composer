@@ -18,11 +18,23 @@ The picker draws from the [dated Woodhouse inventory](portfolio/woodhouse-invent
 
 Choose a project and an issue from its bounded GitHub sample. The map remembers the station and issue number in its address. Review and production show independent observations for the project. A release receipt is only presented as a live check when the receipt records one for that revision. Use Decisions to persist project focus.
 
+## Check the release before choosing a fix
+
+For a Linkarooie problem, run `node --experimental-strip-types scripts/check-project-release.mjs showcase` in an App Composer checkout. For other mini apps, use the [map ID in the agent guide](https://maestro.loftwah.com/agent.md). Each command reads public build records without credentials. Spin and Your Top Nine use Composer’s release.
+
+- `observed` gives a revision to compare with the owning source. Repeat the reported task in the app.
+- `same-revision` means the standalone and mounted copies agree with the lock at the served Composer commit. Check the affected task in both.
+- `separate-revisions` means the mount agrees with that lock and the standalone differs. Compare both changes before considering a promotion.
+- `mount-mismatch` means the installed copy differs from the served lock. Check the deployment and installation first.
+- `unknown` leaves the comparison open. Check the recorded URLs and confirm the checkout contains the served Composer commit.
+
+Share the result and the steps to reproduce the problem. A build record alone cannot establish that the task works.
+
 ## API and agent use
 
 | Job | Existing interface | Authority and result |
 | --- | --- | --- |
-| List project context, or read one project by ID | `GET /_emdash/api/plugins/composer-stacks/commandCentreRead?view=portfolio`, optionally with `&project=bubbles` | Admitted creator. Returns `composer.project-context/1` with the same names, summaries, lifecycle and dated public evidence as the picker. Use `role`, `sourceRepository`, `delivery` and `mount` for routing. Only `repository` enables the GitHub sample. Follow `maestro.focusDecision` in EmDash for the current focus. No provider request. |
+| List project context, or read one project by ID | `GET /_emdash/api/plugins/composer-stacks/commandCentreRead?view=portfolio`, optionally with `&project=bubbles` | Admitted creator. Returns `composer.project-context/1` with the same names, summaries, lifecycle and dated public evidence as the picker. Use `role`, `sourceRepository`, `delivery`, `mount` and `verification` for routing. Only `repository` enables the GitHub sample. Follow `maestro.focusDecision` in EmDash for the current focus. No provider request. |
 | Read the project and source evidence | `GET /_emdash/api/plugins/composer-stacks/commandCentreRead?repo=loftwah%2Fapp-composer` | Admitted creator. Returns the `app-composer.command-centre/3` envelope with allowlisted project IDs and bounded observations. |
 | Hand off a GitHub issue | Copy the brief at the Hand off station, then use the agent's existing GitHub connection or CLI. | The agent acts under its own existing project access. The issue and resulting PR are the records to return to. |
 | Discover workspace rules and private run receipts | `GET /_emdash/api/plugins/composer-stacks/workflowsRead?action=list&workspace=WORKSPACE_ID` | Admitted creator and current workspace member. Read the `composer.workflow/1` response, the workspace role, account, environment and recipe revision. |
