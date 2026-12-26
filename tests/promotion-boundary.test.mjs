@@ -60,12 +60,12 @@ test('the active mounted pins and workbench adapters select the exact reviewed a
  const sources=JSON.parse(readFileSync(join(root,'src/vendor/workbench/sources.json'),'utf8'));
  assert.equal(lock.serviceNamespace,undefined);
  assert.equal(lock.id,createHash('sha256').update(JSON.stringify({contract:1,apps:lock.apps,spec:null})).digest('hex'));
- assert.equal(lock.id,'b018bc836cc444424ad43d46a6a3aad5ec568ad6d17eba7dd26c5c69ed5b05d9');
+ assert.equal(lock.id,'522c57a736e720003b2ee8d090dd287131ace03160f82f1c4b5050d8126a265a');
  const config=JSON.parse(readFileSync(join(root,'wrangler.jsonc'),'utf8'));
  assertProductionTarget(config,config,lock);
  const reviewed={
   guestbook:{commit:'0709b77a4d78699d70eec90114d9c377793f0515',digest:'sha256:bb3292ac7df558fc76d674e47779c9f69fbb6bf4b89b5628d70ae1a97b1a169b'},
-  showcase:{commit:'47ccb9aa6a4e310ccdeb0645b4ac9ea834805890',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
+  showcase:{commit:'d871cba6cc21f6c0ae8ab29ac8cf7f1f2bf1d15d',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
  };
  assert.deepEqual(lock.apps.map(app=>app.id),['guestbook','showcase']);
  for(const app of lock.apps){

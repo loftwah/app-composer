@@ -12,7 +12,7 @@
     {
       "id": "showcase",
       "repository": "https://github.com/loftwah/app-composer-showcase",
-      "commit": "47ccb9aa6a4e310ccdeb0645b4ac9ea834805890",
+      "commit": "d871cba6cc21f6c0ae8ab29ac8cf7f1f2bf1d15d",
       "source": "src/card-view.ts",
       "copy": "src/vendor/workbench/showcase-card-view.ts",
       "sha256": "0e8de0e57ef798aa8506da40743580a6aadde796487a8f90bd2a1864f48e23b8"
