@@ -133,6 +133,12 @@ const stateClass = (state: string) =>
               {summary.evidenceState === 'recorded' && <p><a download="agent-review.json" href={governanceEvidence(results)}>Download the review evidence (JSON)</a></p>}
             </div>
           )}
+          {summary.id === 'NETLIFY-01' && (
+            <div>
+              <p>Try renaming an event without losing its guestbook. Start in <a href="/init">Init</a> and keep a copy before changing the title.</p>
+              <a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/netlify">Check the comparison rules and repeat the handoff</a>
+            </div>
+          )}
           {summary.id === 'SCOUT-01' && (
             <details>
               <summary>What could the agent verify?</summary>

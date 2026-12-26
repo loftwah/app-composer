@@ -1,0 +1,55 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "NETLIFY-01",
+  "name": "Can you change the same event twice?",
+  "description": "Check the comparison plan for a fictional event. Each check removes one piece of evidence at a time. A pass means the rule caught the omission.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "netlify-01",
+      "id": "nl-j01"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j02"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j03"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j04"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j05"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j06"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j07"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j08"
+    }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "The frozen plan awaits local verification."
+  },
+  "limits": [
+    "The cases test evidence requirements. Only the Composer handoff has a separate observed rehearsal.",
+    "No Netlify account test, AXIS judging, customer trial or campaign."
+  ]
+}
