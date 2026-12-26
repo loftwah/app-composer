@@ -35,3 +35,19 @@ export function localReplayCounts() {
     totals() { return { arrivals, requests, starts, correct, referrals }; },
   };
 }
+
+// Never include the imported file, user notes or identifiers in shared text.
+export function mossHandoff(state: Awaited<ReturnType<typeof checkMossReceipt>>) {
+  if (state === "invalid") return "";
+  const task = {
+    retry: "Ask me to predict each tenant’s count. If I get stuck, give one hint about which IDs repeat within a tenant.",
+    transfer: "I got Fern 2 and Moss 1. Add event C to Fern. Ask me what changes and why.",
+    complete: "I got Fern 2 and Moss 1, then Fern 3 and Moss 1 after adding C to Fern. Now send C twice to Moss. Ask me to predict both totals and explain the rule.",
+  }[state];
+  return [
+    "Practise with me using only these fictional deliveries. Keep the exercise read-only. No tools or accounts are needed.",
+    "Fern receives A, A, B. Moss receives A. Each visit has an event ID. A retry sends the same ID again.",
+    task,
+    "Wait for my answer before explaining. Check whether my rule keeps each tenant’s visits separate.",
+  ].join("\n\n");
+}

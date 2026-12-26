@@ -41,6 +41,15 @@ const [film, next] = depotFilms;
           <button type="button" id="moss-save">Save totals</button>
         </div>
       </details>
+      <details id="moss-help" hidden>
+        <summary>Practise with a partner or agent</summary>
+        <label for="moss-note">Share this exercise and keep your receipt private.</label>
+        <textarea id="moss-note" readonly rows="8"></textarea>
+        <button type="button" id="moss-copy">Copy exercise</button>
+        <button type="button" id="moss-text">Save text</button>
+        <p id="moss-status" role="status"></p>
+        <a href="https://github.com/loftwah/depot-educator-lab/tree/main/examples/choices#replay-a-partners-result">Check both batches from the command line</a>
+      </details>
     </div>
     <nav aria-label="After the exercise">
       <a href={depotDocs.ci} id="moss-provider" target="_blank" rel="noopener noreferrer">Optional · Read the Depot CI quickstart</a>
@@ -49,7 +58,7 @@ const [film, next] = depotFilms;
   </div>
 </section>
 <script>
-  import { checkMossReceipt, localReplayCounts } from "../lib/moss-replay.ts";
+  import { checkMossReceipt, localReplayCounts, mossHandoff } from "../lib/moss-replay.ts";
   const root = document.querySelector<HTMLElement>("#moss-replay")!;
   const file = root.querySelector<HTMLInputElement>("#moss-file")!;
   const result = root.querySelector<HTMLElement>("#moss-result")!;
@@ -57,6 +66,34 @@ const [film, next] = depotFilms;
   const initial = result.textContent;
   let counts = localReplayCounts();
   let revision = 0;
+  const help = root.querySelector<HTMLDetailsElement>("#moss-help")!;
+  const note = root.querySelector<HTMLTextAreaElement>("#moss-note")!;
+  const status = root.querySelector<HTMLElement>("#moss-status")!;
+  function setExercise(text = "") {
+    note.value = text;
+    status.textContent = "";
+    help.open = false;
+    help.hidden = !text;
+  }
+  root.querySelector("#moss-copy")!.addEventListener("click", async () => {
+    const id = revision;
+    try {
+      await navigator.clipboard.writeText(note.value);
+      if (id === revision) status.textContent = "Exercise copied.";
+    } catch {
+      if (id !== revision) return;
+      note.focus();
+      note.select();
+      status.textContent = "Text selected. Use Copy or save the text file.";
+    }
+  });
+  root.querySelector("#moss-text")!.addEventListener("click", () => {
+    const link = document.createElement("a");
+    link.download = "moss-exercise.txt";
+    link.href = URL.createObjectURL(new Blob([note.value], {type: "text/plain;charset=utf-8"}));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
   function render() {
     const { arrivals, requests, starts, correct, referrals } = counts.totals();
     root.querySelector<HTMLElement>("#moss-counts")!.hidden = !opt.checked;
@@ -65,6 +102,7 @@ const [film, next] = depotFilms;
   }
   function visit() {
     revision++;
+    setExercise();
     file.value = "";
     result.textContent = initial;
     if (opt.checked) counts.arrive();
@@ -79,10 +117,12 @@ const [film, next] = depotFilms;
   file.addEventListener("change", async () => {
     const receipt = file.files?.[0];
     if (!receipt) return;
+    setExercise();
     file.value = "";
     const id = ++revision;
     const state = await checkMossReceipt(receipt);
     if (id !== revision) return;
+    setExercise(mossHandoff(state));
     result.textContent = {
       invalid: "Choose linkarooie-handoff.json after running Catch the duplicate in this download.",
       retry: "Check whether a retry and a visit from another tenant both count. Run the check again.",
@@ -116,6 +156,7 @@ const [film, next] = depotFilms;
   a,summary,label { display:flex; align-items:center; min-height:44px; gap:.5rem; }
   summary { display:list-item; cursor:pointer; padding-block:.6rem; }
   #moss-local { margin-block:1rem; padding:1rem; border:1px solid var(--color-border); border-radius:.8rem; }
+  #moss-note { display:block; width:100%; box-sizing:border-box; padding:.6rem; font:inherit; color:inherit; background:transparent; }
   #moss-opt { flex:none; width:1.25rem; height:1.25rem; margin:0; }
   #moss-file { display:block; width:100%; max-width:100%; margin-block:.5rem 1rem; }
   button { min-height:44px; margin:.25rem; }

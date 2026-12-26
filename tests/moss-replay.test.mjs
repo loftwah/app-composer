@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkMossReceipt, localReplayCounts, mossSource } from "../src/lib/moss-replay.ts";
+import { checkMossReceipt, localReplayCounts, mossSource, mossHandoff } from "../src/lib/moss-replay.ts";
 const attempt = n => ({
   choice: "logical", attempts: 1, pass: true,
   output: `Fern: ${n} (expected ${n}) · Moss: 1 (expected 1)`,
@@ -30,4 +30,14 @@ test("a visit needs an ordered series and repeated clicks count once", () => {
   tally.provider(); tally.complete(); tally.complete(); tally.provider(); tally.provider();
   tally.arrive(); tally.complete(); tally.provider(); tally.request();
   assert.deepEqual(tally.totals(), { arrivals: 2, requests: 2, starts: 1, correct: 1, referrals: 1 });
+});
+
+test("shared exercises follow progress and leave imported notes behind", async () => {
+  const practice = { ...attempt(2), note: "PRIVATE" };
+  const text = mossHandoff(await checkMossReceipt(receipt({ practice })));
+  assert.match(text, /Add event C/);
+  assert.doesNotMatch(text, /PRIVATE/);
+  assert.equal(mossHandoff("invalid"), "");
+  assert.match(mossHandoff("retry"), /one hint/);
+  assert.match(mossHandoff("complete"), /C twice to Moss/);
 });
