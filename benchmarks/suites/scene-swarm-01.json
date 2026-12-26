@@ -33,7 +33,9 @@
     "Visual quality and human approval require separate review. No cloud rendering price or larger scene throughput is inferred."
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "Awaiting the first replay against the preserved measurements."
+    "status": "recorded",
+    "file": "benchmarks/results/scene-swarm-01.json",
+    "source": "a1307c4a4cd7ef9dce2aa28b2e54c4eb4e18e69a",
+    "recordedAt": "2026-12-26T02:19:18.482Z"
   }
 }
