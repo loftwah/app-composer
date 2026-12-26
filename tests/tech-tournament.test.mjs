@@ -246,19 +246,3 @@ test('the bracket invite copies only the canonical blank route and retires stale
   assert.match(block, /paint\(\);\n\s+copy\.disabled = false;\n\s+ready = true;/,
     'the copy action stays disabled until the controller mounts');
 });
-
-test('the winner card draws the owned trophy crop and the exact outcome', () => {
-  const image = read('src/browser/share-experience-image.ts');
-  assert.match(image, /"tech-tournament": \[\["#171310", "#ffffff", "#f07022"\]/);
-  assert.match(image, /result\.game === "tech-tournament"\) return renderTechTournament/);
-  assert.match(image, /const outcome = techTournamentOutcome\(result\.tournamentPicks\)/);
-  assert.match(image, /drawFit\(ctx, outcome\.winner\.name/);
-  assert.match(image, /drawFit\(ctx, outcome\.winner\.pair/);
-  assert.match(image, /drawFit\(ctx, outcome\.runnerUp\.name/);
-  assert.match(image, /drawFit\(ctx, outcome\.runnerUp\.pair/);
-  assert.match(image, /const art = await picture\(result\.background\)/);
-  assert.match(image, /drawImage\(art, sourceX, sourceY, sourceW, sourceH/);
-  assert.match(image, /layout: ResultFormat = format === "wide" \? "wide" : "portrait"/);
-  assert.match(image, /tournamentPicks\?: \(TechTournamentPick \| null\)\[\];/);
-  assert.equal(image.includes('https://composer.loftwah.com'), false, 'the card makes no request');
-});

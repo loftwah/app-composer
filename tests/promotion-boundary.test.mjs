@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {DatabaseSync} from 'node:sqlite';
+import {probe} from '../scripts/mount-rehearsal.mjs';
 import {memberConfig,promoteComposition} from '../scripts/promotion-boundary.mjs';
 import {activateCompositionRelease,readCompositionRelease} from '../scripts/composition-release.mjs';
 import {assertProductionTarget} from '../scripts/deployment-target.mjs';
@@ -190,21 +191,34 @@ test('installed connections stay out of compilation and only reach their two rev
  }finally{f.cleanup();}
 });
 
-test('a broken second Worker stops the entire pair before any connection or upload',async t=>{
- for(const fault of ['throw','stale','schema','grant','owner','write'])await t.test(fault,()=>{
-  const f=fixture({fault});
-  try{
-   const target=join(f.workspace,'wrangler.jsonc'),before=readFileSync(target);
-   for(const source of Object.values(f.sources))rmSync(join(source,'.private/OWNER_API_TOKEN'));
-   assert.throws(()=>promoteComposition(f),error=>{
-    assert.match(error.message,/showcase failed the local Worker check/);
-    assert.doesNotMatch(error.message,/fictional private error/);
-    return true;
-   });
-   assert.deepEqual(f.calls().map(c=>c.kind),['audit','build','validate','build','validate']);
-   assert.deepEqual(readFileSync(target),before);
-  }finally{f.cleanup();}
- });
+test('a broken second Worker stops the entire pair before any connection or upload',()=>{
+ const f=fixture({fault:'throw'});
+ try{
+  const target=join(f.workspace,'wrangler.jsonc'),before=readFileSync(target);
+  for(const source of Object.values(f.sources))rmSync(join(source,'.private/OWNER_API_TOKEN'));
+  assert.throws(()=>promoteComposition(f),error=>{
+   assert.match(error.message,/showcase failed the local Worker check/);
+   assert.doesNotMatch(error.message,/fictional private error/);
+   return true;
+  });
+  assert.deepEqual(f.calls().map(c=>c.kind),['audit','build','validate','build','validate']);
+  assert.deepEqual(readFileSync(target),before);
+ }finally{f.cleanup();}
+});
+
+test('the mount probe rejects drift in each reviewed response',async t=>{
+ const app={id:'showcase',commit:'a'.repeat(40),manifest:{contract:1,dataVersion:1,capabilities:[]}};
+ const check=fault=>{
+  const worker=syntheticWorker(app.id,app.commit,app.manifest,fault);
+  const env={OWNER_STUDIO_URL:'https://composer.loftwah.com/_emdash/admin/plugins/composer-miniapps/apps?app=showcase'};
+  return probe(app).test(null,{MOUNT:{fetch:(url,init)=>worker.fetch(new Request(url,init),env)}});
+ };
+ await check(null);
+ for(const [fault,reason] of [
+  ['stale',/Unexpected identity/],['schema',/Unexpected identity/],
+  ['grant',/Unexpected contract/],['owner',/Unexpected owner redirect/],
+  ['write',/Expected a cross-origin refusal/],
+ ])await t.test(fault,()=>assert.rejects(check(fault),reason));
 });
 
 test('full local root crosses both bindings and holds a swapped pair before either service upload',async()=>{

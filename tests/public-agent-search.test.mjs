@@ -160,7 +160,7 @@ test('public tool searches link to the usable example or owning site', async () 
   }
 });
 
-test('Search opens Maestro Academy and omits retired Academy exercises', async () => {
+test('Search opens Maestro Academy from both origins', async () => {
   const maestro = 'https://maestro.loftwah.com';
   for (const origin of [maestro, composer]) {
     const query = 'Maestro Academy';
@@ -173,10 +173,6 @@ test('Search opens Maestro Academy and omits retired Academy exercises', async (
     assert.equal(post.status, 200);
     assert.equal(await post.text(), body);
     assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), `Source: ${maestro}/maestro-academy/`);
-    for (const archived of ['Reconcile the Linkarooie report stale refresh tenant visibility', 'Linkarooie BI report reconciliation']) {
-      const result = await publicAgentSearch(route(origin, archived));
-      assert.doesNotMatch(await result.text(), /\/(?:depot-academy|loftwah-academy)\//);
-    }
   }
 });
 

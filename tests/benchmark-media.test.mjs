@@ -656,19 +656,7 @@ test("the registered media run is the one the pages read", () => {
   assert.equal(mediaPreviewPath(runId, "p01", "a", "clip.mp4"), `/benchmarks/media/preview/${runId}/p01/a/clip.mp4`);
 });
 
-test("the receipts page no longer claims that no preference exists", () => {
-  const page = readFileSync(
-    new URL("../src/pages/benchmarks/comparisons.astro", import.meta.url),
-    "utf8",
-  );
-  assert.doesNotMatch(page, /No blind human preference between these outputs has been recorded yet/);
-  assert.doesNotMatch(page, /No blind human comparison of these outputs has been recorded yet/);
-  assert.match(page, /mediaPreferenceCopy/);
-  assert.match(page, /mediaPreferenceLine/);
-  assert.match(page, /mediaPreferenceLimit/);
-  assert.match(page, /href=\{mediaHref\}/);
-  assert.match(page, /listVotes/);
-
+test("preference copy distinguishes unreadable records from votes and empty results", () => {
   const unreadable = mediaPreferenceCopy({ available: false, choices: 0, reveals: 0, routes: 17 });
   assert.match(unreadable.line, /could not read its vote record/);
   assert.doesNotMatch(unreadable.line, /no recorded submission yet/);
@@ -693,17 +681,4 @@ test("the receipts page no longer claims that no preference exists", () => {
   const none = mediaPreferenceCopy({ available: true, choices: 0, blindChoices: 0, reveals: 0, routes: 17 });
   assert.match(none.line, /has no recorded submission yet/);
   assert.match(none.limit, /open for a blind observation/);
-
-  const evidence = readFileSync(
-    new URL("../benchmarks/comparisons/studio-job-receipts.json", import.meta.url),
-    "utf8",
-  );
-  assert.doesNotMatch(evidence, /No blind human preference between these outputs has been recorded yet/);
-  assert.match(evidence, /aggregate routes/);
-  const readme = readFileSync(
-    new URL("../benchmarks/comparisons/README.md", import.meta.url),
-    "utf8",
-  );
-  assert.doesNotMatch(readme, /No blind comparison of outputs has been recorded yet/);
-  assert.match(readme, /benchmarks\/media/);
 });

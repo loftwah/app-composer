@@ -1,40 +1,7 @@
-import { execFileSync } from 'node:child_process';
+import { DatabaseSync } from 'node:sqlite';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
-// D1 enforces foreign keys and executes batch statements in one transaction.
-// Use real SQLite for both, including constraints, rollback and RETURNING.
-const fixture = String.raw`import sqlite3,json,sys
-p=json.load(sys.stdin)
-db=sqlite3.connect(p['path'])
-db.execute('PRAGMA foreign_keys=ON')
-db.row_factory=sqlite3.Row
-try:
-    if p['mode']=='schema':
-        db.executescript(p['schema'])
-        print('{}')
-    else:
-        results=[]
-        observations=[]
-        db.execute('BEGIN IMMEDIATE' if p['mode']=='batch' else 'BEGIN')
-        for statement in p['statements']:
-            cur=db.execute(statement['sql'],statement['params'])
-            rows=[dict(row) for row in cur.fetchall()] if cur.description else []
-            results.append({'success':True,'meta':{'changes':max(cur.rowcount,0)},'results':rows})
-            if p.get('observe'):
-                reader=sqlite3.connect(p['path'])
-                reader.row_factory=sqlite3.Row
-                observations.append([dict(row) for row in reader.execute(p['observe']['sql'],p['observe']['params']).fetchall()])
-                reader.close()
-        db.commit()
-        print(json.dumps({'results':results,'observations':observations}))
-except Exception as e:
-    db.rollback()
-    print(json.dumps({'error':str(e)}))
-finally:
-    db.close()
-`;
 
 export const migration = name => readFileSync(new URL('../../migrations/' + name, import.meta.url), 'utf8');
 export const stackSchema = ({ recovery = true } = {}) => ['0003_stacks.sql', '0004_stack_publications.sql', '0005_stack_publications_backfill.sql', '0006_stack_resources.sql', '0011_platform_requests.sql', '0007_resource_moderation.sql', '0009_private_outcomes.sql', ...(recovery ? ['0024_resource_operation_recovery.sql'] : [])].map(migration).join('\n');
@@ -43,20 +10,34 @@ export function sqliteD1({ schema = stackSchema(), interleave, afterBatch } = {}
   const dir = mkdtempSync(join(tmpdir(), 'composer-stacks-'));
   const path = join(dir, 'stacks.db');
   const cleanup = () => rmSync(dir, { recursive: true, force: true });
-  const call = payload => {
-    const data = JSON.parse(execFileSync('python3', ['-c', fixture], {
-      input: JSON.stringify({ path, ...payload }), encoding: 'utf8',
-    }));
-    if (data.error) throw Error(data.error);
-    return data;
-  };
-  try { call({ mode: 'schema', schema }); } catch (error) { cleanup(); throw error; }
+  function connect(work) {
+    const connection = new DatabaseSync(path, { enableForeignKeyConstraints: true });
+    try {
+      return work(connection);
+    } finally {
+      connection.close();
+    }
+  }
+  function execute(connection, { sql, params }) {
+    const query = connection.prepare(sql);
+    const values = params.map(value => typeof value === 'boolean' ? Number(value) : value ?? null);
+    const count = connection.prepare('SELECT total_changes() AS total, changes() AS last');
+    const before = count.get().total;
+    const results = query.all(...values).map(row => ({ ...row }));
+    const { total, last } = count.get();
+    const changes = total === before ? 0 : last;
+    return { success: true, meta: { changes }, results };
+  }
+  function migrate(script) {
+    connect(connection => connection.exec(script));
+  }
+  try { migrate(schema); } catch (error) { cleanup(); throw error; }
   const db = {
     path,
     cleanup,
     observations: [],
     observe: null,
-    migrate(schema) { call({ mode: 'schema', schema }); },
+    migrate,
     prepare(sql) {
       const prepared = params => ({
         sql,
@@ -64,7 +45,7 @@ export function sqliteD1({ schema = stackSchema(), interleave, afterBatch } = {}
         bind(...values) { return prepared(values); },
         async all() {
           if (interleave) await interleave(sql, params);
-          return call({ mode: 'single', statements: [{ sql, params }] }).results[0];
+          return connect(connection => execute(connection, { sql, params }));
         },
         async first() { return (await this.all()).results[0] ?? null; },
         async run() { return this.all(); },
@@ -75,10 +56,20 @@ export function sqliteD1({ schema = stackSchema(), interleave, afterBatch } = {}
       // A competing request can land before the transaction begins, never in
       // the middle of its writes. Independent readers below inspect every gap.
       if (interleave) for (const { sql, params } of statements) await interleave(sql, params);
-      const data = call({ mode: 'batch', statements, observe: db.observe });
-      db.observations.push(...data.observations);
+      const observations = [];
+      const results = connect(connection => {
+        connection.exec('BEGIN IMMEDIATE');
+        const rows = statements.map(statement => {
+          const result = execute(connection, statement);
+          if (db.observe) observations.push(connect(reader => execute(reader, db.observe).results));
+          return result;
+        });
+        connection.exec('COMMIT');
+        return rows;
+      });
+      db.observations.push(...observations);
       if (afterBatch) await afterBatch(statements);
-      return data.results;
+      return results;
     },
   };
   return db;

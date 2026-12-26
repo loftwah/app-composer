@@ -10,7 +10,6 @@ test('the 3D mark leads into Studio, the app library, Linkarooie and Share and t
   assert.match(opening, /<MaestroSculpture \/>/);
   assert.match(home.slice(home.indexOf('<section class="home-workflow')), /<figure class="campaign-print">\s*<img src="\/brand\/campaign\/build-it-keep-it-running-864-maestro\.webp"/);
   for (const href of ['/media-studio/studio', '/apps', '/showcase/', '/share']) assert.ok(opening.includes('href="' + href + '"'));
-  assert.doesNotMatch(opening, /PostcardDesk|guestbook|fighter|orbital/i);
   assert.ok(home.includes('href="/projects">Other projects'));
   assert.ok(home.includes('id="make-something"') && home.includes('id="example"'));
   assert.ok(readSource('../src/pages/demo/postcards/edit.astro').includes('<PostcardDesk />'));

@@ -6,7 +6,6 @@ import {
   MAX_INCIDENTS,
   MODELS_DEV_URL,
   classifyChanges,
-  digest,
   emptyState,
   freshness,
   incidentFingerprint,
@@ -434,7 +433,6 @@ test("an empty state with an active backoff is deferred and never called fresh",
 test("the incident ledger is bounded and stable keys do not embed untrusted detail", () => {
   const key = incidentFingerprint("models.dev", "models-dev-api", recipe, "schema-invalid");
   assert.equal(key.includes("http"), false);
-  assert.equal(digest(key), digest(key));
   assert.match(key, /^models\.dev\|models-dev-api\|codex-github-cloudflare-hello-v2@2\|schema-invalid$/);
   assert.ok(MAX_INCIDENTS >= 20);
   assert.equal(MODELS_DEV_URL, "https://models.dev/api.json");

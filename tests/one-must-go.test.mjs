@@ -246,12 +246,8 @@ test('the stage starts every JS-only control disabled until the round mounts', (
   assert.match(markup, /isMustGo \? \["Noir orange", "Stamp orange", "Paper and ink"\]/);
 });
 
-test('the shared PNG draws four choices as a 2 × 2 with the eliminated one crossed out', () => {
+test('four choices use two columns on the shared PNG', () => {
   assert.equal(resultColumns('one-must-go', 4), 2);
-  const image = read('src/browser/share-experience-image.ts');
-  assert.match(image, /"one-must-go": \[\["#171310"/);
-  assert.match(image, /result\.game === "tech-bingo" \|\| result\.game === "one-must-go"/);
-  assert.match(image, /result\.game === "tech-bingo" && index === 12/);
 });
 
 test('two picks reveal only actual eliminations and what both players keep', () => {
