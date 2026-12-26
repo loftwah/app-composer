@@ -9,6 +9,7 @@ const saved = z.object({
   id: id.nullable(),
   revision: n,
   bytes: n.nullable(),
+  durationMs: n.nullable().optional(),
   sha256: hash.nullable(),
   storage: z.enum([
     "not checked",
@@ -49,6 +50,18 @@ const job = z.object({
   provider: id.nullable(),
   model: id.nullable(),
   attempt: n.nullable(),
+  attemptRef: z
+    .string()
+    .regex(/^[a-f0-9]{20}$/)
+    .nullable()
+    .optional(),
+  render: z
+    .object({
+      phase: z.enum(["opening clip", "assembly"]),
+      plannedMs: n.nullable(),
+    })
+    .nullable()
+    .optional(),
   estimateMicro: n.nullable(),
   allocatedMicro: n.nullable(),
   chargeMicro: n.nullable(),

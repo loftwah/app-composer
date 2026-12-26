@@ -57,3 +57,16 @@ test("image receipts include dimensions and hashes without names or metadata", (
   );
   assert.throws(() => read({ ...image, source: { sha256: "malformed" } }));
 });
+
+test("render progress only includes recognised steps and a bounded attempt reference", () => {
+  const render = { phase: "assembly", plannedMs: 5000 };
+  const attemptRef = "ab".repeat(10);
+  assert.deepEqual(
+    read({ ...job, attemptRef, render: { ...render, title: "private" } }),
+    { ...job, attemptRef, render },
+  );
+  assert.throws(() =>
+    read({ ...job, render: { ...render, phase: "complete" } }),
+  );
+  assert.throws(() => read({ ...job, attemptRef: "private" }));
+});

@@ -107,13 +107,33 @@ export function StudioDiagnosticViewer() {
           </p>
           <p>
             {report.provider ?? "Unknown provider"} ·{" "}
-            {report.model ?? "Unknown model"} · {report.elapsedMs} ms · Attempt{" "}
-            {report.attempt ?? "unknown"}
+            {report.model ?? "Unknown model"} · {report.elapsedMs} ms · Provider
+            attempts {report.attempt ?? "unknown"}
           </p>
           <p>
             Estimate {cost(report.estimateMicro)} · Allocation{" "}
             {cost(report.allocatedMicro)} · Charge {cost(report.chargeMicro)}
           </p>
+          {report.attemptRef && <p>Studio attempt {report.attemptRef}</p>}
+          {report.render && (
+            <p>
+              Render step · {report.render.phase}
+              {report.render.plannedMs != null && (
+                <> · Planned {report.render.plannedMs} ms</>
+              )}
+              {report.output &&
+                "durationMs" in report.output &&
+                report.output.durationMs != null && (
+                  <>
+                    {" "}
+                    · Recorded {report.output.durationMs} ms
+                    {report.render.plannedMs != null &&
+                      report.output.durationMs < report.render.plannedMs &&
+                      " · Shorter than planned. Check the ending."}
+                  </>
+                )}
+            </p>
+          )}
           {report.operation && <p>Operation {report.operation}</p>}
           <ol>
             {report.history.map(([stage, t], i) => (
