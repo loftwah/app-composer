@@ -64,6 +64,8 @@ for (const { file, bytes, sha256 } of [
 // Reviewed library and article recordings share the reviewed static range transport.
 for (const [href, bytes, sha256] of [
   ["/campaign/spin/wheel-demo-20261127e.mp4", 888945, "3c4283bab2d97fef7972f367c74cf21ba76daf7fb16fd0e4f78b6bd5c7844b9f"],
+  ["/drum-machines/sp16.mp4", 2262486, "a5dc6bb39aacbe22bff87d6ab25796acf01954b496024932e7738751afdee0d6"],
+  ["/drum-machines/mp16.mp4", 1956096, "6908214ca94ea4d7279af3f4acc1812e12bf3f7f063eb85ba543aeb67a4c4e37"],
   ["/creation/broadcast-kit/01-womp-womp.wav", 136672, "7011fc1c1e4aa807f4332a0ce3de9c8cc48fbe63351c2d16d636f32c5c764b61"],
   ["/creation/broadcast-kit/02-radio-squelch.wav", 34062, "a73d0476ab24d7054088554c2181322d6730e4109e7be405182efda32ffddc3f"],
   ["/creation/broadcast-kit/03-relay-click.wav", 58986, "b1d20843f1abfdc27c43f812413df62ebc40191ee8e1db1ec3da043827e8b5c1"],
