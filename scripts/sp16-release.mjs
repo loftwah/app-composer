@@ -48,7 +48,10 @@ export function packInstrument(directory) {
     "follow.html",
     "follow.css",
   ]) {
-    manifest.integrity[name === "index.html" ? "" : name] = digest(name);
+    // Cloudflare adds request-specific challenge markup to HTML. Keep the
+    // document in the atomic cache batch and pin its scripts and styles.
+    manifest.integrity[name === "index.html" ? "" : name] =
+      name.endsWith(".html") ? "" : digest(name);
   }
   writeFileSync(file("release.json"), JSON.stringify(manifest));
   console.log("SP-16", version, bytes.length, "bytes");

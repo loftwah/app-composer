@@ -16,6 +16,10 @@ test("The release carries the complete instrument module graph in one response",
         bytes.includes(manifest.integrity["play.css"]),
     );
     assert.ok(bytes.includes("release.json"));
+    assert.equal(manifest.integrity[""], "");
+    assert.equal(manifest.integrity["follow.html"], "");
+    for (const [name, digest] of Object.entries(manifest.integrity))
+      if (name && !name.endsWith(".html")) assert.match(digest, /^sha384-/);
     assert.deepEqual(packInstrument(dir), manifest);
   } finally {
     rmSync(dir, { recursive: true, force: true });
