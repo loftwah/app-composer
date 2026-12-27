@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GET } from '../src/pages/agent.md.ts';
-import { checkRelease } from '../scripts/check-project-release.mjs';
+import { checkRelease, compareRelease } from '../scripts/check-project-release.mjs';
 import { projectMapInventory } from '../src/lib/project-map-inventory.ts';
 
 const sha = '1'.repeat(40);
@@ -76,4 +76,29 @@ test('live trees follow the build owner even when the catalogue or installation 
   assert.equal(pair.mounted.tree, pair.source + '/tree/' + sha);
   assert.equal(pair.composer.tree, 'https://github.com/loftwah/app-composer/tree/' + composer);
   assert.equal((await checkRelease('hello', response())).release.tree, undefined);
+});
+
+test('a saved observation separates the installed change from a stable standalone release', async () => {
+  const earlier = await checkRelease('showcase', response(newer, sha), loadLock);
+  const after = await checkRelease('showcase', response(newer, newer), () => ({
+    apps: [{id: 'showcase', repository: earlier.source, commit: newer}],
+  }));
+  earlier.mounted.tree = 'https://example.invalid/private';
+  earlier.next = 'private';
+  const result = compareRelease(earlier, after);
+  assert.deepEqual(result.changes.map(row => row.result), ['unchanged', 'unchanged', 'changed']);
+  assert.equal(result.changes[2].diff, earlier.source + '/compare/' + sha + '..' + newer);
+  assert.doesNotMatch(JSON.stringify(result), /private/);
+  assert.throws(() => compareRelease({...earlier, id:'guestbook'}, after));
+  assert.throws(() => compareRelease({...earlier, checkedAt:'2100-01-01T00:00:00.000Z'}, after));
+  assert.throws(() => compareRelease({...earlier, mounted:{...earlier.mounted, url:'https://example.invalid'}}, after));
+  assert.throws(() => compareRelease({...earlier, mounted:{...earlier.mounted, revision:'bad'}}, after));
+});
+
+test('a missing observation or mixed rollout cannot establish a revision change', async () => {
+  const report = await checkRelease('showcase', response(newer, sha), loadLock);
+  const earlier = {...report, release:{...report.release, revision:null}, confirmed:{revision:newer}};
+  const result = compareRelease(earlier, report);
+  assert.ok(result.changes.every(row => row.result === 'unknown' && !row.diff));
+  assert.ok(compareRelease(report, earlier).changes.every(row => row.result === 'unknown'));
 });

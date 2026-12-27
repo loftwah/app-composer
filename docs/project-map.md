@@ -28,6 +28,15 @@ For a Linkarooie problem, run `node --experimental-strip-types scripts/check-pro
 - `mount-mismatch` means the installed copy differs from the served lock. Check the deployment and installation first.
 - `unknown` leaves the comparison open. Check the recorded URLs and confirm the checkout contains the served Composer commit.
 
+To see which copy changed, save the first check locally. After the next release, compare it with a fresh read.
+
+```sh
+node --experimental-strip-types scripts/check-project-release.mjs showcase > before.json
+node --experimental-strip-types scripts/check-project-release.mjs showcase --since before.json
+```
+
+Read `comparison.changes` alongside the current status. If only Composer and the mount changed, follow the mount’s diff to see what reached the installed copy. A missing revision or unsettled installation leaves that comparison unknown. The earlier observation comes from your file. Keep it with the reproduction steps.
+
 Share the result and the steps to reproduce the problem. A build record alone cannot establish that the task works.
 
 ## API and agent use
