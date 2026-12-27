@@ -21,10 +21,11 @@ export async function maestroHostnameRequest(request, productionOrigin) {
     return publicAgentSearch(request);
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return closed(405);
-  // Keep the two reviewed demos on the article origin. The downstream
+  // Keep the reviewed film and demos on the article origin. The downstream
   // publicFilmAsset handler needs the original Range and If-Range headers.
   if (url.origin === maestroPublicOrigin &&
-      (url.pathname === '/drum-machines/mp16.mp4' || url.pathname === '/drum-machines/sp16.mp4')) return null;
+      (url.pathname === '/drum-machines/one-beat.mp4' ||
+       url.pathname === '/drum-machines/mp16.mp4' || url.pathname === '/drum-machines/sp16.mp4')) return null;
   if (publicMaestroReads.has(url.pathname)) {
     if (url.origin === maestroPublicOrigin) return new Request(url, { method: request.method });
     const target = new URL(maestroPublicOrigin);
