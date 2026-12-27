@@ -1,11 +1,6 @@
 import desk from "../../../examples/build-desk/Build-Desk.html?raw";
+import { offlineDesk } from "../../lib/offline-desk.mjs";
 
 export function GET() {
-  return new Response(desk, {
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="Build-Desk.html"',
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return offlineDesk(desk);
 }
