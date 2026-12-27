@@ -325,7 +325,14 @@ async function site(run, root, data) {
             "content-type": "application/json",
             "X-EmDash-Request": "1",
           },
-          body: JSON.stringify({ data: { title }, _rev: rev }),
+          body: JSON.stringify({
+            data: {
+              title,
+              excerpt:
+                "Meet at gate three at nine. The railway bridge is closed.",
+            },
+            _rev: rev,
+          }),
         });
         return { status: response.status, body: await response.json() };
       },
@@ -342,6 +349,12 @@ async function site(run, root, data) {
     await visitor.locator("summary").click();
     assert(await visitor.locator("details p").isVisible());
     assert.equal(await visitor.title(), title);
+    assert(await visitor.getByText(/The railway bridge is closed/).isVisible());
+    assert(
+      await visitor.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
     if (process.argv[2])
       await visitor.screenshot({ path: join(process.argv[2], "phone.png") });
     await visitor.setViewportSize({ width: 1440, height: 920 });
