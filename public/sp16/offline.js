@@ -9,6 +9,9 @@ const files = [
   "studio.js",
   "live.js",
   "input.js",
+  "skins.js",
+  "card.js",
+  "share.js",
   "play.js",
   "play.css",
   "jam.js",
@@ -29,6 +32,7 @@ const files = [
   "project.js",
   "samples.js",
   "finishes.webp",
+  ...Array.from({ length: 8 }, (_, i) => "skin-" + i + ".webp"),
 ];
 
 export async function offline(remove = false) {

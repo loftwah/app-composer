@@ -228,4 +228,12 @@ const defaultPads = [...library.Reacts, ...library['Boom Bap'].slice(0,8)];
     [data-kit] .machine-name img {width:84px}
     .console[data-console] [data-open-deck] :global(svg) {display:none}
   }
+
+  [data-kit][data-wrap] :is(.keys,.pads) {background:var(--wrap) center/100% 100% no-repeat}
+  [data-kit][data-wrap] :is(.keys,.pads) button:is([data-key],[data-pad]):not([data-strike]) {
+    background:linear-gradient(#050508ad,transparent 43%,#03040bea);
+    text-shadow:0 1px 3px black,0 0 3px black;
+    border-color:#0e0f14;
+    box-shadow:inset 0 1px #ffffff99,0 0 0 3px #0a0a0d;
+  }
 </style>

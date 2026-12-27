@@ -1,4 +1,6 @@
 import { bindPads, mountKeys } from "./input.js";
+import { sharePanel } from "./share.js";
+import { mountSkins } from "./skins.js";
 import { mountPlay } from "./play.js";
 import { liveMix } from "./live.js";
 import { backing } from "./backing.js";
@@ -14,7 +16,6 @@ import {
   effects,
   validate,
   store,
-  encode,
   decode,
 } from "./project.js";
 import { panel } from "./panel.js";
@@ -337,7 +338,16 @@ export async function mount(host) {
     "Recent",
     ...new Set(kits.map((k) => k.genre)),
   ]);
-  choice("finish", ["Broadcast", "Silver", "Industrial"]);
+  const skins = mountSkins(root, el, store, msg);
+  const sharing = sharePanel({ el, read: () => p, skins, msg, download });
+  for (const [id, page] of Object.entries({
+    "change-skin": "skins",
+    "pick-skin": "skins",
+    "return-beats": "beats",
+    "share-skin": "share",
+    "share-art": "share",
+  }))
+    el(id).onclick = () => viewPage(page);
   // Keep a recovery slot separate from the volatile undo stack and named saves.
   function protect() {
     store("recovery", copy(p)).catch(msg);
@@ -410,8 +420,11 @@ export async function mount(host) {
   dock.lastChild.onclick = () => execute({ action: "panic" });
   function viewPage(v) {
     layouts.cancel();
+    if (page === "share") sharing.clear();
     page = v;
+    if (v === "share") sharing.open().catch(msg);
     if (v === "keys") layouts.open();
+    if (v === "skins") skins.open();
     on("agent", page === "agent");
     for (const item of all("[data-page]"))
       item.hidden = item.dataset.page !== page;
@@ -1462,11 +1475,11 @@ export async function mount(host) {
     );
     manual = [];
   }
-  function download(blob, ext, suffix = "") {
+  function download(blob, ext, suffix = "", publicName = "") {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download =
-      (val("name").trim() || "SP-16") +
+      (publicName || val("name").trim() || "SP-16") +
       (suffix ? "-" + suffix : "") +
       "." +
       ext;
@@ -1603,10 +1616,6 @@ export async function mount(host) {
   bind("filter", search);
   el("search").oninput = search;
   bind("matches", info);
-  bind("finish", () => {
-    root.dataset.finish = val("finish");
-    store("finish", val("finish")).catch(msg);
-  });
   root.addEventListener("change", (e) => {
     if (e.target.tagName === "SELECT" && document.activeElement === e.target)
       root.focus({ preventScroll: true });
@@ -1923,20 +1932,13 @@ export async function mount(host) {
         case "bundle":
           download(await (await import("./samples.js")).bundle(p), "json");
           return;
-        case "share": {
-          const link =
-            location.origin +
-            (location.pathname === "/spin" ? "/spin" : "/") +
-            "?sp16=1#beat=" +
-            (await encode(p));
-          try {
-            await navigator.clipboard.writeText(link);
-            msg("Beat link copied");
-          } catch {
-            prompt("Copy beat link", link);
-          }
-          return;
-        }
+        case "share":
+        case "copyBeat":
+        case "caption":
+        case "poster":
+        case "sendCard":
+        case "native":
+          return sharing.send(a);
         case "offline":
         case "remove":
           msg(await (await import("./offline.js")).offline(a === "remove"));
@@ -2029,17 +2031,24 @@ export async function mount(host) {
       : null;
   if (params.has("band") && backing[Number(params.get("band"))])
     set("band", Number(params.get("band")));
+  skins.restore(null, params.get("skin"));
   try {
     const [last, stars, history, finish] = await Promise.all(
       ["current", "fav", "recent", "finish"].map((k) => store(k)),
-    );
+    ).catch(() => {
+      msg("Storage unavailable. Export a project before leaving.");
+      return [];
+    });
     fav = stars || [];
     recent = history || [];
-    if (finish) {
-      root.dataset.finish = finish;
-      set("finish", finish);
+    skins.restore(finish, params.get("skin"));
+    if (last) {
+      try {
+        p = validate(last);
+      } catch {
+        msg("Saved beat unavailable. Try Recover previous beat.");
+      }
     }
-    if (last) p = validate(last);
     if (sampleIds(p).size)
       await (await import("./samples.js")).hydrate(p, audio, loaded, msg);
     if (entry.hash.startsWith("#beat=")) {

@@ -50,3 +50,13 @@ The review manifest records file hashes, metadata, source paths and provisional 
 Peak, RMS and near-full-scale counts describe the decoded mono signal. These can miss clipping on individual channels. Similarity compares the opening waveform and can miss edits, time shifts or remixes. Review matches by ear. Nothing is deleted automatically.
 
 Session folders can include someone else’s work. Check the original source and rights to distribute the individual sound before publishing anything. The importer marks every candidate held. A community post or permission to use a sound in a track alone cannot establish those rights.
+
+## Share a beat
+
+Choose **Skins** to change the case and pads. Try [Protektahz](https://spin.loftwah.com/?sp16=1&skin=protektahz), [Loftwah The Beatsmiff](https://spin.loftwah.com/?sp16=1&skin=beatsmiff), [JR. 69 Records](https://spin.loftwah.com/?sp16=1&skin=jr-69), [OptiMystic](https://spin.loftwah.com/?sp16=1&skin=optimystic) or [Shake Down Records](https://spin.loftwah.com/?sp16=1&skin=shake-down). The artwork is an unofficial tribute.
+
+Press **Share** below the pads. **Copy beat link** includes the skin, kit, patterns, song order, groove, tempo, swing, mix, stored scenes, effects and active built-in backing. An untouched groove gets a short link. An edited beat carries the sequence after the hash. Keep that part of the link intact. The listener presses Play. Master and scene volume start at 55% or less.
+
+**Copy caption** adds the groove name and tempo. **Share beat** opens the device share sheet where available. **Save PNG** makes a square post, vertical story or wide image from the selected pattern. **Share image** sends just the picture. Paste the link alongside it if you want people to play along. A link preview shows the skin. The social preview service cannot read the steps from the URL fragment.
+
+Anyone with the link can play and edit the shared beat. Local sample pads arrive silent. Key assignments, MIDI bindings, win sounds and external audio stay on your device. For a large arrangement use **My beats → Project**. Use **With samples** for a private copy when you can share the recordings.

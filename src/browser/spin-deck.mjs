@@ -26,6 +26,16 @@ export function mountDeck(root, connect, audioRunning) {
   const winChoices = root.querySelectorAll('[data-win-choice]');
   const resets = root.querySelectorAll('[data-reset-pad]');
   const quick = get('console');
+  function wrap(index) {
+    const enabled = Number.isInteger(index) && index >= 0 && index < 8;
+    for (const panel of [deck, quick]) {
+      panel.toggleAttribute('data-wrap', enabled);
+      if (enabled) panel.style.setProperty('--wrap', 'url(/sp16/skin-' + index + '.webp)');
+      else panel.style.removeProperty('--wrap');
+    }
+  }
+  if (read('skin')) wrap(Number(read('skin')));
+  window.addEventListener('sp16-skin', (event) => wrap(event.detail));
   const quickVolume = get('quick-volume');
   const pads = [...quick.querySelectorAll('[data-pad]')];
   const modes = [...root.querySelectorAll('[data-mode="layer"], [data-mode="cut"]')];

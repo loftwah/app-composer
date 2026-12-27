@@ -8,7 +8,7 @@ import {
   grid,
 } from "../public/sp16/project.js";
 test("every kit and groove survives a private beat link", async () => {
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 112; i++) {
     const p = fresh(i);
     const link = await encode(p);
     assert.ok(link.length < 3000);

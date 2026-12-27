@@ -504,3 +504,141 @@
   cursor: pointer;
   padding-block: 7px;
 }
+
+/* The print spans one recessed pad tray. Translucent bevels leave it aligned
+   when a pad lights, so a hit never rescales the artwork. */
+#sp16[data-wrap] {
+  --case: var(--vinyl);
+  --led: var(--edge);
+  background-image:
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--vinyl) 78%, transparent),
+      color-mix(in srgb, var(--vinyl) 95%, transparent) 40%,
+      #0b0c12d9
+    ),
+    var(--wrap);
+  background-size: cover;
+  background-position: center;
+  border-color: color-mix(in srgb, var(--edge) 60%, #101018);
+}
+#sp16[data-finish="Industrial"] {
+  border-top-width: 2px;
+  box-shadow:
+    inset 0 5px #fb674a,
+    0 0 0 100vmax #090812b8;
+}
+#sp16[data-wrap] .sp-page {
+  background: #0c0d17be;
+}
+#sp16[data-wrap] .sp-head i,
+#sp16[data-wrap] [data-do="surprise"],
+#sp16[data-wrap] button[data-view][aria-pressed="true"] {
+  background: var(--edge);
+  color: #14151b;
+}
+#sp16[data-wrap] .sp-head small {
+  color: var(--edge);
+}
+#sp16[data-wrap] #sp-lcd {
+  background: #060c13;
+  border-color: #101116;
+}
+#sp16[data-wrap] input[type="range"] {
+  accent-color: var(--edge);
+}
+#sp16[data-wrap] #sp-pads {
+  background:
+    var(--wrap) center / 100% 100% no-repeat,
+    #0d1017;
+  box-shadow:
+    inset 0 0 0 5px #08090c,
+    inset 0 2px 14px 6px #000a,
+    0 1px #fff5;
+}
+#sp16[data-wrap] #sp-pads button:not(.hit) {
+  background: linear-gradient(
+    180deg,
+    #05050aca 0%,
+    #09090e14 36%,
+    transparent 50%,
+    #05050adb 100%
+  );
+  color: white;
+  border-color: #0b0c10;
+  box-shadow:
+    inset 0 1px 1px #fffa,
+    inset 0 -4px #0006,
+    0 2px 1px #08090b,
+    0 0 0 3px #08090b;
+  text-shadow:
+    0 1px 2px black,
+    0 0 3px black;
+}
+#sp16[data-wrap] #sp-pads button.guide {
+  outline-color: white;
+  box-shadow: inset 0 0 20px #fff;
+}
+#sp16[data-wrap] #sp-pads button:not(.hit) kbd {
+  color: var(--edge);
+  background: #06080ae0;
+  border-radius: 3px;
+  padding: 0 3px;
+}
+#sp16[data-wrap] #sp-pads button:not(.hit) b {
+  background: #070910b8;
+  padding: 0 3px 2px;
+  border-radius: 3px;
+}
+#sp16[data-wrap] #sp-pads button.hit {
+  background: var(--edge);
+  color: #11131b;
+  text-shadow: none;
+}
+#sp16 #sp-wraps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+#sp16 #sp-wraps button {
+  display: flex;
+  align-items: end;
+  justify-content: start;
+  text-align: left;
+  min-height: 88px;
+  background-size: cover;
+  background-position: center;
+  padding: 7px;
+  white-space: normal;
+  color: white;
+  text-shadow: 0 1px 3px black;
+  border: 2px solid #070910;
+}
+#sp16 #sp-wraps button[aria-pressed="true"] {
+  border-color: var(--swatch);
+  box-shadow: inset 0 0 0 2px black;
+}
+#sp16 #sp-cover {
+  max-height: 270px;
+  background: #0b0c10;
+}
+#sp16 #sp-cover[hidden] {
+  display: none;
+}
+@media (min-width: 821px) {
+  #sp16:not(.stream, .compact) section:nth-child(2) > .sp-row:first-child {
+    gap: 4px;
+  }
+  #sp16:not(.stream, .compact)
+    section:nth-child(2)
+    > .sp-row:first-child
+    button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 510px) {
+  #sp16 #sp-wraps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

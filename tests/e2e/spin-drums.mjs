@@ -45,6 +45,8 @@ try {
   await p.keyboard.press('z');
   assert.equal(await button('deck-status').textContent(), 'Kick');
   await p.keyboard.press('4');
+  assert.equal(await button('deck-status').textContent(), 'Zap');
+  await p.keyboard.press('r');
   assert.equal(await button('deck-status').textContent(), 'Shaker');
   await button('layout').click();
   await button('repeat').click();
