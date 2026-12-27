@@ -44,7 +44,7 @@ export function packInstrument(directory) {
     "bridge.css",
     "clock.js",
     "finishes.webp",
-    ...Array.from({ length: 8 }, (_, i) => "skin-" + i + ".webp"),
+    ...Array.from({ length: 9 }, (_, i) => "skin-" + i + ".webp"),
     "follower.js",
     "follow.html",
     "follow.css",

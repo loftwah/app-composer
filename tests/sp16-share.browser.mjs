@@ -88,12 +88,12 @@ for (const engine of [chromium, webkit]) {
       assert.equal(await r.getAttribute("data-finish"), s.name);
       await photo(s.slug);
     }
-    await r.locator("#sp-finish").selectOption("Protektahz");
+    await r.locator("#sp-finish").selectOption("SHIIT");
     await tab("share");
     await act("share");
     await p.waitForFunction(() => window.copied);
     const short = await p.evaluate(() => window.copied);
-    assert.ok(short.includes("skin=protektahz") && short.length < 100);
+    assert.ok(short.includes("skin=shiit") && short.length < 100);
     await r.locator("#sp-kit").selectOption("17");
     await tab("pads");
     await act("copy");
@@ -112,7 +112,7 @@ for (const engine of [chromium, webkit]) {
     await act("native");
     const data = await p.evaluate(() => window.lastShare);
     assert.ok(
-      data.url.includes("#beat=") && data.url.includes("skin=protektahz"),
+      data.url.includes("#beat=") && data.url.includes("skin=shiit"),
     );
     await act("caption");
     const caption = await p.evaluate(() => window.copied);
@@ -152,7 +152,7 @@ for (const engine of [chromium, webkit]) {
     await q.locator("#sp16[open]").waitFor();
     assert.equal(
       await q.locator("#sp16").getAttribute("data-finish"),
-      "Protektahz",
+      "SHIIT",
     );
     assert.equal(await q.locator("#sp-kit").inputValue(), "17");
     assert.equal(await q.locator("#sp-song").inputValue(), "ABBA");
@@ -166,7 +166,7 @@ for (const engine of [chromium, webkit]) {
         .locator('meta[property="og:image"]')
         .first()
         .getAttribute("content"),
-      /protektahz.jpg/,
+      /shiit.jpg/,
     );
     if (dir)
       await q.screenshot({
@@ -183,7 +183,7 @@ for (const engine of [chromium, webkit]) {
       engine.name(),
       short,
       data.url.length,
-      "edited link, fresh phone receiver, 11 finishes, 3 PNGs, mock share and clipboard passed",
+      "edited link, fresh phone receiver, 12 finishes, 3 PNGs, mock share and clipboard passed",
     );
   } finally {
     await b.close();

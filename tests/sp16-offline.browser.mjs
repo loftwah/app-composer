@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
   const file = path === "/sp16/" ? "index.html" : path.slice(6);
   if (
     !path.startsWith("/sp16/") ||
-    !/^(?:[a-z]+\.(?:js|css|html|webp)|skin-[0-7]\.webp)$/.test(file)
+    !/^(?:[a-z]+\.(?:js|css|html|webp)|skin-[0-8]\.webp)$/.test(file)
   )
     return res.writeHead(404).end();
   if (unavailable && file === "library.js") return res.writeHead(503).end();
@@ -89,7 +89,7 @@ try {
   await player.locator("#sp16 [data-view=skins]").click();
   const images = await player.evaluate(async () => {
     const loaded = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 9; i++) {
       const image = new Image();
       image.src = "/sp16/skin-" + i + ".webp";
       await image.decode();
@@ -98,7 +98,7 @@ try {
     return loaded;
   });
   assert.ok(images.every((width) => width >= 500));
-  await player.locator("#sp-finish").selectOption("Protektahz");
+  await player.locator("#sp-finish").selectOption("SHIIT");
   await player.locator("#sp16 [data-view=share]").click();
   await player.waitForFunction(
     () => document.querySelector("#sp-cover")?.naturalWidth === 1080,

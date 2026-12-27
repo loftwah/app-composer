@@ -80,12 +80,12 @@ function record(ctx, x, y, r, accent) {
   ctx.restore();
 }
 
-async function sleeve(ctx, w, h, skin, accent, wide, story) {
+async function sleeve(ctx, w, h, skin, accent, wide, story, poster) {
   ctx.fillStyle = ink;
   ctx.fillRect(0, 0, w, h);
   const x = wide ? 887 : 540,
     y = wide ? 310 : story ? 685 : 427;
-  const side = wide ? 750 : story ? 1370 : 1110;
+  const side = skin.slug === "shiit" ? (wide ? 584 : story ? 1050 : 820) : wide ? 750 : story ? 1370 : 1110;
   const base = palette(skin.base, "#273049");
   const glow = ctx.createRadialGradient(x, y, 5, x, y, side * 0.86);
   glow.addColorStop(0, accent);
@@ -94,12 +94,13 @@ async function sleeve(ctx, w, h, skin, accent, wide, story) {
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
   let drawn = false;
-  if (Number.isInteger(skin.index) && skin.index >= 0 && skin.index <= 7) {
+  if (Number.isInteger(skin.index) && skin.index >= 0 && skin.index <= 8) {
     const image = new Image();
     image.src = "/sp16/skin-" + skin.index + ".webp";
     try {
       await image.decode();
       ctx.drawImage(image, x - side / 2, y - side / 2, side, side);
+      if (poster && skin.slug === "shiit") return;
       drawn = true;
     } catch {
       /* Standard cover also works offline. */
@@ -202,7 +203,7 @@ async function draw(skin, format, data) {
   if (0.21 * r + 0.72 * g + 0.07 * b < 136)
     accent =
       "rgb(" + [r, g, b].map((n) => Math.round(n * 0.57 + 110)).join(",") + ")";
-  await sleeve(c, w, h, skin, accent, wide, story);
+  await sleeve(c, w, h, skin, accent, wide, story, !data);
   const m = wide ? 52 : 62,
     top = wide ? 42 : story ? 194 : 56;
   const measure = (text) => c.measureText(text).width;
@@ -326,7 +327,8 @@ async function draw(skin, format, data) {
       slant: -0.09,
     });
     label("16 PADS  /  DRUM MACHINE", m, 576, 26, { color: accent, max: 560 });
-    label("spin.loftwah.com", w - m - 283, 576, 29, { max: 283 });
+    if (skin.slug === "shiit") label("spin.loftwah.com", m, 382, 29, { max: 283 });
+    else label("spin.loftwah.com", w - m - 283, 576, 29, { max: 283 });
     return canvas;
   }
   const metaY = bottom + (wide ? 57 : story ? 88 : 65);

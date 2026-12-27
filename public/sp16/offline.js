@@ -32,7 +32,7 @@ const files = [
   "project.js",
   "samples.js",
   "finishes.webp",
-  ...Array.from({ length: 8 }, (_, i) => "skin-" + i + ".webp"),
+  ...Array.from({ length: 9 }, (_, i) => "skin-" + i + ".webp"),
 ];
 
 export async function offline(remove = false) {

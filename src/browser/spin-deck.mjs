@@ -27,7 +27,7 @@ export function mountDeck(root, connect, audioRunning) {
   const resets = root.querySelectorAll('[data-reset-pad]');
   const quick = get('console');
   function wrap(index) {
-    const enabled = Number.isInteger(index) && index >= 0 && index < 8;
+    const enabled = Number.isInteger(index) && index >= 0 && index < 9;
     for (const panel of [deck, quick]) {
       panel.toggleAttribute('data-wrap', enabled);
       if (enabled) panel.style.setProperty('--wrap', 'url(/sp16/skin-' + index + '.webp)');

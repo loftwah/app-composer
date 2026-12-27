@@ -11,6 +11,7 @@ export const skins = [
   ["green", "Green Room", "#0b2c23", "#adff5e"],
   ["denver", "Denver Nuggets", "#0c1f42", "#ffcc45"],
   ["portal", "Rick and Morty", "#1b1647", "#aaff45"],
+  ["shiit", "SHIIT", "#211114", "#7cffb2"],
 ].map(([slug, name, base, accent], i) => ({
   slug,
   name,
@@ -34,7 +35,7 @@ export function mountSkins(root, el, store, msg) {
     root.style.setProperty("--wrap", "url(/sp16/skin-" + s.index + ".webp)");
     root.style.setProperty("--vinyl", s.base);
     root.style.setProperty("--edge", s.accent);
-    title.textContent = s.index >= 0 ? s.name : original;
+    title.textContent = s.slug === "shiit" ? "SHIIT · fungi.computer" : s.index >= 0 ? s.name : original;
     for (const [i, b] of [...gallery.children].entries())
       b.setAttribute("aria-pressed", String(s === skins[i]));
     window.dispatchEvent(new CustomEvent("sp16-skin", { detail: s.index }));
