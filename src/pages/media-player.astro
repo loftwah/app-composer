@@ -9,7 +9,16 @@ const assets = repo + '/releases/download/v' + version;
 const download = assets + '/opencode-media-player-' + version + '.zip';
 const url = publicPageCanonical('/media-player');
 const art = '/media-player/maestro-rune-v2.jpg';
-const description = 'Play audio and video from OpenCode Rune replies, compare takes at the same timestamp and reveal files in Finder. Download Maestro Media Player free for macOS.';
+const description = 'Maestro Media Player is a free Rune plugin for OpenCode Desktop on Mac. Listen to music while you code, compare mixes and preview videos and images in your project.';
+const prompt = `Install Maestro Media Player v${version} for OpenCode Desktop with Rune on this Mac.
+
+Check for Apple’s Command Line Tools, Python 3 and Swift. If anything is missing, stop and tell me what I need.
+
+Download ${download} and ${assets}/SHA256SUMS to a temporary folder. Verify the ZIP with shasum -a 256 -c SHA256SUMS before extracting it. Stop if verification fails.
+
+Check for an existing installation first. Don’t overwrite it or add a duplicate. For a new install, put the extracted plugin in ~/.local/share/maestro-media-player. Back up ~/.config/opencode/opencode.jsonc if it exists. Add the absolute path of the folder containing package.json to the plugins array, preserving comments, other plugins and all settings. If the config is missing, create it.
+
+Check the path and config, then tell me what changed and how to undo it. Leave Rune permissions and any restart to me. Show me how to enable the plugin and open /player.`;
 const schema = {
   '@context': 'https://schema.org', '@type': 'SoftwareApplication',
   name: 'Maestro Media Player', url, description, softwareVersion: version,
@@ -25,14 +34,16 @@ const schema = {
   <article class="record">
     <header>
       <div class="intro">
-        <div class="label">OpenCode Rune · macOS · v{version}</div>
+        <div class="label">Free plugin for OpenCode Rune on Mac</div>
         <h1>Maestro<br />Media Player</h1>
-        <p>Play the file an OpenCode reply mentions. Switch between takes at the same point, then reveal your pick in Finder.</p>
+        <p>Listen to music, watch videos and browse images right inside OpenCode Desktop.</p>
+        <p>It adds a player to the side panel and a Find media button under replies. When your agent finishes an export, you can play it from the chat.</p>
         <div class="actions">
-          <a class="get" href={download}><ArrowDownToLine size={20} aria-hidden="true" />Download for macOS</a>
-          <a href="#install">How to install <ArrowDown size={16} aria-hidden="true" /></a>
+          <a class="get" href="#agent">Get the install prompt <ArrowDown size={18} aria-hidden="true" /></a>
+          <a href={download}><ArrowDownToLine size={18} aria-hidden="true" />Download for macOS</a>
+          <a href="#install">Install manually</a>
         </div>
-        <small>Free ZIP · Local playback · No Maestro account needed</small>
+        <small>Version {version} · Your files stay on your Mac.</small>
       </div>
       <a class="shot" href="/media-player/player.jpg" aria-label="View the Rune player screenshot at full size">
         <picture>
@@ -41,37 +52,95 @@ const schema = {
         </picture>
       </a>
     </header>
-    <section>
-      <h2>The reply says “use S2”.</h2>
-      <div class="takes">
-        <div><h3>01 &nbsp; Hear it</h3><p>Click <b>Find media</b> under the reply. Play S2 right there in Rune. Missing an export? Try <code>ext:mp3 modified:today</code> in the library.</p></div>
-        <div><h3>02 &nbsp; Compare it</h3><p>Right-click S1 and choose <b>Switch at current time</b>. Press <kbd>⌘⇧9</kbd> to jump back to S2 and hear the difference.</p></div>
-        <div><h3>03 &nbsp; Keep your pick</h3><p>Mark the winner as your <b>Preferred take</b>. Add a note about what you heard or click <b>Finder</b> to select the exact file on disk.</p></div>
+    <section id="agent">
+      <div>
+        <h2>Ask OpenCode to install it</h2>
+        <p>Open a local chat in OpenCode Desktop on your Mac. Paste this prompt and send it to your agent. It includes the download link, so you can skip the ZIP above.</p>
+        <p>Once the agent finishes, Rune will ask you to enable the plugin. Review the <a href={repo + '/tree/v' + version}>code</a> and the <code>process</code> permission, which lets the plugin run programs on your Mac. If you don’t see the prompt, restart OpenCode when your work is saved.</p>
+      </div>
+      <div>
+        <label for="setup">OpenCode install prompt</label>
+        <textarea id="setup" readonly spellcheck="false" rows="9">{prompt}</textarea>
+        <button type="button" class="get" id="copy-setup" hidden>Copy prompt</button>
+        <span role="status" id="copy-result"></span>
+      </div>
+    </section>
+    <section class="first">
+      <h2>Open the player</h2>
+      <p>Type <code>/player</code> in a local OpenCode chat. Click <strong>Choose folder</strong>, pick a folder on your Mac and click a song. You can hide the panel and keep listening while you work.</p>
+      <p>For video and images, click <strong>Gallery</strong> and pick a thumbnail. To stop playback with the panel hidden, press <kbd>⌘⇧.</kbd></p>
+    </section>
+    <section class="examples">
+      <div>
+        <h2>Did that last mix sound better?</h2>
+        <p>Say you’ve turned the bass down and you want to hear what changed. Play the chorus, right-click the other mix and choose <strong>Switch at current time</strong>.</p>
+        <p>You’ll hear the same part of the song in the other mix. Press <kbd>⌘⇧9</kbd> to switch back. When you’ve made up your mind, mark the one you like as your <strong>Preferred take</strong>.</p>
+      </div>
+      <div>
+        <h2>Where did OpenCode save it?</h2>
+        <p>When a reply mentions a file, click <strong>Find media</strong> below the message. You can preview the file there or click <strong>Finder</strong> to see which folder it’s in.</p>
+        <p>Can’t remember which chat it was in? Open <strong>Discover → Today</strong> in the player to see what changed today.</p>
+        <img src="/media-player/gallery.jpg" width="680" height="320" loading="lazy" alt="Gallery previews of a test video and cover art in the same folder" />
       </div>
     </section>
     <section id="install">
       <div>
-        <h2>Install on your Mac</h2>
-        <p>Use OpenCode Desktop with Rune and Apple’s Command Line Tools. If you need the tools, run <code>xcode-select --install</code> in Terminal.</p>
-        <a class="get" href={download}><ArrowDownToLine size={20} aria-hidden="true" />Download v{version}</a>
+        <h2>Install manually</h2>
+        <p>If you used the agent prompt, you’re done. These steps are for installing the plugin yourself.</p>
+        <a class="get" href={download}><ArrowDownToLine size={20} aria-hidden="true" />Download v{version} for macOS</a>
+        <details>
+          <summary>How to verify the download</summary>
+          <p>Save <a href={assets + '/SHA256SUMS'}>SHA256SUMS</a> in the same folder as the ZIP. In Terminal, run this command from that folder. Check that it says <strong>OK</strong> before you unzip the file.</p>
+          <pre><code>shasum -a 256 -c SHA256SUMS</code></pre>
+        </details>
       </div>
       <div>
-        <h3>1. Check the ZIP</h3>
-        <p>Save <a href={assets + '/SHA256SUMS'}>SHA256SUMS</a> beside the ZIP. In that folder, run <code>shasum -a 256 -c SHA256SUMS</code>. Once it reports OK, unzip the player where you want to keep it.</p>
-        <h3>2. Add the plugin path</h3>
-        <p>Open <code>~/.config/opencode/opencode.jsonc</code>. Add the full path of the folder containing <code>package.json</code> to <code>plugins</code>. Keep existing entries and replace the example path with yours.</p>
-        <pre><code>{JSON.stringify({plugins:['/Users/you/Plugins/opencode-media-player']}, null, 2)}</code></pre>
-        <h3>3. Open the player</h3>
-        <p>This independent plugin needs <code>process</code> permission to run local helpers. Review the <a href={repo + '/tree/v' + version}>source code</a> and permission prompt before enabling it. Type <code>/player</code> in a local session.</p>
-        <a href={repo + '#install-or-upgrade'}>Upgrade and troubleshooting guide</a>
+        <h3>1. Unzip the download</h3>
+        <p>Move the folder somewhere you’ll keep it. OpenCode loads the plugin from that folder each time it starts.</p>
+        <p>The player uses Apple’s Command Line Tools. If you don’t have them, run <code>xcode-select --install</code> in Terminal.</p>
+        <h3>2. Tell OpenCode where to find it</h3>
+        <p>In Finder, select the folder that contains <code>package.json</code>. Press <kbd>⌥⌘C</kbd> to copy its full path.</p>
+        <p>Open <code>~/.config/opencode/opencode.jsonc</code> in your editor. If you already have a <code>plugins</code> list, add the path alongside the others. Here’s an example with just the player installed. Replace the path in quotes with yours.</p>
+        <pre><code>{JSON.stringify({plugins:['/Users/you/Plugins/opencode-media-player-' + version]}, null, 2)}</code></pre>
+        <h3>3. Enable Maestro in Rune</h3>
+        <p>Enable Maestro Media Player when Rune asks. The plugin requests <code>process</code> permission so it can run programs on your Mac to find and play files. Review the <a href={repo + '/tree/v' + version}>plugin code</a> before granting access.</p>
+        <p>Type <code>/player</code> in a local chat. Click <strong>Choose folder</strong> and select a song to play it.</p>
+        <a href={repo + '#install-or-upgrade'}>Upgrading or having trouble? Read the setup guide</a>
       </div>
     </section>
   </article>
 </Base>
 
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('#copy-setup');
+  const setup = document.querySelector<HTMLTextAreaElement>('#setup');
+  const result = document.querySelector('#copy-result');
+  if (copy && setup && result) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(setup.value);
+        result.textContent = 'Copied. Paste it into OpenCode with ⌘V.';
+      } catch {
+        setup.focus();
+        setup.select();
+        result.textContent = 'Prompt selected. Choose Copy or press ⌘C.';
+      }
+    });
+  }
+</script>
+
 <style>
+  #agent { display:grid; grid-template-columns:4fr 5fr; gap:clamp(24px,4vw,64px); border-bottom:1px solid #8886 }
+  #agent label { font-weight:700 }
+  #agent a { text-decoration:underline }
+  #agent textarea { width:100%; display:block; box-sizing:border-box; margin:12px 0; padding:16px; background:#80808012; color:inherit; border:1px solid #888; border-radius:10px; font:inherit; line-height:1.45; resize:vertical; overflow-wrap:anywhere }
+  #agent button { cursor:pointer; font-size:1rem; border:0 }
+  #agent button[hidden] { display:none }
+  #copy-result { display:block; margin-top:6px }
+  .first { padding-bottom:0; max-width:780px }
   .record { max-width:1240px; margin:auto; padding-block:2rem; overflow-wrap:anywhere }
-  header, #install, .takes { display:grid; align-items:center; gap:clamp(24px,4vw,64px); grid-template-columns: 4fr 5fr }
+  header, #install, .examples { display:grid; align-items:center; gap:clamp(24px,4vw,64px); grid-template-columns: 4fr 5fr }
   header { background:#171717; color:white; border-radius:22px; overflow:hidden; gap:0 }
   .intro, .shot { padding:clamp(24px,3.5vw,52px) }
   .shot { background:#ff5316; align-self:stretch; display:grid; place-items:center; padding-inline:6% }
@@ -90,9 +159,13 @@ const schema = {
   .shot:focus-visible { outline:4px solid white; outline-offset:-8px }
   small { display:block; margin-top:14px; color:#ccc }
   section { padding:clamp(32px,5vw,72px) 3%; scroll-margin-top:90px }
-  .takes { grid-template-columns:repeat(3,1fr); align-items:start }
+  .examples { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start }
+  .examples img { box-shadow:none; max-width:340px }
+  details { margin-top:18px }
+  summary { cursor:pointer; text-decoration:underline; text-underline-offset:4px }
+  #install a:not(.get) { text-decoration:underline }
   #install { align-items:start; border-top:1px solid #8886 }
   pre { white-space:pre-wrap; background:#8882; padding:14px; border-radius:10px; margin-bottom:24px }
-  @media(max-width:900px) { header, #install, .takes { grid-template-columns:1fr } .takes { gap:8px } }
-  @media(max-width:560px) { .shot { max-height:390px; overflow:hidden; align-items:start } picture { width:min(100%,310px) } }
+  @media(max-width:900px) { #agent, header, #install, .examples { grid-template-columns:1fr } .examples { gap:12px } }
+  @media(max-width:560px) { picture { width:min(100%,260px) } }
 </style>
