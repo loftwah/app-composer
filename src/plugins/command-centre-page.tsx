@@ -1997,7 +1997,7 @@ function ProjectContextPage({ project, onSelect }: { project?: ProjectContext; o
           {project.delivery === "composer" ? (
             <a href={commandCentreUrl(composerProjectRepository, "map")}>Review App Composer issues and release evidence</a>
           ) : <p className="cc-meta">GitHub work and live release checks are unavailable for this project in Command centre.</p>}
-          {(project.id === "fighter" || project.id === "shoalshot") && <GameCapturePanel key={project.id} project={project.id} />}
+          {(project.id === "fighter" || project.id === "shoalshot" || project.id === "bubbles" || project.id === "protocol-11") && <GameCapturePanel key={project.id} project={project.id} />}
         </section>
       ) : <p role="alert">That project is unavailable. Choose another project from the portfolio.</p>}
     </>

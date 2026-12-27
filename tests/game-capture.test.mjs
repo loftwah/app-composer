@@ -77,3 +77,101 @@ test("only a current grant for the selected summary can inspect the supplied fil
   lab.issue(args, undefined, "mcp:tools:composer-stacks");
   await assert.rejects(lab.inspect(args), { status: 403 });
 });
+
+const gameExamples = [
+  {
+    project: "bubbles",
+    content: "classic",
+    rules: "classic-1.0.0",
+    config: "default",
+    revision: 1,
+    dropped: 0,
+    fidelity: "partial",
+    result: "win",
+    steps: ["play-classic", "finish-round", "check-replay", "compare-shot-log"],
+    facts: {
+      mode: "classic",
+      replaySchema: 1,
+      saveSchema: 1,
+      shots: 10,
+      score: 25,
+      remaining: 0,
+      current: 0,
+      preview: 0,
+      foulsLeft: 2,
+      finish: "win",
+      matched: true,
+    },
+  },
+  {
+    project: "protocol-11",
+    content: "protocol11",
+    rules: "replay-1",
+    config: "table-" + "a".repeat(64),
+    result: "move-observation",
+    durationMs: 0,
+    steps: ["table-menu", "move-snapshot", "review-summary"],
+    facts: {
+      mode: "remote",
+      round: 2,
+      turn: 3,
+      viewer: 1,
+      phase: "after_draw",
+      command: "pending",
+      connection: "reconnecting",
+      resynchronising: true,
+      legalCount: 0,
+      protocols: 1,
+      replay: "in_progress",
+      actions: 1,
+      transitions: 1,
+      events: 2,
+    },
+  },
+];
+for (const example of gameExamples)
+  test(
+    example.project +
+      " keeps native data out of reports and scopes the agent to one capture",
+    async (t) => {
+      const lab = await captureLab();
+      t.after(() => lab.close());
+      const value = {
+        ...sample,
+        ...example,
+        build: sample.source,
+        session: crypto.randomUUID(),
+        capture: crypto.randomUUID(),
+      };
+      const input = {
+        project: value.project,
+        capture: value.capture,
+        environment: value.environment,
+        report: JSON.stringify(value),
+      };
+      lab.issue(input);
+      assert.deepEqual(inspectCapture(input).data, value);
+      assert.deepEqual(await lab.inspect(input), inspectCapture(input));
+      for (const change of [
+        { facts: { ...value.facts, hand: 1 } },
+        { facts: { ...value.facts, seed: 1 } },
+        { facts: { ...value.facts, mode: "other" } },
+        { result: "other" },
+        { steps: ["private"] },
+        { session: "alias" },
+        { build: "other" },
+      ]) {
+        const bad = {
+          ...input,
+          report: JSON.stringify({ ...value, ...change }),
+        };
+        assert.throws(() => inspectCapture(bad));
+        await assert.rejects(lab.inspect(bad), { status: 400 });
+      }
+      await assert.rejects(lab.inspect({ ...input, project: "fighter" }), {
+        status: 403,
+      });
+      lab.revoke();
+      await assert.rejects(lab.inspect(input), { status: 403 });
+    },
+  );
