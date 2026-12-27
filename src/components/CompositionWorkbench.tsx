@@ -1030,7 +1030,15 @@ export default function CompositionWorkbench({
               {preview !== null && (
                 <button
                   type="button"
-                  onClick={() => transfer(() => setPreview(null))}
+                  onClick={() => {
+                    transfer(() => setPreview(null));
+                    setMessage("");
+                    root.current
+                      ?.querySelector<HTMLButtonElement>(
+                        '.bench-timeline button[aria-pressed="true"]',
+                      )
+                      ?.focus();
+                  }}
                 >
                   Back to latest saved version
                 </button>

@@ -26,6 +26,13 @@ for (const [engine, width, colorScheme] of [[chromium, 1440, "light"], [webkit, 
     const caption = "What was playing at midnight?";
     await bench.locator(".bench-source-editor input").fill(caption);
     await featured.getByText(caption).waitFor();
+    const unreadable = await bench.evaluate(node => {
+      const ink = getComputedStyle(node).color;
+      return [...node.querySelectorAll(".bench-feature, .bench-postcard, .bench-place, .bench-collection-title, .bench-connection-actions button")]
+        .filter(button => getComputedStyle(button).color !== ink)
+        .map(button => button.className || button.textContent);
+    });
+    assert.deepEqual(unreadable, []);
     await bench.getByRole("button", { name: "See how it works" }).click();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (process.env.CAPTURE_DIR) await page.screenshot({ path: process.env.CAPTURE_DIR + "/profile-" + width + ".png", fullPage: true });
@@ -37,6 +44,11 @@ for (const [engine, width, colorScheme] of [[chromium, 1440, "light"], [webkit, 
     await published.waitFor({state:"detached"});
     await button("Restore version 1").click();
     await button("Restore version 2").waitFor();
+    await bench.getByRole("button", { name: /^Version 1 / }).press("Enter");
+    await button("Back to latest saved version").press("Enter");
+    const latest = bench.locator('.bench-timeline [aria-pressed="true"]');
+    assert.ok(await latest.evaluate(node => node === document.activeElement));
+    assert.equal(await latest.locator("strong").textContent(), "Version 2");
     assert.equal(await published.count(),0);
     assert.equal(await featured.count(),0);
     await review.click();
