@@ -250,3 +250,15 @@ test('full local root crosses both bindings and holds a swapped pair before eith
   }finally{f.cleanup();}
  }
 });
+
+test('batched snapshots verify object order, sizes and binary boundaries',async()=>{
+ const {readSnapshotBlobs}=await import('../scripts/promotion-boundary.mjs');
+ const a='a'.repeat(40),b='b'.repeat(40);
+ const entries=()=>[{oid:a,size:3},{oid:b,size:0}];
+ const data=Buffer.from(a+' blob 3\n\n\0x\n'+b+' blob 0\n\n');
+ const files=entries();
+ readSnapshotBlobs(files,ids=>{assert.equal(ids,a+'\n'+b+'\n');return data;});
+ assert.deepEqual(files.map(x=>[...x.bytes]),[[10,0,120],[]]);
+ for(const bad of [data.subarray(0,-1),Buffer.concat([data,Buffer.from('x')]),...['tree 3','blob 0'].map(x=>Buffer.from(data.toString().replace('blob 3',x))),Buffer.from(data.toString().replace(a,b))])
+  assert.throws(()=>readSnapshotBlobs(entries(),()=>bad),/snapshot/);
+});

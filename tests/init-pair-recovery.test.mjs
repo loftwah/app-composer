@@ -86,3 +86,13 @@ test("the pair before gallery search upgrades preserves settings and rejects a m
   draft.sources[0].commit = creatorHubEventSpec().sources[0].commit;
   assert.equal(reviewPairUpgrade(draft), null);
 });
+
+test("the card order upgrade preserves settings and rejects a mixed pair", () => {
+  const draft = creatorHubEventSpec();
+  const pins = ["37cb799d2b7b6171168eb502b3f647ce21e71225", "b4059e55a6a5038d89d2bb246d8c0e0d55a00ecd"];
+  draft.sources.forEach((source, i) => source.commit = pins[i]);
+  assert.deepEqual(reviewPairUpgrade(draft).candidate, creatorHubEventSpec());
+  assert.throws(() => validateSpec(draft));
+  draft.sources[0].commit = prior.sources[0].commit;
+  assert.equal(reviewPairUpgrade(draft), null);
+});

@@ -76,7 +76,7 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
    const source=realpathSync(sources[app.id]??resolve(dirname(workspace),'app-composer-'+app.id));
    if(installedConnections && (source!==resolve(dirname(workspace),'app-composer-'+app.id) || app.url!=='https://'+app.id+'.loftwah.com'))
     throw Error('The installed connection requires the canonical sibling and origin.');
-   const git=(args,encoding='utf8')=>execFileSync('git',['--no-replace-objects','-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null','-c','core.attributesFile=/dev/null',...args],{cwd:source,env:gitEnv,encoding,timeout:20000,maxBuffer:32*1024*1024,stdio:['ignore','pipe','pipe']});
+   const git=(args,encoding='utf8',input)=>execFileSync('git',['--no-replace-objects','-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null','-c','core.attributesFile=/dev/null',...args],{cwd:source,env:gitEnv,encoding,input,timeout:20000,maxBuffer:32*1024*1024,stdio:['pipe','pipe','pipe']});
    const repo='https://github.com/loftwah/app-composer-'+app.id;
    if(app.repository!==repo||app.manifest.repository!==repo||app.manifest.id!==app.id||!/^[a-f0-9]{40}$/.test(app.commit)||app.manifestDigest!=='sha256:'+createHash('sha256').update(JSON.stringify(app.manifest)).digest('hex'))throw Error('The source pin or manifest is not the reviewed authored app.');
    const configKeys=git(['config','--includes','--name-only','--list']).split('\n');
@@ -88,16 +88,19 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
     for(const file of files){const path=resolve(source,file.name);if(!lstatSync(path).isFile()||realpathSync(path)!==path||!readFileSync(path).equals(file.bytes))throw Error('Tracked source bytes changed, including hidden Git edits.');}
    };
    let sourceSize=0;
-   const inventory=git(['ls-tree','-rz',app.commit],null).toString().split('\0').filter(Boolean);
+   const inventory=git(['ls-tree','-rzl',app.commit],null).toString().split('\0').filter(Boolean);
    if(inventory.length>1000)throw Error('Source inventory exceeds the supported pair limit.');
    const files=inventory.map(row=>{
-    const match=/^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/s.exec(row);
+    const match=/^(100644|100755) blob ([a-f0-9]{40}) +(\d+)\t(.+)$/s.exec(row);
     if(!match)throw Error('Linked or embedded source is unsupported.');
-    const name=match[3],target=resolve(temp,app.id,name),path=relative(resolve(temp,app.id),target);
+    const name=match[4],target=resolve(temp,app.id,name),path=relative(resolve(temp,app.id),target);
     if(isAbsolute(name)||path.startsWith('..')||isAbsolute(path)||name.split('/').some(part=>['.git','.private','node_modules'].includes(part)||part.startsWith('.env')||part.startsWith('.dev.vars'))||/[\r\n]/.test(name))throw Error('Unsupported snapshot path.');
-    const bytes=git(['cat-file','blob',match[2]],null);sourceSize+=bytes.length;if(bytes.length>25*1024*1024||sourceSize>100*1024*1024)throw Error('Source exceeds the supported Worker asset limits.');
-    return {name,bytes,mode:match[1]==='100755'?0o700:0o600};
+    const size=Number(match[3]);
+    sourceSize+=size;
+    if(!Number.isSafeInteger(size)||size>25*1024*1024||sourceSize>100*1024*1024)throw Error('Source exceeds the supported Worker asset limits.');
+    return {name,oid:match[2],size,mode:match[1]==='100755'?0o700:0o600};
    });
+   readSnapshotBlobs(files,ids=>git(['cat-file','--batch'],null,ids));
    verifySource();
    const snapshot=resolve(temp,app.id);mkdirSync(snapshot);
    for(const file of files){const target=resolve(snapshot,file.name);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,file.bytes,{flag:'wx',mode:file.mode});}
@@ -163,4 +166,30 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
   }
   console.log(dryRun?'Reviewed snapshots compiled without credentials or promotion.':'Reviewed app services deployed; root bindings prepared for the guarded release.');
  }finally{rmSync(temp,{recursive:true,force:true});}
+}
+
+// Keep each response below Git's 32 MiB process buffer, including headers.
+// Input comes from the reviewed tree. Blob data may contain LF and NUL.
+export function readSnapshotBlobs(files, read) {
+  for (let start = 0; start < files.length;) {
+    let end = start, size = 0;
+    while (end < files.length && size + files[end].size <= 25 * 1024 * 1024) {
+      size += files[end++].size;
+    }
+    if (end === start) throw Error("Oversized snapshot entry.");
+    const batch = files.slice(start, end);
+    const data = read(batch.map(file => file.oid + "\n").join(""));
+    let cursor = 0;
+    for (const file of batch) {
+      const header = Buffer.from(file.oid + " blob " + file.size + "\n");
+      if (!data.subarray(cursor, cursor + header.length).equals(header))
+        throw Error("Unexpected snapshot object or length.");
+      cursor += header.length;
+      file.bytes = data.subarray(cursor, cursor + file.size);
+      cursor += file.size;
+      if (data[cursor++] !== 10) throw Error("Incomplete snapshot object.");
+    }
+    if (cursor !== data.length) throw Error("Unexpected trailing snapshot data.");
+    start = end;
+  }
 }
