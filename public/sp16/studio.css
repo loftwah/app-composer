@@ -939,3 +939,22 @@
     font-size: 10px;
   }
 }
+#sp16 #sp-lcd {
+  position: relative;
+}
+#sp16 #sp-meter {
+  position: absolute;
+  right: 9px;
+  bottom: 5px;
+  width: min(35%, 144px);
+  height: 7px;
+  pointer-events: none;
+}
+#sp16 [data-do="talk"][aria-pressed="true"] {
+  background: #ffca65;
+  color: #241504;
+}
+#sp16 [data-do="record"][aria-pressed="true"] {
+  background: #fb5146;
+  color: #130302;
+}

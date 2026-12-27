@@ -16,8 +16,22 @@ export function follow(root, read) {
     if (Number.isInteger(tick)) step = tick;
     if (!channel) return;
     if (viewer.closed) return stop();
-    const { bpm, swing, pattern, kit, groove, playing, volume, winner } =
-      read();
+    const {
+      bpm,
+      swing,
+      pattern,
+      kit,
+      groove,
+      playing,
+      volume,
+      soloBus,
+      winner,
+      recording,
+      talk,
+      drums,
+      band,
+      click,
+    } = read();
     channel.postMessage({
       bpm,
       swing,
@@ -26,6 +40,12 @@ export function follow(root, read) {
       groove,
       playing,
       volume,
+      soloBus,
+      recording,
+      talk,
+      drums,
+      band,
+      click,
       step,
       pad,
       winner,
@@ -99,15 +119,36 @@ if (document.querySelector("[data-follow-view]")) {
         return;
       }
       const { bpm, kit, groove, playing, pattern, step, pad, winner } = data;
-      el("groove").textContent = groove;
-      el("details").textContent = [
+      if (el("groove").textContent !== groove)
+        el("groove").textContent = groove;
+      const details = [
         kit,
         bpm + " BPM",
+        ...(data.recording ? [data.recording] : []),
+        ...(data.talk ? ["TALK"] : []),
+        ...(data.soloBus ? ["Solo " + data.soloBus.replace("Volume", "")] : []),
+        "M " +
+          Math.round(data.volume * 100) +
+          " · D " +
+          Math.round(data.drums * 100) +
+          " · C " +
+          Math.round(data.click * 100) +
+          " · B " +
+          Math.round(data.band * 100),
         playing
-          ? "ABCD"[pattern] + " · " + (1 + Math.floor(step / 4))
+          ? step < 0
+            ? "IN " + Math.ceil(-step / 4)
+            : "ABCD"[pattern] +
+              " · " +
+              (1 + Math.floor(step / 16)) +
+              "." +
+              (1 + Math.floor((step % 16) / 4))
           : "Stopped",
       ].join(" / ");
-      el("winner").textContent = winner || "";
+      if (el("details").textContent !== details)
+        el("details").textContent = details;
+      if (el("winner").textContent !== (winner || ""))
+        el("winner").textContent = winner || "";
       const previous = el("steps").querySelector(".lit");
       previous?.classList.remove("lit");
       if (playing) el("steps").children[step % 16]?.classList.add("lit");

@@ -4,6 +4,17 @@ import { actions, scope, validCommand } from "../public/sp16/protocol.js";
 
 test("SP-16 only accepts scoped commands with bounded musical values", () => {
   const examples = {
+    backings: {},
+    talk: { value: 1 },
+    band: { value: 0.35 },
+    drums: { value: 0.8 },
+    click: { value: 0.2 },
+    metronome: { value: 1 },
+    loop: { value: 0 },
+    count_in: { value: 2 },
+    take: { value: 8 },
+    backing: { value: 3, when: "bar" },
+    local_kit: { value: "My kit" },
     set_step: { pad: 1, step: 2, value: 0.8 },
     mode: { value: "cut" },
     level: { pad: 2, value: 0.3 },

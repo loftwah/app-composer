@@ -13,10 +13,10 @@ const fader = (key, name) =>
 export const panel = `
 <div class="sp-head"><b>LOFTWAH <i>FM</i> /// SP-16 <small>Portable Rhythm Machine</small></b>
 ${btn("board", "Soundboard")}${tab("jam", "Play along")}${tab("beats", "My beats")}${tab("library", "Sound library")}${btn("expand", "Expand")}${btn("hide", "Wheel ↗")}</div>
-<div class="sp-top"><div id="sp-lcd"><strong></strong><div></div><span></span> <em></em></div>
+<div class="sp-top"><div id="sp-lcd"><strong></strong><div></div><span></span> <canvas id="sp-meter" width="144" height="8" aria-label="Instrument peak · −48 to 0 dBFS"></canvas><em></em></div>
 ${dial("bpm", "BPM", 240, 40, 0.1)}${dial("volume", "Master", 1, 0, 0.01)}${btn("panic", "STOP ALL")}</div>
 <div class="sp-mix">${fader("drumVolume", "Drums")}${fader("clickVolume", "Click")}${fader("bandVolume", "Backing")}</div>
-${row(btn("play", "▶ Play"), btn("stop", "■ Stop"), btn("record", "● Rec"), btn("overdub"), btn("undo"), btn("redo"), btn("metro", "Metronome"), btn("tap", "Tap tempo"), btn("repeat"), btn("layer", "Layer"), btn("cut", "Cut"))}
+${row(btn("play", "▶ Play"), btn("stop", "■ Stop"), btn("record", "● Rec"), btn("overdub"), btn("undo"), btn("redo"), btn("metro", "Metronome"), btn("tap", "Tap tempo"), btn("repeat"), btn("layer", "Layer"), btn("cut", "Cut"), btn("talk", "Talk"))}
 <div class="sp-body"><section>
 ${row(select("kit", "Kit"), select("preset", "Groove"))}
 <div id="sp-pads">${Array.from({ length: 16 }, (_, j) => `<button data-hit="${j ^ 12}"><span>${String((j ^ 12) + 1).padStart(2, 0)} <kbd></kbd></span><b></b><small></small></button>`).join("")}</div>
@@ -33,16 +33,18 @@ ${row('<label>Song order<input id="sp-song" maxlength="32" placeholder="AABC"></
 </div>
 <div class="sp-page" data-page="edit" hidden>
 ${row(select("target", "To pad"), btn("swap"), btn("clone", "Copy"), btn("lock"), btn("erase", "Clear pad"), '<input id="sp-color" type="color" aria-label="Pad colour">')}
-${row('<label>Import audio<input type="file" id="sp-file" accept="audio/*"></label>', btn("listen", "Audition"))}
+${row('<label>Import audio<input type="file" multiple id="sp-file" accept="audio/*"></label>', btn("listen", "Audition"), select("zoom", "Zoom ×"))}
 <canvas id="sp-wave" width="512" height="74" aria-label="Sample waveform"></canvas>
-${row(range("pad.start", "Start", 0.999, 0, 0.001), range("pad.end", "End", 1, 0.001, 0.001), range("pad.pitch", "Pitch", 24, -24, 1), range("pad.volume", "Level"), range("pad.attack", "Attack", 2), range("pad.decay", "Fade", 4), range("pad.pan", "Pan", 1, -1), range("pad.group", "Choke", 16, 0, 1))}
-${row(btn("reverse"), btn("normalise"), btn("trim"), select("slice", "Slices"), btn("markers", "Clear marks"), btn("chop", "Slice to pads"))}
+${row(range("pad.start", "Start", 0.999, 0, 0.001), range("pad.end", "End", 1, 0.001, 0.001), range("pad.pitch", "Pitch", 24, -24, 0.01), range("pad.volume", "Level"), range("pad.attack", "Attack", 2), range("pad.decay", "Fade", 4), range("pad.pan", "Pan", 1, -1), range("pad.group", "Choke", 16, 0, 1))}
+${row(btn("reverse"), btn("normalise"), btn("trim"), btn("zero", "Zero crossing"), select("slice", "Slices"), btn("markers", "Clear marks"), btn("chop", "Slice to pads"))}
 </div>
 <div class="sp-page" data-page="feel" hidden>
 ${row(range("swing", "Swing · 0 straight", 50, 0, 1), range("quantise", "Rec quantise"), range("human", "Timing ms", 50, 0, 1), range("variation", "Velocity"), range("pad.groove", "Pad groove"))}
-${row(select("feel", "Feel"), select("division", "Swing grid"), select("sub", "Repeat"), btn("half", "½ BPM"), btn("twice", "2× BPM"), btn("count", "Count in"), btn("correct", "Quantise hits"), btn("loopMute", "Mute loop"), btn("loopSolo", "Solo loop"))}
+${row(select("feel", "Feel"), select("division", "Swing grid"), select("sub", "Repeat"), btn("half", "½ BPM"), btn("twice", "2× BPM"), btn("count", "Count in"), select("lead", "Count bars"), btn("correct", "Quantise hits"), btn("loopMute", "Mute loop"), btn("loopSolo", "Solo loop"))}
 ${row(select("keys", "Keys"), '<label>Bottom row first<input id="sp-map" maxlength="16"></label>', btn("map", "Map keys"))}
-<p>Hold Shift for soft hits. Use [ and ] for tempo. Backquote opens or hides the machine.</p>
+${row(select("takeBars", "Take length in bars"), btn("take", "Replace pattern and record"))}
+<p>During playback, a take starts on the next bar. Recording ends after the selected length. Use Overdub to add hits.</p>
+<p>Hold Shift for soft hits. Some keyboards miss simultaneous keys. Use [ and ] for tempo. Backquote opens or hides the machine.</p>
 </div>
 <div class="sp-page" data-page="fx" hidden>
 ${row(select("bus", "Output"), btn("latch"), btn("clean"))}
@@ -58,8 +60,10 @@ ${row(select("winner", "On a wheel win"), btn("wheel", "Run draw"))}</div>
 <div class="sp-page" data-page="beats" hidden>
 ${row('<label>Beat name<input id="sp-name" maxlength="48" placeholder="Friday Night Chaos"></label>', btn("save", "Save copy"), select("saved", "Saved here"))}
 ${row(btn("load"), btn("rename"), btn("delete"), btn("bookmark", "★ Beat"), btn("wav", "WAV"), btn("stem", "Pad WAV"), btn("mid", "MIDI"), btn("json", "Project"), btn("bundle", "With samples"), btn("share", "Copy link"))}
-<label>Import project<input id="sp-import" type="file" accept=".json"></label>
-<p>Links leave out local samples. Save a copy with samples to move your sounds.</p>
+${row(btn("drums", "Drums WAV"), btn("bandOnly", "Backing WAV"), select("rate", "Hz"), select("bits", "Bits"), '<label><input type="checkbox" id="sp-tail">3s tail</label>')}
+${row(select("personal", "My kits"), btn("storeKit", "Save kit"), btn("useKit", "Load kit"), btn("portable", "Kit file"))}
+<p id="sp-memory"></p><label>Import project<input id="sp-import" type="file" accept=".json"></label>
+<p>Save kit uses Beat name. Import a kit file to change sounds and keep your pattern. Links leave out local samples. Save a copy with samples to move your sounds.</p>
 ${row(btn("offline", "Install offline"), btn("remove", "Remove offline copy"), btn("recover", "Recover previous beat"))}</div>
 <div class="sp-page" data-page="library" hidden>
 ${row('<label>Search<input type="search" id="sp-search"></label>', select("filter", "Show"), select("matches", "Presets"))}
@@ -69,6 +73,8 @@ ${row(select("finish", "Finish"))}</div>
 <div class="sp-page" data-page="live" hidden>
 ${row(btn("compact"), btn("full", "Fullscreen"), btn("stream", "Stream"), btn("overlay", "Silent follower"), btn("fade", "Fade out · 8s"))}
 ${row(select("scene", "Mix scene"), btn("stash", "Store scene"), btn("recall", "Recall scene"))}
+${row(range("talkLevel", "Talk level"), range("talkFade", "Fade seconds", 5, 0.05, 0.05), select("busSolo", "Solo"))}
+<p>Talk lowers the mix until you press Restore. The meter shows the instrument output. Check external tracks separately.</p>
 <p>Store the pattern, pad mix, effect and master level. Recall uses the switch timing in Steps.</p>
 <p>Capture the follower window in OBS. Keep audio on this tab. Press backquote to return from the wheel.</p></div>
 <div class="sp-page" data-page="midi" hidden>

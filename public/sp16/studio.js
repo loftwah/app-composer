@@ -1,9 +1,13 @@
+import { bindPads } from "./input.js";
+import { mountPlay } from "./play.js";
+import { liveMix } from "./live.js";
 import { backing } from "./backing.js";
 import { jam } from "./jam.js";
 import { Engine, feels } from "./audio.js";
 import { kits, presets } from "./library.js";
 import { mountBridge } from "./bridge.js";
 import {
+  blank,
   makePad,
   pattern,
   fresh,
@@ -35,7 +39,22 @@ export async function mount(host) {
   const style = document.createElement("link");
   style.rel = "stylesheet";
   style.href = "/sp16/studio.css";
-  document.head.append(style);
+  const extra = style.cloneNode();
+  extra.href = "/sp16/play.css";
+  if (typeof SP16_STYLES !== "undefined") {
+    style.integrity = SP16_STYLES["studio.css"];
+    extra.integrity = SP16_STYLES["play.css"];
+    const ready = [style, extra].map(
+      (sheet) =>
+        new Promise((resolve, reject) => {
+          sheet.onload = resolve;
+          sheet.onerror = () =>
+            reject(Error("Instrument update in progress. Refresh Spin."));
+        }),
+    );
+    document.head.append(style, extra);
+    await Promise.all(ready);
+  } else document.head.append(style, extra);
   root.innerHTML = panel;
   const dock = document.createElement("div");
   dock.id = "sp-dock";
@@ -86,6 +105,7 @@ export async function mount(host) {
     page = "pads",
     rec = "",
     count = false,
+    stopRecAt = Infinity,
     levels = false,
     repeat = false,
     latch = true,
@@ -101,20 +121,34 @@ export async function mount(host) {
     queue = [],
     taps = [],
     loaded = new Map(),
-    held = new Map(),
     undo = [],
     redo = [],
     manual = [];
   const brush = { velocity: 0.9, chance: 1, repeat: 1, offset: 0 };
   const track = () => p.patterns[p.pattern],
     pad = () => p.pads[sel];
+  const kitLabel = () =>
+    p.pads.some((d) => d.id.startsWith("user-"))
+      ? "Local kit"
+      : kits[p.kit].name;
   const state = () => ({
     bpm: p.bpm,
     swing: p.swing,
     pattern: p.pattern,
     playing: audio.playing,
     volume: p.volume,
-    kit: kits[p.kit].name,
+    drums: p.drumVolume,
+    click: p.clickVolume,
+    band: p.bandVolume,
+    talk: live.talking,
+    soloBus: audio.solo,
+    metronome: p.metro,
+    countBars: count ? +val("lead") : 0,
+    loopMuted: p.loopMute,
+    absolute: audio.absolute,
+    step: audio.step,
+    section: [p.bandStart, p.bandBars],
+    kit: kitLabel(),
     groove: presets[p.preset].name,
     effect: p.effect,
     recording: rec,
@@ -128,11 +162,16 @@ export async function mount(host) {
     groove: backing[p.backing]?.title ?? presets[p.preset].name,
     winner,
   }));
-  const { stop: stopJam, level: jamLevel } = jam(
+  const {
+    stop: stopJam,
+    level: jamLevel,
+    info: bandInfo,
+  } = jam(
     q("[data-page=jam]"),
     (bpm) => {
       if (bpm) snapshot();
       if (p.backing >= 0) {
+        p.loopMute = false;
         p.backing = -1;
         audio.mix();
       }
@@ -144,6 +183,7 @@ export async function mount(host) {
     },
     msg,
   );
+  const live = liveMix(root, audio, () => p, jamLevel);
   let agentWinner = null;
   const disconnect = mountBridge(
     el("agent"),
@@ -176,6 +216,66 @@ export async function mount(host) {
   );
   const pads = indices(16).map((i) => q('[data-hit="' + i + '"]')),
     steps = all("[data-step]");
+  const { release, press } = bindPads({
+    root,
+    pads,
+    read: () => p,
+    audio,
+    hit,
+    guard,
+    select,
+    importFiles,
+    repeat: () => repeat,
+    latch: () => latch,
+    endPaint: () => {
+      painting = null;
+    },
+    execute,
+    hide,
+    fx,
+    changed,
+  });
+  const coach = mountPlay({
+    root,
+    audio,
+    halt,
+    read: () => p,
+    brush,
+    snapshot,
+    changed,
+    msg,
+    clearEdit: () => {
+      stepEdit = null;
+    },
+  });
+  options(
+    "busSolo",
+    ["Full mix", "Drums", "Click", "Backing"],
+    ["", "drumVolume", "clickVolume", "bandVolume"],
+  );
+  choice("lead", [1, 2, 4]);
+  choice("takeBars", [1, 2, 4, 8]);
+  set("takeBars", 8);
+  choice("zoom", [1, 2, 4, 8, 16, 32]);
+  choice("rate", [44100, 48000]);
+  choice("bits", [16, 24]);
+  let shownBand = -1;
+  function section(index, reset = false) {
+    const total = backing[index].bars.length;
+    bandInfo(index);
+    if (reset || shownBand !== index) {
+      set("bandStart", p.backing === index ? p.bandStart + 1 : 1);
+      set("bandBars", p.backing === index && p.bandBars ? p.bandBars : total);
+      shownBand = index;
+    }
+  }
+  function readSection(index) {
+    const total = backing[index].bars.length;
+    p.bandStart = clamp(Math.round(+val("bandStart")) - 1, 0, total - 1);
+    const length = clamp(Math.round(+val("bandBars")), 1, total - p.bandStart);
+    p.bandBars = length === total ? 0 : length;
+    section(index, true);
+  }
   options(
     "feel",
     feels.map((f) => f[0]),
@@ -258,6 +358,8 @@ export async function mount(host) {
   }
   function restore(next) {
     p = next;
+    shownBand = -1;
+    stopRecAt = Infinity;
     bar = 0;
     stepEdit = null;
     queue = [];
@@ -280,6 +382,7 @@ export async function mount(host) {
     draw();
   }
   function hide() {
+    coach.stop();
     release();
     if (document.fullscreenElement === document.documentElement)
       document.exitFullscreen().catch(msg);
@@ -314,6 +417,7 @@ export async function mount(host) {
       );
     }
     if (page === "edit") wave();
+    coach.view(v);
   }
   function lcd() {
     if (!dock.hidden)
@@ -322,7 +426,7 @@ export async function mount(host) {
         : "SP-16";
     const [a, b, c] = el("lcd").children;
     text(a, backing[p.backing]?.title ?? presets[p.preset].name);
-    text(b, kits[p.kit].name + " / " + p.bpm + " BPM / SW " + p.swing);
+    text(b, kitLabel() + " / " + p.bpm + " BPM / SW " + p.swing);
     c.textContent = [
       rec || (audio.playing ? "PLAY" : "STOP"),
       letters[p.pattern],
@@ -340,15 +444,14 @@ export async function mount(host) {
     node.value = obj[key];
     const mute = node.parentElement.querySelector("[data-mix]");
     const next =
-      mute || (obj === p && key === "volume")
+      mute || key === "talkLevel" || key === "volume"
         ? Math.round(obj[key] * 100) + "%"
         : String(+Number(obj[key]).toFixed(3));
     if (mute) {
       mute.setAttribute("aria-pressed", String(!obj[key]));
       node.setAttribute("aria-valuetext", next);
     }
-    if (key === "bandVolume" || key === "volume")
-      jamLevel(p.volume * p.bandVolume);
+    if (key === "bandVolume" || key === "volume") live.sync();
     if (node.previousElementSibling.value !== next)
       node.previousElementSibling.value = next;
     node.parentElement.style.setProperty(
@@ -359,7 +462,10 @@ export async function mount(host) {
   function draw() {
     lcd();
     broadcast(lastStep);
-    if (p.backing >= 0) set("band", p.backing);
+    if (shownBand === -1 && p.backing >= 0) set("band", p.backing);
+    section(+val("band"));
+    live.wake();
+    coach.draw();
     on("backing", p.backing >= 0 && audio.playing);
     button("join").disabled = p.backing < 0;
     button("unplug").disabled = p.backing < 0;
@@ -490,6 +596,12 @@ export async function mount(host) {
     if (page === "edit") wave();
   }
   function tick(step, absolute) {
+    if (absolute >= stopRecAt) {
+      rec = "";
+      armed = false;
+      stopRecAt = Infinity;
+      changed();
+    }
     const due = queue.filter((v) => absolute >= v.at);
     queue = queue.filter((v) => v.at === "winner" || absolute < v.at);
     for (const v of due) v.fn();
@@ -498,24 +610,35 @@ export async function mount(host) {
       rec = "DUB";
       changed();
     }
+    lastStep = step;
+    broadcast(step);
+    if (!root.open || document.hidden) return;
     if (step === 0 && p.chain.length) {
       lcd();
       drawSteps();
       for (let i = 0; i < 4; i++) on("p" + i, i === p.pattern);
     }
-    lastStep = step;
     const marker = el("lcd").lastChild;
     marker.textContent =
       step < 0
         ? "IN " + -step
         : [
-            1 + Math.floor((p.backing >= 0 ? absolute % 128 : step) / 16),
+            1 +
+              Math.floor(
+                (p.backing >= 0
+                  ? p.bandStart * 16 +
+                    (absolute %
+                      (16 *
+                        (p.bandBars ||
+                          backing[p.backing].bars.length - p.bandStart)))
+                  : step) / 16,
+              ),
             1 + Math.floor((step % 16) / 4),
             1 + (step % 4),
           ].join(".");
     for (let i = 0; i < 16; i++)
       steps[i].classList.toggle("cursor", bar * 16 + i === step);
-    broadcast(step);
+    coach.tick(step, absolute);
   }
   function schedule(label, fn, when = "now", bars = 1, agent = false) {
     if (when === "winner") {
@@ -589,6 +712,8 @@ export async function mount(host) {
       );
   }
   function halt() {
+    coach.stop(true);
+    stopRecAt = Infinity;
     audio.stop();
     queue = [];
     rec = "";
@@ -599,12 +724,14 @@ export async function mount(host) {
     el("lcd").lastChild.textContent = "";
   }
   function startRec(mode) {
+    stopRecAt = Infinity;
     if (rec === mode) {
       rec = "";
       armed = false;
       return;
     }
     snapshot();
+    p.chain = [];
     rec = mode;
     armed = !audio.playing && !count;
     if (p.backing >= 0) p.loopMute = false;
@@ -612,7 +739,7 @@ export async function mount(host) {
       protect();
       track().hits = [];
     }
-    if (count && !audio.playing) audio.play(16);
+    if (count && !audio.playing) audio.play(+val("lead") * 16);
     anchor = Math.max(0, audio.absolute);
   }
   const strikeTimers = [];
@@ -622,6 +749,8 @@ export async function mount(host) {
       i = sel;
     }
     audio.hit(i, velocity, delay);
+    live.wake();
+    if (!agent) coach.hit(i, velocity, delay);
     if (!levels && !agent) select(i, true);
     const b = pads[i];
     b.style.setProperty("--strength", velocity);
@@ -650,108 +779,10 @@ export async function mount(host) {
     };
     track().hits = track().hits.filter((x) => x.pad !== i || x.step !== step);
     track().hits.push(h);
+    coach.draw();
     drawSteps();
     persist();
   }
-  function release(key) {
-    if (key === undefined) {
-      for (const k of held.keys()) release(k);
-      return;
-    }
-    clearTimeout(held.get(key));
-    held.delete(key);
-  }
-  function press(i, key, v) {
-    if (held.has(key)) return;
-    hit(i, v);
-    held.set(key, null);
-    if (!repeat) return;
-    let next = audio.ctx.currentTime + 240 / p.bpm / p.repeat;
-    const pulse = () => {
-      if (!held.has(key) || !repeat) return;
-      const now = audio.ctx.currentTime;
-      if (now >= next - 0.024) {
-        if (now - next < 0.05) hit(i, v, false, Math.max(0, next - now));
-        next = Math.max(next, now - 0.05) + 240 / p.bpm / p.repeat;
-      }
-      held.set(key, setTimeout(pulse, clamp((next - now) * 1000 - 22, 5, 80)));
-    };
-    pulse();
-  }
-  for (const [i, b] of pads.entries()) {
-    b.onpointerdown = (e) => {
-      if (e.button === 0) {
-        e.preventDefault();
-        b.setPointerCapture(e.pointerId);
-        press(i, e.pointerId, e.shiftKey ? 0.42 : 1);
-      }
-    };
-    b.onclick = (e) => {
-      if (!e.detail) hit(i);
-    };
-    b.ondragover = (e) => e.preventDefault();
-    b.ondrop = guard((e) => {
-      e.preventDefault();
-      select(i);
-      return importAudio(e.dataTransfer.files[0]);
-    });
-  }
-  window.addEventListener("blur", () => {
-    release();
-    if (!latch) fx("clean");
-  });
-  window.addEventListener("keyup", (e) => release(e.code));
-  for (const type of ["pointerup", "pointercancel"])
-    window.addEventListener(type, (e) => {
-      release(e.pointerId);
-      painting = null;
-    });
-  window.addEventListener(
-    "keydown",
-    (e) => {
-      if (e.code === "Escape" && e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        execute({ action: "panic" });
-        return;
-      }
-      if (e.code === "Escape" && root.open && !e.shiftKey) {
-        hide();
-        return;
-      }
-      if (
-        !root.open ||
-        e.isComposing ||
-        e.metaKey ||
-        e.altKey ||
-        e.ctrlKey ||
-        e.target.closest(
-          "textarea,select,input:not([type=range]),[contenteditable]",
-        )
-      )
-        return;
-      const key = e.code.replace(/^(Digit|Key)/, "").replace("Semicolon", ";");
-      const i = key.length === 1 ? p.keys.indexOf(key) : -1;
-      if (i >= 0) {
-        e.preventDefault();
-        if (!e.repeat) press(i, e.code, e.shiftKey ? 0.42 : 1);
-      } else if (["BracketLeft", "BracketRight"].includes(e.code)) {
-        p.bpm = clamp(
-          p.bpm + (e.code === "BracketLeft" ? -1 : 1) * (e.shiftKey ? 5 : 1),
-          40,
-          240,
-        );
-        changed();
-      } else if (
-        e.code === "Space" &&
-        !e.repeat &&
-        !e.target.closest("button")
-      ) {
-        e.preventDefault();
-        execute({ action: audio.playing ? "stop" : "play" });
-      }
-    },
-    true,
-  );
   function fill(delay = 0) {
     for (let i = 0; i < 6; i++)
       audio.hit(1, 0.45 + i * 0.09, delay + (i * 10) / p.bpm);
@@ -761,6 +792,10 @@ export async function mount(host) {
     fromAgent = false,
   ) {
     if (
+      (action === "backing" &&
+        value !== undefined &&
+        value !== -1 &&
+        !backing[value]) ||
       (action === "kit" && !kits[value]) ||
       (["groove", "preset"].includes(action) && !presets[value])
     )
@@ -768,9 +803,105 @@ export async function mount(host) {
     if (when && when !== "now" && !["pattern", "fill"].includes(action)) {
       const run = () =>
         execute({ action, value, pad: i, seconds }, fromAgent).catch(msg);
-      return schedule(action, run, when, bars, fromAgent) ?? state();
+      return (
+        schedule(
+          action === "mute" ? "Mute " + i : action,
+          run,
+          when,
+          bars,
+          fromAgent,
+        ) ?? state()
+      );
     }
     switch (action) {
+      case "local_kit": {
+        const kit = await store("kit/" + value);
+        if (!kit) throw Error("Save that kit locally in My beats first.");
+        await useKit(kit);
+        break;
+      }
+      case "backings":
+        return backing.map(({ title, bpm, key, style, tip, bars }, index) => ({
+          title,
+          bpm,
+          key,
+          style,
+          tip,
+          index,
+          bars: bars.length,
+        }));
+      case "cancel":
+        queue = queue.filter((v) => !v.agent);
+        break;
+      case "talk":
+        live.talk(value === undefined ? !live.talking : !!value);
+        break;
+      case "drums":
+      case "click":
+      case "band":
+        p[
+          { drums: "drumVolume", click: "clickVolume", band: "bandVolume" }[
+            action
+          ]
+        ] = value;
+        audio.mix();
+        break;
+      case "metronome":
+        p.metro = !!value;
+        break;
+      case "count_in":
+        count = !!value;
+        if (count) set("lead", value);
+        break;
+      case "loop":
+        p.loopMute = !value;
+        break;
+      case "backing":
+        if (value === undefined) value = +val("band");
+        snapshot();
+        stopJam();
+        p.backing = value;
+        if (value >= 0) {
+          if (fromAgent) {
+            p.bandStart = p.bandBars = 0;
+            set("band", value);
+            section(value, true);
+          } else readSection(value);
+          p.bpm = backing[value].bpm;
+          p.loopMute = true;
+          p.loopSolo = false;
+        } else p.loopMute = false;
+        audio.mix();
+        if (value >= 0) audio.play();
+        break;
+      case "take": {
+        if (rec) throw Error("Finish the current recording first.");
+        if (queue.some((v) => v.label === "Take"))
+          throw Error("A recording is already queued.");
+        const begin = () => {
+          if (rec) return;
+          startRec("REC");
+          track().length = 16 * value;
+          bar = 0;
+          stepEdit = null;
+          const start = audio.playing ? Math.max(0, audio.absolute) : 0;
+          stopRecAt = start + 16 * value;
+          if (!audio.playing) {
+            armed = false;
+            audio.play();
+          } else if (audio.absolute >= 0) audio.jump(p.pattern);
+          changed();
+        };
+        return (
+          schedule(
+            "Take",
+            begin,
+            audio.playing ? "bar" : "now",
+            1,
+            fromAgent,
+          ) ?? state()
+        );
+      }
       case "state":
         return state();
       case "get_mix":
@@ -814,8 +945,9 @@ export async function mount(host) {
         break;
       case "export":
         download(
-          value === "wav" ? await audio.exportWav() : audio.exportMidi(),
-          value === "wav" ? "wav" : "mid",
+          value !== "midi" ? await audio.exportWav(value) : audio.exportMidi(),
+          value !== "midi" ? "wav" : "mid",
+          value,
         );
         break;
       case "kits":
@@ -845,6 +977,9 @@ export async function mount(host) {
         stopJam();
         halt();
         audio.panic();
+        live.clear();
+        live.solo("");
+        live.talk(false);
         host.stop();
         if (!fromAgent) disconnect();
         break;
@@ -872,6 +1007,7 @@ export async function mount(host) {
       case "fade":
         p.volume = value;
         audio.mix(seconds || 0);
+        live.sync(seconds || 0);
         break;
       case "hit":
         hit(i, value, true);
@@ -1042,6 +1178,21 @@ export async function mount(host) {
       changed();
     };
   for (const node of all("[data-var]")) {
+    node.ondblclick = () => {
+      const defaults = {
+        volume: 0.55,
+        drumVolume: 1,
+        clickVolume: 0.5,
+        bandVolume: 0.55,
+        "pad.volume": 0.85,
+        talkLevel: 0.22,
+        talkFade: 0.35,
+      };
+      if (!Object.hasOwn(defaults, node.dataset.var)) return;
+      snapshot();
+      node.value = defaults[node.dataset.var];
+      node.oninput();
+    };
     node.onpointerdown = () => snapshot();
     node.oninput = () => {
       const [obj, k] = variable(node.dataset.var);
@@ -1049,6 +1200,7 @@ export async function mount(host) {
       if (k === "start") v = Math.min(pad().end - 0.001, v);
       if (k === "end") v = Math.max(pad().start + 0.001, v);
       obj[k] = v;
+      if (live.talking && k === "talkLevel") live.talk(true);
       if (obj === brush && stepEdit) {
         stepEdit[k] = v;
         drawSteps();
@@ -1196,40 +1348,77 @@ export async function mount(host) {
     audio.mix();
     changed();
   }
+  let waveWindow = [0, 1];
+  bind("zoom", wave);
   function wave() {
     const c = el("wave"),
       ctx = c.getContext("2d"),
-      data = audio.peaks(pad().id);
+      zoom = +val("zoom") || 1;
+    const left = Math.min(1 - 1 / zoom, Math.max(0, pad().start - 0.05 / zoom));
+    waveWindow = [left, 1 / zoom];
+    const data = audio.peaks(pad().id, left, 1 / zoom);
     ctx.clearRect(0, 0, 512, 74);
     data.forEach((v, i) => {
       ctx.fillStyle =
-        i / 256 < pad().start || i / 256 > pad().end ? "#456" : "#79eeec";
+        left + i / (256 * zoom) < pad().start ||
+        left + i / (256 * zoom) > pad().end
+          ? "#456"
+          : "#79eeec";
       ctx.fillRect(i * 2, 37 - v * 35, 2, Math.max(1, 70 * v));
     });
     ctx.fillStyle = "#ff735d";
-    for (const x of manual) ctx.fillRect(x * 512, 0, 2, 74);
+    for (const x of manual) ctx.fillRect((x - left) * zoom * 512, 0, 2, 74);
+    ctx.fillStyle = "#ffca65";
+    for (const edge of [pad().start, pad().end])
+      ctx.fillRect((edge - left) * zoom * 511, 0, 1, 74);
   }
   el("wave").onclick = (e) => {
     if (val("slice") === "Manual" && manual.length < 15) {
-      manual.push(e.offsetX / el("wave").clientWidth);
+      manual.push(
+        waveWindow[0] + (waveWindow[1] * e.offsetX) / el("wave").clientWidth,
+      );
       wave();
     }
   };
-  async function importAudio(file) {
-    if (!file || file.size > 32 * 1024 * 1024 || pad().lock)
-      throw Error("Choose an unlocked pad and audio up to 32 MB");
-    const i = sel,
-      id = "user-" + crypto.randomUUID(),
-      buf = await file.arrayBuffer();
-    const stats = await audio.addSample(id, buf);
-    await store(id, buf);
-    loaded.set(id, stats);
+  async function useKit(kit) {
+    validate(kit);
+    await (await import("./samples.js")).hydrate(kit, audio, loaded, msg);
+    if ([...sampleIds(kit)].some((id) => !loaded.has(id)))
+      throw Error("Restore the missing kit samples before loading this kit.");
     snapshot();
-    p.pads[i] = makePad({ id, name: file.name.slice(0, 48) }, i);
-    manual = [];
-    select(i);
-    viewPage("edit");
+    const { pads, bank, bankB, kit: index } = kit;
+    Object.assign(p, { pads, bank, bankB, kit: index });
+    select(0);
     changed();
+  }
+  let importing = false;
+  async function importFiles(files) {
+    if (importing) throw Error("Wait for the current import.");
+    importing = true;
+    try {
+      const { mapSamples } = await import("./samples.js");
+      const project = p;
+      const assigned = await mapSamples(
+        Array.from(files),
+        p.pads,
+        sel,
+        audio,
+        loaded,
+      );
+      if (p !== project)
+        throw Error("Project changed. Import the samples again.");
+      snapshot();
+      for (const { index, pad } of assigned) p.pads[index] = pad;
+      manual = [];
+      select(assigned[0].index);
+      viewPage("edit");
+      changed();
+      if (assigned.length > 1)
+        msg("Loaded " + assigned.length + " pads. Save a kit under My beats.");
+    } finally {
+      importing = false;
+      el("file").value = "";
+    }
   }
   function slice() {
     const d = pad(),
@@ -1263,15 +1452,29 @@ export async function mount(host) {
     );
     manual = [];
   }
-  function download(blob, ext) {
+  function download(blob, ext, suffix = "") {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = (val("name").trim() || "SP-16") + "." + ext;
+    a.download =
+      (val("name").trim() || "SP-16") +
+      (suffix ? "-" + suffix : "") +
+      "." +
+      ext;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   }
   async function saved() {
-    const names = (await store())
+    const keys = await store();
+    el("memory").textContent =
+      keys.filter((key) => key.startsWith("user-")).length +
+      " local sample files · " +
+      Math.ceil(audio.samples.customBytes / 1048576) +
+      " of 96 MiB decoded";
+    const personal = keys
+      .filter((k) => k.startsWith("kit/"))
+      .map((k) => k.slice(4));
+    options("personal", personal, personal);
+    const names = keys
       .filter((k) => k.startsWith("beat/"))
       .map((k) => k.slice(5));
     const favs = (await store("stars")) || [],
@@ -1316,12 +1519,33 @@ export async function mount(host) {
   function bind(k, fn) {
     el(k).onchange = guard(fn);
   }
-  bind("file", () => importAudio(el("file").files[0]));
-  bind("import", async () =>
-    openProject(
-      await (await import("./samples.js")).importProject(el("import").files[0]),
-    ),
-  );
+  bind("file", () => importFiles(el("file").files));
+  bind("band", () => section(+val("band"), true));
+  bind("busSolo", () => {
+    live.solo(val("busSolo"));
+    broadcast(lastStep);
+  });
+  for (const field of ["bandStart", "bandBars"])
+    bind(field, () => {
+      if (+val("band") === p.backing) {
+        snapshot();
+        readSection(p.backing);
+        changed();
+      }
+    });
+  bind("import", async () => {
+    const file = el("import").files[0];
+    if (!file) return;
+    let kitOnly = false;
+    const next = await (
+      await import("./samples.js")
+    ).importProject(file, () => {
+      kitOnly = true;
+    });
+    if (kitOnly) await useKit(next);
+    else await openProject(next);
+    el("import").value = "";
+  });
   bind("seed", () => {
     p.seed = Number(val("seed")) >>> 0;
     changed();
@@ -1430,17 +1654,48 @@ export async function mount(host) {
       const t = track(),
         dest = +val("target");
       switch (a) {
-        case "backing": {
-          const index = +val("band");
+        case "take":
+          return execute({ action: "take", value: +val("takeBars") });
+        case "backing":
+          return execute({ action: "backing" });
+        case "zero": {
+          const { snapEdges } = await import("./samples.js");
           snapshot();
-          stopJam();
-          p.backing = index;
-          p.bpm = backing[index].bpm;
-          p.loopMute = true;
-          p.loopSolo = false;
-          audio.mix();
-          audio.play();
+          snapEdges(audio, pad());
           break;
+        }
+        case "useKit": {
+          const kit = await store("kit/" + val("personal"));
+          if (!kit) throw Error("Save a kit first.");
+          await useKit(kit);
+          break;
+        }
+        case "storeKit":
+        case "portable": {
+          const kit = {
+            ...fresh(),
+            pads: p.pads,
+            kit: p.kit,
+            bank: p.bank,
+            bankB: p.bankB,
+            patterns: [blank(), blank(), blank(), blank()],
+          };
+          if (a === "portable") {
+            download(
+              await (await import("./samples.js")).bundle(kit, true),
+              "json",
+              "kit",
+            );
+            return;
+          }
+          const name = val("name").trim();
+          if (!name || (await store("kit/" + name)))
+            throw Error("Enter an unused kit name in Beat name.");
+          await store("kit/" + name, validate(kit));
+          await saved();
+          set("personal", name);
+          msg("Saved " + name);
+          return;
         }
         case "join":
           p.loopMute = !p.loopMute;
@@ -1646,10 +1901,18 @@ export async function mount(host) {
           break;
         }
         case "wav":
+        case "drums":
+        case "bandOnly":
         case "stem":
           download(
-            await audio.exportWav(a === "stem" ? sel : undefined),
+            await audio.exportWav(
+              a === "stem" ? sel : a === "bandOnly" ? "band" : a,
+              +val("rate"),
+              +val("bits"),
+              el("tail").checked,
+            ),
             "wav",
+            a === "wav" ? "" : a,
           );
           return;
         case "mid":
@@ -1815,6 +2078,7 @@ export async function mount(host) {
   }
   window.addEventListener("pagehide", () => {
     if (saveTimer) flush();
+    stopJam();
     audio.panic();
     disconnect();
   });

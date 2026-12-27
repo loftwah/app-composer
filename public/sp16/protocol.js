@@ -1,8 +1,25 @@
 // Both ends enforce this contract. No command can supply a URL or file path.
 export const commands = {
-  read: ["state", "get_pattern", "get_mix", "kits", "presets", "disconnect"],
+  read: [
+    "state",
+    "get_pattern",
+    "get_mix",
+    "backings",
+    "kits",
+    "presets",
+    "disconnect",
+  ],
   perform: [
     "open",
+    "talk",
+    "band",
+    "click",
+    "drums",
+    "backing",
+    "metronome",
+    "count_in",
+    "loop",
+    "cancel",
     "hide",
     "play",
     "stop",
@@ -24,6 +41,8 @@ export const commands = {
   wheel: ["wheel", "winner"],
   edit: [
     "set_step",
+    "take",
+    "local_kit",
     "spin_music",
     "kit",
     "preset",
@@ -51,6 +70,13 @@ export function validCommand(cmd) {
   if (
     [
       "pattern",
+      "band",
+      "click",
+      "drums",
+      "backing",
+      "talk",
+      "loop",
+      "mute",
       "fill",
       "effect",
       "groove",
@@ -84,6 +110,20 @@ export function validCommand(cmd) {
     if (!index(pad, 15)) return false;
   }
   const values = {
+    talk: index(value, 1),
+    loop: index(value, 1),
+    metronome: index(value, 1),
+    band: range(value, 0, 1),
+    click: range(value, 0, 1),
+    drums: range(value, 0, 1),
+    backing: value === -1 || index(value, 1023),
+    count_in: [0, 1, 2, 4].includes(value),
+    take: [1, 2, 4, 8].includes(value),
+    local_kit:
+      typeof value === "string" &&
+      value.length <= 48 &&
+      !/\p{Cc}/u.test(value) &&
+      !!value.trim(),
     pattern: index(value, 3),
     winner: value === -1 || index(value, 15),
     set_step: range(value, 0, 1),
@@ -91,7 +131,7 @@ export function validCommand(cmd) {
     mode: ["cut", "layer"].includes(value),
     mute: index(value, 1),
     solo: index(value, 1),
-    export: ["wav", "midi"].includes(value),
+    export: ["wav", "drums", "band", "midi"].includes(value),
     spin_music: [
       "Everything",
       "Kit",

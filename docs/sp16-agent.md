@@ -54,4 +54,33 @@ The integrated Chromium and WebKit checks used separate browser contexts for a p
 
 Use `get_pattern` to read the current steps and `get_mix` for pad levels. Under edit access, `set_step` takes zero-based `step`, `pad` and velocity in `value`. Zero erases that cell. Try `spin_music` with `value` set to `Funkier` and `when` set to `bar`. Use `next` for a pattern boundary or `winner` for a completed draw. Pausing or disconnecting drops pending agent requests. To play a winner sound once, queue a fill with `when` set to `winner`. The separate `winner` setting stays active until changed or set to -1.
 
-With the download grant, the `export` command starts a WAV or MIDI download in the paired browser. Pass `wav` or `midi` in `value`. The server receives no file contents.
+With the download grant, the `export` command starts a WAV or MIDI download in the paired browser. Pass `wav`, `drums`, `band` or `midi` in `value`. The server receives no file contents.
+
+## Rehearse an eight-bar take
+
+With Performance and Edit enabled, ask for the backing catalogue. Choose **Left on Bell Street**, a dusty soul part at 93 BPM. Use an empty pattern or save a copy before a take. A take replaces the selected pattern, clears the song order and leaves playback running for overdubs. If the transport is running, it starts on the next bar. Stop first for a count-in.
+
+```jsonl
+{"session":"SESSION","id":"catalogue","action":"backings"}
+{"session":"SESSION","id":"soul","action":"backing","value":3}
+{"session":"SESSION","id":"balance","action":"band","value":0.44}
+{"session":"SESSION","id":"pulse","action":"click","value":0.2}
+{"session":"SESSION","id":"ready","action":"stop"}
+{"session":"SESSION","id":"lead","action":"count_in","value":2}
+{"session":"SESSION","id":"eight","action":"take","value":8}
+```
+
+Wait for the performance to finish before starting an overdub. Read **state** to check recording, position, queue and levels. For a private kit, enter a name under **My beats**, choose **Save kit** and pass that exact name to **local_kit** with Edit enabled. The agent cannot browse your recordings. To keep the beat but change the sounds, import a **Kit file**.
+
+```jsonl
+{"session":"SESSION","id":"mic","action":"talk","value":1}
+{"session":"SESSION","id":"music","action":"talk","value":0,"when":"bar"}
+{"session":"SESSION","id":"cancel","action":"cancel"}
+{"session":"SESSION","id":"restore","action":"talk","value":0}
+{"session":"SESSION","id":"parts","action":"export","value":"drums"}
+{"session":"SESSION","id":"mix","action":"export","value":"wav"}
+```
+
+Cancel removes pending agent changes. It cannot reverse a change that already played. Wait for each download before requesting another. The download grant also permits **band** for the in-app backing and **midi** for the beat. Talk and bus solo only affect monitoring. Click, external players and raw sample files stay out of WAV downloads. A played sample is audible in the render.
+
+For offline use, choose **Install offline** under **My beats** in Spin. The standalone player keeps that copy until you install again. Refresh between sets. An active performance keeps its loaded code.

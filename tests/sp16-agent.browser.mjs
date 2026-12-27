@@ -175,6 +175,37 @@ try {
           return out.result;
         };
         await wait(1050);
+        const tracks = await command("backings");
+        assert.ok(tracks.length >= 24 && tracks[3].bpm === 93);
+        await command("backing", { value: 3 });
+        await command("band", { value: 0.44 });
+        await command("click", { value: 0.18 });
+        await command("count_in", { value: 2 });
+        const readPeak = async () => {
+          await page.evaluate(() => (window.peak = 0));
+          await wait(1100);
+          return page.evaluate(() => window.peak);
+        };
+        const loud = await readPeak();
+        await command("talk", { value: 1 });
+        await wait(450);
+        const quiet = await readPeak();
+        await command("talk", { value: 0 });
+        await wait(450);
+        const restored = await readPeak();
+        console.log(engine, { loud, quiet, restored });
+        assert.ok(quiet > 0 && quiet < loud * 0.6 && restored > quiet * 1.5);
+        assert.equal(
+          await page.locator('[data-var="bandVolume"]').inputValue(),
+          "0.44",
+        );
+        await command("loop", { when: "bars", bars: 8, value: 1 }, "queued");
+        await command("cancel");
+        assert.equal((await command("state")).queued.length, 0);
+        await command("backing", { value: -1 });
+        await command("stop");
+        await command("count_in", { value: 0 });
+        await command("tempo", { value: 174 });
         await command("set_step", { pad: 2, step: 3, value: 0.54 });
         assert.ok(
           (await command("get_pattern")).hits.some(
