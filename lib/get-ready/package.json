@@ -40,6 +40,7 @@
     "cli.mjs",
     "engine.mjs",
     "index.mjs",
+    "index.d.mts",
     "inspect.mjs",
     "provider.mjs",
     "local-checks.mjs",

@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {packageGetReady,writePackageArtifact,assertReleasePackage} from '../scripts/package-get-ready.mjs';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 
 test('release archive installs independently, retains exact input provenance and excludes private files/lifecycle/dependencies',()=>{
  const root=mkdtempSync(join(tmpdir(),'composer-package-test-'));
@@ -71,4 +71,94 @@ test('linked source and output ancestors cannot redirect a package below the tru
   const owner=join(root,'owner');mkdirSync(join(owner,'downloads'),{recursive:true});const publicPath=join(root,'public');symlinkSync(owner,publicPath);assert.throws(()=>writePackageArtifact(join(publicPath,'downloads/get-ready-core.tgz'),'replacement',{boundary:root}),/directory must not be linked/);assert.equal(existsSync(join(owner,'downloads/get-ready-core.tgz')),false);
   cpSync('lib/get-ready',join(owner,'get-ready'),{recursive:true});const library=join(root,'lib');symlinkSync(owner,library);assert.throws(()=>packageGetReady({directory:join(library,'get-ready'),sourceBoundary:root,destination:join(root,'out'),destinationBoundary:root}),/directory must not be linked/);assert.equal(existsSync(join(root,'out/get-ready-core.tgz')),false);
  }finally{rmSync(root,{recursive:true});}
+});
+
+test("strict consumers resolve the public API from the archive without installing a compiler", () => {
+  const root = mkdtempSync(join(tmpdir(), "composer-package-types-"));
+  try {
+    const destination = join(root, "output");
+    packageGetReady({ destinationBoundary: root, destination });
+    const cwd = join(root, "consumer");
+    mkdirSync(cwd);
+    const env = {
+      PATH: process.env.PATH,
+      HOME: root,
+      TMPDIR: root,
+      NPM_CONFIG_CACHE: join(root, "cache"),
+      NPM_CONFIG_USERCONFIG: join(root, "npm-user"),
+      NPM_CONFIG_GLOBALCONFIG: join(root, "npm-global"),
+    };
+    execFileSync(
+      "npm",
+      [
+        "install",
+        "--offline",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--package-lock=false",
+        join(destination, "get-ready-core.tgz"),
+      ],
+      { cwd, env, stdio: "pipe" },
+    );
+    const installed = join(cwd, "node_modules/@loftwah/get-ready");
+    const manifest = JSON.parse(readFileSync(join(installed, "package.json")));
+    const probes = Object.keys(manifest.exports).map((key, i) => {
+      const specifier = manifest.name + key.slice(1);
+      const keys = execFileSync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          `console.log(JSON.stringify(Object.keys(await import(${JSON.stringify(specifier)}))))`,
+        ],
+        { cwd, env, encoding: "utf8" },
+      );
+      return `import * as api${i} from ${JSON.stringify(specifier)};
+        type Runtime${i} = ${JSON.parse(keys)
+          .map((name) => JSON.stringify(name))
+          .join(" | ")};
+        type Types${i} = keyof typeof api${i};
+        const parity${i}: [Runtime${i}, Types${i}] extends [Types${i}, Runtime${i}] ? true : false = true;`;
+    });
+    writeFileSync(
+      join(cwd, "consumer.mts"),
+      probes.join("\n") +
+        `
+      import {recipe, createReadinessSession, inspectReadiness, runReadinessSession} from "@loftwah/get-ready";
+      const session = createReadinessSession({workspace:"."});
+      const result = await runReadinessSession(session, {
+        checks: recipe.checks.map(id => ({id, label:id, verify:async () => ({fixture:true})}))
+      });
+      const ready: boolean = inspectReadiness(result).ready;
+      // @ts-expect-error The workspace must be a path.
+      createReadinessSession({workspace:42});
+      // @ts-expect-error The authority belongs in the adapter.
+      createReadinessSession({workspace:".", token:"fixture"});
+      // @ts-expect-error Readiness is a boolean.
+      const wrong: string = inspectReadiness(result).ready;
+    `,
+    );
+    const check = spawnSync(
+      process.execPath,
+      [
+        fileURLToPath(import.meta.resolve("typescript/bin/tsc")),
+        "--ignoreConfig",
+        "--noEmit",
+        "--strict",
+        "--target",
+        "ES2023",
+        "--lib",
+        "ES2023",
+        "--module",
+        "nodenext",
+        "consumer.mts",
+      ],
+      { cwd, env, encoding: "utf8" },
+    );
+    assert.equal(check.status, 0, check.stdout + check.stderr);
+    assert(!existsSync(join(cwd, "node_modules/typescript")));
+  } finally {
+    rmSync(root, { recursive: true });
+  }
 });
