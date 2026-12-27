@@ -1,0 +1,165 @@
+---
+import loops from "../../data/drum-machine-loops.json";
+import Base from "../../layouts/Base.astro";
+import { drums, machines } from "../../lib/drum-machines.mjs";
+import { publicPageCanonical } from "../../lib/public-pages.mjs";
+
+const url = publicPageCanonical(drums.path);
+const bars = ["Kick and snare", "Closed hats", "Open hat", "Rim fill"];
+const sounds = ["Kick", "Snare", "Closed hat", "Open hat", "Rim"];
+const schema = {
+  "@context": "https://schema.org", "@type": "Article", headline: drums.title,
+  description: drums.description, mainEntityOfPage: url.href, datePublished: drums.published,
+  image: new URL(drums.cover, url).href,
+  video: machines.map(m => ({
+    "@type": "VideoObject", name: m.name + " at 92 BPM", description: m.detail,
+    thumbnailUrl: new URL(m.image, url).href, contentUrl: new URL(m.film, url).href,
+    duration: "PT22S", uploadDate: drums.published + "T00:00:00+11:00",
+  })),
+};
+---
+<Base title={drums.title + " · Loft MP-16 and Loftwah FM SP-16"} description={drums.description}
+  shareImage={drums.cover} shareWidth={1200} shareHeight={630} ogType="article"
+  shareAlt="The Loft MP-16 and Loftwah FM SP-16 drum machines.">
+  <Fragment slot="head">
+    <meta property="article:published_time" content={drums.published} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </Fragment>
+  <article>
+    <header>
+      <a href="/articles">← Articles</a> · <time datetime={drums.published}>27 December 2026</time>
+      <h1>{drums.title}</h1>
+      <p class="lead">Hit <kbd>Z</kbd> on either machine and you get a kick. Hit <kbd>C</kbd> on the MP-16 and you get a snare. Do it on the SP-16 and you’re playing the hi-hat.</p>
+      <p>Listen to <a href="#mp16">four bars on Spawn</a> at 92 BPM. Pick the same bar on <a href="#sp16">Spin</a> to hear what changes. <a href="#keys">Show me the keys</a>.</p>
+    </header>
+
+    <div class="decks">
+      {machines.map((m, index) => (
+        <section id={m.id} aria-labelledby={m.id + "-heading"}>
+          <div class="identity">
+            <h2 id={m.id + "-heading"}>{m.name}</h2>
+            <a class="button" href={m.play}>Play on {m.host} ↗</a>
+          </div>
+          <p class="spec">{m.host} · {m.kit} kit · {m.skin} skin</p>
+          <video controls playsinline preload="none" width="1280" height="850" src={m.film}
+            poster={m.image} aria-label={m.name + " demonstration at 92 BPM"} aria-describedby={m.id + "-description"}>
+            <track kind="captions" src={m.captions} srclang="en" label="English" />
+          </video>
+          <div hidden class="bars" role="group" aria-label={"Start " + m.name + " at a bar"}>
+            {bars.map((bar, i) => <button type="button" data-bar={i} aria-label={m.name + ", bar " + (i+1) + ", " + bar}><b>{i + 1}</b>{bar}</button>)}
+          </div>
+          <p id={m.id + "-description"}>{m.detail}</p>
+          <p class="loop">
+            <a href={loops[m.id as keyof typeof loops]} aria-label={"Open four-bar loop on " + m.name}>Open four-bar loop ↗</a>
+            {index === 0 ? "Choose Preview on Spawn." : "Save your beat before opening either Spin link. Then press Play."}
+          </p>
+          <div class="resources">
+            <a href={m.image} aria-label={"View " + m.name + " screenshot"}>Screenshot</a>
+            <a href={m.film} download aria-label={"Download " + m.name + " video"}>Download MP4</a>
+            <a href={"#" + m.id} data-link aria-label={"Link to the " + m.name + " demo"}>Demo link</a>
+          </div>
+          <a class="compare" href={"#" + machines[1-index].id}>Compare with {machines[1-index].name} {index ? "↑" : "↓"}</a>
+        </section>
+      ))}
+    </div>
+    <p class="source">Each clip runs through the four bars twice. The MP-16 recording comes from a Spawn preview and the SP-16 from Spin. Open a loop to edit the sequence on that machine. Listen for small timing differences between the pads in the video and the sequencer.</p>
+
+    <section id="keys" class="lesson">
+      <h2>Give the snare a bit of room</h2>
+      <p>Count “one, two, three, four” out loud. Play the kick on one and three. Answer it with the snare on two and four. Go round a few times until you can do it without looking down.</p>
+      <table>
+        <caption>Starting keys for the two kits above</caption>
+        <thead><tr><th scope="col">Sound</th><th scope="col">MP-16<br/>Classic</th><th scope="col">SP-16<br/>Grid</th></tr></thead>
+        <tbody>{sounds.map((sound, i) => <tr><th scope="row">{sound}</th>{machines.map(m => <td><kbd>{m.keys[i]}</kbd></td>)}</tr>)}</tbody>
+      </table>
+      <p>Now count “one <em>and</em> two <em>and</em> three <em>and</em> four <em>and</em>”. Tap the closed hat on every “and”. On the last one, try the open hat instead. Listen to how long it hangs over the next kick.</p>
+      <p>In the fourth bar, the last beat splits into four quick hits. Tap <strong>snare, snare, rim, snare</strong>. That’s <kbd>C</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>C</kbd> on Spawn and <kbd>X</kbd> <kbd>X</kbd> <kbd>S</kbd> <kbd>X</kbd> on Spin. Land on <kbd>Z</kbd> together.</p>
+      <h2>Keep a take</h2>
+      <p><strong>On Spawn</strong>, pick an empty track. Press <strong>Rec</strong> and <strong>Play</strong>, wait for four clicks, then play the kick and snare. Press <strong>Stop</strong>. Use <strong>Overdub</strong> to put the hats over the top. For bigger targets on a phone, tap <strong>Big Pads</strong>.</p>
+      <p><strong>On Spin</strong>, press <strong>Play</strong> to hear the loaded groove. Choose <strong>Overdub</strong> to add your part. <strong>Rec</strong> replaces the pattern, so save a copy in <strong>My beats</strong> first. Want a band to play with? <a href="https://spin.loftwah.com/?sp16=jam&band=3&skin=beatsmiff">Open Left on Bell Street</a> and choose <strong>Play drumless</strong>.</p>
+      <h2 id="share">Pass the beat around</h2>
+      <p>On the MP-16, choose <strong>Share → Sequence → Copy link</strong> for the loop. On the SP-16, choose <strong>Share → Copy beat link</strong> for the kit, skin, mix and arrangement. Both links leave out your own sample files.</p>
+      <p>Send this page instead if you want a friend to try both machines. <a href={url.href} data-link>Copy the guide link</a></p>
+      <p>Next up · <a href="/articles/protektahz-live">Play along with Protektahz Live on Spawn</a> · <a href="/play">More on Maestro</a></p>
+    </section>
+  </article>
+</Base>
+<script>
+  const videos = [...document.querySelectorAll<HTMLVideoElement>(".decks video")];
+  for (const video of videos) {
+    const group = video.parentElement!.querySelector<HTMLElement>(".bars")!;
+    const buttons = [...group.querySelectorAll("button")];
+    const barLength = 240 / 92;
+    const offset = .4;
+    group.hidden = false;
+    video.addEventListener("play", () => {
+      for (const other of videos) if (other !== video) other.pause();
+    });
+    video.addEventListener("pause", () => {
+      for (const button of buttons) button.removeAttribute("aria-current");
+    });
+    video.addEventListener("timeupdate", () => {
+      const bar = Math.floor((video.currentTime - offset) / barLength);
+      buttons.forEach((button, i) => button.setAttribute("aria-current", String(!video.paused && bar >= 0 && bar < 8 && bar % 4 === i)));
+    });
+    for (const button of buttons) button.onclick = () => {
+      video.currentTime = offset + Number(button.dataset.bar) * barLength;
+      video.play().catch(() => { if (video.paused) video.focus(); });
+    };
+  }
+  if (navigator.clipboard?.writeText) for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-link]")) {
+    if (a.hash) a.textContent = "Copy demo link";
+    const label = a.textContent;
+    const original = a.getAttribute("aria-label");
+    if (original) a.setAttribute("aria-label", original.replace("Link to", "Copy link to"));
+    let timer = 0;
+    a.addEventListener("click", async e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      try {
+        await navigator.clipboard.writeText(a.href);
+        a.textContent = "Link copied";
+        clearTimeout(timer);
+        timer = window.setTimeout(() => { a.textContent = label; }, 2200);
+      } catch {
+        window.prompt("Copy this link", a.href);
+      }
+    });
+  }
+</script>
+<style>
+  article { max-width: 1240px; margin-inline: auto; line-height: 1.55; }
+  header, .lesson { max-width: 48rem; margin-inline: auto; font-size: var(--composer-reading-size); }
+  header, .lesson, .decks section { scroll-margin-top: 1rem; }
+  header { padding-block: 1rem; }
+  time, .spec, .source { color: var(--color-muted); font-size: .94rem; }
+  h1 { font-size: clamp(2.4rem, 5.2vw, 4.35rem); letter-spacing: -.045em; line-height: 1; margin: .35em 0; text-wrap: balance; }
+  .lead { font-size: clamp(1.16rem, 2vw, 1.44rem); line-height: 1.45; }
+  h2 { line-height: 1.18; letter-spacing: -.02em; font-size: clamp(1.35rem, 2.3vw, 1.69rem); margin: 0; }
+  .decks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2rem); }
+  .decks section { border-block-start: 3px solid var(--color-control-border); padding-top: 1rem; min-width: 0; }
+  .identity, .resources { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+  .identity { justify-content: space-between; }
+  .spec { margin: .65rem 0; }
+  video { width: 100%; height: auto; display: block; background: #080a0c; border-radius: .45rem; }
+  .bars:not([hidden]) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .35rem; margin-top: .6rem; }
+  .bars button { display: flex; flex-direction: column; align-items: center; justify-content: start; background: var(--color-field); color: inherit; border: 1px solid var(--color-control-border); border-radius: .5rem; padding: .5rem .2rem; font-size: .85rem; line-height: 1.2; }
+  .bars b { font: bold 1.2rem monospace; margin-bottom: .18rem; }
+  .bars button[aria-current=true], .bars button:hover { background: var(--color-accent); color: var(--color-on-action); }
+  .loop { margin: 0; }
+  .loop a { font-weight: 700; margin-inline-end: .55rem; }
+  .resources a, .compare { display: inline-flex; min-height: 44px; align-items: center; }
+  .compare { display: none; }
+  .source { margin-top: 1.5rem; border-top: 1px solid var(--color-border); padding-top: 1rem; }
+  .lesson h2 { margin-top: 1.7em; }
+  table { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; font-size: .9rem; color: var(--color-muted); }
+  th, td { padding: .6rem .25rem; text-align: center; border-bottom: 1px solid var(--color-border); }
+  th:first-child { text-align: left; }
+  kbd { font: 700 .94em monospace; padding: .06em .38em; background: var(--color-field); border: 1px solid var(--color-control-border); border-radius: .3em; box-shadow: 0 2px var(--color-control-border); }
+  @media(max-width: 55rem) {
+    .decks { grid-template-columns: 1fr; }
+    .compare { display: inline-flex; }
+    .bars:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+</style>

@@ -19,6 +19,7 @@ import { doomEdge, doomEdgePlayback } from "./doom-edge.mjs";
 import { tinnitusLabMedia } from "./tinnitus-lab.mjs";
 import { maestroAuthorship } from "./maestro-authorship.mjs";
 import { advocate } from "./developer-advocate.mjs";
+import { machines } from "./drum-machines.mjs";
 import { bodyboarding } from "./bodyboarding.mjs";
 import { tekz, films } from "./tekz.mjs";
 import womp from "../data/broadcast-kit-womp.json" with { type: "json" };
@@ -159,6 +160,18 @@ export function publishedMedia(
     social: f.id === "studio-social-kit",
   }));
   videos.unshift(
+    ...machines.map(m => ({
+      title: m.name + " · Four bars at 92 BPM",
+      project: m.project,
+      kind: "video" as const,
+      category: "Films",
+      detail: m.detail,
+      tags: ["drum machine", m.id, m.host, m.skin, m.kit, "drums", "finger drumming"],
+      href: m.href,
+      thumb: m.image,
+      file: m.film,
+      captions: m.captions,
+    })),
     ...[advocate, bodyboarding].map((f) => ({
       title: f.title,
       project: f === bodyboarding ? "loftwah-pro-bodyboarding" : "app-composer",

@@ -1,7 +1,7 @@
 // These are the deliberately indexable Composer pages. Mounted apps and private
 // routes keep their own routing and publication policies.
 export const publicPagePaths = Object.freeze([
-  '/', '/tour', '/learn', '/articles', '/articles/first-build-brief', '/share/first-build-brief', '/share/tide-pool', '/articles/agent-and-app', '/articles/paperwork-offline', '/articles/one-postcard-two-apps', '/articles/port-fleet', '/articles/protektahz-live', '/articles/loftwah-pro-bodyboarding', '/articles/raz', '/articles/developer-advocate-2027', '/articles/maestro-tour', '/articles/depot-agent-feedback-loop', '/articles/depot-field-guide', '/articles/why-we-built-spin', '/articles/cloudflare-search-for-agents', '/articles/one-call-many-reads', '/benchmarks/tool-call-race', '/benchmarks/tool-call-race/six-packs', '/articles/rebuild-a-tiny-film', '/articles/why-databases-rewrite-data', '/articles/nanochat-pufferfish', '/articles/picking-release-art', '/articles/workers-ai-to-original', '/ready', '/ready/guide', '/setup', '/prompts', '/agent', '/agent.md', '/resources', '/resources/change', '/resources/incident', '/resources/pipeline', '/resources/hook', '/resources/operating-kit', '/init', '/init/content', '/init/launch-kit',
+  '/', '/tour', '/learn', '/articles', '/articles/first-build-brief', '/share/first-build-brief', '/share/tide-pool', '/articles/agent-and-app', '/articles/paperwork-offline', '/articles/one-postcard-two-apps', '/articles/port-fleet', '/articles/drum-machines', '/articles/protektahz-live', '/articles/loftwah-pro-bodyboarding', '/articles/raz', '/articles/developer-advocate-2027', '/articles/maestro-tour', '/articles/depot-agent-feedback-loop', '/articles/depot-field-guide', '/articles/why-we-built-spin', '/articles/cloudflare-search-for-agents', '/articles/one-call-many-reads', '/benchmarks/tool-call-race', '/benchmarks/tool-call-race/six-packs', '/articles/rebuild-a-tiny-film', '/articles/why-databases-rewrite-data', '/articles/nanochat-pufferfish', '/articles/picking-release-art', '/articles/workers-ai-to-original', '/ready', '/ready/guide', '/setup', '/prompts', '/agent', '/agent.md', '/resources', '/resources/change', '/resources/incident', '/resources/pipeline', '/resources/hook', '/resources/operating-kit', '/init', '/init/content', '/init/launch-kit',
   '/roles', '/roles/service-owner', '/roles/programmer', '/roles/architect', '/roles/devops', '/roles/security', '/roles/qa',
   '/diagrams', '/discover', '/media-player', '/ecosystem', '/ecosystem/interview', '/for/creator', '/for/small-business', '/for/developer', '/for/designer', '/for/wordpress', '/for/shopify', '/for/platform-team', '/for/media-producer', '/for/marketer', '/for/app-operator',
   '/jobs/profile', '/jobs/enquiries', '/jobs/first-app', '/jobs/branding', '/jobs/diagram', '/jobs/pdf', '/jobs/inspect', '/jobs/produce', '/jobs/publish', '/jobs/operate',
@@ -34,7 +34,7 @@ export const builderStaticPaths = Object.freeze(['/launch-kit/example/']);
 
 export const composerOrigin = 'https://composer.loftwah.com';
 export const maestroPublicOrigin = 'https://maestro.loftwah.com';
-const maestroFrontDoor = new Set(['/', '/tour', '/discover', '/media-player', '/projects', '/docs', '/docs/how-it-works', '/maestro-academy/']);
+const maestroFrontDoor = new Set(['/', '/tour', '/discover', '/media-player', '/projects', '/docs', '/docs/how-it-works', '/maestro-academy/', '/articles/drum-machines']);
 const paths = new Set([...publicPagePaths, "/share/experiences/top-nine"]);
 
 const renamedPages = new Map([

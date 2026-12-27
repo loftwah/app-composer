@@ -10,7 +10,14 @@ import { portfolioArt, portfolioProjects } from '../lib/portfolio-projects';
 import { rapperTycoonShareArtwork } from '../lib/site-share-artwork.mjs';
 import '../styles/control-material.css';
 
+import { machines } from '../lib/drum-machines.mjs';
+const mp = machines[0];
 const spawnGames = [
+  {
+    id: mp.id, title: mp.name, url: mp.play, image: mp.image, width: 1280, height: 850,
+    description: 'Make a loop on 16 pads or chase a medal in Pad Rush.',
+    related: mp.href, label: 'Hear the MP-16 and SP-16',
+  },
   {
     id: 'protektahz-live', title: 'Protektahz Live', url: tekz.play,
     image: tekz.cover, width: 1200, height: 630, description: tekz.description,

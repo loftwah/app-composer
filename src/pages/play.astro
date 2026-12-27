@@ -48,6 +48,7 @@ function card(id: keyof typeof workshop | ExperienceId | 'face-off' | 'spin' | '
   {groups.map(({ title, ids, id }, index) => (
     <section aria-labelledby={id}>
       {index === 0 ? <h1 id={id}>{title}<span>.</span></h1> : <h2 id={id}>{title}</h2>}
+      {index === 0 && <p class="music">Make a beat on the <a href="/articles/drum-machines#mp16">Loft MP-16</a> or the <a href="/articles/drum-machines#sp16">Loftwah FM SP-16</a>.</p>}
       <div class:list={['choices', { featured: index === 0 }]}>
         {ids.map(key => {
           const item = card(key);
@@ -70,6 +71,7 @@ function card(id: keyof typeof workshop | ExperienceId | 'face-off' | 'spin' | '
 <style>
   section { margin-bottom:clamp(2rem,5vw,4rem) }
   h1 { margin:0 0 1rem; font-size:clamp(3rem,6vw,6rem); line-height:1 }
+  .music { margin-block: 0 1rem; }
   h1 span { color:var(--color-accent) }
   h2 { font-size:clamp(1.55rem,3vw,2.25rem); margin:0 0 1rem }
   .choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:1rem }

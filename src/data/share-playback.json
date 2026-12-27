@@ -1,4 +1,8 @@
 {
+  "/drum-machines/mp16.jpg": [1280, 850],
+  "/drum-machines/mp16.mp4": [1280, 850, 22],
+  "/drum-machines/sp16.jpg": [1280, 850],
+  "/drum-machines/sp16.mp4": [1280, 850, 22],
   "/articles/depot-agent-feedback-loop/film-poster-20261129.jpg": [1280, 720],
   "/articles/depot-agent-feedback-loop/part-two/thumbnail-primary.jpg": [1280, 720],
   "/articles/developer-advocate-2027/cover.jpg": [1200, 630],

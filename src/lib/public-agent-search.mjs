@@ -1,4 +1,5 @@
 import { composerOrigin, maestroPublicOrigin, publicPageCanonical } from './public-pages.mjs';
+import { drums } from './drum-machines.mjs';
 import { playSearchEntries } from './play-search.mjs';
 import { mossWorkshopSearchEntries } from './moss-workshop-search.mjs';
 import { creationSearchEntries } from './creation-search.mjs';
@@ -144,6 +145,7 @@ const sites = new Map([
     ['Loftwah’s games on Spawn', '/games#spawn',
       'spawn games loftwah tv cost of living rex sterling debt nothin but net basketball sunbury jets bodyboarding trailers after dark one more wave',
       'Play Cost of Living, NOTHIN BUT NET and Loftwah Pro Bodyboarding or watch both surf trailers.'],
+    [drums.title, drums.path, drums.keywords + ' spin spawn mp-16 sp-16', drums.description],
     ['Protektahz Live • Hip-hop rhythm game and concert on Spawn', '/articles/protektahz-live',
       'dean lofts tekz spawn music video hip hop vinyl perth optimystic jr timbo king bertie anderson games rhythm game concert walkthrough controls tap keyboard album setlist protektahz of da lost art dayz of cassettes onyx krs-one gold record the vault vip selfies phone photo trail taxi vinyl masks hip-hop lost cd game guide',
       'Try ten notes, see the controls, play all 15 tracks and browse Loftwah’s top 10 on vinyl.'],

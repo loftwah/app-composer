@@ -26,6 +26,10 @@ Each round uses HMAC-SHA-256 on the seed, rules and round number. Rejection samp
 
 The check covers one draw and relies on the server choosing a random seed. Someone can start several draws and share only their favourite. Use the link or the draw record to check a result you see in a picture or video.
 
+## Play the drum machine
+
+Open **SP-16** at the top of Spin to play the pads. [Hear the same beat on the SP-16 and the Loft MP-16](/articles/drum-machines) and try the four bars on your keyboard.
+
 ## See a spin
 
 [Australian takeaway](https://spin.loftwah.com/?example=takeaway) · [Game night](https://spin.loftwah.com/?example=game-night) · [Heads or tails](https://spin.loftwah.com/?example=coin)

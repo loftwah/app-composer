@@ -33,7 +33,9 @@ import { bodyboarding } from "../../lib/bodyboarding.mjs";
 import { tekz } from "../../lib/tekz.mjs";
 import { pottery, greeting, offlinePaper, postcard } from "../../lib/build-articles";
 import { portStudy } from "../../lib/port-study";
+import { drums } from "../../lib/drum-machines.mjs";
 const articles = [
+  { frontmatter: drums, href: drums.path },
   { frontmatter: costAudit as ArticleSummary, href: "/articles/cloudflare-cost-audit" },
   { frontmatter: voiceAgent as ArticleSummary, href: "/articles/i-gave-my-ai-voice-a-job" },
   { frontmatter: pottery, href: "/articles/first-build-brief" },
@@ -91,7 +93,7 @@ const articles = [
     </form>
     <ul>
       {articles.map(({ frontmatter: { title, description, cover }, href }, index) => (
-        <li data-article-entry={href.replaceAll(/[-/]/g, " ")}>
+        <li data-article-entry={href === drums.path ? drums.keywords : href.replaceAll(/[-/]/g, " ")}>
           <a href={href}>
             <img src={cover} width="1200" height="630" alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
             <div><h2>{title}</h2><p>{description}</p></div>

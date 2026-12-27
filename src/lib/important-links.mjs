@@ -23,6 +23,7 @@ export const publicLinkGroups = [
       { label: "App library", path: "/apps" },
       { label: "Browse projects", path: "/projects" },
       { label: "Media Studio", path: "/media-studio" },
+      { label: "Drum machines", path: "/articles/drum-machines" },
       { label: "Share", path: "/share" },
     ],
   },
