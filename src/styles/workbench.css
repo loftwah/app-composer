@@ -522,8 +522,7 @@
   background: var(--color-surface);
 }
 
-.composition-workbench .bench-toolbar button,
-.composition-workbench .bench-editor-heading button {
+.composition-workbench button:not(.button) {
   color: var(--color-foreground) !important;
 }
 .bench-wire-layer {

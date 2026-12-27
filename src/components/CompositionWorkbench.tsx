@@ -178,6 +178,7 @@ export default function CompositionWorkbench({
       y: number;
       node: HTMLElement;
       moved: boolean;
+      point?: { x: number; y: number };
     } | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -280,17 +281,18 @@ export default function CompositionWorkbench({
       }
     }
   }, [state, ready]);
+  function cancelDrag(pointerId?: number) {
+    const current = drag.current;
+    if (!current || (pointerId !== undefined && current.pointerId !== pointerId))
+      return;
+    current.node.style.removeProperty("transform");
+    current.node.classList.remove("bench-lifted");
+    drag.current = null;
+    root.current?.classList.remove("bench-dragging");
+    drawRoutes();
+  }
   useEffect(() => {
-    const cancel = () => {
-      const current = drag.current;
-      if (current) {
-        current.node.style.removeProperty("transform");
-        current.node.classList.remove("bench-lifted");
-        drag.current = null;
-        root.current?.classList.remove("bench-dragging");
-        drawRoutes();
-      }
-    };
+    const cancel = () => cancelDrag();
     const hide = () => {
       if (document.hidden) cancel();
     };
@@ -320,7 +322,7 @@ export default function CompositionWorkbench({
       window.removeEventListener("blur", cancel);
     };
   }, []);
-  function drawRoutes(point?: { x: number; y: number }, draggedID?: string) {
+  function drawRoutes(point = drag.current?.point, draggedID = drag.current?.id) {
     const apparatus =
       root.current?.querySelector<HTMLElement>(".bench-apparatus");
     const svg = apparatus?.querySelector<SVGSVGElement>(".bench-wire-layer");
@@ -480,7 +482,7 @@ export default function CompositionWorkbench({
           { transform: getComputedStyle(current.node).transform },
         ],
         { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" },
-      );
+      ).onfinish = () => drawRoutes();
     current.node.classList.remove("bench-lifted");
     root.current?.classList.remove("bench-dragging");
     drag.current = null;
@@ -506,7 +508,7 @@ export default function CompositionWorkbench({
               { transform: "scale(1)" },
             ],
             { duration: 350, easing: "cubic-bezier(.16,1,.3,1)" },
-          );
+          ).onfinish = () => drawRoutes();
       } else
         setMessage(
           "Drop the note into a collection space, or choose Add here.",
@@ -591,6 +593,7 @@ export default function CompositionWorkbench({
                 onClick={() => apply({ type: "select", id: record.id })}
                 onPointerDown={(event) => {
                   if (
+                    drag.current ||
                     event.button !== 0 ||
                     event.pointerType === "touch" ||
                     !eligible(record)
@@ -616,28 +619,18 @@ export default function CompositionWorkbench({
                   if (!current || current.pointerId !== event.pointerId) return;
                   const x = event.clientX - current.x,
                     y = event.clientY - current.y;
-                  if (Math.hypot(x, y) > 6) {
+                  if (current.moved || Math.hypot(x, y) > 6) {
                     current.moved = true;
                     current.node.classList.add("bench-lifted");
                     root.current?.classList.add("bench-dragging");
                     current.node.style.transform = `translate(${x}px,${y}px) rotate(${Math.max(-8, Math.min(8, x / 30))}deg)`;
-                    drawRoutes(
-                      { x: event.clientX, y: event.clientY },
-                      current.id,
-                    );
-                  }
-                }}
-                onPointerUp={finish}
-                onPointerCancel={() => {
-                  const current = drag.current;
-                  if (current) {
-                    current.node.style.removeProperty("transform");
-                    current.node.classList.remove("bench-lifted");
-                    drag.current = null;
-                    root.current?.classList.remove("bench-dragging");
+                    current.point = { x: event.clientX, y: event.clientY };
                     drawRoutes();
                   }
                 }}
+                onPointerUp={finish}
+                onPointerCancel={(event) => cancelDrag(event.pointerId)}
+                onLostPointerCapture={(event) => cancelDrag(event.pointerId)}
               >
                 <Photo item={record} />
                 <span className="bench-record-state">{record.author}</span>
@@ -1037,7 +1030,15 @@ export default function CompositionWorkbench({
               {preview !== null && (
                 <button
                   type="button"
-                  onClick={() => transfer(() => setPreview(null))}
+                  onClick={() => {
+                    transfer(() => setPreview(null));
+                    setMessage("");
+                    root.current
+                      ?.querySelector<HTMLButtonElement>(
+                        '.bench-timeline button[aria-pressed="true"]',
+                      )
+                      ?.focus();
+                  }}
                 >
                   Back to latest saved version
                 </button>
