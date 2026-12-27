@@ -48,17 +48,19 @@ const watch = staleOpportunity(item, now) || status === 'withdrawn' || status ==
         <p><strong>Preparation estimate.</strong> {pack.effort}</p>
         {pack.example && <p>Try <a href="/talk-to-loftwah">Talk to Loftwah</a> and <a href="/articles/i-gave-my-ai-voice-a-job">read the test notes</a>. The browser demo shows what you can try before recording a call or teaching a lesson.</p>}
         <label for="plan">Your starting draft</label>
-        <textarea id="plan" rows="10" spellcheck="false">{pack.text}</textarea>
+        <p id="draft-dates" class="meta" hidden></p>
+        <textarea aria-describedby="draft-dates" id="plan" rows="10" spellcheck="false">{pack.text}</textarea>
         <p>Download a copy before leaving. Open it here later to compare it with the current brief. Files stay on your device.</p>
         <button class="button" id="copy-plan" type="button" hidden>Copy draft</button>
         <div id="draft-files" data-listing={item.id} data-checked={item.verifiedOn} hidden>
           <button class="button" id="download-plan" type="button">Download draft</button>
-          <label for="open-plan">Open a saved draft (.json)</label>
+          <label for="open-plan">Open a saved draft or pair (.json)</label>
           <input type="file" id="open-plan" accept=".json,application/json" />
           <div id="comparison" hidden>
             <label for="other-plan">Other draft</label>
             <textarea readonly id="other-plan" rows="7"></textarea>
             <button class="button" id="swap-plan" type="button">Swap drafts</button>
+            <button class="button" id="download-both" type="button">Download both drafts</button>
           </div>
         </div>
         <p role="status" id="plan-status"></p>
@@ -92,38 +94,66 @@ const watch = staleOpportunity(item, now) || status === 'withdrawn' || status ==
     const { listing, checked } = files.dataset;
     const format = 'composer.opportunity-draft/1';
     const limit = 1024 * 1024;
+    const pairFormat = 'composer.opportunity-pair/1';
+    const dates = document.querySelector<HTMLElement>('#draft-dates')!;
+    function valid(value: unknown): value is { checked:string, text:string } {
+      if (!value || typeof value !== 'object' || !('text' in value) || typeof value.text !== 'string' ||
+          !('checked' in value) || typeof value.checked !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value.checked)) return false;
+      const date = new Date(value.checked);
+      return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value.checked;
+    }
     let source = checked;
     let alternate = checked;
     files.hidden = false;
-    document.querySelector<HTMLButtonElement>('#download-plan')!.onclick = () => {
-      const blob = new Blob([JSON.stringify({format, listing, checked:source, text:draft.value}, null, 2)], {type:'application/json'});
-      if (blob.size > limit) {
-        note.textContent = 'This draft exceeds 1 MB. Copy the text instead.';
+    const showDates = () => {
+      dates.hidden = false;
+      dates.textContent = 'Source checked for this draft on ' + source + ' and the other on ' + alternate + '.' +
+        (source !== checked || alternate !== checked ? ' The listing was checked on ' + checked + '. Review the current requirements.' : '');
+    };
+    function save(pair:boolean) {
+      const active = {checked:source, text:draft!.value};
+      const data = pair ? {format:pairFormat, listing, active, other:{checked:alternate, text:other.value}} :
+        {format, listing, ...active};
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      if (blob.size > (pair ? 2 : 1) * limit) {
+        note!.textContent = pair ? 'These drafts exceed 2 MB. Copy the text instead.' : 'This draft exceeds 1 MB. Copy the text instead.';
         return;
       }
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = listing + '-' + Date.now() + '.json';
+      link.download = listing + (pair ? '-pair-' : '-') + Date.now() + '.json';
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     };
+    document.querySelector<HTMLButtonElement>('#download-plan')!.onclick = () => save(false);
+    document.querySelector<HTMLButtonElement>('#download-both')!.onclick = () => save(true);
     picker.onchange = async () => {
       const file = picker.files?.[0];
       if (!file) return;
       picker.disabled = true;
       try {
-        if (file.size > limit) throw Error();
+        if (file.size > 2 * limit) throw Error();
         const saved = JSON.parse(await file.text());
-        if (saved?.format !== format || saved.listing !== listing || typeof saved.text !== 'string' ||
-            typeof saved.checked !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(saved.checked)) throw Error();
-        if (!comparison.hidden && !confirm('Replace the other draft? Your starting draft stays in place.')) return;
-        other.value = saved.text;
-        alternate = saved.checked;
+        if (saved?.listing !== listing) throw Error();
+        if (saved.format === pairFormat) {
+          if (!valid(saved.active) || !valid(saved.other)) throw Error();
+          if (!confirm('Replace both drafts with the saved pair? Download your current work first to keep it.')) return;
+          draft.value = saved.active.text;
+          source = saved.active.checked;
+          other.value = saved.other.text;
+          alternate = saved.other.checked;
+        } else {
+          if (file.size > limit || saved.format !== format || !valid(saved)) throw Error();
+          if (!comparison.hidden && !confirm('Replace the other draft? Your starting draft stays in place.')) return;
+          other.value = saved.text;
+          alternate = saved.checked;
+        }
+        showDates();
         comparison.hidden = false;
         note.textContent = alternate === checked ? 'Compare both drafts. Swap to edit the other one.' :
           'The source check date has changed. Review the current requirements before using this draft.';
       } catch {
-        note.textContent = 'Couldn’t open that file. Choose a draft downloaded for this opportunity up to 1 MB.';
+        note.textContent = 'Couldn’t open that file. Choose a file for this opportunity up to 1 MB for one draft or 2 MB for a pair.';
       } finally {
         picker.value = '';
         picker.disabled = false;
@@ -132,6 +162,7 @@ const watch = staleOpportunity(item, now) || status === 'withdrawn' || status ==
     document.querySelector<HTMLButtonElement>('#swap-plan')!.onclick = () => {
       [draft.value, other.value] = [other.value, draft.value];
       [source, alternate] = [alternate, source];
+      showDates();
       note.textContent = source === checked ? 'Drafts swapped. Download to keep your edits.' :
         'Drafts swapped. Check the current requirements before using this older brief.';
       draft.focus();
