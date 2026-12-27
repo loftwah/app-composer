@@ -2,7 +2,7 @@
 export const prerender = false;
 import {getEmDashCollection} from 'emdash';
 const {entries} = await getEmDashCollection("posts");
-const walk = entries.find(entry => entry.slug === 'creek-walk');
+const walk = entries.find(entry => 'slug' in entry && entry.slug === 'creek-walk');
 if (!walk) Astro.response.status=404;
 ---
 <!doctype html>
