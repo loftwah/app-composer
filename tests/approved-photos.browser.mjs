@@ -43,6 +43,8 @@ for (const [engine, width] of [
           contentType: "text/html",
           body: '<main class="composer-admin"></main>',
         });
+      if (u.pathname === "/brand/apps/linkarooie-new-105-v2-ce8afde8.webp")
+        return r.fulfill({ path: "public" + u.pathname });
       reads.push(u.href);
       if (u.pathname.endsWith("/one")) return r.fulfill({ status: 404 });
       return r.fulfill({
@@ -67,10 +69,27 @@ for (const [engine, width] of [
         "1. Same title",
         "2. Same title",
       ]);
-      assert.equal(await page.locator("img").count(), 0);
+      const cover = page.locator("figure img");
+      await cover.evaluate((img) => img.decode());
+      assert.deepEqual(
+        await cover.evaluate((img) => [img.naturalWidth, img.naturalHeight]),
+        [640, 360],
+      );
+      assert.equal(
+        await page.locator("figcaption a").getAttribute("href"),
+        "/share/artwork/new-105",
+      );
+      assert.equal(await page.locator(".ca-photo,button").count(), 0);
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+
       await select.selectOption("one");
       await page.getByText("Photo unavailable.", { exact: false }).waitFor();
       assert(await page.locator("button").isDisabled());
+      assert.equal(await page.locator("figure").count(), 0);
       await select.selectOption("two");
       await page.locator("img").evaluate((img) => img.decode());
       assert.equal(
@@ -92,7 +111,8 @@ for (const [engine, width] of [
       await page
         .getByText("No approved photos yet.", { exact: false })
         .waitFor();
-      assert.equal(await page.locator("img,button").count(), 0);
+      assert.equal(await page.locator(".ca-photo,button").count(), 0);
+      assert.equal(await cover.count(), 1);
     }
     assert.equal(reads.length, 4);
     assert.deepEqual(

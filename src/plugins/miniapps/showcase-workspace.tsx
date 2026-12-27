@@ -303,6 +303,43 @@ export function ApprovedPhotos({
   return (
     <details className="ca-disclosure">
       <summary>Feature an approved photo ({photos.length})</summary>
+      {!error && !current && (
+        <figure
+          style={{
+            margin: "16px 0",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: "16px",
+          }}
+        >
+          <img
+            src="/brand/apps/linkarooie-new-105-v2-ce8afde8.webp"
+            width={640}
+            height={360}
+            loading="lazy"
+            style={{
+              width: "min(100%, 18rem)",
+              height: "auto",
+              borderRadius: "8px",
+            }}
+            alt="Linkarooie’s lime curator pins a blue-framed postcard to the workshop wall."
+          />
+          <figcaption style={{ flex: "1 1 15rem", overflowWrap: "anywhere" }}>
+            <p>
+              Featured photos stay linked to Guestbook. If a photo is hidden
+              there, it disappears from your public collection.
+            </p>
+            <a
+              href="/share/artwork/new-105"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Woodhouse illustration · Borrowed postcard, visible pin
+            </a>
+          </figcaption>
+        </figure>
+      )}
       {error ? (
         <p>{error}</p>
       ) : !photos.length ? (
