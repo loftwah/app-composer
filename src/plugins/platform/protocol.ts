@@ -16,7 +16,25 @@ const decision = z.object({
   outcome: z.enum(["allowed", "requires-approval", "denied", "unsupported"]),
   reasons: z.array(z.string().max(1000)).max(20),
 });
+const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const request = z.object({
+  approval: z
+    .enum(["human", "agent", "policy", "unknown", "rejected"])
+    .optional(),
+  approvalExpires: revision.nullish(),
+  progress: z
+    .object({
+      plan: digest,
+      candidate: z.uuid(),
+      provider: z
+        .enum(["applied", "unchanged", "unknown", "partial", "refused"])
+        .optional(),
+      publication: revision.optional(),
+      application: digest.optional(),
+      page: digest.optional(),
+      closed: z.boolean().optional(),
+    })
+    .optional(),
   id,
   name: z.string().max(80),
   revision,
@@ -37,6 +55,17 @@ const request = z.object({
     version: z.literal(1),
     recipe: z.literal("guestbook"),
     recipeVersion: z.literal(1),
+    delivery: z
+      .object({
+        candidate: z.uuid(),
+        subject: digest,
+        policy: digest,
+        artifact: digest,
+        tests: digest,
+        inspection: digest,
+        passed: z.boolean(),
+      })
+      .optional(),
     request: requestInput,
     policyRevision: revision,
     source: z.object({
@@ -111,6 +140,7 @@ const recipe = z.object({
   source: z.unknown().optional(),
 });
 const list = z.object({
+  controlAlert: z.object({ id, at: z.string().max(40) }).optional(),
   ok: z.literal(true),
   workspace,
   profile: profile.nullable(),
@@ -159,6 +189,26 @@ export function decodePlatformList(value: unknown): PlatformSnapshot {
         "A saved request has an invalid application specification. Keep your entries and ask the operator to inspect it.",
       );
     }
+    const progress = entry.progress;
+    if (
+      (progress &&
+        (progress.plan !== entry.planDigest ||
+          progress.candidate !== entry.plan.delivery?.candidate ||
+          (progress.closed && entry.status !== "complete"))) ||
+      (entry.status === "complete" &&
+        entry.plan.delivery &&
+        (!progress?.closed ||
+          !["applied", "unchanged"].includes(progress.provider ?? "") ||
+          !progress.publication ||
+          !progress.application ||
+          !progress.page ||
+          !entry.plan.delivery.passed ||
+          entry.plan.delivery.artifact !==
+            entry.resources[0]?.configuration?.digest))
+    )
+      throw Error(
+        "This release receipt belongs to a different or incomplete change. Refresh the request before relying on it.",
+      );
     if (entry.name !== entry.request.name)
       throw Error(
         "A request name disagrees with its validated input. Refresh before continuing.",
