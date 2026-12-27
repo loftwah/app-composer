@@ -111,3 +111,9 @@ To ask a connected agent to compare the same report, expand **Prepare for an age
 The EmDash tool requires an administrator's active named token with only `mcp:tools:composer-game-capture` and at most 30 days remaining. Its name must match `capture:PROJECT:ENVIRONMENT:CAPTURE_ID`. Existing proposal or project evidence connections cannot be used here. No live connection or new token is required to inspect the file locally.
 
 For an isolated client replay, run `node --test tests/game-capture.test.mjs`. To check a fictional capture through a stdio MCP client, set the command to `node` and arguments to the absolute path of [capture-stdio.mjs](../tests/helpers/capture-stdio.mjs), then the project, environment and capture ID from your fixture. The test transport calls the installed plugin handler with a disposable SQLite grant for that selection. A different ID must fail. This tests the local handler and client, without using hosted credentials.
+
+## Inspect Spin’s technical details locally
+
+Choose **Copy technical details** in Spin and save the exact text in a private JSON file. Check that you recognise the build before sharing. A local MCP client can run `node scripts/spin-support-mcp.mjs FILE SHA256 BUILD` from this checkout. Supply the absolute path, the file’s SHA-256 and the expected 40-character build commit. The client calls `inspect_spin_details` with no arguments. Close the reader when finished.
+
+The reader checks the same file on every call and stops accepting reads after ten minutes. It reports counts and entry positions without names. It cannot replay the draw, establish fairness or tell whether a session has changed since the copy.
