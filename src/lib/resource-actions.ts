@@ -2,15 +2,21 @@ import type { D1Database } from "@cloudflare/workers-types";
 import { verificationRequest } from "../../lib/usage/publisher.mjs";
 import {
   resourceActionPayload,
-  resourceIds,
-  resourceActions,
   resourceTrafficExcluded,
 } from "./resource-action-contract.ts";
 
 export const resourceDailyCap = 1000;
 export const resourceRetentionDays = 35;
-export const resourceIncrementSQL = `INSERT INTO composer_resource_usage(day,resource,action,n) VALUES(?1,?2,?3,1)
+// Never interpolate client input into SQL.
+const tables = {
+  resources: "composer_resource_usage",
+  opportunities: "composer_opportunity_usage",
+} as const;
+const increment = (
+  table: (typeof tables)[keyof typeof tables],
+) => `INSERT INTO ${table}(day,resource,action,n) VALUES(?1,?2,?3,1)
  ON CONFLICT(day,resource,action) DO UPDATE SET n=n+1 WHERE n < ${resourceDailyCap}`;
+export const resourceIncrementSQL = increment(tables.resources);
 interface Runtime {
   DB?: D1Database;
   PUBLIC_ORIGIN?: string;
@@ -115,6 +121,13 @@ export async function collectResourceAction(
   } catch {
     return empty(400);
   }
+  const opportunity = input.resource === "opportunities";
+  if (
+    opportunity &&
+    (request.headers.get("Sec-GPC") === "1" ||
+      request.headers.get("DNT") === "1")
+  )
+    return empty();
   if (!runtime.DB || !runtime.USAGE_LIMIT) return unavailable();
   try {
     if (
@@ -125,7 +138,9 @@ export async function collectResourceAction(
       ).success
     )
       return empty(429);
-    const result = await runtime.DB.prepare(resourceIncrementSQL)
+    const result = await runtime.DB.prepare(
+      opportunity ? increment(tables.opportunities) : resourceIncrementSQL,
+    )
       .bind(now.toISOString().slice(0, 10), input.resource, input.action)
       .run();
     if (!result.success) return unavailable();
@@ -142,8 +157,10 @@ export async function resourceActionSummary(
 ) {
   if (request.method !== "GET") return empty(405);
   const params = new URL(request.url).searchParams;
+  const opportunity = params.get("resource") === "opportunities";
   if (
-    [...params.keys()].some((key) => key !== "days") ||
+    [...params.keys()].some((key) => key !== "days" && key !== "resource") ||
+    params.getAll("resource").length !== (opportunity ? 1 : 0) ||
     params.getAll("days").length > 1 ||
     (params.has("days") && !["7", "30"].includes(params.get("days")!))
   )
@@ -156,7 +173,7 @@ export async function resourceActionSummary(
     through = now.toISOString().slice(0, 10);
   try {
     const result = await runtime.DB.prepare(
-      "SELECT day,resource,action,n FROM composer_resource_usage WHERE day>=?1 AND day<=?2 ORDER BY day,resource,action",
+      `SELECT day,resource,action,n FROM ${opportunity ? tables.opportunities : tables.resources} WHERE day>=?1 AND day<=?2 ORDER BY day,resource,action`,
     )
       .bind(from, through)
       .all<{ day: string; resource: string; action: string; n: number }>();
@@ -169,10 +186,8 @@ export async function resourceActionSummary(
           !/^\d{4}-\d{2}-\d{2}$/.test(row.day) ||
           row.day < from ||
           row.day > through ||
-          !resourceIds.includes(row.resource as (typeof resourceIds)[number]) ||
-          !resourceActions.includes(
-            row.action as (typeof resourceActions)[number],
-          ) ||
+          !resourceActionPayload(row.resource, row.action) ||
+          (row.resource === "opportunities") !== opportunity ||
           !Number.isInteger(row.n) ||
           row.n < 1 ||
           row.n > resourceDailyCap,
@@ -190,8 +205,9 @@ export async function resourceActionSummary(
         rows,
         dailyCap: resourceDailyCap,
         retentionDays: resourceRetentionDays,
-        measure:
-          "Client-reported resource activations and resolved clipboard copies; not completed downloads, operations or people.",
+        measure: opportunity
+          ? "Directory opens, listing opens and organiser link clicks. Repeats count. These totals cannot identify readers or confirm applications."
+          : "Client-reported resource activations and resolved clipboard copies; not completed downloads, operations or people.",
         limits:
           "Missing rows are unobserved, not historic zeros. Recording can drop; totals at the daily cap are lower bounds.",
       },
@@ -210,8 +226,13 @@ export async function resourceActionSummary(
 export async function purgeResourceActions(db: D1Database, now = new Date()) {
   const start = new Date(now);
   start.setUTCDate(start.getUTCDate() - resourceRetentionDays + 1);
-  return db
-    .prepare("DELETE FROM composer_resource_usage WHERE day < ?1")
-    .bind(start.toISOString().slice(0, 10))
-    .run();
+  // If the optional table is missing, the original retention still runs.
+  return Promise.all(
+    Object.values(tables).map((table) =>
+      db
+        .prepare(`DELETE FROM ${table} WHERE day < ?1`)
+        .bind(start.toISOString().slice(0, 10))
+        .run(),
+    ),
+  );
 }

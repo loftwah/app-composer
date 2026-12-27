@@ -1,0 +1,46 @@
+---
+import { env } from "cloudflare:workers";
+import { resourceTrafficExcluded } from "../../lib/resource-action-contract";
+const configured = (env as unknown as { PUBLIC_ORIGIN?: string }).PUBLIC_ORIGIN;
+const enabled = import.meta.env.DEV || Astro.url.origin === configured;
+const excluded = resourceTrafficExcluded(Astro.url.searchParams);
+const optOut = new URL(Astro.url);
+optOut.searchParams.set("analytics", "off");
+---
+{enabled && <details class="reader-activity">
+  <summary>About reader activity</summary>
+  <p>We count directory opens, listing opens and clicks on “Continue to the organiser”. Repeat visits count again. We keep daily totals for 35 days. They contain no names, searches, drafts or listing IDs.</p>
+  {excluded ? <p>Activity counts are off for this page.</p> :
+    <a href={optOut.pathname + optOut.search}>Browse without activity counts</a>}
+</details>}
+
+<script>
+  import { installResourceActions, recordResourceAction } from "../../browser/resource-actions";
+  import { resourceTrafficExcluded } from "../../lib/resource-action-contract";
+
+  const params = new URLSearchParams(location.search);
+  const excluded = resourceTrafficExcluded(params) ||
+    navigator.doNotTrack === "1" ||
+    ("globalPrivacyControl" in navigator && navigator.globalPrivacyControl === true);
+
+  if (excluded) {
+    // Keep private searches and QA values out of other links. Do not change
+    // organiser links, feeds, file downloads or the public canonical URL.
+    document.querySelectorAll<HTMLAnchorElement>(".opportunities a[href], .opportunity a[href]").forEach(link => {
+      const target = new URL(link.href);
+      if (target.origin !== location.origin || link.hasAttribute("download") ||
+        !/^\/opportunities(?:\/[a-z0-9-]+)?$/.test(target.pathname)) return;
+      target.searchParams.set("analytics", "off");
+      link.setAttribute("href", target.pathname + target.search + target.hash);
+    });
+  } else if (document.querySelector(".reader-activity")) {
+    recordResourceAction("opportunities", document.querySelector("article.opportunity") ? "detail_open" : "directory_open");
+    installResourceActions();
+  }
+</script>
+
+<style>
+  .reader-activity { margin-block: 24px; }
+  summary { cursor: pointer; }
+  a { display: inline-flex; min-height: 44px; align-items: center; }
+</style>

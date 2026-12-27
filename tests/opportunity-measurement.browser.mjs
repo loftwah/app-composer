@@ -1,23 +1,21 @@
 // Run manually with node tests/opportunity-measurement.browser.mjs.
-// Read public HTML once, replay locally and discard the SQLite totals.
+// Run the real page scripts, intercept every write and discard the SQLite totals.
 // No production counter, schema edit, external application or owner identity.
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
+
 import { loadPlaywright } from "../scripts/lib/playwright.mjs";
 import { sqliteD1, migration } from "./helpers/stacks-sqlite.mjs";
-import {
-  resourceIds,
-  resourceActions,
-  resourceActionPayload,
-} from "../src/lib/resource-action-contract.ts";
 import {
   collectResourceAction,
   resourceActionSummary,
 } from "../src/lib/resource-actions.ts";
 
-const { build } = createRequire(import.meta.resolve("wrangler"))("esbuild");
-const origin = "https://composer.loftwah.com",
-  directory = "/opportunities";
+const origin = process.argv[2] || "https://composer.loftwah.com";
+assert(
+  origin === "https://composer.loftwah.com" ||
+    /^http:\/\/127\.0\.0\.1:\d+$/.test(origin),
+);
+const directory = "/opportunities";
 const click = "organiser_click",
   stage = ["directory_open", "detail_open", click];
 const get = async (path) => {
@@ -44,70 +42,15 @@ assert(
   "Need a current corrected opportunity and a closed one",
 );
 const path = (item) => directory + "/" + item.id;
-const pages = new Map(
-  await Promise.all(
-    [directory, path(current), path(closed)].map(async (p) => [
-      p,
-      await (await get(p)).text(),
-    ]),
-  ),
-);
-assert.equal(await source(), revision, "Repeat on a stable release");
-
-// Freeze the proposed labels only inside this test process and its browser.
-// Both the shipped input contract and the shipped SQL currently reject them.
-assert.equal(resourceActionPayload("opportunities", click), null);
-const schema = migration("0015_resource_actions.sql");
-const baseline = sqliteD1({ schema });
-try {
-  await assert.rejects(
-    baseline
-      .prepare(
-        "INSERT INTO composer_resource_usage VALUES ('2026-12-01','opportunities','organiser_click',1)",
-      )
-      .run(),
-    /CHECK/,
-  );
-} finally {
-  baseline.cleanup();
-}
-const trialSchema = schema
-  .replace("resource IN (", "resource IN ('opportunities',")
-  .replace(
-    "action IN (",
-    "action IN (" + stage.map((x) => "'" + x + "'").join(",") + ",",
-  );
-const bundle = await build({
-  stdin: {
-    resolveDir: process.cwd(),
-    contents: `
-import {resourceIds,resourceActions} from "./src/lib/resource-action-contract.ts";
-import {installResourceActions,recordResourceAction} from "./src/browser/resource-actions.ts";
-resourceIds.push("opportunities");
-resourceActions.push(...${JSON.stringify(stage)});
-addEventListener("DOMContentLoaded",()=>{
- const directory=document.querySelector("#directory .directory");
- const detail=document.querySelector("article.opportunity");
- if(!directory&&!detail)return;
- recordResourceAction("opportunities",directory?"directory_open":"detail_open");
- const link=detail?.querySelector(".actions > a.button");
- if(link?.textContent.trim()==="Continue to the organiser" && link.href===${JSON.stringify(current.action)}){
-   link.dataset.resourceAction="organiser_click";
-   link.dataset.resourceId="opportunities";
- }
- installResourceActions();
-});
-`,
-  },
-  bundle: true,
-  write: false,
-});
 const { chromium } = await loadPlaywright();
 const browser = await chromium.launch({ channel: "chrome" });
-resourceIds.push("opportunities");
-resourceActions.push(...stage);
+
 const day = new Date();
-const DB = sqliteD1({ schema: trialSchema });
+const DB = sqliteD1({
+  schema:
+    migration("0015_resource_actions.sql") +
+    migration("0063_opportunity_actions.sql"),
+});
 const runtime = {
   PUBLIC_ORIGIN: origin,
   DB,
@@ -116,7 +59,7 @@ const runtime = {
 const summary = async () =>
   (
     await resourceActionSummary(
-      new Request(origin + "/api/resource-summary"),
+      new Request(origin + "/api/resource-summary?resource=opportunities"),
       runtime,
       day,
     )
@@ -133,8 +76,8 @@ try {
     const page = await context.newPage();
     const sent = [],
       outbound = [];
-    await page.addInitScript({ content: bundle.outputFiles[0].text });
-    await page.route("**/*", async (route) => {
+
+    await context.route("**/*", async (route) => {
       const req = route.request(),
         url = new URL(req.url());
       if (
@@ -159,18 +102,9 @@ try {
         });
         return route.fulfill({ status: result.status });
       }
-      if (
-        req.isNavigationRequest() &&
-        url.origin === origin &&
-        pages.has(url.pathname)
-      ) {
-        return route.fulfill({
-          contentType: "text/html",
-          headers: {
-            "Content-Security-Policy":
-              "default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'",
-          },
-          body: pages.get(url.pathname),
+      if (url.origin === origin && req.method() === "GET") {
+        return route.continue({
+          headers: { ...req.headers(), "X-Composer-Verification": "1" },
         });
       }
       if (req.isNavigationRequest() && url.origin !== origin)
@@ -185,7 +119,7 @@ try {
       await done;
     };
     const activate = (link) => (phone ? link.tap() : link.press("Enter"));
-    await open(() => page.goto(origin + directory + "?q=fixture-only"));
+    await open(() => page.goto(origin + directory));
     await open(() =>
       activate(page.locator('#directory h3 a[href="' + path(current) + '"]')),
     );
@@ -219,9 +153,28 @@ try {
     await page.waitForLoadState("networkidle");
     assert.equal(sent.length, 4, "Status links are excluded");
     for (const query of ["qa=fixture", "analytics=off"]) {
-      await page.goto(origin + path(current) + "?" + query);
+      await page.goto(origin + directory + "?" + query);
+      assert.equal(
+        await page
+          .locator(
+            'form[aria-label="Filter opportunities"] input[name="analytics"]',
+          )
+          .inputValue(),
+        "off",
+      );
+      await activate(
+        page.locator('#directory h3 a[href^="' + path(current) + '"]'),
+      );
+      await page.waitForURL(origin + path(current) + "?analytics=off");
+      assert.equal(await organiser.getAttribute("href"), current.action);
       await follow(organiser, current.action);
     }
+    await page.waitForLoadState("networkidle");
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, "globalPrivacyControl", { value: true }),
+    );
+    await page.goto(origin + path(current));
+    await follow(organiser, current.action);
     await page.waitForLoadState("networkidle");
     assert.deepEqual(
       sent,
@@ -241,6 +194,7 @@ try {
     );
     await context.close();
   }
+  assert.equal(await source(), revision, "Repeat on a stable release");
   const report = await summary();
   assert.deepEqual(
     Object.fromEntries(report.rows.map((x) => [x.action, x.n])),

@@ -1,4 +1,6 @@
 ---
+import ReaderActivity from '../../components/opportunities/ReaderActivity.astro';
+import { resourceTrafficExcluded } from '../../lib/resource-action-contract';
 import Base from '../../layouts/Base.astro';
 import SaveOpportunity from '../../components/opportunities/SaveOpportunity.astro';
 import { categories, filterOpportunities, opportunities, opportunityDate, opportunityDateTime, opportunityFeedScope, opportunityNextDate, opportunityPath, opportunityShortDate, opportunityStatus, opportunityUpdates, regions, staleOpportunity, statuses } from '../../lib/opportunities';
@@ -98,6 +100,7 @@ const upcoming = result.matches.flatMap(item => {
         <a href="/opportunities?category=funding&amp;sort=deadline#directory">Funding deadlines</a>
       </nav>
       <form method="get" action="/opportunities#directory" aria-label="Filter opportunities">
+        {resourceTrafficExcluded(Astro.url.searchParams) && <input type="hidden" name="analytics" value="off" />}
         <label class="search">Search <input name="q" type="search" value={result.q} maxlength="120" placeholder="Try Sunbury, Cloudflare or meetups" /></label>
         <label>Region <select name="region">
           <option value="">All regions</option>
@@ -175,6 +178,7 @@ const upcoming = result.matches.flatMap(item => {
         <a href={dataHref + (scope.size ? '&' : '?') + 'show=all'}>Include closed and past listings as JSON</a>
       </nav>
     </section>
+    <ReaderActivity />
   </section>
 </Base>
 
