@@ -331,6 +331,9 @@ export default function CompositionWorkbench({
     svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
     const curve = (a: { x: number; y: number }, b: { x: number; y: number }) =>
       `M ${a.x} ${a.y} C ${a.x + Math.min(120, Math.abs(b.x - a.x) / 2)} ${a.y}, ${b.x - Math.min(120, Math.abs(b.x - a.x) / 2)} ${b.y}, ${b.x} ${b.y}`;
+    const gap = apparatus
+      .querySelector(".bench-route-spacer")
+      ?.getBoundingClientRect();
     stateRef.current.draft.slots.forEach((id, slot) => {
       const path = svg.querySelector<SVGPathElement>(`[data-wire="${slot}"]`)!;
       const record = stateRef.current.items.find((record) => record.id === id);
@@ -351,6 +354,26 @@ export default function CompositionWorkbench({
       }
       const a = source.getBoundingClientRect(),
         b = target.getBoundingClientRect();
+      if (gap && gap.width > bounds.width / 2) {
+        const fromLeft = a.left + a.width / 2 < bounds.left + bounds.width / 2;
+        const toLeft = slot === 0;
+        const start = (fromLeft ? a.left : a.right) - bounds.left;
+        const end = (toLeft ? b.left : b.right) - bounds.left;
+        const top = a.top + a.height / 2 - bounds.top;
+        const bottom = b.top + b.height / 2 - bounds.top;
+        const outside = (left: boolean) => (left ? -12 : bounds.width + 12);
+        const from = outside(fromLeft), to = outside(toLeft);
+        const middle = gap.top + gap.height / 2 - bounds.top;
+        const turn = fromLeft ? 8 : -8;
+        const across = fromLeft === toLeft
+          ? ""
+          : `V ${middle - 14} q 0 6 ${turn} 6 L ${to - turn} ${middle + 8} q ${turn} 0 ${turn} 6`;
+        path.setAttribute(
+          "d",
+          `M ${start} ${top} Q ${from} ${top} ${from} ${top + 12} ${across} V ${bottom - 12} Q ${to} ${bottom} ${end} ${bottom}`,
+        );
+        return;
+      }
       path.setAttribute(
         "d",
         curve(
