@@ -5,6 +5,7 @@ import {
   createReleaseRun,
   COMPOSER_LIMIT_MS,
 } from "../lib/delivery/release-timing.mjs";
+import { verifyAdminBoundary } from "./verify-admin-boundary.mjs";
 import { verifyLive } from "./verify-live.mjs";
 import { maestroPublicOrigin } from "../src/lib/public-pages.mjs";
 import { auditPublication } from "./audit-publication.mjs";
@@ -321,31 +322,9 @@ const publication = await measure("live publication privacy", () =>
 console.log(JSON.stringify(publication));
 if (publication.some((site) => !site.ok))
   throw Error("Live publication privacy verification failed.");
-await measure("anonymous administration boundary", async () => {
-  for (const path of [
-    "/_emdash/admin/setup",
-    "/_emdash/api/users",
-    "/_emdash/api/setup/status",
-    "/_emdash/api/plugins/composer-miniapps/read?app=guestbook&action=snapshot",
-  ]) {
-    const res = await fetcher("https://composer.loftwah.com" + path, {
-      redirect: "manual",
-      headers: { "User-Agent": "Mozilla/5.0 (AppComposer verification)" },
-    });
-    const location = res.headers.get("location"),
-      redirect = location
-        ? new URL(location, "https://composer.loftwah.com")
-        : null;
-    const accessLogin =
-      [302, 303].includes(res.status) &&
-      redirect?.hostname === cfg.vars.CF_ACCESS_TEAM_DOMAIN &&
-      redirect.pathname.startsWith("/cdn-cgi/access/login");
-    if (res.status !== 403 && !accessLogin)
-      throw new Error(
-        "Unauthenticated administration boundary failed: " + path,
-      );
-  }
-});
+await measure("anonymous administration boundary", () =>
+  verifyAdminBoundary(fetcher, cfg.vars.CF_ACCESS_TEAM_DOMAIN),
+);
 // An edge can still serve the previous revision after the first successful read.
 await measure("confirm live identity after publication checks", () =>
   verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin, undefined, fetcher),
