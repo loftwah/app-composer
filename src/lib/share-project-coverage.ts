@@ -5,7 +5,8 @@ type Project = {
   project: string;
   source: string;
   status: string;
-  entries: Entry[];
+  previous?: string;
+  entries: (Entry & { previousSha?: string })[];
   removed?: Entry[];
 };
 type Report = { format: string; release: string; projects: Project[] };
@@ -39,6 +40,18 @@ export function compareInventory(
     const group = visible.get(row.sha) ?? [];
     group.push(row);
     visible.set(row.sha, group);
+  }
+  function releaseState(sha: string) {
+    const matches = visible.get(sha) ?? [];
+    return matches.some((m) => m.state === "listed")
+      ? "listed"
+      : matches.some((m) => m.state === "changed")
+        ? "changed"
+        : matches.length
+          ? "unlisted"
+          : hidden.has(sha)
+            ? "withdrawn"
+            : "unmatched";
   }
   const projects = new Map<string, string>(),
     unavailable: string[] = [];
@@ -89,23 +102,38 @@ export function compareInventory(
       const paths = currentPaths.get(sha) ?? [];
       paths.push(path);
       currentPaths.set(sha, paths);
+    }
+    for (const entry of p.entries) {
+      const { path, sha } = entry;
       copies.set(sha, (copies.get(sha) ?? 0) + 1);
       const matches = visible.get(sha) ?? [];
-      const state = matches.some((m) => m.state === "listed")
-        ? "listed"
-        : matches.some((m) => m.state === "changed")
-          ? "changed"
-          : matches.length
-            ? "unlisted"
-            : hidden.has(sha)
-              ? "withdrawn"
-              : "unmatched";
+      const state = releaseState(sha);
+      const old = entry.previousSha;
+      if (
+        old !== undefined &&
+        (typeof old !== "string" ||
+          !/^[a-f0-9]{64}$/.test(old) ||
+          old === sha ||
+          typeof p.previous !== "string" ||
+          !revision.test(p.previous) ||
+          p.previous === p.source)
+      )
+        invalid();
       files.push({
         project: p.project,
         path,
         sha,
         state,
         matches,
+        previous:
+          old === undefined
+            ? undefined
+            : {
+                source: p.previous!,
+                sha: old,
+                state: releaseState(old),
+                currentPaths: currentPaths.get(old) ?? [],
+              },
         missingDescription: matches.some((m) =>
           m.uses.some((u) => !u.hidden && !u.description.trim()),
         ),
