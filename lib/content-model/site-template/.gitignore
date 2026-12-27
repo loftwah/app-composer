@@ -9,3 +9,4 @@ uploads/
 .dev.vars*
 
 .cloudflare/
+/.emdash/migrations.json
