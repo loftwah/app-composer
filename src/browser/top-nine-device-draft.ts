@@ -10,6 +10,7 @@
 // failed open rejects, and each connection is closed when its one transaction
 // finishes.
 
+import { deviceTransaction } from "../lib/device-transaction.ts";
 import { draftFileLimit } from "../lib/share-experience-draft.ts";
 import type { CoverFit } from "../lib/top-nine-cover.ts";
 
@@ -25,7 +26,6 @@ export interface DeviceDraft {
 }
 
 const dbName = "composer-top-nine-device-draft";
-const dbVersion = 1;
 const storeName = "drafts";
 const currentKey = "current";
 const recordVersion = 1;
@@ -73,74 +73,33 @@ function validateDraft(value: unknown): StoredDraft {
   return { file: draft.file, covers: draft.covers };
 }
 
-function openDraftDb(storage: IDBFactory): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = storage.open(dbName, dbVersion);
-    let blocked = false;
-    request.onupgradeneeded = () => {
-      if (blocked) {
-        request.transaction?.abort();
-        return;
-      }
-      const db = request.result;
-      if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName);
-    };
-    request.onsuccess = () => {
-      const db = request.result;
-      db.onversionchange = () => db.close();
-      if (blocked) db.close();
-      else resolve(db);
-    };
-    request.onerror = () => reject(request.error);
-    request.onblocked = () => {
-      blocked = true;
-      reject(new DOMException("Top Nine device draft open blocked", "InvalidStateError"));
-    };
-  });
-}
-
-/** One request inside one transaction: the promise settles only on
- * transaction completion, so a failed write can never read back as saved. */
-function transact<T>(
-  db: IDBDatabase,
+function draftTransaction<T>(
+  storage: IDBFactory,
   mode: IDBTransactionMode,
   work: (store: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, mode);
-    tx.onabort = () => reject(tx.error ?? new DOMException("Draft transaction aborted", "AbortError"));
-    try {
-      const request = work(tx.objectStore(storeName));
-      tx.oncomplete = () => resolve(request.result);
-    } catch (error) {
-      tx.abort();
-      reject(error);
-    }
-  });
+) {
+  return deviceTransaction(storage, dbName, [storeName], mode, (db) => {
+    if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName);
+  }, (tx) => work(tx.objectStore(storeName)));
 }
 
 /** undefined: no record, so legacy localStorage may be restored. null: the
  * explicit tombstone left by Clear. Otherwise the stored draft, revalidated
  * against the same bounds a write enforces. */
 export async function readDeviceDraft(storage: IDBFactory): Promise<DeviceDraft | null | undefined> {
-  const db = await openDraftDb(storage);
-  try {
-    const record = await transact(db, "readonly", (store) => store.get(currentKey));
-    if (record === undefined) return undefined;
-    if (record === null) return null;
-    if (typeof record !== "object" || (record as DraftRecord).version !== recordVersion) {
-      throw new TypeError("Top Nine device draft: record is unreadable");
-    }
-    const saved = validateDraft((record as DraftRecord).draft);
-    return {
-      file: saved.file,
-      covers: saved.covers.map((cover) => cover
-        ? { blob: new Blob([cover.bytes], { type: "image/png" }), fit: cover.fit, focus: cover.focus }
-        : null),
-    };
-  } finally {
-    db.close();
+  const record = await draftTransaction(storage, "readonly", (store) => store.get(currentKey));
+  if (record === undefined) return undefined;
+  if (record === null) return null;
+  if (typeof record !== "object" || (record as DraftRecord).version !== recordVersion) {
+    throw new TypeError("Top Nine device draft: record is unreadable");
   }
+  const saved = validateDraft((record as DraftRecord).draft);
+  return {
+    file: saved.file,
+    covers: saved.covers.map((cover) => cover
+      ? { blob: new Blob([cover.bytes], { type: "image/png" }), fit: cover.fit, focus: cover.focus }
+      : null),
+  };
 }
 
 /** Saves the whole draft as one record in one transaction — the file string
@@ -158,10 +117,5 @@ export async function writeDeviceDraft(storage: IDBFactory, draft: DeviceDraft |
     }));
     record = { version: recordVersion, draft: validateDraft({ file: draft.file, covers }) };
   }
-  const db = await openDraftDb(storage);
-  try {
-    await transact(db, "readwrite", (store) => store.put(record, currentKey));
-  } finally {
-    db.close();
-  }
+  await draftTransaction(storage, "readwrite", (store) => store.put(record, currentKey));
 }

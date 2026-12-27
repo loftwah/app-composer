@@ -1,29 +1,14 @@
+import {deviceTransaction} from './device-transaction';
+
 // Each named version holds the same private file Init can open on another device.
 // Use an independent key for each save, including concurrent saves with the same label.
 type Version = { id: string; title: string; label: string; created: number; size: number };
 
 async function versions<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore, files: IDBObjectStore) => IDBRequest<T>) {
- const db = await new Promise<IDBDatabase>((resolve, reject) => {
-  const request = indexedDB.open('composer-init-versions', 1);
-  request.onupgradeneeded = () => {
-   request.result.createObjectStore('versions', {keyPath:'id'});
-   request.result.createObjectStore('files');
-  };
-  request.onerror = () => reject(request.error);
-  request.onsuccess = () => resolve(request.result);
- });
- try {
-  return await new Promise<T>((resolve, reject) => {
-   const tx = db.transaction(['versions','files'],mode);
-   tx.onabort = () => reject(tx.error);
-   let request:IDBRequest<T>;
-   try {request=run(tx.objectStore('versions'),tx.objectStore('files'));}
-   catch(error){tx.abort();reject(error);return;}
-   tx.oncomplete = () => resolve(request.result);
-  });
- } finally {
-  db.close();
- }
+ return deviceTransaction(indexedDB,'composer-init-versions',['versions','files'],mode,db=>{
+  db.createObjectStore('versions', {keyPath:'id'});
+  db.createObjectStore('files');
+ },tx=>run(tx.objectStore('versions'),tx.objectStore('files')));
 }
 
 export type SavedVersion = {kind:'version';read:(current:()=>boolean)=>Promise<Blob|undefined>};
