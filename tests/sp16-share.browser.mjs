@@ -48,6 +48,18 @@ for (const engine of [chromium, webkit]) {
           },
         ),
       );
+    const thumbnails = await r
+      .locator("#sp-wraps button")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => {
+          const s = getComputedStyle(n);
+          return s.backgroundImage.includes("url(")
+            ? s.backgroundImage + s.backgroundPosition
+            : "";
+        }),
+      );
+    assert.ok(thumbnails.every(Boolean));
+    assert.equal(new Set(thumbnails).size, skins.length);
     const before = await bounds();
     for (const s of skins) {
       await r.locator("#sp-finish").selectOption(s.name);

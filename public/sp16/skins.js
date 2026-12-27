@@ -59,12 +59,18 @@ export function mountSkins(root, el, store, msg) {
       b.type = "button";
       b.textContent = skin.name;
       b.style.setProperty("--swatch", skin.accent);
-      if (skin.index >= 0)
-        b.style.backgroundImage =
-          "linear-gradient(0deg,#080c14 0%,#080c1499 35%,transparent 72%),url(/sp16/skin-" +
-          skin.index +
-          ".webp)";
-      else b.style.backgroundColor = skin.base;
+      const artwork =
+        skin.index >= 0 ? "skin-" + skin.index + ".webp" : "finishes.webp";
+      b.style.backgroundImage =
+        "linear-gradient(0deg,#080c14 0%,#080c1499 35%,transparent 72%),url(/sp16/" +
+        artwork +
+        ")";
+      if (skin.index < 0) {
+        // The factory triptych runs Silver, Broadcast, Industrial.
+        const x = { silver: 0, broadcast: 50, industrial: 100 }[skin.slug];
+        b.style.backgroundSize = "100% 100%, 300% auto";
+        b.style.backgroundPosition = "center, " + x + "% 30%";
+      }
       b.setAttribute("aria-pressed", String(skin === active));
       b.onclick = () => choose(skin);
       gallery.append(b);
