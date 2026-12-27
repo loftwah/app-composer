@@ -101,11 +101,11 @@ const symbols = {
   'arcade-6': Trophy,
   'arcade-7': Drum,
 };
-const sources = sounds.filter(s=>'url' in s);
+
 ---
 <section class="console" data-console aria-labelledby="quick-title">
   <div class="console-head">
-    <h2 id="quick-title"><span class="fx-name"><AudioLines size={23}/> Soundboard</span><span class="machine-name"><img src="/spin-brand/loftwahfm.webp" alt="LoftwahFM"/> Drum machine</span></h2>
+    <h2 id="quick-title"><span class="fx-name"><AudioLines size={23}/> Soundboard</span><span class="machine-name"><img data-drum-logo alt="LoftwahFM" width="320" height="83"/> Drum machine</span></h2>
     <button type="button" data-open-deck aria-haspopup="dialog">All {sounds.length} sounds <Maximize size={16}/></button>
   </div>
   <SpinWinSound />
@@ -133,15 +133,12 @@ const sources = sounds.filter(s=>'url' in s);
 </section>
 <dialog class="deck" data-deck aria-labelledby="deck-title">
   <header>
-    <h2 id="deck-title"><span class="fx-name"><AudioLines size={24}/> Soundboard</span><span class="machine-name"><img src="/spin-brand/loftwahfm.webp" alt="LoftwahFM"/> Drum machine</span></h2>
+    <h2 id="deck-title"><span class="fx-name"><AudioLines size={24}/> Soundboard</span><span class="machine-name"><img data-drum-logo alt="LoftwahFM" width="320" height="83"/> Drum machine</span></h2>
     <button type="button" data-drums><Drum size={16}/> Drums</button>
     <button type="button" data-deck-mute aria-label="Sound" aria-pressed="true"><Volume2 size={19}/><VolumeX size={19}/></button>
     <form method="dialog"><button aria-label="Close soundboard" autofocus><X size={21}/></button></form>
   </header>
   <SpinWinSound />
-  <div class="banks" role="group" aria-label="Sound banks">
-    {banks.map((name,i)=>{const Icon=name==="Arcade"?Gamepad2:icons[i]??Drum;return <button type="button" data-bank={name} aria-pressed={i===0}><Icon size={16}/>{name}</button>})}
-  </div>
   <div class="panel-controls"><SpinPlayback banks={banks} /></div>
   <template data-icons>{Object.entries(symbols).map(([id,Icon])=><Icon size={18} data-symbol={id} aria-hidden="true"/>)}</template>
   <div class="keys" role="group" aria-label="Sound pads">
@@ -162,13 +159,17 @@ const sources = sounds.filter(s=>'url' in s);
     <button type="button" data-copy-pad><LinkHorizontal size={17}/> Copy link</button>
   </div>
   <input data-pad-share readonly hidden aria-label="Link to this sound"/>
-  <details>
+  <details data-sound-help>
     <summary><ListMusic size={15}/> Sound credits &amp; shortcuts</summary>
-    <p>Choose a bank, then play with <b>A S D F</b> and <b>J K L &#59;</b> or <b>1–8</b>. Press <b>0</b> to stop. Drums also use <b>Q W E R</b> and <b>U I O P</b>. Hold Shift for softer hits. A closed hat stops the open hat. Switch Keys to 4×4 to play the rows with 1234, QWER, ASDF and ZXCV. Turn on Note repeat and hold a key for sixteenths. Pick a kit, choose a groove and press Play beat. Record starts on your first hit. Dub adds another pass. Your loops last until you reload. Layer mixes up to four effects. Cut stops the last pad you played. The beat and recorded layers keep playing. Your win sound plays on both the wheel and slots on this device.</p>
+    <p><b>Play</b> with <kbd>ASDF</kbd> and <kbd>JKL&#59;</kbd> or 1–8. Drum kits add QWER and UIOP. A closed hi-hat cuts off the open hat. Press 0 to stop everything.</p>
+    <p><b>Keys · 4×4</b> maps the rows to 1234, QWER, ASDF and ZXCV. Hold Shift for a softer hit. With Note repeat on, hold a pad for sixteenths.</p>
+    <p><b>Record</b> starts on your first hit. Dub adds a layer. Reloading clears your loops.</p>
+    <p><b>Layer</b> lets sounds overlap. <b>Cut</b> stops the last pad you played. Your beat and loops keep going.</p>
+    <p><b>Set win sound</b> uses the selected pad for wheel and slot wins on this device.</p>
     <p>Night Bus and Block Party use one-shots from the <a href="https://phaseforge.com.co/free/#cc0Collection">PhaseForge CC0 collection</a>. Spin also includes original sounds and edited samples. Recordings were trimmed, levelled and converted to MP3. Some were layered, pitched or echoed.</p>
     <p><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
     <p>Pings, Crowd, Foley, Cinema and Glitches use clips from <a href="https://www.youtube.com/watch?v=2aoLsF3-2gI" target="_blank" rel="noreferrer">Best Sound Effects by TechKeyFi</a>.</p>
-    <ul>{sources.map(s=>'url' in s && <li><a href={s.url} target="_blank" rel="noreferrer">{s.title} · {s.name}</a> by {s.by} ({s.license})</li>)}</ul>
+    <ul data-sample-credits></ul>
   </details>
 </dialog>
 <style>
@@ -198,14 +199,12 @@ const sources = sounds.filter(s=>'url' in s);
     box-shadow:0 5px color-mix(in srgb,var(--pad) 56%,#180332),0 8px 10px #08032980;
   }
   .pads kbd {margin-right:auto;margin-left:5px;background:#200b38;color:white;border-radius:4px;min-width:20px;font:700 .8rem/1.4 monospace}
-  .switches button,.banks button {line-height:1.05}
-  .switches,.deck .banks {display:flex;flex-wrap:wrap;gap:6px}
-  .switches button,.deck .banks button {flex:1 1 12%;min-width:0}
+  .switches button {line-height:1.05}
+  .switches {display:flex;flex-wrap:wrap;gap:6px}
+  .switches button {flex:1 1 12%;min-width:0}
   @media(max-width:1100px) {
     .switches button {flex-basis:18%}
   }
-  .deck .banks button {flex-basis:21%}
-  .deck .banks button:nth-last-child(-n+5) {flex-basis:17%}
   .pads span {display:flex;align-items:center;justify-content:space-between}
   .pads i {display:grid}
   .pads .wave {width:100%;height:100%}
@@ -252,9 +251,8 @@ const sources = sounds.filter(s=>'url' in s);
   .deck button:focus-visible {outline:3px solid white;outline-offset:2px}
   .deck button:hover {filter:brightness(1.12);border-color:white}
   .deck [data-deck-mute][aria-pressed=true] :global(svg:last-child),.deck [data-deck-mute][aria-pressed=false] :global(svg:first-child) {display:none}
-  .banks,.keys {margin:14px 0}
-  .banks {margin-bottom:8px}
-  .banks button[aria-pressed=true],.deck [data-win-pad][aria-pressed=true] {background:#5effe8;color:#160834}
+  .keys {margin:14px 0}
+  .deck [data-win-pad][aria-pressed=true] {background:#5effe8;color:#160834}
   .keys {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 8px}
   .keys button {display:grid;grid-template-rows:20px 1fr 32px;gap:4px;background:linear-gradient(150deg,#ffffff59,transparent 62%),var(--pad);color:#170832;height:116px;padding:9px;border:1px solid #fff9;box-shadow:0 5px 0 color-mix(in srgb,var(--pad) 60%,#240945),0 9px 12px #080329;grid-template-columns:100%;white-space:normal}
   :is(.pads,.keys) button:nth-child(4n+1) {--pad:#ff65b6}
@@ -277,10 +275,10 @@ const sources = sounds.filter(s=>'url' in s);
   .deck summary {cursor:pointer;min-height:40px}
   .deck details {border-top:1px solid #ffffff44;font-size:.87rem;color:#e5d7ff}
   .deck [data-pad-share] {width:100%;font-size:16px}
-  .deck details a {color:#7dfff3}
-  .deck li {overflow-wrap:anywhere}
+  .deck details :global(a) {overflow-wrap:anywhere;color:#7dfff3}
+  .deck :global(li) {overflow-wrap:anywhere}
   @media(max-width:680px) {
-    .switches,.deck .banks {display:none}
+    .switches {display:none}
     .deck {padding:10px;width:calc(100vw - 12px);max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);border-radius:18px}
     .deck details {margin-top:6px}
     .deck button {font-size:.82rem;gap:4px}
@@ -306,7 +304,7 @@ const sources = sounds.filter(s=>'url' in s);
     .console[data-console] [data-open-deck] :global(svg) {display:none}
   }
 
-  .console[data-console] button[data-pad][hidden],.deck button[data-key][hidden],.deck .banks {display:none}
+  .console[data-console] button[data-pad][hidden],.deck button[data-key][hidden] {display:none}
   :is(.keys,.pads) button:nth-child(n+9) {order:-1}
   .deck[data-kit] .keys button {height:clamp(65px,9.4svh,98px);grid-template-rows:18px 1fr 1.3em;padding:5px;gap:2px}
   .deck[data-kit] .keys .wave {height:100%;min-height:0}

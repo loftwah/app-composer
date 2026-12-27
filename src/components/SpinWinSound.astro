@@ -1,17 +1,11 @@
 ---
 import { Trophy, Undo2 } from '@lucide/astro';
-import { banks } from '../lib/spin-sounds.mjs';
 ---
 <div class="win-picker">
   <label>
     <Trophy size={18} aria-hidden="true"/> Win sound
     <select data-win-choice>
       <option value="">Original chime</option>
-      {Object.entries(banks).map(([bank, pads]) =>
-        <optgroup label={bank}>
-          {pads.map(pad => <option value={pad.id}>{pads.length === 16 ? bank + ' · ' : ''}{pad.title}</option>)}
-        </optgroup>
-      )}
     </select>
   </label>
   <button type="button" data-reset-pad aria-label="Restore original win sound" disabled><Undo2 size={16}/> Reset</button>

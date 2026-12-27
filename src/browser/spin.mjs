@@ -1305,7 +1305,7 @@ function mount(root) {
     const button = event.target.closest('button');
     if (button) openPreset(button.hasAttribute('data-quick-chains') ? spinDefaultPreset : button.dataset.quickPreset);
   });
-  get('preset-picker').addEventListener('change', event => openPreset(event.currentTarget.value,event.detail?.question));
+  root.addEventListener('wheelpreset', ({ detail }) => openPreset(detail.id, detail.question));
   get('clear-wheel').addEventListener('click', () => openPreset('custom'));
   get('reset-wheel').addEventListener('click', () => openPreset(spinDefaultPreset));
   function showReplayStage() {

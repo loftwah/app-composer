@@ -20,8 +20,7 @@ export function mountDeck(root, connect, audioRunning) {
   const deck = get('deck'),
     status = get('deck-status'),
     volume = get('pad-volume');
-  const tabs = [...deck.querySelectorAll('[data-bank]')],
-    keys = [...deck.querySelectorAll('[data-key]')];
+  const keys = [...deck.querySelectorAll('[data-key]')];
   const pickers = root.querySelectorAll('[data-bank-picker]');
   const winChoices = root.querySelectorAll('[data-win-choice]');
   const resets = root.querySelectorAll('[data-reset-pad]');
@@ -112,21 +111,20 @@ export function mountDeck(root, connect, audioRunning) {
     () => canPlay(deck.open ? status : get('pad-status')),
     flash,
   );
+  // Two full kits are enough for a quick switch back. Playing voices hold
+  // their own buffers, so eviction never cuts a sound short.
   function load(sound) {
-    if (sound.kit && !buffers.has(sound.id)) {
-      decoder ??= new OfflineAudioContext(1, 1, 44100);
-      const buffer = synthDrum(decoder, sound);
-      const data = buffer.getChannelData(0);
-      const peaks = new Array(24).fill(0);
-      for (let i = 0; i < data.length; i++) {
-        const n = Math.floor((i * 24) / data.length);
-        peaks[n] = Math.max(peaks[n], Math.abs(data[i]));
-      }
-      const peak = Math.max(...peaks);
-      sound.peaks = peaks.map((value) => Math.round((15 * value) / peak).toString(16)).join('');
-      buffers.set(sound.id, Promise.resolve(buffer));
+    if (buffers.has(sound.id)) {
+      const cached = buffers.get(sound.id);
+      buffers.delete(sound.id);
+      buffers.set(sound.id, cached);
+      return cached;
     }
-    if (!buffers.has(sound.id)) {
+    if (buffers.size >= 32) buffers.delete(buffers.keys().next().value);
+    if (sound.kit) {
+      decoder ??= new OfflineAudioContext(1, 1, 44100);
+      buffers.set(sound.id, Promise.resolve(synthDrum(decoder, sound)));
+    } else {
       const pending = fetch('/spin-brand/sounds/' + sound.id + '.mp3')
         .then((response) => {
           if (!response.ok) throw new Error('Audio unavailable');
@@ -138,7 +136,7 @@ export function mountDeck(root, connect, audioRunning) {
           return decoder.decodeAudioData(data);
         })
         .catch((error) => {
-          buffers.delete(sound.id);
+          if (buffers.get(sound.id) === pending) buffers.delete(sound.id);
           throw error;
         });
       buffers.set(sound.id, pending);
@@ -159,29 +157,87 @@ export function mountDeck(root, connect, audioRunning) {
           (beat ? 'Stop beat' : 'Play beat') + ' · ' + groove.bpm + ' BPM';
     }
   }
-  function refresh() {
-    const active = new Set();
-    for (const voice of voices.values()) if (voice.started) active.add(voice.pad);
-    const same = win === selected;
-    get('win-pad').setAttribute('aria-pressed', String(same));
-    get('win-pad').querySelector('span').textContent = same ? 'Win sound' : 'Set win sound';
-    for (const picker of winChoices) if (picker.value !== (win?.id ?? '')) picker.value = win?.id ?? '';
-    for (const reset of resets) reset.disabled = !win;
-    keys.forEach((button, i) => {
-      const pad = current?.[i];
-      if (!pad) return;
-      for (const target of [button, pads[i]]) {
-        target.toggleAttribute('data-playing', active.has(pad));
+  function fillChoices(picker) {
+    if (picker.options.length > 1) return;
+    const groups = document.createDocumentFragment();
+    for (const [name, group] of Object.entries(banks)) {
+      const options = document.createElement('optgroup');
+      options.label = name;
+      for (const pad of group) {
+        options.append(new Option(group.length === 16 ? name + ' · ' + pad.title : pad.title, pad.id));
       }
-      button.toggleAttribute('data-selected', pad === selected);
-      button.setAttribute('aria-pressed', String(pad === selected));
-    });
+      groups.append(options);
+    }
+    picker.append(groups);
+    picker.value = win?.id ?? '';
+  }
+  for (const picker of winChoices) {
+    for (const event of ['focus', 'pointerdown']) picker.addEventListener(event, () => fillChoices(picker), { once: true });
+  }
+  const help = get('sound-help');
+  help.addEventListener('toggle', () => {
+    const credits = get('sample-credits');
+    if (!help.open || credits.childElementCount) return;
+    const list = document.createDocumentFragment();
+    for (const pad of sounds) {
+      if (!pad.url) continue;
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = pad.url;
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+      link.textContent = pad.title + ' · ' + pad.name;
+      item.append(link, ' by ' + pad.by + ' (' + pad.license + ')');
+      list.append(item);
+    }
+    credits.append(list);
+  });
+
+  const winButton = get('win-pad');
+  const shareField = get('pad-share');
+  function updateWin() {
+    const same = win === selected;
+    if (winButton.getAttribute('aria-pressed') !== String(same)) {
+      winButton.setAttribute('aria-pressed', String(same));
+      winButton.querySelector('span').textContent = same ? 'Win sound' : 'Set win sound';
+    }
+  }
+  function syncChoices() {
+    for (const picker of winChoices) {
+      if (win) fillChoices(picker);
+      picker.value = win?.id ?? '';
+    }
+    for (const reset of resets) reset.disabled = !win;
+    updateWin();
+  }
+  // A retrigger can leave several voices sounding on the same pad.
+  function updatePlaying(pad) {
+    const i = current.indexOf(pad);
+    if (i < 0) return;
+    let playing = false;
+    for (const voice of voices.values()) {
+      if (voice.started && voice.pad === pad) {
+        playing = true;
+        break;
+      }
+    }
+    keys[i].toggleAttribute('data-playing', playing);
+    pads[i].toggleAttribute('data-playing', playing);
+  }
+  function markSelected(i, active) {
+    if (i < 0) return;
+    keys[i].toggleAttribute('data-selected', active);
+    keys[i].setAttribute('aria-pressed', String(active));
   }
   function select(pad) {
-    selected = pad;
-    get('pad-share').hidden = true;
+    if (pad !== selected) {
+      markSelected(current.indexOf(selected), false);
+      selected = pad;
+      markSelected(current.indexOf(pad), true);
+      updateWin();
+    }
+    shareField.hidden = true;
     status.textContent = pad.title;
-    refresh();
   }
   function bank(name, pad = banks[name][0]) {
     const changed = current !== banks[name];
@@ -193,10 +249,12 @@ export function mountDeck(root, connect, audioRunning) {
     }
     deck.toggleAttribute('data-kit', !!groove);
     quick.toggleAttribute('data-kit', !!groove);
+    if (groove) {
+      for (const logo of root.querySelectorAll('[data-drum-logo]:not([src])')) logo.src = '/spin-brand/loftwahfm.webp';
+    }
     layout();
     for (const picker of pickers) picker.value = name;
     showPlayback();
-    tabs.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.bank === name)));
     switches.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.switch === name)));
     if (deck.open || visible || groove) warm(current);
     [...keys, ...pads].forEach((button, i) => {
@@ -210,6 +268,7 @@ export function mountDeck(root, connect, audioRunning) {
       button.querySelector('strong').textContent = s.title;
       button.querySelector('small').textContent = (s.ms / 1000).toFixed(1) + 's';
       button.setAttribute('aria-label', 'Play ' + (groove ? name + ' ' : '') + s.title);
+      if (groove) return;
       const icon = get('icons').content.querySelector('[data-symbol="' + s.id + '"]');
       button
         .querySelector('i')
@@ -231,6 +290,7 @@ export function mountDeck(root, connect, audioRunning) {
     });
 
     get('pad-status').textContent = '';
+    keys.forEach((_, i) => markSelected(i, current[i] === pad));
     select(pad);
   }
   // A short release avoids a click when cutting a bass note mid-wave.
@@ -248,6 +308,7 @@ export function mountDeck(root, connect, audioRunning) {
     voices.delete(id);
     clearTimeout(voice.timer);
     release(voice, when);
+    updatePlaying(voice.pad);
   }
   function stopBeat() {
     if (beat?.source) release(beat);
@@ -263,7 +324,6 @@ export function mountDeck(root, connect, audioRunning) {
     recorder.stop();
     stopBeat();
     for (const id of voices.keys()) discard(id);
-    refresh();
   }
   function stop() {
     silence();
@@ -393,7 +453,7 @@ export function mountDeck(root, connect, audioRunning) {
       voices.set(id, voice);
       const started = () => {
         voice.started = true;
-        refresh();
+        updatePlaying(pad);
         const index = current.indexOf(pad);
         if (drums) {
           if (!live || when !== undefined)
@@ -413,7 +473,7 @@ export function mountDeck(root, connect, audioRunning) {
         if (voices.get(id) !== voice) return;
         voices.delete(id);
         voice.out.disconnect();
-        refresh();
+        updatePlaying(pad);
       };
       if ('index' in pad) {
         playPad(audio, voice.out, pad.index);
@@ -432,7 +492,6 @@ export function mountDeck(root, connect, audioRunning) {
         } catch (error) {
           if (voices.get(id) !== voice) return;
           finish();
-          buffers.delete(pad.id);
           throw error;
         }
       }
@@ -471,6 +530,7 @@ export function mountDeck(root, connect, audioRunning) {
     );
   }
   function open() {
+    if (!groove) fillChoices(deck.querySelector('[data-win-choice]'));
     deck.showModal();
     deck.scrollTop = 0;
     bank(
@@ -499,7 +559,6 @@ export function mountDeck(root, connect, audioRunning) {
       bank(button.dataset.switch);
       (groove ? pads[0] : button).focus({ preventScroll: true });
     };
-  tabs.forEach((button) => (button.onclick = () => bank(button.dataset.bank)));
   // Fire on contact, retaining click for keyboards and assistive technology.
   function bindPad(button, index) {
     let waitForClick = false;
@@ -533,7 +592,7 @@ export function mountDeck(root, connect, audioRunning) {
     save('win', win?.id ?? '');
     describeWin();
     if (win) warm([win]);
-    refresh();
+    syncChoices();
     const feedback = deck.open ? status : get('pad-status');
     feedback.textContent = win ? win.title + ' will play on a win' : 'Original chime restored';
   }
@@ -604,12 +663,16 @@ export function mountDeck(root, connect, audioRunning) {
   const observer = new IntersectionObserver(
     ([entry]) => {
       visible = entry.isIntersecting;
-      if (visible) warm(current);
+      if (visible) {
+        fillChoices(quick.querySelector('[data-win-choice]'));
+        warm(current);
+      }
     },
     { rootMargin: '320px' },
   );
   observer.observe(quick);
   if (win) warm([win]);
+  syncChoices();
   bank('Reacts');
   if (linked) {
     selected = linked;

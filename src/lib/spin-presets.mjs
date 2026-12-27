@@ -107,6 +107,8 @@ const wheels = spinPresetGroups.flatMap(group => group.presets
   .filter(preset => preset.entries.length)
   .map(preset => ({ ...preset, group: group.label, tags:[...(collections[group.label]??[]),...(extraTags[preset.id]??[])] })));
 
+export const wheelCount = wheels.length;
+
 export function matchingQuestion(wheel, query) {
   const label=fold(wheel.label);
   const terms=fold(query.trim()).replace(/#\w+/g,'').split(/\s+/).filter(term=>term && !label.includes(term));

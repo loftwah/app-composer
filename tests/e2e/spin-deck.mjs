@@ -105,8 +105,8 @@ try {
   await p.setViewportSize({ width: 390, height: 844 });
   const bounds = await p.locator('.deck .keys').boundingBox();
   const names = new Set();
-  for (const bank of await item('bank').all()) {
-    await choose(dialog, await bank.getAttribute('data-bank'));
+  for (const name of await dialog.locator('[data-bank-picker] option').allTextContents()) {
+    await choose(dialog, name);
     if (await dialog.locator('[data-key]:visible').count() === 8) assert.deepEqual(await p.locator('.deck .keys').boundingBox(), bounds);
     for (const key of await dialog.locator('[data-key]:visible').all()) {
       const index = Number(await key.getAttribute('data-key'));
@@ -169,6 +169,7 @@ try {
   await p.locator('#new-question').fill('Who goes first?');
   await submit.click();
   await item('spin-heading').filter({hasText:'Who goes first?'}).waitFor();
+  await board.locator('[data-win-choice]').focus();
   await board.locator('[data-win-choice]').selectOption('boo');
   assert.equal(await p.evaluate(() => localStorage.getItem('spin-deck-win')), 'boo');
   await p.reload();

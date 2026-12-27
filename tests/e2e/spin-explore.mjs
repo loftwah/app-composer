@@ -21,7 +21,16 @@ try {
     await page.goto(host + '?explore=1');
     await library.waitFor();
     await page.evaluate(() => document.fonts.ready);
-    assert.ok((await library.locator('[data-id]').count()) >= 244);
+    const total = Number.parseInt(await library.locator('output').first().textContent(), 10);
+    assert.ok(total >= 244);
+    const cards = library.locator('[data-id]');
+    assert.equal(await cards.count(), 24);
+    for (let count = 24; count < total; count += 24) {
+      await cards.last().focus();
+      await page.waitForFunction(before => document.querySelectorAll('[data-library] [data-id]').length > before, count);
+    }
+    assert.equal(await cards.count(), total);
+    assert.equal(new Set(await cards.evaluateAll(nodes => nodes.map(n => n.dataset.id))).size, total);
     assert.ok(!page.url().includes('explore='));
     await fits();
     await search.fill('flip a coin');

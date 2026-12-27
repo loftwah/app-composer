@@ -132,7 +132,6 @@ export function mountSpinEditor(form, spinButton, onPreview) {
 
   const fastFood = presets.querySelector('[data-quick-chains]');
   const quickPresets = [...presets.querySelectorAll('[data-quick-preset]')];
-  const presetPickers = [...presets.querySelectorAll('[data-preset-picker]')];
 
   const active = () => draft.choices.filter(item => item.enabled && item.label.trim()).map(item => item.label.trim());
   function leaveTemplate() {
@@ -410,7 +409,6 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     bestOf.value = String(draft.bestOf);
     if (!bestOf.value) bestOf.value = '1';
     search.value = '';
-    for (const picker of presetPickers) picker.value = '';
     renderRows();
     renderCollection();
     update(false);
@@ -424,7 +422,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     message.textContent = spinPresetById[id].label + ' loaded.';
   }
 
-  for (const picker of presetPickers) picker.addEventListener('change', event => pick(picker.value,event.detail?.question));
+  play.closest('[data-spin]').addEventListener('wheelpreset', ({ detail }) => pick(detail.id, detail.question));
   fastFood.addEventListener('click', () => pick(spinDefaultPreset));
   resume.addEventListener('click', () => {
     showDraft(structuredClone(prefs.draft), true);

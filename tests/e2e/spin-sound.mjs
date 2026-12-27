@@ -79,6 +79,7 @@ for (const [engine, width] of [
       ),
     );
     const board = get("console");
+    await board.locator("[data-win-choice]").focus();
     await board.locator("[data-win-choice]").selectOption("horn");
     await get("quick-volume").fill("0");
     await press("test-sound");

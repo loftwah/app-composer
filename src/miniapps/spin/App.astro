@@ -15,7 +15,7 @@ import { spinLinkArtwork, spinLinkArtworkAlt, spinDiscovery, spinOrigin } from '
 import { spinExamples } from '../../lib/spin-examples.mjs';
 import { packArtwork } from '../../lib/spin-dining.mjs';
 import { lookupPack, readPack, questionsFor } from '../../lib/spin-pack-links.mjs';
-import { explorerTags, exploreRows, findWheels, spinDefaultPreset, spinPresetById, spinPresetGroups } from '../../lib/spin-presets.mjs';
+import { explorerTags, exploreRows, wheelCount, spinDefaultPreset, spinPresetById, spinPresetGroups } from '../../lib/spin-presets.mjs';
 import { spinChoiceLimit, spinIdPattern, spinLifetimeDays } from '../../lib/spin-protocol.mjs';
 const ids = Astro.url.searchParams.get('board')?.split(',') ?? [];
 const board = ids.length >= 2 && ids.length <= boardLimit && ids.every(normalizeShareAssetId) && new Set(ids).size === ids.length
@@ -35,7 +35,8 @@ const slotCover = slots && (!pack || spark);
 const cover=slotCover ? packArtwork('slots') : pack ? packArtwork(pack.id) : spinLinkArtwork;
 const coverAlt=slotCover ? 'Triple spark · Spin by Maestro' : pack ? pack.label+' · Spin by Maestro' : spinLinkArtworkAlt;
 const spinPath = Astro.url.origin === spinOrigin ? '/' : '/spin';
-const linkedSound=!replay && sounds.find(s=>s.id===Astro.url.searchParams.get('sound'));
+const soundId = Astro.url.searchParams.get('sound');
+const linkedSound = !replay && soundId && sounds.find(s => s.id === soundId);
 const title = linkedSound ? linkedSound.title + ' · Spin Soundboard' : `${replay ? 'Shared spin' : pack ? pack.label + ' · ' + defaultWheel.question + (slots ? ' · Slots' : ' · Wheel') : slots ? 'Slots · Random Picker' : 'Decision Wheel & Random Picker'} · ${spinDiscovery.name}`;
 const description = linkedSound ? 'Play '+linkedSound.title+' or set it as your win sound. Try all '+sounds.length+' sound pads on Spin.' : replay
   ? 'Replay the same draw on a wheel or three reels.'
@@ -283,16 +284,6 @@ const application = JSON.stringify({
         <button type="button" data-quick-preset="game" aria-pressed="false"><Gamepad2 size={16} aria-hidden="true" /> Game night</button>
         <button type="button" data-quick-preset="weekend" aria-pressed="false"><CalendarDays size={16} aria-hidden="true" /> Weekend</button>
         <button type="button" data-random-wheel><Shuffle size={16}/> Surprise me</button>
-        <label class="preset-picker">
-          <span class="screen-reader">Choose a preset</span>
-          <select form="spin-setup" data-preset-picker>
-            <option value="">All presets</option>
-            {spinPresetGroups.map(group => <optgroup label={group.label}>
-              {group.presets.map(preset => <option value={preset.id}>{preset.label}</option>)}
-            </optgroup>)}
-          </select>
-          <ChevronDown size={15} aria-hidden="true" />
-        </label>
       </div>
       <div class="trip-stop" data-trip-stop hidden>
         <div><small>Start here</small><strong data-first-stop></strong></div>
@@ -310,14 +301,14 @@ const application = JSON.stringify({
         <section class="discovery" aria-labelledby="explore-heading">
           <div class="pack-top">
             <h2 id="explore-heading"><Compass size={22}/> <span data-shelf-title>Explore wheels</span></h2>
-            <button type="button" data-all-packs aria-haspopup="dialog"><Search size={16}/> Search all {findWheels().length}</button>
+            <button type="button" data-all-packs aria-haspopup="dialog"><Search size={16}/> Search all {wheelCount}</button>
           </div>
           <div class="shelves" role="group" aria-label="What are you deciding?">
             {exploreRows.map(({label},i)=><button type="button" data-shelf={i} aria-pressed={i===0}>{label}</button>)}
           </div>
           {exploreRows.map(({label,ids},i)=><div class="pack-rail" data-shelf-row={i} aria-label={label} role="group" hidden={i!==0}>
             {ids.map(id=><a href={spinPath+'?preset='+id+(slots?'&display=slots':'')} data-pack-link={id}>
-              <img loading="lazy" src={packArtwork(id,true)} width="420" height="221" alt="" />
+              <img decoding="async" data-cover={packArtwork(id,true)} width="420" height="221" alt="" />
               <span>{spinPresetById[id].question}</span>
             </a>)}
           </div>)}
@@ -523,7 +514,7 @@ const application = JSON.stringify({
       <a href="https://x.com/loftwah" rel="noreferrer">Tag @loftwah on X ↗</a>
     </nav>
     {!replay && !board && <details class="spin-directory">
-      <summary>All {findWheels().length} wheels by category</summary>
+      <summary>All {wheelCount} wheels by category</summary>
       <a href={spinPath+'?display=slots&play=spark'}>Play Triple spark</a>
       {spinPresetGroups.map(group => <details>
         <summary>{group.label}</summary>
@@ -828,9 +819,6 @@ const application = JSON.stringify({
     width: 100%; max-width: 650px; gap: 7px;
   }
   .preset-quick[hidden] { display: none; }
-  .preset-picker { position: relative; min-width: 0; }
-  .preset-picker select { appearance: none; height: 44px; padding-inline-end: 29px; background: transparent; font-size: .9rem; cursor: pointer; }
-  .preset-picker svg { position: absolute; top: 15px; right: 10px; pointer-events: none; }
   .preset-quick button { text-align: left; justify-content: flex-start; }
   .note { color: var(--color-muted); font-size: .88rem; margin: 0 0 3px; }
   form details, [data-session] details { border-top: 1px solid var(--color-border); margin: 0; }
@@ -895,7 +883,6 @@ const application = JSON.stringify({
     .wheel-tools [data-sound-label] { display: none; }
     .preset-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .spin .preset-quick button { padding-inline: 9px; font-size: .83rem; gap: 5px; }
-    .preset-picker select { font-size: .83rem; }
     .spin-guide { margin-top: 20px; }
   }
   @media (max-width: 350px) {
@@ -1002,9 +989,7 @@ const application = JSON.stringify({
   :global(.spin-experience:has(dialog[open])) { overflow: hidden; }
   .play { padding-top: 4px; gap: 20px; }
   .spin .preset-quick { max-width: none; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; }
-  .spin .preset-quick button, .preset-picker select { min-height: 48px; border-radius: 12px; justify-content: center; font-weight: 650; }
-  .preset-picker svg { top: 17px; }
-  .preset-picker select { padding-left: 14px; }
+  .spin .preset-quick button { min-height: 48px; border-radius: 12px; justify-content: center; font-weight: 650; }
   .spin .preset-quick [data-new-wheel] { background: var(--color-foreground); color: var(--color-background); border-color: transparent; }
   .spin .preset-quick [data-new-wheel]:hover { background: #5424ba; color: white; }
   .spin .wheel-panel .wheel-tools :is(button:not(.button),a) { background: #ffffff0d; border: 1px solid #ffffff40; border-radius: 10px; }
@@ -1061,10 +1046,9 @@ const application = JSON.stringify({
     .wheel-panel .wheel-tools { justify-content: center; }
     .spin .preset-quick { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; }
     .preset-quick > * { grid-column: span 2; }
-    .spin .preset-quick [data-new-wheel], .spin .preset-quick [data-random-wheel], .preset-picker { grid-column: span 3; order: -1; }
+    .spin .preset-quick [data-new-wheel], .spin .preset-quick [data-random-wheel] { grid-column: span 3; order: -1; }
     .spin .preset-quick button { font-size: .83rem; padding-inline: 3px; }
-    .spin .preset-quick button, .preset-picker select { min-height: 44px; border-radius: 10px; }
-    .preset-picker svg { top: 14px; }
+    .spin .preset-quick button { min-height: 44px; border-radius: 10px; }
     .wheel-editor { width: 100%; height: 92dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; }
     .editor-bar { padding: 12px 16px; }
     .wheel-editor form { padding-inline: 16px; }
@@ -1308,8 +1292,8 @@ html:has(.spin .library[open]) {overflow:hidden}
     .spin[data-spin] .wheel-panel .wheel-tools {gap:3px}
   }
   @media(max-width:760px) and (max-height:661px) {
-    .spin[data-spin][data-display=wheel] .mode-dock {order:1}
-    .spin[data-spin][data-display=wheel] .wheel-tools {order:2}
+    .spin[data-spin][data-display] .mode-dock {order:1}
+    .spin[data-spin][data-display] .wheel-tools {order:2}
   }
   @media(max-width:760px) {
     .spin[data-spin] [data-wheel-panel] .question-cycle h1.wheel-question {font-size:clamp(17px,5.2vw,20px);height:44px}

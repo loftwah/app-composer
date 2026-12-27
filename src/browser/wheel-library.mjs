@@ -3,8 +3,16 @@ import { validateSpinConfig, spinChoiceLimit } from '../lib/spin-protocol.mjs';
 import { spinTemplate } from '../lib/spin-display.mjs';
 import { findWheels, matchingQuestion, spinPresetGroups } from '../lib/spin-presets.mjs';
 export function mountLibrary(root) {
+  // Native lazy loading eagerly fetches the entire horizontal rail below the wheel.
+  const covers = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.src = target.dataset.cover;
+      covers.unobserve(target);
+    }
+  }, { rootMargin: '120px' });
+  for (const cover of root.querySelectorAll('[data-cover]')) covers.observe(cover);
   const dialog = root.querySelector('[data-library]');
-  const picker = root.querySelector('[data-preset-picker]');
   const setup = root.querySelector('[data-setup]');
   const trigger = root.querySelector('[data-browse-wheels]');
   const search = dialog.querySelector('input');
@@ -131,8 +139,7 @@ export function mountLibrary(root) {
   }
   function choose(id, prompt) {
     dialog.close();
-    picker.value = id;
-    picker.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { question: prompt } }));
+    root.dispatchEvent(new CustomEvent('wheelpreset', { detail: { id, question: prompt } }));
     returnToGame();
   }
   function card(wheel) {
@@ -369,7 +376,6 @@ export function mountLibrary(root) {
       event.preventDefault();
       choose(link.dataset.packLink);
     };
-  picker.parentElement.hidden = true;
   const url = new URL(location.href);
   const requested = url.searchParams.get('explore');
   const group = spinPresetGroups.find(item => item.id === requested);

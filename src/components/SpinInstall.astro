@@ -64,7 +64,7 @@ import { spinBrandFiles, spinOrigin } from '../lib/spin-site.mjs';
 </script>
 <style>
   [hidden] { display:none !important }
-  [data-spin-install] {display:inline-flex; align-items:center; gap:4px; min-height:40px; padding:0 12px; color:#20162e; background:#d2ff58; border:0; border-radius:24px; font-weight:700; white-space:nowrap}
+  :global(.spin-experience .site-header) button[data-spin-install] {display:inline-flex; align-items:center; gap:4px; min-height:40px; padding:0 12px; color:#20162e; background:#d2ff58; border:0; border-radius:24px; font-weight:700; white-space:nowrap}
   #spin-install {margin:auto; width:min(420px,calc(100vw - 28px)); max-height:88dvh; padding:20px; border:0; border-radius:22px; background:var(--color-field); color:inherit; text-align:left; white-space:normal}
   #spin-install::backdrop {background:#100628aa}
   form {display:flex; align-items:center; gap:12px}
@@ -76,10 +76,10 @@ import { spinBrandFiles, spinOrigin } from '../lib/spin-site.mjs';
   details p {margin-top:0}
   [data-install-now] {width:100%; margin-bottom:16px}
   @media(max-width:600px) {
-    [data-spin-install] {padding:0 9px; text-transform:capitalize; font-size:14px}
+    :global(.spin-experience .site-header) button[data-spin-install] {padding:0 9px; text-transform:capitalize; font-size:14px}
     [data-spin-install] span {display:none}
   }
   @media(max-width:389px) {
-    [data-spin-install] {font-size:0; gap:0; width:38px; justify-content:center}
+    :global(.spin-experience .site-header) button[data-spin-install] {font-size:0; gap:0; width:38px; justify-content:center}
   }
 </style>

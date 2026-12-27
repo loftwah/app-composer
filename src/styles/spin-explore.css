@@ -588,7 +588,7 @@ html:has(.spin .lineup[open]) {
 }
 @media (max-width: 590px) {
   body.spin-experience .site-header:has(.site-navigation) {
-    column-gap: min(1vw, 6px);
+    column-gap: clamp(2px, 1vw - 1px, 6px);
     flex-direction: row;
     display: flex;
     flex-wrap: wrap;
@@ -609,7 +609,7 @@ html:has(.spin .lineup[open]) {
   }
   .spin[data-spin] .wheel-panel[data-wheel-panel] .wheel-readout {
     height: auto;
-    min-height: 60px;
+    min-height: 64px;
     grid-template-rows: auto auto;
   }
   .spin[data-spin] .wheel-panel[data-wheel-panel] .wheel-readout .wheel-status {
