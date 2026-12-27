@@ -37,7 +37,8 @@ for (const engine of [chromium, webkit]) {
         await page.locator("html").getAttribute("data-theme"),
         theme,
       );
-      assert.equal(await page.locator(".connections tbody tr").count(), 8);
+      assert.equal(await page.locator("#results tbody tr").count(), 8);
+      assert.equal(await page.locator("#signals tbody tr").count(), 4);
       assert.equal(await page.locator(".connections article").count(), 14);
       const summary = page.locator(".connections summary");
       await summary.focus();
