@@ -194,34 +194,123 @@ export function monthlyUsage(requests, cpuMs) {
     1e6
   );
 }
-export function forecast(key, base, used, now = Date.now()) {
+const levels = [0.5, 1, 2];
+const money = (n) => "$" + n.toFixed(2);
+
+function computeBands(key, base, used, now) {
   if (
     !Object.hasOwn(recipes, key) ||
-    !Number.isSafeInteger(base) ||
-    base < 1 ||
-    base > 1000 ||
     !Number.isFinite(now) ||
     now < Date.parse(checked) ||
     now >= Date.parse(checked) + 30 * 86400000
   )
     return null;
-  if (key === "static")
-    return "Direct static delivery adds $0 at all three volumes. Building, domains and external services are separate.";
-  if (key === "existing") return null;
+  if (key === "static") return [0, 0, 0];
+  if (
+    key === "existing" ||
+    !Number.isSafeInteger(base) ||
+    base < 1 ||
+    base > 1000
+  )
+    return null;
   const before = monthlyUsage(used * 1e6, used * 5e6);
   if (!Number.isSafeInteger(used) || used > 1000 || before === null)
     return null;
-  const money = (n) => "$" + n.toFixed(2);
-  const samples = [0.5, 1, 2].map((scale) => {
+  return levels.map((scale) => {
     const calls = (used + base * scale) * 1e6;
-    const extra = monthlyUsage(calls, calls * 5) - before;
-    return money(extra) + " / " + money(extra * 12);
+    return monthlyUsage(calls, calls * 5) - before;
   });
+}
+export function forecast(key, base, used, now = Date.now()) {
+  const bands = computeBands(key, base, used, now);
+  if (!bands) return null;
+  if (key === "static")
+    return "Direct static delivery adds $0 at all three volumes. Building, domains and external services are separate.";
+  const samples = bands.map(
+    (extra) => money(extra) + " / " + money(extra * 12),
+  );
   return (
     "Extra Workers usage on an existing Paid account, 30 days / 12 identical periods. Low, base and high use half, full and double volume. " +
     samples.join(" · ") +
     ". Excludes the existing $5 monthly minimum and all other services."
   );
+}
+// Planning values only. Neither model rates nor private account evidence enter this example.
+export const assumptions = {
+  rate: ["Labour per hour ($)", "60"],
+  build: ["Build and integration (hours)", "8"],
+  migration: ["Migration (hours)", "2"],
+  specialist: ["One-time contractor fees ($)", "0"],
+  maintenance: ["Monthly support and updates (hours)", "1"],
+  incidents: ["Monthly incident repair (hours)", "0.5"],
+  plans: ["Existing plan share per month ($)", "0"],
+  licences: ["New licences and subscriptions per month ($)", "0"],
+  providers: ["Specialist APIs and retries per month ($)", "5"],
+  resources: ["Other metered services per month ($)", "2"],
+  exit: ["Exit reserve for the year ($)", "0"],
+};
+export const exampleInputs = Object.fromEntries(
+  Object.entries(assumptions).map(([id, [, value]]) => [id, value]),
+);
+export const ownershipNote =
+  "Illustrative USD inputs. Replace them with your estimates. Low, base and high use half, full and double usage for compute, APIs, other meters and incident hours. Build, migration, support and fees stay fixed. Count a shared plan once. Enter zero for an unused item or clear an unknown price.";
+export function ownershipRange(key, base, used, fields, now = Date.now()) {
+  const bands = computeBands(key, base, used, now);
+  const rows = Object.entries(assumptions).map(([id, [label]]) => {
+    const raw = fields?.[id];
+    const valid =
+      typeof raw === "string" &&
+      /^\d{1,7}(?:\.\d{1,2})?$/.test(raw) &&
+      Number(raw) <= 1000000;
+    return { id, label, value: valid ? Number(raw) : null };
+  });
+  const inputs = rows
+    .map(({ label, value }) => label + " · " + (value ?? "unknown"))
+    .join("\n");
+  const missing = rows
+    .filter((row) => row.value === null)
+    .map((row) => row.label);
+  if (!bands) missing.unshift("current compute price and valid volume");
+  if (missing.length)
+    return {
+      inputs,
+      summary: "Ownership estimate unknown. Check " + missing.join(", ") + ".",
+      ranges: [],
+    };
+  const values = Object.fromEntries(rows.map((row) => [row.id, row.value]));
+  const once =
+    (values.build + values.migration) * values.rate + values.specialist;
+  const recurring = values.maintenance * values.rate + values.licences;
+  const variable =
+    values.incidents * values.rate + values.providers + values.resources;
+  const ranges = bands.map((compute, index) => {
+    const monthly = recurring + variable * levels[index] + compute;
+    const annual = once + monthly * 12 + values.exit;
+    return {
+      label: ["Low", "Base", "High"][index],
+      first: once + monthly,
+      annual,
+      total: annual + 12 * values.plans,
+    };
+  });
+  return {
+    inputs,
+    ranges,
+    summary: [
+      "Setup once " +
+        money(once) +
+        ". Annual exit reserve " +
+        money(values.exit) +
+        ".",
+      "First 30 days / 12 months of extra costs / 12 months including allocated existing plans",
+      ...ranges.map(
+        (row) =>
+          row.label +
+          " · " +
+          [row.first, row.annual, row.total].map(money).join(" / "),
+      ),
+    ].join("\n"),
+  };
 }
 // A local, owner-supplied audit export is evidence to inspect, never a grant.
 // Read only named aggregate fields. No file data enters the public handoff.
