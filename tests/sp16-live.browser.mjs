@@ -84,6 +84,7 @@ for (const engine of [chromium, webkit]) {
     await p.waitForFunction(() => document.fullscreenElement === null);
     await act("stop");
     await tab("share");
+    await p.locator('[data-scope="beat"]').click();
     await act("share");
     await p.waitForFunction(() => window.beat);
     const link = await p.evaluate(() => window.beat);

@@ -660,6 +660,16 @@
 #sp16 .sp-page h3:first-child {
   margin-top: 0;
 }
+#sp16 #sp-scope button {
+  flex: 1;
+  white-space: nowrap;
+}
+#sp16 #sp-scope button[aria-pressed="true"] {
+  color: var(--led);
+  border-color: currentColor;
+  background: #10151b;
+  box-shadow: inset 0 -3px currentColor;
+}
 #sp16 [data-page="share"] [data-do="share"] {
   background: var(--led);
   color: #10151b;

@@ -84,8 +84,29 @@ async function sleeve(ctx, w, h, skin, accent, wide, story, poster) {
   ctx.fillStyle = ink;
   ctx.fillRect(0, 0, w, h);
   const x = wide ? 887 : 540,
-    y = wide ? 310 : story ? 685 : 427;
-  const side = skin.slug === "shiit" ? (wide ? 584 : story ? 1050 : 820) : wide ? 750 : story ? 1370 : 1110;
+    y = wide
+      ? 310
+      : poster && skin.slug === "shiit"
+        ? story
+          ? 832
+          : 512
+        : story
+          ? 685
+          : 427;
+  const side =
+    skin.slug === "shiit"
+      ? wide
+        ? 584
+        : story
+          ? 1050
+          : poster
+            ? 754
+            : 820
+      : wide
+        ? 750
+        : story
+          ? 1370
+          : 1110;
   const base = palette(skin.base, "#273049");
   const glow = ctx.createRadialGradient(x, y, 5, x, y, side * 0.86);
   glow.addColorStop(0, accent);
@@ -185,7 +206,7 @@ function notation(ctx, steps, x, y, width, height, accent) {
   ctx.globalAlpha = 1;
 }
 
-async function draw(skin, format, data) {
+async function draw(skin, format, data, kitName) {
   const [w, h] = sizes.get(format) || sizes.get("square");
 
   const wide = format === "wide",
@@ -248,6 +269,18 @@ async function draw(skin, format, data) {
     slant: -0.15,
   });
 
+  const tagline = kitName
+    ? kitName.toUpperCase() + "  /  DRUM KIT"
+    : "16 PADS  /  DRUM MACHINE";
+  // SHIIT already has its name and domain printed on the sleeve.
+  if (!data && !wide && skin.slug === "shiit") {
+    label(tagline, m, story ? 1490 : 960, 48, {
+      color: accent,
+      max: w - 2 * m,
+    });
+    label("spin.loftwah.com", m, story ? 1570 : 1020, 34);
+    return canvas;
+  }
   if (data) {
     // Keep a uniform gap from the unit, even with fractional tempos.
     const digits = wide ? 58 : 72;
@@ -289,15 +322,16 @@ async function draw(skin, format, data) {
     !data ? 146 : wide ? 117 : story ? 177 : 151,
     ((100 * max) / Math.max(...rows.map(measure))) * 1.23,
   );
-  const bottom = !data
-    ? rows.length === 1
-      ? 323
-      : 370
-    : wide
-      ? 330
-      : story
-        ? 1248
-        : 738;
+  const bottom =
+    !data && wide
+      ? rows.length === 1
+        ? 323
+        : 370
+      : wide
+        ? 330
+        : story
+          ? 1248
+          : 738;
   c.shadowColor = "rgba(0,0,0,.48)";
   c.shadowBlur = 15;
   c.shadowOffsetY = 5;
@@ -313,6 +347,11 @@ async function draw(skin, format, data) {
   if (!data) {
     // Link previews cannot read the URL fragment. Draw the public skin
     // without inventing a pattern, groove or tempo for the shared beat.
+    if (!wide) {
+      label(tagline, m, bottom + 86, 48, { color: accent, max: w - 2 * m });
+      label("spin.loftwah.com", m, story ? 1635 : 1020, 34);
+      return canvas;
+    }
     tag(m + 9, 420, 395, 78);
     c.fillStyle = ink;
     c.beginPath();
@@ -326,8 +365,9 @@ async function draw(skin, format, data) {
       color: ink,
       slant: -0.09,
     });
-    label("16 PADS  /  DRUM MACHINE", m, 576, 26, { color: accent, max: 560 });
-    if (skin.slug === "shiit") label("spin.loftwah.com", m, 382, 29, { max: 283 });
+    label(tagline, m, 576, 26, { color: accent, max: 560 });
+    if (skin.slug === "shiit")
+      label("spin.loftwah.com", m, 382, 29, { max: 283 });
     else label("spin.loftwah.com", w - m - 283, 576, 29, { max: 283 });
     return canvas;
   }
@@ -369,8 +409,11 @@ function encode(canvas, mime, quality) {
   );
 }
 
-export async function beatCard(p, skin, format) {
-  return encode(await draw(skin, format, caption(p)), "image/png");
+export async function beatCard(p, skin, format, kitName) {
+  return encode(
+    await draw(skin, format, p ? caption(p) : null, kitName),
+    "image/png",
+  );
 }
 
 export async function skinPoster(skin) {

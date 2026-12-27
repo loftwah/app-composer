@@ -94,6 +94,45 @@ for (const engine of [chromium, webkit]) {
     await p.waitForFunction(() => window.copied);
     const short = await p.evaluate(() => window.copied);
     assert.ok(short.includes("skin=shiit") && short.length < 100);
+    const scope = (id) => r.locator('[data-scope="' + id + '"]');
+    assert.equal(new URL(short).search, "?sp16=1&skin=shiit&kit=0");
+    await r.locator("#sp-kit").selectOption("6");
+    assert.match(await r.locator("#sp-link-info").textContent(), /Palm Springs/);
+    await act("share");
+    const kitUrl = await p.evaluate(() => window.copied);
+    assert.equal(kitUrl, short.slice(0, -1) + "6");
+    await act("native");
+    assert.equal(await p.evaluate(() => window.lastShare.url), kitUrl);
+    await act("caption");
+    assert.match(
+      await p.evaluate(() => window.copied),
+      /Palm Springs\nPlay it in Spin\n.*kit=6$/,
+    );
+    await scope("skin").click();
+    await act("share");
+    const skinUrl = await p.evaluate(() => window.copied);
+    assert.equal(skinUrl, kitUrl.split("&kit=")[0]);
+    const receiver = await b.newPage({ viewport: { width: 320, height: 740 } });
+    await receiver.goto(kitUrl, { waitUntil: "domcontentloaded" });
+    await receiver.locator("#sp16[open]").waitFor();
+    assert.equal(await receiver.locator("#sp-kit").inputValue(), "6");
+    assert.equal(
+      await receiver.locator("#sp16").getAttribute("data-finish"),
+      "SHIIT",
+    );
+    await receiver.locator('#sp16 [data-view="share"]').click();
+    await receiver.locator("#sp-cover:visible").waitFor();
+    assert.ok(
+      await receiver
+        .locator("#sp-scope")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    );
+    if (dir)
+      await receiver.screenshot({
+        path: dir + "/" + engine.name() + "-kit-phone.png",
+      });
+    await receiver.close();
+    await scope("beat").click();
     await r.locator("#sp-kit").selectOption("17");
     await tab("pads");
     await act("copy");
@@ -108,12 +147,17 @@ for (const engine of [chromium, webkit]) {
     await tab("beats");
     await r.locator("#sp-name").fill("PrivateName");
     await tab("share");
+    assert.equal(await scope("kit").getAttribute("aria-pressed"), "true");
+    await act("native");
+    assert.equal(
+      await p.evaluate(() => window.lastShare.url),
+      short.slice(0, -1) + "17",
+    );
+    await scope("beat").click();
     await r.locator("#sp-cover:visible").waitFor();
     await act("native");
     const data = await p.evaluate(() => window.lastShare);
-    assert.ok(
-      data.url.includes("#beat=") && data.url.includes("skin=shiit"),
-    );
+    assert.ok(data.url.includes("#beat=") && data.url.includes("skin=shiit"));
     await act("caption");
     const caption = await p.evaluate(() => window.copied);
     assert.ok(caption.endsWith(data.url) && !caption.includes("PrivateName"));
@@ -150,10 +194,7 @@ for (const engine of [chromium, webkit]) {
     q.setDefaultTimeout(10000);
     await q.goto(data.url, { waitUntil: "domcontentloaded" });
     await q.locator("#sp16[open]").waitFor();
-    assert.equal(
-      await q.locator("#sp16").getAttribute("data-finish"),
-      "SHIIT",
-    );
+    assert.equal(await q.locator("#sp16").getAttribute("data-finish"), "SHIIT");
     assert.equal(await q.locator("#sp-kit").inputValue(), "17");
     assert.equal(await q.locator("#sp-song").inputValue(), "ABBA");
     assert.equal(

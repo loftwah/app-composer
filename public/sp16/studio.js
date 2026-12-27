@@ -501,6 +501,7 @@ export async function mount(host) {
     set("feel", p.feel);
     set("seed", p.seed);
     set("kit", p.kit);
+    if (page === "share") sharing.refresh();
     set("preset", p.preset);
     set("length", track().length / 16);
     set("song", p.chain.map((i) => letters[i]).join(""));

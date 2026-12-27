@@ -66,13 +66,17 @@ ${row(...["kit", "tempo", "swing", "groove", "effect"].map((k) => `<label><input
 ${row(select("winner", "On a wheel win"), btn("wheel", "Run draw"))}</div>
 <div class="sp-page" data-page="jam" hidden></div>
 <div class="sp-page" data-page="share" hidden>
-<h3>Playable beat</h3>
-<p id="sp-link-info"></p>
-${row(btn("share", "Copy beat link"), btn("native", "Share beat"), btn("caption", "Copy caption"))}
+<div id="sp-scope" class="sp-row" role="group" aria-label="What to share">
+<button data-scope="kit" aria-pressed="true">Kit + skin</button>
+<button data-scope="skin" aria-pressed="false">Skin only</button>
+<button data-scope="beat" aria-pressed="false">Full beat</button>
+</div>
+<p id="sp-link-info" aria-live="polite"></p>
+${row(btn("share", "Copy link"), btn("native", "Share…"), btn("caption", "Copy caption"))}
 <h3>Cover image <span id="sp-dimensions"></span></h3>
 ${row(select("format", "Format"), btn("poster", "Save PNG"), btn("sendCard", "Share image"))}
-<img id="sp-cover" alt="Beat artwork preview" hidden>
-<p>Images use the groove name. Post the beat link with the image so people can play it.</p>
+<img id="sp-cover" alt="Share image preview" hidden>
+<p>Post the link with the image so people can play along.</p>
 <details><summary>What stays private?</summary>
 <p>Samples, local tracks, MIDI mappings, win sounds and your keyboard layout stay here. Use With samples in My beats for private transfers. Links open without autoplay. Master and scene levels start at 55% or lower.</p></details></div>
 <div class="sp-page" data-page="beats" hidden>

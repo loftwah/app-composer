@@ -1,5 +1,5 @@
 import { encode, fresh } from "./project.js";
-import { presets } from "./library.js";
+import { kits, presets } from "./library.js";
 import { beatCard } from "./card.js";
 
 export function sharePanel({ el, read, skins, msg, download }) {
@@ -8,7 +8,10 @@ export function sharePanel({ el, read, skins, msg, download }) {
     info = el("link-info");
   for (const value of ["Square", "Story", "Wide"])
     format.add(new Option(value, value.toLowerCase()));
-  let card,
+  const choices = el("scope").querySelectorAll("button");
+  let scope = "kit",
+    renderedKit,
+    card,
     version = 0,
     cached;
   const route = () => {
@@ -25,8 +28,15 @@ export function sharePanel({ el, read, skins, msg, download }) {
   };
   function prepare() {
     const p = read(),
-      url = route(),
-      signature = url.href + JSON.stringify(p);
+      url = route();
+    if (scope !== "beat") {
+      const kit = scope === "kit" ? kits[p.kit].name : null;
+      if (kit) url.searchParams.set("kit", p.kit);
+      const title =
+        "SP-16 · " + skins.current().name + (kit ? " · " + kit : "");
+      return { url: url.href, title, text: title + "\nPlay it in Spin", kit };
+    }
+    const signature = url.href + JSON.stringify(p);
     if (cached?.signature === signature) return cached;
     const local = [...p.pads, ...(p.bank || [])].some((d) =>
       d.id.startsWith("user-"),
@@ -64,7 +74,14 @@ export function sharePanel({ el, read, skins, msg, download }) {
     preview.removeAttribute("src");
     preview.hidden = true;
   }
-  async function open() {
+  function open(next = "kit") {
+    scope = next;
+    for (const b of choices)
+      b.setAttribute("aria-pressed", String(b.dataset.scope === scope));
+    return render();
+  }
+  for (const b of choices) b.onclick = () => open(b.dataset.scope).catch(msg);
+  async function render() {
     clear();
     const id = version;
     el("dimensions").textContent = {
@@ -73,10 +90,24 @@ export function sharePanel({ el, read, skins, msg, download }) {
       wide: "1200 × 630",
     }[format.value];
     const item = prepare();
-    info.textContent = item.local
-      ? "The link includes your skin, kit, mix and sequence. Local sample pads will be silent."
-      : "The link opens your skin, kit, mix, patterns and song order.";
-    beatCard(structuredClone(read()), skins.current(), format.value)
+    renderedKit = read().kit;
+    info.textContent =
+      scope === "skin"
+        ? skins.current().name + " only. Keeps the player’s kit and beat."
+        : scope === "kit"
+          ? item.kit +
+            " factory kit + " +
+            skins.current().name +
+            ". No beat, mix or pad edits."
+          : item.local
+            ? "The link includes your skin, kit, mix and sequence. Local sample pads will be silent."
+            : "The link opens your skin, kit, mix, patterns and song order.";
+    beatCard(
+      scope === "beat" ? structuredClone(read()) : null,
+      skins.current(),
+      format.value,
+      item.kit,
+    )
       .then((blob) => {
         if (version !== id) return;
         card = blob;
@@ -93,7 +124,10 @@ export function sharePanel({ el, read, skins, msg, download }) {
     else if (item.url.length > 2000)
       info.textContent += " Long link. Some apps may trim it.";
   }
-  format.onchange = open;
+  format.onchange = () => render().catch(msg);
+  function refresh() {
+    if (scope !== "skin" && renderedKit !== read().kit) render().catch(msg);
+  }
   async function send(action) {
     const item = prepare();
     const image = action === "poster" || action === "sendCard";
@@ -137,12 +171,16 @@ export function sharePanel({ el, read, skins, msg, download }) {
           ? "Caption and link copied"
           : action === "native"
             ? "Sharing unavailable. Link copied"
-            : "Beat link copied") +
+            : scope === "beat"
+              ? "Beat link copied"
+              : scope === "kit"
+                ? "Kit and skin link copied"
+                : "Skin link copied") +
           (item.local ? " · Local pads will be silent" : ""),
       );
     } catch {
-      prompt("Copy your beat", text);
+      prompt("Copy link", text);
     }
   }
-  return { open, send, clear };
+  return { open, send, clear, refresh };
 }
