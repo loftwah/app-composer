@@ -1,0 +1,102 @@
+{
+  "schema": "composer.release-log-check/1",
+  "node": "v26.14.0",
+  "sqlite": "3.54.1",
+  "observedAt": "2026-12-27T14:40:43.968Z",
+  "requests": 8,
+  "duplicates": 1,
+  "receipts": {
+    "first": {
+      "eventId": "composer-7a0380ef7fbc571de23dfacc1bf4c5a269e373411ce47523f0ac708c2f8137cf",
+      "channel": "hec",
+      "status": "accepted",
+      "httpStatus": 200
+    },
+    "replay": {
+      "eventId": "composer-7a0380ef7fbc571de23dfacc1bf4c5a269e373411ce47523f0ac708c2f8137cf",
+      "channel": "hec",
+      "status": "accepted",
+      "httpStatus": 200
+    },
+    "revoked": {
+      "eventId": "composer-12eca884c1cf3630d8cdf43fbabcaf5387cb1046d9d7f22462c3a7ae22525e59",
+      "channel": "hec",
+      "status": "rejected",
+      "httpStatus": 403
+    },
+    "limited": {
+      "eventId": "composer-189f92714a19363f758a977ca13b0eeaf0cc3354824fdea38b3d7ecf62347a8e",
+      "channel": "hec",
+      "status": "throttled",
+      "httpStatus": 429,
+      "retryAfterSeconds": 1
+    },
+    "retry": {
+      "eventId": "composer-189f92714a19363f758a977ca13b0eeaf0cc3354824fdea38b3d7ecf62347a8e",
+      "channel": "hec",
+      "status": "accepted",
+      "httpStatus": 200
+    },
+    "timeout": {
+      "eventId": "composer-18bc0d71db26d8316b0506c470e544bcdee2cd174081f1d017a6a7eefdb5637f",
+      "channel": "hec",
+      "status": "unknown"
+    },
+    "partial": {
+      "eventId": "composer-6695242e62cb3fd2e10bf832177c5d28ec47e1394d07a208ad8115cee15aed6b",
+      "channel": "hec",
+      "status": "unknown"
+    },
+    "drop": {
+      "eventId": "composer-9fe58ba4c3c3edab4ab8376fb8cdd6bda4c9441cc3dd3af176be6936b07f6d67",
+      "channel": "hec",
+      "status": "accepted",
+      "httpStatus": 200
+    }
+  },
+  "stored": [
+    {
+      "eventId": "composer-7a0380ef7fbc571de23dfacc1bf4c5a269e373411ce47523f0ac708c2f8137cf",
+      "teamId": "team-a",
+      "appId": "trail-notes",
+      "environment": "lab",
+      "operationId": "be9154a3-a2b0-4752-a702-d71e0dbca31a",
+      "releaseId": "trail-23",
+      "sourceSha": "4f0bbb340e4fd9fcd073511dae4d20eb301f9d82",
+      "outcome": "failed"
+    },
+    {
+      "eventId": "composer-189f92714a19363f758a977ca13b0eeaf0cc3354824fdea38b3d7ecf62347a8e",
+      "teamId": "team-a",
+      "appId": "trail-notes",
+      "environment": "lab",
+      "operationId": "be9154a3-a2b0-4752-a702-d71e0dbca31a",
+      "releaseId": "trail-23",
+      "sourceSha": "4f0bbb340e4fd9fcd073511dae4d20eb301f9d82",
+      "outcome": "recovered"
+    },
+    {
+      "eventId": "composer-18bc0d71db26d8316b0506c470e544bcdee2cd174081f1d017a6a7eefdb5637f",
+      "teamId": "team-a",
+      "appId": "trail-notes",
+      "environment": "lab",
+      "operationId": "be9154a3-a2b0-4752-a702-d71e0dbca31a",
+      "releaseId": "trail-23",
+      "sourceSha": "4f0bbb340e4fd9fcd073511dae4d20eb301f9d82",
+      "outcome": "timeout"
+    },
+    {
+      "eventId": "composer-6695242e62cb3fd2e10bf832177c5d28ec47e1394d07a208ad8115cee15aed6b",
+      "teamId": "team-a",
+      "appId": "trail-notes",
+      "environment": "lab",
+      "operationId": "be9154a3-a2b0-4752-a702-d71e0dbca31a",
+      "releaseId": "trail-23",
+      "sourceSha": "4f0bbb340e4fd9fcd073511dae4d20eb301f9d82",
+      "outcome": "partial"
+    }
+  ],
+  "evaluationMs": 1.060417000000001,
+  "samples": 3,
+  "spanMs": 24.211958000000003
+}

@@ -1,0 +1,127 @@
+---
+import Base from "../../layouts/Base.astro";
+import proof from "../../../docs/platform/release-logs.json";
+const repo = "https://github.com/loftwah/app-composer/blob/main/";
+const record = proof.stored[0];
+const channels = [
+  ["HashiCorp Vault", "Secrets team", "Authenticate a workload at the approved TLS endpoint. Scope the token to one path. Renew or revoke dynamic leases and stop on uncertain expiry."],
+  ["Ansible Vault", "Automation team", "Unlock encrypted variables only inside the trusted runner. Bind its password source and redact task output. This gives no live lease."],
+  ["Ansible Playbooks", "Automation team", "An external runner holds SSH or WinRM credentials. Pin its inventory, collections and playbook. Some modules skip check mode. Inspect partial host results."],
+  ["Jenkins", "Build team", "Send bounded parameters to one HTTPS job with a service token. Protect job definitions and match the queue ID to the build and candidate."],
+  ["Terraform", "Infrastructure team", "Keep state locked and encrypted. A trusted runner applies one exact plan with pinned modules, providers and scoped identities. Assign one writer per property."],
+  ["Snyk", "Security team", "Scope the token to an approved organisation and region. Match source, dependencies, infrastructure and container scans to the revision. Track exceptions and failed scans separately."],
+  ["Wiz", "Security team", "Review DNS exposure and AI application endpoints with an approved read identity. Zero resources tested here. Worker code, D1, KV, Queues, runtime and compliance remain unverified."],
+  ["Splunk", "Observability team", "Send release events to one authorised HTTPS Event Collector with an index-scoped token. Check searchable data independently. Cloudflare Logpush needs its own dataset and entitlement."],
+  ["OpenSearch", "Observability team", "Route permitted logs through an authenticated OpenTelemetry collector and Data Prepper. Confirm index permissions, buffering and lag on that deployment."],
+  ["ClickHouse", "Data team", "Use client-web with a limited database identity for Worker queries. Keep log ingestion separate. Pin the schema, retention and batch ID before reconciling inserts."],
+  ["Kafka", "Messaging team", "Use a topic-scoped HTTPS bridge and inspect each record’s result. Native clients also need broker discovery, TLS, SASL and lifecycle checks."],
+  ["ServiceNow", "Change manager", "Use the licensed DevOps workflow with scoped OAuth. Match service and configuration item, verify callbacks and reread current approval before release."],
+  ["PagerDuty", "On-call team", "Keep change and incident routing keys separate. Reuse the incident key and deduplication ID until independent checks confirm recovery. An alert grants no repair authority."],
+  ["Argo CD", "Cluster team", "Limit the controller to approved repositories and destinations. Reconcile the desired Git revision before recovery so automatic sync cannot undo the repair."],
+];
+const checks = [
+  ["Failed release", "Accepted", "One failure recorded"],
+  ["Same event again", "Accepted", "Still one row. The local receiver deduplicated it."],
+  ["Revoked token", "403", "No new row. Rotated the host token."],
+  ["Recovery", "429", "No row. Waited one second, then retried the same ID."],
+  ["Recovery retry", "Accepted", "One recovery recorded"],
+  ["Timeout", "Unknown", "Already stored. No retry."],
+  ["Partial reply", "Unknown", "Already stored. No retry."],
+  ["Dropped event", "Accepted", "Missing from the index. Investigate delivery."],
+];
+---
+<Base title="Enterprise connections" description="Check who operates each integration and follow a release event through a lost reply to an independent database read.">
+  <div class="connections">
+    <a href="/platform#integrations">← Platform guide</a>
+    <h1>Did the release log arrive?</h1>
+    <p class="lede">The collector accepted an event we couldn’t find. Two other requests looked like failures, yet both records were already there.</p>
+    <p>We sent eight requests to a local test service using the Splunk HTTP Event Collector format. A separate, read-only connection checked the destination. No vendor account was involved.</p>
+    <nav aria-label="Connection guide"><a href="#results">Inspect delivery</a><a href="#catalogue">Find a tool</a><a href="#signals">Check telemetry</a></nav>
+    <ol aria-label="How the release check works">
+      <li><strong>1. Select a release</strong>Team A · Trail Notes · {record.releaseId}</li>
+      <li><strong>2. Send a scoped event</strong>Host token · fixed receiver</li>
+      <li><strong>3. Query by operation</strong>{proof.stored.length} distinct records · SQLite</li>
+    </ol>
+    <section id="results" tabindex="-1">
+      <h2>Follow the eight requests</h2>
+      <p>The adapter refused another team, app and environment before sending anything. It also refused a caller’s destination and incident action.</p>
+      <table>
+        <caption>Local replay · {proof.observedAt.slice(0,10)} UTC</caption>
+        <thead><tr><th>Request</th><th>Reply</th><th>Independent check</th></tr></thead>
+        <tbody>{checks.map(([request,reply,result])=><tr><th scope="row">{request}</th><td>{reply}</td><td>{result}</td></tr>)}</tbody>
+      </table>
+      <details><summary>Inspect the run and repeat it locally</summary>
+        <p>Node {proof.node} · SQLite {proof.sqlite} · <a href={repo.replace("/main/", "/" + record.sourceSha + "/") + "scripts/verify-release-logs.mjs"}>Run the pinned check</a></p>
+        <p>In that checkout run <code>node scripts/verify-release-logs.mjs</code>. Each run creates a new operation ID. The receiver uses loopback HTTP only for this test.</p>
+        <p>Operation <code>{record.operationId}</code></p>
+        <p>Source <code>{record.sourceSha}</code></p>
+        <p><a href={repo+"docs/platform/release-logs.json"}>Read the redacted receipts and four stored events</a></p>
+      </details>
+      <h3>What to do after a timeout</h3>
+      <p>The release operator keeps the event ID and checks the index before resending. The observability team investigates missing rows, ingestion delay and rate limits. Replace a revoked token in the host secret store and verify the previous token fails. The local unique key stops duplicate rows. Check your own receiver’s behaviour first.</p>
+    </section>
+    <section id="catalogue" tabindex="-1">
+      <h2>Who runs each tool?</h2>
+      <p>Composer runs on Cloudflare Workers. Your organisation operates or subscribes to each destination. A Worker needs a reachable, approved HTTPS API. Keep a private runner or manual handoff for everything else. Composer provisions no servers, brokers or databases for these connections.</p>
+      <p>Each link covers versions, permissions, licensing, data and failure handling. Check your Workers request budget and vendor plan before enabling anything. The local tests used no paid service.</p>
+      <nav aria-label="Find a tool">{channels.map(([name])=><a href={"#"+name.toLowerCase().replaceAll(" ","-")}>{name}</a>)}</nav>
+      {channels.map(([name,owner,description])=>{
+        const id=name.toLowerCase().replaceAll(" ","-");
+        return <article id={id} tabindex="-1">
+          <h3>{name}</h3>
+          <div><strong>{owner}</strong> · {["PagerDuty","Splunk"].includes(name)?"Local receiver only":"Documented path only"}
+            <p>{description}</p>
+            <a href={repo+"docs/platform/integrations.md#"+id}>{name} requirements and sources</a>
+          </div>
+        </article>
+      })}
+    </section>
+    <section id="signals" tabindex="-1">
+      <h2>Where the evidence stops</h2>
+      <table>
+        <caption>Signal coverage · 27 December 2026</caption>
+        <thead><tr><th>Signal</th><th>Collection and export</th><th>Readback and action</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Release log</th><td>Local HTTP tested</td><td>Stored and queried by ID. One missing event detected.</td></tr>
+          <tr><th scope="row">Service health</th><td>Local probe tested</td><td>Failure detected and recovery checked. No paging.</td></tr>
+          <tr><th scope="row">Worker logs and traces</th><td>Native OTLP available</td><td>No receiver configured here. Storage, correlation and alerts unverified.</td></tr>
+          <tr><th scope="row">Custom and system metrics</th><td>Outside Workers OTLP</td><td>Separate monitoring required.</td></tr>
+        </tbody>
+      </table>
+      <dl>
+        <dt>Release events · local</dt><dd>All requests observed without sampling. Storage and query checked by release and operation. The test omits free text and deletes the database on exit. Only the redacted example persists.</dd>
+        <dt>Alert and recovery · local</dt><dd>Reading the failure and probing the visitor book took {proof.evaluationMs.toFixed(2)} ms locally. After an operator change, three successful reads spanned {proof.spanMs.toFixed(2)} ms. No notification was sent. See the <a href={repo+"docs/platform/incident-demo.md"}>independent incident checks</a> and <a href="/incident-replay">replay</a>.</dd>
+        <dt>Worker logs and traces · documented</dt><dd><a href="https://developers.cloudflare.com/workers/observability/opentelemetry-export/">Cloudflare’s native export</a> can take minutes. It omits infrastructure and custom metrics. Check exporter reachability, sampling and retention separately. Disabling native storage with <code>persist: false</code> leaves external retention unchanged. Search, trace correlation, alert delivery and vendor recovery remain untested. Keep an independent audit trail.</dd>
+        <dt>DataCat · untested option</dt><dd>The <a href="https://github.com/replit/datacat/tree/f08fb635fd7f28f6ed725209382af3e2c2673676">reviewed source</a> needs an operator for long-running Node, PostgreSQL and optional ClickHouse. Preserve Apache 2.0 licence and applicable notices on redistribution and mark modifications. No custom OTLP receiver was selected or tested.</dd>
+      </dl>
+    </section>
+    <a href="#results">Back to the delivery results</a>
+  </div>
+</Base>
+<style>
+  .connections{max-width:960px;margin:auto;overflow-wrap:anywhere}
+  .connections h1{font-size:clamp(2.35rem,6vw,4.8rem)}
+  .connections h2{font-size:clamp(1.9rem,4vw,2.8rem);max-width:30ch}
+  .connections a{color:var(--color-accent);text-decoration:underline;text-underline-offset:.2em}
+  .connections nav{gap:4px 24px;margin:24px 0}
+  .connections nav a{display:flex;align-items:center;min-height:44px}
+  .connections ol{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;list-style:none;padding:24px;background:var(--color-surface);max-width:none;border-radius:12px}
+  .connections li{margin:0}
+  .connections li strong{display:block;color:var(--color-success);margin-bottom:6px}
+  .connections article{display:grid;grid-template-columns:1fr 2fr;gap:8px 32px;padding:24px 0;border-top:1px solid var(--color-border)}
+  .connections h3{margin:0}
+  .connections section{padding:44px 0 12px}
+  .connections details{padding:10px 20px;background:var(--color-surface);margin:24px 0 32px;border-radius:10px}
+  .connections dl{margin-top:24px}
+  .connections dt{font-weight:700}
+  .connections dd{margin:6px 0 24px;max-width:68ch}
+  .connections caption{text-align:left;color:var(--color-muted);margin:12px 0}
+  .connections section,.connections article{scroll-margin-top:20px}
+  @media(max-width:640px){
+    .connections ol,.connections article{grid-template-columns:1fr}
+    .connections th,.connections td{padding:12px 4px}
+    .connections table{table-layout:fixed}
+    .connections thead th:first-child{width:30%}
+    .connections thead th:nth-child(2){width:28%}
+  }
+</style>
