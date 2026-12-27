@@ -1,4 +1,5 @@
 ---
+import CloudflareRecipe from "../components/CloudflareRecipe";
 import Base from "../layouts/Base.astro";
 import CloudflareOperatingDiagram from "../components/CloudflareOperatingDiagram.astro";
 import { ArrowRight, Database, Globe2 } from "@lucide/astro";
@@ -79,6 +80,7 @@ const evidenceComparison = `${repository}/blob/main/docs/evidence/cloudflare-com
   </div>
 
   <nav class="platform-index" aria-label="Cost and operations sections">
+    <a href="#recipe">Price my app</a>
     <a href="#what-runs">What runs</a>
     <a href="#baselime">The Baselime precedent</a>
     <a href="#answer">Savings or simplification</a>
@@ -89,6 +91,7 @@ const evidenceComparison = `${repository}/blob/main/docs/evidence/cloudflare-com
     <a href="#limits">Limits and claims</a>
   </nav>
 
+  <CloudflareRecipe client:load />
   <section class="cost-section" id="what-runs">
     <div class="section-heading">
       <div>
@@ -462,7 +465,7 @@ const evidenceComparison = `${repository}/blob/main/docs/evidence/cloudflare-com
       subscription fee, does not cover other products, and is not the same
       control as a per-invocation CPU limit. Current sources:
       <a href={workersPricing}>Workers pricing</a> and
-      <a href={d1Pricing}>D1 pricing</a>, reviewed 22 November 2026.
+      <a href={d1Pricing}>D1 pricing</a>, reviewed 27 December 2026.
     </p>
   </section>
 
@@ -472,7 +475,7 @@ const evidenceComparison = `${repository}/blob/main/docs/evidence/cloudflare-com
         <p class="eyebrow">Model inference</p>
         <h2 id="workers-ai-title">Estimate a text task on Workers AI</h2>
       </div>
-      <span class="evidence-label">Published rates · 19 Nov 2026</span>
+      <span class="evidence-label">Published rates · 27 Dec 2026</span>
     </div>
     <p class="lede">
       Suppose your app extracts structured records from text. This estimate prices{" "}
