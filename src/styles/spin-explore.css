@@ -565,3 +565,55 @@ html:has(.spin .lineup[open]) {
  .spin[data-spin] .library[open] {overflow:auto}
  .spin[data-spin] .library section {min-height:170px}
 }
+
+/* Keep the picker reachable when the remaining stage is narrow beside the editor. */
+.spin[data-spin] [data-wheel-panel] .stage-nav {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 50px;
+}
+.spin[data-spin] [data-wheel-panel] .stage-nav .view-switch {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .spin[data-spin] [data-wheel-panel] .stage-nav { min-height: 46px; }
+  .spin[data-spin] [data-wheel-panel] .wheel-actions > button[type] {
+    min-width: 0;
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 590px) {
+  body.spin-experience .site-header:has(.site-navigation) {
+    column-gap: min(1vw, 6px);
+    flex-direction: row;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  body.spin-experience .site-header .site-navigation {
+    flex: 1 0 max-content;
+    min-width: max-content;
+  }
+  body.spin-experience .site-header .header-utilities { margin-inline-start: auto; }
+  .spin[data-spin] nav.jumpbar {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .spin[data-spin] nav.jumpbar button[type] {
+    flex: 1 0 max-content;
+    padding-inline: 3px;
+  }
+  .spin[data-spin] .wheel-panel[data-wheel-panel] .wheel-readout {
+    height: auto;
+    min-height: 60px;
+    grid-template-rows: auto auto;
+  }
+  .spin[data-spin] .wheel-panel[data-wheel-panel] .wheel-readout .wheel-status {
+    max-height: none;
+    overflow-wrap: anywhere;
+  }
+}
