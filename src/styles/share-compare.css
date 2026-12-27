@@ -290,7 +290,7 @@ main:has(> .share-compare) {
   .project-register li { padding-block: .65rem; }
   .bench-header, .social-header { align-items: start; }
   .bench-tools { width: min(100%, 14rem); }
-  .bench-swatches { grid-template-columns: 1.25fr 1fr 1fr; }
+  .bench-swatches { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); }
   .format-proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .format-story img { width: min(100%, 9rem); }
 }

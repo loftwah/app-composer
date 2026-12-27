@@ -12,9 +12,9 @@ import { Trophy, Undo2 } from '@lucide/astro';
 </div>
 <style>
   .win-picker,.win-picker label {display:flex;align-items:center;gap:8px;min-width:0}
-  .win-picker {margin:10px 0;justify-content:space-between}
-  .win-picker label {margin:0;flex:1;color:#fff;font-size:.9rem;font-weight:800;white-space:nowrap}
-  .win-picker select[data-win-choice] {margin:0;appearance:auto;flex:1;min-width:0;max-width:22rem;height:44px;padding:0 8px;border:1px solid #a387ea;border-radius:10px;background:#210c47;color:#fff;color-scheme:dark;font:inherit;font-size:16px;text-overflow:ellipsis;cursor:pointer}
+  .win-picker {flex-wrap:wrap;margin:10px 0;justify-content:space-between}
+  .win-picker label {margin:0;flex:1 1 16rem;flex-wrap:wrap;color:#fff;font-size:.9rem;font-weight:800;white-space:nowrap}
+  .win-picker select[data-win-choice] {margin:0;appearance:auto;flex:1 1 9rem;min-width:0;max-width:22rem;height:44px;padding:0 8px;border:1px solid #a387ea;border-radius:10px;background:#210c47;color:#fff;color-scheme:dark;font:inherit;font-size:16px;text-overflow:ellipsis;cursor:pointer}
   .win-picker button[data-reset-pad] {background:#65ffed;color:#180731;border:0;padding:0 10px;min-height:44px}
   .win-picker button[data-reset-pad]:disabled {background:#ffffff12;color:#d8c7ef;cursor:default;opacity:1}
   .win-picker :focus-visible {outline:3px solid #ffcf46;outline-offset:2px}

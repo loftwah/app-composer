@@ -74,7 +74,7 @@
 .gallery-controls {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(9rem, 1fr) minmax(9rem, .55fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .55fr) auto auto;
   align-items: stretch;
   gap: 0.55rem;
   margin: 0;
@@ -384,6 +384,8 @@
   margin-block-start: 0.7rem;
   padding-block-end: 0.65rem;
 }
+
+.gallery-caption > div { min-width: 0; overflow-wrap: anywhere; }
 
 .gallery-caption h2 {
   max-width: none;
@@ -1323,4 +1325,26 @@ html:has(.art-board[open]) {overflow:hidden}
   scroll-margin-top: 5rem;
   outline: 3px solid currentColor;
   outline-offset: 3px;
+}
+
+/* Keep captions and actions together when a reader enlarges the type. */
+.share-gallery { container: artwork-wall / inline-size; }
+@container artwork-wall (width < 16rem) {
+  .gallery-grid { --gallery-columns: 1; }
+  .gallery-grid:not([data-masonry]) > [data-lead]:first-child { grid-column: auto; }
+}
+@container artwork-wall (width < 45rem) {
+  html[data-composer-public] #main .gallery-artwork-first .gallery-controls {grid-template-columns:minmax(0,1fr) auto;}
+  html[data-composer-public] #main .gallery-artwork-first .gallery-search {grid-area:1/1;}
+  html[data-composer-public] #main .gallery-artwork-first .gallery-apply {grid-area:1/2;}
+  html[data-composer-public] #main .gallery-artwork-first .gallery-project {grid-area:2/1;}
+  html[data-composer-public] #main .gallery-artwork-first .gallery-filter-menu {grid-area:2/2;}
+}
+@container artwork-wall (width < 29rem) {
+  .gallery-project label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+}
+@container artwork-wall (width < 21rem) {
+  html[data-composer-public] #main .gallery-artwork-first .gallery-controls {grid-template-columns:minmax(0,1fr);}
+  html[data-composer-public] #main .gallery-artwork-first .gallery-controls > * {grid-area:auto;}
+  .gallery-controls .gallery-filters {padding:.5rem;grid-template-columns:minmax(0,1fr);}
 }

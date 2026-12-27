@@ -82,3 +82,11 @@
   flex: none;
   vertical-align: -0.16em;
 }
+
+/* At narrow reading widths, long words can break before widening the page. */
+@media (max-width: 540px) {
+  :where([data-composer-public]) main {overflow-wrap:anywhere}
+  main :is(.follow-up,.atlas,.cost-intro) table {display:block;overflow-x:auto}
+  main :is(.moments,.race-summary,.effect-run-head,.role-navigation) {flex-wrap:wrap}
+  main :is(.example-action,.role-navigation a,.choices .activity) {min-inline-size:0;max-inline-size:100%}
+}
