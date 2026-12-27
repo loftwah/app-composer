@@ -61,6 +61,10 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/ https://
         <div class="group-heading"><h2 id="jobs-heading">Tasks</h2></div>
         <nav class="choice-list" aria-label="Choose a job">
           {discoveryJobs.map((job) => <a href={'/jobs/' + job.id}><span class="choice-copy"><strong>{job.label}</strong><small>{job.headline}</small></span><ArrowRight size={17} aria-hidden="true" /></a>)}
+          <a href="/media-player">
+            <span class="choice-copy"><strong>Maestro Media Player</strong><small>Play files from an OpenCode Rune reply and compare takes on your Mac.</small></span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </a>
           <a href="https://media.loftwah.com/tools/audio-compare">
             <span class="choice-copy"><strong>Compare two WAVs</strong><small>Switch between two recordings at the same point. Both files stay on this device.</small></span>
             <ArrowRight size={17} aria-hidden="true" />
