@@ -95,6 +95,15 @@ const deviceExamples = [
  </script>
 <style>.receipt-starter{margin-block:1rem;padding:1rem;overflow-wrap:anywhere}.receipt-starter summary{cursor:pointer;font-weight:700}.receipt-starter li{margin-block:.85rem}.receipt-starter:target{outline:2px solid currentColor;outline-offset:2px}</style>
 <AssistanceControl/><section class="draft-toolbar" aria-label="Draft actions"><div><strong id="draft-status" role="status" aria-live="polite">Loading the draft editor…</strong><p class="small">Save draft keeps project settings in this browser. For Hello or Linkarooie, download an editable copy to keep a picture or clues too.</p><p id="validation-message" class="small" role="status" aria-live="polite"></p></div><button type="submit" form="init-form" id="save-draft" disabled><Save size={16} aria-hidden="true" /> Save draft</button><nav class="jump-links" aria-label="Draft shortcuts"><a class="jump-link" href="#draft-preview">Preview &amp; export</a></nav></section>
+<details id="init-versions">
+ <summary>Keep or reopen a version</summary>
+ <p>Save a copy before changing your draft. Each version keeps the project settings, including pictures and clues for Hello and Linkarooie. Starting a fresh draft leaves these copies here.</p>
+ <p class="small">Anyone using this browser profile can open them on this site. Clearing site data removes them. Download a private copy to keep elsewhere.</p>
+ <label>Version name (optional)<input type="text" maxlength="60" placeholder="First rehearsal" /></label>
+ <button type="button" id="keep-version" disabled>Keep this version</button>
+ <p role="status" class="small"></p>
+ <ol aria-label="Saved versions"></ol>
+</details>
 <button type="button" class="secondary" id="recover-pair" hidden>Review saved app versions</button>
 <section class="import-review" id="draft-conflict" hidden tabindex="-1" aria-labelledby="conflict-heading">
   <h2 id="conflict-heading">The saved draft changed in another tab</h2>
@@ -263,6 +272,13 @@ const deviceExamples = [
  .build-paths{display:flex;flex-wrap:wrap;gap:0 32px;margin:28px 0 16px}.build-paths a{flex:1 1 180px;display:grid;gap:4px;padding:16px 0;min-height:44px;color:var(--color-foreground);text-decoration:none}.build-paths a[aria-current]{box-shadow:inset 0 -2px var(--color-accent)}.build-paths a:hover strong{color:var(--color-accent)}.build-paths span{font-size:13px;line-height:1.5;color:var(--color-muted)}
 
  #pocket-page{padding:1rem;border:1px solid var(--color-border);border-radius:12px;margin-block:1rem}
+ #init-versions{margin-bottom:24px;overflow-wrap:anywhere}
+ #init-versions summary{padding-block:12px;min-height:48px}
+ #init-versions label{max-width:30rem}
+ #init-versions ol{list-style:none;padding:0}
+ #init-versions :global(li){padding-block:1rem;border-top:1px solid var(--color-border)}
+ #init-versions :global(.actions){margin:0;flex-wrap:wrap}
+ #keep-version{margin-block:12px}
  #download-editable{display:block;margin-block-start:.75rem}
  #page-activity{padding:1rem;margin-block:1rem}
  #page-activity textarea{width:100%;resize:vertical}

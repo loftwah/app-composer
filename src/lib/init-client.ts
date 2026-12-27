@@ -1,3 +1,4 @@
+import {bindVersions} from './init-versions';
 import { reviewPairUpgrade } from './init-pair-recovery.mjs';
 import {drawPicture} from './pocket-picture';
 import {pocketPage,recoverPocketPage} from './pocket-page';
@@ -531,6 +532,20 @@ workflowButton.addEventListener('click', () => {
 document.querySelector('#page-close')!.addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>dialog.querySelector('iframe')!.removeAttribute('srcdoc'));
 const editableFormat='init.editable/1';
+function pageCopy(spec:ReturnType<typeof read>,editable:boolean) {
+ if(loadingPicture) throw Error('Wait for the picture preview.');
+ const picture = png ? {png,alt:alt.value} : undefined;
+ const html = spec.preset === 'hello'
+   ? pocketPage(spec.config, [], picture, trail.value)
+   : pocketPage(appConfiguration(spec, 'showcase'), spec.cards, picture, trail.value);
+ if(html.length-(picture?.png.length??0)>65536)throw Error('Shorten the page links or clues before downloading.');
+ const file=editable
+   ? new Blob([JSON.stringify({format:editableFormat,spec,picture,trail:trail.value})],{type:'application/json'})
+   : new Blob([html],{type:'text/html;charset=utf-8'});
+ if(file.size>4900000 || (editable && new Blob([JSON.stringify(spec)]).size>65536))
+   throw Error('Use a smaller picture or shorten your project notes.');
+ return {file,html};
+}
 function exportPage(preview:boolean, editable=false) {
  pageError.textContent='';
  exportAttempt++;
@@ -538,23 +553,13 @@ function exportPage(preview:boolean, editable=false) {
  try {
   const spec = read();
   if (spec.preset !== 'hello' && spec.preset !== 'showcase') return;
-  if(loadingPicture) throw Error('Wait for the picture preview.');
-  const picture = png ? {png,alt:alt.value} : undefined;
-  const html = spec.preset === 'hello'
-    ? pocketPage(spec.config, [], picture, trail.value)
-    : pocketPage(appConfiguration(spec, 'showcase'), spec.cards, picture, trail.value);
-  if(html.length-(picture?.png.length??0)>65536)throw Error('Shorten the page links or clues before downloading.');
+  const {file,html}=pageCopy(spec,editable);
   if(preview){
    dialog.querySelector('iframe')!.srcdoc=html;
    dialog.showModal();
    return;
   }
   const link = document.createElement('a');
-  const file=editable
-    ? new Blob([JSON.stringify({format:editableFormat,spec,picture,trail:trail.value})],{type:'application/json'})
-    : new Blob([html],{type:'text/html;charset=utf-8'});
-  if(file.size>4900000 || (editable && new Blob([JSON.stringify(spec)]).size>65536))
-    throw Error('Use a smaller picture or shorten your project notes.');
   link.href = URL.createObjectURL(file);
   link.download = editable ? 'my-editable-page.json' : 'my-page.html';
   try {
@@ -591,6 +596,16 @@ downloadButton.addEventListener('click', () => {
 });
 importInput.addEventListener('change',async()=>{
  const file=importInput.files?.[0];if(!file)return;importInput.value='';
+ await reviewFile(file);
+});
+bindVersions(()=>{
+ const spec=read();
+ const page=['hello','showcase'].includes(spec.preset);
+ const file=page ? pageCopy(spec,true).file : new Blob([JSON.stringify(spec)],{type:'application/json'});
+ if(!page && file.size>65536)throw Error('Shorten your project notes to fit a 64 KB spec.');
+ return {title:spec.config.title,file};
+},reviewFile);
+async function reviewFile(file:Blob) {
  const selectedRevision=++revision;dismissImport();message.textContent='Reading the selected spec…';
  try{
   if(file.size>4900000)throw Error('Choose an Init file up to 4.9 MB.');
@@ -661,7 +676,7 @@ importInput.addEventListener('change',async()=>{
   // WebKit can leave the file input in view even after focus moves to the review.
   importReview.scrollIntoView({block: 'center', behavior: 'instant'});
  }catch(e){if(selectedRevision===revision)report(e);}
-});
+}
 document.querySelector('#replace-import')!.addEventListener('click',()=>{
  if(!pendingImport)return;
  if(recoveringSavedPair){
