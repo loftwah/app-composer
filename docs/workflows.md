@@ -194,3 +194,37 @@ stays visible. The next eligible check starts after 15 minutes, doubling up
 to a day or later if the publisher requests a longer delay. Omit
 `--remember` for the original one-off check without local state. Neither
 mode schedules another run, calls a model or publishes a change.
+
+### Publish a regional correction
+
+In your own Composer checkout, choose one reviewed listing. Keep its ID and
+source. Set `change` to the correction a reader needs and `updatedOn` to
+the publication day. If the organiser withdraws it, set `status` to
+`withdrawn` and replace the notice. Keep the record so subscribers can see
+what happened. A routine source check alone does not merit a new notice.
+
+Run `node --test tests/opportunity-publication.test.mjs` to rehearse a
+correction and withdrawal in memory. Preview these paths on your local site
+before using your normal release process.
+
+- Read `/opportunities?region=melbourne#changes`. Compare the date and
+  source with the detail page.
+- Subscribe to `/opportunities/feed.xml?region=melbourne&changes=1`.
+  Compare the GUID with the listing URL. Set your reader to show updated
+  entries. Use `/opportunities/data.json?region=melbourne&changes=1&show=all`
+  for the same records including withdrawals. Follow `nextOffset` until null.
+- Copy the HTML from `/widgets?region=melbourne#regional-opportunities`.
+  Refresh the dated copy at your next build. A pasted fragment makes no
+  background requests. Review the destination links before publishing.
+- For the public Australian directory, connect a local stdio client to
+  `node scripts/opportunities-mcp.mjs`. Try `opportunities_search` with
+  `{"changes":true,"region":"melbourne"}`, then `opportunity_detail`
+  with the returned ID. The reader points to Composer's public service.
+  A separate operator must review the fixed endpoint and canonical origins
+  in their own checkout before pointing it at a different installation.
+  Each call reads one page or listing. The reader needs no credentials.
+
+RSS subscriptions use the reader's own schedule. Rendering a card uses the
+existing Worker and bundled font. These operations use no model calls or
+email service. Hosting and request limits still apply. An organiser click
+does not establish that someone applied.
