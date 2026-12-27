@@ -76,3 +76,13 @@ test("destination checks and artwork releases reopen only as their exact reviewe
     assert.equal(reviewPairUpgrade(draft), null);
   }
 });
+
+test("the pair before gallery search upgrades preserves settings and rejects a mixed pair", () => {
+  const draft = creatorHubEventSpec();
+  const pins = ["b205a558b6d463ad15f539c796939e4d2c4a4b78", "030a776d6ababb8dd59c249c4162fd8eb8c8592a"];
+  draft.sources.forEach((source, i) => source.commit = pins[i]);
+  assert.deepEqual(reviewPairUpgrade(draft).candidate, creatorHubEventSpec());
+  assert.throws(() => validateSpec(draft));
+  draft.sources[0].commit = creatorHubEventSpec().sources[0].commit;
+  assert.equal(reviewPairUpgrade(draft), null);
+});
