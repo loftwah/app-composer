@@ -106,3 +106,13 @@ test("the photo preview upgrade preserves settings and rejects a mixed pair", ()
   draft.sources[0].commit = prior.sources[0].commit;
   assert.equal(reviewPairUpgrade(draft), null);
 });
+
+test("the compiler root upgrade preserves settings and rejects a mixed pair", () => {
+  const draft = creatorHubEventSpec();
+  const pins = ["37cb799d2b7b6171168eb502b3f647ce21e71225", "e118c3a581df3a8d08acdae4daf200969671eae8"];
+  draft.sources.forEach((source, i) => source.commit = pins[i]);
+  assert.deepEqual(reviewPairUpgrade(draft).candidate, creatorHubEventSpec());
+  assert.throws(() => validateSpec(draft));
+  draft.sources[0].commit = prior.sources[0].commit;
+  assert.equal(reviewPairUpgrade(draft), null);
+});

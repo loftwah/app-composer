@@ -58,6 +58,11 @@ const traffic = (writes) =>
 test("verify under zero traffic, advance only the pinned version, recover across the exact split", async () => {
   const { options, writes, checks } = fixture();
   const result = await stageMount(options);
+  assert.deepEqual(Object.keys(result.timings), [
+    "version", "split", "candidate", "base", "activation",
+  ]);
+  for (const ms of Object.values(result.timings))
+    assert(Number.isSafeInteger(ms) && ms >= 0);
   assert.deepEqual(checks, [
     "claim",
     "head",

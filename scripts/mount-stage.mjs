@@ -129,7 +129,14 @@ export async function stageMount({
   await verifyClaim();
   checkBase(await read());
   guard();
-  await upload(message);
+  // Measure only fixed labels. Provider arguments and responses stay private.
+  const timings = {};
+  async function measure(label, run) {
+    const start = performance.now();
+    await run();
+    timings[label] = Math.round(performance.now() - start);
+  }
+  await measure("version", () => upload(message));
   // Never infer the version from list order or a human-readable CLI transcript.
   const matches = (await list()).filter(
     (row) => row.annotations?.["workers/message"] === message,
@@ -163,11 +170,11 @@ export async function stageMount({
   await verifyClaim();
   checkBase(await read());
   guard();
-  await deploy(split);
+  await measure("split", () => deploy(split));
   checkStage(await read());
   try {
-    await probe(request);
-    await verifyBase();
+    await measure("candidate", () => probe(request));
+    await measure("base", verifyBase);
     await verifyClaim();
     checkStage(await read());
     guard();
@@ -178,7 +185,9 @@ export async function stageMount({
   }
   // Do not retry an ambiguous traffic write. The claim remains occupied and
   // the operator can reconcile the provider's actual state with D1.
-  await deploy(traffic("App Composer " + source, candidate));
+  await measure("activation", () =>
+    deploy(traffic("App Composer " + source, candidate)),
+  );
   const rows = await read();
   checkStage(rows.slice(1));
   const serving = servingMount(rows, source);
@@ -188,5 +197,5 @@ export async function stageMount({
     serving.id === before.id
   )
     throw uncertain();
-  return { serving, restore: () => restore(serving) };
+  return { serving, timings, restore: () => restore(serving) };
 }

@@ -218,6 +218,7 @@ if (prepareMount) {
     });
     observed = result.serving;
     recoverMount = result.restore;
+    console.log("Paired promotion (ms)", JSON.stringify(result.timings));
   };
 }
 const inventory = await stage("Share inventory", async () => {

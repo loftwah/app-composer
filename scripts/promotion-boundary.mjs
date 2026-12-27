@@ -149,6 +149,7 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
     const deploy=['deploy','--config',item.uploadConfigPath,'--no-bundle','--message','Pinned composition '+lock.id];
     // Darwin allows the CLI to reopen the inherited stdin descriptor. Send
     // only this service's values with its reviewed build, never as arguments.
+    const uploadStart = performance.now();
     if(process.platform==='darwin'){
      const input=Object.fromEntries(credentials[index].map(({name,token})=>[name,token]));
      item.wrangler([...deploy,'--secrets-file','/dev/stdin'],true,JSON.stringify(input));
@@ -159,6 +160,7 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
      }
      item.wrangler(deploy,true);
     }
+    console.log('Paired service upload (ms)', item.app.id, Math.round(performance.now() - uploadStart));
     verifyAll();
    }
    unchangedRoot();rootConfig.services=compositionServices(lock);

@@ -723,14 +723,14 @@
         {
           "app": "guestbook",
           "repository": "https://github.com/loftwah/app-composer-guestbook",
-          "commit": "37cb799d2b7b6171168eb502b3f647ce21e71225",
+          "commit": "16871d2bdeddeccafb879a4028a97544ab809d2e",
           "declaredIn": "composition.lock.json",
           "license": "MIT"
         },
         {
           "app": "showcase",
           "repository": "https://github.com/loftwah/app-composer-showcase",
-          "commit": "e118c3a581df3a8d08acdae4daf200969671eae8",
+          "commit": "8867bb4eaf4420c3abd9c47341c84badab667c24",
           "declaredIn": "composition.lock.json",
           "license": "MIT"
         }
