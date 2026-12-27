@@ -492,7 +492,16 @@ export async function manageMiniapps(
     new Set(command.ids).size === command.ids.length
   ) {
     path = "/api/reorder";
-    body = { ids: command.ids };
+    const expected = command.expectedOrder;
+    const ids = new Set(command.ids);
+    if (
+      !Array.isArray(expected) ||
+      expected.length !== ids.size ||
+      !expected.every((id) => ids.has(id)) ||
+      new Set(expected).size !== ids.size
+    )
+      return fail("INVALID", "Refresh apps before moving a card.");
+    body = { ids: command.ids, expectedOrder: expected };
   } else
     return fail("INVALID", "Check the fields and choose a supported action.");
   const binding = (reference ? "CREATOR_HUB_" : "") + app.toUpperCase();
@@ -631,6 +640,11 @@ export async function manageMiniapps(
         return fail(
           "CONFLICT",
           "This contribution changed. Refresh apps and review it again.",
+        );
+      if (action === "reorder" && response.status === 409)
+        return fail(
+          "CONFLICT",
+          "The card order changed. Review the latest order before moving a card again.",
         );
       if (action === "edit-link" && response.status === 409)
         return fail(

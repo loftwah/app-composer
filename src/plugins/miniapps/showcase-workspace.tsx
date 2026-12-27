@@ -211,7 +211,8 @@ export function ShowcaseWorkspace({
                     " up"
                   }
                   onClick={() => {
-                    const order = snapshot.items.map((card) => card.id);
+                    const expectedOrder = snapshot.items.map((card) => card.id);
+                    const order = [...expectedOrder];
                     [order[index - 1], order[index]] = [
                       order[index],
                       order[index - 1],
@@ -219,7 +220,7 @@ export function ShowcaseWorkspace({
                     void act(
                       "showcase",
                       "reorder",
-                      { ids: order },
+                      { ids: order, expectedOrder },
                       "Card order saved.",
                     );
                   }}

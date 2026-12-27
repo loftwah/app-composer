@@ -225,3 +225,16 @@ test("the deploy secret gate accepts the reference pair only as a complete set",
     ),
   );
 });
+
+test("card moves require and forward the displayed order to Linkarooie", async () => {
+  const f = runtime();
+  const move = { site: "operator", app: "showcase", action: "reorder", ids: ["b", "a"] };
+  for (const expectedOrder of [undefined, ["a"], ["a", "a"], ["a", "c"]]) {
+    assert.equal((await invoke({ ...move, expectedOrder }, f)).code, "INVALID");
+  }
+  assert.equal(f.calls.operator.length, 0);
+  const expectedOrder = ["a", "b"];
+  await invoke({ ...move, expectedOrder }, f);
+  assert.equal(f.calls.operator.length, 2);
+  assert.deepEqual(await f.calls.operator[1].json(), { ids: move.ids, expectedOrder });
+});
