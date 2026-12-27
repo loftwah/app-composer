@@ -1,3 +1,5 @@
+import { reviewTarget, decision } from "../lib/plugin-review";
+import { Review } from "./plugin-review";
 import "../styles/loading.css";
 import { useEffect, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -15,6 +17,7 @@ import "./plugin-trust-page.css";
 
 const reportSchema = z.object({
   ok: z.literal(true),
+  history: decision.array().max(40).nullable().optional(),
   checkedAt: z.iso.datetime(),
   site: z.literal("https://composer.loftwah.com"),
   environment: z.literal("production"),
@@ -121,12 +124,98 @@ const utc = (value: string) =>
 export function PluginTrustEvidence({
   snapshot,
   checkedAt,
+  report,
+  reload,
 }: {
   snapshot: TrustSnapshot;
+  report?: Report;
+  reload?: () => void;
   checkedAt: string;
 }) {
+  const [query, search] = useState("");
+  const [order, sort] = useState("name");
+  const packages = snapshot.packages
+    .map((p) => {
+      const score = evaluatePlugin(p, snapshot, new Date(checkedAt));
+      const installed = report?.inventory.rows.some(
+        (r) => r.registry_publisher_did === p.did && r.registry_slug === p.slug,
+      );
+      const role: Record<string, string> = {
+        freeform: "forms",
+        "emdash-stripe-checkout": "payments",
+        "cloudflare-analytics": "analytics",
+        "emdash-smtp": "email",
+        "seo-toolkit": "seo",
+      };
+      const status = installed
+        ? "installed"
+        : report?.inventory.available && !report.inventory.atLimit
+          ? "available"
+          : "inventory unknown";
+      const index = [
+        role[p.slug],
+        p.name,
+        p.slug,
+        p.handle,
+        p.version,
+        p.did,
+        p.requires,
+        p.indexedAt,
+        snapshot.host.emdash,
+        snapshot.observedAt,
+        score.state,
+        score.maintenance,
+        score.security,
+        status,
+        ...(score.allowedHosts ?? []),
+        ...(score.capabilities ?? []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return { p, index, score, status };
+    })
+    .filter((row) =>
+      query
+        .trim()
+        .toLowerCase()
+        .split(/ +/)
+        .every((token) => row.index.includes(token)),
+    )
+    .sort((a, b) =>
+      order === "date"
+        ? b.p.indexedAt.localeCompare(a.p.indexedAt)
+        : order === "risk"
+          ? ["RED", "AMBER", "UNKNOWN", "GREEN"].indexOf(a.score.state) -
+            ["RED", "AMBER", "UNKNOWN", "GREEN"].indexOf(b.score.state)
+          : a.p.name.localeCompare(b.p.name),
+    );
   return (
     <div className="pt-evidence">
+      <label className="pt-select">
+        Find a release
+        <input
+          type="search"
+          placeholder="Name, host, capability or status"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+      </label>
+      <label className="pt-select">
+        Order by
+        <select value={order} onChange={(e) => sort(e.target.value)}>
+          <option value="name">Name</option>
+          <option value="date">Recently indexed</option>
+          <option value="risk">Review priority</option>
+        </select>
+      </label>
+      <p role="status">
+        {packages.length} of {snapshot.packages.length} releases
+      </p>
+      {!packages.length && (
+        <button type="button" onClick={() => search("")}>
+          Clear search
+        </button>
+      )}
       <p className="pt-scope">
         Registry evidence from{" "}
         <time dateTime={snapshot.observedAt}>{utc(snapshot.observedAt)}</time> ·
@@ -135,12 +224,12 @@ export function PluginTrustEvidence({
         Astro {snapshot.host.astro}.
       </p>
       <p>
-        These are dated checks on two selected releases. “Policy blocked”
-        describes this application's review policy, not a claim that a publisher
-        is malicious. Missing evidence stays Unknown. No overall secure rating
-        is available.
+        These are dated checks on selected releases. “Policy blocked” describes
+        this application's review policy, not a claim that a publisher is
+        malicious. Missing evidence stays Unknown. No overall secure rating is
+        available.
       </p>
-      {snapshot.packages.map((plugin) => {
+      {packages.map(({ p: plugin, status }) => {
         const result = evaluatePlugin(plugin, snapshot, new Date(checkedAt));
         const upstream = `https://plugins.emdashcms.com/plugins/@${plugin.handle ?? plugin.did}/${plugin.slug}`;
         const repository = httpsLink(plugin.repository);
@@ -157,11 +246,15 @@ export function PluginTrustEvidence({
             <p className="pt-identity">
               <code>{plugin.did}</code> / <code>{plugin.slug}</code>
             </p>
+            {report && <p>Inventory · {status}</p>}
             <dl className="pt-facts">
               <div>
                 <dt>Security / trust</dt>
                 <dd>
-                  {labels[result.security]} · advisory coverage remains unknown
+                  {labels[result.security]} ·{" "}
+                  {plugin.advisory?.source === "checked"
+                    ? "See the dated findings"
+                    : "Advisory coverage unknown"}
                 </dd>
               </div>
               <div>
@@ -244,8 +337,13 @@ export function PluginTrustEvidence({
                 <dt>Licence and costs</dt>
                 <dd>
                   {plugin.license ?? "Licence unknown"}. Current plugin price
-                  and external service costs are unknown; review the publisher's
-                  current terms.
+                  and Pro terms are unknown. Check hosting and Worker Loader
+                  eligibility first.{" "}
+                  {plugin.slug === "freeform"
+                    ? "Optional AI calls need a separate Anthropic key."
+                    : plugin.slug === "emdash-stripe-checkout"
+                      ? "Stripe transaction fees apply separately."
+                      : "Check any provider charges with the operator."}
                 </dd>
               </div>
             </dl>
@@ -271,6 +369,49 @@ export function PluginTrustEvidence({
                 <a href={repository}>Publisher's source repository</a>
               )}
             </div>
+            <details>
+              <summary>Advisories and recovery</summary>
+              <p>
+                {plugin.advisory?.note ??
+                  "No licensed feed connected. Similar WordPress names cannot establish a match."}{" "}
+                {plugin.advisory?.checkedAt}
+              </p>
+              {plugin.advisory?.findings.map((f) => (
+                <p key={f.id}>
+                  {f.id} · {f.severity} · {f.summary}{" "}
+                  {httpsLink(f.url) && (
+                    <a href={httpsLink(f.url)!}>View source</a>
+                  )}
+                </p>
+              ))}
+              <p>
+                Before updating, compare permissions and test the affected pages
+                in a separate installation. Disabling can remove features. Keep
+                the last working build and its data backup. Use native EmDash
+                controls for approved changes and verify the restored pages.
+              </p>
+              <a href="https://github.com/loftwah/app-composer/issues/1048">
+                Security Desk
+              </a>{" "}
+              ·{" "}
+              <a href="https://github.com/loftwah/app-composer/issues/369">
+                Installation checks
+              </a>
+            </details>
+            {report &&
+              reload &&
+              (report.history ? (
+                <Review
+                  key={reviewTarget(snapshot, plugin)}
+                  history={report.history}
+                  target={reviewTarget(snapshot, plugin)}
+                  reload={reload}
+                />
+              ) : (
+                <p>
+                  Review history unavailable. Reload before recording a choice.
+                </p>
+              ))}
           </article>
         );
       })}
@@ -600,7 +741,7 @@ export function PluginTrustPage() {
   useEffect(() => {
     const controller = new AbortController();
     setError("");
-    setReport(undefined);
+
     void (async () => {
       try {
         const response = await apiFetch(
@@ -625,6 +766,7 @@ export function PluginTrustPage() {
           );
         }
       } catch {
+        if (!controller.signal.aborted) setReport(undefined);
         if (!controller.signal.aborted)
           setError(
             "The private Plugin Trust Centre could not be loaded. No inventory or current rating is available. Try again or open the official registry.",
@@ -690,7 +832,7 @@ export function PluginTrustPage() {
           Review an installed plugin, then inspect the dated registry evidence
           behind a decision.
         </p>
-        <p>Composer production · administrator-only · read-only</p>
+        <p>Composer production · administrator review · no installation controls</p>
       </header>
       {!report && !error && (
         <p role="status" data-skeleton="report">
@@ -759,7 +901,7 @@ export function PluginTrustPage() {
             </label>
           )}
           <p className="pt-context">
-            Composer production · administrator-only · read-only · {rows.length}{" "}
+            Composer production · read-only inventory · {rows.length}{" "}
             installed {rows.length === 1 ? "plugin" : "plugins"} · inventory
             read{" "}
             <time dateTime={report.checkedAt}>{utc(report.checkedAt)}</time>
@@ -800,6 +942,8 @@ export function PluginTrustPage() {
             latest-version feed or an upgrade recommendation.
           </p>
           <PluginTrustEvidence
+            report={report}
+            reload={() => setGeneration((v) => v + 1)}
             snapshot={report.snapshot}
             checkedAt={report.checkedAt}
           />

@@ -1,3 +1,4 @@
+import { decision, reviewTarget } from "./plugin-review.ts";
 import { PluginRouteError } from "emdash";
 import type { D1Database } from "@cloudflare/workers-types";
 import {
@@ -78,6 +79,7 @@ export async function managePluginTrust(ctx: Context, runtime: Runtime) {
       "This view accepts no filters or target overrides.",
       400,
     );
+  let review: { target: string; prior: number; choice: string } | undefined;
   if (ctx.request.method === "POST") {
     if (!runtime.DB)
       return reject(
@@ -90,7 +92,29 @@ export async function managePluginTrust(ctx: Context, runtime: Runtime) {
       return reject("INVALID", "Select one supported action.", 400);
     const body = input as Record<string, unknown>;
     const keys = Object.keys(body).sort();
-    if (body.action === "watch") {
+    if (body.action === "review") {
+      if (
+        keys.join(",") !== "action,choice,prior,target" ||
+        !ctx.user.id ||
+        ctx.user.id.length > 256 ||
+        ctx.request.headers.get("Origin") !== origin ||
+        typeof body.target !== "string" ||
+        typeof body.prior !== "number" ||
+        !Number.isSafeInteger(body.prior) ||
+        body.prior < 0 ||
+        !decision.shape.choice.safeParse(body.choice).success
+      )
+        return reject(
+          "INVALID",
+          "Choose a recommendation for this release.",
+          400,
+        );
+      review = {
+        target: body.target,
+        prior: body.prior,
+        choice: String(body.choice),
+      };
+    } else if (body.action === "watch") {
       if (
         keys.length !== 2 ||
         !Object.hasOwn(body, "enabled") ||
@@ -183,6 +207,52 @@ export async function managePluginTrust(ctx: Context, runtime: Runtime) {
         ? latest.packages.map((p) => ({ ...p, refreshFailed: true }))
         : latest.packages,
     };
+    const targets = snapshot.packages.map((p) => reviewTarget(snapshot, p));
+    let history = null;
+    if (runtime.DB && targets.length) {
+      try {
+        if (review) {
+          if (
+            !targets.includes(review.target) ||
+            (review.choice === "withdraw" && !review.prior)
+          )
+            return reject(
+              "STALE",
+              "Reload the current release before reviewing it.",
+              409,
+            );
+          const saved = await runtime.DB.prepare(
+            "INSERT OR IGNORE INTO composer_plugin_decisions(target,prior,actor,choice,decided_at) SELECT ?,?,?,?,? WHERE ?=(SELECT COALESCE(MAX(id),0) FROM composer_plugin_decisions WHERE target=?)",
+          )
+            .bind(
+              review.target,
+              review.prior,
+              ctx.user.id,
+              review.choice,
+              checkedAt.toISOString(),
+              review.prior,
+              review.target,
+            )
+            .run();
+          if (saved.meta.changes !== 1)
+            return reject(
+              "STALE",
+              "The review changed. Reload before trying again.",
+              409,
+            );
+        }
+        const rows = await runtime.DB.prepare(
+          "SELECT id,target,actor,choice,decided_at FROM (SELECT *,ROW_NUMBER() OVER(PARTITION BY target ORDER BY id DESC) AS ordinal FROM composer_plugin_decisions WHERE target IN (" +
+            targets.map(() => "?").join(",") +
+            ")) WHERE ordinal<=5 ORDER BY id DESC",
+        )
+          .bind(...targets)
+          .all();
+        if (rows.success) history = decision.array().parse(rows.results);
+      } catch (error) {
+        if (error instanceof PluginRouteError || review) throw error;
+      }
+    }
     const status = watchStatus([latest, previous], checkedAt);
     return {
       ok: true,
@@ -205,6 +275,7 @@ export async function managePluginTrust(ctx: Context, runtime: Runtime) {
         latestSnapshotAt: watched?.observedAt ?? null,
       },
       inventory,
+      history,
       installation: {
         state: "unqualified",
         blockers: [
@@ -215,7 +286,8 @@ export async function managePluginTrust(ctx: Context, runtime: Runtime) {
         ],
       },
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof PluginRouteError) throw error;
     return reject(
       "SNAPSHOT_UNAVAILABLE",
       "The curated evidence snapshot is unavailable. Use the official registry and re-observe before a decision.",

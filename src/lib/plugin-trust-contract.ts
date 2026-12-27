@@ -61,7 +61,7 @@ export const curatedPlugin = z
         releaseCid: cid,
         sha256: z.string().regex(/^[a-f0-9]{64}$/),
         capabilities: z
-          .array(z.string().regex(/^[a-z][a-z0-9:-]{0,100}$/))
+          .array(z.string().regex(/^(?=.{1,101}$)[a-z][a-z0-9-]*(?:[.:][a-z0-9-]+)*$/))
           .max(100),
         allowedHosts: z
           .array(z.string().regex(/^[a-zA-Z0-9.*:-]{1,200}$/))

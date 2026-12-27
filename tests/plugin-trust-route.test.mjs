@@ -76,7 +76,9 @@ test("the read view exposes the disabled watch and no invented reviews", async (
   assert.deepEqual(view.watchState.reviews, []);
   assert.equal(view.watch.previousAt, previousObservation.observedAt);
   assert.equal(view.watch.latestAt, currentObservation.observedAt);
-  assert.ok(Date.parse(view.watch.previousAt) < Date.parse(view.watch.latestAt));
+  assert.ok(
+    Date.parse(view.watch.previousAt) < Date.parse(view.watch.latestAt),
+  );
   for (const item of currentObservation.packages) {
     const checked = view.snapshot.packages.find(
       (p) => p.did === item.did && p.slug === item.slug,
@@ -232,4 +234,103 @@ test("the last complete watched pair drives the report even after a failed refre
     assert.equal(result.snapshot.observedAt, original.snapshot.observedAt);
     assert.equal(result.watchState.latestSnapshotAt, null);
   }
+});
+
+test("review advice is attributed, release-bound, reversible and isolated", async () => {
+  const { db, sqlite } = database();
+  sqlite.exec(
+    readFileSync(
+      new URL("../migrations/0064_plugin_decisions.sql", import.meta.url),
+      "utf8",
+    ),
+  );
+  const { reviewTarget } = await import("../src/lib/plugin-review.ts");
+  const report = await managePluginTrust(context(), runtime(db));
+  const target = reviewTarget(report.snapshot, report.snapshot.packages[0]);
+  const body = { action: "review", target, choice: "defer", prior: 0 };
+  const write = (input, role = 50, env = runtime(db)) =>
+    managePluginTrust(context({ method: "POST", body: input, role }), env);
+  for (const denied of [
+    () => write(body, 10),
+    () => write(body, 50, { ...runtime(db), RESOURCE_ENVIRONMENT: "staging" }),
+    () => write({ ...body, target: target + "x" }),
+    () => write({ ...body, actor: "other" }),
+    () => write({ ...body, choice: "install" }),
+  ])
+    await assert.rejects(denied());
+  const saved = await write(body);
+  assert.equal(saved.history.length, 1);
+  assert.equal(saved.history[0].actor, admin.id);
+  await assert.rejects(write(body), (e) => e.status === 409);
+  const read = await managePluginTrust(context(), runtime(db));
+  assert.deepEqual(saved.history, read.history);
+  const withdrawn = await write({
+    ...body,
+    prior: read.history[0].id,
+    choice: "withdraw",
+  });
+  assert.deepEqual(
+    withdrawn.history.map((x) => x.choice),
+    ["withdraw", "defer"],
+  );
+  assert.equal(withdrawn.watch.automatic, false);
+  assert.deepEqual(withdrawn.evaluations, report.evaluations);
+});
+
+test("an advisory requires the same immutable package and confirmed status", async () => {
+  const { matchingAdvisory } = await import("../src/lib/plugin-review.ts");
+  const p = currentObservation.packages[0];
+  const record = { ...p, status: "confirmed", advisory: { id: "fixture" } };
+  assert.equal(matchingAdvisory(p, record), record.advisory);
+  for (const key of [
+    "did",
+    "slug",
+    "version",
+    "releaseCid",
+    "checksum",
+    "status",
+  ])
+    assert.equal(
+      matchingAdvisory(p, { ...record, [key]: "withdrawn" }),
+      undefined,
+    );
+});
+
+test("an ambiguous, withdrawn or old Desk finding never becomes a clean result", async () => {
+  const { securityDeskSource } = await import("../src/lib/plugin-review.ts");
+  const { readAdvisory } = await import("../src/lib/plugin-trust-advisory.ts");
+  const p = currentObservation.packages[0];
+  const entry = {
+    ...p,
+    status: "confirmed",
+    advisory: {
+      source: "checked",
+      adapter: "security-desk",
+      checkedAt: currentObservation.observedAt,
+      findings: [
+        {
+          id: "fixture",
+          severity: "critical",
+          summary: "Synthetic blocked release",
+          url: null,
+        },
+      ],
+      note: "Fixture",
+    },
+  };
+  const read = (records) =>
+    readAdvisory(securityDeskSource(records, currentObservation), p);
+  assert.equal((await read([entry])).findings.length, 1);
+  for (const rows of [
+    [],
+    [entry, entry],
+    [{ ...entry, status: "withdrawn" }],
+    [
+      {
+        ...entry,
+        advisory: { ...entry.advisory, checkedAt: "2020-01-01T00:00:00Z" },
+      },
+    ],
+  ])
+    assert.equal((await read(rows)).source, "unknown");
 });

@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "policy": "2026-10-25.1",
+  "observedAt": "2026-12-27T14:45:02.585Z",
+  "host": {
+    "emdash": "1.7.0",
+    "cloudflare": "1.7.0",
+    "astro": "7.5.3"
+  },
+  "packages": [
+    {
+      "name": "SEO Toolkit",
+      "did": "did:plc:2eix7ydago5yghk3ofgkf4yb",
+      "slug": "seo-toolkit",
+      "handle": "diverstage.bsky.social",
+      "profileCid": "bafyreibp3mqqwp2a2hcvpbosmybbwhyradvqjaxew6rqpwwrmqzcmowwt4",
+      "profileUri": "at://did:plc:2eix7ydago5yghk3ofgkf4yb/com.emdashcms.experimental.package.profile/seo-toolkit",
+      "releaseCid": "bafyreiccyzcejbqbe2dcarwxv5zluo7xumxoofoefelg2s4gstkfcfgham",
+      "releaseUri": "at://did:plc:2eix7ydago5yghk3ofgkf4yb/com.emdashcms.experimental.package.release/seo-toolkit:0.2.1",
+      "version": "0.2.1",
+      "indexedAt": "2026-12-18T04:16:04.749Z",
+      "checksum": "bciqckj6rqesdhzrjp3vsibcdwz7jfv5to2w2f234p5o7mvon5hb73pi",
+      "requires": ">=1.0.0",
+      "historyComplete": true,
+      "license": "MIT",
+      "repository": "https://github.com/diverstage/emdash-plugin-seo-toolkit",
+      "securityContact": true,
+      "requireProvenance": false,
+      "profileLabels": [
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:2eix7ydago5yghk3ofgkf4yb/com.emdashcms.experimental.package.profile/seo-toolkit",
+          "val": "listing-passed",
+          "cts": "2026-12-18T04:19:10.996Z",
+          "cid": "bafyreibp3mqqwp2a2hcvpbosmybbwhyradvqjaxew6rqpwwrmqzcmowwt4"
+        }
+      ],
+      "labels": [
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:2eix7ydago5yghk3ofgkf4yb/com.emdashcms.experimental.package.release/seo-toolkit:0.2.1",
+          "val": "listing-passed",
+          "cts": "2026-12-18T04:17:37.295Z",
+          "cid": "bafyreiccyzcejbqbe2dcarwxv5zluo7xumxoofoefelg2s4gstkfcfgham"
+        }
+      ],
+      "refreshFailed": false,
+      "inspection": {
+        "observedAt": "2026-12-27T14:45:02.585Z",
+        "did": "did:plc:2eix7ydago5yghk3ofgkf4yb",
+        "slug": "seo-toolkit",
+        "version": "0.2.1",
+        "releaseCid": "bafyreiccyzcejbqbe2dcarwxv5zluo7xumxoofoefelg2s4gstkfcfgham",
+        "sha256": "2527d1812433e6297eeb240443b67e92d7b376ada2eb7c7f5df655cde9c3fdbd",
+        "capabilities": [
+          "content:read",
+          "schema:read",
+          "hooks.content-policy:register"
+        ],
+        "allowedHosts": []
+      }
+    },
+    {
+      "name": "Cloudflare Web Analytics",
+      "did": "did:plc:3o54gahohsyqeflef3a5njpe",
+      "slug": "cloudflare-analytics",
+      "handle": "chiji.tech",
+      "profileCid": "bafyreib2rz5o4vixnjyoowx2cmkzk4evqu6ahkuxf3pyqp7gwf56s7qvc4",
+      "profileUri": "at://did:plc:3o54gahohsyqeflef3a5njpe/com.emdashcms.experimental.package.profile/cloudflare-analytics",
+      "releaseCid": "bafyreifil26hsiwbyg77i6a62bitolacjelqicii75wjz6dlsymrxdc67u",
+      "releaseUri": "at://did:plc:3o54gahohsyqeflef3a5njpe/com.emdashcms.experimental.package.release/cloudflare-analytics:0.7.0",
+      "version": "0.7.0",
+      "indexedAt": "2026-12-22T05:08:41.706Z",
+      "checksum": "bciqoqqqjdvk2w3dazx73vuol74ba5foar34h6n7igbf5kb6x2y7ap6q",
+      "requires": null,
+      "historyComplete": true,
+      "license": "MIT",
+      "repository": null,
+      "securityContact": true,
+      "requireProvenance": true,
+      "profileLabels": [
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:3o54gahohsyqeflef3a5njpe/com.emdashcms.experimental.package.profile/cloudflare-analytics",
+          "val": "listing-passed",
+          "cts": "2026-12-09T11:47:17.196Z",
+          "cid": "bafyreib2rz5o4vixnjyoowx2cmkzk4evqu6ahkuxf3pyqp7gwf56s7qvc4"
+        }
+      ],
+      "labels": [
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:3o54gahohsyqeflef3a5njpe/com.emdashcms.experimental.package.release/cloudflare-analytics:0.7.0",
+          "val": "listing-passed",
+          "cts": "2026-12-22T05:09:20.428Z",
+          "cid": "bafyreifil26hsiwbyg77i6a62bitolacjelqicii75wjz6dlsymrxdc67u"
+        }
+      ],
+      "refreshFailed": false,
+      "inspection": {
+        "observedAt": "2026-12-27T14:45:02.585Z",
+        "did": "did:plc:3o54gahohsyqeflef3a5njpe",
+        "slug": "cloudflare-analytics",
+        "version": "0.7.0",
+        "releaseCid": "bafyreifil26hsiwbyg77i6a62bitolacjelqicii75wjz6dlsymrxdc67u",
+        "sha256": "e842091d55ab6c60cdffbad1cbff020e95c08ef87f37e8304bd507d7d63e07fa",
+        "capabilities": [
+          "network:request"
+        ],
+        "allowedHosts": [
+          "api.cloudflare.com"
+        ]
+      }
+    },
+    {
+      "name": "SMTP",
+      "did": "did:plc:neov22wblqftd3653r6cl2gl",
+      "slug": "emdash-smtp",
+      "handle": "masonjames.com",
+      "profileCid": "bafyreiddzuu5elfm2ivbtpua2rp2bf7pesjxh5puk2a6so3qruwbmstsse",
+      "profileUri": "at://did:plc:neov22wblqftd3653r6cl2gl/com.emdashcms.experimental.package.profile/emdash-smtp",
+      "releaseCid": "bafyreie3kmqmet7dz5lcvrf3fuxwcr5qfsmtpgizcwnic67v7oia6uzj5m",
+      "releaseUri": "at://did:plc:neov22wblqftd3653r6cl2gl/com.emdashcms.experimental.package.release/emdash-smtp:0.4.1",
+      "version": "0.4.1",
+      "indexedAt": "2026-09-30T03:30:46.319Z",
+      "checksum": "bciqddlwat772mg6i4ozkn46nfrl6oammxuxn5f2sa3ru2j446vlnwxq",
+      "requires": ">=1.0.1",
+      "historyComplete": true,
+      "license": "MIT",
+      "repository": "https://github.com/masonjames/emdash-smtp",
+      "securityContact": true,
+      "requireProvenance": false,
+      "profileLabels": [
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:neov22wblqftd3653r6cl2gl/com.emdashcms.experimental.package.profile/emdash-smtp",
+          "val": "listing-passed",
+          "cts": "2026-10-03T06:21:34.273Z",
+          "cid": "bafyreiddzuu5elfm2ivbtpua2rp2bf7pesjxh5puk2a6so3qruwbmstsse"
+        }
+      ],
+      "labels": [
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:neov22wblqftd3653r6cl2gl/com.emdashcms.experimental.package.release/emdash-smtp:0.4.1",
+          "val": "listing-passed",
+          "cts": "2026-10-03T06:21:35.974Z",
+          "cid": "bafyreie3kmqmet7dz5lcvrf3fuxwcr5qfsmtpgizcwnic67v7oia6uzj5m"
+        }
+      ],
+      "refreshFailed": false,
+      "inspection": {
+        "observedAt": "2026-12-27T14:45:02.585Z",
+        "did": "did:plc:neov22wblqftd3653r6cl2gl",
+        "slug": "emdash-smtp",
+        "version": "0.4.1",
+        "releaseCid": "bafyreie3kmqmet7dz5lcvrf3fuxwcr5qfsmtpgizcwnic67v7oia6uzj5m",
+        "sha256": "31aec09fffa61bc8e3b2a6f3cd2c57e7018cbd2ede975206e34d279cf556db5e",
+        "capabilities": [
+          "network:request",
+          "hooks.email-transport:register"
+        ],
+        "allowedHosts": [
+          "*.amazonaws.com",
+          "api.brevo.com",
+          "api.elasticemail.com",
+          "api.emailit.com",
+          "gmail.googleapis.com",
+          "oauth2.googleapis.com",
+          "mandrillapp.com",
+          "api.mailersend.com",
+          "api.mailgun.net",
+          "api.eu.mailgun.net",
+          "api.mailjet.com",
+          "graph.microsoft.com",
+          "login.microsoftonline.com",
+          "api.postmarkapp.com",
+          "api.resend.com",
+          "api.sendgrid.com",
+          "api.smtp2go.com",
+          "api.sparkpost.com",
+          "api.eu.sparkpost.com",
+          "mail.zoho.com",
+          "mail.zoho.eu",
+          "mail.zoho.in",
+          "mail.zoho.com.au",
+          "mail.zoho.jp",
+          "mail.zoho.sa",
+          "mail.zohocloud.ca",
+          "accounts.zoho.com"
+        ]
+      }
+    },
+    {
+      "name": "Freeform",
+      "did": "did:plc:tsp7az5h6qsqjzqsgz37wonx",
+      "slug": "freeform",
+      "handle": "solspace.com",
+      "profileCid": "bafyreiban3umdifsbn4tt7epy553suevcezgttysypnziu3liliaabzkvi",
+      "profileUri": "at://did:plc:tsp7az5h6qsqjzqsgz37wonx/com.emdashcms.experimental.package.profile/freeform",
+      "releaseCid": "bafyreidtyuvs62w2sps3mg5z3ijxo2vhzbseczxqstmsv2ylyulyfxvgam",
+      "releaseUri": "at://did:plc:tsp7az5h6qsqjzqsgz37wonx/com.emdashcms.experimental.package.release/freeform:1.4.10",
+      "version": "1.4.10",
+      "indexedAt": "2026-12-07T08:05:47.904Z",
+      "checksum": "bciqdkjeyh2hroiqgbmm2umyaa7xi3ydaky7blo5sex2s6dvgdbhh4mi",
+      "requires": ">=1.0.0",
+      "historyComplete": false,
+      "license": "MIT",
+      "repository": "https://github.com/solspace/emdash-freeform",
+      "securityContact": true,
+      "requireProvenance": false,
+      "profileLabels": [
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:tsp7az5h6qsqjzqsgz37wonx/com.emdashcms.experimental.package.profile/freeform",
+          "val": "listing-overridden",
+          "cts": "2026-11-20T13:15:22.134Z",
+          "cid": "bafyreifbh4lopubfx2s43zbxicd5fq4ft7ccgzaxwemb6kyqbqdecn6sby"
+        },
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:tsp7az5h6qsqjzqsgz37wonx/com.emdashcms.experimental.package.profile/freeform",
+          "val": "listing-review",
+          "cts": "2026-11-20T13:15:22.134Z",
+          "cid": "bafyreifbh4lopubfx2s43zbxicd5fq4ft7ccgzaxwemb6kyqbqdecn6sby",
+          "neg": true
+        },
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:tsp7az5h6qsqjzqsgz37wonx/com.emdashcms.experimental.package.profile/freeform",
+          "val": "listing-passed",
+          "cts": "2026-12-07T08:02:02.539Z",
+          "cid": "bafyreiban3umdifsbn4tt7epy553suevcezgttysypnziu3liliaabzkvi"
+        }
+      ],
+      "labels": [
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:tsp7az5h6qsqjzqsgz37wonx/com.emdashcms.experimental.package.release/freeform:1.4.10",
+          "val": "listing-passed",
+          "cts": "2026-12-07T08:06:57.240Z",
+          "cid": "bafyreidtyuvs62w2sps3mg5z3ijxo2vhzbseczxqstmsv2ylyulyfxvgam"
+        }
+      ],
+      "refreshFailed": false,
+      "inspection": {
+        "observedAt": "2026-12-27T14:45:02.585Z",
+        "did": "did:plc:tsp7az5h6qsqjzqsgz37wonx",
+        "slug": "freeform",
+        "version": "1.4.10",
+        "releaseCid": "bafyreidtyuvs62w2sps3mg5z3ijxo2vhzbseczxqstmsv2ylyulyfxvgam",
+        "sha256": "3524983e8f1722060b19aa330007ee8de060563e15bbb225f52f0ea6184e7e31",
+        "capabilities": [
+          "network:request:unrestricted",
+          "network:request",
+          "email:send"
+        ],
+        "allowedHosts": []
+      }
+    },
+    {
+      "name": "Stripe Checkout",
+      "did": "did:plc:wlshattmcjplayfxlgzbhxvk",
+      "slug": "emdash-stripe-checkout",
+      "handle": "ecommerceave.com",
+      "profileCid": "bafyreif2pi2njhwkm2cfiggal525jl55f56w5bvkozikszirtpxrelgdnq",
+      "profileUri": "at://did:plc:wlshattmcjplayfxlgzbhxvk/com.emdashcms.experimental.package.profile/emdash-stripe-checkout",
+      "releaseCid": "bafyreih3ze74mzny5spebwsvyp2wlbrjikx5j6lintavmp45koe3c5chvu",
+      "releaseUri": "at://did:plc:wlshattmcjplayfxlgzbhxvk/com.emdashcms.experimental.package.release/emdash-stripe-checkout:0.10.6",
+      "version": "0.10.6",
+      "indexedAt": "2026-10-27T23:58:23.363Z",
+      "checksum": "bciqgkanyl5ewfrix6pu6fiqwu2ar5cevjh5g2bg3mtllpa5hzp74hwi",
+      "requires": null,
+      "historyComplete": true,
+      "license": "MIT",
+      "repository": null,
+      "securityContact": true,
+      "requireProvenance": true,
+      "profileLabels": [
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:wlshattmcjplayfxlgzbhxvk/com.emdashcms.experimental.package.profile/emdash-stripe-checkout",
+          "val": "listing-passed",
+          "cts": "2026-10-27T02:42:51.028Z",
+          "cid": "bafyreif2pi2njhwkm2cfiggal525jl55f56w5bvkozikszirtpxrelgdnq"
+        }
+      ],
+      "labels": [
+        {
+          "ver": 1,
+          "src": "did:web:labels.emdashcms.com",
+          "uri": "at://did:plc:wlshattmcjplayfxlgzbhxvk/com.emdashcms.experimental.package.release/emdash-stripe-checkout:0.10.6",
+          "val": "listing-passed",
+          "cts": "2026-10-28T00:01:06.269Z",
+          "cid": "bafyreih3ze74mzny5spebwsvyp2wlbrjikx5j6lintavmp45koe3c5chvu"
+        }
+      ],
+      "refreshFailed": false,
+      "inspection": {
+        "observedAt": "2026-12-27T14:45:02.585Z",
+        "did": "did:plc:wlshattmcjplayfxlgzbhxvk",
+        "slug": "emdash-stripe-checkout",
+        "version": "0.10.6",
+        "releaseCid": "bafyreih3ze74mzny5spebwsvyp2wlbrjikx5j6lintavmp45koe3c5chvu",
+        "sha256": "6501b85f4962c517f3e9e2a216a6811e889549fa6d04db64d6b783a7cbffc3d9",
+        "capabilities": [
+          "content:read",
+          "content:write",
+          "schema:read",
+          "media:read",
+          "network:request"
+        ],
+        "allowedHosts": [
+          "api.stripe.com"
+        ]
+      }
+    }
+  ]
+}
