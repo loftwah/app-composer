@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import { ArrowDownToLine, ArrowDown } from '@lucide/astro';
+import { publicPageCanonical } from '../lib/public-pages.mjs';
+
+const version = '2.0.0';
+const repo = 'https://github.com/loftwah/opencode-media-player';
+const assets = repo + '/releases/download/v' + version;
+const download = assets + '/opencode-media-player-' + version + '.zip';
+const url = publicPageCanonical('/media-player');
+const art = '/media-player/maestro-rune-v2.jpg';
+const description = 'Play audio and video from OpenCode Rune replies, compare takes at the same timestamp and reveal files in Finder. Download Maestro Media Player free for macOS.';
+const schema = {
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+  name: 'Maestro Media Player', url, description, softwareVersion: version,
+  image: new URL(art, url), screenshot: new URL('/media-player/player.jpg', url),
+  operatingSystem: 'macOS', applicationCategory: 'MultimediaApplication',
+  softwareRequirements: 'OpenCode Desktop with Rune and Apple Command Line Tools',
+  downloadUrl: download, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', url },
+};
+---
+<Base title="Maestro Media Player for OpenCode Rune on macOS" description={description}
+  shareImage={art} shareAlt="Maestro Media Player for OpenCode Rune. A vinyl record in an orange folder. Download for macOS.">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <article class="record">
+    <header>
+      <div class="intro">
+        <div class="label">OpenCode Rune · macOS · v{version}</div>
+        <h1>Maestro<br />Media Player</h1>
+        <p>Play the file an OpenCode reply mentions. Switch between takes at the same point, then reveal your pick in Finder.</p>
+        <div class="actions">
+          <a class="get" href={download}><ArrowDownToLine size={20} aria-hidden="true" />Download for macOS</a>
+          <a href="#install">How to install <ArrowDown size={16} aria-hidden="true" /></a>
+        </div>
+        <small>Free ZIP · Local playback · No Maestro account needed</small>
+      </div>
+      <a class="shot" href="/media-player/player.jpg" aria-label="View the Rune player screenshot at full size">
+        <picture>
+          <source media="(max-width: 560px)" srcset="/media-player/compact.jpg" width="820" height="1816" />
+          <img src="/media-player/player.jpg" width="2165" height="1380" alt="The player and its local media library in OpenCode Rune" fetchpriority="high" />
+        </picture>
+      </a>
+    </header>
+    <section>
+      <h2>The reply says “use S2”.</h2>
+      <div class="takes">
+        <div><h3>01 &nbsp; Hear it</h3><p>Click <b>Find media</b> under the reply. Play S2 right there in Rune. Missing an export? Try <code>ext:mp3 modified:today</code> in the library.</p></div>
+        <div><h3>02 &nbsp; Compare it</h3><p>Right-click S1 and choose <b>Switch at current time</b>. Press <kbd>⌘⇧9</kbd> to jump back to S2 and hear the difference.</p></div>
+        <div><h3>03 &nbsp; Keep your pick</h3><p>Mark the winner as your <b>Preferred take</b>. Add a note about what you heard or click <b>Finder</b> to select the exact file on disk.</p></div>
+      </div>
+    </section>
+    <section id="install">
+      <div>
+        <h2>Install on your Mac</h2>
+        <p>Use OpenCode Desktop with Rune and Apple’s Command Line Tools. If you need the tools, run <code>xcode-select --install</code> in Terminal.</p>
+        <a class="get" href={download}><ArrowDownToLine size={20} aria-hidden="true" />Download v{version}</a>
+      </div>
+      <div>
+        <h3>1. Check the ZIP</h3>
+        <p>Save <a href={assets + '/SHA256SUMS'}>SHA256SUMS</a> beside the ZIP. In that folder, run <code>shasum -a 256 -c SHA256SUMS</code>. Once it reports OK, unzip the player where you want to keep it.</p>
+        <h3>2. Add the plugin path</h3>
+        <p>Open <code>~/.config/opencode/opencode.jsonc</code>. Add the full path of the folder containing <code>package.json</code> to <code>plugins</code>. Keep existing entries and replace the example path with yours.</p>
+        <pre><code>{JSON.stringify({plugins:['/Users/you/Plugins/opencode-media-player']}, null, 2)}</code></pre>
+        <h3>3. Open the player</h3>
+        <p>This independent plugin needs <code>process</code> permission to run local helpers. Review the <a href={repo + '/tree/v' + version}>source code</a> and permission prompt before enabling it. Type <code>/player</code> in a local session.</p>
+        <a href={repo + '#install-or-upgrade'}>Upgrade and troubleshooting guide</a>
+      </div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .record { max-width:1240px; margin:auto; padding-block:2rem; overflow-wrap:anywhere }
+  header, #install, .takes { display:grid; align-items:center; gap:clamp(24px,4vw,64px); grid-template-columns: 4fr 5fr }
+  header { background:#171717; color:white; border-radius:22px; overflow:hidden; gap:0 }
+  .intro, .shot { padding:clamp(24px,3.5vw,52px) }
+  .shot { background:#ff5316; align-self:stretch; display:grid; place-items:center; padding-inline:6% }
+  img { display:block; width:100%; height:auto; border-radius:8px; box-shadow:0 16px 28px #52110066 }
+  .label { color:#ff814d; font:700 .8rem/1.5 monospace; text-transform:uppercase; letter-spacing:.07em }
+  .record :is(h1,h2,h3) { margin:0; color:inherit; line-height:1.04; letter-spacing:-.045em }
+  .record h1 { font-size:clamp(2.3rem,4.7vw,4.1rem); margin:22px 0 }
+  .record h2 { font-size:clamp(2rem,4vw,3rem); margin-bottom:1.5rem }
+  .record h3 { font-size:1.3rem; letter-spacing:-.02em }
+  .record p { color:inherit; line-height:1.55; margin:.75rem 0 1.5rem; font-size:1.04rem }
+  .actions, .actions a, .get { display:flex; align-items:center; gap:8px }
+  .actions { flex-wrap:wrap; gap:8px 20px }
+  .actions a { color:white; min-height:44px }
+  .record .get { background:#ff672d; color:#111; width:fit-content; padding:14px 18px; border-radius:9px; font-weight:750; text-decoration:none }
+  .record .get:hover { background:#ff9056 }
+  .shot:focus-visible { outline:4px solid white; outline-offset:-8px }
+  small { display:block; margin-top:14px; color:#ccc }
+  section { padding:clamp(32px,5vw,72px) 3%; scroll-margin-top:90px }
+  .takes { grid-template-columns:repeat(3,1fr); align-items:start }
+  #install { align-items:start; border-top:1px solid #8886 }
+  pre { white-space:pre-wrap; background:#8882; padding:14px; border-radius:10px; margin-bottom:24px }
+  @media(max-width:900px) { header, #install, .takes { grid-template-columns:1fr } .takes { gap:8px } }
+  @media(max-width:560px) { .shot { max-height:390px; overflow:hidden; align-items:start } picture { width:min(100%,310px) } }
+</style>
