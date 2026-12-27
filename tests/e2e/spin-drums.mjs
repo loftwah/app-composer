@@ -32,6 +32,30 @@ try {
   for (const key of 'aasjqwer') await p.keyboard.press(key);
   await p.waitForFunction(() => window.starts.length === 9);
   assert.deepEqual(await p.evaluate(() => window.stops), []);
+  const mode = (name) => deck.locator('[data-mode="' + name + '"]');
+  await mode('cut').click();
+  await p.keyboard.press('l');
+  await p.keyboard.press('s');
+  assert.ok(
+    await p.evaluate(() => window.stops.length > 0 && window.stops.every((duration) => duration < 2)),
+  );
+  assert.equal(await button('beat').getAttribute('aria-pressed'), 'true');
+  await mode('layer').click();
+  await button('layout').click();
+  await p.keyboard.press('z');
+  assert.equal(await button('deck-status').textContent(), 'Kick');
+  await p.keyboard.press('4');
+  assert.equal(await button('deck-status').textContent(), 'Shaker');
+  await button('layout').click();
+  await button('repeat').click();
+  const count = await p.evaluate(() => window.starts.length);
+  await p.keyboard.down('d');
+  await p.waitForFunction((before) => window.starts.length >= before + 4, count);
+  await p.keyboard.up('d');
+  const after = await p.evaluate(() => window.starts.length);
+  await p.waitForTimeout(220);
+  assert.equal(await p.evaluate(() => window.starts.length), after);
+  await button('repeat').click();
   await p.keyboard.press('f');
   await p.keyboard.press('d');
   assert.equal(await button('beat').getAttribute('aria-pressed'), 'true');
@@ -52,6 +76,11 @@ try {
   await p.keyboard.press('q');
   await button('record').click();
   assert.match(await button('loop-status').textContent(), /2 layers/);
+  await mode('cut').click();
+  await p.keyboard.press('a');
+  await p.keyboard.press('s');
+  assert.equal(await button('loop').getAttribute('aria-pressed'), 'true');
+  await mode('layer').click();
   await button('undo-take').click();
   assert.match(await button('loop-status').textContent(), /1 layer/);
   await button('loop').click();

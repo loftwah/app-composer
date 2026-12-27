@@ -1,5 +1,7 @@
 // Root Hz, decay, drive, metal brightness, tempo and sixteenth swing.
 export const kits = {
+  'Night Bus': [null, null, null, null, 142, 0.12],
+  'Block Party': [null, null, null, null, 106, 0.24],
   'Jazz Club': [null, null, null, null, 104, 0.32],
   'Tape Room': [null, null, null, null, 86, 0.21],
   Carnival: [null, null, null, null, 122, 0.1],

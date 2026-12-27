@@ -6,7 +6,7 @@ import { banks, findSounds } from '../src/lib/spin-sounds.mjs';
 
 test('every bank fills its shortcuts and has unique share links', () => {
   const sounds = Object.values(banks).flat();
-  assert.equal(sounds.length, 344);
+  assert.equal(sounds.length, 376);
   assert.equal(new Set(sounds.map((s) => s.id)).size, sounds.length);
   for (const [name, group] of Object.entries(banks)) {
     assert.equal(group.length, name in kits ? 16 : 8);
@@ -45,8 +45,8 @@ const context = {
   },
 };
 
-test('16 distinct drum patterns and audible, bounded synth hits', () => {
-  assert.equal(new Set(Object.values(grooves).map((g) => JSON.stringify(g.hits))).size, 16);
+test('18 distinct drum patterns and audible, bounded synth hits', () => {
+  assert.equal(new Set(Object.values(grooves).map((g) => JSON.stringify(g.hits))).size, 18);
   for (const name of Object.keys(kits)) {
     const groove = grooves[name];
     assert.ok(groove.hits.length <= 16);

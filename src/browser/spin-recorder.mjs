@@ -1,6 +1,6 @@
 import { grooves } from './spin-beats.mjs';
 // Two bars. Schedule against the audio clock, never keyboard repeat or frame rate.
-export function mountRecorder(root, prepare, hit, stopBeat, canPlay) {
+export function mountRecorder(root, prepare, hit, stopBeat, canPlay, flash) {
   const panels = [...root.querySelectorAll('[data-recorder]')];
   const controls = (name) => panels.map((panel) => panel.querySelector('[data-' + name + ']'));
   const meters = panels.map((panel) => [...panel.querySelectorAll('.meter i')]);
@@ -84,8 +84,15 @@ export function mountRecorder(root, prepare, hit, stopBeat, canPlay) {
       }
       next++;
     }
+    const step = Math.floor(pos);
+    const n = (step % 2 && pos - step < session.swing ? step - 1 : step) % 32;
+    if (backing && !meters[0][n]?.hasAttribute('data-now')) {
+      grooves[session.pattern].hits.forEach((steps, i) => {
+        if (steps.includes(n)) flash(i);
+      });
+    }
     for (const meter of meters) {
-      const el = meter[Math.floor(pos) % 32];
+      const el = meter[n];
       if (el && !el.hasAttribute('data-now')) {
         meter.find((cell) => cell.hasAttribute('data-now'))?.removeAttribute('data-now');
         el.setAttribute('data-now', '');

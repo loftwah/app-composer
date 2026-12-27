@@ -27,7 +27,7 @@ try {
   await p.goto(host);
   await p.locator('[data-pad]:visible').first().waitFor();
   await p.evaluate(() => document.fonts.ready);
-  for (const [width, columns] of [[1344, 8], [844, 4], [390, 4], [320, 4]]) {
+  for (const [width, columns] of [[1280, 8], [844, 4], [390, 4], [320, 4]]) {
     await p.setViewportSize({ width, height: 844 });
     const pads = await p.locator('[data-pad]:visible').evaluateAll((nodes) =>
       nodes.map((el) => [el.offsetLeft, el.offsetTop, el.scrollWidth - el.clientWidth]));
@@ -130,8 +130,8 @@ try {
       }));
     }
   }
-  assert.equal(names.size, 344);
-  assert.equal(clips.size, 160);
+  assert.equal(names.size, 376);
+  assert.equal(clips.size, 192);
   await p.keyboard.press('0');
   assert.equal(await item('playing').count(), 0);
   for (const kit of ['Boom Bap', 'Trap']) {
@@ -181,12 +181,12 @@ try {
   await p.reload();
   assert.equal(await board.locator('[data-win-choice]').inputValue(), '');
   assert.equal(await board.locator('[data-reset-pad]').isDisabled(), true);
-  await p.setViewportSize({ width: 1344, height: 844 });
+  await p.setViewportSize({ width: 1280, height: 844 });
   await board.locator('[data-switch="Trap"]').click();
   assert.equal(await board.locator('[data-bank-picker]').inputValue(), 'Trap');
   assert.equal(await quickPad.getAttribute('aria-label'), 'Play Trap Kick');
   assert.deepEqual(errors, []);
-  console.log('344 pads, bank dimensions, mute, shortcuts, stop, deep link and win preference passed');
+  console.log('376 pads, bank dimensions, mute, shortcuts, stop, deep link and win preference passed');
 } finally {
   await browser.close();
 }

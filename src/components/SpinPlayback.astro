@@ -20,7 +20,7 @@ import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/as
 </div>
 <div class="recorder" data-recorder hidden>
   <div class="preset">
-    <img src="/spin-brand/loftwahfm.webp" alt="LoftwahFM" width="320" height="83"/>
+
     <select data-pattern aria-label="Groove pattern">
       {Object.keys(kits).map(name => <option value={name}>{name} groove</option>)}
     </select>
@@ -31,6 +31,10 @@ import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/as
     <button type="button" data-loop>Loop</button>
     <button type="button" data-undo-take>Undo</button>
     <label><input type="number" data-tempo min="60" max="200" aria-label="Tempo in beats per minute"/> BPM</label>
+  </div>
+  <div class="options">
+    <button type="button" data-layout aria-pressed="false" title="Switch between home row and a 4 by 4 keyboard grid">Keys · Home</button>
+    <button type="button" data-repeat aria-pressed="false" title="Hold a pad to repeat sixteenth notes">Note repeat</button>
   </div>
   <div class="meter" aria-hidden="true">{Array.from({length:32},()=> <i/> )}</div>
   <span data-loop-status role="status"></span>
@@ -122,4 +126,37 @@ import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/as
   .recorder label,.recorder input,.recorder select {margin-block:0}
   .recorder label input[data-swing] {padding:0}
   .recorder .drum-controls button[aria-pressed=true] {color:#170832}
+  :global([data-kit]) .playback {display:grid;grid-template-columns:auto 1fr;gap:8px;margin:0}
+  :global([data-kit]) .playback .bank-picker {display:flex;grid-column:1/-1;gap:5px;background:#101214;padding:4px;min-width:0}
+  :global([data-kit]) .bank-picker button[data-bank-step] {display:flex;justify-content:center;align-items:center;color:white;background:#33363d;width:42px;min-width:40px;padding:0;border-radius:6px}
+  :global([data-kit]) .bank-picker select[data-bank-picker] {flex:1;width:0;max-width:none;margin:0;border:0;padding:4px 9px;background:#94ffda;border-radius:5px;font:800 18px monospace;color:#0e2822}
+  :global([data-kit]) .playback div[role] {background:#0b0c10;padding:3px}
+  :global([data-kit]) .playback button[data-mode] {padding:5px 10px;border-radius:6px;color:white}
+  :global([data-kit]) .playback button[data-mode][aria-pressed=true] {background:#ffd079;color:#17191c}
+  :global([data-kit]) .playback button[data-beat] {max-width:none;white-space:normal;background:#b7ff64;color:#11220c;border-radius:6px;font-size:13px;padding:4px}
+  :global([data-kit]) .playback button[data-beat][aria-pressed=true] {background:#77ffd6}
+  .recorder {padding:10px;border-radius:10px;background:#121418;color:#d5d8e2;margin:10px 0 0}
+  .recorder .preset {display:grid;grid-template-columns:1fr;gap:8px}
+  .recorder .preset select[data-pattern] {width:100%;background:#262a30;border-color:#50545c;padding:4px 8px;font:700 15px system-ui;border-radius:6px}
+  .recorder .preset label {width:100%;font:700 13px monospace}
+  .recorder .preset label input[data-swing] {width:0;flex:1;height:26px}
+  .recorder .options {display:flex;gap:5px;margin:7px 0}
+  .recorder .options button {flex:1;padding:3px;min-height:36px;font:700 13px system-ui;color:#f0f0f0;background:#292c33;border:1px solid #4b505c;border-radius:6px;cursor:pointer}
+  .recorder .options button[aria-pressed=true] {color:#14271f;background:#94ffda}
+  .recorder .meter {margin:12px 0}
+  .recorder .meter i {height:13px}
+  .recorder .meter i:nth-child(4n+1) {margin-left:4px}
+  .recorder [data-loop-status] {font-size:12px}
+  @media(max-width:800px) {
+    :global([data-kit]) .playback {margin-top:5px;gap:4px}
+    :global([data-kit]) .playback .bank-picker {padding:0}
+    :global([data-kit]) .playback button[data-mode] {padding:4px 8px}
+    .recorder {padding:5px;margin:5px 0}
+    .recorder .preset {display:flex;flex-wrap:nowrap;gap:6px;margin-bottom:4px}
+    .recorder .preset label {width:48%;flex:none;gap:2px;font-size:11px}
+    .recorder .preset select[data-pattern] {font-size:14px}
+    .recorder .options,.recorder .meter {margin:5px 0}
+    .recorder .meter i {height:7px}
+    .recorder .meter i:nth-child(4n+1) {margin-left:1px}
+  }
 </style>

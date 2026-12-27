@@ -105,19 +105,19 @@ const sources = sounds.filter(s=>'url' in s);
 ---
 <section class="console" data-console aria-labelledby="quick-title">
   <div class="console-head">
-    <h2 id="quick-title"><AudioLines size={23}/> Soundboard</h2>
+    <h2 id="quick-title"><span class="fx-name"><AudioLines size={23}/> Soundboard</span><span class="machine-name"><img src="/spin-brand/loftwahfm.webp" alt="LoftwahFM"/> Drum machine</span></h2>
     <button type="button" data-open-deck aria-haspopup="dialog">All {sounds.length} sounds <Maximize size={16}/></button>
   </div>
   <SpinWinSound />
   <div class="switches" role="group" aria-label="Sound banks">
     {banks.map((name,i)=>{const Icon=name==="Arcade"?Gamepad2:icons[i]??Drum;return <button type="button" data-switch={name} aria-pressed={i===0}><Icon size={16}/>{name}</button>})}
   </div>
-  <SpinPlayback banks={banks} />
+  <div class="panel-controls"><SpinPlayback banks={banks} /></div>
   <div class="pads">
     {[...samples.Reacts,...samples.Reacts].map((s,i)=>{
       const Icon=symbols[s.id as keyof typeof symbols];
       return <button type="button" data-pad={i} hidden={i>=8} aria-keyshortcuts={(i<8?String(i+1)+' ':'')+padKeys[i]}>
-        <span><i><Icon size={18}/></i><kbd>{padKeys[i]}</kbd><small>{(s.ms/1000).toFixed(1)}s</small></span>
+        <span><i><Icon size={18}/></i><b aria-hidden="true">{String(i+1).padStart(2,"0")}</b><kbd>{padKeys[i]}</kbd><small>{(s.ms/1000).toFixed(1)}s</small></span>
         <svg class="wave" viewBox="0 0 96 32" aria-hidden="true" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
         <strong>{s.title}</strong>
       </button>
@@ -133,7 +133,7 @@ const sources = sounds.filter(s=>'url' in s);
 </section>
 <dialog class="deck" data-deck aria-labelledby="deck-title">
   <header>
-    <h2 id="deck-title"><AudioLines size={24}/> Soundboard</h2>
+    <h2 id="deck-title"><span class="fx-name"><AudioLines size={24}/> Soundboard</span><span class="machine-name"><img src="/spin-brand/loftwahfm.webp" alt="LoftwahFM"/> Drum machine</span></h2>
     <button type="button" data-drums><Drum size={16}/> Drums</button>
     <button type="button" data-deck-mute aria-label="Sound" aria-pressed="true"><Volume2 size={19}/><VolumeX size={19}/></button>
     <form method="dialog"><button aria-label="Close soundboard" autofocus><X size={21}/></button></form>
@@ -142,11 +142,11 @@ const sources = sounds.filter(s=>'url' in s);
   <div class="banks" role="group" aria-label="Sound banks">
     {banks.map((name,i)=>{const Icon=name==="Arcade"?Gamepad2:icons[i]??Drum;return <button type="button" data-bank={name} aria-pressed={i===0}><Icon size={16}/>{name}</button>})}
   </div>
-  <SpinPlayback banks={banks} />
+  <div class="panel-controls"><SpinPlayback banks={banks} /></div>
   <template data-icons>{Object.entries(symbols).map(([id,Icon])=><Icon size={18} data-symbol={id} aria-hidden="true"/>)}</template>
   <div class="keys" role="group" aria-label="Sound pads">
     {[...samples.Reacts,...samples.Reacts].map((s,i)=><button type="button" data-key={i} hidden={i>=8} aria-keyshortcuts={(i<8?String(i+1)+' ':'')+padKeys[i]}>
-      <span><i></i><kbd>{padKeys[i]}</kbd><small></small></span>
+      <span><i></i><b aria-hidden="true">{String(i+1).padStart(2,"0")}</b><kbd>{padKeys[i]}</kbd><small></small></span>
       <svg class="wave" viewBox="0 0 96 32" aria-hidden="true" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
       <strong>{s.title}</strong>
     </button>)}
@@ -164,8 +164,8 @@ const sources = sounds.filter(s=>'url' in s);
   <input data-pad-share readonly hidden aria-label="Link to this sound"/>
   <details>
     <summary><ListMusic size={15}/> Sound credits &amp; shortcuts</summary>
-    <p>Choose a bank, then play with <b>A S D F</b> and <b>J K L &#59;</b> or <b>1–8</b>. Press <b>0</b> to stop. Drums also use <b>Q W E R</b> and <b>U I O P</b>. Hold Shift for softer hits. A closed hat stops the open hat. Pick a kit, choose a groove and press Play beat. Record starts on your first hit. Dub adds another pass. Your loops last until you reload. Layer mixes up to four effects. Cut stops the previous sound on each hit. Your win sound plays on both the wheel and slots on this device.</p>
-    <p>Spin originals and edited samples. Recordings were trimmed, levelled and converted to MP3. Some were layered, pitched or echoed.</p>
+    <p>Choose a bank, then play with <b>A S D F</b> and <b>J K L &#59;</b> or <b>1–8</b>. Press <b>0</b> to stop. Drums also use <b>Q W E R</b> and <b>U I O P</b>. Hold Shift for softer hits. A closed hat stops the open hat. Switch Keys to 4×4 to play the rows with 1234, QWER, ASDF and ZXCV. Turn on Note repeat and hold a key for sixteenths. Pick a kit, choose a groove and press Play beat. Record starts on your first hit. Dub adds another pass. Your loops last until you reload. Layer mixes up to four effects. Cut stops the last pad you played. The beat and recorded layers keep playing. Your win sound plays on both the wheel and slots on this device.</p>
+    <p>Night Bus and Block Party use one-shots from the <a href="https://phaseforge.com.co/free/#cc0Collection">PhaseForge CC0 collection</a>. Spin also includes original sounds and edited samples. Recordings were trimmed, levelled and converted to MP3. Some were layered, pitched or echoed.</p>
     <p><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
     <p>Pings, Crowd, Foley, Cinema and Glitches use clips from <a href="https://www.youtube.com/watch?v=2aoLsF3-2gI" target="_blank" rel="noreferrer">Best Sound Effects by TechKeyFi</a>.</p>
     <ul>{sources.map(s=>'url' in s && <li><a href={s.url} target="_blank" rel="noreferrer">{s.title} · {s.name}</a> by {s.by} ({s.license})</li>)}</ul>
@@ -319,5 +319,77 @@ const sources = sounds.filter(s=>'url' in s);
   @media(max-width:420px) {
     .deck button[data-drums] :global(svg) {display:none}
     .deck button[data-drums] {font-size:.76rem}
+  }
+  .machine-name,.pads b,.keys b {display:none}
+  .fx-name,[data-kit] .machine-name {display:flex;align-items:center;gap:9px}
+  [data-kit] .machine-name {font:800 14px/1.1 system-ui;letter-spacing:.06em;text-transform:uppercase}
+  .machine-name img {width:126px;height:auto}
+  [data-kit] .fx-name,[data-kit] :global(.win-picker),[data-kit] .switches {display:none}
+  .console[data-kit],.deck[data-kit] {
+    color:#f5f6fb;border:1px solid #70747d;border-radius:20px;
+    background:linear-gradient(125deg,#35373d 0,#1e2026 43%,#141519);
+    box-shadow:inset 0 2px 0 #ffffff30,inset 0 -5px #101116,0 12px 32px #0008;
+    padding:18px;
+  }
+  .deck[data-kit] {width:min(96vw,970px);max-height:96dvh}
+  [data-kit] .panel-controls {min-width:0}
+  [data-kit] :is(.keys,.pads) {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1vw,12px);
+    margin:0;padding:10px;border-radius:15px;background:#090a0e;
+    box-shadow:inset 0 3px 7px #000,0 1px 1px #ffffff3b;
+  }
+  [data-kit] :is(.keys,.pads) button:nth-child(-n+4) {--led:#ff8d4a}
+  [data-kit] :is(.keys,.pads) button:nth-child(n+5) {--led:#ff6795}
+  [data-kit] :is(.keys,.pads) button:nth-child(n+9) {--led:#ae97ff}
+  [data-kit] :is(.keys,.pads) button:nth-child(n+13) {--led:#48eacc}
+  .deck[data-kit] .keys button[data-key],.console[data-kit] .pads button[data-pad] {
+    position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+    aspect-ratio:1;height:auto;min-height:0;gap:0;padding:clamp(7px,1vw,13px);
+    background:linear-gradient(145deg,#494b53,#2b2e35 75%);color:#fafafa;
+    border:2px solid color-mix(in srgb,var(--led) 79%,#24252c);border-radius:10px;
+    box-shadow:inset 0 2px 2px #ffffff24,inset 0 -4px #0003,0 3px 0 color-mix(in srgb,var(--led) 55%,#111218);
+    translate:none;outline:none;transition:none;cursor:pointer;overflow:hidden;
+  }
+  [data-kit] :is(.keys,.pads) :is(i,small,.wave),[data-kit] :is(.keys,.pads) button::after {display:none}
+  [data-kit] :is(.keys,.pads) span {display:flex;align-items:center;justify-content:space-between;width:100%}
+  [data-kit] :is(.keys,.pads) b {display:block;font:700 12px monospace;color:var(--led)}
+  [data-kit] :is(.keys,.pads) kbd {display:block;margin:0;color:white;background:#191a20;padding:1px 5px;border-radius:5px;font:800 15px/1.3 monospace;text-align:center}
+  [data-kit] :is(.keys,.pads) strong {font:750 clamp(13px,1.25vw,17px)/1.1 system-ui;letter-spacing:-.025em;text-align:left}
+  [data-kit] :is(.keys,.pads) button:is(:active,[data-strike]) {
+    background:var(--led)!important;box-shadow:0 0 20px color-mix(in srgb,var(--led) 55%,transparent)!important;
+    translate:0 2px!important;color:#15171b!important;
+  }
+  [data-kit] :is(.keys,.pads) button[data-strike] b {color:#16181d}
+  [data-kit] :is(.keys,.pads) button:focus-visible {outline:2px solid white!important;outline-offset:2px}
+  [data-kit] :is(.console-bar,.transport) {margin:8px 0;gap:6px}
+  [data-kit] :is(.console-bar,.transport) input {min-width:32px;flex:1;width:0;margin:0;padding:0;accent-color:#ff8350}
+  [data-kit] :is(.console-bar,.transport) button:is([data-cut],[data-quick-cut]) {background:#ff795a;color:#131415}
+  [data-kit] :is(.console-bar,.transport) button:is([data-random-pad],[data-quick-random]) {display:none}
+  @media(min-width:801px) {
+    .deck[open][data-kit],.console[data-kit] {
+      display:grid;grid-template-columns:minmax(300px, .83fr) minmax(0,1.17fr);column-gap:20px;
+      grid-template-rows:auto auto auto auto 1fr auto;align-items:start;
+    }
+    .console[data-kit] {max-width:980px;margin-inline:auto}
+    [data-kit] :is(header,.console-head) {grid-column:1/-1;margin-bottom:12px}
+    [data-kit] .panel-controls {grid-column:1;grid-row:2}
+    [data-kit] :is(.keys,.pads) {grid-column:2;grid-row:2/7;align-self:center}
+    [data-kit] :is(.transport,.console-bar) {grid-column:1;grid-row:3}
+    .deck[data-kit] output {grid-column:1;grid-row:4;color:#6df7ce}
+    .deck[data-kit] .tools {grid-column:1;grid-row:5}
+    .deck[data-kit] details,.deck[data-kit] input[data-pad-share] {grid-column:1/-1}
+  }
+  @media(max-width:800px) {
+    .deck[data-kit],.console[data-kit] {padding:10px;max-width:540px;margin-inline:auto}
+    [data-kit] .machine-name {font-size:11px;letter-spacing:0;gap:6px}
+    [data-kit] .machine-name img {width:92px}
+    [data-kit] :is(.keys,.pads) {padding:6px;gap:8px}
+    [data-kit] :is(.keys,.pads) strong {font-size:clamp(10px,3vw,14px)}
+    [data-kit] :is(.keys,.pads) kbd {font-size:12px}
+    .deck[data-kit] .keys button[data-key],.console[data-kit] .pads button[data-pad] {padding:5px;border-radius:7px}
+  }
+  @media(max-width:420px) {
+    [data-kit] .machine-name {font-size:0;gap:0}
+    [data-kit] .machine-name img {width:105px}
   }
 </style>
