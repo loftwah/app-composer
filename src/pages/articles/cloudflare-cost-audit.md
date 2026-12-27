@@ -1,7 +1,7 @@
 ---
 layout: "../../layouts/Article.astro"
 title: "I moved the gallery and took the bots with me"
-description: "The old gallery got nearly four times as many requests in the second 45 minutes. Across the account, Workers CPU fell 92.7%."
+description: "The old gallery link got nearly four times as many requests. Cloudflare could redirect them without running the gallery code. Across the account, Workers CPU fell 92.7% between two 45-minute samples."
 cover: "/campaign/cloudflare-cost-audit/cover.jpg"
 coverAlt: "Cloudflare Cost Audit. A raccoon in a pinstripe suit grabs a receipt streaming from a cloud."
 coverCaption: "The old link still worked. So did every crawler that followed it."
@@ -66,15 +66,17 @@ If I’d been watching the old Worker on its own, I’d have called that a win. 
 
 We gave the old links a marker so Cloudflare could check those arrivals before Maestro built the page. We also restricted bulk AI crawlers on the expensive routes. You can still go straight to Share. In Chrome the old link went through the browser check and landed in the new gallery. Both videos still loaded.
 
-## Two 45-minute samples
+## How can one link get more requests than all the Workers combined?
 
-I compared two 45-minute stretches on 27 December, from 01:13 to 01:58 and 02:03 to 02:48 UTC. The number I’d expected to go down went up.
+Say a crawler asks for the old gallery. That counts as **one request to the old URL**. Cloudflare sends back the new address from its edge network. That redirect alone uses **zero Worker requests**. If the crawler follows the link, it makes a separate request to Maestro. That’s where I had to check whether the gallery code ran again.
 
-- Requests to the old gallery went from **27,130 to 107,749**. Every one in the second sample got a redirect.
-- Across the account, Worker requests fell from **45,398 to 7,444**.
-- Workers CPU time fell from **4,184 seconds to 306 seconds**, down **92.7%**.
+I compared two 45-minute stretches on 27 December, from 01:13 to 01:58 and 02:03 to 02:48 UTC.
 
-How did one page get 107,749 requests when all the Workers put together only saw 7,444 requests? Cloudflare can send the redirect from the edge. A Worker never has to wake up to do it.
+- **Incoming traffic to the old URL** rose from **27,130 to 107,749 requests**. Every request in the second sample got a redirect.
+- **Requests that ran a Worker** across all projects fell from **45,398 to 7,444**.
+- **CPU time across all Workers** fell from **4,184 seconds to 306 seconds**, down **92.7%**.
+
+I don’t know why the old link got busier. I do know that the 107,749 redirects didn’t mean we built 107,749 gallery pages.
 
 At [Workers Standard rates](https://developers.cloudflare.com/workers/platform/pricing/), the requests and CPU together came to an estimated **9.73 US cents in the first sample and 0.83 cents in the second**. That’s a 91.4% drop before included usage. You can [check the figures in two rows of CSV](https://github.com/loftwah/cloudflare-cost-audit/blob/main/docs/gallery.csv).
 
