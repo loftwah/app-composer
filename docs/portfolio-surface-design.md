@@ -171,3 +171,9 @@ Repository-only tooling/documentation finishes on main with focused checks; do n
 
 Add new or changed surfaces to the existing inventory and maintenance process. Track coverage, useful improvements, regressions, retained preferences and actual usage. Use existing entitlements and bounded batches; do not assume the owner's unrelated training budget authorises this programme's spending.
 
+
+### Refresh layout coverage
+
+Run `node scripts/layout-census.mjs > /tmp/composer-layout.json` from a clean checkout. Compare the Astro paths and creator panel registrations with the historical seed. The report also lists other plugin registrations, app owners, mounts, HTML files and generated templates. Resolve an empty list of entry candidates with a reviewed public record or an authorised fixture. Check redirects and count the destination once. Keep inaccessible states visible in the review.
+
+For a new Astro site, generate and build the starter, then start its local preview. From the Composer checkout, run `node scripts/check-generated-layout.mjs http://127.0.0.1:4321` with the actual preview port. This checks a long filename, Enter and Back on the generated home and first post. It adds text only in the browser. Follow with a visual check of the title, article, navigation and any chosen widget. Doubled text and a narrow CSS viewport exercise reflow separately from browser zoom.
