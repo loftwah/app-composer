@@ -114,3 +114,18 @@ test('a closed program stays in the funding archive once and leaves current list
   assert.equal(archive[0].status, 'closed');
   assert.deepEqual(opportunityCalendarDates(archive[0], now), []);
 });
+
+test('calendar downloads stop at the Melbourne recheck boundary and stay off after withdrawal', () => {
+  const listing = {
+    ...opportunities()[0], status: 'open', verifiedOn: '2026-12-20',
+    closesAt: '2027-01-26T01:00:00Z', startsAt: '2027-02-01T01:00:00Z',
+    endsAt: '2027-02-01T02:00:00Z', lastDay: undefined,
+  };
+  const midnight = Date.parse('2027-01-20T00:00:00+11:00');
+  assert.deepEqual(opportunityCalendarDates(listing, midnight - 1).map(slot => slot.kind), ['deadline', 'event']);
+  assert.deepEqual(opportunityCalendarDates(listing, midnight), []);
+  assert.equal(opportunityNextDate(listing, midnight), null);
+  const renewed = { ...listing, verifiedOn: '2027-01-20' };
+  assert.equal(opportunityNextDate(renewed, midnight).date, listing.closesAt);
+  assert.deepEqual(opportunityCalendarDates({ ...renewed, status: 'withdrawn' }, midnight), []);
+});

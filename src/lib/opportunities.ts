@@ -43,7 +43,7 @@ export function opportunityDate(date: string) {
 }
 
 export function opportunityCalendarDates(record: Opportunity, now: number) {
-  if (!actionable.has(opportunityStatus(record, now))) return [];
+  if (!actionable.has(opportunityStatus(record, now)) || staleOpportunity(record, now)) return [];
   return [
     { kind: 'deadline', date: record.closesAt, end: undefined },
     { kind: 'event', date: record.startsAt, end: record.endsAt || undefined },
