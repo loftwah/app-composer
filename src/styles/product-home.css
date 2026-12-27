@@ -376,6 +376,7 @@
   margin-block-start: .5rem;
 }
 .campaign-destinations a {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   justify-content: space-between;

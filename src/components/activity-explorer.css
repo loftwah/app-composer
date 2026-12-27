@@ -454,12 +454,17 @@
   }
   .ex .ex-top label {
     flex: 1 0 100%;
+    flex-wrap: wrap;
+    min-inline-size: 0;
   }
   .ex .ex-top input[type="date"],
   .ex .ex-preset-picker select {
     flex: 1;
     font-size: 1rem;
     min-height: 44px;
+  }
+  .ex .ex-top input[type="date"] {
+    flex-basis: 9em;
   }
   .ex label.ex-preset-picker {
     display: flex;
