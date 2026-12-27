@@ -1,4 +1,4 @@
-import {bindVersions} from './init-versions';
+import {bindVersions,type SavedVersion} from './init-versions';
 import { reviewPairUpgrade } from './init-pair-recovery.mjs';
 import {drawPicture} from './pocket-picture';
 import {pocketPage,recoverPocketPage} from './pocket-page';
@@ -596,7 +596,7 @@ downloadButton.addEventListener('click', () => {
 });
 importInput.addEventListener('change',async()=>{
  const file=importInput.files?.[0];if(!file)return;importInput.value='';
- await reviewFile(file);
+ await reviewFile({kind:'upload',file});
 });
 bindVersions(()=>{
  const spec=read();
@@ -605,9 +605,13 @@ bindVersions(()=>{
  if(!page && file.size>65536)throw Error('Shorten your project notes to fit a 64 KB spec.');
  return {title:spec.config.title,file};
 },reviewFile);
-async function reviewFile(file:Blob) {
+type ReviewSource = {kind:'upload';file:Blob} | SavedVersion;
+async function reviewFile(source:ReviewSource) {
  const selectedRevision=++revision;dismissImport();message.textContent='Reading the selected spec…';
  try{
+  const file=source.kind==='upload' ? source.file : await source.read(()=>selectedRevision===revision);
+  if(selectedRevision!==revision)return;
+  if(!file){message.textContent='';return;}
   if(file.size>4900000)throw Error('Choose an Init file up to 4.9 MB.');
   const text=await file.text();
   if(selectedRevision!==revision)return;
