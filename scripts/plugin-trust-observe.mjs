@@ -13,6 +13,10 @@ const releaseCollection='com.emdashcms.experimental.package.release';
 const maximumArtifactBytes=5*1024*1024;
 const timeoutMs=20000;
 const curated=[
+ {"name": "SEO Toolkit", "did": "did:plc:2eix7ydago5yghk3ofgkf4yb", "slug": "seo-toolkit", "handle": "diverstage.bsky.social"},
+ {"name": "Cloudflare Web Analytics", "did": "did:plc:3o54gahohsyqeflef3a5njpe", "slug": "cloudflare-analytics", "handle": "chiji.tech"},
+ {"name": "SMTP", "did": "did:plc:neov22wblqftd3653r6cl2gl", "slug": "emdash-smtp", "handle": "masonjames.com"},
+
  {name:'Freeform',did:'did:plc:tsp7az5h6qsqjzqsgz37wonx',slug:'freeform',handle:'solspace.com'},
  {name:'Stripe Checkout',did:'did:plc:wlshattmcjplayfxlgzbhxvk',slug:'emdash-stripe-checkout',handle:'ecommerceave.com'},
 ];
@@ -72,7 +76,7 @@ export function inspectBundle(bytes,slug,version){
  let manifest;
  try{manifest=JSON.parse(readArchiveFile(unpacked,'manifest.json').toString('utf8'));}catch(error){fail(error instanceof Error?error.message:'bundle manifest is unavailable');}
  if(manifest?.id!==slug||manifest?.version!==version)fail('bundle manifest identity differs from the release');
- const capabilities=Array.isArray(manifest.capabilities)?manifest.capabilities.filter(value=>typeof value==='string'&&/^[a-z][a-z0-9:-]{0,100}$/.test(value)):[];
+ const capabilities=Array.isArray(manifest.capabilities)?manifest.capabilities.filter(value=>typeof value==='string'&&/^(?=.{1,101}$)[a-z][a-z0-9-]*(?:[.:][a-z0-9-]+)*$/.test(value)):[];
  const allowedHosts=Array.isArray(manifest.allowedHosts)?manifest.allowedHosts.filter(value=>typeof value==='string'&&/^[a-zA-Z0-9.*:-]{1,200}$/.test(value)):[];
  if(manifest.capabilities&&capabilities.length!==manifest.capabilities.length)fail('bundle declares an unsupported capability');
  if(manifest.allowedHosts&&allowedHosts.length!==manifest.allowedHosts.length)fail('bundle declares an unsupported host');

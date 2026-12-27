@@ -368,3 +368,17 @@ test("missing or unbound package labels cannot replace the last good watch snaps
     assert.deepEqual(after.snapshot, last);
   }
 });
+
+test("an existing two-package watch adopts a larger curation without dropping the last good result on failure", async () => {
+  const { db } = database();
+  const {currentObservation}=await import("../src/lib/plugin-trust-baseline.ts");
+  const now=new Date(Date.parse(currentObservation.observedAt)+60000);
+  await setWatchEnabled(db,true,now);
+  const run=(input,failSlug)=>runPluginTrustWatch(db,{now,committed:input,force:true,discovery:discoveryFor(input,{failSlug})});
+  await run(committed);
+  assert.equal((await readWatch(db)).snapshot.packages.length,2);
+  await run(currentObservation,"seo-toolkit");
+  assert.equal((await readWatch(db)).snapshot.packages.length,2);
+  await run(currentObservation);
+  assert.deepEqual((await readWatch(db)).snapshot.packages.map(p=>p.slug),currentObservation.packages.map(p=>p.slug));
+});

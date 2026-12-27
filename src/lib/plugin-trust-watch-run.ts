@@ -9,6 +9,7 @@ import {
 import { refreshPluginTrust, type Discovery } from "./plugin-trust-refresh.ts";
 import { reviewItems } from "./plugin-trust-watch.ts";
 import { workerDiscovery } from "./plugin-trust-discovery.ts";
+import { securityDeskSource } from "./plugin-review.ts";
 import { readAdvisory, type AdvisoryAdapter } from "./plugin-trust-advisory.ts";
 
 import manifest from "../../package.json" with { type: "json" };
@@ -169,12 +170,14 @@ export async function runPluginTrustWatch(
     committed,
     force = false,
     advisory = null,
+    deskRecords,
   }: {
     discovery: Discovery;
     now?: Date;
     committed: TrustSnapshot;
     force?: boolean;
     advisory?: AdvisoryAdapter | null;
+    deskRecords?: Parameters<typeof securityDeskSource>[0];
   },
 ) {
   if (!db) return { state: "unavailable" as const };
@@ -186,7 +189,20 @@ export async function runPluginTrustWatch(
     now.getTime() - Date.parse(watch.lastRunAt) < runIntervalMs
   )
     return { state: "skipped" as const };
-  const base = watch.snapshot ?? committed;
+  // A retained observation must never pin the watch to a retired curation set.
+  const observed = watch.snapshot;
+  const base =
+    observed &&
+    Date.parse(observed.observedAt) > Date.parse(committed.observedAt) &&
+    Date.parse(observed.observedAt) <= now.getTime() &&
+    observed.packages.length === committed.packages.length &&
+    committed.packages.every((p) =>
+      observed.packages.some(
+        (q) => q.did === p.did && q.slug === p.slug && !q.refreshFailed,
+      ),
+    )
+      ? observed
+      : committed;
   let next: TrustSnapshot;
   try {
     next = await refreshPluginTrust(base, discovery, now);
@@ -197,6 +213,7 @@ export async function runPluginTrustWatch(
     return fail(db, "partial-observation", now);
   // Advisory coverage is recorded explicitly for every package. The default is
   // `none`; an injected adapter that fails becomes `unknown`. Neither is clean.
+  const source = deskRecords ? securityDeskSource(deskRecords, next) : advisory;
   next = pluginTrustSnapshot.parse({
     ...next,
     host: buildHost,
@@ -204,7 +221,7 @@ export async function runPluginTrustWatch(
       next.packages.map(async (plugin) => ({
         ...plugin,
         advisory: await readAdvisory(
-          advisory,
+          source,
           { did: plugin.did, slug: plugin.slug, version: plugin.version },
           now,
         ),
