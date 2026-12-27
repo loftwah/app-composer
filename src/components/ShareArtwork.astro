@@ -69,13 +69,16 @@ const options = {
     {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle</a> : null}
   </header>
 
-  <details class="saved-boards" hidden data-material="solid">
+  <details class="saved-boards" data-material="solid">
     <summary>Saved shortlists</summary>
+    <p data-shelf-help>Saved lists need JavaScript. You can still browse and open artwork below.</p>
+    <div data-shelf-tools hidden>
     <p>Saved in this browser. Anyone using this profile can read the notes. Open a list to check the current artwork.</p>
     <div class="review-list"></div>
     <button type="button" data-save-file>Download lists and notes</button>
     <label>Import shortlists <input type="file" accept=".json,application/json" data-read-file /></label>
     <p role="status"></p>
+    </div>
   </details>
   {catalogue && !related && !liked && !facets.length && <nav class="gallery-picks" aria-label="Artwork collections">
     <a href="/share" aria-current={sort === 'featured' ? 'page' : undefined}>Project mix</a>

@@ -90,7 +90,8 @@ export function mountReviews(wall: HTMLElement, board: HTMLDialogElement) {
       choice: choice.value,
     });
   function refresh() {
-    shelf.hidden = false;
+    shelf.querySelector<HTMLElement>("[data-shelf-help]")!.hidden = true;
+    shelf.querySelector<HTMLElement>("[data-shelf-tools]")!.hidden = false;
     list.replaceChildren();
     all.disabled = true;
     try {

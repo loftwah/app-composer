@@ -14,11 +14,26 @@ for (const [engine, width] of [
   );
   try {
     const opts = { viewport: { width, height: 780 }, hasTouch: width < 500 };
+    const plain = await browser.newPage({ ...opts, javaScriptEnabled: false });
+    await plain.goto(base + "/share", { waitUntil: "domcontentloaded" });
+    const summary = plain.locator(".saved-boards summary");
+    await summary.click();
+    assert(await plain.locator("[data-shelf-help]").isVisible());
+    assert(await plain.locator("[data-shelf-tools]").isHidden());
+    assert(await plain.locator("[data-artwork-open]").count() > 0);
+    await summary.click();
+    await plain.evaluate(() => document.fonts.ready.then(() => true));
+    const before = await plain.locator("[data-artwork-grid]").boundingBox();
+    await plain.close();
     const p = await browser.newPage(opts);
     p.setDefaultTimeout(9500);
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     await p.goto(base + "/share", { waitUntil: "domcontentloaded" });
+    await p.locator("[data-shelf-tools]:not([hidden])").waitFor({ state: "attached" });
+    await p.evaluate(() => document.fonts.ready.then(() => true));
+    const after = await p.locator("[data-artwork-grid]").boundingBox();
+    assert(Math.abs(before.y - after.y) < 5, "shortlist upgrade moved the gallery");
     for (let i = 0; i < 3; i++) await p.locator("[data-pin]").nth(i).click();
     await p.click(".open-board");
     await p.click(".save-board summary");
