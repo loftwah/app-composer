@@ -1,5 +1,6 @@
 ---
 import { drumFeature as feature } from "../../lib/drum-feature";
+import { beatRows } from "../../lib/drum-pattern.mjs";
 import loops from "../../data/drum-machine-loops.json";
 import Base from "../../layouts/Base.astro";
 import { drums, machines } from "../../lib/drum-machines.mjs";
@@ -7,7 +8,7 @@ import { publicPageCanonical } from "../../lib/public-pages.mjs";
 
 const url = publicPageCanonical(drums.path);
 const bars = ["Kick and snare", "Closed hats", "Open hat", "Rim fill"];
-const sounds = ["Kick", "Snare", "Closed hat", "Open hat", "Rim"];
+const sounds = beatRows.map(row => row.sound);
 const schema = {
   "@context": "https://schema.org", "@type": "Article", headline: drums.title,
   description: drums.description, mainEntityOfPage: url.href, datePublished: drums.published,
@@ -81,7 +82,29 @@ const schema = {
           <div hidden class="bars" role="group" aria-label={"Start " + m.name + " at a bar"}>
             {bars.map((bar, i) => <button type="button" data-bar={i} aria-label={m.name + ", bar " + (i+1) + ", " + bar}><b>{i + 1}</b>{bar}</button>)}
           </div>
+          <div class="practice" hidden>
+            <button type="button" class="pattern-toggle" aria-expanded="false" aria-controls={m.id + "-pattern"}>Show keys</button>
+            <button type="button" class="slow" aria-pressed="false">Half speed</button>
+          </div>
+          <div class="pattern" id={m.id + "-pattern"} hidden>
+            <div class="lane counts">
+              <strong>Bar <span data-number>1</span></strong>
+              {Array.from({ length: 16 }, (_, j) => <small aria-hidden="true">{[Math.floor(j / 4) + 1, "e", "&", "a"][j % 4]}</small>)}
+            </div>
+            <div class="score" role="list">
+              {beatRows.map(({ sound }, i) => (
+                <div class="lane" role="listitem">
+                  <span class="key" aria-hidden="true">{m.keys[i]}</span>
+                  <span class="sound" aria-hidden="true">{sound}</span>
+                  <span class="spoken"></span>
+                  {Array.from({ length: 16 }, (_, step) => <i aria-hidden="true" data-step={step}></i>)}
+                </div>
+              ))}
+            </div>
+            <p>Count “one e and a, two e and a”. Play stacked hits together.</p>
+          </div>
           <button type="button" class="switch" hidden>Hear this bar on {index ? "MP-16" : "SP-16"} ⇄</button>
+          {feature && <a class="film-back" href="#watch">↑ Watch {feature.title}</a>}
           <p id={m.id + "-description"}>{m.detail}</p>
           <p class="loop">
             <a href={loops[m.id as keyof typeof loops]} aria-label={"Edit the four-bar loop on " + m.name}>Edit the four-bar loop ↗</a>
@@ -100,13 +123,13 @@ const schema = {
     <section id="keys" class="lesson">
       <h2>Play the beat</h2>
       <p>Hit <kbd>Z</kbd> on either machine for a kick. Hit <kbd>C</kbd> on the MP-16 for a snare. On the SP-16, that same key plays the closed hi-hat.</p>
-      <p>Count “one, two, three, four” out loud. Play the kick on one and three. Answer it with the snare on two and four. Go round a few times until you can do it without looking down.</p>
+      <p>Start with a simpler version. Count “one, two, three, four” out loud. Play the kick on one and three. Answer it with the snare on two and four. Go round a few times until you can do it without looking down.</p>
       <table>
         <caption>Starting keys for the two kits above</caption>
         <thead><tr><th scope="col">Sound</th><th scope="col">MP-16<br/>Classic</th><th scope="col">SP-16<br/>Grid</th></tr></thead>
         <tbody>{sounds.map((sound, i) => <tr><th scope="row">{sound}</th>{machines.map(m => <td><kbd>{m.keys[i]}</kbd></td>)}</tr>)}</tbody>
       </table>
-      <p>Now count “one <em>and</em> two <em>and</em> three <em>and</em> four <em>and</em>”. Tap the closed hat on every “and”. On the last one, try the open hat instead. Listen to how long it hangs over the next kick.</p>
+      <p>Now count “one <em>and</em> two <em>and</em> three <em>and</em> four <em>and</em>”. Play the closed hat on each number and each “and”. On the last one, try the open hat instead. Listen to how long it hangs over the next kick.</p>
       <p>In the fourth bar, the last beat splits into four quick hits. Tap <strong>snare, snare, rim, snare</strong>. That’s <kbd>C</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>C</kbd> on Spawn and <kbd>X</kbd> <kbd>X</kbd> <kbd>S</kbd> <kbd>X</kbd> on Spin. Land on <kbd>Z</kbd> together.</p>
       <h2>Keep a take</h2>
       <p><strong>On Spawn</strong>, pick an empty track. Press <strong>Rec</strong> and <strong>Play</strong>, wait for four clicks, then play the kick and snare. Press <strong>Stop</strong>. Use <strong>Overdub</strong> to put the hats over the top. For bigger targets on a phone, tap <strong>Big Pads</strong>.</p>
@@ -119,6 +142,7 @@ const schema = {
   </article>
 </Base>
 <script>
+  import { beatRows, countStep } from "../../lib/drum-pattern.mjs";
   const demos = [...document.querySelectorAll<HTMLVideoElement>(".decks video")];
   const players = [...document.querySelectorAll<HTMLVideoElement>("article video")];
   const start = .4;
@@ -174,6 +198,61 @@ const schema = {
     const buttons = [...group.querySelectorAll("button")];
     const compare = deck.querySelector<HTMLButtonElement>(".switch")!;
     const other = demos[1 - index];
+    const practice = deck.querySelector<HTMLElement>(".practice")!;
+    const toggle = deck.querySelector<HTMLButtonElement>(".pattern-toggle")!;
+    const slow = deck.querySelector<HTMLButtonElement>(".slow")!;
+    const pattern = deck.querySelector<HTMLElement>(".pattern")!;
+    const number = pattern.querySelector<HTMLElement>("[data-number]")!;
+    const lanes = [...pattern.querySelectorAll<HTMLElement>(".score .lane")].map(row => ({
+      key: row.querySelector(".key")!.textContent,
+      spoken: row.querySelector(".spoken")!,
+      cells: [...row.querySelectorAll("i")],
+    }));
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let drawnBar = -1;
+    let column = -1;
+    let frame = 0;
+    function draw() {
+      cancelAnimationFrame(frame);
+      const moving = !pattern.hidden && !video.paused && !video.ended && !reduced.matches;
+      const bar = currentBar(video);
+      const step = Math.floor((video.currentTime - start + .001) * 16 / length);
+      const next = moving && step >= 0 && step < 128 ? step % 16 : -1;
+      if (column !== next) {
+        for (const { cells } of lanes) {
+          cells[column]?.classList.remove("now");
+          cells[next]?.classList.add("now");
+        }
+        column = next;
+      }
+      if (!pattern.hidden && drawnBar !== bar) {
+        drawnBar = bar;
+        number.textContent = String(bar + 1);
+        lanes.forEach(({ cells, key, spoken }, i) => {
+          const row = beatRows[i];
+          const counts: string[] = [];
+          cells.forEach((cell, j) => {
+            const hit = row.steps.includes(bar * 16 + j);
+            cell.classList.toggle("hit", hit);
+            if (hit) counts.push(countStep(j));
+          });
+          spoken.textContent = row.sound + " (" + key + ") " + (counts.join(", ") || "rest");
+        });
+      }
+      if (moving) frame = requestAnimationFrame(draw);
+    }
+    toggle.onclick = () => {
+      pattern.hidden = !pattern.hidden;
+      toggle.setAttribute("aria-expanded", String(!pattern.hidden));
+      toggle.textContent = pattern.hidden ? "Show keys" : "Hide keys";
+      draw();
+    };
+    slow.onclick = () => { video.playbackRate = video.playbackRate === .5 ? 1 : .5; };
+    const showRate = () => slow.setAttribute("aria-pressed", String(video.playbackRate === .5));
+    video.addEventListener("ratechange", showRate);
+    showRate();
+    for (const event of ["play", "pause", "seeking", "timeupdate", "ended"]) video.addEventListener(event, draw);
+    practice.hidden = false;
     group.hidden = false;
     compare.hidden = false;
     const update = () => {
@@ -189,8 +268,12 @@ const schema = {
     update();
     for (const [bar, button] of buttons.entries()) button.onclick = () => playBar(video, bar);
     compare.onclick = () => {
-      playBar(other, currentBar(video));
       const target = other.closest("section")!;
+      if (!pattern.hidden && target.querySelector<HTMLElement>(".pattern")!.hidden) {
+        target.querySelector<HTMLButtonElement>(".pattern-toggle")!.click();
+      }
+      other.playbackRate = video.playbackRate;
+      playBar(other, currentBar(video));
       if (location.hash !== "#" + target.id) history.replaceState(history.state, "", "#" + target.id);
       target.focus({ preventScroll: true });
       if (target.getBoundingClientRect().top !== video.closest("section")!.getBoundingClientRect().top) target.scrollIntoView({ block: "start" });
@@ -256,6 +339,25 @@ const schema = {
   .decks button { background: #23262e; border: 1px solid #555963; border-radius: .5rem; min-height: 44px; font: inherit; cursor: pointer; }
   .bars button { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: .6rem .2rem; font-size: .86rem; line-height: 1.25; color: #fff; }
   .bars b { font: bold 1.1rem monospace; margin-bottom: .25rem; color: var(--signal); }
+  .practice:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin-top: .6rem; }
+  .practice button { padding: .35rem; font-size: .94rem; color: #eef1f8; }
+  .practice button:is([aria-pressed=true], [aria-expanded=true]) { border-color: var(--signal); color: var(--signal); box-shadow: inset 0 -3px var(--signal); }
+  .film-back { display: inline-flex; align-items: center; min-height: 44px; }
+  .pattern p { margin: .55rem 0; font-size: .88rem; line-height: 1.4; color: #c7cbd5; }
+  .score { display: grid; gap: .25rem; }
+  .lane { display: grid; align-items: center; grid-template-columns: 1.3rem 4.9rem repeat(16,minmax(0,1fr)); gap: 2px; }
+  .counts { margin: .8rem 0 .4rem; font: 700 .9rem monospace; color: var(--signal); }
+  .counts strong { grid-column: span 2; }
+  .counts small { text-align: center; color: #c7cbd5; }
+  .counts small:nth-of-type(4n+1) { color: var(--signal); }
+  .lane .key { font: bold .92rem monospace; color: var(--signal); }
+  .lane .sound { font-size: .8rem; }
+  .spoken { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; }
+  .lane i { height: 1rem; border-radius: 2px; background: #343842; }
+  .lane i:nth-of-type(4n+1) { margin-left: 3px; }
+  .lane .hit { background: var(--signal); }
+  .lane .now { outline: 1px solid white; outline-offset: -1px; }
+  .lane .now.hit { background: white; }
   .decks .switch { margin-top: .6rem; width: 100%; font-weight: 650; background: transparent; }
   .decks .launch, .decks button[aria-current=true], .decks button[aria-current=true] b { background: var(--signal); color: #121419; }
   .decks button:hover { border-color: var(--signal); }
@@ -274,6 +376,11 @@ const schema = {
   kbd { font: 700 .94em monospace; padding: .06em .38em; background: var(--color-field); border: 1px solid var(--color-control-border); border-radius: .3em; box-shadow: 0 2px var(--color-control-border); }
   @media(max-width: 60rem) {
     .decks { grid-template-columns: 1fr; max-width: 40rem; margin: auto; }
+  }
+  @media(max-width: 24rem) {
+    .counts small:not(:nth-of-type(4n+1)) { visibility: hidden; }
+    .lane { grid-template-columns: 1rem 4.5rem repeat(16,minmax(0,1fr)); gap: 1px; }
+    .lane i:nth-of-type(4n+1) { margin-left: 2px; }
   }
   @media(max-width: 33rem) {
     header { text-align: left; }

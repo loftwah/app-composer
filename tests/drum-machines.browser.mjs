@@ -23,11 +23,15 @@ try {
     await page.waitForFunction(() => document.querySelector("#watch video").currentTime > 0);
     assert.ok((await page.request.get(new URL(drumFeature.transcript, url).href)).ok());
   }
+  await page.click("#mp16 .pattern-toggle");
+  await page.click("#mp16 .slow");
   await page.click('#mp16 [data-bar="2"]');
   await page.waitForFunction(() => {
     const video = document.querySelector("#mp16 video");
     return !video.paused && video.currentTime > 5.8 && video.currentTime < 8.2;
   });
+  assert.equal(await page.locator("#mp16 .pattern .hit").count(), 14);
+  assert.equal(await page.locator("#mp16 .slow").getAttribute("aria-pressed"), "true");
   await page.click("#mp16 .switch");
   await page.waitForFunction(() => {
     const video = document.querySelector("#sp16 video");
@@ -35,6 +39,14 @@ try {
       [...document.querySelectorAll("article video")].every(item => item === video || item.paused);
   });
   assert.equal(new URL(page.url()).hash, "#sp16");
+  assert.equal(await page.locator("#sp16 video").evaluate(v => v.playbackRate), 0.5);
+  assert.equal(await page.locator("#sp16 .pattern").isVisible(), true);
+  assert.equal(await page.locator("#sp16 [data-number]").textContent(), "3");
+  await page.click('#sp16 [data-bar="3"]');
+  await page.waitForFunction(() => document.querySelector("#sp16 [data-number]").textContent === "4");
+  assert.equal(await page.locator("#sp16 .pattern .hit").count(), 16);
+  await page.click("#sp16 .slow");
+  assert.equal(await page.locator("#sp16 video").evaluate(v => v.playbackRate), 1);
   await page.locator("article video").evaluateAll(videos => {
     for (const video of videos) video.textTracks[0].mode = "hidden";
   });
@@ -55,7 +67,7 @@ try {
   const basic = await browser.newPage({ javaScriptEnabled: false });
   await basic.goto(url.href + "#sp16", { waitUntil: "domcontentloaded" });
   assert.equal(await basic.locator(".decks video[controls]").count(), 2);
-  assert.equal(await basic.locator(".start:visible, .switch:visible, .bars:visible").count(), 0);
+  assert.equal(await basic.locator(".start:visible, .switch:visible, .bars:visible, .practice:visible").count(), 0);
   console.log(browser.browserType().name(), url.href, "passed");
 } finally {
   await browser.close();
