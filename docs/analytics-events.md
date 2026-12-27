@@ -52,3 +52,21 @@ classification. It excludes workspace names, instance labels, scope IDs and
 record bodies. Historical counts describe an instance, since an instance ID
 can survive a change of application; they are not relabelled with its current
 app identity. Demonstration summaries are not customer adoption.
+
+## Australian AI opportunities
+
+Open [the reader totals](https://composer.loftwah.com/api/resource-summary?resource=opportunities&days=7) for seven UTC days, including today. Use `days=30` for a longer window. The regular resource summary keeps the same scope as before.
+
+| Action | What a browser reports |
+| --- | --- |
+| `directory_open` | The directory loaded, including a reload or a new filter selection. |
+| `detail_open` | A listing loaded, including a closed one. |
+| `organiser_click` | A reader activated “Continue to the organiser”. A status link cannot add to this count. |
+
+These are three independent totals. Repeats and automated visits can contribute. A click cannot establish arrival, eligibility, an application or a hire. A missing observation leaves the value unknown. The collector keeps at most 1,000 counts per action per UTC day for 35 days. The shared rate limit can drop additional events.
+
+On the configured public origin, expand **About reader activity** and choose **Browse without activity counts**. The directory carries the exclusion through filters, listings and the return link. Any `qa` parameter, `analytics=off`, Global Privacy Control or Do Not Track also excludes the visit. The browser sends the contract number, the fixed resource name and the action to the existing resource collector. It omits credentials and the referring URL. The totals contain no listing ID, person, draft, search or session.
+
+Apply the additive `0063_opportunity_actions.sql` migration before deploying the reader. It creates an empty table alongside the resource totals. Existing rows and constraints stay in place. Confirm the target database, pending migrations and recovery point before applying. Check both summaries afterwards. An unavailable count returns 503. An empty window returns a null total.
+
+Run `node --test tests/opportunity-actions.test.mjs` to check isolation, migration, opt-outs, limits and retention. Run `node tests/opportunity-measurement.browser.mjs http://127.0.0.1:4321` against a development server or omit the origin to use the public pages. Both paths intercept writes and organiser navigation and use disposable SQLite for the counts. They do not establish production usage.

@@ -1,5 +1,6 @@
 ---
 import ShareOpportunity from '../../components/opportunities/ShareOpportunity.astro';
+import ReaderActivity from '../../components/opportunities/ReaderActivity.astro';
 import Base from '../../layouts/Base.astro';
 import SaveOpportunity from '../../components/opportunities/SaveOpportunity.astro';
 import { categories, opportunities, opportunityCalendarDates, opportunityDate, opportunityDateTime, opportunityStatus, participationGuide, preparationPack, staleOpportunity, statuses } from '../../lib/opportunities';
@@ -69,7 +70,7 @@ const watch = staleOpportunity(item, now) || status === 'withdrawn' || status ==
       </details>}
     </section>}
     <div class="actions">
-      <a class="button" href={watch ? item.source : item.action}>{watch ? 'Read the organiser’s current status' : 'Continue to the organiser'}</a>
+      <a class="button" href={watch ? item.source : item.action} data-resource-id={watch ? undefined : "opportunities"} data-resource-action={watch ? undefined : "organiser_click"} rel="noreferrer">{watch ? 'Read the organiser’s current status' : 'Continue to the organiser'}</a>
       <SaveOpportunity id={item.id} title={item.title} />
       {calendarDates.map(({ kind }) => (
         <a href={`/opportunities/calendar/${item.id}.ics?kind=${kind}`} download>
@@ -80,6 +81,7 @@ const watch = staleOpportunity(item, now) || status === 'withdrawn' || status ==
     </div>
     <p class="meta" role="status" data-opportunity-save-error></p>
     <ShareOpportunity item={item} now={now} />
+    <ReaderActivity />
   </article>
 </Base>
 

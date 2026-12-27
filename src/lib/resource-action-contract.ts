@@ -5,8 +5,15 @@ export const resourceIds = [
   "pipeline",
   "hook",
   "operating-kit",
+  "opportunities",
+] as const;
+const opportunityActions = [
+  "directory_open",
+  "detail_open",
+  "organiser_click",
 ] as const;
 export const resourceActions = [
+  ...opportunityActions,
   "choice",
   "copy",
   "download",
@@ -29,7 +36,9 @@ export function resourceQaLabel(parameters: URLSearchParams) {
 export function resourceActionPayload(resource: unknown, action: unknown) {
   if (
     !resourceIds.includes(resource as ResourceId) ||
-    !resourceActions.includes(action as ResourceAction)
+    !resourceActions.includes(action as ResourceAction) ||
+    (resource === "opportunities") !==
+      opportunityActions.some((label) => label === action)
   )
     return null;
   return {
