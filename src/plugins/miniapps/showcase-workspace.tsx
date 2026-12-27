@@ -1,3 +1,5 @@
+import { useState } from "react";
+import reference from "../../../config/creator-hub-reference.json";
 import type { Dispatch, SetStateAction, SubmitEvent } from "react";
 import { appSettings } from "../../lib/app-settings.mjs";
 import { Achievements, type AchievementDraft } from "../achievements-admin";
@@ -265,21 +267,110 @@ export function ShowcaseWorkspace({
             </button>
           </section>
         ))}
-      <details className="ca-disclosure">
-        <summary>Feature an approved photo ({approved.length})</summary>
-        {errors.guestbook ? (
-          <p>{errors.guestbook}</p>
-        ) : (
-          approved.map((item) => (
-            <div className="ca-card-row" key={item.id}>
-              <p>{item.caption}</p>
+      <ApprovedPhotos
+        key={snapshot.site}
+        site={snapshot.site}
+        busy={busy}
+        approved={approved}
+        error={errors.guestbook}
+        act={act}
+      />
+    </>
+  );
+}
+
+export function ApprovedPhotos({
+  site,
+  busy,
+  approved,
+  error,
+  act,
+}: Pick<Props, "busy" | "approved" | "act"> & {
+  site: Snapshot["site"];
+  error?: string;
+}) {
+  const [choice, choose] = useState("");
+  const [image, setImage] = useState<"loading" | "ready" | "failed">("loading");
+  const photos = approved.filter(
+    (item) =>
+      item.status === "approved" &&
+      typeof item.id === "string" &&
+      /^[a-zA-Z0-9_-]{1,128}$/.test(item.id),
+  );
+  const current = photos.find((item) => item.id === choice);
+  const base =
+    site === "creator-hub" ? reference.apps.guestbook.origin : "/guestbook";
+  return (
+    <details className="ca-disclosure">
+      <summary>Feature an approved photo ({photos.length})</summary>
+      {error ? (
+        <p>{error}</p>
+      ) : !photos.length ? (
+        <p>
+          No approved photos yet. Choose Here / there above to review
+          contributions, or add a link to this collection.
+        </p>
+      ) : (
+        <div className="ca-form">
+          <label>
+            Source contribution
+            <select
+              disabled={busy}
+              value={current?.id ?? ""}
+              onChange={(e) => {
+                choose(e.currentTarget.value);
+                setImage("loading");
+              }}
+            >
+              <option value="">Choose a moment</option>
+              {photos.map((item, i) => (
+                <option value={item.id} key={item.id}>
+                  {i + 1}. {item.caption || "Untitled photo"}
+                </option>
+              ))}
+            </select>
+          </label>
+          {current && (
+            <div aria-live="polite" style={{ overflowWrap: "anywhere" }}>
+              {image === "failed" ? (
+                <p>
+                  Photo unavailable. Check the original and refresh the
+                  collection.
+                </p>
+              ) : (
+                <img
+                  key={current.id}
+                  className="ca-photo"
+                  width={400}
+                  height={300}
+                  src={base + "/media/" + current.id}
+                  referrerPolicy="no-referrer"
+                  alt={current.caption || "Selected Guestbook photo"}
+                  onLoad={() => setImage("ready")}
+                  onError={() => setImage("failed")}
+                />
+              )}
+              <p>
+                {current.caption}{" "}
+                {current.author && <span> · {current.author}</span>}
+              </p>
+              <p>
+                <a
+                  href={base + "/item/" + current.id}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open the original in Guestbook
+                </a>
+              </p>
               <button
-                disabled={busy}
+                type="button"
+                disabled={busy || image !== "ready"}
                 onClick={() =>
                   void act(
                     "showcase",
                     "feature",
-                    { item: item.id },
+                    { item: current.id },
                     "Approved photo featured.",
                   )
                 }
@@ -287,9 +378,9 @@ export function ShowcaseWorkspace({
                 Feature photo
               </button>
             </div>
-          ))
-        )}
-      </details>
-    </>
+          )}
+        </div>
+      )}
+    </details>
   );
 }
