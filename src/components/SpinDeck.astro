@@ -138,6 +138,11 @@ const symbols = {
     <button type="button" data-deck-mute aria-label="Sound" aria-pressed="true"><Volume2 size={19}/><VolumeX size={19}/></button>
     <form method="dialog"><button aria-label="Close soundboard" autofocus><X size={21}/></button></form>
   </header>
+  <nav class="studio-links" aria-label="Rhythm machine">
+    <button type="button" data-studio="pads">SP-16</button>
+    <button type="button" data-studio="beats">My beats</button>
+    <button type="button" data-studio="library">Sound library</button>
+  </nav>
   <SpinWinSound />
   <div class="panel-controls"><SpinPlayback banks={banks} /></div>
   <template data-icons>{Object.entries(symbols).map(([id,Icon])=><Icon size={18} data-symbol={id} aria-hidden="true"/>)}</template>
@@ -245,6 +250,8 @@ const symbols = {
   .deck {background:radial-gradient(ellipse at 10% 0,#52209d,transparent 57%),#130828;color:white;border:2px solid #a786ff;border-radius:24px;padding:20px;margin:auto;width:min(96vw,738px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 90px #12003699;color-scheme:dark}
   .deck::backdrop {background:#080321d9}
   .deck :is(header,.tools,.transport,h2,summary) {display:flex;gap:8px;align-items:center}
+  .deck .studio-links {display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;grid-column:1/-1}
+  .deck .studio-links button {flex:1 0 auto;font-size:.82rem;padding:6px;color:#9efcf5}
   .deck h2 {margin:0 auto 0 0;font-size:clamp(1.12rem,4vw,1.65rem);color:white}
   .deck h2 :global(svg) {color:#54fff2}
   .deck button {display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;border:1px solid #ffffff45;border-radius:12px;background:#ffffff10;color:white;font-weight:750;line-height:1.1;font-size:.94rem;padding:6px;touch-action:manipulation;cursor:pointer}

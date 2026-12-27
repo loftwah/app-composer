@@ -137,6 +137,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
   if (context.url.pathname === "/spin") {
+    // Local backing tracks use object URLs and never leave the browser.
+    const csp = response.headers.get("content-security-policy");
+    if (csp && !csp.includes("media-src")) response.headers.set("content-security-policy", csp + "; media-src 'self' blob:");
     const policy = response.headers.get("Permissions-Policy") ?? "camera=(), microphone=(), geolocation=(), payment=()";
     if (policy) response.headers.set("Permissions-Policy", policy.replace("geolocation=()", "geolocation=(self)"));
   }

@@ -1,0 +1,642 @@
+#sp16,
+#sp-dock {
+  --case: #323437;
+  --ink: #f0eeea;
+  --led: #8dfaf2;
+  position: fixed;
+  z-index: 2147483600;
+  color-scheme: dark;
+  font:
+    600 14px/1.25 -apple-system,
+    BlinkMacSystemFont,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--case);
+  border: 2px solid #141517;
+  border-top-color: #67696a;
+  border-radius: 17px;
+  padding: 14px 19px 18px;
+  box-shadow:
+    inset 0 1px #ffffff45,
+    inset 0 -6px #0005,
+    0 15px 55px #0008;
+  text-align: left;
+}
+#sp16 {
+  inset: 0;
+  margin: auto;
+  width: min(1010px, 98vw);
+  height: max-content;
+  max-height: 98dvh;
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow:
+    0 0 0 100vmax #090812b8,
+    0 14px 35px #0009,
+    inset 0 -6px #151515;
+}
+#sp16[open] {
+  display: block;
+}
+#sp16[data-finish="Silver"] {
+  --case: #c5c7ca;
+  --ink: #131619;
+  --led: #ffc658;
+}
+#sp16[data-finish="Industrial"] {
+  --case: #50555b;
+  border-top: 7px solid #fb674a;
+}
+#sp16,
+#sp16 *,
+#sp-dock {
+  box-sizing: border-box;
+  min-width: 0;
+}
+#sp16 [hidden],
+#sp16:not([open]),
+#sp-dock[hidden] {
+  display: none !important;
+}
+#sp16 :is(input, button, select),
+#sp-dock button {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.15;
+  color: #fafafa;
+  background: #212326;
+  border: 1px solid #0f1011;
+  border-radius: 5px;
+  min-height: 34px;
+  padding: 6px 9px;
+  max-width: 100%;
+  margin: 0;
+}
+#sp16 button,
+#sp-dock button {
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    inset 0 1px #ffffff40,
+    0 2px 1px #101114;
+  background: linear-gradient(#42454a, #303338);
+  text-transform: capitalize;
+  letter-spacing: 0.01em;
+}
+#sp16 button:hover {
+  border-color: #aaa;
+}
+#sp16 button:active {
+  transform: translateY(2px);
+}
+#sp16 button[aria-pressed="true"] {
+  color: #132526;
+  background: var(--led);
+  box-shadow:
+    0 2px #080909,
+    inset 0 1px #fff9;
+}
+#sp16 [data-do="panic"],
+#sp16 [data-do="record"][aria-pressed="true"],
+#sp-dock button:last-child {
+  background: #b32b29;
+  color: #fff;
+}
+#sp16 [data-do="play"][aria-pressed="true"] {
+  background: #88efa1;
+}
+#sp16 [data-do="surprise"] {
+  background: #ffc36b;
+  color: #1c1513;
+}
+#sp16 :focus-visible,
+#sp-dock button:focus-visible {
+  outline: 3px solid #ffce52;
+  outline-offset: 2px;
+}
+#sp16 :is(.sp-head, .sp-top, .sp-row) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+#sp16 .sp-row > * {
+  flex: auto;
+}
+#sp16 .sp-head > b {
+  font:
+    italic 1000 22px/1 Arial,
+    sans-serif;
+  letter-spacing: -0.05em;
+  margin-right: auto;
+}
+#sp16 .sp-head i {
+  color: #1a1a1a;
+  background: #ff8068;
+  padding: 0 5px;
+}
+#sp16 .sp-head small {
+  font: 700 10px/1 monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: block;
+  margin-top: 4px;
+}
+#sp16 .sp-top {
+  flex-wrap: nowrap;
+  gap: 16px;
+}
+#sp16 #sp-lcd {
+  flex: 1;
+  background: #071f22;
+  color: var(--led);
+  border: 4px solid #121416;
+  border-radius: 7px;
+  box-shadow:
+    0 1px #ffffff50,
+    inset 0 3px 8px #0008;
+  padding: 9px 15px;
+  white-space: nowrap;
+  font:
+    600 14px/1.35 ui-monospace,
+    monospace;
+  overflow: hidden;
+}
+#sp16 #sp-lcd > * {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#sp-lcd strong {
+  font-size: 19px;
+  display: block;
+}
+#sp-lcd em {
+  color: #ffcb70;
+}
+#sp16 .sp-body {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 18px;
+  border-top: 2px groove #191b1c;
+  padding-top: 12px;
+}
+#sp16 section {
+  margin: 0;
+  padding: 0;
+  width: auto;
+  background: none;
+  border: 0;
+}
+#sp16 label {
+  font-size: 12px;
+  line-height: 1.25;
+  display: block;
+  letter-spacing: 0.025em;
+  overflow-wrap: anywhere;
+}
+#sp16 label:has(select, input:not([type="checkbox"])) {
+  flex: 1 1 90px;
+}
+#sp16 label:has([data-var]) {
+  flex: 1 1 39%;
+}
+#sp16 label :is(select, input:not([type="checkbox"])) {
+  width: 100%;
+  display: block;
+  margin-top: 4px;
+}
+#sp16 input[type="range"] {
+  appearance: auto;
+  accent-color: #ff8469;
+  min-height: 24px;
+  padding: 0;
+  cursor: pointer;
+}
+#sp16 input[type="checkbox"] {
+  min-height: auto;
+  vertical-align: middle;
+}
+#sp16 label output {
+  float: right;
+  font: 12px monospace;
+}
+#sp16 .sp-dial {
+  width: 68px;
+  position: relative;
+  text-align: center;
+}
+#sp16 .sp-dial label {
+  font: bold 12px monospace;
+}
+#sp16 .sp-dial label output {
+  float: none;
+}
+#sp16 .sp-dial input {
+  opacity: 0;
+  height: 60px;
+  position: relative;
+  z-index: 1;
+}
+#sp16 .sp-dial:focus-within {
+  outline: 2px solid var(--led);
+}
+#sp16 .sp-dial label:after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 26px);
+  height: 52px;
+  width: 52px;
+  border-radius: 50%;
+  background:
+    linear-gradient(#fff, #fff) center 2px/3px 15px no-repeat,
+    radial-gradient(#46484a 40%, #1d1e20 65%, #111 67%);
+  box-shadow:
+    0 0 0 2px #111,
+    0 0 0 4px #85878a;
+  transform: rotate(var(--angle));
+}
+#sp-pads,
+#sp-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  background: #131518;
+  border-radius: 9px;
+  padding: 9px;
+  margin: 0 0 12px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#sp16 #sp-pads button {
+  background: linear-gradient(#ffffff18, #0000000d), var(--rubber);
+  color: #271813;
+  border: 2px solid #0004;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 2px #fff5,
+    inset 0 -4px #0002,
+    0 3px 2px #0009;
+  height: clamp(64px, 9.2vh, 100px);
+  padding: 6px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  touch-action: none;
+  position: relative;
+  text-transform: none;
+}
+#sp16 #sp-pads button[aria-pressed="true"] {
+  outline: 2px solid var(--led);
+  outline-offset: 1px;
+}
+#sp16 #sp-pads button.hit {
+  background: rgba(158, 255, 247, var(--strength));
+  transform: translateY(2px);
+  color: white;
+}
+#sp-pads span {
+  width: 100%;
+  font: 700 12px monospace;
+}
+#sp16 kbd {
+  float: right;
+  background: none;
+  font: 900 15px/1 monospace;
+  color: inherit;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+#sp-pads b {
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding-bottom: 3px;
+}
+#sp-pads small {
+  position: absolute;
+  right: 5px;
+  top: 38%;
+  font: bold 10px monospace;
+}
+#sp-steps {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+#sp16 #sp-steps button {
+  height: 42px;
+  padding: 2px;
+  touch-action: none;
+}
+#sp16 #sp-steps button:nth-child(4n + 1) {
+  border-left: 3px solid #ff9869;
+}
+#sp16 #sp-steps button[aria-pressed="true"] {
+  background: linear-gradient(to top, #ffc276 var(--vel), #ba8857 0);
+}
+#sp16 #sp-steps .cursor {
+  outline: 2px solid #fff;
+}
+#sp16 .sp-page {
+  padding: 12px 12px 4px;
+  background: #0002;
+  border: 1px solid #0005;
+  border-radius: 7px;
+}
+#sp16 :is(img, canvas) {
+  display: block;
+  width: 100%;
+  max-height: 190px;
+  object-fit: contain;
+  margin: 8px auto;
+  background: #141617;
+}
+#sp16 p {
+  font-size: 14px;
+  line-height: 1.35;
+  margin: 10px 0;
+  color: inherit;
+}
+#sp16 #sp-msg {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#sp16 #sp-xy {
+  touch-action: none;
+  text-align: center;
+  padding: 60px 0;
+  background:
+    radial-gradient(circle, var(--led) 6px, transparent 7px) center/24px 24px
+      no-repeat,
+    #0e2429;
+  color: #a0edeb;
+  margin-bottom: 10px;
+}
+#sp16 #sp-wheel {
+  display: block;
+  width: 190px;
+  height: 190px;
+  margin: 6px auto;
+  background: none;
+}
+#sp-disc {
+  display: block;
+  text-align: center;
+  color: var(--led);
+  background: #142227;
+  padding: 6px;
+  font: bold 14px monospace;
+  margin: 6px auto;
+}
+#sp-dock {
+  right: 12px;
+  bottom: 58px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+}
+#sp16:is(.compact, .stream) section + section,
+#sp16.stream .sp-head button:not([data-do="hide"]) {
+  display: none;
+}
+#sp16:is(.compact, .stream) .sp-body {
+  grid-template-columns: 1fr;
+}
+#sp16.compact {
+  inset: auto 8px 8px auto;
+  width: min(480px, 96vw);
+  box-shadow: 0 6px 15px #0006;
+}
+#sp16.stream {
+  width: min(740px, 98vw);
+}
+#sp16:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  padding: 3vh 6vw;
+}
+@media (max-width: 820px) {
+  #sp16 .sp-body {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  #sp16 {
+    padding: 10px;
+    width: min(580px, 99vw);
+  }
+  #sp16 button {
+    min-height: 39px;
+  }
+}
+@media (max-width: 560px) {
+  #sp16 .sp-head > b {
+    width: 100%;
+  }
+  #sp16 .sp-head small {
+    display: none;
+  }
+  #sp16 :is(.sp-row, .sp-head, .sp-top) {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  #sp16 .sp-head button {
+    flex: auto;
+  }
+  #sp16 #sp-lcd {
+    flex-basis: 100%;
+    font-size: 12px;
+    padding: 6px;
+  }
+  #sp-lcd strong {
+    font-size: 16px;
+  }
+  #sp16 .sp-dial {
+    width: 26%;
+  }
+  #sp16 .sp-dial input {
+    height: 34px;
+  }
+  #sp16 .sp-dial label:after {
+    width: 28px;
+    height: 28px;
+    left: calc(50% - 14px);
+    background-size:
+      2px 9px,
+      auto;
+  }
+  #sp16 .sp-top button {
+    flex: auto;
+  }
+  #sp16 button,
+  #sp16 select {
+    padding: 5px;
+    font-size: 12px;
+  }
+  #sp-pads,
+  #sp-steps {
+    gap: 5px;
+    padding: 5px;
+  }
+  #sp16 #sp-pads button {
+    height: clamp(59px, 16vw, 85px);
+    padding: 4px;
+    font-size: 11px;
+  }
+  #sp16 .sp-page {
+    padding: 6px;
+  }
+  #sp-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+#sp16 audio {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+}
+#sp16 label,
+#sp16 .sp-row,
+#sp16 .sp-head,
+#sp16 .sp-top,
+#sp16 .sp-page {
+  margin-top: 0;
+}
+#sp16 label {
+  margin-bottom: 0;
+}
+#sp16 .sp-row label {
+  margin: 0;
+}
+#sp16 .sp-dial label {
+  margin: 0;
+  width: 100%;
+  display: block;
+}
+#sp16 .sp-dial label output {
+  display: inline;
+}
+#sp16:not(.compact, .stream) [data-do="expand"] {
+  display: none;
+}
+#sp16.stream .sp-head button[data-do="expand"] {
+  display: block;
+}
+#sp16 .sp-page .sp-row {
+  align-items: end;
+}
+#sp16 .sp-page label:has([data-var]) {
+  flex: 1 1 90px;
+}
+#sp16 .sp-page label:has(input[type="checkbox"]) {
+  display: inline-block;
+  padding: 6px;
+}
+#sp16 .sp-dial label:after {
+  pointer-events: none;
+}
+@media (min-width: 821px) {
+  #sp16 .sp-row:has([data-view]) button {
+    padding: 6px;
+  }
+}
+@media (max-width: 560px) {
+  #sp16 .sp-head button {
+    font-size: 11px;
+    padding: 4px 3px;
+  }
+  #sp16 .sp-head {
+    gap: 3px;
+  }
+  #sp16 .sp-head > b {
+    font-size: 18px;
+  }
+}
+#sp16 #sp-msg:not(:empty) {
+  position: sticky;
+  bottom: 0;
+  background: #082a2d;
+  color: #a4ffef;
+  padding: 8px;
+  border-radius: 4px;
+}
+#sp16 input[type="checkbox"] {
+  appearance: auto;
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  accent-color: #fc8d73;
+}
+#sp16 .sp-page label:has(input[type="checkbox"]) {
+  font-size: 13px;
+}
+#sp16 .sp-dial label {
+  white-space: nowrap;
+}
+#sp16 .sp-head {
+  margin-bottom: 14px;
+}
+#sp16 .sp-head b {
+  padding: 2px 0;
+}
+#sp16 .sp-page fieldset {
+  border: 1px solid #808080;
+  margin: 8px 0;
+  padding: 8px;
+}
+#sp16 .sp-page legend {
+  font: 600 13px/1.3 system-ui;
+}
+#sp16 :is(#sp-agent, .sp-page) button {
+  min-height: 37px;
+}
+#sp16 #sp-wave {
+  cursor: crosshair;
+}
+#sp16 :is(#sp-pads, #sp-steps) {
+  -webkit-touch-callout: none;
+}
+@media (max-width: 560px) {
+  #sp16 > .sp-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #sp16 > .sp-row button {
+    font-size: 11px;
+    padding: 3px 1px;
+  }
+  #sp16 > .sp-row button[data-do="tap"] {
+    grid-column: span 2;
+  }
+  #sp16 .sp-head {
+    margin-bottom: 8px;
+  }
+  #sp16 .sp-head button {
+    min-width: 0;
+  }
+  #sp16 :is(.sp-row, .sp-head) button {
+    min-height: 40px;
+  }
+  #sp16
+    :is(
+      input[type="search"],
+      input[type="text"],
+      input[type="number"],
+      input:not([type])
+    ) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  #sp16 > .sp-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,77 @@
+body {
+  margin: 0;
+  color: #fcfcfc;
+  background: #121619;
+  font: 600 clamp(14px, 3vw, 36px)/1.25 system-ui;
+}
+body.clear {
+  background: transparent;
+  text-shadow: 0 1px 4px #000;
+}
+[hidden] {
+  display: none !important;
+}
+main,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  padding: 3vw;
+}
+section {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+strong {
+  font-size: 0.8em;
+  letter-spacing: 0.12em;
+  color: #ffb14b;
+}
+h1 {
+  font-size: 1.8em;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin: 0.25em 0;
+}
+p {
+  margin: 0.25em 0;
+}
+#steps,
+#pads {
+  display: grid;
+  gap: 0.45vw;
+}
+#steps {
+  grid-template-columns: repeat(16, 1fr);
+  margin-top: 1em;
+}
+#pads {
+  grid-template-columns: repeat(4, 1fr);
+  width: 24vw;
+  transform: scaleY(-1);
+}
+i {
+  background: #38424a;
+  border-radius: 0.25vw;
+  height: 1vw;
+}
+#pads i {
+  height: 5.6vw;
+}
+#steps i:nth-child(4n + 1) {
+  background: #8b999f;
+}
+#steps i.lit {
+  background: #5dfdd5;
+}
+footer {
+  flex-wrap: wrap;
+  font-size: 14px;
+  gap: 0.8rem;
+  background: #22282d;
+}
+button {
+  font: inherit;
+  padding: 0.5rem;
+}

@@ -1,0 +1,13 @@
+button.sp-agent-active {
+  position: fixed;
+  z-index: 2147483647;
+  bottom: max(0.5rem, env(safe-area-inset-bottom));
+  right: 0.5rem;
+  font: bold 14px/1.25 system-ui;
+  color: #191919;
+  background: #ffc65b;
+  border: 2px solid #191919;
+  border-radius: 0.4rem;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+}

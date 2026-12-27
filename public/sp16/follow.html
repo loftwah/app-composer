@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SP-16 silent follower</title>
+    <link rel="stylesheet" href="./follow.css" />
+    <script type="module" src="./follower.js"></script>
+  </head>
+  <body data-follow-view>
+    <main>
+      <section>
+        <strong id="brand">LOFTWAH FM · SP-16</strong>
+        <h1 id="groove">Open Silent follower from Live in SP-16.</h1>
+        <p id="details"></p>
+        <div id="steps" aria-hidden="true"></div>
+        <p id="winner" hidden></p>
+      </section>
+      <div id="pads" aria-hidden="true" hidden></div>
+    </main>
+    <footer id="controls">
+      <label><input type="checkbox" value="brand" checked />Brand</label>
+      <label><input type="checkbox" value="pads" />Pads</label>
+      <label><input type="checkbox" value="winner" />Winner</label>
+      <label><input type="checkbox" value="transparent" />Transparent</label>
+      <button id="clean">Hide controls · Esc to restore</button>
+    </footer>
+  </body>
+</html>

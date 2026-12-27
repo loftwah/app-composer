@@ -759,6 +759,7 @@ function mount(root) {
   const celebrate = () => {
     panel.setAttribute('data-celebrate', '');
     show.burst(slots);
+    deck.landed(session?.config.entries[session.winner] ?? "");
     if(sound)deck.celebrate(chime);
   };
   function chime() {

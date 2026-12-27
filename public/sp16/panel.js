@@ -1,0 +1,75 @@
+export const btn = (id, label = id) =>
+  `<button data-do="${id}">${label}</button>`;
+export const select = (id, label) =>
+  `<label>${label}<select id="sp-${id}"></select></label>`;
+export const range = (k, label, max = 1, min = 0, step = 0.01) =>
+  `<label>${label} <output></output><input type="range" data-var="${k}" min="${min}" max="${max}" step="${step}"></label>`;
+const tab = (id, label) => `<button data-view="${id}">${label}</button>`;
+const row = (...items) => `<div class="sp-row">${items.join("")}</div>`;
+const dial = (k, label, max, min, step) =>
+  `<div class="sp-dial">${range(k, label, max, min, step)}</div>`;
+export const panel = `
+<div class="sp-head"><b>LOFTWAH <i>FM</i> /// SP-16 <small>Portable Rhythm Machine</small></b>
+${btn("board", "Soundboard")}${tab("jam", "Play along")}${tab("beats", "My beats")}${tab("library", "Sound library")}${btn("expand", "Expand")}${btn("hide", "Wheel ↗")}</div>
+<div class="sp-top"><div id="sp-lcd"><strong></strong><div></div><span></span> <em></em></div>
+${dial("bpm", "BPM", 240, 40, 0.1)}${dial("volume", "Master", 1, 0, 0.01)}${btn("panic", "STOP ALL")}</div>
+${row(btn("play", "▶ Play"), btn("stop", "■ Stop"), btn("record", "● Rec"), btn("overdub"), btn("undo"), btn("redo"), btn("metro", "Click"), btn("tap", "Tap tempo"), btn("repeat"), btn("layer", "Layer"), btn("cut", "Cut"))}
+<div class="sp-body"><section>
+${row(select("kit", "Kit"), select("preset", "Groove"))}
+<div id="sp-pads">${Array.from({ length: 16 }, (_, j) => `<button data-hit="${j ^ 12}"><span>${String((j ^ 12) + 1).padStart(2, 0)} <kbd></kbd></span><b></b><small></small></button>`).join("")}</div>
+${row(btn("mute"), btn("solo"), btn("levels", "16 levels"), btn("bank", "Bank B"), btn("surprise", "Surprise me"))}
+</section><section>
+${row(tab("pads", "Steps"), tab("edit", "Sample"), tab("feel", "Timing"), tab("fx", "FX"), tab("spin", "Spin"), tab("live", "Live"), tab("midi", "MIDI"), btn("agent"))}
+<div class="sp-page" data-page="pads">
+${row(...[..."ABCD"].map((a, i) => btn("p" + i, a)), select("when", "Switch"), select("length", "Bars"))}
+${row(select("track", "Pad"), select("bar", "Bar"), btn("fill"), btn("clear"))}
+<div id="sp-steps">${Array.from({ length: 16 }, (_, i) => `<button data-step="${i}">${i + 1}</button>`).join("")}</div>
+${row(range("brush.velocity", "Velocity"), range("brush.chance", "Chance"), range("brush.repeat", "Ratchet", 8, 1, 1), range("brush.offset", "Nudge", 0.5, -0.5))}
+${row(btn("ghost"), btn("accent"), btn("double", "Double loop"), select("dest", "To"), btn("copy", "Copy pattern"))}
+${row('<label>Song order<input id="sp-song" maxlength="32" placeholder="AABC"></label>', btn("chain", "Set chain"), btn("reset", "Original groove"))}
+</div>
+<div class="sp-page" data-page="edit" hidden>
+${row(select("target", "To pad"), btn("swap"), btn("clone", "Copy"), btn("lock"), btn("erase", "Clear pad"), '<input id="sp-color" type="color" aria-label="Pad colour">')}
+${row('<label>Import audio<input type="file" id="sp-file" accept="audio/*"></label>', btn("listen", "Audition"))}
+<canvas id="sp-wave" width="512" height="74" aria-label="Sample waveform"></canvas>
+${row(range("pad.start", "Start", 0.999, 0, 0.001), range("pad.end", "End", 1, 0.001, 0.001), range("pad.pitch", "Pitch", 24, -24, 1), range("pad.volume", "Level"), range("pad.attack", "Attack", 2), range("pad.decay", "Fade", 4), range("pad.pan", "Pan", 1, -1), range("pad.group", "Choke", 16, 0, 1))}
+${row(btn("reverse"), btn("normalise"), btn("trim"), select("slice", "Slices"), btn("markers", "Clear marks"), btn("chop", "Slice to pads"))}
+</div>
+<div class="sp-page" data-page="feel" hidden>
+${row(range("swing", "Swing · 0 straight", 50, 0, 1), range("quantise", "Rec quantise"), range("human", "Timing ms", 50, 0, 1), range("variation", "Velocity"), range("pad.groove", "Pad groove"))}
+${row(select("feel", "Feel"), select("division", "Swing grid"), select("sub", "Repeat"), btn("half", "½ BPM"), btn("twice", "2× BPM"), btn("count", "Count in"), btn("correct", "Quantise hits"), btn("loopMute", "Mute loop"), btn("loopSolo", "Solo loop"))}
+${row(select("keys", "Keys"), '<label>Bottom row first<input id="sp-map" maxlength="16"></label>', btn("map", "Map keys"))}
+<p>Hold Shift for soft hits. Use [ and ] for tempo. Backquote opens or hides the machine.</p>
+</div>
+<div class="sp-page" data-page="fx" hidden>
+${row(select("bus", "Output"), btn("latch"), btn("clean"))}
+${row(...["filter", "echo", "drive", "crush", "room", "dub", "phone", "flange"].map((e) => `<button data-fx="${e}">${e}</button>`))}
+<div id="sp-xy">↑ WET<br> TONE →</div>
+${row(range("tone", "Tone"), range("wet", "Wet"))}</div>
+<div class="sp-page" data-page="spin" hidden>
+${row(select("spin", "Spin for"), btn("roll", "Spin now"), '<label>Seed<input id="sp-seed" type="number" min="0" max="4294967295"></label>', btn("reject", "Revert"), btn("keep", "Keep"))}
+<canvas id="sp-wheel" width="560" height="560" aria-label="Music wheel"></canvas><output id="sp-disc">Spin for a change</output>
+${row(...["kit", "tempo", "swing", "groove", "effect"].map((k) => `<label><input type="checkbox" data-lock="${k}"> Lock ${k}</label>`))}
+${row(select("winner", "On a wheel win"), btn("wheel", "Run draw"))}</div>
+<div class="sp-page" data-page="jam" hidden></div>
+<div class="sp-page" data-page="beats" hidden>
+${row('<label>Beat name<input id="sp-name" maxlength="48" placeholder="Friday Night Chaos"></label>', btn("save", "Save copy"), select("saved", "Saved here"))}
+${row(btn("load"), btn("rename"), btn("delete"), btn("bookmark", "★ Beat"), btn("wav", "WAV"), btn("stem", "Pad WAV"), btn("mid", "MIDI"), btn("json", "Project"), btn("bundle", "With samples"), btn("share", "Copy link"))}
+<label>Import project<input id="sp-import" type="file" accept=".json"></label>
+<p>Links leave out local samples. Save a copy with samples to move your sounds.</p>
+${row(btn("offline", "Install offline"), btn("remove", "Remove offline copy"), btn("recover", "Recover previous beat"))}</div>
+<div class="sp-page" data-page="library" hidden>
+${row('<label>Search<input type="search" id="sp-search"></label>', select("filter", "Show"), select("matches", "Presets"))}
+<p id="sp-info"></p>${row(btn("star", "★ Favourite"), btn("audition", "Try groove"), btn("restore", "Go back"))}
+<img src="/sp16/finishes.webp" alt="Silver, broadcast and industrial SP-16 designs">
+${row(select("finish", "Finish"))}</div>
+<div class="sp-page" data-page="live" hidden>
+${row(btn("compact"), btn("full", "Fullscreen"), btn("stream", "Stream"), btn("overlay", "Silent follower"), btn("fade", "Fade out · 8s"))}
+<p>Capture the follower window in OBS. Keep audio on this tab. Press backquote to return from the wheel.</p></div>
+<div class="sp-page" data-page="midi" hidden>
+${row(btn("connect", "Connect MIDI"), select("device", "Input"), btn("learn", "Learn pad"))}
+<p>Notes 36–51 play pads. CC7 adjusts volume, CC74 changes tone. Select a pad before Learn.</p></div>
+<div class="sp-page" data-page="agent" hidden><label><input type="checkbox" id="sp-capture"> Record agent hits</label><div id="sp-agent"></div></div>
+</section></div>
+<output id="sp-msg" role="status"></output>
+`;

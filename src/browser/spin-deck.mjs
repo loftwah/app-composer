@@ -1,3 +1,4 @@
+import { paintSpinWheel, winnerAngle } from './spin-wheel.mjs';
 import { synthDrum } from './spin-drums.mjs';
 import { mountRecorder } from './spin-recorder.mjs';
 import { grooves, renderBeat } from './spin-beats.mjs';
@@ -542,7 +543,43 @@ export function mountDeck(root, connect, audioRunning) {
     bank('Boom Bap');
     keys[0].focus({ preventScroll: true });
   };
-  for (const button of root.querySelectorAll('[data-open-deck]')) button.onclick = open;
+  let studio, loading;
+  async function reveal(view = 'pads') {
+    releaseKeys();
+    stop();
+    try {
+      loading ??= import(/* @vite-ignore */ new URL('/sp16/studio.js',location.origin).href).then(m => m.mount({
+        board: () => { save('studio', ''); open(); },
+        stop,
+        paint(canvas, choices, winner) {
+          paintSpinWheel(canvas.getContext('2d'), choices, winnerAngle(winner, choices.length), {winner});
+        },
+        wheel: () => {
+          const button = ['draw','spin-now','spin-again'].map(get).find(b => b?.getClientRects().length && !b.disabled);
+          if (!button) throw Error('Set up the wheel first');
+          button.click();
+        },
+      }));
+      studio = await loading;
+      deck.close();
+      studio.show(view);
+      save('studio', view);
+    } catch (error) {
+      loading = null;
+      open();
+      status.textContent = 'Could not open SP-16. Try again.';
+      console.error(error);
+    }
+  }
+  for (const button of deck.querySelectorAll('[data-studio]')) button.onclick = () => reveal(button.dataset.studio);
+  for (const button of root.querySelectorAll('[data-open-deck]')) button.onclick = () => read('studio') ? reveal(read('studio')) : open();
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Backquote' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest('input,textarea,select,[contenteditable]')) {
+      e.preventDefault();
+      studio?.visible() ? studio.hide() : reveal();
+    }
+  });
+  if (new URLSearchParams(location.search).has('sp16') || location.hash.startsWith('#beat=')) void reveal();
   for (const picker of pickers)
     picker.onchange = () => {
       bank(picker.value);
@@ -618,6 +655,7 @@ export function mountDeck(root, connect, audioRunning) {
     armed = quick.contains(event.target);
   });
   document.addEventListener('keydown', (event) => {
+    if (studio?.visible() || event.defaultPrevented) return;
     if (!deck.open && !quick.contains(event.target) && !(armed && groove && event.target === document.body))
       return;
     if (groove && event.target.matches('[data-tempo]') && event.key === 'Enter') {
@@ -693,6 +731,7 @@ export function mountDeck(root, connect, audioRunning) {
       chime();
       feedback.textContent = 'No chime? Check media volume, silent mode and connected headphones.';
     },
+    landed(text) { studio?.landed(text); },
     celebrate(fallback) {
       if (win) void play(win, { fallback });
       else fallback();
