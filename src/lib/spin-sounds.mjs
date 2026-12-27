@@ -1,15 +1,30 @@
+import liveKits from './spin-live-kits.json' with { type: 'json' };
+import { kits, kitPads } from './spin-kits.mjs';
 import samples from './spin-samples.json' with { type: 'json' };
 import { spinOrigin } from './spin-site.mjs';
-export const padKeys = 'ASDFJKL;';
-const arcade = ['Level up', 'Power down', 'Sparkle', 'Big oof', 'Starfall', 'Bass run', 'Encore', 'Drum fill'].map(
-  (title, index) => ({
-    title,
-    index,
-    id: 'arcade-' + index,
-    ms: [390, 440, 383, 1105, 585, 750, 936, 950][index],
-  }),
-);
-export const banks = { ...samples, Arcade: arcade };
+export const padKeys = 'ASDFJKL;QWERUIOP';
+const arcade = [
+  'Level up',
+  'Power down',
+  'Sparkle',
+  'Big oof',
+  'Starfall',
+  'Bass run',
+  'Encore',
+  'Drum fill',
+].map((title, index) => ({
+  title,
+  index,
+  id: 'arcade-' + index,
+  ms: [390, 440, 383, 1105, 585, 750, 936, 950][index],
+}));
+export const banks = {
+  ...samples,
+  ...Object.fromEntries(
+    Object.keys(kits).map((name) => [name, liveKits[name] ?? kitPads(name, samples[name])]),
+  ),
+  Arcade: arcade,
+};
 export const sounds = Object.values(banks).flat();
 
 export const soundLink = (id) => spinOrigin + '/?sound=' + id;

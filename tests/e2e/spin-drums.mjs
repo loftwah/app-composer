@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+const engines = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const host = process.argv[2] || 'http://127.0.0.1:4378/spin';
+const browser = await engines[process.argv[3] || 'chromium'].launch();
+try {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  p.setDefaultTimeout(8000);
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  await p.addInitScript(() => {
+    localStorage.setItem('spin-deck-mode', 'cut');
+    window.starts = [];
+    window.stops = [];
+    const proto = AudioBufferSourceNode.prototype;
+    const { start, stop } = proto;
+    proto.start = function (...args) {
+      window.starts.push([this.buffer.duration, args[0], this.context.currentTime]);
+      return start.apply(this, args);
+    };
+    proto.stop = function (...args) {
+      window.stops.push(this.buffer.duration);
+      return stop.apply(this, args);
+    };
+  });
+  await p.goto(host + '?sound=jungle-0');
+  const deck = p.locator('[data-deck][open]');
+  const button = (name) => deck.locator('[data-' + name + ']');
+  await deck.waitFor();
+  assert.equal(await button('key').count(), 16);
+  await button('beat').click();
+  await p.waitForFunction(() => window.starts.length === 1);
+  for (const key of 'aasjqwer') await p.keyboard.press(key);
+  await p.waitForFunction(() => window.starts.length === 9);
+  assert.deepEqual(await p.evaluate(() => window.stops), []);
+  await p.keyboard.press('f');
+  await p.keyboard.press('d');
+  assert.equal(await button('beat').getAttribute('aria-pressed'), 'true');
+  await p.keyboard.press('0');
+  await button('tempo').fill('200');
+  await button('tempo').press('Enter');
+  await button('record').click();
+  await p.evaluate(() => {
+    window.starts = [];
+  });
+  await p.keyboard.press('a');
+  await p.keyboard.press('Shift+s');
+  await p.waitForFunction(() => window.starts.length >= 4);
+  const starts = await p.evaluate(() => window.starts);
+  assert.ok(Math.abs(starts[2][1] - starts[0][2] - 2.4) < 0.05, JSON.stringify(starts));
+  await deck.locator('[data-record][aria-pressed=false]').waitFor();
+  await button('record').click();
+  await p.keyboard.press('q');
+  await button('record').click();
+  assert.match(await button('loop-status').textContent(), /2 layers/);
+  await button('undo-take').click();
+  assert.match(await button('loop-status').textContent(), /1 layer/);
+  await button('loop').click();
+  await button('loop').click();
+  await p.keyboard.press('0');
+  await button('bank-picker').selectOption('Dub Space');
+  assert.ok(await button('loop').isDisabled());
+  await button('bank-picker').selectOption('Jungle');
+  assert.ok(await button('loop').isEnabled());
+  await p.keyboard.press('p');
+  assert.equal(await button('deck-status').textContent(), 'Zap');
+  await button('bank-picker').selectOption('Jazz Club');
+  await button('beat').click();
+  await p.waitForFunction(() => window.starts.at(-1)[0] > 4);
+  await button('pattern').selectOption('UK Garage');
+  await button('swing').fill('68');
+  assert.equal(await button('swing-value').textContent(), '68%');
+  await button('tempo').fill('120');
+  await button('tempo').press('Enter');
+  await p.waitForFunction(() => window.starts.at(-1)[0] === 4);
+  assert.equal(await button('beat').getAttribute('aria-pressed'), 'true');
+  assert.equal(await button('bank-picker').inputValue(), 'Jazz Club');
+  await p.keyboard.press('0');
+  assert.deepEqual(errors, []);
+  console.log('16 pads, layered retriggers, beat, tempo, loop timing, overdub, undo and kit recall passed');
+} finally {
+  await browser.close();
+}

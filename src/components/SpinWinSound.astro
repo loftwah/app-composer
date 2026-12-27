@@ -9,7 +9,7 @@ import { banks } from '../lib/spin-sounds.mjs';
       <option value="">Original chime</option>
       {Object.entries(banks).map(([bank, pads]) =>
         <optgroup label={bank}>
-          {pads.map(pad => <option value={pad.id}>{bank === 'Trap' || bank === 'Boom Bap' ? bank + ' · ' : ''}{pad.title}</option>)}
+          {pads.map(pad => <option value={pad.id}>{pads.length === 16 ? bank + ' · ' : ''}{pad.title}</option>)}
         </optgroup>
       )}
     </select>

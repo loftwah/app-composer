@@ -1,3 +1,5 @@
+import { synthDrum } from './spin-drums.mjs';
+import { mountRecorder } from './spin-recorder.mjs';
 import { grooves, renderBeat } from './spin-beats.mjs';
 import { playPad } from './spin-audio.mjs';
 import { banks, padKeys, sounds, soundLink } from '../lib/spin-sounds.mjs';
@@ -42,7 +44,23 @@ export function mountDeck(root, connect, audioRunning) {
     buffers = new Map();
   let decoder, visible = false;
   quickVolume.value = volume.value = read('volume') ?? '75';
+  const recorder = mountRecorder(root, prepare,
+    (index, level, when) => play(current[index], { level, when }), stopBeat,
+    () => canPlay(deck.open ? status : get('pad-status')));
   function load(sound) {
+    if (sound.kit && !buffers.has(sound.id)) {
+      decoder ??= new OfflineAudioContext(1, 1, 44100);
+      const buffer = synthDrum(decoder, sound);
+      const data = buffer.getChannelData(0);
+      const peaks = new Array(24).fill(0);
+      for (let i = 0; i < data.length; i++) {
+        const n = Math.floor(i * 24 / data.length);
+        peaks[n] = Math.max(peaks[n], Math.abs(data[i]));
+      }
+      const peak = Math.max(...peaks);
+      sound.peaks = peaks.map(value => Math.round(15 * value / peak).toString(16)).join('');
+      buffers.set(sound.id, Promise.resolve(buffer));
+    }
     if (!buffers.has(sound.id)) {
       const pending = fetch('/spin-brand/sounds/' + sound.id + '.mp3')
         .then((response) => {
@@ -63,7 +81,7 @@ export function mountDeck(root, connect, audioRunning) {
     return buffers.get(sound.id);
   }
   function warm(group) {
-    for (const pad of group) if (pad.peaks) void load(pad).catch(() => {});
+    for (const pad of group) if (pad.peaks || pad.kit) void load(pad).catch(() => {});
   }
   function showPlayback() {
     for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
@@ -75,15 +93,18 @@ export function mountDeck(root, connect, audioRunning) {
     }
   }
   function refresh() {
+    const active = new Set();
+    for (const voice of voices.values()) if (voice.started) active.add(voice.pad);
     const same = win === selected;
     get('win-pad').setAttribute('aria-pressed', String(same));
     get('win-pad').querySelector('span').textContent = same ? 'Win sound' : 'Set win sound';
     for (const picker of winChoices) if (picker.value !== (win?.id ?? '')) picker.value = win?.id ?? '';
     for (const reset of resets) reset.disabled = !win;
     keys.forEach((button, i) => {
-      const pad = current[i];
+      const pad = current?.[i];
+      if (!pad) return;
       for (const target of [button, pads[i]]) {
-        target.toggleAttribute('data-playing', !!voices.get(pad.id)?.started);
+        target.toggleAttribute('data-playing', active.has(pad));
       }
       button.toggleAttribute('data-selected', pad === selected);
       button.setAttribute('aria-pressed', String(pad === selected));
@@ -96,21 +117,33 @@ export function mountDeck(root, connect, audioRunning) {
     refresh();
   }
   function bank(name, pad = banks[name][0]) {
-    if (current !== banks[name]) stopBeat();
+    const changed = current !== banks[name];
+    if (changed && current) silence();
     current = banks[name];
-    groove = grooves[name];
+    if (changed) {
+      groove = grooves[name] && { ...grooves[name] };
+      recorder.select(name, groove, redrawBeat);
+    }
+    deck.toggleAttribute('data-kit', !!groove);
+    for (const group of root.querySelectorAll('[data-fx]')) group.hidden = !!groove;
     for (const picker of pickers) picker.value = name;
     showPlayback();
     tabs.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.bank === name)));
     switches.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.switch === name)));
+    if (deck.open || visible || groove) warm(current);
     [...keys, ...pads].forEach((button, i) => {
       const s = current[i % pads.length];
+      button.hidden = !s;
+      if (!s) {
+        button.removeAttribute('data-playing');
+        return;
+      }
       button.style.setProperty('--duration', s.ms + 'ms');
       button.querySelector('strong').textContent = s.title;
       button.querySelector('small').textContent = (s.ms / 1000).toFixed(1) + 's';
       button.setAttribute('aria-label', 'Play ' + (groove ? name + ' ' : '') + s.title);
       const icon = get('icons').content.querySelector('[data-symbol="' + s.id + '"]');
-      button.querySelector('i').replaceChildren(icon.cloneNode(true));
+      button.querySelector('i').replaceChildren((icon ?? get('icons').content.querySelector('[data-symbol="bap-kick"]')).cloneNode(true));
       const path = button.querySelector('.wave path');
       if (s.peaks) {
         path.setAttribute(
@@ -124,35 +157,37 @@ export function mountDeck(root, connect, audioRunning) {
         );
       } else path.setAttribute('d', 'M1 21h12v-7h14v-6h14v12h14v-6h14v-7h14v12h12');
     });
-    if (deck.open || visible) warm(current);
+
     get('pad-status').textContent = '';
     select(pad);
   }
   // A short release avoids a click when cutting a bass note mid-wave.
-  function release(voice) {
+  function release(voice, when) {
     const { out, source } = voice;
-    const now = out.context.currentTime;
-    out.gain.setValueAtTime(1, now);
+    const now = Math.max(when ?? 0, out.context.currentTime);
+    out.gain.setValueAtTime(out.gain.value, now);
     out.gain.linearRampToValueAtTime(0, now + 0.004);
     source?.stop(now + 0.004);
-    setTimeout(() => out.disconnect(), 30);
+    setTimeout(() => out.disconnect(), 30 + (now - out.context.currentTime) * 1000);
   }
-  function discard(id) {
+  function discard(id, when) {
     const voice = voices.get(id);
     if (!voice) return;
     voices.delete(id);
     clearTimeout(voice.timer);
-    release(voice);
+    release(voice, when);
   }
   function stopBeat() {
     if (beat?.source) release(beat);
     if (beat?.frame) cancelAnimationFrame(beat.frame);
     for (const button of beats) button.style.removeProperty('--step');
     beat = undefined;
+    recorder.detach();
     showPlayback();
   }
   function silence() {
     epoch++;
+    recorder.stop();
     stopBeat();
     for (const id of voices.keys()) discard(id);
     refresh();
@@ -196,30 +231,37 @@ export function mountDeck(root, connect, audioRunning) {
     save('mode', mode);
     showPlayback();
   };
+  function redrawBeat() {
+    showPlayback();
+    if (!beat?.audio) return;
+    const { audio, clips } = beat;
+    const source = audio.createBufferSource();
+    source.buffer = renderBeat(audio, groove, clips);
+    source.loop = true;
+    if (beat.source) release(beat);
+    beat.out = audio.createGain();
+    source.connect(beat.out).connect(master);
+    source.start(audio.currentTime, (recorder.position() % 32) * source.buffer.duration / 32);
+    beat.source = source;
+  }
   for (const button of beats) button.onclick = async () => {
     if (beat) return stopBeat();
     const feedback = deck.open ? status : get('pad-status');
     if (!groove || !canPlay(feedback)) return;
-    if (mode === 'cut') silence();
     const request = {};
     beat = request;
     showPlayback();
     try {
       const [audio, clips] = await Promise.all([prepare(), Promise.all(current.map(load))]);
       if (beat !== request) return;
-      const source = audio.createBufferSource();
-      source.buffer = renderBeat(audio, groove, clips);
-      source.loop = true;
-      request.out = audio.createGain();
-      source.connect(request.out).connect(master);
-      const start = audio.currentTime;
-      source.start(start);
-      request.source = source;
-      const interval = 60 / groove.bpm;
+      request.audio = audio;
+      request.clips = clips;
+      recorder.sync(audio);
+      redrawBeat();
       let previous = -1;
       const tick = () => {
         if (beat !== request) return;
-        const step = Math.floor((audio.currentTime - start) / interval) % 4;
+        const step = Math.floor(recorder.position() / 4) % 4;
         if (step !== previous) {
           previous = step;
           for (const button of beats) button.style.setProperty('--step', String(step));
@@ -233,20 +275,29 @@ export function mountDeck(root, connect, audioRunning) {
       feedback.textContent = 'Couldn’t play the beat. Tap to retry.';
     }
   };
-  async function play(pad, { fallback, preview } = {}) {
+  async function play(pad, { fallback, preview, level = 1, when, index } = {}) {
     const feedback = preview ?? (deck.open ? status : get('pad-status'));
     if (!canPlay(feedback)) return;
     // Invalidate previous work before awaiting audio unlock or a download.
-    if (mode === 'cut') silence();
+    if (!groove && mode === 'cut') silence();
     const ticket = epoch;
+    const drums = groove && current.includes(pad) && !preview && !fallback;
+    const id = drums ? Symbol() : pad.id;
     try {
       const audio = await prepare();
       if (ticket !== epoch || muted || (preview && pad !== win)) return;
-      discard(pad.id);
-      if (voices.size >= 4) discard(voices.keys().next().value);
-      const voice = { out: audio.createGain(), preview };
+      if (index !== undefined && drums) recorder.note(audio, index, level);
+      if (!drums) discard(id);
+      if (drums && /hat/i.test(current[3].title) && (pad === current[2] || pad === current[3])) {
+        for (const [key, voice] of voices) {
+          if ((voice.pad === current[2] || voice.pad === current[3]) && (voice.when ?? 0) <= (when ?? audio.currentTime)) discard(key, when);
+        }
+      }
+      while (voices.size >= (drums ? 32 : 4)) discard(voices.keys().next().value);
+      const voice = { out: audio.createGain(), preview, pad, when };
+      voice.out.gain.value = level;
       voice.out.connect(master);
-      voices.set(pad.id, voice);
+      voices.set(id, voice);
       const started = () => {
         voice.started = true;
         refresh();
@@ -258,8 +309,8 @@ export function mountDeck(root, connect, audioRunning) {
         }
       };
       const finish = () => {
-        if (voices.get(pad.id) !== voice) return;
-        voices.delete(pad.id);
+        if (voices.get(id) !== voice) return;
+        voices.delete(id);
         voice.out.disconnect();
         refresh();
       };
@@ -270,31 +321,31 @@ export function mountDeck(root, connect, audioRunning) {
       } else {
         try {
           const buffer = await load(pad);
-          if (voices.get(pad.id) !== voice) return;
+          if (voices.get(id) !== voice) return;
           const source = (voice.source = audio.createBufferSource());
           source.buffer = buffer;
           source.onended = finish;
           source.connect(voice.out);
-          source.start();
+          source.start(when ?? 0);
           started();
         } catch (error) {
-          if (voices.get(pad.id) !== voice) return;
+          if (voices.get(id) !== voice) return;
           finish();
           buffers.delete(pad.id);
           throw error;
         }
       }
       if (preview) feedback.textContent = pad.title + ' · Soundboard volume ' + volume.value + '%';
-      else if (!deck.open && !fallback) feedback.textContent = pad.title;
+      else if (!deck.open && !fallback && when === undefined) feedback.textContent = pad.title;
     } catch {
       if (ticket !== epoch || muted || (preview && pad !== win)) return;
       feedback.textContent = 'Couldn’t play ' + pad.title + '. Tap to retry.';
       fallback?.();
     }
   }
-  function trigger(i) {
+  function trigger(i, soft = false) {
     select(current[i]);
-    void play(selected);
+    void play(selected, { index: i, level: soft && groove ? .45 : 1 });
   }
   function open() {
     deck.showModal();
@@ -304,8 +355,15 @@ export function mountDeck(root, connect, audioRunning) {
       selected,
     );
   }
+  get('drums').onclick = () => {
+    bank('Boom Bap');
+    keys[0].focus({ preventScroll: true });
+  };
   for (const button of root.querySelectorAll('[data-open-deck]')) button.onclick = open;
-  for (const picker of pickers) picker.onchange = () => bank(picker.value);
+  for (const picker of pickers) picker.onchange = () => {
+    bank(picker.value);
+    if (groove) (deck.open ? keys : pads)[0].focus({ preventScroll: true });
+  };
   for (const button of root.querySelectorAll('[data-bank-step]')) button.onclick = () => {
     const names = Object.keys(banks);
     const next = names.indexOf(pickers[0].value) + Number(button.dataset.bankStep);
@@ -332,7 +390,7 @@ export function mountDeck(root, connect, audioRunning) {
   keys.forEach(bindPad);
   pads.forEach(bindPad);
   get('quick-random').onclick = get('random-pad').onclick = () =>
-    trigger((current.indexOf(selected) + 1 + Math.floor(Math.random() * 7)) % 8);
+    trigger((current.indexOf(selected) + 1 + Math.floor(Math.random() * (current.length - 1))) % current.length);
   get('quick-cut').onclick = get('cut').onclick = stop;
   get('quick-mute').onclick = get('deck-mute').onclick = () => get('sound').click();
   function describeWin() {
@@ -366,16 +424,23 @@ export function mountDeck(root, connect, audioRunning) {
       field.select();
     }
   };
-  quick.onkeydown = deck.onkeydown = (event) => {
-    if (event.isComposing || event.target.isContentEditable || event.target.matches('input, textarea, select') || event.metaKey || event.altKey || event.ctrlKey || event.repeat) return;
-    const index = event.key.length === 1 ? padKeys.indexOf(event.key.toUpperCase()) : -1;
-    if (index >= 0) {
+  // Safari doesn't always focus clicked buttons. Keep the visible kit armed
+  // after contact, without hijacking typing elsewhere on the wheel.
+  let armed = false;
+  document.addEventListener('pointerdown', event => { armed = quick.contains(event.target); });
+  document.addEventListener('keydown', (event) => {
+    if (!deck.open && !quick.contains(event.target) &&
+        !(armed && groove && event.target === document.body)) return;
+    if (event.isComposing || event.target.isContentEditable || event.target.matches('input:not([data-swing]), textarea, select') || event.metaKey || event.altKey || event.ctrlKey || event.repeat) return;
+    const physical = event.code === 'Semicolon' ? ';' : /^Key[A-Z]$/.test(event.code) ? event.code.slice(3) : '';
+    const index = physical ? padKeys.indexOf(physical) : event.key.length === 1 ? padKeys.indexOf(event.key.toUpperCase()) : -1;
+    if (index >= 0 && index < current.length) {
       event.preventDefault();
-      trigger(index);
+      trigger(index, event.shiftKey);
     }
     if (/^[1-8]$/.test(event.key)) trigger(Number(event.key) - 1);
     if (event.key === '0') stop();
-  };
+  });
   deck.addEventListener('close', () => {
     stop();
     if (linked) {

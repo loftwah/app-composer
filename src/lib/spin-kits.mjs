@@ -1,0 +1,51 @@
+// Root Hz, decay, drive, metal brightness, tempo and sixteenth swing.
+export const kits = {
+  'Jazz Club': [null, null, null, null, 104, 0.32],
+  'Tape Room': [null, null, null, null, 86, 0.21],
+  Carnival: [null, null, null, null, 122, 0.1],
+  Stomp: [null, null, null, null, 98, 0.08],
+  'Boom Bap': [65, 0.83, 2, 0.65, 92, 0.16],
+  Trap: [44, 1.35, 1.4, 1, 140, 0],
+  'Acid House': [55, 0.98, 2.4, 0.95, 124, 0.09],
+  Warehouse: [49, 1.28, 5, 0.78, 135, 0],
+  Jungle: [73, 0.7, 2.7, 1.14, 168, 0.06],
+  'Dusty Vinyl': [58, 0.78, 1.65, 0.39, 82, 0.23],
+  'Miami Bass': [41, 1.65, 1.45, 1.2, 128, 0.05],
+  'UK Garage': [62, 0.73, 1.25, 0.91, 132, 0.27],
+  'Bit Crush': [82, 0.56, 3, 0.6, 115, 0],
+  'Dub Space': [46, 1.48, 1.15, 0.47, 74, 0.15],
+  'Neon Disco': [69, 1.06, 1.85, 1.3, 118, 0.07],
+  Hardcore: [52, 1.1, 9, 1.08, 178, 0],
+};
+const names = [
+  'Kick',
+  'Snare',
+  'Hi-hat',
+  'Open hat',
+  'Clap',
+  'Rim',
+  'Sub',
+  'Crash',
+  'High tom',
+  'Mid tom',
+  'Floor tom',
+  'Shaker',
+  'Clave',
+  'Bell',
+  'Ride',
+  'Zap',
+];
+const lengths = [510, 310, 82, 480, 295, 135, 920, 1150, 280, 350, 450, 129, 112, 415, 730, 320];
+export function kitPads(kit, samples = []) {
+  const [, decay] = kits[kit];
+  return names.map(
+    (title, drum) =>
+      samples[drum] ?? {
+        id: kit.toLowerCase().replaceAll(' ', '-') + '-' + drum,
+        kit,
+        drum,
+        title,
+        ms: Math.max(65, Math.round(lengths[drum] * decay)),
+      },
+  );
+}

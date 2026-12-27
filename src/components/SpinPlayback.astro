@@ -1,4 +1,5 @@
 ---
+import { kits } from '../lib/spin-kits.mjs';
 interface Props { banks: string[] }
 const { banks } = Astro.props;
 import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/astro';
@@ -11,13 +12,67 @@ import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/as
     </select>
     <button type="button" data-bank-step="1" aria-label="Next sound bank"><ChevronRight size={19}/></button>
   </div>
-  <div role="group" aria-label="Pad playback">
+  <div data-fx role="group" aria-label="Pad playback">
     <button type="button" data-mode="layer" aria-pressed="true" title="Play sounds together"><Layers size={16}/>Layer</button>
     <button type="button" data-mode="cut" aria-pressed="false" title="Each hit stops the previous sound"><Scissors size={16}/>Cut</button>
   </div>
   <button type="button" data-beat hidden aria-pressed="false"><Repeat2 size={16}/><span></span></button>
 </div>
+<div class="recorder" data-recorder hidden>
+  <div class="preset">
+    <img src="/spin-brand/loftwahfm.webp" alt="LoftwahFM" width="320" height="83"/>
+    <select data-pattern aria-label="Groove pattern">
+      {Object.keys(kits).map(name => <option value={name}>{name} groove</option>)}
+    </select>
+    <label>Swing <input type="range" data-swing min="50" max="75" step="1"/><span data-swing-value></span></label>
+  </div>
+  <div class="drum-controls">
+    <button type="button" data-record>● Record</button>
+    <button type="button" data-loop>Loop</button>
+    <button type="button" data-undo-take>Undo</button>
+    <label><input type="number" data-tempo min="60" max="200" aria-label="Tempo in beats per minute"/> BPM</label>
+  </div>
+  <div class="meter" aria-hidden="true">{Array.from({length:32},()=> <i/> )}</div>
+  <span data-loop-status role="status"></span>
+</div>
 <style>
+  .playback div[hidden],.recorder[hidden] {display:none}
+  :global(.deck) .playback .bank-picker {display:flex;min-width:0}
+  .bank-picker select[data-bank-picker] {background:#61f9ed;color:#180731;border-radius:10px;font:inherit;font-weight:750;padding:6px;min-width:0;max-width:160px;height:44px;color-scheme:light}
+  .preset {display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .preset img {width:110px;height:auto}
+  .preset select[data-pattern] {background:#29184e;color:white;border:1px solid #ffffff55;border-radius:9px;height:38px;min-width:0;padding:4px;font:inherit;font-weight:750}
+  .preset label {display:flex;align-items:center;gap:5px;margin-left:auto}
+  .preset label input[data-swing] {width:105px;accent-color:#61f9ed}
+  .preset label span {min-width:4ch;font-variant-numeric:tabular-nums}
+  @media(max-width:560px) {
+    .preset {flex-wrap:wrap;gap:3px 8px}
+    .preset img {width:94px}
+    .preset select[data-pattern] {flex:1;font-size:16px}
+    .preset label {width:100%}
+    .preset label input[data-swing] {flex:1;height:25px}
+  }
+  .recorder {margin:8px 0;color:#e4d9ff;font-size:.82rem}
+  .drum-controls,.meter {display:flex;align-items:center;gap:5px}
+  .recorder .drum-controls button {background:#ffffff17;color:white;min-height:40px;font:inherit;font-weight:750;border:none;border-radius:9px;padding:5px 10px;cursor:pointer}
+  .recorder button:disabled {opacity:.5}
+  .recorder .drum-controls button[data-record] {color:#ff92b5}
+  .recorder button[data-record][aria-pressed=true] {background:#ff7096;color:#170832}
+  .recorder button[data-loop][aria-pressed=true] {background:#c3ff44;color:#170832}
+  .drum-controls label {margin-left:auto;white-space:nowrap}
+  .recorder .drum-controls input[data-tempo] {width:66px;padding:3px;background:#120729!important;color:white;border:1px solid #ffffff55;border-radius:7px;font:700 16px monospace;height:38px}
+  .meter {gap:2px;margin:7px 0}
+  .meter i {height:7px;background:#ffffff24;flex:1;border-radius:2px}
+  .meter i:nth-child(4n+1) {margin-left:2px;background:#ffffff55}
+  .meter i[data-preset-hit] {background:#ba8bff}
+  .meter i[data-hit] {background:#61f9ed}
+  .meter i[data-now] {background:#ffbd34}
+  @media(max-width:420px) {
+    .recorder .drum-controls button {padding:3px 5px;font-size:.75rem}
+    .drum-controls {gap:3px}
+    .recorder .drum-controls input[data-tempo] {width:48px}
+  }
+
   .playback, .playback div {display:flex;align-items:center;gap:5px}
   .playback {justify-content:space-between;margin-top:10px}
   .playback div {border-radius:12px;background:#0c0629;padding:3px;gap:2px}
@@ -64,4 +119,7 @@ import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/as
   @media(max-width:389px) {
     .playback .bank-picker button[data-bank-step] {display:none}
   }
+  .recorder label,.recorder input,.recorder select {margin-block:0}
+  .recorder label input[data-swing] {padding:0}
+  .recorder .drum-controls button[aria-pressed=true] {color:#170832}
 </style>
