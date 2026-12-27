@@ -1,0 +1,70 @@
+[
+  {
+    "id": "cloudflare-cost-audit-cover",
+    "title": "Cloudflare Cost Audit · The bill",
+    "project": "cloudflare-cost-audit",
+    "visibility": "public",
+    "reuse": "unconfirmed",
+    "credit": "Loftwah",
+    "kind": "project artwork",
+    "alt": "Cloudflare Cost Audit. A raccoon in a pinstripe suit grabs a receipt streaming from a cloud.",
+    "description": "Comic cover for the read-only Cloudflare Cost Audit skill and Python CLI. The old gallery still had an audience. The crawlers followed the redirect.",
+    "caption": "The old gallery still had an audience. The crawlers followed the redirect.",
+    "tags": [
+      "cloudflare-cost-audit",
+      "cloudflare",
+      "developer tools"
+    ],
+    "use": "social",
+    "stage": "share poster",
+    "reviewedAt": "2026-12-27",
+    "projectUrl": "https://composer.loftwah.com/articles/cloudflare-cost-audit",
+    "previewUrl": "https://composer.loftwah.com/campaign/cloudflare-cost-audit/cover.jpg",
+    "thumbnailUrl": "https://composer.loftwah.com/campaign/cloudflare-cost-audit/cover.webp",
+    "thumbnailWidth": 480,
+    "thumbnailHeight": 252,
+    "original": {
+      "url": "https://composer.loftwah.com/campaign/cloudflare-cost-audit/cover.jpg",
+      "label": "Original",
+      "width": 1200,
+      "height": 630,
+      "sha256": "3f93fa4162fbe5b062e16976475d7755fa4ecb5c33654df2d4d13188cfaa7bed",
+      "version": "20261227-cover"
+    },
+    "formats": []
+  },
+  {
+    "id": "cloudflare-cost-audit-square",
+    "title": "Cloudflare Cost Audit · The crawler",
+    "project": "cloudflare-cost-audit",
+    "visibility": "public",
+    "reuse": "unconfirmed",
+    "credit": "Loftwah",
+    "kind": "project artwork",
+    "alt": "Cloudflare Cost Audit. A raccoon spots a tiny robot spider on a receipt through a magnifying glass.",
+    "description": "Comic cover for the read-only Cloudflare Cost Audit skill and Python CLI. Which Worker picked up the tab? Follow the old link all the way to the new page.",
+    "caption": "Which Worker picked up the tab? Follow the old link all the way to the new page.",
+    "tags": [
+      "cloudflare-cost-audit",
+      "cloudflare",
+      "developer tools"
+    ],
+    "use": "social",
+    "stage": "share poster",
+    "reviewedAt": "2026-12-27",
+    "projectUrl": "https://composer.loftwah.com/articles/cloudflare-cost-audit",
+    "previewUrl": "https://composer.loftwah.com/campaign/cloudflare-cost-audit/square.jpg",
+    "thumbnailUrl": "https://composer.loftwah.com/campaign/cloudflare-cost-audit/square.webp",
+    "thumbnailWidth": 480,
+    "thumbnailHeight": 480,
+    "original": {
+      "url": "https://composer.loftwah.com/campaign/cloudflare-cost-audit/square.jpg",
+      "label": "Original",
+      "width": 1080,
+      "height": 1080,
+      "sha256": "7e452b0de06074fff2e31b41055623f8d1f3cc6a699c6a0e4d3654831ddcfe85",
+      "version": "20261227-square"
+    },
+    "formats": []
+  }
+]

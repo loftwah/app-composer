@@ -9,6 +9,7 @@ interface Props {
   overview: ReaderPath;
   developer: ReaderPath;
   prompt: string;
+  promptIntro?: string;
 }
 
 const { overview, developer, prompt } = Astro.props;
@@ -26,7 +27,7 @@ const { overview, developer, prompt } = Astro.props;
   </div>
   <div class="reader-path" id="article-agent-prompt">
     <h3>Using a coding agent</h3>
-    <p>Ask it to replay the example in a fresh folder and show you what failed and why.</p>
+    <p>{Astro.props.promptIntro ?? "Ask it to replay the example in a fresh folder and show you what failed and why."}</p>
     <details>
       <summary>Read the agent prompt</summary>
       <pre tabindex="0" data-reader-prompt>{prompt.trim()}</pre>

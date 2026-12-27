@@ -3,6 +3,7 @@
 // can only resolve its own public image origin. Downloads and Calendar bind
 // the catalogue revision and the image bytes without using credentials.
 import { z } from "zod";
+import costAuditShare from "./cloudflare-cost-audit-share.json" with { type: "json" };
 import tinnitusLabShare from "./tinnitus-lab-share.json" with { type: "json" };
 import computerClub from "./computer-club-share-20261122.json" with { type: "json" };
 import workshopShare from "./workshop-share-20261122.json" with { type: "json" };
@@ -40,6 +41,7 @@ interface ComposerShareRecord {
 }
 
 const nativeCollections = new Map<string, readonly ComposerShareRecord[]>([
+  ["cloudflare-cost-audit", costAuditShare],
   ["it-kept-working", itKeptWorking],
   ["maestro-brand", maestroBrand],
   ["tinnitus-lab", tinnitusLabShare],

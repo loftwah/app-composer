@@ -14,6 +14,7 @@ export const publicPagePaths = Object.freeze([
   '/cloudflare', '/pitch', '/pitch/vision', '/pitch/briefing', '/pitch/briefing/film',
   '/launch-kit', '/paperwork', '/init/paperwork', '/platform', '/platform/demo', '/plugin-trust', '/incident-replay', '/migration-example', '/wordpress-plugins',
   '/media-studio', '/media-studio/films', '/media-studio/tutorial', '/media-studio/direct', '/launcher',
+  '/articles/cloudflare-cost-audit',
   '/talk-to-loftwah', '/articles/i-gave-my-ai-voice-a-job',
   '/widgets', '/opportunities', '/maestro-academy/',
 ]);

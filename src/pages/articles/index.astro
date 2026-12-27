@@ -14,6 +14,7 @@ import { frontmatter as releaseArt } from "./picking-release-art.md";
 import { frontmatter as rehearsal } from "./cloudflare-app-rehearsal.md";
 import { frontmatter as original } from "./workers-ai-to-original.md";
 import { frontmatter as nanochatPufferfish } from "./nanochat-pufferfish.md";
+import { frontmatter as costAudit } from "./cloudflare-cost-audit.md";
 import { frontmatter as voiceAgent } from "./i-gave-my-ai-voice-a-job.md";
 
 import { frontmatter as tinnitus } from "./tinnitus-lab.md";
@@ -33,6 +34,7 @@ import { tekz } from "../../lib/tekz.mjs";
 import { pottery, greeting, offlinePaper, postcard } from "../../lib/build-articles";
 import { portStudy } from "../../lib/port-study";
 const articles = [
+  { frontmatter: costAudit as ArticleSummary, href: "/articles/cloudflare-cost-audit" },
   { frontmatter: voiceAgent as ArticleSummary, href: "/articles/i-gave-my-ai-voice-a-job" },
   { frontmatter: pottery, href: "/articles/first-build-brief" },
   { frontmatter: greeting, href: "/articles/agent-and-app" },
