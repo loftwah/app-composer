@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  compareRoute,
+  timings,
+  safeguards,
+} from "../src/lib/migration-pair.mjs";
+const source = "100 300\n120 310\n90 250";
+const base = {
+  source,
+  candidate: source,
+  first: 130,
+  total: 320,
+  checks: Object.fromEntries(safeguards.map(([id]) => [id, "yes"])),
+};
+test("nearest rank for a cold outlier and a long run", () => {
+  assert.deepEqual(timings(source).first, { p50: 100, p95: 120, max: 120 });
+  assert.deepEqual(
+    timings(Array.from({ length: 100 }, (_, i) => i + 1 + ",110").join("\n"))
+      .first,
+    { p50: 50, p95: 95, max: 100 },
+  );
+  for (const bad of [
+    "1",
+    "0 2",
+    "100 10",
+    "1 NaN",
+    "-2 4",
+    "1 2 3",
+    "1e9 2",
+    "1 2\n".repeat(1001),
+  ])
+    assert.throws(() => timings(bad));
+});
+test("refuse unpaired measurements and missing or inconsistent budgets", () => {
+  assert.deepEqual(compareRoute(base).reasons, []);
+  for (const diff of [
+    { first: "" },
+    { total: 0 },
+    { total: 50 },
+    { candidate: "" },
+    { candidate: "1 2" },
+    { source: "a b" },
+    { source: "1 2\n1 2", candidate: "1 2\n1 2" },
+  ])
+    assert(compareRoute({ ...base, ...diff }).reasons.length);
+});
+test("even matching times cannot excuse a leak, stale withdrawal or missing recovery", () => {
+  for (const [id] of safeguards)
+    for (const value of ["no", "", "yes please", undefined])
+      assert.equal(
+        compareRoute({ ...base, checks: { ...base.checks, [id]: value } })
+          .reasons.length,
+        1,
+      );
+});
+test("catch a slow cold response and regressions inside a generous budget", () => {
+  const candidate = "90 250\n100 300\n920 1200";
+  assert.equal(compareRoute({ ...base, candidate }).reasons.length, 4);
+  assert.equal(
+    compareRoute({ ...base, candidate, first: 1500, total: 1800 }).reasons
+      .length,
+    2,
+  );
+});

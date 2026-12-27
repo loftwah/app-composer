@@ -1,6 +1,6 @@
 ---
 import { ArrowDownToLine, ArrowRight } from '@lucide/astro';
-import { isPrintsHost, printsIcon } from '../lib/prints-site.mjs';
+import { isPrintsHost, printsBoard, printsIcon } from '../lib/prints-site.mjs';
 
 const { quickstart, watch, compare } = Astro.props;
 const printsProduct = isPrintsHost(Astro.url);
@@ -13,10 +13,11 @@ const printsProduct = isPrintsHost(Astro.url);
     <p>Work offline without an account, or connect your Oyster library to browse and export generated work.</p>
     <div class="archive-actions">
       <a class="download" href="#downloads"><ArrowDownToLine size={18} aria-hidden="true" /> Download Prints</a>
-      <a href={quickstart + '#install'}>Desktop quickstart <ArrowRight size={17} aria-hidden="true" /></a>
+      <a href={printsBoard}>Remix the Afterlight storyboard <ArrowRight size={17} aria-hidden="true" /></a>
     </div>
     <div class="archive-links">
-      <a href="#afterlight">Try the browser demo</a>
+      <a href={quickstart + '#install'}>Desktop quickstart</a>
+      <a href="#afterlight">Try the contact sheet</a>
       <a href={quickstart + '#agent'}>Agent quickstart</a>
       <a href={watch}>Watch the artwork walkthrough</a>
     </div>

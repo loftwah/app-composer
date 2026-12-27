@@ -103,10 +103,11 @@ for (const element of document.querySelectorAll('[data-stack-share]')) {
     const report = (message) => { if (status)
         status.textContent = message; };
     let busy = false;
-    const use = async (work) => {
+    const use = async (pending, work) => {
         if (busy)
             return;
         busy = true;
+        report(pending);
         for (const button of [qrButton, copyButton, nativeButton])
             if (button)
                 button.disabled = true;
@@ -125,14 +126,14 @@ for (const element of document.querySelectorAll('[data-stack-share]')) {
     };
     if (qrButton) {
         qrButton.hidden = false;
-        qrButton.addEventListener('click', () => void use(async () => {
+        qrButton.addEventListener('click', () => void use('Preparing the QR code…', async () => {
             save(await stackQrBlob(data.url), `${data.slug}-qr-code.png`);
             report('QR code download requested for the published address.');
         }));
     }
     if (copyButton) {
         copyButton.hidden = false;
-        copyButton.addEventListener('click', () => void use(async () => {
+        copyButton.addEventListener('click', () => void use('Copying the published link…', async () => {
             const url = await shareAddress(data);
             try {
                 await navigator.clipboard.writeText(url);
@@ -151,7 +152,7 @@ for (const element of document.querySelectorAll('[data-stack-share]')) {
     }
     if (typeof navigator.share === 'function' && nativeButton) {
         nativeButton.hidden = false;
-        nativeButton.addEventListener('click', () => void use(async () => {
+        nativeButton.addEventListener('click', () => void use('Opening device sharing…', async () => {
             try {
                 // Start the share sheet in the user gesture; the browser can always
                 // share the publication URL, including when it cannot attach files.

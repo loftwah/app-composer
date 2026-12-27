@@ -392,6 +392,16 @@ export function writeThisOrThatDraftFile(
   return new TextEncoder().encode(text).length <= thisOrThatDraftFileLimit ? text : null;
 }
 
+/** An answer-free copy is also editable in earlier versions. Blank padding
+ * keeps the draft format without ever reading hidden editor rows. */
+export function writeThisOrThatQuiz(questions: readonly ThisOrThatDraftRow[]): string | null {
+  const count = questions.length;
+  if (!isThisOrThatLength(count)) return null;
+  const rows = Array.from({ length: thisOrThatDraftRowCount }, (_, index) =>
+    questions[index] ?? (["", "", ""] as const));
+  return writeThisOrThatDraftFile(rows, count);
+}
+
 /** Read one owned v1 or v2 draft. Bytes are bounded before parsing, the schema
  * and exact three-key shape before content, and every row then uses the same
  * visible-text cleaning and limits as the editor. V1 accepts exactly nine rows
@@ -450,4 +460,53 @@ export function moveThisOrThatCustom<T extends readonly [string, string, string,
   if (from < 0 || from >= count || to < 0 || to >= count) return next;
   [next[from], next[to]] = [next[to], next[from]];
   return next;
+}
+
+/** Accept pairs or prompt + pair, preserving row numbers for correction. */
+export function parseQuestionList(text: string) {
+  const rows: (readonly [string, string, string])[] = [];
+  if (text.length > 8192) return { error: "Paste up to 11 short questions." };
+  for (const [index, line] of text.split(/\r\n?|\n/).entries()) {
+    if (!line.trim()) continue;
+    if (rows.length >= 11) return { error: "Keep up to 11 questions in one set." };
+    const cells = line.split(line.includes("\t") ? "\t" : "|").map(value => value.trim());
+    if (cells.length === 2) cells.unshift("Which would you pick?");
+    const at = `Line ${index + 1}`;
+    if (cells.length !== 3 || cells.some(value => !value))
+      return { error: `${at} needs two options. Separate them with a tab or |.` };
+    if (cells[0].length > customThisOrThatPromptLimit || cells.slice(1).some(value => value.length > customThisOrThatOptionLimit))
+      return { error: `${at} is too long. Allow ${customThisOrThatPromptLimit} characters for the question and ${customThisOrThatOptionLimit} for each choice.` };
+    const read = readThisOrThatCustom([[cells[0], cells[1], cells[2]]], 1);
+    if (!read.questions) return { error: `${at} needs two different readable options.` };
+    rows.push(read.questions[0]);
+  }
+  return rows.length ? { rows } : { error: "Paste a pair of choices to get started." };
+}
+
+// Keep the web address identical for every invitation. Only the visible text
+// below it carries the blank questions, never the answers or a saved draft.
+export function quizMessage(questions: readonly ThisOrThatDraftRow[], origin: string) {
+  const url = new URL(thisOrThatBlankPath + "#open-quiz", origin);
+  return [
+    url.href,
+    `This or That · ${questions.length} · Paste this message to play`,
+    ...questions.map(([prompt, left, right]) => `\n? ${prompt}\nA. ${left}\nB. ${right}`),
+  ].join("\n");
+}
+
+export function readQuizMessage(text: string) {
+  if (text.length > 8192) return null;
+  const lines = text.split(/\r\n?|\n/).map(line => line.trim()).filter(Boolean);
+  if (lines[0]?.endsWith(thisOrThatBlankPath + "#open-quiz")) lines.shift();
+  const count = Number(/^This or That · (5|9|11) · Paste this message to play$/.exec(lines.shift() ?? "")?.[1]);
+  if (!isThisOrThatLength(count) || lines.length !== count * 3) return null;
+  const rows: ThisOrThatDraftRow[] = [];
+  for (let i = 0; i < lines.length; i += 3) {
+    const [prompt, left, right] = lines.slice(i, i + 3);
+    if (!prompt.startsWith("? ") || !left.startsWith("A. ") || !right.startsWith("B. ")) return null;
+    if (prompt.length > customThisOrThatPromptLimit + 2 ||
+        Math.max(left.length, right.length) > customThisOrThatOptionLimit + 3) return null;
+    rows.push([prompt.slice(2), left.slice(3), right.slice(3)]);
+  }
+  return readThisOrThatCustom(rows, count).questions;
 }

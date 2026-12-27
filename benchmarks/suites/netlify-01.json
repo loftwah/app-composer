@@ -1,0 +1,57 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "NETLIFY-01",
+  "name": "Can you change the same event twice?",
+  "description": "Check the comparison plan for a fictional event. Each check removes one piece of evidence at a time. A pass means the rule caught the omission.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "netlify-01",
+      "id": "nl-j01"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j02"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j03"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j04"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j05"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j06"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j07"
+    },
+    {
+      "module": "netlify-01",
+      "id": "nl-j08"
+    }
+  ],
+  "evidence": {
+    "status": "recorded",
+    "file": "benchmarks/results/netlify-01.json",
+    "source": "2c960556736eabba8a4245320d582a1baa6c3728",
+    "recordedAt": "2026-12-26T01:59:56.464Z"
+  },
+  "limits": [
+    "The cases test evidence requirements. Only the Composer handoff has a separate observed rehearsal.",
+    "No Netlify account test, AXIS judging, customer trial or campaign."
+  ]
+}

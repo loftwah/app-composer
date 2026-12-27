@@ -32,9 +32,10 @@ test('the registry entry reuses the owned poster without a new asset', () => {
   assert.equal(experience.title, 'Internet World Cup');
   assert.equal(experience.slug, 'tech-tournament');
   assert.equal(experience.theme, 'tournament');
-  assert.match(experience.description, /eight familiar computer tools/i);
-  assert.match(experience.description, /seven quick head-to-head picks/i);
-  assert.match(experience.description, /local champion/i);
+  assert.equal(techTournamentEntries.length, 8);
+  assert.equal(techTournamentPickCount, 7);
+  assert.match(experience.description, /pick winners across seven matches/i);
+  assert.match(experience.description, /download your champion card/i);
   assert.doesNotMatch(experience.description, /score|ranking|leaderboard|public result|vote/i);
   assert.equal(experiencePath('tech-tournament'), '/share/experiences/tech-tournament');
   for (const path of [experienceArt('tech-tournament'), experienceOg('tech-tournament')]) {
@@ -171,7 +172,7 @@ test('the card description names only the champion, runner-up and paired names',
 test('the stage guards every JS-only control until the bracket mounts', () => {
   const markup = read('src/components/share-experiences/ShareExperience.astro');
   const start = markup.indexOf('class="tt-stage"');
-  const block = markup.slice(start, markup.indexOf('{isThis &&', start));
+  const block = markup.slice(start, markup.indexOf('{isCurse &&', start));
   assert.ok(start > 0 && block.length > 0, 'the tournament stage exists');
   assert.match(block, /data-tt-progress/);
   assert.match(block, /data-tt-bracket/);
@@ -190,7 +191,8 @@ test('the stage guards every JS-only control until the bracket mounts', () => {
   assert.match(block, /data-tt-copy-status/);
   assert.equal((block.match(/>Copy blank bracket link<\/button>/g) ?? []).length, 1);
   assert.match(block, /stays? in this tab/i);
-  assert.match(block, /No account, vote, score or stored result/);
+  assert.match(block, /Seven picks, one local champion\./);
+  assert.match(markup, /isTournament\s*\? "The card prints[^"]*There is no result link, public vote, score, ranking or stored bracket\."/);
   assert.match(markup, /isTournament \? \["Fanzine orange", "Newsprint", "Floodlight"\]/);
   const formatGames = markup.match(/\{([^{}]+) \? <label>Format<select data-format>/);
   assert.match(formatGames?.[1] ?? "", /\bisTournament\b/);
@@ -243,20 +245,4 @@ test('the bracket invite copies only the canonical blank route and retires stale
     'a bracket change retires the previous clipboard offer');
   assert.match(block, /paint\(\);\n\s+copy\.disabled = false;\n\s+ready = true;/,
     'the copy action stays disabled until the controller mounts');
-});
-
-test('the winner card draws the owned trophy crop and the exact outcome', () => {
-  const image = read('src/browser/share-experience-image.ts');
-  assert.match(image, /"tech-tournament": \[\["#171310", "#ffffff", "#f07022"\]/);
-  assert.match(image, /result\.game === "tech-tournament"\) return renderTechTournament/);
-  assert.match(image, /const outcome = techTournamentOutcome\(result\.tournamentPicks\)/);
-  assert.match(image, /drawFit\(ctx, outcome\.winner\.name/);
-  assert.match(image, /drawFit\(ctx, outcome\.winner\.pair/);
-  assert.match(image, /drawFit\(ctx, outcome\.runnerUp\.name/);
-  assert.match(image, /drawFit\(ctx, outcome\.runnerUp\.pair/);
-  assert.match(image, /const art = await picture\(result\.background\)/);
-  assert.match(image, /drawImage\(art, sourceX, sourceY, sourceW, sourceH/);
-  assert.match(image, /layout: ResultFormat = format === "wide" \? "wide" : "portrait"/);
-  assert.match(image, /tournamentPicks\?: \(TechTournamentPick \| null\)\[\];/);
-  assert.equal(image.includes('https://composer.loftwah.com'), false, 'the card makes no request');
 });

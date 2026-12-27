@@ -1,12 +1,12 @@
 // Read-only resource inventory for Composer's native owner experience.
-// It reads only Composer's own D1 records: no Cloudflare API call, no service
-// binding request, no queue, no tag write and no automatic retirement. Where a
-// comparison needs a provider read that did not happen, the answer is unknown.
+// Listing reads Composer D1 only. The separate owner-requested diagnosis
+// checks one connected Guestbook through its existing service binding.
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
 import {
   membership,
+  resolveExistingWorkspace,
   resolveWorkspace,
   requireCapability,
   StackError,
@@ -17,6 +17,7 @@ import {
   launcherWorkspaceHref,
 } from "./launcher-recents.ts";
 import {
+  resourceConnection,
   configurationDigest,
   effectiveGuestbookConfiguration,
 } from "./resource-client.ts";
@@ -33,6 +34,8 @@ import {
   type OperationAction,
   type ResourceObservation,
 } from "./resource-inventory-model.ts";
+
+import { invitationRequest } from "./invitation-report.ts";
 
 const origin = "https://composer.loftwah.com";
 const resourceTarget = origin + "/guestbook";
@@ -198,6 +201,51 @@ export async function manageResourceInventory(ctx: Context, runtime: Runtime) {
     for (const key of url.searchParams.keys())
       if (url.searchParams.getAll(key).length !== 1)
         throw new StackError("INVALID", "Choose each inventory filter once.");
+    const check = invitationRequest.safeParse(ctx.input);
+    if (check.success) {
+      const { workspace, resource } = check.data;
+      const db = runtime.DB;
+      const actor = ctx.user.id;
+      const selected = await resolveExistingWorkspace(db, ctx.user, workspace);
+      if (selected.role !== "owner")
+        throw new StackError(
+          "FORBIDDEN",
+          "Only a current workspace owner can check the invitation.",
+          403,
+        );
+      const owned = () =>
+        db
+          .prepare(
+            "SELECT id FROM creator_app_resources WHERE id=? AND workspace_id=? AND app='guestbook' AND account_id=? AND environment=? AND target=? AND state='ready'",
+          )
+          .bind(
+            resource,
+            workspace,
+            runtime.RESOURCE_ACCOUNT_ID,
+            runtime.RESOURCE_ENVIRONMENT,
+            resourceTarget,
+          )
+          .first();
+      if (!(await owned()))
+        throw new StackError(
+          "FORBIDDEN",
+          "Choose a connected Guestbook in this workspace.",
+          403,
+        );
+      const report = await resourceConnection(runtime, workspace).diagnose(
+        resource,
+      );
+      if (
+        !(await owned()) ||
+        (await membership(db, workspace, actor)) !== "owner"
+      )
+        throw new StackError(
+          "FORBIDDEN",
+          "Owner access changed. Reopen App resources.",
+          403,
+        );
+      return { ok: true as const, report };
+    }
     const input = inputSchema.parse(ctx.input),
       db = runtime.DB,
       user = ctx.user;
@@ -462,7 +510,8 @@ export async function readResourceInventory(
     resources,
     atLimit: rows.results.length >= RESOURCE_LIMIT,
     bindingsAndOperationsComplete:
-      bindings.results.length < BINDING_LIMIT && operations.results.length < OPERATION_LIMIT,
+      bindings.results.length < BINDING_LIMIT &&
+      operations.results.length < OPERATION_LIMIT,
   };
 }
 function instanceLabel(binding: BindingRow) {

@@ -1,0 +1,34 @@
+{
+  "started": "2026-12-20T06:05:47.985Z",
+  "node": "v26.14.0",
+  "identity": "45670b66a4967f02f920f5b09aee13722b56758828140302614589e39db9cdde",
+  "rows": [
+    {
+      "attempt": 1,
+      "healthMs": 10.064,
+      "saveMs": 0.14,
+      "listMs": 201.015,
+      "eligible": 1,
+      "status": 200,
+      "controls": "passed"
+    },
+    {
+      "attempt": 2,
+      "healthMs": 0.181,
+      "saveMs": 0.102,
+      "listMs": 238.696,
+      "eligible": 1,
+      "status": 200,
+      "controls": "passed"
+    },
+    {
+      "attempt": 3,
+      "healthMs": 0.159,
+      "saveMs": 0.54,
+      "listMs": 217.756,
+      "eligible": 1,
+      "status": 200,
+      "controls": "passed"
+    }
+  ]
+}

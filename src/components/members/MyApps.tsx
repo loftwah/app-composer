@@ -1,3 +1,9 @@
+import {
+  Check as CheckIcon,
+  ChevronRight as ChevronRightIcon,
+  Plus as PlusIcon,
+  RefreshCw as RefreshCwIcon,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   memberCall,
@@ -36,7 +42,7 @@ export default function MyApps() {
   const [profileUnavailable, setProfileUnavailable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [status, setStatus] = useState("Checking your EmDash session…");
+  const [status, setStatus] = useState<string>();
   const [view, setView] = useState("profile");
   const pending = useRef(false),
     generation = useRef(0),
@@ -353,6 +359,7 @@ export default function MyApps() {
         g.resource === snapshot?.resource &&
         g.action === action,
     );
+  const opening = status === undefined && !error;
   return (
     <div className="member-workbench">
       <div className="member-heading">
@@ -373,10 +380,10 @@ export default function MyApps() {
           {error}
         </p>
       )}
-      <p role="status" aria-live="polite">
-        {status}
+      <p role="status" aria-live="polite" data-skeleton={opening ? "rows" : undefined}>
+        {opening ? "Checking your EmDash session…" : status}
       </p>
-      {!account && (
+      {!account && !opening && (
         <div className="member-invitation">
           <p>
             You need an invitation from a workspace owner to use the private
@@ -388,14 +395,14 @@ export default function MyApps() {
           </p>
           <p>
             <a className="button" href="/_emdash/admin/login?redirect=/me">
-              Invited sign-in with EmDash
+              Invited sign-in with EmDash <ChevronRightIcon size={16} aria-hidden="true" />
             </a>
           </p>
         </div>
       )}
       <div className="member-actions">
         <button disabled={busy} onClick={() => void execute(() => load())}>
-          Refresh my access
+          <RefreshCwIcon size={16} aria-hidden="true" /> Refresh my access
         </button>
         {account?.operator && (
           <a href="/_emdash/admin">Operator administration</a>
@@ -456,7 +463,7 @@ export default function MyApps() {
                 });
               }}
             >
-              Accept workspace invitation
+              <CheckIcon size={16} aria-hidden="true" /> Accept workspace invitation
             </button>
           </section>
         ))}
@@ -548,7 +555,7 @@ export default function MyApps() {
               disabled={busy}
               onClick={() => void execute(() => load(selected, true))}
             >
-              Try loading the profile again
+              <RefreshCwIcon size={16} aria-hidden="true" /> Try loading the profile again
             </button>
           </section>
         ) : (
@@ -566,7 +573,7 @@ export default function MyApps() {
                   g.action === "create",
               ) ? (
                 <button disabled={busy} onClick={() => void act("create")}>
-                  Create my profile
+                  <PlusIcon size={16} aria-hidden="true" /> Create my profile
                 </button>
               ) : (
                 <p>

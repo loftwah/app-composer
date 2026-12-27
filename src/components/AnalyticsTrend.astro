@@ -25,6 +25,7 @@ interface Props {
   caption?: string;
   hidden?: boolean;
   showTotal?: boolean;
+  segments?: {color: string; points: ActivityDay[]}[];
 }
 const {
   metric,
@@ -42,6 +43,7 @@ const {
   caption,
   hidden = false,
   showTotal = true,
+  segments = [],
 } = Astro.props;
 const available = days.filter((day) => day.value !== null);
 const missing = days.length - available.length;
@@ -66,7 +68,7 @@ const top = height * 0.1;
 const baseline = height * 0.9;
 const plot = baseline - top;
 const step = width / Math.max(1, days.length);
-const barWidth = Math.max(2, Math.min(28, step * 0.62));
+const barWidth = Math.max(2, Math.min(showTotal ? 28 : 78, step * 0.68));
 const where =
   surface === "standalone"
     ? "standalone apps"
@@ -120,6 +122,12 @@ const yFor = (day: ActivityDay) =>
         {days.map((day, index) => {
           const x = index * step;
           const barTop = yFor(day);
+          let offset = baseline;
+          const slices = segments.map(({color, points}) => {
+            const h = plot * (points[index]?.value ?? 0) / ceiling;
+            offset -= h;
+            return {color, h, y: offset};
+          });
           const partial = day.partial || day.current;
           const markerY = day.value === null ? baseline + 10 : day.value === 0 ? baseline - 8 : barTop - 6;
           return (
@@ -135,6 +143,8 @@ const yFor = (day: ActivityDay) =>
               }}
               data-day-index={index}
               data-day-date={day.date}
+              data-count={day.value}
+              data-short={dateLabel(day.date)}
               data-day-value={dayValueLabel(day)}
               data-day-state={dayState(day)}
               data-day-long={longDateLabel(day.date)}
@@ -151,6 +161,8 @@ const yFor = (day: ActivityDay) =>
                 />
               ) : day.value === 0 ? (
                 <circle cx={x + step / 2} cy={baseline} r="3" class="trend-zero" />
+              ) : slices.length && Math.abs(offset - barTop) < 0.001 ? (
+                slices.map(({color,h,y}) => <rect x={x + (step - barWidth) / 2} y={y} width={barWidth} height={h} fill={color}/>)
               ) : (
                 <rect
                   x={x + (step - barWidth) / 2}

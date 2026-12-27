@@ -1,0 +1,138 @@
+---
+import {bookSource,bookFields} from '../lib/guestbook-remix';
+import {Download, BookOpen} from '@lucide/astro';
+const options = (key:string) => bookFields.find(field => field.key === key)!.choices;
+const tree = bookSource.repository+'/tree/'+bookSource.commit;
+---
+<section class="section" id="remix" aria-labelledby="remix-title">
+ <h2 id="remix-title">Make your own visitor book</h2>
+ <p>Try the night market or open a saved stack from <a href="/_emdash/admin/plugins/composer-stacks/stacks">Creator stacks</a> using <strong>Export JSON</strong>. Only this tab reads the file. Your original stays as it was.</p>
+ <div class="spread">
+  <form id="book-form">
+   <label>Open a stack or a saved copy<input type="file" id="book-file" accept=".json,application/json" /></label>
+   <label id="book-choice" hidden>Visitor book<select id="book-select"></select></label>
+   <p id="book-status" role="status">Fictional example. Change the title to see it on the cover.</p>
+   <label>Title<input name="title" required maxlength="80" value="After dark at the market" /></label>
+   <label>Introduction<textarea name="intro" rows="3" maxlength="240">Which stall would you come back for next Friday?</textarea></label>
+   <div class="options">
+    <label>Theme<select name="theme">{options('theme').map(o=><option value={o.value} selected={o.value==='midnight'}>{o.label}</option>)}</select></label>
+    <label>Photos<select name="layout">{options('layout').map(o=><option value={o.value}>{o.label}</option>)}</select></label>
+   </div>
+   <button class="button" id="save-book" type="submit" disabled><Download size={18} aria-hidden="true"/>Save my copy</button>
+   <a href="#book-cover">See the cover</a>
+   <noscript>Enable JavaScript to preview your changes and save a copy.</noscript>
+  </form>
+  <div>
+   <article tabindex="-1" id="book-cover" data-mode="midnight">
+    <div class="stamp"><BookOpen size={29} aria-hidden="true"/><span>Visitor book</span></div>
+    <h3 id="cover-title"></h3>
+    <p id="cover-intro"></p>
+    <span class="caption">Preview · Contributions closed</span>
+   </article>
+   <p class="small">The copy starts empty and closed. It keeps the title, introduction, theme and photo layout. Records, photos, invitations, shared views and access keys stay behind.</p>
+   <p>Keep the JSON file to edit again here. To add it to your workspace, choose <strong>Import a stack file</strong> in Creator stacks. It arrives as a new draft.</p>
+   <details>
+    <summary>Make an independent source copy</summary>
+    <p>Give your coding agent the file and <a href="https://github.com/loftwah/app-composer/blob/main/docs/visitor-book-remix.md">these instructions</a>. It needs the App Composer checkout and the <a href={tree}>reviewed Guestbook source</a>.</p>
+    <p>The local tool creates a new Git repository with your settings and keeps the <a href={bookSource.repository+'/blob/'+bookSource.commit+'/LICENSE'}>MIT licence</a>. It records the original revision <code>{bookSource.commit.slice(0,12)}</code> and reports your new commit. No hosting account is connected.</p>
+    <p>For an online version, review your own artwork, database, private media storage and publishing permissions first. <a href="/init?start=guestbook">Plan a new installation</a>.</p>
+   </details>
+  </div>
+ </div>
+</section>
+<script>
+ import {bookEdition,readBooks} from '../lib/guestbook-remix';
+ const form=document.querySelector<HTMLFormElement>('#book-form')!;
+ const file=document.querySelector<HTMLInputElement>('#book-file')!;
+ const status=document.querySelector<HTMLElement>('#book-status')!;
+ const save=document.querySelector<HTMLButtonElement>('#save-book')!;
+ const select=document.querySelector<HTMLSelectElement>('#book-select')!;
+ const choice=document.querySelector<HTMLElement>('#book-choice')!;
+ const field=(key:string)=>form.elements.namedItem(key) as HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement;
+ const settings=()=>Object.fromEntries(['title','intro','theme','layout'].map(key=>[key,field(key).value]));
+ let books:ReturnType<typeof readBooks>=[];
+ let current='',revision=0,dirty=false;
+ function preview(){
+  document.querySelector('#cover-title')!.textContent=field('title').value.trim()||'Untitled';
+  document.querySelector('#cover-intro')!.textContent=field('intro').value;
+  document.querySelector<HTMLElement>('#book-cover')!.dataset.mode=field('theme').value;
+  save.disabled=!field('title').value.trim();
+ }
+ function apply(book:ReturnType<typeof readBooks>[number]) {
+  current=book.id;
+  select.value=current;
+  for(const [key,value] of Object.entries(book.settings)) field(key).value=value;
+  dirty=false;
+  revision++;
+  preview();
+  status.textContent='Opened '+book.label+'. Contributions in this copy start closed.';
+ }
+ function replace(){
+  if(!dirty||confirm('Replace your unsaved changes? Cancel to keep editing.'))return true;
+  status.textContent='Your changes are still here.';
+  return false;
+ }
+ form.addEventListener('input',event=>{
+  if(event.target===file||event.target===select)return;
+  dirty=true;
+  revision++;
+  status.textContent='Changes are in this tab. Save a copy to keep them.';
+  preview();
+ });
+ select.onchange=()=>{
+  const book=books.find(entry=>entry.id===select.value);
+  if(book && replace())apply(book);
+  else select.value=current;
+ };
+ file.onchange=async()=>{
+  const source=file.files?.[0];
+  file.value='';
+  if(!source)return;
+  const id=++revision;
+  try{
+   if(source.size>120000)throw Error();
+   const next=readBooks(JSON.parse(await source.text()));
+   if(id!==revision||!replace())return;
+   books=next;
+   select.replaceChildren(...books.map((book,i)=>new Option((i+1)+' · '+book.label,book.id)));
+   choice.hidden=books.length<2;
+   apply(books[0]);
+  }catch{
+   if(id===revision)status.textContent='Your current book is unchanged. Choose a fresh export with its own visitor book and matching app versions, up to 120 KB.';
+  }
+ };
+ form.onsubmit=event=>{
+  event.preventDefault();
+  try{
+   revision++;
+   const payload=bookEdition(settings());
+   const link=document.createElement('a');
+   link.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}));
+   link.download='visitor-book.stack.json';
+   link.click();
+   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+   status.textContent='Check Downloads for visitor-book.stack.json. Reopen it here to continue. Nothing was published.';
+  }catch{status.textContent='Check your title and introduction before saving.';}
+ };
+ preview();
+</script>
+<style>
+ #remix{scroll-margin-top:6rem;overflow-wrap:anywhere}
+ .spread,.options,form,label{display:grid;gap:1rem;min-width:0}
+ .spread{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,4vw,4rem);align-items:start;margin-top:2rem}
+ .spread>div{min-width:0}
+ form p{margin:0;line-height:1.45;font-size:.94rem}
+ label{gap:.4rem;font-weight:600}
+ label[hidden]{display:none}
+ input,textarea,select{width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:0;padding:.7rem;border-radius:.7rem;border:1px solid color-mix(in srgb,currentColor 38%,transparent);background:var(--color-surface);color:inherit;font:inherit;font-weight:400}
+ .options{grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr))}
+ button{justify-self:start}
+ article{scroll-margin-top:6rem;padding:clamp(1.3rem,4vw,3rem);border-radius:1.4rem;background:#e1f8f3;color:#102438;box-shadow:inset 10px 0 #008579}
+ article[data-mode=midnight]{background:#191e49;color:#fafaff;box-shadow:inset 10px 0 #ff734c}
+ .stamp,.caption{font:700 .82rem/1.5 monospace;text-transform:uppercase;letter-spacing:.08em}
+ .stamp{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+ h3{font-size:clamp(2rem,4vw,3.65rem);line-height:1.05;letter-spacing:-.04em;margin:2rem 0 1rem;color:inherit}
+ article p{color:inherit;white-space:pre-wrap;margin-bottom:2rem}
+ summary{font-weight:650;cursor:pointer;padding-block:.8rem}
+ @media(max-width:760px){.spread{grid-template-columns:minmax(0,1fr)}}
+</style>

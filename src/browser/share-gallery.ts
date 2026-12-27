@@ -1,4 +1,4 @@
-import { mountShareWritingDrafts } from "./share-writing-drafts.ts";
+import { markPendingImages } from "./loading-images.ts";
 import type { ShareFeedback } from "../lib/share-feedback.ts";
 import { buildArtworkPackage, readArtworkPackageBytes, type ArtworkPackageInput } from "../lib/share-artwork-package.ts";
 
@@ -68,6 +68,25 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
     copy.addEventListener("click", () => {
       const link = new URL(copy.dataset.galleryCopy!, location.origin).href;
       void copyText(link, linkFallback, "Link copied.", "Copy the selected link.");
+    });
+  }
+
+  const caption = piece.querySelector<HTMLTextAreaElement>('[data-caption]');
+  const copyCaption = piece.querySelector<HTMLButtonElement>('[data-copy-caption]');
+  const captionFallback = piece.querySelector<HTMLTextAreaElement>('[data-caption-fallback]');
+  const captionStatus = piece.querySelector<HTMLElement>('[data-caption-status]');
+  if (caption && copyCaption && captionFallback && captionStatus) {
+    copyCaption.hidden = false;
+    caption.addEventListener('input', () => {
+      captionFallback.hidden = true;
+      captionStatus.textContent = '';
+      copyCaption.disabled = !caption.value.trim();
+    });
+    copyCaption.addEventListener('click', () => {
+      const text = [caption.value.trim(), copyCaption.dataset.credit, copyCaption.dataset.canonical]
+        .filter(Boolean).join('\n\n');
+      captionFallback.hidden = true;
+      void copyText(text, captionFallback, 'Caption copied with credit and link.', 'Copy the selected caption.', captionStatus);
     });
   }
 
@@ -335,8 +354,10 @@ function mountMasonry(grid: HTMLElement) {
       if (width <= 0) return;
       const heights = Array<number>(columns).fill(0);
       grid.dataset.masonry = "";
-      for (const tile of tiles) {
-        tile.style.width = `${width}px`;
+      const wideLead = columns >= 2 && tiles[0]?.hasAttribute("data-lead");
+      for (const [index, tile] of tiles.entries()) {
+        const tileWidth = wideLead && index === 0 ? width * 2 + columnGap : width;
+        tile.style.width = `${tileWidth}px`;
       }
       const tileHeights = tiles.map(
         (tile) => tile.getBoundingClientRect().height,
@@ -346,6 +367,7 @@ function mountMasonry(grid: HTMLElement) {
         tile.style.insetInlineStart = `${column * (width + columnGap)}px`;
         tile.style.top = `${heights[column]}px`;
         heights[column] += tileHeights[index] + rowGap;
+        if (wideLead && index === 0) heights[1] = heights[0];
         if (!watched.has(tile)) {
           watched.add(tile);
           sizes.observe(tile);
@@ -379,7 +401,11 @@ export function mountShareGallery(wall: HTMLElement) {
   const status = wall.querySelector<HTMLElement>("[data-artwork-status]");
   const pages = more?.closest("nav");
   const resize = mountMasonry(grid);
-  if (wall.hasAttribute("data-share-drafts")) mountShareWritingDrafts(grid, resize);
+  if (wall.hasAttribute("data-share-drafts")) {
+    void import("./share-writing-drafts.ts").then(({ mountShareWritingDrafts }) => {
+      if (grid.isConnected) mountShareWritingDrafts(grid, resize);
+    }).catch(() => { /* Private drafts are optional on the public wall. */ });
+  }
   const seen = new Set(
     [...grid.querySelectorAll<HTMLElement>("[data-artwork-id]")].map(
       (tile) => tile.dataset.artworkId,
@@ -407,6 +433,7 @@ export function mountShareGallery(wall: HTMLElement) {
   async function loadBatch() {
     if (!more || more.hidden || !status) return false;
     observer?.unobserve(more);
+    status.dataset.skeleton = "cards";
     status.textContent = "Loading artwork…";
     try {
       const url = more.href;
@@ -431,6 +458,7 @@ export function mountShareGallery(wall: HTMLElement) {
       });
       if (!cards.length) throw Error("No new artwork");
       grid!.append(...cards);
+      for (const card of cards) markPendingImages(card);
       resize();
       if (moveFocus && document.activeElement === more)
         cards[0].querySelector<HTMLAnchorElement>("a")?.focus();
@@ -461,6 +489,8 @@ export function mountShareGallery(wall: HTMLElement) {
       more.dataset.navigate = "";
       pages?.removeAttribute("data-artwork-auto");
       return false;
+    } finally {
+      delete status.dataset.skeleton;
     }
   }
 
@@ -528,7 +558,25 @@ export function mountShareGallery(wall: HTMLElement) {
     const message = document.createElement("p");
     message.setAttribute("role", "status");
     message.textContent = "Loading artwork…";
-    content.replaceChildren(message);
+    message.dataset.skeleton = "detail";
+    // Reuse the tile while the revision-checked detail page is in flight.
+    const thumbnail = link.querySelector<HTMLImageElement>(".gallery-thumbnail img");
+    if (thumbnail) {
+      const preview = thumbnail.cloneNode() as HTMLImageElement;
+      preview.removeAttribute("data-image-pending");
+      preview.loading = "eager";
+      const stage = document.createElement("div");
+      stage.className = "gallery-stage";
+      stage.append(preview);
+      const pending = document.createElement("div");
+      pending.className = "gallery-piece gallery-pending";
+      message.className = "gallery-details";
+      message.textContent = dialog.getAttribute("aria-label") + " · Loading artwork…";
+      pending.append(stage, message);
+      content.replaceChildren(pending);
+    } else {
+      content.replaceChildren(message);
+    }
     try {
       const response = await fetch(link.href, {
         cache: "no-store",
@@ -548,11 +596,13 @@ export function mountShareGallery(wall: HTMLElement) {
       // The full artwork page owns hydration of the private feedback panel.
       piece.querySelector("[data-full-page-owner-feedback]")?.remove();
       content.replaceChildren(piece);
+      markPendingImages(piece);
       mountArtworkActions(piece, request.signal);
       if (feedbackOpener || location.hash === "#artwork-feedback")
         piece.querySelector<HTMLElement>("#artwork-feedback :is(summary, a)")?.focus();
     } catch {
       if (request.signal.aborted) return;
+      delete message.dataset.skeleton;
       message.textContent = "Couldn’t load the preview. ";
       const fallback = document.createElement("a");
       fallback.href = feedbackOpener?.href ?? link.href;

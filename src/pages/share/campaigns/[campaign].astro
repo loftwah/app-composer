@@ -1,5 +1,8 @@
 ---
 import { ArrowLeft, ArrowUpRight, Copy, Download } from '@lucide/astro';
+import {shareXIntentUrl} from '../../../lib/share-x-handoff';
+import XCampaignReview from '../../../components/XCampaignReview.astro';
+import CampaignCodes from '../../../components/CampaignCodes.astro';
 import Base from '../../../layouts/Base.astro';
 import { noindexFor } from '../../../lib/indexing.mjs';
 import { publicPageCanonical } from '../../../lib/public-pages.mjs';
@@ -15,7 +18,7 @@ Astro.response.status = result.status;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
 
-const draft = plan && placement && artwork ? campaignDraft(plan, placement, artwork) : null;
+const draft = plan && placement && artwork ? await campaignDraft(plan, placement, artwork) : null;
 const revision = artwork ? await artworkRevision(artwork) : null;
 const artworkUrl = artwork ? `/share/artwork/${artwork.assetId}` : null;
 const artworkDownload = artwork && revision ? '/api/share-artwork-download?' + new URLSearchParams({
@@ -47,7 +50,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
         <header class="campaign-header">
           <h1>{plan.title}</h1>
           <p>{plan.outcome}</p>
-          <a class="button" href={draft?.link ?? plan.landing.url}>
+          <a class="button" href={plan.landing.url}>
             {plan.action} <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </header>
@@ -79,20 +82,90 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
             </dl>
             {draft ? (
               <div class="campaign-draft">
+                <details data-caption-editor hidden data-credit={artwork.credit} data-link={draft.link}
+                  data-heading={plan.title+' · '+placement.label} data-alt={artwork.alt} data-source={artwork.sourceUrl}>
+                  <summary>Edit the caption</summary>
+                  <label for="campaign-caption">Your words</label>
+                  <textarea id="campaign-caption" rows="4" maxlength="600" autocomplete="off" aria-describedby="campaign-caption-help">{placement.caption}</textarea>
+                  <p id="campaign-caption-help" class="small">The artwork credit and campaign link stay in the draft. Download your edits before leaving this page.</p>
+                  <button type="button" class="secondary" data-reset-caption>Restore original caption</button>
+                </details>
                 <div class="draft-heading">
                   <label for="campaign-draft">Draft for {placement.label}</label>
-                  {draft.limit !== null && <span>{draft.characters} / {draft.limit} characters</span>}
+                  {draft.limit !== null && <span data-caption-count>{draft.characters} / {draft.limit} characters</span>}
                 </div>
                 <textarea id="campaign-draft" rows="6" readonly>{draft.text}</textarea>
                 <div class="campaign-links">
                   <button class="secondary" type="button" data-copy-draft hidden><Copy size={16} aria-hidden="true" /> Copy draft</button>
-                  <a href={textDownload(draft.fileText)} download={draft.fileName}><Download size={16} aria-hidden="true" /> Draft and alt text (TXT)</a>
+                  <a data-draft-file href={textDownload(draft.fileText)} download={draft.fileName}><Download size={16} aria-hidden="true" /> Draft and alt text (TXT)</a>
                 </div>
+                {placement.id === 'x' && <div class="x-handoff">
+                  <label for="campaign-alt">Image alt text</label>
+                  <textarea id="campaign-alt" rows="3" readonly>{artwork.alt}</textarea>
+                  <div class="campaign-links">
+                    <button class="secondary" type="button" data-copy-alt hidden><Copy size={16} aria-hidden="true" /> Copy alt text</button>
+                    <a href={artworkDownload} data-x-save download><Download size={16} aria-hidden="true" /> Save image</a>
+                  </div>
+                  <p data-x-media role="status"></p>
+                  <p>Only the draft text and link go to X. Check the image rights, attach the saved image and add its alt text before posting.</p>
+                  <button class="secondary" type="button" data-x-checked hidden>I checked X and my scheduled posts</button>
+                  <a class="button" data-x-draft data-astro-prefetch="false" href={shareXIntentUrl(draft.text)} target="_blank" rel="noopener noreferrer">Review draft in X <ArrowUpRight size={16} aria-hidden="true" /></a>
+                  <p class="small">You decide whether to post. No X API key or payment is needed here.</p>
+                  <div data-x-recovery hidden data-revision={revision}>
+                    <p role="status" data-x-state></p>
+                    <button type="button" class="secondary" data-x-record>I posted this draft</button>
+                    <label class="x-keep"><input type="checkbox" autocomplete="off" data-x-keep /> Keep my draft and status in this tab</label>
+                    <div data-x-earlier hidden>
+                      <p>A previous draft couldn’t be restored. Download it before clearing this tab’s saved copy. Your current edits stay on this page.</p>
+                      <div class="campaign-links">
+                        <a download="previous-campaign.txt" data-x-previous>Download previous draft (TXT)</a>
+                        <button type="button" class="secondary" data-x-discard>Discard previous draft</button>
+                      </div>
+                    </div>
+                    <p class="small" data-x-storage role="status">Anyone using this tab can read saved edits. Uncheck to clear the saved copy.</p>
+                  </div>
+                  <XCampaignReview link={draft.link} />
+                </div>}
+                <details class="campaign-record" data-campaign-record>
+                  <summary>Check the campaign link</summary>
+                  <p>{placement.label} · Artwork {draft.record.revision.slice(0,12)}</p>
+                  <p>Tags show where you meant to share this artwork. They can’t tell you who followed the link.</p>
+                  {placement.id === 'x' && <p>X is export only. A shorter link won’t publish your draft.</p>}
+                  <div class="draft-heading">
+                    <label for="campaign-direct">Direct link{placement.id !== 'bluesky' && ' · in draft'}</label>
+                    <button type="button" class="secondary" data-copy-direct hidden>Copy direct link</button>
+                  </div>
+                  <textarea id="campaign-direct" rows="6" data-direct-link readonly>{draft.record.direct}</textarea>
+                  <div class="draft-heading">
+                    <label for="campaign-short">Short link{placement.id === 'bluesky' && ' · in draft'}</label>
+                    <button type="button" class="secondary" data-copy-short hidden>Copy short link</button>
+                  </div>
+                  <textarea id="campaign-short" rows="3" data-managed-link readonly>{draft.record.managed}</textarea>
+                  <p class="small">The short link expires when this campaign version is removed.</p>
+                  <label hidden data-check-field>Check an existing link <input type="text" autocomplete="off" spellcheck="false" data-check-campaign maxlength="2048" /></label>
+                  <p role="status" data-campaign-match></p>
+                  <div class="campaign-links">
+                    <a href={draft.record.direct} data-test-placement rel="noreferrer" data-astro-prefetch="false">Test direct link</a>
+                    <a href={draft.record.managed} rel="noreferrer" target="_blank" data-astro-prefetch="false">Test short link <ArrowUpRight size={16} aria-hidden="true" /></a>
+                    <a href={'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(draft.record,null,2))} download={plan.id+'-'+placement.id+'-links.json'} data-link-record>Save links and artwork version (JSON)</a>
+                  </div>
+                  <a href={'/api/share-campaigns/'+plan.id+'/'+placement.id} class="small" data-record-api>Latest link record for agents</a>
+                </details>
+                <details data-reminder data-placement={placement.id} hidden>
+                  <summary>Remind me to review this draft</summary>
+                  <p>Import the file into your calendar for a single reminder. Nothing posts automatically.</p>
+                  <label>Review time in <span data-zone></span><input type="datetime-local" data-review-time /></label>
+                  <label class="include"><input type="checkbox" data-include-draft /> Include my draft and image description</label>
+                  <p class="small">By default the event links to the original campaign. If you include your edits, anyone with access to the event may read them.</p>
+                  <button type="button" class="secondary" data-save-reminder>Download reminder (.ics)</button>
+                  <p role="status" data-reminder-status></p>
+                </details>
                 <p class="copy-status" role="status" data-copy-status></p>
               </div>
             ) : (
               <p>A ready-to-copy draft is unavailable for this channel.</p>
             )}
+            {revision && <CampaignCodes plan={plan} revision={revision} />}
             <div class="campaign-links campaign-sources">
               <a href={textDownload(artwork.alt + '\n')} download={artwork.assetId + '-alt.txt'}>Download image alt text</a>
               {artwork.sourceUrl && <a href={artwork.sourceUrl}>Artwork source <ArrowUpRight size={16} aria-hidden="true" /></a>}
@@ -112,25 +185,248 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
 </Base>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('[data-campaign-kit] [data-copy-draft]');
-  const field = document.querySelector<HTMLTextAreaElement>('#campaign-draft');
-  const status = document.querySelector<HTMLElement>('[data-campaign-kit] [data-copy-status]');
-  if (button && field && status) {
-    button.hidden = false;
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(field.value);
-        status.textContent = 'Draft copied.';
-      } catch {
-        field.focus();
-        field.select();
-        status.textContent = 'Draft selected. Copy the text from here.';
+  import {shareXIntentUrl} from '../../../lib/share-x-handoff';
+  import {blueskyUsage, portfolioBlueskyText, campaignFile} from '../../../lib/share-text';
+  let copyRequest=0;
+  const caption=document.querySelector<HTMLTextAreaElement>('#campaign-caption');
+  if(caption){
+    const editor=document.querySelector<HTMLDetailsElement>('[data-caption-editor]')!;
+    const field=document.querySelector<HTMLTextAreaElement>('#campaign-draft')!;
+    const file=document.querySelector<HTMLAnchorElement>('[data-draft-file]')!;
+    const counter=document.querySelector<HTMLElement>('[data-caption-count]');
+    const intent=document.querySelector<HTMLAnchorElement>('[data-x-draft]');
+    const status=document.querySelector<HTMLElement>('[data-copy-status]')!;
+    const copy=document.querySelector<HTMLButtonElement>('[data-copy-draft]')!;
+    const reset=document.querySelector<HTMLButtonElement>('[data-reset-caption]')!;
+    const check = document.querySelector<HTMLInputElement>('[data-check-campaign]')!;
+    document.querySelector<HTMLElement>('[data-check-field]')!.hidden = false;
+    const comparison = document.querySelector<HTMLElement>('[data-campaign-match]')!;
+    const exact = [...document.querySelectorAll<HTMLTextAreaElement>('[data-direct-link],[data-managed-link]')].map(field=>field.value);
+    check.oninput = () => {
+      const value = check.value.trim();
+      comparison.textContent = !value ? '' : exact.includes(value)
+        ? 'Exact match for this placement and artwork version.'
+        : 'Different link. Check the channel and artwork version before using it. Your draft is unchanged.';
+    };
+    const data=editor.dataset;
+    const reminder=document.querySelector<HTMLDetailsElement>('[data-reminder]')!;
+    const time=reminder.querySelector<HTMLInputElement>('[data-review-time]')!;
+    const include=reminder.querySelector<HTMLInputElement>('[data-include-draft]')!;
+    const save=reminder.querySelector<HTMLButtonElement>('[data-save-reminder]')!;
+    const feedback=reminder.querySelector<HTMLElement>('[data-reminder-status]')!;
+    const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if(zone){
+      reminder.hidden=false;
+      reminder.querySelector('[data-zone]')!.textContent=zone;
+      reminder.oninput=()=>{feedback.textContent=''};
+      save.onclick=async()=>{
+        if(!time.value){feedback.textContent='Choose a date and time.';time.focus();return}
+        save.disabled=true;
+        try{
+          const {campaignReminder}=await import('../../../lib/campaign-reminder');
+          const page=new URL(location.pathname,location.origin);
+          page.searchParams.set('placement',reminder.dataset.placement!);
+          if(include.checked && !file.hasAttribute('href')){feedback.textContent='Check the caption before including it.';return}
+          const text=campaignReminder({title:data.heading!,local:time.value,zone,page:page.href,
+            draft:include.checked ? field.value+'\n\n'+data.alt : undefined});
+          const link=document.createElement('a');
+          link.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));
+          link.download='campaign-review.ics';
+          link.click();
+          setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+          feedback.textContent='Open the file in your calendar to add the reminder.';
+        }catch(error){
+          feedback.textContent=error instanceof Error && /^(Choose|That hour)/.test(error.message) ? error.message : 'Could not prepare a reminder. Check the date and try again.';
+        }finally{save.disabled=false}
+      };
+    }
+    const recovery=document.querySelector<HTMLElement>('[data-x-recovery]');
+    let handoff:'ready'|'requested'|'reported'='ready';
+    let syncHandoff=(_valid:boolean)=>{};
+    if(intent && recovery){
+      const image=document.querySelector<HTMLAnchorElement>('[data-x-save]')!;
+      const media=document.querySelector<HTMLElement>('[data-x-media]')!;
+      image.onclick=async event=>{
+        if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+        event.preventDefault();
+        if(image.hasAttribute('aria-busy'))return;
+        image.setAttribute('aria-busy','true');
+        media.textContent='Preparing the image…';
+        try{
+          const response=await fetch(image.href,{redirect:'error',signal:AbortSignal.timeout(20000)});
+          const filename=response.headers.get('content-disposition')?.match(/^attachment; filename="([a-z0-9_-]+\.(?:webp|png|jpe?g))"$/i)?.[1];
+          if(!response.ok||!filename||!/^image\/(?:jpeg|webp|png)$/.test(response.headers.get('content-type')??''))throw Error();
+          const blob=await response.blob();
+          if(!blob.size)throw Error();
+          const download=document.createElement('a');
+          download.href=URL.createObjectURL(blob);
+          download.download=filename;
+          download.click();
+          setTimeout(()=>URL.revokeObjectURL(download.href),30000);
+          media.textContent='Check your downloads before attaching the image.';
+        }catch{
+          media.textContent='Couldn’t save the image. Your draft is still here. Try Save image again or open the artwork record.';
+        }finally{image.removeAttribute('aria-busy')}
+      };
+      const state=recovery.querySelector<HTMLElement>('[data-x-state]')!;
+      const keep=recovery.querySelector<HTMLInputElement>('[data-x-keep]')!;
+      const record=recovery.querySelector<HTMLButtonElement>('[data-x-record]')!;
+      const storage=recovery.querySelector<HTMLElement>('[data-x-storage]')!;
+      const warning=storage.textContent;
+      const key='campaign-x:v1:'+location.pathname;
+      const scope=JSON.stringify([recovery.dataset.revision,data.link,data.credit,caption.defaultValue]);
+      const earlier=recovery.querySelector<HTMLElement>('[data-x-earlier]')!;
+      const previous=earlier.querySelector<HTMLAnchorElement>('[data-x-previous]')!;
+      const discard=earlier.querySelector<HTMLButtonElement>('[data-x-discard]')!;
+      const preserve=(raw:string)=>{
+        earlier.hidden=false;
+        previous.href='data:text/plain;charset=utf-8,'+encodeURIComponent(raw.toWellFormed());
+        keep.checked=false;
+        keep.disabled=true;
+        storage.textContent='Saving is paused until you clear the previous draft.';
+      };
+      discard.onclick=()=>{
+        try{
+          sessionStorage.removeItem(key);
+          earlier.hidden=true;
+          previous.removeAttribute('href');
+          keep.disabled=false;
+          keep.focus();
+          storage.textContent=warning;
+        }catch{
+          storage.textContent='Could not clear the previous draft. Check browser storage settings.';
+        }
+      };
+      // History can restore form controls after scripts initialise. A restored
+      // checkbox is never permission to recreate an explicitly cleared draft.
+      let optedIn=false;
+      keep.checked=false;
+      let raw:string|null=null;
+      try{
+        raw=sessionStorage.getItem(key);
+        if(raw){
+          const saved=JSON.parse(raw);
+          if(saved?.scope===scope && typeof saved.caption==='string' && saved.caption.length<=caption.maxLength &&
+            ['ready','requested','reported'].includes(saved.handoff)){
+            optedIn=true;
+            keep.checked=true;
+            caption.value=saved.caption;
+            handoff=saved.handoff;
+          }else preserve(typeof saved?.caption==='string'?saved.caption:raw);
+        }
+      }catch{
+        if(raw!==null)preserve(raw);
+        else storage.textContent='Tab storage is unavailable. Download your draft before leaving.';
       }
+      window.addEventListener('pageshow',event=>{
+        if(event.persisted && optedIn){
+          try{
+            const stored=JSON.parse(sessionStorage.getItem(key) || 'null');
+            optedIn=stored?.scope===scope && stored.caption===caption.value && stored.handoff===handoff;
+          }catch{optedIn=false}
+          if(!optedIn) storage.textContent='Saving paused. Reload to see the latest saved copy.';
+        }
+        keep.checked=optedIn;
+      });
+      syncHandoff=(valid)=>{
+        record.disabled=!valid;
+        record.textContent=handoff==='reported'?'Undo my note':'I posted this draft';
+        intent.hidden=!valid || handoff==='reported';
+        state.textContent=!valid?'':handoff==='reported'?'You marked this draft as posted. Unverified by X.':
+          handoff==='requested'?'Review requested. Check X before retrying. Posting is unconfirmed.':'Draft ready. Posting is unconfirmed.';
+        if(!optedIn || keep.disabled)return;
+        try{
+          sessionStorage.setItem(key,JSON.stringify({scope,caption:caption!.value,handoff}));
+          storage.textContent=warning;
+        }catch{
+          storage.textContent='Could not save these changes. Download your draft before leaving.';
+        }
+      };
+      keep.onchange=()=>{
+        optedIn=keep.checked;
+        if(!optedIn){
+          try{
+            sessionStorage.removeItem(key);
+            storage.textContent='Saved copy cleared. Your current edits are still here.';
+          }catch{
+            storage.textContent='Could not clear the saved copy. Check your browser storage settings.';
+          }
+        }else syncHandoff(!copy.disabled);
+      };
+      intent.addEventListener('click',()=>{
+        handoff='requested';
+        syncHandoff(!copy.disabled);
+      });
+      record.onclick=()=>{
+        handoff=handoff==='reported'?'ready':'reported';
+        syncHandoff(!copy.disabled);
+      };
+      recovery.hidden=false;
+    }
+    function sync(input: HTMLTextAreaElement){
+      copyRequest++;
+      feedback.textContent="";
+      const body=input.value.trim();
+      const text=body ? portfolioBlueskyText(body,{credit:data.credit!,projectUrl:data.link!}) : '';
+      const usage=counter ? blueskyUsage(text) : null;
+      const valid=!!text && (!usage || usage.withinLimit);
+      field.value=text;
+      reset.disabled=input.value===input.defaultValue;
+      if(counter && usage)counter.textContent=usage.count+' / '+usage.limit+' characters';
+      copy.disabled=!valid;
+      input.setAttribute('aria-invalid',String(!valid));
+      status.textContent=!body?'Write a caption or restore the original.':!valid?'Shorten the caption to fit Bluesky.':'';
+      if(valid){
+        const fileText=campaignFile(data.heading!,text,data.alt!,data.source!);
+        file.href='data:text/plain;charset=utf-8,'+encodeURIComponent(fileText.toWellFormed());
+        if(intent)intent.href=shareXIntentUrl(text);
+      }else{
+        file.removeAttribute('href');
+        intent?.removeAttribute('href');
+      }
+      file.hidden=!valid;
+      syncHandoff(valid);
+    }
+    caption.addEventListener('input',()=>{handoff='ready';sync(caption)});
+    reset.addEventListener('click',()=>{
+      handoff='ready';
+      caption.value=caption.defaultValue;
+      sync(caption);
+      caption.focus();
     });
+    window.addEventListener('pageshow',()=>sync(caption));
+    sync(caption);
+    editor.hidden=false;
+  }
+  for (const [key, label] of [['draft', 'Draft'], ['alt', 'Alt text'], ['direct', 'Direct link'], ['short','Short link']]) {
+    const button = document.querySelector<HTMLButtonElement>(`[data-campaign-kit] [data-copy-${key}]`);
+    const field = document.querySelector<HTMLTextAreaElement>(`#campaign-${key}`);
+    const status = document.querySelector<HTMLElement>(['direct','short'].includes(key) ? '[data-campaign-match]' : '[data-campaign-kit] [data-copy-status]');
+    if (button && field && status) {
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        const request=++copyRequest;
+        try {
+          await navigator.clipboard.writeText(field.value);
+          if(request===copyRequest)status.textContent = label + ' copied.';
+        } catch {
+          if(request!==copyRequest)return;
+          field.focus();
+          field.select();
+          status.textContent = label + ' selected. Copy the text from here.';
+        }
+      });
+    }
   }
 </script>
 
 <style>
+  .campaign-record textarea { font-weight: 400; line-height: 1.35; min-height: 0; field-sizing: content; }
+  .campaign-record [data-campaign-match]:empty { display:none; }
+  .campaign-record summary { cursor:pointer; padding-block:.75rem; font-weight:650; }
+  .campaign-record .draft-heading { align-items:center; }
+  .campaign-record button { min-height:44px; font-size:.9rem; }
+  .campaign-record input { width:100%; display:block; min-height:44px; font-size:1rem; }
   .campaign-kit { max-width: 78rem; margin-inline: auto; padding-block-end: 3rem; }
   .share-back, .campaign-nav, .campaign-links { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
   .share-back { width: fit-content; min-height: 44px; margin-block-end: .15rem; font-weight: 650; }
@@ -141,7 +437,13 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
   .campaign-header h1 { margin: 0 0 .5rem; font-size: clamp(2.2rem, 5vw, 4.25rem); line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }
   .campaign-header p { margin: 0 0 .9rem; max-width: 64ch; }
   .campaign-header .button, .campaign-links button { display: inline-flex; align-items: center; gap: .45rem; }
-  .campaign-links button[hidden] { display: none; }
+  [data-caption-editor] {margin-block:.8rem}
+  [data-reminder] input[type=datetime-local]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:1rem;min-height:48px;margin:.5rem 0}
+  [data-reminder] .include{display:flex;align-items:center;min-height:44px;gap:.6rem}
+  [data-reminder] .include input{flex:none;width:1.2rem;height:1.2rem}
+  [data-reminder] summary, [data-caption-editor] summary {font-weight:650;padding-block:.75rem;cursor:pointer}
+  [data-caption-editor][open] {padding-bottom:1rem;border-bottom:1px solid var(--color-border)}
+  .campaign-draft [hidden], .campaign-links button[hidden] { display: none; }
   .campaign-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem); align-items: start; }
   .campaign-artwork { margin: 0; }
   .campaign-artwork img { display: block; width: 100%; max-height: min(90vh, 48rem); object-fit: contain; background: var(--color-surface); }
@@ -160,6 +462,10 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
   .campaign-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-size: .88rem; font-weight: 650; }
   .campaign-links svg { flex: none; }
   .campaign-sources { padding-block-start: .15rem; border-top: 1px solid var(--color-border); }
+  [data-x-checked]:not([hidden]) + [data-x-draft] { display:none }
+  .x-handoff {margin-block:1rem;padding-top:1rem;border-top:1px solid var(--color-border)}
+  .x-keep {display:flex;align-items:center;gap:.65rem;min-height:44px;margin-top:.65rem;cursor:pointer}
+  .x-keep input {flex:none;width:1.2rem;height:1.2rem}
   .copy-status { margin: 0; color: var(--color-muted); }
   .copy-status:not(:empty) { padding-block: .4rem; }
   @media (max-width: 47rem) {

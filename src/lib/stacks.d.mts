@@ -143,6 +143,17 @@ export declare function exportStack(stack: Pick<Stack, "draft" | "slug" | "revis
     stack: string;
     revision: number;
     document: StackDocument;
+    sources: {
+        instance: string;
+        app: string;
+        source: {
+            id: string;
+            repository: string;
+            commit: string;
+            manifestDigest: string;
+        } | null;
+        capabilities: string[];
+    }[];
     configuration: {
         instance: string;
         app: string;
@@ -160,6 +171,7 @@ export declare function exportStack(stack: Pick<Stack, "draft" | "slug" | "revis
     };
 };
 export declare function describeImport(payload: unknown): {
+    sourceStatus: "legacy" | "partial" | "matched";
     name: string;
     instances: number;
     shared: number;
@@ -209,6 +221,7 @@ export declare function deleteStack(db: D1Database, workspaceId: string, stackId
     removedPublications: boolean;
 }>;
 export declare function publicStack(db: D1Database, slug: unknown): Promise<PublicStack | null>;
+export declare function workspacePublications(db: D1Database, workspace: string): Promise<PublicStack[]>;
 export declare const PUBLIC_STACK_LIMIT = 100;
 export declare function publicStacks(db: D1Database, limit?: number): Promise<PublicStack[]>;
 export {};

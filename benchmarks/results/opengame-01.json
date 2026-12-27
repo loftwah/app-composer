@@ -1,0 +1,52 @@
+{
+  "source": "13e1173528791f820320ccc071a65b10fe296457",
+  "generatedAt": "2026-12-23T12:08:50.213Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 3,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 3
+  },
+  "suites": [
+    {
+      "id": "OPENGAME-01",
+      "name": "Did Fighter change even when the winner stayed the same?",
+      "status": "pass",
+      "durationMs": 0,
+      "checks": [
+        {
+          "id": "policies",
+          "name": "Compare three ways to play the same 20 seeds",
+          "status": "pass",
+          "detail": "Tactical play won 20/20 in December’s first run and 20/20 in the second. Average combat time changed from 17.17 to 16.04 seconds.",
+          "module": "opengame-01"
+        },
+        {
+          "id": "timing",
+          "name": "Check interruption and timeout rules",
+          "status": "pass",
+          "detail": "The interruption landed 50 ms before the other move. Both fighters still had health at the 30-second limit.",
+          "module": "opengame-01"
+        },
+        {
+          "id": "rendered",
+          "name": "Check the recorded desktop rematch and phone reward",
+          "status": "pass",
+          "detail": "On 2 December, First Run kept the clear after reload. On 23 December, Quick Fight returned to review after pausing.",
+          "module": "opengame-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "OPENGAME-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "The first recorded run needs a committed source revision."
+    }
+  }
+}

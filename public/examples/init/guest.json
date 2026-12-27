@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "app": "guestbook",
+  "repository": "https://github.com/fictional/pier",
+  "accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "worker": "pier-guestbook",
+  "publicOrigin": "https://guest.pier.test",
+  "composerOrigin": "https://studio.pier.test",
+  "database": {
+    "name": "pier-records",
+    "id": "12345678-1234-4234-8234-123456789abc"
+  },
+  "bucket": "pier-photos"
+}

@@ -1,0 +1,87 @@
+/* Keep the real status in the accessibility tree. Empty generated boxes
+   reserve space immediately, even during the short delay before painting. */
+[data-skeleton]::after {
+  --ink-line: linear-gradient(black 0 0);
+  background-color: currentColor;
+  content: "";
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 44rem;
+  block-size: 8.5rem;
+  margin-block: 0.85rem 0.35rem;
+  border-radius: 0.4rem;
+  pointer-events: none;
+  mask:
+    var(--ink-line) left top / 2.5rem 2.5rem,
+    var(--ink-line) 3.25rem 0.25rem / 42% 0.7rem,
+    var(--ink-line) 3.25rem 1.55rem / calc(90% - 3.25rem) 0.5rem,
+    var(--ink-line) left 3rem / 2.5rem 2.5rem,
+    var(--ink-line) 3.25rem 3.25rem / 32% 0.7rem,
+    var(--ink-line) 3.25rem 4.55rem / calc(78% - 3.25rem) 0.5rem,
+    var(--ink-line) left 6rem / 2.5rem 2.5rem,
+    var(--ink-line) 3.25rem 6.25rem / 37% 0.7rem,
+    var(--ink-line) 3.25rem 7.55rem / calc(85% - 3.25rem) 0.5rem;
+  mask-repeat: no-repeat;
+  opacity: 0.12;
+}
+
+[data-skeleton="detail"]::after {
+  block-size: 5.5rem;
+  mask:
+    var(--ink-line) left top / 48% 1.1rem,
+    var(--ink-line) left 2.15rem / 96% 0.65rem,
+    var(--ink-line) left 3.45rem / 88% 0.65rem,
+    var(--ink-line) left 4.75rem / 62% 0.65rem;
+  mask-repeat: no-repeat;
+}
+
+[data-skeleton="cards"]::after {
+  block-size: clamp(5rem, 16vw, 9rem);
+  mask: repeating-linear-gradient(
+    to right,
+    black 0 calc(33.333% - 0.5rem),
+    transparent calc(33.333% - 0.5rem) 33.333%
+  );
+}
+
+[data-skeleton="report"]::after {
+  block-size: 10rem;
+  mask:
+    var(--ink-line) left top / 30% 3.25rem,
+    var(--ink-line) center top / 30% 3.25rem,
+    var(--ink-line) right top / 30% 3.25rem,
+    var(--ink-line) left 4.75rem / 45% 0.85rem,
+    var(--ink-line) left 6.5rem / 100% 0.6rem,
+    var(--ink-line) left 7.9rem / 85% 0.6rem,
+    var(--ink-line) left 9.3rem / 92% 0.6rem;
+  mask-repeat: no-repeat;
+}
+
+img[data-image-pending] {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+@keyframes composer-loading {
+  from {
+    opacity: 0;
+  }
+  12%,
+  55%,
+  95% {
+    opacity: 0.12;
+  }
+  32%,
+  75% {
+    opacity: 0.21;
+  }
+  to {
+    opacity: 0.12;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-skeleton]::after {
+    animation: composer-loading 4s ease-in-out 160ms backwards;
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "probeSha256": {
+    "replay.py": "a96cc038fd9fc3c4e99d224a419a64e21fd21e36cdcf1f12e761c91ff4ba0611",
+    "journey.py": "a8fb04a4e7c16190689fa36085975011deccb010da21a789a6125b5108852137",
+    "journey.mjs": "ba59d386bba8199bc5ed28a190015a3eb1751b1eaa218abde4f959b10040e0f0",
+    "worker.mjs": "633472bf66c2ae9e90b929e6a9d32eafd8defb36ebeab6786fa4fce0e09c5a0b",
+    "wrangler.json": "6667f2f9cf144da26bc0895bf327dac8d75b5451469a7151967a9772b65a1f84"
+  },
+  "runtime": {
+    "tag": "v1.20261217.1",
+    "host": "Darwin arm64",
+    "archiveSha256": "bd10451c0a34f10db8588f47ac330e68b4333bb131b095a06117e730f11b7441",
+    "binaryVersion": "workerd 2026-12-17\nv8 16.0.141.12"
+  },
+  "composerSource": {
+    "commit": "13345f5ab935487dfff0e3c806dca4b7c52de8cc",
+    "wranglerSha256": "6a56bd881f092db9fa0963a68b96e5f5efc6af09f898aaf4d40dceef41e7a99c"
+  },
+  "unchangedComposerConfig": "wrangler.jsonc: unknown field `services`",
+  "objectStore": {
+    "image": "docker.io/rustfs/rustfs@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c",
+    "containerImageId": "sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c"
+  },
+  "compiler": "0.28.2",
+  "routing": "write on first node visible through second",
+  "local": {
+    "p50Ms": 1.47,
+    "p95Ms": 3.65,
+    "sequentialPerSecond": 497.55,
+    "sha256": "97117d8ce67e24be087a6c30401b0a6e2e0fd44a0a90da1d51546c03a6cb64c3"
+  },
+  "managed": {
+    "p50Ms": 452.47,
+    "p95Ms": 963.79,
+    "sequentialPerSecond": 2.27,
+    "sha256": "97117d8ce67e24be087a6c30401b0a6e2e0fd44a0a90da1d51546c03a6cb64c3",
+    "commit": "ff69962b42e29d907f8ab9ba23216c1c2e7d62b2",
+    "anonymousAdminStatus": 302
+  },
+  "review": {
+    "anonymous": 403,
+    "invalidImport": 422,
+    "repeatedImportRows": 3,
+    "afterRestart": 3
+  },
+  "nodeRssKiB": [
+    49824,
+    49248
+  ],
+  "concurrentWrites": {
+    "acknowledged": 16,
+    "clients": 8,
+    "p50Ms": 92.5,
+    "p95Ms": 138.7
+  },
+  "leaderKill": {
+    "recoveredWrites": 17,
+    "alarmEffects": 1,
+    "secondsToConfirmedRecovery": 18.41
+  },
+  "storageOutage": {
+    "writeStatus": 500,
+    "visibleBeforeRetry": false,
+    "priorEffectsRecovered": 18,
+    "finalEffects": 19
+  },
+  "objectStoreRemoved": true,
+  "temporaryRootRemoved": true,
+  "elapsedSeconds": 64.07
+}

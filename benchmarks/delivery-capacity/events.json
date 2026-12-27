@@ -1,0 +1,41 @@
+{
+  "version": "delivery-capacity.events/1",
+  "columns": ["tenant", "event", "amount"],
+  "cases": [
+    {
+      "id": "retry",
+      "rows": [
+        ["a", "1", 60],
+        ["a", "1", 60]
+      ],
+      "expected": 60
+    },
+    {
+      "id": "equal-amount",
+      "rows": [
+        ["a", "1", 60],
+        ["a", "2", 60]
+      ],
+      "expected": 120
+    },
+    {
+      "id": "separate-tenants",
+      "rows": [
+        ["a", "1", 60],
+        ["b", "1", 60]
+      ],
+      "expected": 120
+    },
+    { "id": "empty", "rows": [], "expected": 0 },
+    {
+      "id": "mixed",
+      "rows": [
+        ["a", "1", 60],
+        ["a", "1", 60],
+        ["b", "1", 60],
+        ["b", "2", 60]
+      ],
+      "expected": 180
+    }
+  ]
+}

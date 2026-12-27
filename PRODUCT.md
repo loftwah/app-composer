@@ -5,6 +5,10 @@ Reviewed 17 November 2026. Sources include the owner’s creation and operations
 ## Platform
 web
 
+## Can App Composer build App Composer?
+
+Our long-term goal is for a creator to rebuild and operate App Composer and its supported apps in their own account, then repeat the process from that installation. That would show creators how to take their own projects with them. The [public challenge](https://composer.loftwah.com/benchmarks/suites#self-rebuild) separates the local editor test from the planned independent builds. Neither build has been verified.
+
 ## Stack
 EmDash, Astro, TypeScript, Cloudflare Workers, D1/R2, Access, GitHub and external Codex. App Composer owns current creator, project/portfolio, agent-orchestration and delivery/SRE product direction. Independent applications retain their own runtime and release authority. Woodhouse is a preserved predecessor, not an implementation dependency.
 
@@ -16,6 +20,9 @@ Creators, developers and teams who want to make and run something they own. Begi
 App Composer was born from [Woodhouse](https://github.com/loftwah/woodhouse-new) and has succeeded it as the active product and engineering operations platform. Woodhouse's factory, portfolio and agent-delivery work remains an important reference and public record, but new shared capabilities and necessary migrations belong in App Composer or their independently owned project. Carry forward the smallest useful, tested contracts instead of copying whole systems, maintaining dual authority or requiring Woodhouse for runtime, CI/CD or project management. Woodhouse can remain online without continuing as the coordinating platform.
 
 ## Product Purpose
+
+App Composer is the reusable platform. Maestro is the main experience built and operated with it. A mini app can share the Maestro deployment, as Spin does, or have its own repository and release, as Paperwork does. See [Project Map](docs/project-map.md#choose-the-work) for the current boundaries.
+
 Maestro is an open-source, AI-native creation and operations platform. Its purpose is to let people express an outcome and shape it to their taste while agents coordinate the tools and work needed to bring it to life. The person directs the outcome, approves consequential actions and retains control of their work, source, data and accounts.
 
 ### Personal software is a starting point, not a distribution ceiling

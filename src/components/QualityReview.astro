@@ -1,0 +1,157 @@
+---
+import {qualities,choices} from "../lib/benchmark-quality";
+import build from "../lib/build.json";
+---
+<section id="screening" data-source={build.commit} aria-labelledby="screen-title">
+  <p class="eyebrow">Creative 01 · Private screening</p>
+  <h2 id="screen-title">Which cut works better?</h2>
+  <p>Pick two films made to the same brief. This page shuffles them and keeps filenames out of the scoring sheet until you choose. Ask someone else to pick the files if you want a blind viewing.</p>
+  <div id="pick-cuts">
+    <label>What should the viewer understand?<input type="text" id="cut-brief" maxlength="300" autocomplete="off"/></label>
+    <label>Two MP4 or WebM files, up to 64 MiB each<input type="file" multiple accept="video/mp4,video/webm" id="cut-files"/></label>
+    <button type="button" class="button" id="cut-open">Shuffle and watch</button>
+  </div>
+  <p id="cut-message" role="status">Files stay on this device. Closing the page clears the review.</p>
+  <div id="cut-pair" hidden>
+    <h3 tabindex="-1" id="cut-task"></h3>
+    <p>Watch both with sound. Score each part from 1 (unusable) through 3 (needs work) to 5 (ready). Leave anything you can’t judge blank.</p>
+    <div class="screen-grid">
+      {["First","Second"].map((side)=><fieldset>
+        <legend>{side}</legend>
+        <video controls playsinline preload="metadata" aria-label={side+" cut"}></video>
+        <details>
+          <summary>Score this cut</summary>
+          {qualities.map(label=><label>{label}<select aria-label={side+" · "+label}><option value="">Unrated</option>{[1,2,3,4,5].map(n=><option>{n}</option>)}</select></label>)}
+        </details>
+        <div hidden data-cost>
+          <strong></strong>
+          <label>Time spent<input type="text" maxlength="60" placeholder="Unknown" autocomplete="off"/></label>
+          <label>Cost and currency<input type="text" maxlength="60" placeholder="Unknown" autocomplete="off"/></label>
+        </div>
+      </fieldset>)}
+    </div>
+    <label>Which cut tells the story better?<select id="cut-quality"><option value="">Choose after viewing</option>{choices.map(choice=><option>{choice}</option>)}</select></label>
+    <button class="button" id="cut-lock" disabled>Reveal names and lock scores</button>
+    <div id="cut-value" hidden>
+      <label>Which would you make again for the time and cost?<select id="cut-repeat"><option value="">Choose after comparing</option>{choices.map(choice=><option>{choice}</option>)}</select></label>
+      <button class="button" id="cut-export" disabled>Download review</button>
+      <p>Open the JSON under <a href="#local-result">Inspect a local run result</a>. The report includes your brief, scores, time, costs and file fingerprints. It omits the films and filenames.</p>
+    </div>
+    <button type="button" id="cut-reset">Clear this review</button>
+  </div>
+</section>
+<script>
+import {qualityReceipt,type Take} from "../lib/benchmark-quality";
+const root=document.querySelector<HTMLElement>("#screening")!;
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>root.querySelector<T>("#cut-"+id)!;
+const picker=document.querySelector<HTMLElement>("#pick-cuts")!;
+const files=get<HTMLInputElement>("files"), brief=get<HTMLInputElement>("brief");
+const message=get("message"), open=get<HTMLButtonElement>("open");
+const quality=get<HTMLSelectElement>("quality"),value=get<HTMLSelectElement>("repeat");
+const lock=get<HTMLButtonElement>("lock"),download=get<HTMLButtonElement>("export");
+const videos=[...root.querySelectorAll("video")];
+const cards=[...root.querySelectorAll("fieldset")];
+let takes:Take[]=[];
+let urls:string[]=[];
+let epoch=0;
+function clear(){
+  epoch++;
+  takes=[];
+  videos.forEach(v=>{v.pause();v.removeAttribute("src");v.load()});
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  get("pair").hidden=get("value").hidden=true;
+  for(const card of cards){
+    card.querySelector("strong")!.textContent="";
+    card.querySelector<HTMLElement>("[data-cost]")!.hidden=true;
+    card.querySelector("details")!.open=false;
+  }
+  for(const control of root.querySelectorAll<HTMLInputElement|HTMLSelectElement>("input,select")){
+    control.value="";control.disabled=false;
+  }
+  get("task").textContent="";
+  picker.hidden=open.disabled=false;
+  lock.hidden=false;
+  lock.disabled=download.disabled=true;
+  message.textContent="Choose a new pair.";
+}
+window.addEventListener("pagehide",clear);
+get("reset").onclick=()=>{clear();brief.focus()};
+open.onclick=async()=>{
+ const chosen=Array.from(files.files??[]);
+ if(!brief.value.trim()){message.textContent="Enter the task before you start.";brief.focus();return}
+ if(chosen.length!==2||chosen.some(f=>!["video/mp4","video/webm"].includes(f.type)||!f.size||f.size>64*1024*1024)){
+    message.textContent="Choose two MP4 or WebM files up to 64 MiB each.";return;
+ }
+ const attempt=++epoch;
+ files.disabled=brief.disabled=open.disabled=true;
+ message.textContent="Checking both clips…";
+ try{
+   if(crypto.getRandomValues(new Uint8Array(1))[0]&1)chosen.reverse();
+   const pair:Take[]=[];
+   for(const f of chosen){
+     const hash=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());
+     pair.push({name:f.name,sha:Array.from(new Uint8Array(hash),c=>c.toString(16).padStart(2,"0")).join(""),elapsed:"",cost:""});
+   }
+   if(epoch!==attempt)return;
+   if(pair[0].sha===pair[1].sha)throw Error("These files are identical. Choose two different cuts.");
+   takes=pair;
+   urls=chosen.map(f=>URL.createObjectURL(f));
+   videos.forEach((v,i)=>{
+     v.onerror=()=>{if(epoch===attempt){clear();message.textContent="Couldn’t play this pair. Check both exports and try again."}};
+     v.onloadedmetadata=()=>{if(attempt===epoch&&(!v.videoWidth||!v.videoHeight)){clear();message.textContent="Choose two films with a picture."}};
+     v.onplay=()=>videos[1-i].pause();
+     v.src=urls[i];
+   });
+   get("task").textContent=brief.value;
+   picker.hidden=true;get("pair").hidden=false;
+   message.textContent="Download the review after both choices to keep a copy.";
+   get("task").focus();
+ }catch(error){
+   if(epoch===attempt)message.textContent=error instanceof Error?error.message:"Couldn’t read the films.";
+ }finally{if(epoch===attempt)files.disabled=brief.disabled=open.disabled=false}
+};
+quality.onchange=()=>{lock.disabled=!quality.value};
+lock.onclick=()=>{
+ if(!quality.value||takes.length!==2)return;
+ quality.disabled=true;
+ cards.forEach((c,i)=>{
+   for(const s of c.querySelectorAll("select"))s.disabled=true;
+   c.querySelector("strong")!.textContent=takes[i].name+" · "+takes[i].sha.slice(0,12);
+   c.querySelector<HTMLElement>("[data-cost]")!.hidden=false;
+ });
+ lock.hidden=true;get("value").hidden=false;
+ message.textContent="Quality choice kept. Add the time and cost you know for each cut.";
+ cards[0].querySelector("input")!.focus();
+};
+value.onchange=()=>{download.disabled=!value.value};
+download.onclick=()=>{
+ if(!quality.disabled||!value.value||takes.length!==2)return;
+ const scores=cards.map((c,i)=>{
+   const [time,cost]=c.querySelectorAll("input");
+   takes[i].elapsed=time.value;takes[i].cost=cost.value;
+   return Array.from(c.querySelectorAll("select"),s=>Number(s.value));
+ });
+ const receipt=qualityReceipt(takes,scores,quality.value,value.value,root.dataset.source||"unknown",brief.value);
+ const a=document.createElement("a");
+ a.download="creative-review.json";
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:"application/json"}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+</script>
+<style>
+#screening{margin-block:3rem;overflow-wrap:anywhere}
+.screen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+fieldset{margin:0;min-width:0;border:1px solid var(--color-border);padding:1rem;border-radius:1rem}
+legend{font-weight:700;padding-inline:.4rem}
+video{width:100%;max-height:60vh;background:#101116;border-radius:.6rem}
+label{display:grid;gap:.4rem;max-width:36rem;margin-block:1rem}
+details label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+summary{cursor:pointer;font-weight:650;min-height:44px;padding-block:.7rem}
+input,select,button{box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;color:inherit;font:inherit}
+input:not([type=file]),select,#cut-reset{background:var(--color-surface);border:1px solid var(--color-border);border-radius:.6rem;padding:.6rem .75rem}
+button{cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+button:disabled{opacity:.6}
+#cut-reset{display:block;margin-top:1rem}
+button[hidden]{display:none}
+@media(max-width:42rem){.screen-grid{grid-template-columns:1fr}}
+</style>

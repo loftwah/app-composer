@@ -1,3 +1,16 @@
+import { releaseFiles } from "./scripts/share-release-files.mjs";
+
+// Only committed web assets. Local exports and untracked files stay off the index.
+const shareFiles = {
+  name: "share-web-files",
+  resolveId(id) { if (id === "virtual:share-web-files") return "\0" + id; },
+  load(id) {
+    if (id !== "\0virtual:share-web-files") return;
+    const {paths,digests,extras,revision} = releaseFiles();
+    return `export default ${JSON.stringify(paths)};
+      export const coverage = ${JSON.stringify({digests,extras,revision})};`;
+  },
+};
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
@@ -33,6 +46,10 @@ const feedbackObserverPlugin = {
   id: 'composer-feedback-observer', version: '1.0.0', format: 'native',
   entrypoint: new URL('./src/plugins/feedback-observer.ts', import.meta.url).pathname, options: {},
 };
+const gameCapturePlugin = {
+  id: 'composer-game-capture', version: '1.0.0', format: 'native',
+  entrypoint: new URL('./src/plugins/game-capture.ts', import.meta.url).pathname, options: {},
+};
 const projectEvidencePlugin = {
   id: 'composer-project-evidence', version: '1.0.0', format: 'native',
   entrypoint: new URL('./src/plugins/project-evidence.ts', import.meta.url).pathname, options: {},
@@ -62,4 +79,4 @@ const decisionArtRoute = {
     },
   },
 };
-export default defineConfig({security:{csp:{directives:["default-src 'self'","object-src 'none'","base-uri 'none'","frame-ancestors 'none'","form-action 'self'","connect-src 'self'","img-src 'self'","font-src 'self'","frame-src 'none'"],scriptDirective:{resources:["'self'","https://static.cloudflareinsights.com/beacon.min.js","https://static.cloudflareinsights.com/beacon.min.js/"]}}},vite:{plugins:[tailwindcss()]},site:'https://composer.loftwah.com',output:'server',adapter:cloudflare({imageService:'passthrough'}),integrations:[react(),decisionArtRoute,emdash({database:d1({binding:'DB',session:'disabled'}),auth:access({teamDomain:'jolly-cake-2b85.cloudflareaccess.com',audienceEnvVar:'CF_ACCESS_AUDIENCE',autoProvision:true,defaultRole:10,syncRoles:false}),storage:r2({binding:'MEDIA'}),plugins:[...printsPlugins,decisionsPlugin,writingPlugin,analyticsPlugin,audiencePlugin,feedbackObserverPlugin,projectEvidencePlugin,{id:'composer-members',version:'1.0.0',format:'native',entrypoint:new URL('./src/plugins/members.ts',import.meta.url).pathname,options:{}},{id:'composer-miniapps',version:'1.0.0',format:'native',entrypoint:new URL('./src/plugins/miniapps.ts',import.meta.url).pathname,adminEntry:new URL('./src/plugins/miniapps-admin.tsx',import.meta.url).pathname,options:{adminEntry:new URL('./src/plugins/miniapps-admin.tsx',import.meta.url).pathname}},{id:'composer-stacks',version:'1.0.0',format:'native',entrypoint:new URL('./src/plugins/stacks.ts',import.meta.url).pathname,adminEntry:new URL('./src/plugins/stacks-admin.tsx',import.meta.url).pathname,options:{adminEntry:new URL('./src/plugins/stacks-admin.tsx',import.meta.url).pathname}},{id:'composer-media',version:'1.0.0',format:'native',entrypoint:new URL('./src/plugins/media.ts',import.meta.url).pathname,adminEntry:new URL('./src/plugins/media-admin.tsx',import.meta.url).pathname,options:{adminEntry:new URL('./src/plugins/media-admin.tsx',import.meta.url).pathname}},{id:'composer-resend',version:'1.0.0',format:'native',entrypoint:new URL('./src/plugins/resend.ts',import.meta.url).pathname,options:{},capabilities:['hooks.email-transport:register']}],siteUrl:'https://composer.loftwah.com',admin:{locales:['en']},maxUploadSize:1024*1024,toolbar:false})],devToolbar:{enabled:false}});
+export default defineConfig({security:{csp:{directives:["default-src 'self'","object-src 'none'","base-uri 'none'","frame-ancestors 'none'","form-action 'self'","connect-src 'self'","img-src 'self'","font-src 'self'","frame-src 'none'"],scriptDirective:{resources:["'self'","https://static.cloudflareinsights.com/beacon.min.js","https://static.cloudflareinsights.com/beacon.min.js/"]}}},vite:{plugins:[tailwindcss(),shareFiles],environments:{ssr:{build:{rolldownOptions:{output:{minify:true}}}}}},site:'https://composer.loftwah.com',output:'server',adapter:cloudflare({imageService:'passthrough'}),integrations:[react(),decisionArtRoute,emdash({database:d1({binding:'DB',session:'disabled'}),auth:access({teamDomain:'jolly-cake-2b85.cloudflareaccess.com',audienceEnvVar:'CF_ACCESS_AUDIENCE',autoProvision:true,defaultRole:10,syncRoles:false}),storage:r2({binding:'MEDIA'}),plugins:[...printsPlugins,decisionsPlugin,writingPlugin,analyticsPlugin,audiencePlugin,feedbackObserverPlugin,projectEvidencePlugin,gameCapturePlugin,{id:'composer-members',version:'1.0.0',format:'native',entrypoint:new URL('./src/plugins/members.ts',import.meta.url).pathname,options:{}},{id:'composer-miniapps',version:'1.0.0',format:'native',entrypoint:new URL('./src/plugins/miniapps.ts',import.meta.url).pathname,adminEntry:new URL('./src/plugins/miniapps-admin.tsx',import.meta.url).pathname,options:{adminEntry:new URL('./src/plugins/miniapps-admin.tsx',import.meta.url).pathname}},{id:'composer-stacks',version:'1.0.0',format:'native',entrypoint:new URL('./src/plugins/stacks.ts',import.meta.url).pathname,adminEntry:new URL('./src/plugins/stacks-admin.tsx',import.meta.url).pathname,options:{adminEntry:new URL('./src/plugins/stacks-admin.tsx',import.meta.url).pathname}},{id:'composer-media',version:'1.0.0',format:'native',entrypoint:new URL('./src/plugins/media.ts',import.meta.url).pathname,adminEntry:new URL('./src/plugins/media-admin.tsx',import.meta.url).pathname,options:{adminEntry:new URL('./src/plugins/media-admin.tsx',import.meta.url).pathname}},{id:'composer-resend',version:'1.0.0',format:'native',entrypoint:new URL('./src/plugins/resend.ts',import.meta.url).pathname,options:{},capabilities:['hooks.email-transport:register']}],siteUrl:'https://composer.loftwah.com',admin:{locales:['en']},maxUploadSize:1024*1024,toolbar:false})],devToolbar:{enabled:false}});

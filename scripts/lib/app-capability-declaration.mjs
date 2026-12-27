@@ -55,11 +55,14 @@ function date(value) {
   return value;
 }
 
-function operation(value, index) {
+export function validateCapabilityOperation(value, index) {
   if (!value || typeof value !== "object" || Array.isArray(value))
     fail("operation " + index + " must be an object");
   exactKeys(value, operationKeys, "operation " + index);
-  if (!/^[a-z][a-z0-9-]{0,40}$/.test(value.name))
+  if (
+    typeof value.name !== "string" ||
+    !/^[a-z][a-z0-9-]{0,40}$/.test(value.name)
+  )
     fail("operation name is invalid");
   text(value.description, 240, "operation description");
   if (!["read", "effect"].includes(value.kind))
@@ -72,19 +75,26 @@ function operation(value, index) {
   if (
     !Array.isArray(value.requires) ||
     value.requires.length > 4 ||
-    value.requires.some((item) => !/^[a-z][a-z0-9-]{0,40}$/.test(item))
+    value.requires.some(
+      (item) =>
+        typeof item !== "string" || !/^[a-z][a-z0-9-]{0,40}$/.test(item),
+    )
   )
     fail("operation requirements must be short identifiers");
   date(value.verified);
   if (
     value.kind === "effect" &&
-    (!value.confirmation || !value.requires.length)
+    (value.confirmation !== true ||
+      !value.requires.length ||
+      value.requires.includes("none"))
   )
     fail("effect operation requires confirmation and a stated permit");
-  if (value.kind === "read" && value.confirmation)
+  if (value.kind === "read" && value.confirmation !== false)
     fail("read operation cannot require a write confirmation");
   if (value.availability === "public" && value.kind === "effect")
     fail("public effect operation must be scoped");
+  if (value.kind === "effect" && value.method !== "POST")
+    fail("effect operation requires POST");
   return value;
 }
 
@@ -110,7 +120,7 @@ export function validateAgentCapabilitiesDeclaration(value, appId) {
   if (value.operations.length > 8) fail("operations must be bounded");
   const names = new Set();
   value.operations.forEach((item, index) => {
-    operation(item, index);
+    validateCapabilityOperation(item, index);
     if (names.has(item.name)) fail("operation is repeated: " + item.name);
     names.add(item.name);
   });

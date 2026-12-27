@@ -19,7 +19,19 @@ const risky = [
   "/.npmrc",
   "/service-account.json",
 ];
-export async function auditPublication(
+// A stale HTML response can point at the previous build's hashed assets.
+// Re-read the entire shell and all probes twice. Never retry a privacy finding.
+export async function auditPublication(origin, options = {}) {
+  const first = await inspectPublication(origin, options);
+  if (first.ok || !first.findings.every(f => f.label === "missing Astro asset")) return first;
+  await delay(options.propagationDelay ?? 2000);
+  const next = await inspectPublication(origin, options);
+  if (!next.ok) return { ...next, initialFindings: first.findings };
+  const final = await inspectPublication(origin, options);
+  return { ...final, initialFindings: first.findings };
+}
+
+async function inspectPublication(
   origin,
   {
     fetcher = fetch,
@@ -59,25 +71,31 @@ export async function auditPublication(
   function inspect(path, bytes) {
     if (textFindings(path, values).length)
       findings.push({ path, label: "private value in public asset path" });
-    for (const label of textFindings(bytes, values))
-      findings.push({ path, label });
+    const labels = textFindings(bytes, values);
+    for (const label of labels) findings.push({ path, label });
+    return labels.length > 0;
   }
-  for (const path of risky) {
-    const result = await get(path);
-    if (!result) continue;
-    const { response, bytes } = result;
-    inspect(path, bytes);
-    const secret = textFindings(bytes, values).length > 0;
-    let outcome = secret
-      ? "exposed"
-      : [403, 404, 410].includes(response.status)
-        ? "absent"
-        : /^text\/html\b/i.test(response.headers.get("content-type") ?? "")
-          ? "HTML fallback; local artifact proof still required"
-          : "unexpected response";
-    records.push({ path, status: response.status, outcome });
-    if (outcome === "unexpected response")
-      findings.push({ path, label: outcome });
+  // Bound concurrent response buffers and consume each batch in request order.
+  const batchSize = 3;
+  for (let i = 0; i < risky.length; i += batchSize) {
+    const paths = risky.slice(i, i + batchSize);
+    const results = await Promise.all(paths.map(get));
+    for (const [index, path] of paths.entries()) {
+      const result = results[index];
+      if (!result) continue;
+      const { response, bytes } = result;
+      const secret = inspect(path, bytes);
+      const outcome = secret
+        ? "exposed"
+        : [403, 404, 410].includes(response.status)
+          ? "absent"
+          : /^text\/html\b/i.test(response.headers.get("content-type") ?? "")
+            ? "HTML fallback; local artifact proof still required"
+            : "unexpected response";
+      records.push({ path, status: response.status, outcome });
+      if (outcome === "unexpected response")
+        findings.push({ path, label: outcome });
+    }
   }
   const shellUrl = new URL(shellPath, base);
   if (shellUrl.origin !== base.origin) throw Error("Select a shell on the audited origin");
@@ -107,66 +125,77 @@ export async function auditPublication(
       path: "/",
       label: "asset sample exceeds inspection bound",
     });
-  for (const path of [...assets].slice(0, 100)) {
-    if (new URL(path, base).origin !== base.origin)
+  // Keep the existing three-response limit. Validate the whole batch before
+  // starting a request, then inspect in order, including any retry or map.
+  const selected = [...assets].slice(0, 100);
+  for (let i = 0; i < selected.length; i += batchSize) {
+    const paths = selected.slice(i, i + batchSize);
+    if (paths.some(path => new URL(path, base).origin !== base.origin))
       throw Error("Asset must belong to selected origin");
-    let result = await get(path);
-    if (downloads.includes(path) && /\.(?:zip|tgz|tar\.gz)$/i.test(path)) {
-      // Workers Assets can temporarily serve an empty 5xx immediately after
-      // activation. An available body or a different failure gets no retry.
-      for (const wait of downloadRetryDelays) {
-        if (!result || result.bytes.length || ![500, 502, 503, 504].includes(result.response.status)) break;
-        records.push({ path, status: result.response.status, outcome: "retrying after an empty download response" });
-        await delay(wait);
-        result = await get(path);
+    const results = await Promise.all(paths.map(get));
+    for (const [index, path] of paths.entries()) {
+      let result = results[index];
+      results[index] = null;
+      if (downloads.includes(path) && /\.(?:zip|tgz|tar\.gz)$/i.test(path)) {
+        // Workers Assets can temporarily serve an empty 5xx immediately after
+        // activation. An available body or a different failure gets no retry.
+        for (const wait of downloadRetryDelays) {
+          if (!result || result.bytes.length || ![500, 502, 503, 504].includes(result.response.status)) break;
+          records.push({ path, status: result.response.status, outcome: "retrying after an empty download response" });
+          await delay(wait);
+          result = await get(path);
+        }
       }
-    }
-    if (!result) continue;
-    if (!result.response.ok) {
-      findings.push({ path, label: "public asset unavailable" });
-      continue;
-    }
-    inspect(path, result.bytes);
-    try {
-      const members = archiveMembers(path, result.bytes);
-      for (const [member, data] of members ?? []) {
-        inspect(path + "!" + member, data);
-        if (riskyPath(member))
-          findings.push({
-            path: path + "!" + member,
-            label: "published " + riskyPath(member),
-          });
-      }
-      records.push({
-        path,
-        status: result.response.status,
-        outcome: members
-          ? `${members.length} archive members inspected`
-          : "sampled public asset",
-      });
-    } catch {
-      findings.push({ path, label: "archive could not be inspected" });
-    }
-    const map = /[#@]\s*sourceMappingURL=([^\s*]+)/.exec(
-      result.bytes.toString("utf8"),
-    );
-    if (map && !map[1].startsWith("data:")) {
-      const url = new URL(map[1], new URL(path, base));
-      if (url.origin !== base.origin) {
-        findings.push({
-          path,
-          label: "external source map requires separate review",
-        });
+      if (!result) continue;
+      if (!result.response.ok) {
+        inspect(path, result.bytes);
+        const missingBuildAsset = result.response.status === 404 &&
+          !downloads.includes(path) && /^\/_astro\/[\w.-]+\.[\w-]{8}\.(?:css|js)$/.test(path);
+        findings.push({ path, label: missingBuildAsset ? "missing Astro asset" : "public asset unavailable" });
         continue;
       }
-      const source = await get(url.pathname + url.search);
-      if (source?.response.ok) {
-        inspect(url.pathname, source.bytes);
+      inspect(path, result.bytes);
+      try {
+        const members = archiveMembers(path, result.bytes);
+        for (const [member, data] of members ?? []) {
+          inspect(path + "!" + member, data);
+          if (riskyPath(member))
+            findings.push({
+              path: path + "!" + member,
+              label: "published " + riskyPath(member),
+            });
+        }
         records.push({
-          path: url.pathname,
-          status: source.response.status,
-          outcome: "referenced source map inspected",
+          path,
+          status: result.response.status,
+          outcome: members
+            ? `${members.length} archive members inspected`
+            : "sampled public asset",
         });
+      } catch {
+        findings.push({ path, label: "archive could not be inspected" });
+      }
+      const map = /[#@]\s*sourceMappingURL=([^\s*]+)/.exec(
+        result.bytes.toString("utf8"),
+      );
+      if (map && !map[1].startsWith("data:")) {
+        const url = new URL(map[1], new URL(path, base));
+        if (url.origin !== base.origin) {
+          findings.push({
+            path,
+            label: "external source map requires separate review",
+          });
+          continue;
+        }
+        const source = await get(url.pathname + url.search);
+        if (source?.response.ok) {
+          inspect(url.pathname, source.bytes);
+          records.push({
+            path: url.pathname,
+            status: source.response.status,
+            outcome: "referenced source map inspected",
+          });
+        }
       }
     }
   }

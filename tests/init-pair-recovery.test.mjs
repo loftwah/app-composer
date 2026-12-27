@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { creatorHubEventSpec } from "../src/lib/creator-hub-event.mjs";
+import { reviewPairUpgrade } from "../src/lib/init-pair-recovery.mjs";
+import { validateSpec } from "../src/lib/spec.mjs";
+
+const prior = creatorHubEventSpec();
+prior.sources[0].commit = "0709b77a4d78699d70eec90114d9c377793f0515";
+prior.sources[1].commit = "d871cba6cc21f6c0ae8ab29ac8cf7f1f2bf1d15d";
+
+test("only the reviewed pins change and the previous handoff stays invalid", () => {
+  assert.throws(() => validateSpec(prior));
+  const { candidate, changes } = reviewPairUpgrade(prior);
+  assert.equal(changes[1].from, prior.sources[1].commit);
+  assert.deepEqual(candidate, creatorHubEventSpec());
+  assert.equal(reviewPairUpgrade(candidate), null);
+  assert.throws(() => validateSpec(prior));
+});
+test("unknown schema, contract, source, extra data and unreviewed combinations cannot migrate", () => {
+  for (const edit of [
+    (s) => (s.version = 3),
+    (s) => (s.sources[0].repository = "https://example.test"),
+    (s) => (s.sources[1].manifestDigest = "sha256:" + "0".repeat(64)),
+    (s) => (s.sources[1].commit = "a".repeat(40)),
+    (s) => (s.sources[0].commit = "40b4b3b92cbad04b781983091544005a742de3a4"),
+    (s) => (s.config.extra = "unsupported"),
+    (s) => s.sources.reverse(),
+  ]) {
+    const input = structuredClone(prior);
+    edit(input);
+    assert.equal(reviewPairUpgrade(input), null);
+  }
+});
+
+test("the last live pair can be reviewed together but cannot be mixed with newer pins", () => {
+  const previous = structuredClone(prior);
+  previous.sources[1].commit = "ee60f8574e545606712919bbb57f4ba742ff4388";
+  assert.throws(() => validateSpec(previous));
+  const { candidate, changes } = reviewPairUpgrade(previous);
+  assert.deepEqual(candidate, creatorHubEventSpec());
+  assert.deepEqual(
+    changes.map((change) => change.from),
+    previous.sources.map((source) => source.commit),
+  );
+  for (const index of [0, 1]) {
+    const mixed = structuredClone(previous);
+    mixed.sources[index] = candidate.sources[index];
+    assert.equal(reviewPairUpgrade(mixed), null);
+    assert.throws(() => validateSpec(mixed));
+  }
+});
+
+test("recent editor and photo releases require review before reuse", () => {
+  for (const pins of [["3544c8bdfd7264ebce2ec592a15176eea088440b", "a65c7e6db2afce7ed749ecf0aa2569818fc7c2ff"], ["cbb6534c01f462dfaad89fbafc40ed2eb0269d07", "714ff923db0d19e33a8ca9fa69b59f1728a18e15"]]) {
+    const draft = structuredClone(prior);
+    draft.sources.forEach((source, i) => source.commit = pins[i]);
+    assert.throws(() => validateSpec(draft));
+    assert.deepEqual(reviewPairUpgrade(draft).candidate, creatorHubEventSpec());
+    assert.throws(() => validateSpec(draft));
+  }
+});

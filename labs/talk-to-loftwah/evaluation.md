@@ -1,5 +1,7 @@
 # Evaluation protocol
 
+Use the [local scorer](SCORING.md) for response timing and cost per successful session. The example uses invented data. Keep any actual trial records outside this repository.
+
 Use the same agent revision and record any setting change. Keep measured results separate from proposed targets. Use fictional visitor details.
 
 | Scenario | Input | Observable result |

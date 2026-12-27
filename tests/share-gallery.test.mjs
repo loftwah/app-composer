@@ -60,6 +60,22 @@ test("artwork facets and featured picks apply before pagination and shuffle stay
     artworkFilters(new URL(value, "https://composer.test").searchParams);
   const featured = galleryPage(entries, curation, forURL("/share?sort=featured"));
   assert.equal(featured.items[0].assetId, "asset-52");
+  const landing = forURL("/share?sort=featured&locate=asset-9");
+  const resumed = galleryPage(entries, curation, landing);
+  assert.ok(!featured.items.some(item => item.assetId === "asset-9"));
+  assert.equal(resumed.items[0].assetId, "asset-9");
+  assert.equal(resumed.total, 53);
+  assert.equal(resumed.located, true);
+  assert.equal(galleryHref(landing), "/share");
+  const outside = galleryPage(entries, curation, forURL("/share?project=bubbles&locate=asset-9"));
+  assert.equal(outside.located, false);
+  assert.ok(outside.items.every(item => item.project === "bubbles"));
+  const privateResult = galleryPage(entries, curation, forURL("/share?view=liked&locate=asset-9"), new Set(["asset-5"]));
+  assert.equal(privateResult.located, false);
+  assert.equal(privateResult.total, 1);
+  const early = galleryPage(entries, curation, forURL("/share?sort=featured&locate=asset-52"));
+  assert.deepEqual(early.items, featured.items);
+  assert.ok(!galleryHref(landing,{after:featured.nextAfter}).includes("locate="));
   assert.deepEqual(
     galleryPage(
       entries,
@@ -97,11 +113,45 @@ test("artwork facets and featured picks apply before pagination and shuffle stay
     assert.equal(new Set(ids).size, entries.length);
     return ids;
   };
+  // Shared URLs and cursors must keep their order across releases.
+  assert.deepEqual(walk("1234abcd").slice(0, 24), [
+    23, 36, 43, 15, 45, 46, 9, 12, 0, 26, 8, 7,
+    16, 13, 11, 38, 1, 31, 32, 19, 18, 5, 40, 37,
+  ].map(index => `asset-${index}`));
   assert.deepEqual(walk("1234abcd"), walk("1234abcd"));
   assert.notDeepEqual(walk("1234abcd"), walk("4321abcd"));
 });
 
-test("Share opens on the newest work in the same catalogue and keeps Latest when paging", () => {
+test("title order uses asset IDs to break case and accent ties across pages", () => {
+  const titles = ["Éclair", "eclair", "ECLAIR", "E\u0301clair", "Alpha", "Zebra"];
+  const entries = Array.from({ length: 54 }, (_, i) => ({
+    assetId: `piece-${53 - i}`,
+    project: "maestro",
+    title: titles[i % titles.length],
+    category: "illustration",
+    tags: [],
+    reviewedAt: "2026-11-14",
+  }));
+  const expected = [...entries].sort((a, b) =>
+    a.title.localeCompare(b.title, "en", { sensitivity: "base" }) ||
+    a.assetId.localeCompare(b.assetId, "en"),
+  );
+  let filters = artworkFilters(new URLSearchParams("sort=title"));
+  for (const start of [0, 24, 48]) {
+    const page = galleryPage(entries, [], filters);
+    assert.equal(page.start, start);
+    assert.deepEqual(page.items.map(item => item.assetId),
+      expected.slice(start, start + 24).map(item => item.assetId));
+    assert.equal(page.nextAfter, expected[start + 23]?.assetId ?? null);
+    if (page.nextAfter) {
+      const href = galleryHref(filters, { after: page.nextAfter });
+      filters = artworkFilters(new URL(href, "https://composer.test").searchParams);
+      assert.equal(filters.sort, "title");
+    }
+  }
+});
+
+test("Share mixes projects by default and keeps explicit Latest when paging", () => {
   const recent = composerShareCollection("maestro-brand");
   const older = Array.from({ length: 12 }, (_, index) => ({
     ...recent[0],
@@ -112,10 +162,17 @@ test("Share opens on the newest work in the same catalogue and keeps Latest when
   }));
   const artwork = [...older, ...recent];
   const curation = [{ assetId: "older-0", featured: true, tags: [] }];
-  const filters = artworkFilters(new URLSearchParams());
+  const mixed = artworkFilters(new URLSearchParams());
+  assert.equal(galleryHref(mixed), "/share");
+  const opening = galleryPage(artwork, curation, mixed);
+  assert.equal(new Set(opening.items.slice(0, 2).map(item => item.project)).size, 2);
+  const nextMix = new URL(galleryHref(mixed, {after: opening.nextAfter}), "https://composer.test");
+  const rest = galleryPage(artwork, curation, artworkFilters(nextMix.searchParams));
+  assert.equal(new Set([...opening.items, ...rest.items].map(item => item.assetId)).size, artwork.length);
+  const filters = artworkFilters(new URLSearchParams("sort=newest"));
   const first = galleryPage(artwork, curation, filters);
   assert.equal(filters.sort, "newest");
-  assert.equal(galleryHref(filters), "/share");
+  assert.equal(galleryHref(filters), "/share?sort=newest");
   assert.equal(first.items.length, 24);
   assert.deepEqual(new Set(first.items.slice(0, 16).map(item => item.assetId)),
     new Set(recent.map(item => item.assetId)));
@@ -126,7 +183,7 @@ test("Share opens on the newest work in the same catalogue and keeps Latest when
   assert.equal(new Set([...first.items, ...second.items].map(item => item.assetId)).size, artwork.length);
 
   const featured = artworkFilters(new URLSearchParams("sort=featured"));
-  assert.equal(galleryHref(featured), "/share?sort=featured");
+  assert.equal(galleryHref(featured), "/share");
   assert.equal(galleryPage(artwork, curation, featured).items[0].assetId, "older-0");
   const tagged = artworkFilters(new URLSearchParams("tag=maestro-brand"));
   assert.equal(galleryPage(artwork, curation, tagged).total, recent.length);

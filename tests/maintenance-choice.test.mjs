@@ -46,6 +46,7 @@ test("a chosen task keeps its stable id, revision and assessment scope", () => {
 
 test("unknown tasks, scopes and revisions are refused rather than guessed", () => {
   for (const maintenance of [
+    { task: ["costs"], scope: "assess", revision: 1 },
     { task: "deploy-everything", scope: "assess", revision: 1 },
     { task: "health", scope: "auto-merge", revision: 1 },
     { task: "health", scope: "assess", revision: 2 },
@@ -53,4 +54,31 @@ test("unknown tasks, scopes and revisions are refused rather than guessed", () =
     { task: "health", scope: "assess", revision: 1, schedule: "weekly" },
   ])
     assert.throws(() => validateSpec(valid({ maintenance })));
+});
+
+test("costs survives export and re-import without adding billing scope", () => {
+  const spec = validateSpec(valid({ maintenance: { task: "costs" } }));
+  assert.deepEqual(spec.maintenance, {
+    task: "costs",
+    scope: "assess",
+    revision: 1,
+  });
+  assert.deepEqual(validateSpec(JSON.parse(JSON.stringify(spec))), spec);
+  assert.match(handoff(spec), /prompts#costs/);
+  assert.throws(() =>
+    validateSpec(
+      valid({ maintenance: { task: "costs", scope: "change-plan" } }),
+    ),
+  );
+});
+
+test("a visitor check travels with its health task without credentials or a target override", () => {
+  for (const journey of ["postcard-form/v1", "enquiry/v1"]) {
+    const spec = validateSpec(valid({ maintenance: { task: "health", journey } }));
+    assert.deepEqual(validateSpec(JSON.parse(JSON.stringify(spec))), spec);
+    assert.match(handoff(spec), /one on-demand sample within 15 minutes/);
+    assert.throws(() => validateSpec(valid({maintenance:{task:"costs",journey}})));
+  }
+  for (const journey of ["postcard-form/v2", "constructor", { target: "foreign" }, null, ""])
+    assert.throws(() => validateSpec(valid({maintenance:{task:"health",journey}})));
 });

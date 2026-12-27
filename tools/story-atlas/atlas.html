@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none';form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Story atlas</title>
+    <style>
+      body {
+        margin: auto;
+        padding: 18px;
+        max-width: 1040px;
+        color: #192735;
+        background: #f4f6fa;
+        font: 17px/1.45 system-ui;
+      }
+      h1,
+      h2 {
+        font: 500 clamp(32px, 5vw, 54px)/1.03 Georgia;
+        letter-spacing: -0.03em;
+        margin: 12px 0;
+      }
+      h2 {
+        font-size: 31px;
+      }
+      small,
+      summary {
+        color: #0f6659;
+        font:
+          700 14px/1.4 ui-monospace,
+          monospace;
+      }
+      button,
+      input,
+      select,
+      textarea,
+      a,
+      summary {
+        box-sizing: border-box;
+        font: inherit;
+        color: inherit;
+        min-height: 45px;
+        border-radius: 6px;
+        max-width: 100%;
+      }
+      button,
+      select,
+      input,
+      textarea {
+        border: 1px solid #93a5b2;
+        background: white;
+        padding: 8px;
+      }
+      button,
+      summary,
+      select {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"],
+      button.save {
+        background: #103f51;
+        color: white;
+        border-color: #103f51;
+      }
+      :focus-visible {
+        outline: 3px solid #e86722;
+        outline-offset: 2px;
+      }
+      nav,
+      #list,
+      #links {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin: 10px 0;
+      }
+      #list button,
+      #links button {
+        text-align: left;
+        flex: 1 1 220px;
+      }
+      article {
+        border-top: 2px solid;
+        margin: 16px 0;
+        padding-top: 12px;
+      }
+      a {
+        color: #095c69;
+        display: inline-block;
+        font-weight: bold;
+        padding: 8px 0;
+      }
+      summary {
+        padding: 10px 0;
+      }
+      details {
+        border-top: 1px solid #97a5b3;
+      }
+      pre {
+        white-space: pre-wrap;
+        font: inherit;
+        overflow-wrap: anywhere;
+        background: white;
+        padding: 12px;
+      }
+      label,
+      select,
+      textarea,
+      input {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+      }
+      #chart {
+        position: relative;
+        background: #d3e5eb;
+        border-radius: 9px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+      }
+      #chart button {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: 45px;
+        border-radius: 50%;
+        font-weight: bold;
+      }
+      p {
+        margin: 10px 0;
+        overflow-wrap: anywhere;
+      }
+      #note {
+        color: #784102;
+      }
+      @media (min-width: 800px) {
+        main {
+          display: grid;
+          grid-template-columns: 40% 1fr;
+          gap: 42px;
+        }
+        article {
+          margin: 0;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          color: #eef5fb;
+          background: #132334;
+        }
+        button,
+        input,
+        textarea,
+        pre,
+        select {
+          background: #1d3547;
+        }
+        small,
+        a,
+        summary {
+          color: #99e8d8;
+        }
+        #note {
+          color: #ffcf94;
+        }
+        button[aria-pressed="true"],
+        button.save {
+          background: #8fead8;
+          color: #0b2035;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <small>WRITING DESK / PRIVATE</small>
+    <h1>Story atlas</h1>
+    <p>Follow a connection to the record. Open the piece it helped make.</p>
+    <main>
+      <section>
+        <nav aria-label="Explore">
+          <button>People</button><button>Places</button
+          ><button>Timeline</button>
+        </nav>
+        <div id="filter"></div>
+        <div id="chart" hidden>
+          <svg
+            viewBox="0 0 360 240"
+            aria-label="Indian Ocean region. Approximate coastlines."
+            role="img"
+          >
+            <path
+              fill="#93bfae"
+              d="M0 0H360V60L303 71 262 55 235 64 221 85 243 97 255 125 231 111 213 89 199 68 170 93 145 60 107 51 72 42 89 67 49 84 25 51 44 93 23 129 0 171Z M235 161L264 148 276 135 290 141 300 132 311 149 329 138 346 169 332 200 306 215 282 197 269 194 240 201Z M170 104L183 112 202 129 220 132 233 140 196 136Z"
+            />
+            <text x="73" y="139" fill="#315361" font-size="13">
+              Indian Ocean
+            </text>
+            <text x="270" y="180" font-size="11" fill="#274a4e">Australia</text>
+          </svg>
+        </div>
+        <div id="list"></div>
+        <p id="legend"></p>
+        <details>
+          <summary>Explore other leads</summary>
+          <div id="other"></div>
+        </details>
+        <details>
+          <summary>What's covered</summary>
+          <p id="coverage"></p>
+        </details>
+      </section>
+      <article tabindex="-1">
+        <small id="date"></small>
+        <h2></h2>
+        <div id="links"></div>
+        <p id="fact"></p>
+        <p id="note"></p>
+        <div id="sources"></div>
+        <div id="draft"></div>
+        <details id="edit">
+          <summary>Correct a connection or date</summary>
+          <label>People, separated by commas<input id="people" /></label>
+          <label>Event date or period<input id="time" /></label>
+          <label>What changed?<textarea id="reason" rows="3"></textarea></label>
+          <button class="save">Keep revision</button
+          ><button id="back">Earlier revision</button>
+          <p id="history"></p>
+        </details>
+        <p id="status" role="status"></p>
+      </article>
+    </main>
+    <script id="archive" type="application/json">
+      null
+    </script>
+    <script>
+      const db = JSON.parse(document.getElementById("archive").textContent),
+        $ = (id) => document.getElementById(id);
+      const store = "atlas:" + db.version;
+      let revisions = [],
+        selected = db.events[0].id,
+        mode = 0,
+        person = "",
+        cutoff = "";
+      try {
+        const resume = JSON.parse(localStorage.getItem(store + "-place"));
+        if (db.events.some((e) => e.id === resume?.id)) {
+          selected = resume.id;
+          mode = [0, 1, 2].includes(resume.mode) ? resume.mode : 0;
+        }
+        const rows = JSON.parse(localStorage.getItem(store));
+        if (Array.isArray(rows))
+          revisions = rows.filter(
+            (r) =>
+              r &&
+              Array.isArray(r.people) &&
+              r.people.every((x) => typeof x === "string") &&
+              typeof r.time === "string" &&
+              typeof r.reason === "string",
+          );
+      } catch {
+        $("status").textContent = "Changes last until this page closes.";
+      }
+      function current(e) {
+        const r = revisions.filter((r) => r.id === e.id).at(-1);
+        return r
+          ? { ...e, time: r.time, people: r.people, reason: r.reason }
+          : e;
+      }
+      function add(parent, tag, text, click, active) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        if (click) el.onclick = click;
+        if (active !== undefined) el.setAttribute("aria-pressed", active);
+        parent.append(el);
+        return el;
+      }
+      function pick(id) {
+        selected = id;
+        render();
+        document.querySelector("article").focus();
+      }
+      function render() {
+        try {
+          localStorage.setItem(
+            store + "-place",
+            JSON.stringify({ id: selected, mode }),
+          );
+        } catch {}
+        const events = db.events.map(current);
+        const e = events.find((x) => x.id === selected);
+        document.querySelectorAll("nav button").forEach((b, i) => {
+          b.setAttribute("aria-pressed", i === mode);
+          b.onclick = () => {
+            mode = i;
+            person = "";
+            cutoff = "";
+            render();
+          };
+        });
+        for (const id of ["filter", "list", "sources", "links", "draft"])
+          $(id).replaceChildren();
+        $("chart")
+          .querySelectorAll("button")
+          .forEach((b) => b.remove());
+        $("chart").hidden = mode !== 1;
+        const shown = events
+          .filter((x) => !person || x.people.includes(person))
+          .filter((x) => !cutoff || x.time.slice(0, 4) <= cutoff);
+        if (mode === 0) {
+          const menu = add($("filter"), "select", "");
+          menu.ariaLabel = "Person";
+          add(menu, "option", "Everyone").value = "";
+          for (const name of new Set(events.flatMap((x) => x.people)))
+            add(menu, "option", name);
+          menu.value = person;
+          menu.onchange = () => {
+            person = menu.value;
+            selected = events.find(
+              (x) => !person || x.people.includes(person),
+            ).id;
+            render();
+          };
+        }
+        if (mode === 2) {
+          shown.sort((a, b) => a.time.localeCompare(b.time));
+          const menu = add($("filter"), "select", "");
+          menu.ariaLabel = "Through year";
+          add(menu, "option", "All years").value = "";
+          for (const year of [
+            ...new Set(events.map((x) => x.time.slice(0, 4))),
+          ].sort())
+            add(menu, "option", year);
+          menu.value = cutoff;
+          menu.onchange = () => {
+            cutoff = menu.value;
+            selected = events.find(
+              (x) => !cutoff || x.time.slice(0, 4) <= cutoff,
+            ).id;
+            render();
+          };
+        }
+        shown.forEach((x, i) => {
+          const go = () => pick(x.id);
+          if (mode === 1 && x.point) {
+            const pin = add(
+              $("chart"),
+              "button",
+              String(i + 1),
+              go,
+              x.id === selected,
+            );
+            pin.ariaLabel = x.place;
+            pin.style.left = x.point[0] + "%";
+            pin.style.top = x.point[1] + "%";
+          }
+          add(
+            $("list"),
+            "button",
+            (mode === 1
+              ? (x.point ? i + 1 + " · " : "") + x.place
+              : mode === 2
+                ? x.time
+                : x.people.join(" / ")) +
+              " — " +
+              x.title,
+            go,
+            x.id === selected,
+          );
+        });
+        $("legend").textContent =
+          mode === 1
+            ? "Schematic regions only. Unknown positions stay off the map."
+            : "";
+        $("date").textContent = e.time + " · " + e.place;
+        document.querySelector("h2").textContent = e.title;
+        for (const name of e.people)
+          add($("links"), "button", name + " →", () => {
+            mode = 0;
+            person = name;
+            cutoff = "";
+            render();
+            $("filter").querySelector("select").focus();
+          });
+        $("fact").textContent = e.fact;
+        $("note").textContent = e.note;
+        if (e.reason) add($("note"), "p", "Correction — " + e.reason);
+        for (const s of e.sources) {
+          const d = add($("sources"), "details", "");
+          add(d, "summary", s.label);
+          add(d, "p", s.note);
+          if (s.record) add(d, "pre", s.record);
+          if (s.file) add(d, "a", "Open local source").href = s.file;
+        }
+        if (e.draft) add($("draft"), "a", "Open " + e.action).href = e.draft;
+        $("edit").open = false;
+        $("people").value = e.people.join(", ");
+        $("time").value = e.time;
+        $("reason").value = "";
+        const history = revisions.filter((x) => x.id === selected);
+        $("history").textContent = history
+          .map(
+            (x, i) =>
+              i +
+              1 +
+              " · " +
+              x.time +
+              " · " +
+              x.people.join(", ") +
+              " · " +
+              x.reason,
+          )
+          .join(" / ");
+        $("back").disabled = !history.length;
+      }
+      function save(rev) {
+        revisions.push({
+          id: selected,
+          people: rev.people,
+          time: rev.time,
+          reason: rev.reason,
+        });
+        mode = 2;
+        person = "";
+        cutoff = "";
+        try {
+          localStorage.setItem(store, JSON.stringify(revisions));
+          $("status").textContent = "Revision saved on this device.";
+        } catch {
+          $("status").textContent =
+            "Storage unavailable. Revision kept in this tab only.";
+        }
+        render();
+      }
+      document.querySelector(".save").onclick = () => {
+        const people = $("people")
+          .value.split(",")
+          .map((x) => x.trim())
+          .filter(Boolean);
+        const time = $("time").value.trim(),
+          reason = $("reason").value.trim();
+        if (!people.length || !/^\d{4}/.test(time) || !reason) {
+          $("status").textContent =
+            "Include a person, a year first and a reason.";
+          return;
+        }
+        save({ people, time, reason });
+      };
+      $("back").onclick = () => {
+        const history = revisions.filter((r) => r.id === selected);
+        const earlier =
+          history.at(-2) || db.events.find((e) => e.id === selected);
+        save({ ...earlier, reason: "Restored previous entry" });
+      };
+      $("coverage").textContent = db.coverage;
+      for (const idea of db.leads) {
+        const d = add($("other"), "details", "");
+        add(d, "summary", idea.title);
+        add(d, "p", idea.basis);
+      }
+      render();
+    </script>
+  </body>
+</html>

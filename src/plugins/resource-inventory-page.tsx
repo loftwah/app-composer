@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -17,8 +18,10 @@ import {
   launcherWorkspaceHref,
 } from "../lib/launcher-recents.ts";
 import { workspaceSelection, confirmWorkspace } from "./stacks/workspace-scope";
+import { ServiceOwnership } from "./service-ownership-page";
 import { ProviderCheckPanel } from "./provider-check-panel";
 import { focusStoredRecord } from "./record-anchor";
+import { InvitationCheck } from "./invitation-check";
 import "./resource-inventory-page.css";
 
 const STATUS: Record<InventoryResource["status"], string> = {
@@ -56,7 +59,13 @@ export function ResourceInventoryPage() {
   return <ResourceInventory key={searchStr} search={searchStr} hash={hash} />;
 }
 
-export function ResourceInventory({ search, hash }: { search: string; hash: string }) {
+export function ResourceInventory({
+  search,
+  hash,
+}: {
+  search: string;
+  hash: string;
+}) {
   const [snapshot, setSnapshot] = useState<ResourceInventorySnapshot>();
   const [example, setExample] = useState<ResourceInventorySnapshot>();
   const [busy, setBusy] = useState(false);
@@ -74,7 +83,11 @@ export function ResourceInventory({ search, hash }: { search: string; hash: stri
   const focusedAnchor = useRef<string | null>(null);
 
   useEffect(() => {
-    if (snapshot && focusedAnchor.current !== hash && focusStoredRecord("ri-resource-")) {
+    if (
+      snapshot &&
+      focusedAnchor.current !== hash &&
+      focusStoredRecord("ri-resource-")
+    ) {
       focusedAnchor.current = hash;
     }
   }, [snapshot, hash]);
@@ -237,8 +250,8 @@ export function ResourceInventory({ search, hash }: { search: string; hash: stri
           <p>
             See the app resources Composer has recorded for this workspace,
             which saved stacks use them, and their last confirmed settings and
-            actions. This read-only screen is separate from the public Resources
-            library.
+            actions. Review service ownership here. Only workspace owners can
+            assign responsibility.
           </p>
         </div>
         <button
@@ -249,7 +262,10 @@ export function ResourceInventory({ search, hash }: { search: string; hash: stri
           Refresh inventory
         </button>
       </div>
-      <div className="ri-scope">
+      <div
+        className="ri-scope"
+        data-skeleton={!snapshot && !error ? "rows" : undefined}
+      >
         {snapshot ? (
           <>
             Workspace <strong>{snapshot.workspace.name}</strong> ·{" "}
@@ -295,7 +311,7 @@ export function ResourceInventory({ search, hash }: { search: string; hash: stri
             </details>
           </>
         ) : (
-          "Confirming the selected workspace…"
+          !error && "Confirming the selected workspace…"
         )}
       </div>
       {error && (
@@ -306,6 +322,12 @@ export function ResourceInventory({ search, hash }: { search: string; hash: stri
       <p className="ri-status" role="status">
         {busy ? "Reading this workspace’s recorded resources…" : ""}
       </p>
+      {snapshot && !snapshot.synthetic && (
+        <ServiceOwnership
+          key={snapshot.workspace.id}
+          workspace={snapshot.workspace.id}
+        />
+      )}
       <p className="ri-boundary">
         The saved inventory does not create, change, tag or retire Cloudflare
         resources, and it sends no app request. Provider tags remain unverified
@@ -348,6 +370,11 @@ export function ResourceInventory({ search, hash }: { search: string; hash: stri
           key={resource.id}
           resource={resource}
           workspace={snapshot.workspace.id}
+          source={
+            snapshot.workspace.role === "owner"
+              ? snapshot.installation.appSource
+              : null
+          }
         />
       ))}
       <section className="ri-example" aria-labelledby="ri-example-title">
@@ -453,7 +480,9 @@ export function ResourceCard({
   resource,
   workspace,
   synthetic = false,
+  source,
 }: {
+  source?: string | null;
   resource: InventoryResource;
   workspace: string;
   synthetic?: boolean;
@@ -515,6 +544,22 @@ export function ResourceCard({
           )}
         </dd>
       </dl>
+      {!synthetic && source && resource.state === "ready" && (
+        <InvitationCheck
+          key={[
+            workspace,
+            resource.id,
+            source,
+            resource.version,
+            resource.account,
+            resource.environment,
+            resource.target,
+          ].join(":")}
+          workspace={workspace}
+          resource={resource}
+          source={source}
+        />
+      )}
       {resource.unfinishedOperation && (
         <p className="ri-callout" role="note">
           An {ACTION[resource.unfinishedOperation.action]} operation is{" "}

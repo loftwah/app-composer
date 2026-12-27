@@ -1,0 +1,86 @@
+---
+import Base from "../../layouts/Base.astro";
+import { publicPageCanonical } from "../../lib/public-pages.mjs";
+import { frontmatter as guide } from "../articles/why-databases-rewrite-data.md";
+
+const article = publicPageCanonical("/articles/why-databases-rewrite-data").href;
+const caption = `What happens to key 42? A B-tree finds its leaf. An LSM tree checks the newest entry first, where a delete marker can hide the old value. Diagram by App Composer.\n\n${article}`;
+---
+<Base
+  title="B-trees and LSM trees"
+  description="Download the App Composer diagram and follow key 42 through two storage layouts."
+  shareImage={guide.cover}
+  shareAlt={guide.coverAlt}
+  shareWidth={1200}
+  shareHeight={630}
+>
+  <article class="storage-print">
+    <a href="/share">← Share</a>
+    <h1>B-trees and LSM trees</h1>
+    <div class="spread">
+      <figure>
+        <a href={guide.cover} aria-label="Open the full-size diagram">
+          <img src={guide.cover} alt={guide.coverAlt} width="1200" height="630" />
+        </a>
+        <figcaption>App Composer · Storage field notes · 1200 × 630</figcaption>
+        <a class="button" href={guide.cover} download>Download PNG</a>
+      </figure>
+      <div>
+        {[
+          { label: "Caption", text: caption },
+          { label: "Alt text", text: guide.coverAlt },
+        ].map(({ label, text }) => (
+          <section data-copy>
+            <h2>{label}</h2>
+            <p>{text}</p>
+            <button type="button" hidden class="button secondary">Copy {label.toLowerCase()}</button>
+            <span role="status"></span>
+          </section>
+        ))}
+      </div>
+    </div>
+    <section class="exercise">
+      <h2>What if the same job arrives twice?</h2>
+      <p>Replay four fictional deliveries in SQLite and see which file survives a conflict.</p>
+      <a href={"/articles/why-databases-rewrite-data#what-if-the-same-id-turns-up-with-a-different-file"}>Try the example</a>
+      <a href="/articles/why-databases-rewrite-data">Read the full storage guide</a>
+    </section>
+  </article>
+</Base>
+
+<script>
+  import { copyTutorialPrompt } from "../../lib/tutorial-copy";
+  for (const section of document.querySelectorAll(".storage-print [data-copy]")) {
+    const button = section.querySelector("button")!;
+    const source = section.querySelector("p")!;
+    const status = section.querySelector("span")!;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const outcome = await copyTutorialPrompt(source.textContent ?? "", text => navigator.clipboard.writeText(text));
+      if (outcome === "copied") {
+        status.textContent = "Copied.";
+      } else {
+        window.getSelection()?.selectAllChildren(source);
+        status.textContent = "Use your device’s Copy command.";
+      }
+    });
+  }
+</script>
+
+<style>
+  .storage-print { max-width: 72rem; margin: 0 auto 4rem; }
+  h1 { font-size: clamp(2.2rem, 6vw, 4.2rem); line-height: 1.05; margin: 1rem 0 2rem; }
+  h2 { font-size: 1.4rem; margin: 0; }
+  .spread { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem; }
+  p { white-space: pre-line; overflow-wrap: anywhere; margin: .65rem 0 1rem; }
+  figure { margin: 0; }
+  img { width: 100%; height: auto; border-radius: .65rem; }
+  figcaption, span { font-size: .92rem; color: var(--color-muted); }
+  figcaption { margin: .75rem 0 1rem; }
+  span { margin-inline-start: .5rem; }
+  button[hidden] { display: none; }
+  section + section, .exercise { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); }
+  a { display: inline-flex; align-items: center; min-height: 44px; }
+  .exercise a { margin-right: 1.5rem; }
+  @media(max-width: 800px) { .spread { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -300,19 +300,21 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
       }
     }
     const readPlatform = () => collect("platform", async () => {
+      // Request IDs are global primary keys. Scope the newest 50 to this workspace
+      // once per query so SQLite can look up plans by ID instead of scanning history.
       const malformed = await db
         .prepare(
-          "SELECT COUNT(*) AS n FROM creator_platform_requests WHERE workspace_id=? AND id IN (SELECT id FROM creator_platform_requests WHERE workspace_id=? ORDER BY created_at DESC,id LIMIT 50) AND status='needs-attention' AND (CASE WHEN json_valid(plan_json) THEN COALESCE(json_type(plan_json,'$.target.account'),'missing') ELSE 'invalid' END != 'text' OR CASE WHEN json_valid(plan_json) THEN COALESCE(json_type(plan_json,'$.target.environment'),'missing') ELSE 'invalid' END != 'text')",
+          "SELECT COUNT(*) AS n FROM creator_platform_requests WHERE id IN (SELECT id FROM creator_platform_requests WHERE workspace_id=? ORDER BY created_at DESC,id LIMIT 50) AND status='needs-attention' AND (CASE WHEN json_valid(plan_json) THEN COALESCE(json_type(plan_json,'$.target.account'),'missing') ELSE 'invalid' END != 'text' OR CASE WHEN json_valid(plan_json) THEN COALESCE(json_type(plan_json,'$.target.environment'),'missing') ELSE 'invalid' END != 'text')",
         )
-        .bind(workspace.id, workspace.id)
+        .bind(workspace.id)
         .first<{ n: number }>();
       if (malformed?.n)
         throw Error("A retained platform target cannot be assessed.");
       const rows = await db
         .prepare(
-          "SELECT id,plan_json,created_at,updated_at FROM creator_platform_requests WHERE workspace_id=? AND status='needs-attention' AND CASE WHEN json_valid(plan_json) THEN json_extract(plan_json,'$.target.account') ELSE NULL END=? AND CASE WHEN json_valid(plan_json) THEN json_extract(plan_json,'$.target.environment') ELSE NULL END=? AND id IN (SELECT id FROM creator_platform_requests WHERE workspace_id=? ORDER BY created_at DESC,id LIMIT 50) ORDER BY updated_at DESC,id LIMIT 50",
+          "SELECT id,plan_json,created_at,updated_at FROM creator_platform_requests WHERE id IN (SELECT id FROM creator_platform_requests WHERE workspace_id=? ORDER BY created_at DESC,id LIMIT 50) AND status='needs-attention' AND CASE WHEN json_valid(plan_json) THEN json_extract(plan_json,'$.target.account') ELSE NULL END=? AND CASE WHEN json_valid(plan_json) THEN json_extract(plan_json,'$.target.environment') ELSE NULL END=? ORDER BY updated_at DESC,id LIMIT 50",
         )
-        .bind(workspace.id, target.account, environment, workspace.id)
+        .bind(workspace.id, target.account, environment)
         .all<BaseRow & { plan_json: string }>();
       const matched = rows.results.filter((row) => {
         const plan = z
@@ -441,7 +443,22 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
       return collect("notifications", async () => {
         const rows = await db
           .prepare(
-            "SELECT n.id,n.event_id,n.resource_id,r.app AS app,n.created_at,n.updated_at FROM creator_enquiry_notification_outbox n JOIN creator_app_resources r ON r.id=n.resource_id AND r.workspace_id=n.workspace_id WHERE n.workspace_id=? AND n.account_id=? AND n.environment=? AND n.state IN ('blocked','failed','uncertain','sending') AND r.app=? AND r.account_id=n.account_id AND r.environment=n.environment AND r.target=n.target AND r.state='ready' AND n.id IN (SELECT id FROM creator_enquiry_notification_outbox WHERE workspace_id=n.workspace_id AND resource_id=n.resource_id ORDER BY created_at DESC,id LIMIT 30) ORDER BY n.updated_at DESC,n.id LIMIT 100",
+            // Keep resources outermost. Look up just their latest 30 rowids
+            // before filtering status. NOT INDEXED on n keeps SQLite from
+            // rescanning each resource's history instead of probing by rowid.
+            `SELECT n.id,n.event_id,n.resource_id,r.app AS app,n.created_at,n.updated_at
+             FROM creator_app_resources r
+             CROSS JOIN creator_enquiry_notification_outbox n NOT INDEXED
+             WHERE r.workspace_id=? AND r.account_id=? AND r.environment=? AND r.app=? AND r.state='ready'
+               AND n.rowid IN (
+                 SELECT rowid FROM creator_enquiry_notification_outbox
+                 WHERE workspace_id=r.workspace_id AND resource_id=r.id
+                 ORDER BY created_at DESC,id LIMIT 30
+               )
+               AND n.id IS NOT NULL AND n.workspace_id=r.workspace_id AND n.resource_id=r.id
+               AND n.account_id=r.account_id AND n.environment=r.environment AND n.target=r.target
+               AND n.state IN ('blocked','failed','uncertain','sending')
+             ORDER BY n.updated_at DESC,n.id LIMIT 100`,
           )
           .bind(
             workspace.id,

@@ -1,3 +1,4 @@
+import { withStartupRetry } from "./lib/admin-startup";
 import { defineMiddleware } from "astro:middleware";
 import { env } from "cloudflare:workers";
 import { posterUrl as widgetFilmPoster, videoUrl as widgetFilmVideo } from "./lib/studio-film-starter";
@@ -63,9 +64,20 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const teamRejection = await teamHubPageGate(context, runtime);
   if (teamRejection) return teamRejection;
   const appearance = await prepareAdminBrand(context, runtime);
-  const response = await brandAdminResponse(await next(), appearance);
+  const branded = await brandAdminResponse(await next(), appearance);
+  const response = context.locals.user && context.request.method === "GET" &&
+    /^\/_emdash\/admin(?:\/|$)/.test(context.url.pathname)
+      ? await withStartupRetry(branded)
+      : branded;
   // Keep the reviewed player origin and exact published film URLs scoped to
   // the widget catalogue. English captions are served by Composer.
+  if (/^\/benchmarks\/suites\/?$/.test(context.url.pathname)) {
+    // The private screening player reads two local object URLs.
+    const policy = response.headers.get("content-security-policy");
+    if (policy && !/(^|;)\s*media-src\s/i.test(policy)) {
+      response.headers.set("content-security-policy", policy.replace("default-src 'self'", "default-src 'self'; media-src 'self' blob:"));
+    }
+  }
   if (context.url.pathname === "/widgets") {
     const csp = response.headers.get("content-security-policy");
     if (csp) {
@@ -123,6 +135,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
         "img-src 'self' https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/sticky/default_profile_images/",
       ));
     }
+  }
+  if (context.url.pathname === "/spin") {
+    const policy = response.headers.get("Permissions-Policy") ?? "camera=(), microphone=(), geolocation=(), payment=()";
+    if (policy) response.headers.set("Permissions-Policy", policy.replace("geolocation=()", "geolocation=(self)"));
   }
   response.headers.set("X-Content-Type-Options", "nosniff");
   if (!response.headers.has("Referrer-Policy")) {

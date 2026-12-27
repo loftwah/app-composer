@@ -1,0 +1,1525 @@
+{
+  "source": "12e1df7feb55d1630db04cbe3c98e7011bbca177",
+  "node": "v26.14.0",
+  "browser": "159.0.8154.108",
+  "runs": [
+    {
+      "method": "copy",
+      "stale": false,
+      "events": [
+        {
+          "ms": 1,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 1.2,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 75.4,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 75.7,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 82.9,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 83.2,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 83.3,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 124.6,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 125.7,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 126.1,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 126.1,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 173.9,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 174.3,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 174.4,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 224.1,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 49.3,
+      "elapsedMs": 224.1,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    },
+    {
+      "method": "inventory",
+      "stale": false,
+      "events": [
+        {
+          "ms": 0.8,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 0.8,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 61.4,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 61.6,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 62.8,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 63.1,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 63.1,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 109.6,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 110.4,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 110.8,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 110.9,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 161.2,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 161.7,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 161.7,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 209.1,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 51.6,
+      "elapsedMs": 209.2,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    },
+    {
+      "method": "kit",
+      "stale": false,
+      "events": [
+        {
+          "ms": 25.1,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 25.3,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 72.3,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 72.5,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 73.7,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 98.9,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 98.9,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 139.2,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 139.8,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 166.2,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 166.2,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 205.2,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 230.8,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 230.8,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 271.8,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 66,
+      "elapsedMs": 271.9,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    },
+    {
+      "method": "kit",
+      "stale": false,
+      "events": [
+        {
+          "ms": 26.8,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 26.9,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 76.5,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 76.7,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 77.8,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 103.2,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 103.3,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 159.9,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 160.5,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 186.8,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 186.8,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 229.6,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 256.9,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 256.9,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 292.7,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 69.7,
+      "elapsedMs": 292.8,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    },
+    {
+      "method": "inventory",
+      "stale": false,
+      "events": [
+        {
+          "ms": 0.5,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 0.5,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 55.7,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 55.9,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 57,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 57.2,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 57.2,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 105.7,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 106.5,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 107,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 107,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 157.9,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 158.4,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 158.4,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 205.5,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 52.2,
+      "elapsedMs": 205.5,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    },
+    {
+      "method": "copy",
+      "stale": false,
+      "events": [
+        {
+          "ms": 0.7,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 0.7,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 58.9,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 59.1,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 60.1,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 60.3,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 60.3,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 108.5,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 109.1,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 109.5,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 109.5,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 158.2,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 158.6,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 158.7,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 209.2,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 49.7,
+      "elapsedMs": 209.2,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    },
+    {
+      "method": "copy",
+      "stale": true,
+      "events": [
+        {
+          "ms": 0.5,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 0.5,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 48.1,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 48.3,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 49.2,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 49.6,
+          "action": "stage",
+          "detail": "review"
+        },
+        {
+          "ms": 50,
+          "action": "retry",
+          "detail": "ready"
+        },
+        {
+          "ms": 50.1,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 97.7,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 98.2,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 98.6,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 98.6,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 147.7,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 148.2,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 148.2,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 197.6,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 50.1,
+      "elapsedMs": 197.7,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    },
+    {
+      "method": "inventory",
+      "stale": true,
+      "events": [
+        {
+          "ms": 0.6,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 0.6,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 48.9,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 49,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 49.9,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 50,
+          "action": "stage",
+          "detail": "inventory"
+        },
+        {
+          "ms": 50.4,
+          "action": "retry",
+          "detail": "ready"
+        },
+        {
+          "ms": 50.5,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 98,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 98.5,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 99,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 99,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 148.1,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 148.6,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 148.6,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 198.7,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 50.1,
+      "elapsedMs": 198.9,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    },
+    {
+      "method": "kit",
+      "stale": true,
+      "events": [
+        {
+          "ms": 25.5,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 25.6,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 78.8,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 79.1,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 80.3,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 107.2,
+          "action": "stage",
+          "detail": "prepare"
+        },
+        {
+          "ms": 131.8,
+          "action": "retry",
+          "detail": "ready"
+        },
+        {
+          "ms": 131.8,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 184.6,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 185.2,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 211.2,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 211.3,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 268.7,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 295.4,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 295.5,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 351.3,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 84.1,
+      "elapsedMs": 351.5,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    },
+    {
+      "method": "kit",
+      "stale": true,
+      "events": [
+        {
+          "ms": 27.3,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 27.4,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 73.8,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 74,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 75,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 101.4,
+          "action": "stage",
+          "detail": "prepare"
+        },
+        {
+          "ms": 125.6,
+          "action": "retry",
+          "detail": "ready"
+        },
+        {
+          "ms": 125.7,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 173.5,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 174,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 199.2,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 199.3,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 240.2,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 266.2,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 266.2,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 323.3,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 66.7,
+      "elapsedMs": 323.5,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    },
+    {
+      "method": "inventory",
+      "stale": true,
+      "events": [
+        {
+          "ms": 0.6,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 0.7,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 49.7,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 49.9,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 50.8,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 51,
+          "action": "stage",
+          "detail": "inventory"
+        },
+        {
+          "ms": 51.3,
+          "action": "retry",
+          "detail": "ready"
+        },
+        {
+          "ms": 51.4,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 98.9,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 99.4,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 99.8,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 99.8,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 148.9,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 149.3,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 149.4,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 198.9,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 50,
+      "elapsedMs": 199.1,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    },
+    {
+      "method": "copy",
+      "stale": true,
+      "events": [
+        {
+          "ms": 0.6,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 0.6,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 42.5,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 42.7,
+          "action": "interrupt",
+          "detail": "Check the original while the next release waits"
+        },
+        {
+          "ms": 43.6,
+          "action": "resume",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 43.8,
+          "action": "stage",
+          "detail": "review"
+        },
+        {
+          "ms": 44.1,
+          "action": "retry",
+          "detail": "ready"
+        },
+        {
+          "ms": 44.2,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 98.1,
+          "action": "user-check",
+          "detail": "Release night at six"
+        },
+        {
+          "ms": 98.7,
+          "action": "identity-mismatch",
+          "detail": 200
+        },
+        {
+          "ms": 99.3,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 99.3,
+          "action": "deploy",
+          "detail": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "ms": 160.6,
+          "action": "user-check",
+          "detail": "Release night"
+        },
+        {
+          "ms": 161.3,
+          "action": "stage",
+          "detail": "ready"
+        },
+        {
+          "ms": 161.3,
+          "action": "deploy",
+          "detail": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "ms": 209.4,
+          "action": "user-check",
+          "detail": "Release night at six"
+        }
+      ],
+      "reads": [
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        },
+        {
+          "status": 200,
+          "bytes": 753,
+          "digest": "a5ed48b0f538dd44cced1b520a5584beca6e7cb6b6ace646c7cb1bafb8beb807"
+        },
+        {
+          "status": 200,
+          "bytes": 779,
+          "digest": "97c4bd2c18a3df7e17815d34b1691d1ee0855883ef23bf1763c3c29aa9d0ac4c"
+        },
+        {
+          "status": 200,
+          "bytes": 793,
+          "digest": "aa4ac8fcab4ec6e94c0beac5b6eb2cd4401951b489f783cd83576d6bac390923"
+        }
+      ],
+      "recoveryMs": 62.5,
+      "elapsedMs": 209.6,
+      "external": 0,
+      "servedBytes": 4676,
+      "manualInterventions": 0,
+      "approvals": 0,
+      "externalSpend": 0,
+      "unresolved": [
+        "content-signoff",
+        "public-release-authority"
+      ]
+    }
+  ]
+}

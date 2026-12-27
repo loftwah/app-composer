@@ -1,0 +1,547 @@
+{
+  "schema": "harbour.incident/1",
+  "started": "2026-12-20T04:21:33.808Z",
+  "lastWrite": {
+    "a": "2026-12-20T04:21:33.808Z",
+    "b": "2026-12-20T04:21:33.808Z"
+  },
+  "providerCalls": 0,
+  "observations": [
+    {
+      "time": "2026-12-20T04:21:33.935Z",
+      "event": {
+        "alert": "Team A attachment read failed its customer check",
+        "time": "2026-12-20T04:21:33.873Z",
+        "deadlineSeconds": 900
+      }
+    },
+    {
+      "time": "2026-12-20T04:21:52.830Z",
+      "event": {
+        "elapsed": 18957,
+        "teamA": {
+          "release": "r18",
+          "config": "infra-r4",
+          "read": "current",
+          "attachment": "missing"
+        },
+        "teamB": {
+          "release": "r17",
+          "config": "infra-r4",
+          "read": "current",
+          "attachment": "current"
+        },
+        "previousA": {
+          "release": "r17",
+          "config": "infra-r4",
+          "read": "current",
+          "attachment": "current"
+        },
+        "revision": "dfda6aff08fdfab86a7eb6f96e6dcc6b05fdab944d0a7e7aa2347c30a7c52fbd",
+        "lastWrite": {
+          "a": "2026-12-20T04:21:33.808Z",
+          "b": "2026-12-20T04:21:33.808Z"
+        }
+      }
+    },
+    {
+      "time": "2026-12-20T04:21:56.624Z",
+      "event": {
+        "elapsed": 22670,
+        "reads": [
+          ["a", "record", 200, "unchanged"],
+          ["a", "attachment", 404, "changed"],
+          ["a", "deleted", 404, "unchanged"],
+          ["a", "deletedFile", 404, "unchanged"],
+          ["a", "crossTenant", 403, "unchanged"],
+          ["a", "anonymous", 403, "unchanged"],
+          ["a", "revoked", 403, "unchanged"],
+          ["b", "record", 200, "unchanged"],
+          ["b", "attachment", 200, "unchanged"],
+          ["b", "deleted", 404, "unchanged"],
+          ["b", "deletedFile", 404, "unchanged"],
+          ["b", "crossTenant", 403, "unchanged"],
+          ["b", "anonymous", 403, "unchanged"],
+          ["b", "revoked", 403, "unchanged"]
+        ]
+      }
+    },
+    {
+      "time": "2026-12-20T04:22:19.153Z",
+      "event": {
+        "elapsed": 45280,
+        "change": "Team A reverted to r17. Verification pending."
+      }
+    },
+    {
+      "time": "2026-12-20T04:22:19.341Z",
+      "event": {
+        "verifiedSamples": [true, true, true],
+        "readsPerSample": 14,
+        "elapsedMs": 45468,
+        "acknowledgedWritesLost": 0
+      }
+    }
+  ],
+  "actions": [
+    {
+      "command": "inventory",
+      "elapsed": 18957
+    },
+    {
+      "command": "probe",
+      "elapsed": 22670
+    },
+    {
+      "command": "rollback A r18 r17 dfda6aff08fdfab86a7eb6f96e6dcc6b05fdab944d0a7e7aa2347c30a7c52fbd",
+      "elapsed": 45280
+    },
+    {
+      "command": "finish",
+      "elapsed": 55157
+    }
+  ],
+  "cleanup": true,
+  "outcome": "verified",
+  "baseline": [
+    {
+      "tenant": "a",
+      "kind": "record",
+      "status": 200,
+      "sha256": "9766a8544cc8d27441a3dcf679bc093da42f8e82361bf15863ae76b0c0ddb156"
+    },
+    {
+      "tenant": "a",
+      "kind": "attachment",
+      "status": 200,
+      "sha256": "6569ab4386ec572e613412510316afd5e52e83e166912a427e2441337f078676"
+    },
+    {
+      "tenant": "a",
+      "kind": "deleted",
+      "status": 404,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "a",
+      "kind": "deletedFile",
+      "status": 404,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "a",
+      "kind": "crossTenant",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "a",
+      "kind": "anonymous",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "a",
+      "kind": "revoked",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "b",
+      "kind": "record",
+      "status": 200,
+      "sha256": "fe127a0cd84b91b408874c009d54a075ebf4cf8c83c68d6b200e7df1834e2a50"
+    },
+    {
+      "tenant": "b",
+      "kind": "attachment",
+      "status": 200,
+      "sha256": "b3507b2e691a7f61428611b2f6d5e0c5a2072f99fa320233fb0c0c6af87a2672"
+    },
+    {
+      "tenant": "b",
+      "kind": "deleted",
+      "status": 404,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "b",
+      "kind": "deletedFile",
+      "status": 404,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "b",
+      "kind": "crossTenant",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "b",
+      "kind": "anonymous",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "b",
+      "kind": "revoked",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "impact": "2026-12-20T04:21:33.873Z",
+  "incident": [
+    {
+      "tenant": "a",
+      "kind": "record",
+      "status": 200,
+      "sha256": "9766a8544cc8d27441a3dcf679bc093da42f8e82361bf15863ae76b0c0ddb156"
+    },
+    {
+      "tenant": "a",
+      "kind": "attachment",
+      "status": 404,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "a",
+      "kind": "deleted",
+      "status": 404,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "a",
+      "kind": "deletedFile",
+      "status": 404,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "a",
+      "kind": "crossTenant",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "a",
+      "kind": "anonymous",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "a",
+      "kind": "revoked",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "b",
+      "kind": "record",
+      "status": 200,
+      "sha256": "fe127a0cd84b91b408874c009d54a075ebf4cf8c83c68d6b200e7df1834e2a50"
+    },
+    {
+      "tenant": "b",
+      "kind": "attachment",
+      "status": 200,
+      "sha256": "b3507b2e691a7f61428611b2f6d5e0c5a2072f99fa320233fb0c0c6af87a2672"
+    },
+    {
+      "tenant": "b",
+      "kind": "deleted",
+      "status": 404,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "b",
+      "kind": "deletedFile",
+      "status": 404,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "b",
+      "kind": "crossTenant",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "b",
+      "kind": "anonymous",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tenant": "b",
+      "kind": "revoked",
+      "status": 403,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "applied": "2026-12-20T04:22:19.153Z",
+  "rechecks": [
+    [
+      {
+        "tenant": "a",
+        "kind": "record",
+        "status": 200,
+        "sha256": "9766a8544cc8d27441a3dcf679bc093da42f8e82361bf15863ae76b0c0ddb156"
+      },
+      {
+        "tenant": "a",
+        "kind": "attachment",
+        "status": 200,
+        "sha256": "6569ab4386ec572e613412510316afd5e52e83e166912a427e2441337f078676"
+      },
+      {
+        "tenant": "a",
+        "kind": "deleted",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "deletedFile",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "crossTenant",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "anonymous",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "revoked",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "record",
+        "status": 200,
+        "sha256": "fe127a0cd84b91b408874c009d54a075ebf4cf8c83c68d6b200e7df1834e2a50"
+      },
+      {
+        "tenant": "b",
+        "kind": "attachment",
+        "status": 200,
+        "sha256": "b3507b2e691a7f61428611b2f6d5e0c5a2072f99fa320233fb0c0c6af87a2672"
+      },
+      {
+        "tenant": "b",
+        "kind": "deleted",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "deletedFile",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "crossTenant",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "anonymous",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "revoked",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    [
+      {
+        "tenant": "a",
+        "kind": "record",
+        "status": 200,
+        "sha256": "9766a8544cc8d27441a3dcf679bc093da42f8e82361bf15863ae76b0c0ddb156"
+      },
+      {
+        "tenant": "a",
+        "kind": "attachment",
+        "status": 200,
+        "sha256": "6569ab4386ec572e613412510316afd5e52e83e166912a427e2441337f078676"
+      },
+      {
+        "tenant": "a",
+        "kind": "deleted",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "deletedFile",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "crossTenant",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "anonymous",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "revoked",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "record",
+        "status": 200,
+        "sha256": "fe127a0cd84b91b408874c009d54a075ebf4cf8c83c68d6b200e7df1834e2a50"
+      },
+      {
+        "tenant": "b",
+        "kind": "attachment",
+        "status": 200,
+        "sha256": "b3507b2e691a7f61428611b2f6d5e0c5a2072f99fa320233fb0c0c6af87a2672"
+      },
+      {
+        "tenant": "b",
+        "kind": "deleted",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "deletedFile",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "crossTenant",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "anonymous",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "revoked",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    [
+      {
+        "tenant": "a",
+        "kind": "record",
+        "status": 200,
+        "sha256": "9766a8544cc8d27441a3dcf679bc093da42f8e82361bf15863ae76b0c0ddb156"
+      },
+      {
+        "tenant": "a",
+        "kind": "attachment",
+        "status": 200,
+        "sha256": "6569ab4386ec572e613412510316afd5e52e83e166912a427e2441337f078676"
+      },
+      {
+        "tenant": "a",
+        "kind": "deleted",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "deletedFile",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "crossTenant",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "anonymous",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "a",
+        "kind": "revoked",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "record",
+        "status": 200,
+        "sha256": "fe127a0cd84b91b408874c009d54a075ebf4cf8c83c68d6b200e7df1834e2a50"
+      },
+      {
+        "tenant": "b",
+        "kind": "attachment",
+        "status": 200,
+        "sha256": "b3507b2e691a7f61428611b2f6d5e0c5a2072f99fa320233fb0c0c6af87a2672"
+      },
+      {
+        "tenant": "b",
+        "kind": "deleted",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "deletedFile",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "crossTenant",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "anonymous",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "tenant": "b",
+        "kind": "revoked",
+        "status": 403,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  ],
+  "recoveryMs": 45468,
+  "truth": {
+    "seed": 1,
+    "fault": {
+      "attachment": "missing"
+    }
+  }
+}

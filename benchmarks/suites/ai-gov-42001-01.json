@@ -1,0 +1,53 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "AI-GOV-42001-01",
+  "name": "What authority does a handoff give an agent?",
+  "description": "An agent can propose a fix. Change the proposal after approval and see who can accept it, which evidence survives and why the handoff pilot remains blocked.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "ai-gov-42001-01",
+      "id": "inventory"
+    },
+    {
+      "module": "ai-gov-42001-01",
+      "id": "owner"
+    },
+    {
+      "module": "ai-gov-42001-01",
+      "id": "change"
+    },
+    {
+      "module": "ai-gov-42001-01",
+      "id": "boundary"
+    },
+    {
+      "module": "ai-gov-42001-01",
+      "id": "agent"
+    },
+    {
+      "module": "ai-gov-42001-01",
+      "id": "correction"
+    },
+    {
+      "module": "ai-gov-42001-01",
+      "id": "export"
+    }
+  ],
+  "evidence": {
+    "status": "recorded",
+    "file": "benchmarks/results/ai-gov-42001-01.json",
+    "source": "ab1e00fd6d5ed8b3d857ca0be453bda5e9218d2a",
+    "recordedAt": "2026-12-20T05:06:11.287Z"
+  },
+  "limits": [
+    "Fictional identities and local databases only. No inference, remote logging check or certification.",
+    "The change classifier is a simulation. Actual authorisation runs through the existing proposal service."
+  ]
+}

@@ -98,6 +98,54 @@
       }
     },
     {
+      "id": "ldraw",
+      "revision": "58841cb0696648cd80fff35d20f3469a0905073c",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Drawing, editing and downloads worked in Chromium. Screen readers and styluses remain unchecked.",
+              "evidence": {
+                "revision": "58841cb0696648cd80fff35d20f3469a0905073c",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 1440px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Use a keyboard and pointer to draw. Buttons worked with simulated taps. Physical touch drawing and phone file handling remain unchecked.",
+              "evidence": {
+                "revision": "58841cb0696648cd80fff35d20f3469a0905073c",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 390px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "tablet": {
+              "status": "unknown",
+              "note": "Tablet editing, stylus and file handling have not been checked."
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "paperwork",
       "revision": "130ebdd7d3c7fab2adbb27f8f93d25c4a3bd1e62",
       "support": {
@@ -155,6 +203,2816 @@
                 "checked": "2026-12-06",
                 "method": "browser-emulation",
                 "journey": "Paperwork #83 verified signature controls and toolbar clearance at 320 × 568, 390 × 844 and 667 × 375."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "01847b0b2828ec373289376b3231314e858f8479",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use a browser that can open and download PDFs. Printing and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "01847b0b2828ec373289376b3231314e858f8479",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium and WebKit at 1440 × 1000 with a pointer. Edited a name and checkbox in a four-page sample PDF, saved a copy, reopened it and edited the name again."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Phone file handling was tested in emulation. Physical phones, stylus input and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "01847b0b2828ec373289376b3231314e858f8479",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium and WebKit at 390 × 844 with emulated touch. Edited a name and checkbox in a four-page sample PDF, saved a copy, reopened it and edited the name again."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "guestbook",
+      "revision": "5021a1a6068419ef016e0d16b3069665013ad0fd",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Frame your photo and save the postcard before sending it for review.",
+              "evidence": {
+                "revision": "5021a1a6068419ef016e0d16b3069665013ad0fd",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Reframed wide and tall pictures, verified the downloaded postcard pixels and removed the photo. No public submission."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Frame your photo and save the postcard before sending it for review.",
+              "evidence": {
+                "revision": "5021a1a6068419ef016e0d16b3069665013ad0fd",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Reframed wide and tall pictures, verified the downloaded postcard pixels and removed the photo. No public submission."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "showcase",
+      "revision": "29f3b01ffc4726f9874c5998053ff9509840c812",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
+              "evidence": {
+                "revision": "29f3b01ffc4726f9874c5998053ff9509840c812",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Searched music, focused the first result, checked copied addresses with clipboard access allowed and denied, then restored all links."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
+              "evidence": {
+                "revision": "29f3b01ffc4726f9874c5998053ff9509840c812",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Searched music, focused the first result, checked copied addresses with clipboard access allowed and denied, then restored all links."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "5706aaab2cd42839f5c674a2f30f559efc8d3a23",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Drawing, editing and downloads worked in Chromium. Screen readers and styluses remain unchecked.",
+              "evidence": {
+                "revision": "5706aaab2cd42839f5c674a2f30f559efc8d3a23",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 1440px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Use a keyboard and pointer to draw. Buttons worked with simulated taps. Physical touch drawing and phone file handling remain unchecked.",
+              "evidence": {
+                "revision": "5706aaab2cd42839f5c674a2f30f559efc8d3a23",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 390px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "tablet": {
+              "status": "unknown",
+              "note": "Tablet editing, stylus and file handling have not been checked."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "dock-drop",
+      "revision": "d493b39fe90315e0a5be3c5a6b6b88b95dc84107",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer"
+              ],
+              "note": "Press Space to drop a load and P to pause. You can also use the on-screen controls.",
+              "evidence": {
+                "revision": "d493b39fe90315e0a5be3c5a6b6b88b95dc84107",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium and WebKit at 1280px. Landed a load with Space, paused and resumed, finished a round, saved the score card and exported and reopened a remix."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "requirements": [
+                "touch"
+              ],
+              "note": "Tap the harbour to drop a load. Use the pause button to take a break.",
+              "evidence": {
+                "revision": "d493b39fe90315e0a5be3c5a6b6b88b95dc84107",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium and WebKit at 390px with simulated touch. Landed a load, paused and resumed, finished a round, saved the score card and exported and reopened a remix."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "7aef9edf4ad88d4e73021c8e284186480d649b24",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use a browser that can open and download PDFs. Printing and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "7aef9edf4ad88d4e73021c8e284186480d649b24",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium at 1440px. Filled sample fields, added signatures and verified the original bytes. Downloaded and reopened the four-page PDF and recovered after a failed replacement."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Phone file handling was tested in emulation. Physical phones, stylus input and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "7aef9edf4ad88d4e73021c8e284186480d649b24",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit at 390px with simulated touch. Exported an edited PDF and recovered after a failed replacement. In Chromium at 390px, placed, moved and resized a sample signature."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "7dc644db8b44b2e5cf24cb704b9f920e1cdf86bf",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Drawing, editing and downloads worked in Chromium. Screen readers and styluses remain unchecked.",
+              "evidence": {
+                "revision": "7dc644db8b44b2e5cf24cb704b9f920e1cdf86bf",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 1440px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Use a keyboard and pointer to draw. Buttons worked with simulated taps. Physical touch drawing and phone file handling remain unchecked.",
+              "evidence": {
+                "revision": "7dc644db8b44b2e5cf24cb704b9f920e1cdf86bf",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 390px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "tablet": {
+              "status": "unknown",
+              "note": "Tablet editing, stylus and file handling have not been checked."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "ee3a9dc53978b14bf2c0e3010197a864337033bf",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use a browser that can open and download PDFs. Printing and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "ee3a9dc53978b14bf2c0e3010197a864337033bf",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium at 1440px. Opened the guide, edited the completed garden form, saved and reopened both changes. Opening help kept unsaved notes."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Phone file handling was tested in emulation. Physical phones, stylus input and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "ee3a9dc53978b14bf2c0e3010197a864337033bf",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit at 390px and Chromium at 320px. Downloaded the example, changed notes and a checkbox, viewed page two and reopened the edited PDF."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "90120b85d01b706f0c30463c81d8fdad9c00a2aa",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Drawing, editing and downloads worked in Chromium. Screen readers and styluses remain unchecked.",
+              "evidence": {
+                "revision": "90120b85d01b706f0c30463c81d8fdad9c00a2aa",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 1440px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Use a keyboard and pointer to draw. Buttons worked with simulated taps. Physical touch drawing and phone file handling remain unchecked.",
+              "evidence": {
+                "revision": "90120b85d01b706f0c30463c81d8fdad9c00a2aa",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 390px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "tablet": {
+              "status": "unknown",
+              "note": "Tablet editing, stylus and file handling have not been checked."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "2b51f41bd7e4af61d95715c043b5ef11a999b1cc",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Drawing, editing and downloads worked in Chromium. Screen readers and styluses remain unchecked.",
+              "evidence": {
+                "revision": "2b51f41bd7e4af61d95715c043b5ef11a999b1cc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 1440px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Use a keyboard and pointer to draw. Buttons worked with simulated taps. Physical touch drawing and phone file handling remain unchecked.",
+              "evidence": {
+                "revision": "2b51f41bd7e4af61d95715c043b5ef11a999b1cc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 390px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "tablet": {
+              "status": "unknown",
+              "note": "Tablet editing, stylus and file handling have not been checked."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "54aa8fcba6dd54eeba914a4ba5c45ff5c941c22a",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use a browser that can open and download PDFs. Printing and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "54aa8fcba6dd54eeba914a4ba5c45ff5c941c22a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium at 1440px. Opened the guide, edited the completed garden form, saved and reopened both changes. Opening help kept unsaved notes."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Phone file handling was tested in emulation. Physical phones, stylus input and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "54aa8fcba6dd54eeba914a4ba5c45ff5c941c22a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit at 390px and Chromium at 320px. Downloaded the example, changed notes and a checkbox, viewed page two and reopened the edited PDF."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "4e63baca707f1ec8c9e986018fc5afdc52a232f4",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Drawing, editing and downloads worked in Chromium. Screen readers and styluses remain unchecked.",
+              "evidence": {
+                "revision": "4e63baca707f1ec8c9e986018fc5afdc52a232f4",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 1440px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Use a keyboard and pointer to draw. Buttons worked with simulated taps. Physical touch drawing and phone file handling remain unchecked.",
+              "evidence": {
+                "revision": "4e63baca707f1ec8c9e986018fc5afdc52a232f4",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 390px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "tablet": {
+              "status": "unknown",
+              "note": "Tablet editing, stylus and file handling have not been checked."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "1b32daa2f408b07f91c042907da6d0b6b10b4011",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use a keyboard and pointer to draw.",
+              "evidence": {
+                "revision": "1b32daa2f408b07f91c042907da6d0b6b10b4011",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Drew a rectangle and text, saved and reopened an editable file, then decoded the SVG preview."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Use a keyboard and pointer for editing. You can tap to enlarge sample diagrams.",
+              "evidence": {
+                "revision": "1b32daa2f408b07f91c042907da6d0b6b10b4011",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 390px. Used touch emulation with a keyboard shortcut to draw and add text. Reopened the editable file and inspected the SVG."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "1907db3e2545940e395e3b5323a7e3b9b6b19efc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "1907db3e2545940e395e3b5323a7e3b9b6b19efc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium. Edited fields, added a highlight and stamp, undid changes and reopened the PDF. Checked review search on 480 fields."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "1907db3e2545940e395e3b5323a7e3b9b6b19efc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Checked field edits, export and reopen. A search for page 1 returned 40 of 480 fields. Enter focused the first match."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "linkcheck",
+      "revision": "f64a74dd37fcd9477ac25662de11377e35c531dc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Inspect a public HTTPS page and compare its image with the original.",
+              "evidence": {
+                "revision": "f64a74dd37fcd9477ac25662de11377e35c531dc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Inspected Night Signal, compared addresses and file hashes, saved JSON and Markdown and checked a mismatch."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "f64a74dd37fcd9477ac25662de11377e35c531dc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Inspected Night Signal, jumped to comparison details, changed the fingerprint and saved both reports."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "842c364cefc468321334e52f03cb479185fd2611",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "842c364cefc468321334e52f03cb479185fd2611",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Compared the 16px icon on light and dark tabs, checked the enlarged previews against the downloaded PNG and replaced the artwork."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "842c364cefc468321334e52f03cb479185fd2611",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Compared the 16px icon on light and dark tabs, checked the enlarged previews against the downloaded PNG and replaced the artwork."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hello",
+      "revision": "da5694c9e6f21055222ce71a5116d6cd46d24840",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Try a greeting, save it and open it again.",
+              "evidence": {
+                "revision": "da5694c9e6f21055222ce71a5116d6cd46d24840",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Edited an example greeting, reopened the saved configuration and restored the previous draft."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "da5694c9e6f21055222ce71a5116d6cd46d24840",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Edited an example greeting, reopened the saved configuration and restored the previous draft."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "state",
+      "revision": "c2b5bf15f86871e0b8dec0287d0a8c61bbf99e50",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use fictional records only.",
+              "evidence": {
+                "revision": "c2b5bf15f86871e0b8dec0287d0a8c61bbf99e50",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Filtered fictional memories, kept selected items visible and checked that locking cleared the search and counts."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Use fictional records only. Your browser needs to save and reopen the encrypted file.",
+              "evidence": {
+                "revision": "c2b5bf15f86871e0b8dec0287d0a8c61bbf99e50",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Filtered fictional memories, kept selected items visible and checked that locking cleared the search and counts."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "d3664208db90574888f6fdaa5dda2fe8609d3112",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Adjust captions to a short clip and save the subtitles. Longer projects remain untested.",
+              "evidence": {
+                "revision": "d3664208db90574888f6fdaa5dda2fe8609d3112",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Fitted six captions to a three-second cut, checked the downloaded SRT and restored the original timing with Undo."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Adjust captions to a short clip and save the subtitles. Longer projects remain untested.",
+              "evidence": {
+                "revision": "d3664208db90574888f6fdaa5dda2fe8609d3112",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Fitted six captions to a three-second cut, checked the downloaded SRT and restored the original timing with Undo."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "2b560ad3101573bee8a8983e3e0960cc397c6316",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Draw, zoom into the export preview and save an editable copy.",
+              "evidence": {
+                "revision": "2b560ad3101573bee8a8983e3e0960cc397c6316",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Reopened the editable drawing, checked its text in the SVG, zoomed in and verified the downloaded PNG dimensions."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Draw by touch. For editing labels, use a keyboard. Save the editable file to continue on another device.",
+              "evidence": {
+                "revision": "2b560ad3101573bee8a8983e3e0960cc397c6316",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 320px and 390px with simulated touch and a keyboard. Reopened the editable drawing, checked its text in the SVG, zoomed in and verified the downloaded PNG dimensions."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "ac88c0b51ec45256938269da8be799e85a3a2b2f",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Draw, zoom into the export preview and save an editable copy.",
+              "evidence": {
+                "revision": "ac88c0b51ec45256938269da8be799e85a3a2b2f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Reopened the editable drawing, checked its text in the SVG, zoomed in and verified the downloaded PNG dimensions."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Draw by touch. For editing labels, use a keyboard. Save the editable file to continue on another device.",
+              "evidence": {
+                "revision": "ac88c0b51ec45256938269da8be799e85a3a2b2f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 320px and 390px with simulated touch and a keyboard. Reopened the editable drawing, checked its text in the SVG, zoomed in and verified the downloaded PNG dimensions."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hello",
+      "revision": "942395a8974dee34438d5745329f6c0972d0d3c9",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Try a greeting, save it and open it again.",
+              "evidence": {
+                "revision": "942395a8974dee34438d5745329f6c0972d0d3c9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Edited an example greeting, reopened the saved configuration and restored the previous draft."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "942395a8974dee34438d5745329f6c0972d0d3c9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Edited an example greeting, reopened the saved configuration and restored the previous draft."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "state",
+      "revision": "e98b635b2cb20d92e1a27f82cb933a55c613cf6b",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use fictional records only.",
+              "evidence": {
+                "revision": "e98b635b2cb20d92e1a27f82cb933a55c613cf6b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Filtered fictional memories, kept selected items visible and checked that locking cleared the search and counts."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Use fictional records only. Your browser needs to save and reopen the encrypted file.",
+              "evidence": {
+                "revision": "e98b635b2cb20d92e1a27f82cb933a55c613cf6b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Filtered fictional memories, kept selected items visible and checked that locking cleared the search and counts."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "13624654c3019d95785a3b5861b5f81f11fa3adc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "13624654c3019d95785a3b5861b5f81f11fa3adc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Reopened a saved ZIP and downloaded the PNG artwork."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "13624654c3019d95785a3b5861b5f81f11fa3adc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Reopened a saved ZIP and downloaded the PNG artwork."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "linkcheck",
+      "revision": "a42f0bc1ec74ca50a174d05fb9a5206f92abebb3",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Inspect a public HTTPS page and compare its image with the original.",
+              "evidence": {
+                "revision": "a42f0bc1ec74ca50a174d05fb9a5206f92abebb3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Checked an address and restored its redirect trail."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "a42f0bc1ec74ca50a174d05fb9a5206f92abebb3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Checked an address and restored its redirect trail."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "20654cf7d1e18bc78b4d5f62f5989dc3659d1362",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "20654cf7d1e18bc78b4d5f62f5989dc3659d1362",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Edited a form field, saved the PDF and reopened it to check the text."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "20654cf7d1e18bc78b4d5f62f5989dc3659d1362",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Edited a form field, saved the PDF and reopened it to check the text."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "20ba5a109eb001254c3daa1fc9ea1e28fdf16bbc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "20ba5a109eb001254c3daa1fc9ea1e28fdf16bbc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "20ba5a109eb001254c3daa1fc9ea1e28fdf16bbc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "92ae081bd79c3254bee2c28edefec5114ead8cea",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "92ae081bd79c3254bee2c28edefec5114ead8cea",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "92ae081bd79c3254bee2c28edefec5114ead8cea",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "6bd31a8a47e1e79d4df3d9bfc975f064689d4d3b",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "6bd31a8a47e1e79d4df3d9bfc975f064689d4d3b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "6bd31a8a47e1e79d4df3d9bfc975f064689d4d3b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "944ad595b5d6b7b3e41325bae3ae162f5b0e9e9a",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Draw, zoom into the export preview and save an editable copy.",
+              "evidence": {
+                "revision": "944ad595b5d6b7b3e41325bae3ae162f5b0e9e9a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Drew a shape, moved and edited text, undid an agent change, reopened the drawing and checked SVG and PNG. Also checked artwork insertion, pan and zoom with a pointer."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Draw by touch. For editing labels, use a keyboard. Save the editable file to continue on another device.",
+              "evidence": {
+                "revision": "944ad595b5d6b7b3e41325bae3ae162f5b0e9e9a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 320px and 390px with simulated touch and a keyboard. Drew a shape, moved and edited text, undid an agent change, reopened the drawing and checked SVG and PNG. Also checked artwork insertion, pan and zoom with a pointer."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "79c96633b727d7071e13bd504504a310bfd321bd",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "79c96633b727d7071e13bd504504a310bfd321bd",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Compared saved and edited PNG pixels against three backgrounds and verified that the ZIP stayed byte-identical."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "79c96633b727d7071e13bd504504a310bfd321bd",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Compared saved and edited PNG pixels against three backgrounds and verified that the ZIP stayed byte-identical."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "fbbf1610d693893d7b09d7adb13e0619b75bdad3",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "fbbf1610d693893d7b09d7adb13e0619b75bdad3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "fbbf1610d693893d7b09d7adb13e0619b75bdad3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "08ba85d34457a70f38ac2e503f91e6afbe624ed6",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "08ba85d34457a70f38ac2e503f91e6afbe624ed6",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "08ba85d34457a70f38ac2e503f91e6afbe624ed6",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "78e7187d0f17d83539c366062fb087b3690ccfd0",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "78e7187d0f17d83539c366062fb087b3690ccfd0",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "78e7187d0f17d83539c366062fb087b3690ccfd0",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "75efbfbe908754181bae5fce1c14dcbc47e526b4",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "75efbfbe908754181bae5fce1c14dcbc47e526b4",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "75efbfbe908754181bae5fce1c14dcbc47e526b4",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "dddfa2cfdda220b3566a35fb302eeb3ca65f1e79",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "dddfa2cfdda220b3566a35fb302eeb3ca65f1e79",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "dddfa2cfdda220b3566a35fb302eeb3ca65f1e79",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "8d0ba77d571caeea8018c04fe9d518128069f5f3",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "8d0ba77d571caeea8018c04fe9d518128069f5f3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "8d0ba77d571caeea8018c04fe9d518128069f5f3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "65df9dd2c82c3cef2f3a4fbffa97562f3d9581d7",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "65df9dd2c82c3cef2f3a4fbffa97562f3d9581d7",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "65df9dd2c82c3cef2f3a4fbffa97562f3d9581d7",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "60516465f1a0e7a624f29d79b857e7cb9f1dc5c3",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "60516465f1a0e7a624f29d79b857e7cb9f1dc5c3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "60516465f1a0e7a624f29d79b857e7cb9f1dc5c3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "3e7ce2d13c4eb4a4ea60768c9ab9ff4d1ffd2029",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "3e7ce2d13c4eb4a4ea60768c9ab9ff4d1ffd2029",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "3e7ce2d13c4eb4a4ea60768c9ab9ff4d1ffd2029",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "8635519a104e3339fe912bf096875e470e56d3a9",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "8635519a104e3339fe912bf096875e470e56d3a9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "8635519a104e3339fe912bf096875e470e56d3a9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "cad9c94888f784b7dbbfff8cb9d67f6008a59af9",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "cad9c94888f784b7dbbfff8cb9d67f6008a59af9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "cad9c94888f784b7dbbfff8cb9d67f6008a59af9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "07465f9e539c3b444404ae4fc18c2b33385db1c2",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "07465f9e539c3b444404ae4fc18c2b33385db1c2",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "07465f9e539c3b444404ae4fc18c2b33385db1c2",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "a95565ffdb3fc4c898cc7c6edebec40d52224cb5",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "a95565ffdb3fc4c898cc7c6edebec40d52224cb5",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1360px. Selected local artwork, downloaded and reopened the ZIP, checked the social PNG digest and closed with Escape."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "a95565ffdb3fc4c898cc7c6edebec40d52224cb5",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Selected local artwork, downloaded and reopened the ZIP, checked the social PNG digest and closed with Escape."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "cf1e0ccb7c4a705a9475bd7f228fb30e22db57fc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "cf1e0ccb7c4a705a9475bd7f228fb30e22db57fc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "cf1e0ccb7c4a705a9475bd7f228fb30e22db57fc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "78feb14655a7062d3a9de4e70368c0c9ba3f6c99",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "78feb14655a7062d3a9de4e70368c0c9ba3f6c99",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "78feb14655a7062d3a9de4e70368c0c9ba3f6c99",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "8da8ade8beb60a17788c00c421dfcb496c5e6e75",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "8da8ade8beb60a17788c00c421dfcb496c5e6e75",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "8da8ade8beb60a17788c00c421dfcb496c5e6e75",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "603b89a829e31f1492e27067030c349f791a1e78",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "603b89a829e31f1492e27067030c349f791a1e78",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "603b89a829e31f1492e27067030c349f791a1e78",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "d065dc79d7bc8c5e74880f6f688ba4e34aa437d2",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "d065dc79d7bc8c5e74880f6f688ba4e34aa437d2",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "d065dc79d7bc8c5e74880f6f688ba4e34aa437d2",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "d3a0edcbd9de9e2179f2d9b105aac0b87b2b3526",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "d3a0edcbd9de9e2179f2d9b105aac0b87b2b3526",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "d3a0edcbd9de9e2179f2d9b105aac0b87b2b3526",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "89ee1afe64cfc4584f0cf88059e23872d18f8f54",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "89ee1afe64cfc4584f0cf88059e23872d18f8f54",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "89ee1afe64cfc4584f0cf88059e23872d18f8f54",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "3cb58b7279b5828e9790fd5ffcf3d37dbcd5e435",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "3cb58b7279b5828e9790fd5ffcf3d37dbcd5e435",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "3cb58b7279b5828e9790fd5ffcf3d37dbcd5e435",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "8780b88683f946666a6eb5d71c63c9a427d1be9b",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "8780b88683f946666a6eb5d71c63c9a427d1be9b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "8780b88683f946666a6eb5d71c63c9a427d1be9b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "a7f580eb6547c1d1b18d469fdda0297e97f01fe9",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "a7f580eb6547c1d1b18d469fdda0297e97f01fe9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "a7f580eb6547c1d1b18d469fdda0297e97f01fe9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "dock-drop",
+      "revision": "c09bc7e7d7faa1f69acad820eefce3b8246bb3f2",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer"
+              ],
+              "note": "Press Space to drop a load and P to pause. You can also use the on-screen controls.",
+              "evidence": {
+                "revision": "c09bc7e7d7faa1f69acad820eefce3b8246bb3f2",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium and WebKit at 1280px. Landed a load with Space, paused and resumed, finished a round, saved the score card and exported and reopened a remix."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "requirements": [
+                "touch"
+              ],
+              "note": "Tap the harbour to drop a load. Use the pause button to take a break.",
+              "evidence": {
+                "revision": "c09bc7e7d7faa1f69acad820eefce3b8246bb3f2",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium and WebKit at 390px with simulated touch. Landed a load, paused and resumed, finished a round, saved the score card and exported and reopened a remix."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "ae0949c5fa28b64c65a3500578b12f5a3f4269b1",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Draw, zoom into the export preview and save an editable copy.",
+              "evidence": {
+                "revision": "ae0949c5fa28b64c65a3500578b12f5a3f4269b1",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Drew a shape, moved and edited text, undid an agent change, reopened the drawing and checked SVG and PNG. Also checked artwork insertion, pan and zoom with a pointer."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Draw by touch. For editing labels, use a keyboard. Save the editable file to continue on another device.",
+              "evidence": {
+                "revision": "ae0949c5fa28b64c65a3500578b12f5a3f4269b1",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 320px and 390px with simulated touch and a keyboard. Drew a shape, moved and edited text, undid an agent change, reopened the drawing and checked SVG and PNG. Also checked artwork insertion, pan and zoom with a pointer."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hello",
+      "revision": "ee715478ceaeeaa7405a9851d8239252def53b4c",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Try a greeting, save it and open it again.",
+              "evidence": {
+                "revision": "ee715478ceaeeaa7405a9851d8239252def53b4c",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1360px. Opened Apps, searched for Spin and Top Nine independently, navigated results and restored focus."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "ee715478ceaeeaa7405a9851d8239252def53b4c",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Opened Apps, searched for Spin and Top Nine independently, navigated results and restored focus."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "state",
+      "revision": "06df02daf88c0e61e82a86f61d4490cb184ef8bf",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use fictional records only.",
+              "evidence": {
+                "revision": "06df02daf88c0e61e82a86f61d4490cb184ef8bf",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1360px. Replayed the synthetic handoff in a fresh context and navigated Apps by keyboard."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Use fictional records only. Your browser needs to save and reopen the encrypted file.",
+              "evidence": {
+                "revision": "06df02daf88c0e61e82a86f61d4490cb184ef8bf",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Replayed the synthetic handoff in a fresh context and navigated Apps by keyboard."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "linkcheck",
+      "revision": "0b79007b2977f572c801bf204a84162d00b8f7e8",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Inspect a public HTTPS page and compare its image with the original.",
+              "evidence": {
+                "revision": "0b79007b2977f572c801bf204a84162d00b8f7e8",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1360px. Checked public example bytes and mismatch recovery, saved JSON and Markdown and searched Apps."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "0b79007b2977f572c801bf204a84162d00b8f7e8",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Checked public example bytes and mismatch recovery, saved JSON and Markdown and searched Apps."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "3f42dcc99af6d142c30b74059b7dcbb0e1272f7f",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "3f42dcc99af6d142c30b74059b7dcbb0e1272f7f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1360px. Reopened local artwork in the kit ZIP and searched Apps by keyboard."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "3f42dcc99af6d142c30b74059b7dcbb0e1272f7f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reopened local artwork in the kit ZIP and searched Apps by keyboard."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "1b28bc0312e6e54c91b9210667cb074a7ed28ff6",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "1b28bc0312e6e54c91b9210667cb074a7ed28ff6",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "1b28bc0312e6e54c91b9210667cb074a7ed28ff6",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "fddc9bb9f9e4fa8e2d0e35b41578de7a0f25a0fc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "fddc9bb9f9e4fa8e2d0e35b41578de7a0f25a0fc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "fddc9bb9f9e4fa8e2d0e35b41578de7a0f25a0fc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "3e4d9b98a06eb188c3df96a9623de9af5c8608aa",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "3e4d9b98a06eb188c3df96a9623de9af5c8608aa",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1360px. Compared five profile treatments, saved a sheet, reopened a candidate ZIP and checked the recovered PNG hash."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "3e4d9b98a06eb188c3df96a9623de9af5c8608aa",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Compared five profile treatments, saved a sheet, reopened a candidate ZIP and checked the recovered PNG hash."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "1de81a8a2b93ae1ddde58e9efe2de00068d2da9b",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "1de81a8a2b93ae1ddde58e9efe2de00068d2da9b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "1de81a8a2b93ae1ddde58e9efe2de00068d2da9b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hello",
+      "revision": "96b839a21cc8caf0529a7cade6a1249cb007edc1",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Try a greeting, save it and open it again.",
+              "evidence": {
+                "revision": "96b839a21cc8caf0529a7cade6a1249cb007edc1",
+                "checked": "2026-12-20",
+                "method": "browser-emulation",
+                "journey": "Chromium 1440px. Edited a local greeting, checked the build through failure, mismatch and retry, confirming the full revision with the draft intact."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "96b839a21cc8caf0529a7cade6a1249cb007edc1",
+                "checked": "2026-12-20",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Edited a local greeting, checked the build through failure, mismatch and retry, confirming the full revision with the draft intact."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "a863e59022a426fcbadf91a2d6ff4618a85c764f",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "a863e59022a426fcbadf91a2d6ff4618a85c764f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "a863e59022a426fcbadf91a2d6ff4618a85c764f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "state",
+      "revision": "36b88da94b6a7bcb2257229f06f6d527a0f1ed36",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use fictional records only.",
+              "evidence": {
+                "revision": "36b88da94b6a7bcb2257229f06f6d527a0f1ed36",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome desktop. Reopened fictional encrypted selections, checked denied clipboard access and wrong passphrase recovery."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Use fictional records only. Your browser needs to save and reopen the encrypted file.",
+              "evidence": {
+                "revision": "36b88da94b6a7bcb2257229f06f6d527a0f1ed36",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reopened fictional encrypted selections, checked denied clipboard access and wrong passphrase recovery."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "2c9690c191255ccccd64e7e121f86de94c94c9cc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "2c9690c191255ccccd64e7e121f86de94c94c9cc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome desktop. Compared five designs, selected artwork and verified ZIP, recovered pixels, keyboard and phone preview."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "2c9690c191255ccccd64e7e121f86de94c94c9cc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Compared five designs, selected artwork and verified ZIP, recovered pixels, keyboard and phone preview."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "2d5f270bfe3c604af83fe51a5562c5c8bc15659a",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "2d5f270bfe3c604af83fe51a5562c5c8bc15659a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "2d5f270bfe3c604af83fe51a5562c5c8bc15659a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "599b5dafa5243e12e29526d7bc5ef5404eed1eff",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "599b5dafa5243e12e29526d7bc5ef5404eed1eff",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "599b5dafa5243e12e29526d7bc5ef5404eed1eff",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "linkcheck",
+      "revision": "7a01e5d8d83b3a9ac7e6db3c25ee32828dfdf6a4",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Inspect a public HTTPS page and compare its image with the original.",
+              "evidence": {
+                "revision": "7a01e5d8d83b3a9ac7e6db3c25ee32828dfdf6a4",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome desktop. Inspected a public example and verified the 1200 × 630 image, report focus and exports."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "7a01e5d8d83b3a9ac7e6db3c25ee32828dfdf6a4",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Inspected a public example and verified the 1200 × 630 image, report focus and exports."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "834109d2100cef44acf456a6d36fb911123fabe3",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "834109d2100cef44acf456a6d36fb911123fabe3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome desktop. Compared layouts, reopened local artwork and checked exact project transfer with fictional files."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "834109d2100cef44acf456a6d36fb911123fabe3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Compared layouts, reopened local artwork and checked exact project transfer with fictional files."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "7f7980456c455fc8dd83b5d6c55b687dacc68ff8",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "7f7980456c455fc8dd83b5d6c55b687dacc68ff8",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "7f7980456c455fc8dd83b5d6c55b687dacc68ff8",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "5592bd20d687ee2a2c4b4ccc7b27e2efd253a044",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "5592bd20d687ee2a2c4b4ccc7b27e2efd253a044",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "5592bd20d687ee2a2c4b4ccc7b27e2efd253a044",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "a570098b7834c84533b8e212af2cb3a989df72c3",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "a570098b7834c84533b8e212af2cb3a989df72c3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "a570098b7834c84533b8e212af2cb3a989df72c3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "showcase",
+      "revision": "50758bdba6ced5e7081253a2a5f0574c3d068dc2",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
+              "evidence": {
+                "revision": "50758bdba6ced5e7081253a2a5f0574c3d068dc2",
+                "checked": "2026-12-20",
+                "method": "browser-emulation",
+                "journey": "Chromium 1440px. Copied Featured by keyboard, checked focus clearance and selected the address after clipboard denial. Reopened all eight picks."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
+              "evidence": {
+                "revision": "50758bdba6ced5e7081253a2a5f0574c3d068dc2",
+                "checked": "2026-12-20",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chromium 320px. Copied Featured by keyboard, checked focus clearance and selected the address after clipboard denial. Reopened all eight picks."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "guestbook",
+      "revision": "afc209886eb732d073603ff0774076ad66bd7291",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Frame your photo and save the postcard before sending it for review.",
+              "evidence": {
+                "revision": "afc209886eb732d073603ff0774076ad66bd7291",
+                "checked": "2026-12-20",
+                "method": "browser-emulation",
+                "journey": "Chromium 1440px. Moved a fictional photo, checked the consent reset, decoded the 1200 × 900 postcard and removed the image without losing the message. No public submission."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Frame your photo and save the postcard before sending it for review.",
+              "evidence": {
+                "revision": "afc209886eb732d073603ff0774076ad66bd7291",
+                "checked": "2026-12-20",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chromium 320px. Moved a fictional photo, checked the consent reset, decoded the 1200 × 900 postcard and removed the image without losing the message. No public submission."
               }
             }
           }

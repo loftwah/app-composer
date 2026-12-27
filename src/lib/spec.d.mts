@@ -4,9 +4,10 @@ export interface Spec {
   projectDirection?: import("./project-direction.mjs").ProjectDirection;
   deviceTarget?: import("./device-support.mjs").DeviceTarget;
   maintenance?: {
-    task: "health" | "verify" | "updates" | "accessibility";
+    task: "health" | "verify" | "updates" | "accessibility" | "costs";
     scope: "assess" | "prepare";
     revision: 1;
+    journey?: "postcard-form/v1" | "enquiry/v1";
   };
   mediaStudio?: {
     version: 3;
@@ -71,9 +72,10 @@ export const mediaAudioSeconds: number[];
 export function mediaStudioRecovery(value: unknown): string;
 export function defaultMediaStudio(config?: { title?: string }): NonNullable<Spec["mediaStudio"]>;
 export function validateMediaStudio(value: unknown): Spec["mediaStudio"];
+export function journeyInstructions(id: string): string;
 export const maintenanceRevision: 1;
 export const maintenanceTasks: Record<
-  "health" | "verify" | "updates" | "accessibility",
+  "health" | "verify" | "updates" | "accessibility" | "costs",
   string
 >;
 export const maintenanceScopes: ("assess" | "prepare")[];

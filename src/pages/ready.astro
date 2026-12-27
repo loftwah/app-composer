@@ -1,9 +1,12 @@
 ---
+import { readyNodeLabel } from '../lib/ready-node.mjs';
+import { serviceOwnershipHref } from '../lib/launcher-recents';
 import Base from '../layouts/Base.astro';
 import AssistanceControl from '../components/AssistanceControl.astro';
 import pkg from '../../package.json';
 import { appSettings } from '../lib/app-settings.mjs';
 import {recipe} from '../../lib/get-ready/inspect.mjs';
+import BuildIdeas from '../components/BuildIdeas.astro';
 import ReadyHandoff from '../components/ReadyHandoff.astro';
 import { handoffAgentFromParams, handoffQuery, readyTaskHref } from '../lib/ready-handoff';
 import ReadyProgress from '../components/ReadyProgress.astro';
@@ -14,11 +17,12 @@ import ReadyPlatform from '../components/ReadyPlatform';
 import DiagramFigure from '../components/DiagramFigure.astro';
 import { diagramByName } from '../lib/diagram-atlas';
 import build from '../lib/build.json';
-import { ArrowRight, Bot, GitBranch, Cloud, Globe, ShieldCheck } from '@lucide/astro';
+import { Bot, GitBranch, Cloud, Globe, ShieldCheck, ChevronRight } from '@lucide/astro';
 const stages=[{icon:Bot,title:'Agent & tools',detail:'A working folder and the tools to build.'},{icon:GitBranch,title:'Your GitHub source',detail:'A private starter you own and can update.'},{icon:Cloud,title:'Your Cloudflare account',detail:'The intended account and deployment access.'},{icon:Globe,title:'A live HTTPS app',detail:'The exact source, deployed and verified.'}];
 const profiles = Astro.url.searchParams.getAll('profile');
 const platformSelected = profiles.length === 1 && profiles[0] === 'platform';
 const workspaces = Astro.url.searchParams.getAll('workspace');
+const ownership = serviceOwnershipHref(workspaces);
 const invalidSelection = workspaces.length > 0 && (workspaces.length !== 1 || !/^[a-z0-9-]{6,64}$/.test(workspaces[0]));
 const workspace = workspaces.length === 1 && /^[a-z0-9-]{6,64}$/.test(workspaces[0]) ? workspaces[0] : undefined;
 const nativePlatform = '/_emdash/admin/plugins/composer-stacks/platform' + (workspace ? '?' + new URLSearchParams({workspace}) : '');
@@ -36,15 +40,22 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
 <Base title={platformSelected ? 'Get Ready: prepare your internal platform' : 'Get Ready: your first working environment'} description={platformSelected ? 'Prepare the operator prerequisites, inspect your authorised workspace and current adapter, then let teams request supported synthetic preview applications.' : 'Start before you have an app idea. Let your agent prepare tools, GitHub and Cloudflare, then verify your first HTTPS app. Save your address choice and resume progress.'}>
  <div class="workspace-heading">
   <div>
-   <h1>{platformSelected ? 'Prepare your internal platform.' : 'Set up your first app'}</h1>
-   <p class="lede">{platformSelected ? 'Prepare the workspace and standing rules once, then give teams an approved way to request applications. Start with the current installation; no application idea is needed here.' : 'Your coding agent checks your tools, then helps put a Hello page on your Cloudflare account. Keep GitHub and Cloudflare handy for sign-in.'}</p>
+   <h1 data-ready-heading>{platformSelected ? 'Prepare your internal platform.' : 'Set up your first app'}</h1>
+   <p class="lede" data-ready-introduction>{platformSelected ? 'Prepare the workspace and standing rules once, then give teams an approved way to request applications. Start with the current installation; no application idea is needed here.' : 'Your coding agent checks your tools, then helps put a Hello page on your Cloudflare account. Keep GitHub and Cloudflare handy for sign-in.'}</p>
+   {!platformSelected && <>
+    <p class="small setup-support"><a href="https://ready.loftwah.com/#hello-greeting">Edit Hello</a>, download your greeting and compare it with the <a href="https://composer-owned-reference.loftwah.workers.dev/">Ready Example</a>. Both demos keep your changes on this device.</p>
+    <p class="lede" data-ready-return hidden></p>
+    <p class="small setup-support">Setup tested with Codex on an Apple Silicon Mac. On a phone, <a href="#agent-start">prepare a request for your agent</a>.</p>
+   </>}
   </div>
   {platformSelected ? (
-   <a class="button" href="#platform-check-heading"><ArrowRight size={18} aria-hidden="true"/>Open team setup</a>
+   <a class="button" href="#platform-check-heading">Open team setup <ChevronRight size={16} aria-hidden="true" /></a>
   ) : (
    <div class="agent-entry">
-    <a class="button" href={firstAgentGuide} data-ready-agent-link data-ready-setup-guide><span>Set up my first agent<span data-ready-guide-tab hidden> (opens in a new tab)</span></span> <ArrowRight size={18} aria-hidden="true"/></a>
+    <a href="#progress-heading" data-ready-return-action hidden>Review your report <ChevronRight size={16} aria-hidden="true" /></a>
+    <a class="button" href={firstAgentGuide} data-ready-agent-link data-ready-setup-guide><span>Set up my first agent<span data-ready-guide-tab hidden> (opens in a new tab)</span></span> <ChevronRight size={16} aria-hidden="true" /></a>
     <a href="#agent-start">{browserTask ? 'I have an agent. Show the browser check' : 'I already have an agent'}</a>
+    <a href="#progress-heading" data-ready-open-report hidden>Open an agent report</a>
     <a href={initHref} data-ready-agent-link data-ready-open-init>Configure an app<span data-ready-init-tab hidden> (opens in a new tab)</span></a>
     <a href={'/ready/start-for-free' + guideQuery} data-ready-agent-link data-ready-setup-guide>Read the free-first cheat sheet<span data-ready-guide-tab hidden> (opens in a new tab)</span></a>
    </div>
@@ -63,8 +74,8 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
    <section class="platform-prerequisites" aria-labelledby="platform-prerequisites-heading">
     <h2 id="platform-prerequisites-heading">Prepare the prerequisites</h2>
     <dl>
-     <div><dt>Repository and tools</dt><dd>Your trusted operator agent checks the intended checkout, exact source, Node 22, 24 or 26, Git and the reviewed EmDash <code>{pkg.dependencies.emdash}</code> toolchain. Local preparation and a live service remain separate checks.</dd></div>
-     <div><dt>Identity and membership</dt><dd>Use the existing protected EmDash sign-in. Confirm the intended workspace and owner/editor assignments. A profile, report or exported specification never creates a permission grant.</dd></div>
+     <div><dt>Repository and tools</dt><dd>Your trusted operator agent checks the intended checkout, exact source, {readyNodeLabel}, Git and the reviewed EmDash <code>{pkg.dependencies.emdash}</code> toolchain. Local preparation and a live service remain separate checks.</dd></div>
+     <div><dt>Identity and membership</dt><dd>Use the existing protected EmDash sign-in. {ownership ? <><a href={ownership}>Check who looks after each service</a> in Composer. Confirm the workspace and who can step in if the owner is away.</> : 'Choose one workspace before reviewing service ownership.'} Assigning responsibility does not change access.</dd></div>
      <div><dt>Account, runtime and resources</dt><dd>The operator selects the existing Guestbook connection and runtime identity on the trusted host. The native plan shows its actual account and environment. Credentials and resource bindings stay on that host; this page asks for none.</dd></div>
      <div><dt>Standing policy and runner</dt><dd>An owner enables the maintained visitor book recipe, synthetic previews and a bounded application quota. Routine allowed requests run through the connected adapter. Missing execution capability leaves a resumable request, not a completed service.</dd></div>
     </dl>
@@ -74,18 +85,32 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
     <p>The current path uses an app-owned visitor book resource in the independently deployed Guestbook Worker and its existing database. “Preview” labels the synthetic application request; it does not create an isolated preview Worker or database.</p>
     <p>Knowledge applications, production promotion and strict Australian-only processing/storage are unsupported by this automatic path. Do not enter internal or sensitive records. The request policy records unsupported or denied requirements instead of weakening them.</p>
     <p class="small">Reviewed Guestbook source <code>{source.commit}</code>. Source qualification, current adapter connection and a verified application are separate evidence.</p>
-    <div class="actions"><a class="button secondary" href="/platform#lifecycle">Explore the supported lifecycle <ArrowRight size={18} aria-hidden="true"/></a><a href="/platform#permissions">Review the permission domains</a></div>
+    <div class="actions"><a class="button secondary" href="/platform#lifecycle">Explore the supported lifecycle <ChevronRight size={16} aria-hidden="true" /></a><a href="/platform#permissions">Review the permission domains</a></div>
    </section>
    <details class="platform-new-host"><summary>Preparing a separate installation?</summary><p>Use the <a href="/ready">independent environment setup</a> for the supported tools, source and first HTTPS application, then follow the <a href="/docs/how-it-works">operator documentation</a> for the intended host. That setup report is an observation; it does not configure platform admission, server credentials or standing policy automatically.</p></details>
   </div>
  ) : (<>
  <AssistanceControl/>
- <p class="small"><a href="#progress-heading">Already have an agent report? Open or resume it here.</a></p>
+ <details id="receipt-tools" style="padding:1rem;overflow-wrap:anywhere">
+  <summary>Check the tools for a release checker</summary>
+  <p>Unzip either <a href="/init#receipt-check">release checker</a>. In that folder, run <code>node ready.mjs</code>. It checks the installed Node and pnpm versions against the starter before you install anything. Use Node 26.14 or a later 26 release and pnpm 12.25.1.</p>
+  <p>Review the source, then run <code>pnpm install --frozen-lockfile</code>, <code>pnpm test</code> and <code>pnpm build</code>. The build checks your TypeScript and prepares a local Worker bundle. Nothing is published.</p>
+  <p><a href="https://github.com/loftwah/app-composer/tree/main/examples/release-check">Compare the code and test cases</a></p>
+ </details>
+ <script>
+  function revealReceipt(){
+    const panel=document.getElementById("receipt-tools");
+    if(panel instanceof HTMLDetailsElement && location.hash==='#'+panel.id) panel.open=true;
+  }
+  revealReceipt();
+  window.addEventListener('hashchange',revealReceipt);
+ </script>
+
  <nav class="journey-nav" aria-label="Your application journey"><a href="#agent-start" aria-current="step"><span>1</span>Get Ready</a><a href={initHref} data-ready-agent-link data-ready-open-init><span>2</span><span>Configure<span data-ready-init-tab hidden> (opens in a new tab)</span></span></a><a href="/demo"><span>3</span>See composition</a><a href="/docs/how-it-works#updates-and-rollback"><span>4</span>Own & update</a></nav>
  <div class="ready-workspace">
-  <div class="ready-main"><ReadyPreferences/>
+  <div class="ready-main"><BuildIdeas/><ReadyPreferences/>
    <section id="agent-start" class="agent-request"><h2>Choose a task for your agent</h2><p>Choose a task below. Send the request to your coding agent in the selected project. It should reply in that chat with what happened and the next step. You can open an optional report below. You can also <a href={readyTaskHref('browser', handoffAgentFromParams(Astro.url.searchParams))} data-ready-browser-task-link>check whether your agent can inspect websites</a>.</p><p>Using a phone? <a href={readyTaskHref('check', selectedAgent)} data-ready-phone-task-link>Check whether your agent can reach your project</a> or <a href={readyTaskHref('research', selectedAgent)} data-ready-research-task-link>prepare a sourced draft in your chat</a>.</p><p><a href={`/ready/guide${guideQuery}`} data-ready-agent-link data-ready-setup-guide>Follow the step-by-step setup<span data-ready-guide-tab hidden> (opens in a new tab)</span></a> · <a href="/setup">Set up a new or existing project with one portable guide</a> · <a href="/resources">Get the operating kit</a></p><ReadyHandoff preferences/>
-   <details data-assistance-detail><summary>Which agents and machines work today?</summary><p>The verified setup path uses Codex on an Apple Silicon Mac, with Node 22, 24 or 26 and Git available. It can prepare missing GitHub CLI, pnpm and local Wrangler. First-account creation, global Git/Node installation and other runtimes still need additional support.</p><p>OpenCode 2.3.0 has been verified for read-only session checks and redacted report export. Another authorised agent can use the reusable library or the optional local MCP for checks. That does not certify its installation or grant setup permissions. <a href="/docs/how-it-works#local-get-ready-mcp">Integration details</a>.</p><p class="small">Reference recipe <code>{recipe.id}</code>. Reviewed tools: Wrangler <code>{pkg.devDependencies.wrangler}</code>, EmDash <code>{pkg.dependencies.emdash}</code>. Your agent checks the actual selected workspace; these are supported versions, not a claim about your computer.</p></details><p data-assistance-guided class="small">Get Ready checks your environment and uses an idea you’ve already supplied. Your saved address is a preference; your agent still checks account access, current source and HTTPS. You can pause after preparing the first app.</p></section>
+   <details data-assistance-detail><summary>Which agents and machines work today?</summary><p>The verified setup path uses Codex on an Apple Silicon Mac, with {readyNodeLabel} and Git available. It can prepare missing GitHub CLI, pnpm and local Wrangler. First-account creation, global Git/Node installation and other runtimes still need additional support.</p><p>OpenCode 2.3.0 has been verified for read-only session checks and redacted report export. Another authorised agent can use the reusable library or the optional local MCP for checks. That does not certify its installation or grant setup permissions. <a href="/docs/how-it-works#local-get-ready-mcp">Integration details</a>.</p><p class="small">Reference recipe <code>{recipe.id}</code>. Reviewed tools: Wrangler <code>{pkg.devDependencies.wrangler}</code>, EmDash <code>{pkg.dependencies.emdash}</code>. Your agent checks the actual selected workspace; these are supported versions, not a claim about your computer.</p></details><p data-assistance-guided class="small">Get Ready checks your environment and uses an idea you’ve already supplied. Your saved address is a preference; your agent still checks account access, current source and HTTPS. You can pause after preparing the first app.</p></section>
   </div>
   <aside class="ready-evidence"><ReadyProgress/><div class="owner-boundary"><ShieldCheck size={20} aria-hidden="true"/><p>No account connection happens on this website. Credentials stay with your authorised agent and provider. Your report is read on this device.</p></div></aside>
  </div>
@@ -96,18 +121,23 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
   <p>Get Ready prepares the environment. Init supplies structure. EmDash runs editable content. The application lifecycle begins after release and stays the owner’s responsibility.</p>
   <DiagramFigure {...diagramByName('get-ready-lifecycle')} />
  </section>
- <section class="readiness-outcome"><div><h2>Keep what you build.</h2><p>Your first app is a small, configurable Hello page with its own source. You can keep it, change the greeting or use the verified environment for a larger project.</p><div class="actions"><a class="button secondary" href="https://ready.loftwah.com">Open the launch reference <ArrowRight size={18} aria-hidden="true"/></a><a href="/apps">Explore the building blocks</a></div><p class="small">The launch reference belongs to this operator. Opening it does not verify your environment.</p></div><ol class="readiness-map" aria-label="What your agent verifies">{stages.map(({icon:Icon,title,detail})=><li><Icon size={22} aria-hidden="true"/><div><strong>{title}</strong><p>{detail}</p></div></li>)}</ol></section>
+ <section class="readiness-outcome"><div><h2>Keep what you build.</h2><p>Your first app is a small, configurable Hello page with its own source. You can keep it, change the greeting or use the verified environment for a larger project.</p><div class="actions"><a class="button secondary" href="https://ready.loftwah.com">Open Hello <ChevronRight size={16} aria-hidden="true" /></a><a href="/apps">Explore the building blocks</a></div><p class="small">The launch reference belongs to this operator. Opening it does not verify your environment.</p></div><ol class="readiness-map" aria-label="What your agent verifies">{stages.map(({icon:Icon,title,detail})=><li><Icon size={22} aria-hidden="true"/><div><strong>{title}</strong><p>{detail}</p></div></li>)}</ol></section>
  <noscript><p>Saved address choices, progress reports and copied handoffs require JavaScript. You can still read the request, use the guide and explore all public apps.</p></noscript>
  </>)}
 </Base>
 <style>
+ .workspace-heading [hidden] {display:none}
+ .workspace-heading .setup-support {margin:12px 0 0;max-width:64ch}
  .agent-entry {
   display:grid;
   justify-items:start;
   gap:.25rem;
-  flex-shrink:0;
+  max-width:min(100%,22rem);
+  min-width:0;
  }
- .agent-entry > a:not(.button) {display:flex;align-items:center;min-block-size:44px}
+ .agent-entry > a:not(.button):not([hidden]) {display:block;min-block-size:44px;padding-block:10px}
+ .agent-entry > a:not(.button) svg {display:none}
+ .agent-entry :is([data-ready-guide-tab],[data-ready-init-tab]) {font-size:.85em;font-weight:400}
  @media(max-width:950px) {
   .agent-entry {margin-top:1.5rem}
  }

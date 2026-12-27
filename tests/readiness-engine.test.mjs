@@ -726,3 +726,22 @@ test('selecting a deployment target retains relevant local preparation without r
  const changedWorkspace=createReadinessSession({...selected,workspace:'/fictional/other-project'},saved);
  assert.equal(changedWorkspace.pendingOperations,undefined);
 });
+
+test('the Ready Example release workspace uses its own declared Wrangler pin', t=>{
+ const root=mkdtempSync(join(tmpdir(),'ready-cf-'));
+ t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const pkg=(dir,value)=>writeFileSync(join(root,dir,'package.json'),JSON.stringify(value));
+ const tool='cloudflare/node_modules/wrangler';
+ mkdirSync(join(root,tool,'bin'),{recursive:true});
+ pkg('',{name:'app-composer-hello'});
+ pkg('cloudflare',{name:'ready-example-release',private:true,devDependencies:{wrangler:'4.164.0',cf:'1.1.0'}});
+ pkg(tool,{name:'wrangler',version:'4.164.0',bin:{wrangler:'./bin/wrangler.js'}});
+ writeFileSync(join(root,tool,'bin/wrangler.js'),'console.log("4.164.0")');
+ assert.equal(installedWrangler(root),'4.164.0');
+ assert.equal(runWorkspaceWrangler(root,['--version']),'4.164.0');
+ pkg(tool,{name:'wrangler',version:'4.158.0',bin:{wrangler:'./bin/wrangler.js'}});
+ assert.throws(()=>installedWrangler(root),ReadinessFailure);
+ pkg(tool,{name:'wrangler',version:'4.164.0',bin:{wrangler:'./bin/wrangler.js'}});
+ pkg('cloudflare',{name:'unrelated',private:true,devDependencies:{wrangler:'4.164.0',cf:'1.1.0'}});
+ assert.throws(()=>installedWrangler(root),ReadinessFailure);
+});

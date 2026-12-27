@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import type {
@@ -311,7 +312,7 @@ export function Proposals({
           Refresh
         </button>
       </div>
-      <p className="ap-scope">
+      <p className="ap-scope" data-skeleton={!snapshot && !error ? "rows" : undefined}>
         {snapshot ? (
           <>
             Workspace <strong>{snapshot.workspace.name}</strong> ·{" "}
@@ -319,7 +320,7 @@ export function Proposals({
             isolated Preview environments
           </>
         ) : (
-          "Confirming the selected workspace…"
+          !error && "Confirming the selected workspace…"
         )}
       </p>
       {incidents && (
@@ -454,6 +455,10 @@ export function Proposals({
                     <IncidentSitrep incident={current.change.incident} />
                   )}
                   <dl className="ap-facts">
+                    <dt>Proposal</dt>
+                    <dd>
+                      <code>{current.id}</code> · version {current.version}
+                    </dd>
                     <dt>Scope</dt>
                     <dd>
                       {current.workspace} · {current.app} ·{" "}

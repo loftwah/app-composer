@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@cloudflare/kumo";
 import {
@@ -24,7 +25,7 @@ const starter: WritingBrief = {
 const linkarooieReview = "https://github.com/loftwah/depot-educator-lab/issues/71#issuecomment-7440814646";
 const linkarooieLead: WritingBrief = {
   ...starter, outcome: "Can you find the first useful failure in a Linkarooie background job?",
-  evidence: `[Linkarooie media review](${linkarooieReview})\n[Try the CI exercise](https://maestro.loftwah.com/depot-academy/linkarooie#ci)`,
+  evidence: `[Linkarooie media review](${linkarooieReview})\n[Archived CI exercise source](https://github.com/loftwah/depot-educator-lab/tree/2ad96bb/academy/linkarooie)`,
   editorialStage: "test",
   editorialTest: "Run the CI exercise, compare the real red and green output, and ask a learner to explain the failure.",
 };
@@ -240,7 +241,7 @@ export function CreatorDeskPage() {
             {editorialStages.map((stage) => <option key={stage} value={stage}>{stageLabels[stage]}</option>)}
           </select>
         </label>
-        {loading && <p role="status">Loading private stories…</p>}
+        {loading && <p role="status" data-skeleton={stories ? undefined : "rows"}>Loading private stories…</p>}
         {listError && <p role="alert">{listError}</p>}
         {!loading && !listError && stories && !visible?.length &&
           <p className="cd-empty">{stories.cursor ? "No matching stories in this batch. Check older briefs or capture a lead." :

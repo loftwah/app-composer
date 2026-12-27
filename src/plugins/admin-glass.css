@@ -1,0 +1,292 @@
+@import "../styles/typography.css";
+
+/* EmDash loads the native entry with the shell, including direct visits to
+   Dashboard and Media. Keep Kumo's foreground, status and editor tokens intact. */
+#admin-root {
+  --ag-focus: #aa3800;
+  --ag-active: #ffe4d5;
+  --ag-accent: #902f00;
+  font-family: var(--composer-text);
+  --font-sans: var(--composer-text);
+}
+
+[data-mode="dark"] #admin-root {
+  --ag-focus: #ff995e;
+  --ag-active: #543324;
+  --ag-accent: #ffb181;
+}
+
+#admin-root main :is(h1, h2):not([contenteditable] *) {
+  font-family: var(--composer-display);
+  overflow-wrap: anywhere;
+}
+
+#admin-root main h1 {
+  letter-spacing: -.032em;
+  text-wrap: balance;
+  font-weight: 680;
+}
+
+#admin-root main h1.text-2xl {
+  font-size: clamp(1.6rem, 2.2vw, 2rem);
+}
+
+#admin-root main :is(.co-overview, .cd) {
+  margin-inline: auto;
+}
+
+#admin-root main :is(.co-overview, .composer-admin, .portfolio-decisions) h2 {
+  font-weight: 640;
+  letter-spacing: -.018em;
+  text-wrap: pretty;
+}
+
+@media (max-width: 40rem) {
+  #admin-root main.p-6 { padding: 1rem; }
+  #admin-root main :is(.co-overview, .wd, .aud, .ce-inbox, .cd, .project-analytics) { padding-inline: 0; }
+  #admin-root .co-actions > :is(a, button) { flex: 1 1 auto; }
+}
+
+@media not (forced-colors: active) {
+  #admin-root :focus-visible {
+    outline: 2px solid var(--ag-focus);
+    outline-offset: 2px;
+  }
+
+  #admin-root ::selection {
+    background: var(--ag-active);
+    color: inherit;
+  }
+}
+
+/* The same shortcuts live inside a Dashboard widget and the full workspace.
+   Fit the available column, including when EmDash's sidebar is expanded. */
+#admin-root :is(.composer-activity-journal, .co-overview) {
+  container: workspace / inline-size;
+}
+
+#admin-root .composer-workspace-links {
+  display: grid;
+  inline-size: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: .375rem;
+  margin-block: .5rem .9rem;
+}
+
+#admin-root .composer-workspace-links :is(a, button:not([hidden])) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 3.25rem;
+  padding: .4rem;
+  border-radius: .9rem;
+  line-height: 1.2;
+}
+
+#admin-root .composer-workspace-links svg { flex: none; }
+
+#admin-root .co-overview {
+  padding-block: .25rem;
+}
+
+#admin-root .co-overview .co-heading { display: block; margin-bottom: 1rem; }
+#admin-root .co-overview .co-heading h1 { font-size: clamp(1.85rem, 5cqi, 3.25rem); }
+#admin-root .co-overview .co-next h2 { font-size: clamp(1.2rem, 3.3cqi, 1.8rem); line-height: 1.16; }
+#admin-root .co-next-context { margin-bottom: 0; }
+#admin-root .co-scope {
+  gap: .8rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  margin-block: 1rem .5rem;
+}
+
+@container workspace (min-width: 46rem) {
+  #admin-root .co-next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 27%);
+    column-gap: 2rem;
+    padding: clamp(1.4rem, 3.6cqi, 2.75rem);
+  }
+  #admin-root .co-next > * { grid-column: 1; }
+  #admin-root .co-next .co-actions {
+    grid-column: 2;
+    grid-row: 1 / 5;
+    align-self: center;
+    display: grid;
+    margin: 0;
+  }
+  #admin-root .co-next .co-evidence { grid-column: 1 / -1; }
+  #admin-root .co-next .co-actions > * { justify-content: center; }
+}
+
+@container workspace (max-width: 42rem) {
+  #admin-root .composer-workspace-links {
+    grid-template-columns: 1.15fr .92fr 1.27fr 1fr .85fr;
+    gap: .12rem;
+  }
+  #admin-root .composer-workspace-links :is(a, button:not([hidden])) {
+    flex-direction: column;
+    gap: .25rem;
+    font-size: clamp(.75rem, 3.6cqi, .9rem);
+    padding: .5rem 0;
+  }
+}
+
+@container workspace (max-width: 29rem) {
+  #admin-root .co-scope {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: .9rem;
+  }
+  #admin-root .co-scope :has(select) { grid-column: 1 / -1; }
+  #admin-root .co-scope select { font-size: 1rem; }
+  #admin-root .co-next .co-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: .5rem;
+  }
+  #admin-root .co-actions > :is(button, a) {
+    justify-content: center;
+    padding: .5rem;
+    font-size: .9rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  #admin-root .co-actions > :only-child { grid-column: 1 / -1; }
+}
+
+@container workspace (max-width: 17.5rem) {
+  #admin-root .composer-workspace-links { grid-template-columns: 1fr 1fr; }
+  #admin-root .composer-workspace-links button:not([hidden]) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    min-height: 44px;
+  }
+}
+
+/* Keep native notices before the dashboard. Stacking their actions below
+   the explanation avoids squeezing the copy into a few words per line. */
+@media (max-width: 40rem) {
+  #admin-root main > .space-y-6:has(.composer-activity-journal) {
+    & > *, & .space-y-6 > * { margin-block-end: .7rem; }
+    & > .grid { gap: 0; }
+    & > .flex { gap: .5rem; }
+    & > .flex.items-start {
+      padding: .6rem;
+    }
+    & > .flex.items-start > .justify-between {
+      flex-direction: column;
+      align-items: start;
+      gap: .2rem;
+    }
+    & > .flex.items-start :is(button, a) { min-height: 36px; }
+    & .ring-kumo-hairline > .bg-kumo-elevated { padding-block: .85rem; }
+    & dl.grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+      gap: .25rem;
+      padding: .4rem;
+    }
+    & dl.grid > div {
+      padding: .1rem;
+      gap: .2rem;
+      flex-direction: column;
+      text-align: center;
+      overflow-wrap: anywhere;
+      border: none;
+    }
+    & dl.grid dt { font-size: .875rem; }
+    & .ring-kumo-fill:has(.composer-activity-journal) { padding: .4rem; }
+    & .composer-workspace-links { margin-block: 0 .5rem; }
+  }
+
+  #admin-root .co-overview .co-heading { margin-bottom: .5rem; }
+  #admin-root .co-heading p { margin-bottom: 0; }
+  #admin-root .co-overview .co-next { padding: .85rem 1rem; }
+  #admin-root .co-overview .co-scope { padding: .75rem; margin-block: .7rem 0; }
+  #admin-root .co-overview .co-coverage { margin-top: 0; }
+}
+
+/* Preserve Kumo's surfaces, field edges, status colours and editor controls. */
+#admin-root .emdash-sidebar [data-sidebar="menu-button"][data-active="true"] {
+  background: var(--ag-active);
+  color: var(--ag-accent);
+  font-weight: 650;
+}
+
+#admin-root .emdash-sidebar [data-active="true"] svg {
+  color: inherit;
+}
+
+#admin-root .emdash-sidebar [data-sidebar="group-label"] {
+  font-weight: 650;
+}
+
+#admin-root .composer-workspace-links a {
+  background: var(--color-kumo-base);
+  border: 1px solid var(--color-kumo-hairline);
+  border-radius: .55rem;
+  text-decoration: none;
+}
+
+#admin-root .composer-workspace-links a:is(:hover, :focus-visible) {
+  color: var(--ag-accent);
+  background: var(--ag-active);
+}
+
+/* Keep the notices intact. Place Composer above recent CMS activity in
+   the main column, alongside the collection list on wide screens. */
+#admin-root main > .space-y-6 > .grid:has(.composer-activity-journal) {
+  row-gap: 1rem;
+  & > :has(.composer-activity-journal) { grid-row: 1; }
+  & .composer-activity-journal li > a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  & .composer-activity-journal li > a:hover { text-decoration: underline; }
+  & .composer-activity-journal li p { color: var(--color-kumo-subtle); }
+}
+
+@media (pointer: coarse) {
+  #admin-root .emdash-sidebar [data-sidebar="menu-button"] { min-height: 44px; }
+}
+
+#admin-root .composer-activity-journal .composer-workspace-links {
+  padding: 0;
+  border: 0;
+  margin-top: 0;
+  gap: .35rem;
+  & a { border-radius: .5rem; }
+  & a svg { color: var(--ag-accent); }
+}
+
+#admin-root .composer-activity-journal li {
+  padding-top: .5rem;
+  & p { margin-top: 0; }
+}
+
+@container workspace (max-width: 22rem) {
+  #admin-root .composer-activity-journal .composer-workspace-links {
+    grid-template-columns: 1fr 1fr;
+    & :is(a, button:not([hidden])) { flex-direction: row; gap: .4rem; }
+    & button:not([hidden]) { grid-column: 1 / -1; }
+  }
+}
+
+#admin-root .composer-activity-journal .journal-home {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .5rem;
+  min-height: 44px;
+  font-size: 1.2rem;
+  font-weight: 650;
+  text-decoration: none;
+  &:is(:hover, :focus-visible) { color: var(--ag-accent); }
+}
+
+#admin-root .composer-activity-journal li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  & p { font-size: .85rem; }
+}

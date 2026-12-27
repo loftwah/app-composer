@@ -1,4 +1,5 @@
 ---
+import { publicBoard } from "../lib/artwork-board";
 import Base from '../layouts/Base.astro';
 import ShareArtwork from '../components/ShareArtwork.astro';
 import MaestroReviewPrompt from '../components/MaestroReviewPrompt.astro';
@@ -28,6 +29,11 @@ if (!filmsView && (params.get('view') === 'stacks' || hasShareWallFilters(shareW
   return Astro.redirect(filters.size ? `/studio/published?${filters}` : '/studio/published', 308);
 }
 const filters = artworkFilters(params);
+const broadcastMatch = !filmsView && /\b(?:womp|trombone|broadcast kit)\b/i.test(filters.query);
+const talkbackMatch = !filmsView && /\b(?:talkback|radio squelch|loftwahfm rundown)\b/i.test(filters.query);
+const backCueMatch = !filmsView && /\b(?:back cue|scratch stop|platter stop)\b/i.test(filters.query);
+const lockToFrameMatch = !filmsView && /\b(?:lock to frame|relay click)\b/i.test(filters.query);
+const editSpliceMatch = !filmsView && /\b(?:edit splice|stinger|obs transition)\b/i.test(filters.query);
 const brandStudies = !filmsView && filters.tag === "maestro-brand";
 const dominationFilm = !filmsView && filters.tag === "operation-world-domination";
 const albumArtwork = !filmsView && filters.tag === "who-keeps-the-map";
@@ -47,6 +53,8 @@ const shareData = filmsView || !canBrowse ? null : await Promise.all([
   user ? readDiscoverySignals(user.id, db).catch(() => []) : Promise.resolve([]),
 ]);
 const artwork = shareData?.[0] ?? null;
+const boardIds = params.get("board")?.split(",");
+const sharedBoard = boardIds && artwork ? publicBoard(artwork, boardIds) : null;
 const likes = shareData?.[2];
 const signals = new Map(shareData?.[3]?.map((signal) => [signal.assetId, signal]) ?? []);
 const accountLabel = user?.role === 50 ? 'Administrator' : user?.name ?? 'your account';
@@ -65,7 +73,8 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
   canonical={filmsView ? filmsCanonical.href : undefined}
   noindex={noindexFor(Astro.url.hostname, (filmsView && params.size === 1) || (Boolean(catalogue) && params.size === 0))}>
   {filmsView ? <ShareFilmsView indexUrl={filmsCanonical.href} /> : (
-    <div class="share-artwork-library">
+    <div class="share-artwork-library" data-shared-board={sharedBoard ? JSON.stringify(sharedBoard) : undefined}>
+      {boardIds && artwork && !sharedBoard && <p role="alert">This shortlist is incomplete or includes artwork that’s no longer available. <a href="/share">Browse the gallery</a></p>}
       {dominationFilm && (
         <nav class="workshop-play" aria-label="Operation World Domination film and release materials">
           <strong>Operation World Domination</strong>
@@ -84,7 +93,14 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
       )}
       {internetWorkshop && (
         <nav class="workshop-play" aria-label="Remix an Internet Workshop experience">
-          <strong>Play and remix</strong>
+          <a href="/play"><strong>Browse Play →</strong></a>
+          <a href="/share/tech-lore">Tech lore questions →</a>
+          <a href="/share/face-off">Artwork face-off →</a>
+          <a href="/play/arcade-wars">Arcade Wars →</a>
+          <a href="/play/million-question">The Million-Dollar Question →</a>
+          <a href="/play/five-minute-startup">Five-Minute Startup →</a>
+          <a href="/play/album">Make a fake album →</a>
+          <a href="/play/guess-year">Guess the Year →</a>
           <a href={spinDiscovery.href}>{spinDiscovery.name} →</a>
           {Object.entries(experiences).map(([id, item]) => <a href={experiencePath(id as ExperienceId)}>{item.title} →</a>)}
         </nav>
@@ -92,6 +108,12 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
       <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} accountLabel={accountLabel}
         likes={likes ?? undefined} signals={signals} showDrafts={user?.role === 50 && params.size === 0}>
         <Fragment slot="intro">
+          {params.size===0 && <p><a href="/share/tech-lore">Tech lore · Pick a question and make a card</a></p>}
+          {lockToFrameMatch && <p><a href="/share/broadcast-kit#lock-to-frame">Play Lock to Frame from Broadcast Kit</a></p>}
+          {editSpliceMatch && <p><a href="/share/broadcast-kit#edit-splice">Watch Edit Splice from Broadcast Kit</a></p>}
+          {backCueMatch && <p><a href="/share/broadcast-kit#back-cue">Play Back Cue from Broadcast Kit</a></p>}
+          {talkbackMatch && <p><a href="/share/broadcast-kit#talkback-out">Play Talkback Out from Broadcast Kit</a></p>}
+          {broadcastMatch && <p><a href="/share/broadcast-kit#womp-womp">Play Womp womp from Broadcast Kit</a></p>}
           {brandStudies && <p><a href="/campaign/maestro-brand-20261203/maestro-social-pack.zip" download>Download the Maestro social pack</a></p>}
         </Fragment>
       </ShareArtwork>

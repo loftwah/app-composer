@@ -71,7 +71,7 @@ function PrivatePostcard({
   ]);
   return (
     <div>
-      {state === "loading" && <p role="status">Loading private postcard…</p>}
+      {state === "loading" && <p role="status" data-skeleton="detail">Loading private postcard…</p>}
       {state === "failed" && (
         <p role="status">
           Private preview unavailable. Refresh the content to check it.
@@ -224,7 +224,7 @@ export function ResourceContent({
         </p>
       )}
       {!book && !failure && (
-        <p role="status">Loading this saved visitor book…</p>
+        <p role="status" data-skeleton="rows">Loading this saved visitor book…</p>
       )}
       {failure && <p role="alert">{failure}</p>}
       {(uncertain || book?.pending) && (

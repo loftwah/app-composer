@@ -45,3 +45,5 @@ if (payloadElement && statusNode) {
   copyButton?.addEventListener("click", () => void copy());
   if (fallback) fallback.hidden = true;
 }
+
+export {};

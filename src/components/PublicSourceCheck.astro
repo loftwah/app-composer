@@ -1,0 +1,128 @@
+---
+import lock from '../../composition.lock.json' with { type: 'json' };
+const pins = lock.apps.map(({id, repository, commit, manifestDigest, manifest}) => ({
+  id, repository, commit, manifestDigest, routes: manifest.routes, capabilities: manifest.capabilities,
+}));
+---
+<details id="inspect-source" data-pins={JSON.stringify(pins)}>
+  <summary>Inspect a public GitHub app</summary>
+  <p>Check a revision before you decide whether to use it. Nothing here installs an app or changes the running version.</p>
+  <noscript>Use the command below to check the installed versions. The file preview needs JavaScript.</noscript>
+  <form hidden autocomplete="off">
+    <div class="examples">
+      {lock.apps.map(({manifest,id}) =>
+        <button type="button" class="secondary" data-example={id}>Try {manifest.name}</button>
+      )}
+    </div>
+    <label>GitHub URL or owner/repository
+      <input type="text" data-repo autocapitalize="off" spellcheck="false" maxlength="200" required placeholder="loftwah/app-composer-guestbook" />
+    </label>
+    <label>Full commit SHA
+      <input type="text" data-commit autocapitalize="off" spellcheck="false" maxlength="80" required placeholder="40 characters" />
+    </label>
+    <button type="submit">Prepare check</button>
+  </form>
+  <p role="status" data-error></p>
+  <div data-review hidden>
+    <p><a data-github rel="noreferrer" target="_blank">Open commit on GitHub ↗</a> · <a data-manifest rel="noreferrer" target="_blank">Open app.manifest.json ↗</a></p>
+    <h3>Verify the source</h3>
+    <p>Run this command in your Composer checkout. It checks the public repository, branch history and manifest without signing in or running app code.</p>
+    <code data-command></code>
+    <button type="button" class="secondary" data-copy-check>Copy command</button>
+    <p role="status" data-copy-status></p>
+    <h3>Preview a local manifest</h3>
+    <p>Download the file from the link above. This preview checks the contract and compares routes and permissions. Only the command verifies where the file came from.</p>
+    <label>Choose app.manifest.json (up to 64 KB)
+      <input type="file" accept=".json,application/json" data-file />
+    </label>
+    <p role="status" data-preview></p>
+  </div>
+</details>
+<style>
+  #inspect-source { max-width: 68ch; overflow-wrap: anywhere; }
+  summary { padding-block: .6rem; min-height: 44px; cursor: pointer; }
+  form:not([hidden]) { display: grid; justify-items: start; gap: 1rem; }
+  .examples { display: flex; flex-wrap: wrap; gap: .65rem; }
+  label, input { display: block; width: 100%; min-width: 0; }
+  input { margin-top: .35rem; min-height: 44px; }
+  code { display: block; white-space: normal; overflow-wrap: anywhere; padding: 1rem; margin-bottom: .75rem; }
+  [data-preview] { white-space: pre-line; }
+  [role=status]:empty { margin: 0; }
+</style>
+<script>
+  import { inspectManifest, manifestLimit, publicSource, type PublicPin } from '../lib/public-source';
+  const panel = document.querySelector<HTMLElement>('#inspect-source')!;
+  const pins: PublicPin[] = JSON.parse(panel.dataset.pins!);
+  const form = panel.querySelector('form')!;
+  const repo = form.querySelector<HTMLInputElement>('[data-repo]')!;
+  const commit = form.querySelector<HTMLInputElement>('[data-commit]')!;
+  const error = panel.querySelector<HTMLElement>('[data-error]')!;
+  const review = panel.querySelector<HTMLElement>('[data-review]')!;
+  const command = review.querySelector<HTMLElement>('[data-command]')!;
+  const copied = review.querySelector<HTMLElement>('[data-copy-status]')!;
+  const file = review.querySelector<HTMLInputElement>('[data-file]')!;
+  const preview = review.querySelector<HTMLElement>('[data-preview]')!;
+  let selection: ReturnType<typeof publicSource> | undefined;
+  let attempt = 0;
+  function reset() {
+    selection = undefined;
+    attempt++;
+    review.hidden = true;
+    error.textContent = command.textContent = copied.textContent = preview.textContent = file.value = '';
+  }
+  form.hidden = false;
+  form.addEventListener('input', reset);
+  for (const example of form.querySelectorAll<HTMLButtonElement>('[data-example]')) {
+    example.addEventListener('click', () => {
+      const pin = pins.find(item => item.id === example.dataset.example)!;
+      repo.value = pin.repository;
+      commit.value = pin.commit;
+      form.requestSubmit();
+    });
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    reset();
+    try {
+      selection = publicSource(repo.value, commit.value);
+      const source = selection;
+      review.querySelector<HTMLAnchorElement>('[data-github]')!.href = source.repository + '/commit/' + source.commit;
+      review.querySelector<HTMLAnchorElement>('[data-manifest]')!.href = source.repository + '/blob/' + source.commit + '/app.manifest.json';
+      command.textContent = 'node scripts/inspect-mounted-sources.mjs ' + source.slug + ' ' + source.commit;
+      review.hidden = false;
+      review.querySelector('a')?.focus();
+    } catch (reason) {
+      error.textContent = (reason as Error).message;
+    }
+  });
+  review.querySelector('[data-copy-check]')!.addEventListener('click', async () => {
+    const source = selection;
+    if (!source) return;
+    try {
+      await navigator.clipboard.writeText(command.textContent!);
+      if (source === selection) copied.textContent = 'Command copied.';
+    } catch {
+      if (source === selection) copied.textContent = 'Select the command above and copy it manually.';
+    }
+  });
+  file.addEventListener('change', async () => {
+    const upload = file.files?.[0];
+    const source = selection;
+    const current = ++attempt;
+    if (!upload || !source) { preview.textContent = ''; return; }
+    preview.textContent = 'Checking the local file…';
+    try {
+      if (upload.size > manifestLimit) throw new Error('Choose an app.manifest.json file up to 64 KB.');
+      const result = await inspectManifest(source, new Uint8Array(await upload.arrayBuffer()), pins);
+      if (attempt !== current) return;
+      const status = result.installed === source.commit ? 'Matches the pinned manifest.' :
+        result.installed ? 'Different revision selected. Composer uses ' + result.installed : 'This app ID is not mounted.';
+      const permissions = result.addedCapabilities.length
+        ? 'Review the requested permissions for ' + result.addedCapabilities.join(', ')
+        : 'No additional app permissions declared.';
+      preview.textContent = [result.id + ' · ' + result.runtime, result.routes.join(', '), status, permissions, result.manifestDigest].join('\n');
+    } catch (reason) {
+      if (attempt === current) preview.textContent = reason instanceof DOMException ? 'Couldn’t open this file. Choose it again.' : (reason as Error).message;
+    }
+  });
+</script>

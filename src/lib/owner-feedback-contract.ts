@@ -1,3 +1,4 @@
+import { projectControls, type ProjectRun } from "./project-run.ts";
 import { z } from "zod";
 import { adminDecisions, decisionResponseRevision, readDecisions } from "./portfolio-decision-contract.ts";
 import { composerProjectRepository, mediaStudioProjectRepository } from "./composer-priority-decision.ts";
@@ -24,7 +25,7 @@ export type ProjectEvidenceRequest = {
   id: string;
   source: string;
   summary: string;
-  state: "open" | "review" | "resolved";
+  state: "open" | ProjectRun["state"];
   updatedAt: string;
 };
 export type ProjectProductionComparison = ReturnType<typeof compareReleaseToProduction> & { checkedAt?: string };
@@ -65,6 +66,7 @@ export const feedbackEvidenceUrl = z.url({ protocol: /^https$/, hostname: z.rege
 
 export const researchFinding = z.strictObject({
   action: z.literal("research"),
+  source: z.enum(["owner", "agent"]).optional(),
   requestId: z.uuid(),
   title: z.string().trim().min(1).max(160),
   issue: z.string().trim().max(300).regex(
@@ -94,6 +96,7 @@ export type ResearchDecisionReference = {
 };
 
 export const ownerActions = {
+  ...projectControls,
   reply: "Add a reply",
   keep: "Keep improving",
   return: "Return with feedback",
@@ -106,6 +109,10 @@ export const ownerActions = {
 } as const;
 
 export const feedbackMutation = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("delegate"), requestId: z.uuid(), threadId: z.uuid(),
+    revision: z.number().int().positive(), agentId: z.string().min(1).max(200), note,
+  }),
   z.strictObject({
     action: z.literal("open"),
     requestId: z.uuid(),
@@ -124,7 +131,7 @@ export const feedbackMutation = z.discriminatedUnion("action", [
     evidence: z.array(feedbackEvidenceUrl).min(1).max(6),
   }),
   z.strictObject({
-    action: z.enum(["reply", "keep", "return", "partial", "satisfied", "reopen", "resolve-evidence", "reopen-evidence"]),
+    action: z.enum(["pause", "resume", "stop", "redirect", "takeover", "reply", "keep", "return", "partial", "satisfied", "reopen", "resolve-evidence", "reopen-evidence"]),
     requestId: z.uuid(),
     threadId: z.uuid(),
     revision: z.number().int().positive(),
@@ -141,6 +148,7 @@ export type FeedbackContext = {
   build: string;
   target: FeedbackTarget | {
     type: "research";
+    source?: "agent";
     report: string;
     decision?: ResearchDecisionReference;
   };
@@ -180,10 +188,11 @@ export type FeedbackEvent = {
   isOwner: boolean;
   note: string;
   createdAt: string;
-  context: FeedbackContext | { evidence?: string[]; rationale?: string; outcomeId?: string; supersedes?: string };
+  context: FeedbackContext | { run?: ProjectRun; proposal?: string; evidence?: string[]; rationale?: string; outcomeId?: string; supersedes?: string };
 };
 
 export type FeedbackThread = {
+  run?: ProjectRun;
   id: string;
   context: FeedbackContext;
   state: "open" | "closed";
@@ -218,6 +227,7 @@ export type InboxReviewThreads = {
   review: InboxReviewList | null;
   incidents: InboxReviewList | null;
   projectRequests?: InboxReviewList | null;
+  research?: InboxReviewList | null;
 };
 export type InboxReleaseHistory = NonNullable<CommandCentreRepo["receiptHistory"]>;
 type InboxReleaseReceipt = Extract<InboxReleaseHistory, { state: "ok" }>["items"][number];
@@ -237,6 +247,7 @@ export type InboxReviewComparison = {
   previous: Pick<InboxReviewRecord, "id" | "savedAt">;
   threads: (InboxReviewThread & { previousRevision: number })[];
   threadsLimited: boolean;
+  researchChanges: InboxReviewList | null;
   projectRequestChanges: InboxProjectRequestChanges | null;
   receipts: ({
     kind: "posted" | "verification-confirmed";

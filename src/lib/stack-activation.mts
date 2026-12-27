@@ -194,6 +194,11 @@ export async function activateStack(
   const entries = activationEntries(stack).filter(
     (entry) => entry.configurable,
   );
+  if (new Set(entries.map((entry) => entry.url)).size !== entries.length)
+    throw new StackError(
+      "INVALID",
+      "Two instances would update the same app. Connect a separate resource for each one.",
+    );
   const configured = [];
   const failed = [];
   const untouched = [];

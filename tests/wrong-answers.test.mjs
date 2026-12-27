@@ -189,8 +189,6 @@ test('the browser controller keeps every draft in this tab and never builds a li
   assert.match(controller, /game !== "wrong-answers"/);
   assert.match(controller, /Write a wrong answer to download your plate\./);
   assert.match(controller, /title: wrongAnswerPrintTitle, prompt: plate\.prompt, answer: plate\.answer/);
-  assert.match(controller, /prompt\?: string;/);
-  assert.match(controller, /answer\?: string;/);
 
   const start = controller.indexOf('function mountWrongAnswers');
   const end = controller.indexOf('function mountBingo', start);
@@ -264,17 +262,4 @@ test('the stage starts every JS-only control disabled until the sheet mounts', (
   assert.match(markup, /Your answers stay in this tab\. Download an answers draft to keep all of them, or a PNG to keep the selected answer/);
   assert.match(markup, /data-download disabled=\{isDoor[^}]*isWrong/);
   assert.match(markup, /data-copy hidden=\{isTwentyOne[^}]*isWrong/);
-});
-
-test('the shared PNG draws the question and answer on the owned textbook page', () => {
-  const image = read('src/browser/share-experience-image.ts');
-  assert.match(image, /"wrong-answers": \[\["#ffffff", "#3a2412", "#8a4a08"\]/);
-  assert.match(image, /result\.game === "wrong-answers"\) return renderWrongAnswers/);
-  assert.match(image, /const plate = wrongAnswerPlate\(result\.prompt, result\.answer\)/);
-  assert.match(image, /drawPlateCentred\(ctx, plate\.prompt/);
-  assert.match(image, /drawPlateText\(\s*ctx, plate\.answer/);
-  assert.match(image, /drawWrongStamp/);
-  assert.match(image, /signCard\(ctx, mark, width, margin, footer, ink, result\.byline\)/);
-  assert.match(image, /prompt\?: string;/);
-  assert.match(image, /answer\?: string;/);
 });

@@ -34,6 +34,7 @@ export function deviceAssessment(
   device: DeviceKind,
   activity?: DeviceActivity,
 ): DeviceAssessment;
+export function deviceLimitations(support: DeviceSupport): string[];
 export function deviceSummary(support: DeviceSupport): string;
 export function deviceFilterTokens(support: DeviceSupport): string;
 

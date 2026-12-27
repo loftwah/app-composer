@@ -156,3 +156,106 @@ test('all public Spin examples are completed receipts with no creator key', asyn
   }
   assert.equal(await readSpinExample('constructor'), null);
 });
+
+test('downloaded records can be checked after expiry, with or without a witnessed code', async () => {
+  const { inspectRecord, spinDiagnostics } = await import('../src/lib/spin-record.mjs');
+  const { readSpinExample, spinExamples } = await import('../src/lib/spin-examples.mjs');
+  const file = value => new Blob([JSON.stringify(value)]);
+  for (const key of Object.keys(spinExamples)) {
+    const record = await readSpinExample(key);
+    const code = record.commitment;
+    assert.equal((await inspectRecord(file(record))).state, 'consistent');
+    assert.equal((await inspectRecord(file(record), code.toUpperCase())).state, 'matched');
+    assert.equal((await inspectRecord(file(record), '0'.repeat(64))).state, 'different');
+    for (const patch of [{ revision: 0 }, { tieBreak: true }, { winner: -1 }, { seed: [record.seed] },
+      { totals: [] }, { config: { ...record.config, question: 'Replacement' } }]) {
+      assert.deepEqual(await inspectRecord(file({ ...record, ...patch })), { state: 'invalid' });
+    }
+    const report = spinDiagnostics('build', record, 'spinning', true, 'matched');
+    assert.equal(report.example, true);
+    assert.deepEqual(report.totals, record.totals);
+    for (const secret of [record.id, record.seed, code, record.config.question, ...record.config.entries])
+      assert.ok(!JSON.stringify(report).includes(JSON.stringify(secret)));
+  }
+  assert.equal((await inspectRecord(new Blob(['bad']))).state, 'file');
+  assert.equal((await inspectRecord(new Blob(), 'abc')).state, 'code');
+  assert.equal((await inspectRecord({ size: 9 * 1024 * 1024 })).state, 'size');
+});
+
+test('the record checker distinguishes a running tally, a stopped tally and a completed tally', async ctx => {
+  const { inspectRecord } = await import('../src/lib/spin-record.mjs');
+  const db = database(ctx);
+  for (const action of ['finish', 'abandon']) {
+    const { owner, session } = await createSpin(db, { ...config, bestOf: 0 }, now);
+    const read = value => inspectRecord(new Blob([JSON.stringify(value)]), session.commitment);
+    assert.equal((await read(session)).state, 'open');
+    await advanceSpin(db, session.id, owner, 0, 'spin', now);
+    const result = await advanceSpin(db, session.id, owner, 1, action, now);
+    const checked = await read(result.session);
+    assert.equal(checked.state, 'matched');
+    assert.equal(checked.record.status, action === 'finish' ? 'completed' : 'abandoned');
+  }
+});
+
+test('compact open tallies restore identical records before verification and download', async ctx => {
+  const { encodeSpinHistory, decodeSpinHistory, historyFormat } = await import('../src/lib/spin-history.mjs');
+  const db = database(ctx);
+  const { owner, session } = await createSpin(db, { ...config, bestOf: 0 }, now);
+  let next = session;
+  for (let index = 0; index < 64; index++) {
+    assert.equal(encodeSpinHistory(next, historyFormat), next);
+    next = (await advanceSpin(db, session.id, owner, next.revision, 'spin', now + index)).session;
+  }
+  assert.equal(encodeSpinHistory(next, null), next);
+  assert.equal(encodeSpinHistory(next, 'unknown'), next);
+  assert.equal(decodeSpinHistory(next), next);
+  const fixed = { ...next, config };
+  assert.equal(encodeSpinHistory(fixed, historyFormat), fixed);
+  const encoded = encodeSpinHistory(next, historyFormat);
+  assert.equal(encoded.rounds.rows.length, 64);
+  assert.equal('seed' in encoded, false);
+  assert.throws(() => decodeSpinHistory({ ...encoded, config }));
+  assert.throws(() => decodeSpinHistory({ ...encoded, rounds: { ...encoded.rounds, rows: null } }));
+  assert.deepEqual(decodeSpinHistory(JSON.parse(JSON.stringify(encoded))), next);
+
+  const { session: final } = await advanceSpin(db, session.id, owner, 64, 'finish', now + 65);
+  const wire = JSON.stringify(encodeSpinHistory(final, historyFormat));
+  for (const damage of [
+    history => history.rows.pop(),
+    history => history.rows[0].pop(),
+    history => history.rows[0][1] = -1,
+    history => history.eligible.pop(),
+    history => history.format = 'unknown',
+  ]) {
+    const damaged = JSON.parse(wire);
+    damage(damaged.rounds);
+    assert.throws(() => decodeSpinHistory(damaged), /Invalid spin history/);
+  }
+  const restored = decodeSpinHistory(JSON.parse(wire));
+  assert.equal(JSON.stringify(restored, null, 2), JSON.stringify(final, null, 2));
+  assert.equal(await verifySpin(restored), true);
+  const changed = JSON.parse(wire);
+  changed.rounds.rows[1][0] = 42;
+  assert.equal(await verifySpin(decodeSpinHistory(changed)), false);
+  const altered = JSON.parse(wire);
+  altered.rounds.eligible.reverse();
+  assert.equal(await verifySpin(decodeSpinHistory(altered)), false);
+});
+
+test('open tally verification checks both sides of a batch and its final partial round', async ctx => {
+  const db = database(ctx);
+  const { owner, session } = await createSpin(db, { ...config, bestOf: 0 }, now);
+  for (let i = 0; i < 65; i++)
+    await advanceSpin(db, session.id, owner, i, 'spin', now + i);
+  const { session: receipt } = await advanceSpin(db, session.id, owner, 65, 'finish', now + 66);
+  assert.equal(await verifySpin(receipt), true);
+  for (const index of [0, 31, 32, 63, 64]) {
+    const rounds = receipt.rounds.slice();
+    rounds[index] = { ...rounds[index], index: index + 1 };
+    assert.equal(await verifySpin({ ...receipt, rounds }), false);
+  }
+  const controller = new AbortController();
+  const checking = verifySpin(receipt, controller.signal);
+  controller.abort();
+  await assert.rejects(checking, { name: 'AbortError' });
+});

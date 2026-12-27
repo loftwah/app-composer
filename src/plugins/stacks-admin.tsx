@@ -1,4 +1,25 @@
+import "../styles/loading.css";
+import { withFinder } from "./admin-finder";
+import {
+  Archive as ArchiveIcon,
+  ArrowDown as ArrowDownIcon,
+  ArrowUp as ArrowUpIcon,
+  Check as CheckIcon,
+  ChevronRight as ChevronRightIcon,
+  Copy as CopyIcon,
+  CopyPlus as CopyPlusIcon,
+  Download as DownloadIcon,
+  EyeOff as EyeOffIcon,
+  History as HistoryIcon,
+  ListChecks as ListChecksIcon,
+  Plus as PlusIcon,
+  RefreshCw as RefreshCwIcon,
+  Save as SaveIcon,
+  Trash2 as Trash2Icon,
+  Upload as UploadIcon,
+} from "lucide-react";
 import { PlatformPage } from "./platform-page";
+import { VisitorPlan } from "./stacks/visitor-panel";
 import { EditorSession } from "./stacks/editor-session";
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
 import { WorkspaceAccessPage } from "./workspace-access";
@@ -58,6 +79,7 @@ import {
 import { stacksLead } from "../lib/stacks-lead";
 import { StackView } from "../components/StackView";
 import "./stacks-admin.css";
+import "./admin-glass.css";
 
 // The reviewed apps a stack can reference. Keep in step with src/lib/stacks.mjs.
 const APPS: { id: string; name: string; purpose: string }[] = Object.entries(
@@ -850,7 +872,7 @@ function WorkspaceStudio({ search }: { search: string }) {
       link.download = current.slug + ".stack.json";
       link.click();
       URL.revokeObjectURL(url);
-      return `Exported ${current.slug}.stack.json. It contains the composition and declared instance settings only — no app records, media, credentials or publication history.`;
+      return `Exported ${current.slug}.stack.json. The file includes settings and available app versions. Records, media and credentials stay with each app.`;
     });
 
   // Import always creates a new draft. It never overwrites a stack and never
@@ -872,7 +894,7 @@ function WorkspaceStudio({ search }: { search: string }) {
     }
     if (
       !confirm(
-        `Import ${file.name} as a new draft stack?\n\nImporting brings the composition and the declared instance settings. It does not bring app records, media, credentials or publication history, and it does not publish anything.`,
+        `Import ${file.name} as a new draft stack?\n\n${payload && typeof payload === "object" && "sources" in payload ? "We’ll check the recorded app versions and capabilities." : "This file has no app versions to check. Review the current apps before connecting them."} It does not bring app records, media, credentials or publication history, and it does not publish anything.`,
       )
     )
       return;
@@ -889,7 +911,10 @@ function WorkspaceStudio({ search }: { search: string }) {
       else if (data.stack) setStacks((list) => [data.stack!, ...list]);
       const imported = data.imported;
       if (!imported) return `Imported ${data.stack?.name} as a draft.`;
-      return `Imported ${imported.name} as a draft: ${imported.instances} instance(s) across ${imported.apps.join(", ")}${imported.shared ? `, ${imported.shared} reusing another instance` : ""}${imported.configured ? `, ${imported.configured} with their own settings` : ""}. Nothing was published and no app records or media were copied.`;
+      const sourceNote = imported.sourceStatus === "matched"
+        ? "The recorded app versions and capabilities match the catalogue."
+        : "Some app versions could not be checked. Review the apps before connecting them.";
+      return `Imported ${imported.name} as a draft: ${imported.instances} instance(s) across ${imported.apps.join(", ")}${imported.shared ? `, ${imported.shared} reusing another instance` : ""}${imported.configured ? `, ${imported.configured} with their own settings` : ""}. ${sourceNote} Nothing was published and no app records or media were copied.`;
     });
   };
 
@@ -979,7 +1004,7 @@ function WorkspaceStudio({ search }: { search: string }) {
               )
             }
           >
-            Refresh workspace
+            <RefreshCwIcon size={16} aria-hidden="true" /> Refresh workspace
           </button>
         )}
       </div>
@@ -995,7 +1020,7 @@ function WorkspaceStudio({ search }: { search: string }) {
         <p role="status">Workspace operation mode could not be confirmed. Refresh before editing a stack.</p>
       )}
       {initialLoading && (
-        <p role="status" className="ca-muted">Loading your workspace and saved stacks…</p>
+        <p role="status" className="ca-muted" data-skeleton="rows">Loading your workspace and saved stacks…</p>
       )}
       <p role="status" aria-live="polite" className="ca-message">
         {message}
@@ -1043,7 +1068,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                     )
                   }
                 >
-                  Reload the saved version
+                  <RefreshCwIcon size={16} aria-hidden="true" /> Reload the saved version
                 </button>
                 <button
                   type="button"
@@ -1060,7 +1085,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                     })
                   }
                 >
-                  Save mine on top
+                  <SaveIcon size={16} aria-hidden="true" /> Save mine on top
                 </button>
               </>
             )}
@@ -1069,7 +1094,7 @@ function WorkspaceStudio({ search }: { search: string }) {
               disabled={busy}
               onClick={() => setConflict(undefined)}
             >
-              Keep editing
+              <CheckIcon size={16} aria-hidden="true" /> Keep editing
             </button>
           </div>
         </div>
@@ -1077,7 +1102,7 @@ function WorkspaceStudio({ search }: { search: string }) {
       {lead && (
         <section className="ca-task-lead" aria-labelledby="ca-task-title">
           <p className="ca-task-kicker">Next</p>
-          <h2 id="ca-task-title">{leadTitle}</h2>
+          <h2 id="ca-task-title" tabIndex={-1}>{leadTitle}</h2>
           <p className="ca-task-state">{leadState}</p>
           {lead.kind !== "governed" && lead.kind !== "create" && lead.stack && (
             <p className="ca-task-facts">
@@ -1102,6 +1127,10 @@ function WorkspaceStudio({ search }: { search: string }) {
               </span>
             </p>
           )}
+          {editable && current && workspace && document && (
+            <VisitorPlan workspace={workspace} stack={current} instances={document.instances}
+              dirty={dirty} busy={busy} make={newInstance} setInstances={instances => update({ instances })} />
+          )}
           <div className="ca-actions">
             {lead.kind === "create" && (
               <>
@@ -1123,7 +1152,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                   disabled={busy || !newName.trim()}
                   onClick={() => void create()}
                 >
-                  Create stack
+                  <PlusIcon size={16} aria-hidden="true" /> Create stack
                 </button>
               </>
             )}
@@ -1159,7 +1188,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                 disabled={busy || !lead.canSave}
                 onClick={() => void save()}
               >
-                Save draft
+                <SaveIcon size={16} aria-hidden="true" /> Save draft
               </button>
             )}
             {lead.kind === "draft" && lead.canPublish && (
@@ -1172,7 +1201,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                 }
                 onClick={() => void publish()}
               >
-                Publish
+                <UploadIcon size={16} aria-hidden="true" /> Publish
               </button>
             )}
             {lead.kind === "published" && (
@@ -1260,7 +1289,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                 disabled={busy || !newName.trim()}
                 onClick={() => void create()}
               >
-                Create stack
+                <PlusIcon size={16} aria-hidden="true" /> Create stack
               </button>
             </div>
           )}
@@ -1302,7 +1331,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                     disabled={busy}
                     onClick={() => void loadSidecars(current.id)}
                   >
-                    Retry stack details
+                    <RefreshCwIcon size={16} aria-hidden="true" /> Retry stack details
                   </button>
                 </div>
               )}
@@ -1646,7 +1675,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                               setRetainedSettings((entries) => entries.filter((entry) => entry.instance !== instance.id));
                             }}
                           >
-                            Keep edited settings in a new instance
+                            <CheckIcon size={16} aria-hidden="true" /> Keep edited settings in a new instance
                           </button>
                         </section>
                       )}
@@ -1749,7 +1778,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                               })
                             }
                           >
-                            Duplicate settings into a new instance
+                            <CopyPlusIcon size={16} aria-hidden="true" /> Duplicate settings into a new instance
                           </button>
                         )}
                         <button
@@ -1757,7 +1786,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                           disabled={busy || index === 0}
                           onClick={() => move(index, -1)}
                         >
-                          Move up
+                          <ArrowUpIcon size={16} aria-hidden="true" /> Move up
                         </button>
                         <button
                           type="button"
@@ -1766,7 +1795,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                           }
                           onClick={() => move(index, 1)}
                         >
-                          Move down
+                          <ArrowDownIcon size={16} aria-hidden="true" /> Move down
                         </button>
                         <button
                           type="button"
@@ -1818,7 +1847,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                         })
                       }
                     >
-                      Add {app.name}
+                      <PlusIcon size={16} aria-hidden="true" /> Add {app.name}
                     </button>
                   ))}
                 </div>
@@ -1849,7 +1878,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                         disabled={busy || !resourcesReady || needsReconciliation}
                         onClick={() => void resourceAction("applyResources")}
                       >
-                        Save and apply app settings
+                        <SaveIcon size={16} aria-hidden="true" /> Save and apply app settings
                       </button>
                       <button
                         type="button"
@@ -1858,12 +1887,28 @@ function WorkspaceStudio({ search }: { search: string }) {
                           void resourceAction("reconcileResources")
                         }
                       >
-                        Check app operation
+                        <ListChecksIcon size={16} aria-hidden="true" /> Check app operation
                       </button>
                     </div>
                   )}
                 </section>
               )}
+              <section
+                className="ca-stack-preview"
+                aria-labelledby="stack-preview-title"
+              >
+                <h2 id="stack-preview-title" tabIndex={-1}>Preview</h2>
+                <p className="ca-muted">
+                  This shows the page order, labels and settings. Each app opens
+                  separately on the published page. Previewing makes nothing public.
+                </p>
+                {editable && <button type="button" onClick={() => {
+                  const lead = window.document.getElementById("ca-task-title");
+                  lead?.focus();
+                  lead?.scrollIntoView({ block: "start" });
+                }}>{dirty ? "Back to save draft" : "Back to visitor order"}</button>}
+                <StackView document={resourcesReady ? resourcePreview(document, resources) : document} />
+              </section>
               <div className="ca-stack-actions" id="ca-stack-actions">
                 {editable && (
                   <button
@@ -1871,7 +1916,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                     disabled={busy || !dirty}
                     onClick={() => void save()}
                   >
-                    Save draft
+                    <SaveIcon size={16} aria-hidden="true" /> Save draft
                   </button>
                 )}
                 {lifecycleCan("publish") && (
@@ -1882,7 +1927,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                     }
                     onClick={() => void publish()}
                   >
-                    Publish
+                    <UploadIcon size={16} aria-hidden="true" /> Publish
                   </button>
                 )}
                 {current.status === "published" && lifecycleCan("unpublish") && (
@@ -1896,7 +1941,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                       "Unpublish this stack? The public address stops serving it immediately. The draft and its publication history are kept.",
                     )}
                   >
-                    Unpublish
+                    <EyeOffIcon size={16} aria-hidden="true" /> Unpublish
                   </button>
                 )}
                 {lifecycleCan("duplicate") && (
@@ -1909,7 +1954,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                         `Duplicated as ${data.stack?.name}. It is a separate draft with new instance identities, and the same shared-versus-independent structure.`,
                     )}
                   >
-                    Duplicate
+                    <CopyPlusIcon size={16} aria-hidden="true" /> Duplicate
                   </button>
                 )}
                 <button
@@ -1917,7 +1962,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                   disabled={busy}
                   onClick={() => void exportDocument()}
                 >
-                  Export JSON
+                  <DownloadIcon size={16} aria-hidden="true" /> Export JSON
                 </button>
                 {lifecycleCan("create") && (
                   <label className="ca-stack-import">
@@ -1946,7 +1991,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                         "Archive this stack? Its public address stops serving, and the draft is locked until you restore it.",
                       )}
                     >
-                      Archive
+                      <ArchiveIcon size={16} aria-hidden="true" /> Archive
                     </button>
                   ) : (
                     <button
@@ -1958,7 +2003,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                           "Restored as a draft. Publish again when you want it public.",
                       )}
                     >
-                      Restore
+                      <HistoryIcon size={16} aria-hidden="true" /> Restore
                     </button>
                   ))}
                 {lifecycleCan("delete") && (
@@ -1972,21 +2017,10 @@ function WorkspaceStudio({ search }: { search: string }) {
                       "Delete this stack permanently, including any unsaved edits in this editor? Its configuration and publication history are removed. The apps keep their own records, media and settings.",
                     )}
                   >
-                    Delete stack
+                    <Trash2Icon size={16} aria-hidden="true" /> Delete stack
                   </button>
                 )}
               </div>
-              <section
-                className="ca-stack-preview"
-                aria-labelledby="stack-preview-title"
-              >
-                <h2 id="stack-preview-title">Preview</h2>
-                <p className="ca-muted">
-                  The same renderer the published page uses, applied to your
-                  draft. A preview never publishes anything.
-                </p>
-                <StackView document={resourcesReady ? resourcePreview(document, resources) : document} />
-              </section>
               {publications.length > 0 && (
                 <section className="ca-stack-history">
                   <h2>Published revisions</h2>
@@ -2024,7 +2058,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                                 )
                               }
                             >
-                              Publish this revision
+                              <UploadIcon size={16} aria-hidden="true" /> Publish this revision
                             </button>
                             <button
                               type="button"
@@ -2037,7 +2071,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                                 )
                               }
                             >
-                              Restore into draft
+                              <HistoryIcon size={16} aria-hidden="true" /> Restore into draft
                             </button>
                           </span>
                         )}
@@ -2098,14 +2132,14 @@ function WorkspaceStudio({ search }: { search: string }) {
                 disabled={busy}
                 onClick={() => void copyShare()}
               >
-                Copy share link
+                <CopyIcon size={16} aria-hidden="true" /> Copy share link
               </button>
               <p>
                 <a
                   className="button secondary"
                   href={`/_emdash/admin/plugins/composer-stacks/outcomes?workspace=${workspace?.id ?? ""}&stack=${current.id}`}
                 >
-                  Open analytics for this stack
+                  Open analytics for this stack <ChevronRightIcon size={16} aria-hidden="true" />
                 </a>
               </p>
               <p>
@@ -2113,7 +2147,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                   className="button secondary"
                   href={`/_emdash/admin/plugins/composer-stacks/share-calendar?workspace=${workspace?.id ?? ""}&stack=${current.id}`}
                 >
-                  Open share calendar
+                  Open share calendar <ChevronRightIcon size={16} aria-hidden="true" />
                 </a>
               </p>
               {fallback && (
@@ -2162,7 +2196,7 @@ function WorkspaceStudio({ search }: { search: string }) {
     </section>
   );
 }
-export const pages: PluginAdminExports["pages"] = {
+export const pages: PluginAdminExports["pages"] = withFinder({
   "/stacks": StudioPage,
   "/platform": PlatformPage,
   "/workspaces": WorkspaceAccessPage,
@@ -2185,7 +2219,7 @@ export const pages: PluginAdminExports["pages"] = {
   "/share-calendar": ShareCalendarPage,
   "/share-artwork": ShareArtworkPage,
   "/share-connections": ShareConnectionsPage,
-};
+});
 
 export const widgets: PluginAdminExports["widgets"] = {
   "activity-journal": ActivityJournal,

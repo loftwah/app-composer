@@ -24,7 +24,7 @@ async function loadBlocks() {
   const dir = mkdtempSync(join(tmpdir(), "composer-launcher-"));
   try {
     const path = join(dir, "launcher-blocks.mts");
-    writeFileSync(path, `${block("launcher-registry")}\n${block("launcher-logic")}\nexport {destinations, searchWords, scoreDestination, visibleDestinations};\n`);
+    writeFileSync(path, `${block("launcher-registry")}\n${block("launcher-logic")}\nexport {destinations, searchWords, scoreDestination, scoreText, visibleDestinations};\n`);
     return await import(pathToFileURL(path).href);
   } finally {
     rmSync(dir, {recursive: true, force: true});
@@ -78,20 +78,25 @@ test("the launcher registry is a complete, unique inventory with real routes", (
   }
   assert.deepEqual([...hosts].sort(), [
     "ai.loftwah.com",
+    "composer-dock-drop.loftwah.workers.dev",
     "composer-launch-kit.loftwah.workers.dev",
     "composer-paperwork.loftwah.workers.dev",
     "ldraw.loftwah.com",
     "media.loftwah.com",
+    "paperwork.loftwah.com",
     "ready.loftwah.com",
     "share.loftwah.com",
+    "spin.loftwah.com",
   ].sort());
 });
 
 test("every relative destination resolves to an authored Composer page", () => {
   const pages = new URL("../src/pages/", import.meta.url);
   const exists = route => {
-    const clean = route.split("#")[0].replace(/\/$/, "") || "/";
+    const clean = new URL(route, "https://composer.test").pathname.replace(/\/$/, "") || "/";
+    if (clean === "/share/experiences/twenty-one-questions") return existsSync(new URL("share/experiences/[game].astro", pages)) && read("src/lib/share-experiences.ts").includes('"twenty-one-questions":');
     if (clean.startsWith("/_emdash/")) return true; // Native plugin pages, gated by EmDash.
+    if (clean === "/leave-a-message") return read("src/pages/apps.astro").includes(clean);
     if (["/guestbook", "/showcase"].includes(clean)) return true; // Separately pinned Worker mounts.
     if (clean === "/") return existsSync(new URL("index.astro", pages));
     const base = new URL(clean.slice(1), pages);
@@ -143,6 +148,13 @@ test("anonymous visitors get three small task groups and no private destinations
 });
 
 test("plain-language aliases rank the intended job first", () => {
+  for(const [query, name] of [
+    ["21 questions", "21 Questions"], ["timed lyrics", "Clip and caption a video"],
+    ["reopen profile card zip", "Make a profile card"], ["garden form", "Try a completed PDF"],
+    ["leave a message", "Leave Loftwah a message"], ["review messages", "Try reviewing messages"],
+    ["profile card", "Make a profile card"], ["play a game", "Play Dock Drop"],
+    ["remix dock drop", "Remix Dock Drop"], ["ldraw guide", "Learn to draw in LDraw"],
+  ]) assert.equal(ranked(query)[0],name,query);
   assert.equal(ranked("create site")[0], "Create a site");
   assert.equal(ranked("new project")[0], "Create a site");
   assert.equal(ranked("edit media")[0], "Media Studio");
@@ -168,12 +180,33 @@ test("plain-language aliases rank the intended job first", () => {
   for (const query of ["caption a video", "subtitle a clip", "srt", "webvtt"]) {
     assert.equal(ranked(query)[0], "Clip and caption a video", `${query} must open the local clip editor`);
   }
+  assert.equal(ranked("caption a sample clip")[0], "Caption a sample clip");
+  assert.equal(ranked("script captions")[0], "Caption a sample clip");
+  assert.equal(ranked("edit a sample diagram")[0], "Edit a sample diagram");
+  assert.equal(ranked("diagram templates")[0], "Edit a sample diagram");
+  assert.equal(ranked("contact sheet")[0], "Save video frames");
+  assert.equal(ranked("top 9")[0], "Your Top Nine");
+  assert.equal(ranked("play")[0], "Play");
+  assert.equal(ranked("top 9 backup")[0], "Open a Top Nine backup");
+  assert.equal(ranked("launch kit html")[0], "Copy HTML tags");
+  assert.equal(ranked("launch kit zip")[0], "Open a saved kit");
+  assert.equal(ranked("reopen profile card zip")[0], "Make a profile card");
   assert.equal(ranked("launch kit")[0], "Prepare launch artwork");
   assert.equal(ranked("nothing-matches-xyz").length, 0);
 });
 
+test("independent apps include each play destination together without needing the Composer shell", () => {
+  const entries = visibleDestinations(destinations, "public").filter(item => item.playApp);
+  assert.deepEqual(entries.map(item => item.path ?? item.href), ["/play", "https://spin.loftwah.com/", "/top-nine"]);
+  assert.ok(entries.every(item => item.group === "apps"));
+  assert.equal(ranked("spin")[0], "Spin by Maestro");
+  assert.equal(ranked("top nine")[0], "Your Top Nine");
+  assert.equal(ranked("wheel of names")[0], "Spin by Maestro");
+});
+
 test("renamed tasks remain findable by their previous names", () => {
   assert.equal(ranked("init")[0], "Create a site");
+  for (const term of ["gig","running order","event programme"]) assert.equal(ranked(term)[0], "Event programmes");
   assert.equal(ranked("content and form builder")[0], "Shape your content");
   assert.equal(ranked("follow-along tutorial")[0], "Follow the tutorial");
   assert.equal(ranked("explore app composer")[0], "Browse by task");
@@ -190,12 +223,20 @@ test("the first view ranks names above descriptive mentions", () => {
 test("app rows carry the shared device-support note before opening", () => {
   const component = read("src/components/AppLauncher.astro");
   const controller = read("src/browser/launcher.ts");
-  assert.match(component, /apps\.map\(\(\{ id \}\) => \[/);
-  assert.match(component, /deviceSummary\(appDeviceSupport\(id\)\)/);
+  assert.match(component, /apps\.map\(app => app\.id\), "dock-drop"/);
+  assert.match(component, /deviceSummary\(support\)/);
   assert.match(component, /<dialog \{\.\.\.deviceNotes\}/);
-  assert.match(controller, /if \(item\.catalogue\) \{\s+const deviceNote/);
+  assert.match(controller, /const deviceApp = item\.catalogue \?\? item\.deviceApp;\s+if \(deviceApp && dialog\?\.hasAttribute\("data-app-names"\)\) \{\s+const deviceNote/);
   assert.match(controller, /className = "launcher-device"/);
-  assert.match(controller, /dialog\?\.getAttribute\(`data-launcher-device-\$\{item\.catalogue\}`\)\s+\?\? "Device support not checked yet"/);
+  assert.match(controller, /dialog\?\.getAttribute\(`data-launcher-device-\$\{deviceApp\}`\)\s+\?\? "Device support not checked yet"/);
+  const message = destinations.find(item => item.name === "Leave Loftwah a message");
+  assert.equal(message.deviceApp, undefined, "text-only invitations must not show postcard crop advice");
+  assert.match(message.description, /Text only/);
+  for (const name of ['Play Dock Drop', 'Open a saved kit', 'Copy HTML tags', 'Make a profile card', 'Edit a sample diagram', 'Try a completed PDF', 'Edit images']) {
+    const entry = destinations.find(item => item.name === name);
+    assert.ok(entry?.deviceApp === 'dock-drop' || apps.some(app => app.id === entry?.deviceApp), name);
+    assert.equal(entry.catalogue, undefined);
+  }
   assert.ok(destinations.every(item => !Object.hasOwn(item, "device")), "the client registry must not copy support assessments");
 });
 
@@ -204,7 +245,7 @@ test("launcher shell adds the app and public project rows alongside server-deriv
   assert.equal(component.match(/data-destination/g)?.length, 3);
   assert.match(component, /data-local-launcher-group="apps" data-keywords=\{spinDiscovery\.keywords\}/);
   assert.match(component, /\.\.\.publicProjectSearchEntries\(\)/);
-  assert.match(component, /\.\.\.mossWorkshopSearchEntries\.map/);
+  assert.match(component, /\.\.\.mossWorkshopSearchEntries, \.\.\.creationSearchEntries/);
   assert.match(component, /searchEntries\.map\(entry =>[\s\S]*?data-local-launcher-group="more"/);
   assert.match(component, /data-local-launcher-group="apps" data-keywords=\{printsDiscovery\.keywords\}/);
   assert.match(component, /href=\{printsDiscovery\.href\}/);
@@ -232,4 +273,20 @@ test("the LDraw shortcut ignores unknown, private or ambiguous drawing parameter
   const query = "?scene=linkarooie-trays-v1&scene=unknown&drawing=private&account=private&url=https://example.com";
   assert.equal(ldrawDestination(entry + query).href, "https://ldraw.loftwah.com/");
   assert.equal(ldrawDestination(entry + "?scene=https://example.com").href, "https://ldraw.loftwah.com/");
+});
+
+test("exact app names outrank longer titles with the same words", () => {
+  const words = searchWords("media studio");
+  const score = name => blocks.scoreText(name, "", "", [], words);
+  assert.ok(score("Media Studio") > score("Media Studio Image Tools"));
+  assert.equal(score("Studio"), -1);
+});
+
+test("players can find Bodyboarding from Maestro search", () => {
+  for (const viewer of ["public", "member"]) {
+    for (const query of ["bodyboarding", "Loftwah Pro Bodyboarding", "wrong way right", "bodyboarding game"]) {
+      assert.equal(ranked(query, viewer)[0], "Loftwah Pro Bodyboarding");
+    }
+    assert.equal(ranked("games", viewer)[0], "Game Studio");
+  }
 });

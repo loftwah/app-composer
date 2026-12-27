@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
@@ -1174,7 +1175,7 @@ export function InboxJourneyPanel({
           {message}
         </p>
       )}
-      {!journey && !error && <p role="status">Loading the enquiry journey…</p>}
+      {!journey && !error && <p role="status" data-skeleton="detail">Loading the enquiry journey…</p>}
       {journey && (
         <JourneyDetail
           journey={journey}

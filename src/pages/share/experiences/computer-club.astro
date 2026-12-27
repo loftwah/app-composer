@@ -1,4 +1,5 @@
 ---
+import WorkshopMaterial from "../../../components/share-experiences/WorkshopMaterial.astro";
 import Base from '../../../layouts/Base.astro';
 import { crossword, crosswordNumbers } from '../../../lib/computer-club.ts';
 import '../../../styles/computer-club.css';
@@ -8,11 +9,12 @@ const source = '/campaign/computer-club-20261122';
 <Base title="Computer Club" description="A computer trivia round, a tiny crossword and six fuses to guess a word."
   shareImage={source + '/computer-mini-og.jpg'} shareAlt="The Computer Mini, a computer crossword from App Composer">
   <article class="computer-club" data-computer-club>
-    <nav aria-label="Computer Club">
+    <nav aria-label="Computer Club" class="workshop-controls composer-control-material">
       <a href="/share?tag=computer-club">← App Composer Share</a>
       <a href="#trivia">Trivia</a>
       <a href="#crossword">Crossword</a>
       <a href="#fusebox">Fusebox</a>
+      <WorkshopMaterial />
     </nav>
     <h1>Computer Club</h1>
 

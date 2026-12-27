@@ -1,9 +1,9 @@
 ---
 import {globalAppSettings as appSettings} from '../lib/app-settings.mjs';
-import {SlidersHorizontal} from '@lucide/astro';
+import { ChevronDown, RotateCcw } from '@lucide/astro';
 ---
 <details id="app-settings" class="app-settings">
- <summary><span class="summary-label"><SlidersHorizontal size={18} aria-hidden="true"/>Settings for each app</span></summary>
+ <summary><span class="summary-label">Settings for each app <ChevronDown size={16} aria-hidden="true" /></span></summary>
  <p class="small">Use the shared title and appearance above, or give each app its own settings. These fields come from the app versions included in this composition.</p>
  {Object.values(appSettings).map(app=><section data-app-settings={app.id} aria-labelledby={'settings-'+app.id}>
   <h3 id={'settings-'+app.id}>{app.name}</h3>
@@ -11,7 +11,7 @@ import {SlidersHorizontal} from '@lucide/astro';
   {app.id==='showcase'&&<p class="small">Separate settings include the whole profile. Clear a social address to remove that public link. Shared settings leave existing profile links alone.</p>}<label class="separate-choice"><input type="checkbox" data-separate-settings={app.id}/>Use separate settings for {app.name}</label>
   <fieldset data-app-fields={app.id} hidden disabled><legend class="sr-only">{app.name} settings</legend>
    {app.fields.map(field=><div class="app-setting-field"><label for={app.id+'-'+field.key}>{field.label}</label>{field.type==='select'?<select id={app.id+'-'+field.key} name={app.id+'-'+field.key} data-app-field={field.key}>{field.choices.map(choice=><option value={choice.value}>{choice.label}</option>)}</select>:field.key==='intro'?<textarea id={app.id+'-'+field.key} name={app.id+'-'+field.key} data-app-field={field.key} maxlength={field.maxLength}/>:<input type={field.format==='https-url'?'url':'text'} pattern={field.format==='https-url'?'https://.*':undefined} id={app.id+'-'+field.key} name={app.id+'-'+field.key} data-app-field={field.key} maxlength={field.maxLength} required={field.key==='title'}/>}</div>)}
-   <button type="button" class="secondary" data-app-defaults={app.id}>Use this app’s defaults</button>
+   <button type="button" class="secondary" data-app-defaults={app.id}><RotateCcw size={16} aria-hidden="true" /> Use this app’s defaults</button>
   </fieldset>
  </section>)}
  <p class="small">To use the shared values, uncheck separate settings. Unfinished values stay in this form while you explore. The saved spec includes active settings only.</p>

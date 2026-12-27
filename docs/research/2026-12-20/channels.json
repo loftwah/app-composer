@@ -1,0 +1,199 @@
+[
+  {
+    "page": "anomaly",
+    "url": "https://anoma.ly/",
+    "status": 200,
+    "textSha256": "b81fc08621fb7de62586b5f9babfc8ada5a15ff72d16e8e30315f5c998475a2f",
+    "links": 4,
+    "observedHosts": [
+      "opencode.ai",
+      "rebase.tv",
+      "www.instagram.com"
+    ],
+    "ms": 107,
+    "utc": "2026-12-20T04:42:38+00:00"
+  },
+  {
+    "page": "product",
+    "url": "https://opencode.ai/",
+    "status": 200,
+    "textSha256": "5ddc43217340bc21a92d6dfadb110d536ace5438f319d9d82b0551a4be8b3573",
+    "links": 112,
+    "observedHosts": [
+      "anoma.ly",
+      "github.com",
+      "opencode.ai"
+    ],
+    "ms": 150,
+    "utc": "2026-12-20T04:42:38+00:00"
+  },
+  {
+    "page": "companyFacts",
+    "url": "https://opencode.ai/press",
+    "status": 200,
+    "textSha256": "4c01fb87b680461abdf384a3fb71c98fa296e60c0ac8328d85d42250a6168b1a",
+    "links": 85,
+    "observedHosts": [
+      "anoma.ly",
+      "github.com",
+      "models.dev",
+      "opencode.ai",
+      "opentui.com",
+      "opentunnel.xyz",
+      "sst.dev"
+    ],
+    "ms": 136,
+    "utc": "2026-12-20T04:42:38+00:00"
+  },
+  {
+    "page": "publicData",
+    "url": "https://opencode.ai/data",
+    "status": 200,
+    "textSha256": "7733fb78dfc406800947dc128bce7c6f1435ba63acf4c00276b822d1c2f5cc5b",
+    "links": 78,
+    "observedHosts": [
+      "github.com",
+      "opencode.ai"
+    ],
+    "ms": 4776,
+    "utc": "2026-12-20T04:42:42+00:00"
+  },
+  {
+    "page": "subscription",
+    "url": "https://opencode.ai/console/go",
+    "status": 200,
+    "textSha256": "2c62a7eba88cc2085ad092e1c77e6a13d2ed9ac5dcffc9cc163edd2588fc5ecd",
+    "links": 26,
+    "observedHosts": [
+      "anoma.ly",
+      "github.com",
+      "opencode.ai"
+    ],
+    "ms": 146,
+    "utc": "2026-12-20T04:42:38+00:00"
+  },
+  {
+    "page": "releaseNotes",
+    "url": "https://opencode.ai/changelog",
+    "status": 200,
+    "textSha256": "beeac9ed69c2e245f981d58d0861da4a197d79a53fe74944482dd084e991f5ab",
+    "links": 211,
+    "observedHosts": [
+      "anoma.ly",
+      "github.com",
+      "opencode.ai"
+    ],
+    "ms": 219,
+    "utc": "2026-12-20T04:42:38+00:00"
+  },
+  {
+    "page": "share",
+    "url": "https://opencode.ai/docs/share/",
+    "status": 302,
+    "ms": 102,
+    "utc": "2026-12-20T04:42:38+00:00"
+  },
+  {
+    "page": "directory",
+    "url": "https://www.ycombinator.com/companies/opencode",
+    "status": 200,
+    "textSha256": "f8f0101c6d211de4e86e949cd9641d03f6f1acc65cb02ccf60dbea35cad43e4d",
+    "links": 63,
+    "observedHosts": [
+      "github.com",
+      "opencode.ai",
+      "sst.dev",
+      "www.instagram.com"
+    ],
+    "ms": 1011,
+    "utc": "2026-12-20T04:42:39+00:00"
+  },
+  {
+    "page": "claudeCode",
+    "url": "https://claude.com/product/claude-code",
+    "status": 200,
+    "textSha256": "48e51d28e170fc68a52c36cddfebd29933f4adc884126116a9caba8770371f17",
+    "links": 136,
+    "observedHosts": [
+      "www.instagram.com"
+    ],
+    "ms": 993,
+    "utc": "2026-12-20T04:42:39+00:00"
+  },
+  {
+    "page": "copilot",
+    "url": "https://github.com/features/copilot/plans",
+    "status": 200,
+    "textSha256": "119b8a2de7506f52875003e4a3ff3216f52e56e2c62086ca78cc457044f5a9d5",
+    "links": 116,
+    "observedHosts": [
+      "github.com",
+      "www.instagram.com"
+    ],
+    "ms": 748,
+    "utc": "2026-12-20T04:42:39+00:00"
+  },
+  {
+    "page": "marketing",
+    "url": "https://alexandria.firecrawl.dev/go/marketing-teardown",
+    "status": 200,
+    "textSha256": "fa511723b1896fded7c78292b55d60f3d9ce320754569697fa5f6eb6d5e225c1",
+    "links": 3,
+    "observedHosts": [
+      "alexandria.firecrawl.dev"
+    ],
+    "ms": 932,
+    "utc": "2026-12-20T04:42:40+00:00"
+  },
+  {
+    "page": "growth",
+    "url": "https://alexandria.firecrawl.dev/go/growth-teardown",
+    "status": 200,
+    "textSha256": "3af313bdc0904fa3f2202b5bf7fd05cf563db67a296445a7500f44ad8fc0ae0d",
+    "links": 3,
+    "observedHosts": [
+      "alexandria.firecrawl.dev"
+    ],
+    "ms": 869,
+    "utc": "2026-12-20T04:42:40+00:00"
+  },
+  {
+    "page": "marketingRelease",
+    "url": "https://www.firecrawl.dev/changelog/marketing-teardown-skill",
+    "status": 200,
+    "textSha256": "2fc564688753156b7d262d6b5aad97241a8c9be3f4bcc7926fb48e09a8fd836b",
+    "links": 68,
+    "observedHosts": [
+      "alexandria.firecrawl.dev",
+      "github.com",
+      "www.instagram.com"
+    ],
+    "ms": 592,
+    "utc": "2026-12-20T04:42:39+00:00"
+  },
+  {
+    "page": "growthRelease",
+    "url": "https://www.firecrawl.dev/changelog/growth-teardown-skill",
+    "status": 200,
+    "textSha256": "26b034a4b120e82b4a4999cd6ac7007b1df47576de1181264aea67602f352717",
+    "links": 69,
+    "observedHosts": [
+      "alexandria.firecrawl.dev",
+      "github.com",
+      "www.instagram.com"
+    ],
+    "ms": 1263,
+    "utc": "2026-12-20T04:42:41+00:00"
+  },
+  {
+    "page": "repo",
+    "url": "https://api.github.com/repos/anomalyco/opencode",
+    "status": 200,
+    "id": 975734319,
+    "created_at": "2025-04-30T20:08:00Z",
+    "stargazers_count": 234570,
+    "forks_count": 32271,
+    "ms": 433,
+    "utc": "2026-12-20T04:42:40+00:00"
+  }
+]

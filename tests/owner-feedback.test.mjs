@@ -1,9 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
-import { DatabaseSync } from "node:sqlite";
 import { feedbackMutation, researchDecisionLink, researchFinding } from "../src/lib/owner-feedback-contract.ts";
 import { adminDecisions, decisionResponseUrl } from "../src/lib/portfolio-decision-contract.ts";
 import { clearCommandCentreCache } from "../src/lib/command-centre.ts";
@@ -15,50 +13,7 @@ import {
   readFeedbackEvidence, readObserverThreads, resolveFeedbackObserver,
 } from "../src/lib/owner-feedback-observer.ts";
 
-function fixture(t) {
-  const sql = new DatabaseSync(":memory:");
-  t.after(() => sql.close());
-  sql.exec(readFileSync(new URL("../migrations/0050_owner_feedback.sql", import.meta.url), "utf8"));
-  sql.exec(readFileSync(new URL("../migrations/0052_inbox_weekly_reviews.sql", import.meta.url), "utf8"));
-  sql.exec(readFileSync(new URL("../migrations/0053_inbox_review_schedule.sql", import.meta.url), "utf8"));
-  sql.exec("CREATE TABLE users (id TEXT PRIMARY KEY, role INTEGER NOT NULL, disabled INTEGER NOT NULL)");
-  sql.exec("CREATE TABLE _emdash_api_tokens (id TEXT, user_id TEXT, token_hash TEXT, name TEXT, scopes TEXT, expires_at TEXT)");
-  const db = { async batch(statements) {
-    sql.exec("BEGIN IMMEDIATE");
-    try {
-      const results = statements.map((statement) => ({ results: statement.execute() }));
-      sql.exec("COMMIT");
-      return results;
-    } catch (error) {
-      sql.exec("ROLLBACK");
-      throw error;
-    }
-  }, prepare(query) {
-    const statement = sql.prepare(query);
-    return { bind(...values) {
-      return {
-        execute: () => statement.all(...values),
-        run: async () => statement.run(...values),
-        first: async () => statement.get(...values),
-        all: async () => ({ results: statement.all(...values) }),
-      };
-    } };
-  } };
-  const target = { type: "film", id: "keep-a-copy", startMs: 12900,
-    endMs: 17900, revision: "a".repeat(64) };
-  const context = { build: "b".repeat(40), url: "https://composer.loftwah.com/share/who-keeps-the-map#trailer",
-    environment: "local", project: "Composer", title: "Keep a Copy" };
-  const resolve = async (target) => {
-    if (target.revision !== "a".repeat(64)) throw new Error("stale target");
-    return context;
-  };
-  const input = { action: "open", requestId: crypto.randomUUID(), incident: true,
-    kind: "problem", note: "  Keep the opening.\nRevisit the insert.  ", target };
-  const save = (value, owner = "admin") => saveOwnerFeedback(db, owner, feedbackMutation.parse(value), resolve);
-  const update = (action, revision, note) => ({ action, revision, note,
-    requestId: crypto.randomUUID(), threadId: input.requestId });
-  return { db, sql, input, save, update };
-}
+import { fixture } from "./helpers/owner-feedback.mjs";
 
 test("exact source and owner text survive retries and a scoped, searchable read", async (t) => {
   const { db, input, save, update } = fixture(t);
@@ -79,6 +34,28 @@ test("exact source and owner text survive retries and a scoped, searchable read"
   assert.equal((await listThreads(db, "admin", "film:keep-a-copy", "keep the sound")).length, 1);
   assert.equal(await readThread(db, "other-admin", first.id), null);
   await assert.rejects(save(update("reply", 2, "wrong owner"), "other-admin"), { status: 404 });
+});
+
+test("a scoped Inbox read looks up the owner and target together", async (t) => {
+  const { db, sql, input, save } = fixture(t);
+  const first = await save(input);
+  const plans = [];
+  const traced = {
+    prepare(query) {
+      return {
+        bind(...args) {
+          plans.push(...sql.prepare("EXPLAIN QUERY PLAN " + query).all(...args).map(row => row.detail));
+          return db.prepare(query).bind(...args);
+        },
+      };
+    },
+  };
+  const key = "film:keep-a-copy";
+  assert.deepEqual(await listThreads(traced, "admin", key), [first]);
+  assert.ok(plans.some(plan => /composer_owner_feedback_targets .*owner_id=\? AND <expr>=\?/.test(plan)), plans.join("\n"));
+  assert.deepEqual(await listThreads(db, "another-owner", key), []);
+  assert.deepEqual(await listThreads(db, "admin", "film:missing"), []);
+  assert.deepEqual(await listThreads(db, "admin"), [first]);
 });
 
 test("project evidence requests save the observed project and revision to the private Inbox", async (t) => {
@@ -845,4 +822,41 @@ test("delivery feedback stays with the exact receipt across versions and retains
   assert.deepEqual(new Set(currentRead.map(thread => thread.id)), new Set([legacy.id, current.id]));
   assert.equal((await listThreads(db, "other-admin", "delivery:" + receipt)).length, 0);
   assert.equal(feedbackMutation.safeParse({ ...input, target: { ...target, id: receipt + "&x=1" } }).success, false);
+});
+
+test("a research update appears once in the owner's weekly comparison without requiring an answer", async (t) => {
+  const { db, sql } = fixture(t);
+  t.after(clearCommandCentreCache);
+  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+  const build = "e".repeat(40);
+  const capture = async (day) => {
+    const { id } = await saveInboxReview(db, "admin", crypto.randomUUID(), build);
+    sql.prepare("UPDATE composer_inbox_weekly_reviews SET saved_at=? WHERE id=?")
+      .run(`2026-11-0${day}T01:00:00.000Z`, id);
+    return readSavedInboxReview(db, "admin", id);
+  };
+  const before = await capture(1);
+  const input = researchFinding.parse({
+    action: "research", requestId: crypto.randomUUID(), title: "The slow step was the export",
+    issue: "https://github.com/example/fixture/issues/2", report: "https://example.org/run/1",
+    source: "agent", note: "Measure the second export.",
+  });
+  const persist = (value) => saveResearchFinding(db, "admin", value, { build, environment: "local" },
+    async () => assert.fail("No decision should be recorded"));
+  const finding = await persist(input);
+  assert.equal(finding.context.target.source, "agent");
+  assert.equal(finding.events[0].isOwner, true);
+  assert.equal(finding.next, null);
+  assert.equal(researchFinding.safeParse({ ...input, source: "someone-else" }).success, false);
+  await assert.rejects(persist({ ...input, source: "owner" }), { status: 409 });
+  assert.deepEqual((await listInboxReview(db, "other", "research")).items, []);
+  const current = await capture(2);
+  assert.equal(current.snapshot.review.items.length, 0);
+  assert.equal(current.snapshot.research.items[0].id, finding.id);
+  assert.equal(JSON.stringify(current.snapshot).includes(input.note), false);
+  const delta = await compareSavedInboxReview(db, "admin", current);
+  assert.deepEqual(delta.researchChanges.items.map(row => row.id), [finding.id]);
+  const next = await capture(3);
+  assert.deepEqual((await compareSavedInboxReview(db, "admin", next)).researchChanges.items, []);
+  assert.equal(before.snapshot.research.items.length, 0);
 });

@@ -1831,10 +1831,26 @@ test("release history fills a short newest page from one preceding page", async 
   const issue = report.repo.plan.items[0];
   const relevant = projectHandoffBrief(report.repo, { ...issue, number: 1432 });
   assert.match(relevant, /loftwah\/app-composer #1432/);
+  assert.match(relevant, /Spin is a Maestro mini app/);
+  const mounted = projectHandoffBrief({ ...report.repo, repository: "loftwah/app-composer-showcase" }, 4);
+  assert.match(mounted, /check-project-release.mjs showcase/);
+  assert.ok(mounted.includes("https://composer.loftwah.com/showcase/build.json"));
+  assert.ok(mounted.includes("https://showcase.loftwah.com/build.json"));
+  assert.doesNotMatch(mounted, /Spin is a Maestro/);
   assert.match(relevant, /"linkedChanges":/);
   assert.match(relevant, /"latestMatchingRelease": \{[^]*"url": "https:\/\/github.com\/loftwah\/app-composer\/issues\/11#issuecomment-103",[^]*"stage": "deployed"/);
   assert.match(relevant, /"pullRequest": "https:\/\/github.com\/loftwah\/app-composer\/pull\/42"/);
   assert.doesNotMatch(relevant, /issuecomment-104/);
+  // A bookmarked number can outlive the sampled open issue and its PR.
+  const returned = projectHandoffBrief(report.repo, 1432);
+  assert.match(returned, /Verify loftwah\/app-composer #1432 on GitHub first/);
+  assert.match(returned, /"status": "unconfirmed"/);
+  assert.match(returned, /app-composer\/issues\/1432"/);
+  assert.match(returned, /issuecomment-103/);
+  assert.match(returned, /repo=loftwah%2Fapp-composer&view=map&station=handoff&issue=1432/);
+  assert.doesNotMatch(returned, /"linkedChanges"|"blockers"|issuecomment-104/);
+  assert.doesNotMatch(projectHandoffBrief(report.repo, 98765), /issuecomment-/);
+  for (const number of [0, -1, 2.5, 100000000, NaN]) assert.throws(() => projectHandoffBrief(report.repo, number));
   assert.doesNotMatch(projectHandoffBrief(report.repo, { ...issue, number: 1_234_567 }), /"latestMatchingRelease"|issuecomment-/);
   const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
   const html = renderBoard(board, report, "understanding");
@@ -2332,7 +2348,8 @@ test("the route rejects non-creators, writes and target overrides", async () => 
   );
 });
 
-test("the route reads a real allowlisted selection and never returns the token", async () => {
+test("the route reads a real allowlisted selection and never returns the token", async (t) => {
+  t.mock.method(Date, "now", () => checkedNow);
   clearCommandCentreCache();
   const body = await manageCommandCentre(
     {
@@ -2655,6 +2672,24 @@ test("the portfolio context API uses the same public-safe inventory and no provi
   const all = await read({ view: "portfolio" });
   assert.equal(all.version, "composer.project-context/1");
   assert.deepEqual(all.projects, projectMapInventory);
+  assert.match(all.maestro.focusDecision, /composer-priority-focus$/);
+  const miniApps = all.projects.filter(project => project.role === "mini-app");
+  assert.deepEqual(miniApps.map(project => project.id).sort(), [
+    "carry-forward", "dock-drop", "guestbook", "hello", "launch-kit", "ldraw",
+    "link-check", "paperwork", "showcase", "spin", "top-nine",
+  ]);
+  const spin = (await read({ view: "portfolio", project: "spin" })).projects[0];
+  assert.equal(spin.sourceRepository, "loftwah/app-composer");
+  assert.equal(spin.delivery, "composer");
+  assert.equal(spin.repository, undefined, "avoid a second GitHub picker for the same source");
+  assert.deepEqual(miniApps.filter(project => project.mount).map(project => project.id).sort(), ["guestbook", "showcase"]);
+  assert.ok(miniApps.every(project => project.sourceRepository && project.delivery));
+  for (const id of ["fighter", "loftwahfm"]) {
+    const project = all.projects.find(project => project.id === id);
+    assert.equal(project.role, "portfolio");
+    assert.equal(project.lifecycle, "active");
+    assert.equal(project.sourceRepository, undefined);
+  }
   const bubbles = await read({ view: "portfolio", project: "bubbles" });
   assert.equal(bubbles.projects[0].repository, undefined);
   assert.equal(bubbles.projects[0].id, "bubbles");
@@ -2690,6 +2725,7 @@ test("the Pulse board keeps the existing counts, tabs and empty state", async (t
   assert.doesNotMatch(understanding, /Review focus decision/);
   const picker = renderPicker(ProjectPicker, bubbles);
   assert.match(picker, /<option value="bubbles" selected="">Bubbles<\/option>/);
+  assert.match(picker, /<optgroup label="Maestro mini apps">(?:<option[^>]*>[^<]+<\/option>)*<option value="spin">Spin by Maestro<\/option>/);
   assert.match(picker, /<optgroup label="Paused and retired">/);
   assert.match(html, /v1\.2\.0/);
   assert.match(html, /aaaaaaaaaaaa/);
@@ -2809,6 +2845,23 @@ test("the Pulse board keeps the existing counts, tabs and empty state", async (t
   assert.match(emptyDelivery, /No closed issues in this read\./);
   assert.match(emptyDelivery, /No release was returned/);
   assert.doesNotMatch(emptyDelivery, /cc-forecast-band/);
+});
+
+test("the Plan lens keeps UTC update times separate from milestone dates across renders", async (t) => {
+  const { report } = await readNormal();
+  const board = (await loadCommandCentrePage(t)).CommandCentreBoard;
+  const item = report.repo.plan.items.find(issue => issue.milestone);
+  for (const instant of ["2024-02-29T23:55:00Z", "2025-01-01T00:05:00Z"]) {
+    item.updatedAt = instant;
+    item.milestone.dueOn = instant;
+    const html = renderBoard(board, report, "plan");
+    const date = new Date(instant);
+    const fields = { year: "numeric", month: "short", day: "2-digit", timeZone: "UTC" };
+    assert.ok(html.includes("Due " + new Intl.DateTimeFormat("en-AU", fields).format(date)));
+    assert.ok(html.includes("Updated " + new Intl.DateTimeFormat("en-AU", {
+      ...fields, hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "short",
+    }).format(date)));
+  }
 });
 
 test("the Plan lens shows explicit relationships and an accessible table", async (t) => {
@@ -3187,4 +3240,50 @@ test("Command Centre can return to the same filtered issue results", () => {
   assert.deepEqual(Object.fromEntries(normalized.searchParams), {
     view: "priorities", repo: repository, issueStatus: "all", issuePage: "1",
   });
+});
+
+test("a signed-in map can recover a public owner receipt during shared GitHub exhaustion", async () => {
+  const url = "https://github.com/loftwah/app-composer/issues/11";
+  const valid = {
+    url: url + "#issuecomment-8080066508", authorAssociation: "OWNER", isMinimized: false,
+    createdAt: ago(1),
+    body: `### PRODUCTION_VERIFIED · Returned brief\n\n- Production serves [source](https://github.com/${repository}/commit/${headSha("a")}) for [#1789](https://github.com/${repository}/issues/1789).`,
+  };
+  const ledger = {
+    nameWithOwner: repository, visibility: "PUBLIC", isArchived: false,
+    issue: { url, comments: { nodes: [
+      valid,
+      { ...valid, url: url + "#issuecomment-8080066509", isMinimized: true },
+      { ...valid, url: url + "#issuecomment-8080066510", authorAssociation: "MEMBER" },
+      { ...valid, url: url + "#issuecomment-8080066511", createdAt: ago(8) },
+      { ...valid, url: url.replace("11", "12") + "#issuecomment-8080066512" },
+    ] } },
+  };
+  async function run(data, token = "fictional-reader", status = 403) {
+    const responses = baseResponses();
+    responses[`/repos/${repository}/issues/11/comments`] = () =>
+      json({}, { status, headers: { "x-ratelimit-remaining": status === 403 ? "0" : "4" } });
+    const calls = [];
+    responses["/graphql"] = (target, init) => { calls.push([target.href, init]); return json(data); };
+    const fixture = fixtureFetch(responses);
+    const report = await readCommandCentre({ repository, token, now: checkedNow, fetch: fixture.fetch });
+    assert.ok(fixture.requests.filter(({url}) => url.includes("/comments?")).every(({authorisation}) => !authorisation));
+    return { history: report.repo.receiptHistory, calls };
+  }
+  const { history, calls } = await run({ data: { repository: ledger } });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], "https://api.github.com/graphql");
+  assert.equal(calls[0][1].redirect, "manual");
+  assert.equal(calls[0][1].headers.Authorization, "Bearer fictional-reader");
+  assert.match(JSON.parse(calls[0][1].body).query, /comments\(last:20\)/);
+  assert.equal(history.state, "ok");
+  assert.deepEqual(history.items.map(({url, issues}) => [url,issues]), [[valid.url,[1789]]]);
+  for (const invalid of [
+    {data:{repository:{...ledger, visibility:"PRIVATE"}}},
+    {data:{repository:{...ledger, nameWithOwner:"example/other"}}},
+    {data:{repository:{...ledger, issue:{...ledger.issue,url:url+"2"}}}},
+    {data:{repository:ledger},errors:[{message:"untrusted"}]},
+  ]) assert.equal((await run(invalid)).history.state, "unknown");
+  assert.equal((await run({},null)).calls.length,0);
+  assert.equal((await run({},"fictional-reader",404)).calls.length,0);
 });

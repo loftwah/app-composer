@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-20",
+  "catalog": {
+    "query": "github",
+    "total": 19,
+    "issueTools": [
+      "crawl4ai.github.repo.issues"
+    ],
+    "tool": "crawl4ai.github.repo.issues",
+    "provider": "crawl4ai",
+    "method": "POST",
+    "path": "/tools/github-issues",
+    "fields": [
+      "labels",
+      "limit",
+      "page",
+      "pull_requests",
+      "repo",
+      "sort",
+      "state"
+    ],
+    "required": [
+      "repo"
+    ],
+    "price": {
+      "type": "per_success",
+      "unit": "credit",
+      "amount": 0.99,
+      "usd": 0.00099,
+      "checked": "2026-12-16"
+    },
+    "providerCalls": 0
+  },
+  "direct": {
+    "q": "is:issue \"bundle install\" \"Dockerfile\" \"cache\" \"proxies\" in:body created:2020-02-01..2020-02-29",
+    "total": 1,
+    "source": "https://github.com/o19s/quepid/issues/80",
+    "id": 565359689,
+    "created": "2020-02-14T14:27:10Z",
+    "updated": "2020-02-20T14:23:28Z",
+    "listControl": {
+      "size": 30,
+      "oldest": "2026-11-30T17:32:52Z",
+      "found": false
+    }
+  }
+}

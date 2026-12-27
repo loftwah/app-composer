@@ -268,8 +268,8 @@ test('the building surfaces keep the recorded ports and point to the real altern
 test('the Creator Hub prompt names its exact revisions, runtime and real owner path', () => {
   const prompt = creatorHubQuickStart.prompts.find((entry) => entry.id === 'reproduce');
   assert.ok(prompt);
-  assert.match(prompt.text, /36797b8028682460c33fe092682bfbd63751ec1a/);
-  assert.match(prompt.text, /3d343e6cb424b1927f4a4485006f52b6f2913b89/);
+  assert.match(prompt.text, /8b8747037d01b2b8164e324664d77829a37a413b/);
+  assert.match(prompt.text, /eb7bc26531f26f99416aa5dde55869b8bd2d2bbe/);
   assert.match(prompt.text, /Node 22 and pnpm 12\.8\.1/);
   assert.match(prompt.text, /OWNER_API_TOKEN/);
   assert.match(prompt.text, /Cloudflare Access is not required/);
@@ -277,8 +277,8 @@ test('the Creator Hub prompt names its exact revisions, runtime and real owner p
   assert.match(prompt.text, /cannot sign in to \/owner/);
   assert.doesNotMatch(prompt.text, /guest code I choose/);
   assert.doesNotMatch(prompt.text, /Cloudflare Access for the administrator panel/);
-  assert.ok(creatorHubQuickStart.links.some((link) => link.href.includes('36797b8028682460c33fe092682bfbd63751ec1a')));
-  assert.ok(creatorHubQuickStart.links.some((link) => link.href.includes('3d343e6cb424b1927f4a4485006f52b6f2913b89')));
+  assert.ok(creatorHubQuickStart.links.some((link) => link.href.includes('8b8747037d01b2b8164e324664d77829a37a413b')));
+  assert.ok(creatorHubQuickStart.links.some((link) => link.href.includes('eb7bc26531f26f99416aa5dde55869b8bd2d2bbe')));
   assert.doesNotMatch(creatorHubQuickStart.outcome.needs.join(' '), /Cloudflare Access/);
   assert.doesNotMatch(creatorHubQuickStart.outcome.needs.join(' '), /guest code/);
 });

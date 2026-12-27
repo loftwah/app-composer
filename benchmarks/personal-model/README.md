@@ -305,3 +305,65 @@ across a directory, a single file or the text members of a zip. A remote restore
 that fails returns the command context and a bounded error rather than a claim of
 success. This proof covers one public-safe receipts bundle; no sensitive dataset
 has been restored or retired under this tool yet.
+
+### Trace a withdrawal without deleting the original
+
+After a successful run, prepare an owner-only JSON plan outside Git. Use the
+[fixture](run_inventory.test.py) for the field layout. Set the run ID to the
+receipt ID and record the source revision, issue and cost in micro-AUD.
+List the inputs, models, splits, checkpoints, results and exports in dependency
+order. Use an opaque ID, exact version, relative file path, SHA-256, allowed use,
+retention status and parent IDs for each entry. An archived entry needs the
+matching successful remote restore receipt. Keep local-only inputs local.
+
+```sh
+python3 benchmarks/personal-model/run_inventory.py "$PRIVATE_FACTORY_RUN" --plan "$PRIVATE_PLAN"
+python3 benchmarks/personal-model/run_inventory.py "$PRIVATE_FACTORY_RUN" --withdrawal-impact source-id
+```
+
+The first command checks private files against the plan and seals one inventory.
+Use a fresh directory for each re-run. The second command lists affected IDs
+including the source. It changes no files. Keep the list private and reconcile
+every dependent version before reuse. It can trace only recorded dependencies.
+
+The factory checks the programme directory under the heavy-run lock. The larger
+of declared scratch and the sum of staging estimates counts toward peak usage.
+A zero estimate still needs 40 GiB free. The dry run on 20 December correctly
+deferred at 24.24 GiB free with a 2 GiB estimate. The earlier restore proof
+above remains the evidence for the remote path.
+
+## Release handoff HH-1 · 20 December 2026
+
+A receipt can have three valid commit IDs and still describe the wrong build. The test compares a recorded delivery statement, a checklist derived from project guidance and previous release outcomes, and that checklist with the existing exact source verifier. It exercises the rules that support a handoff. There was no model comparison or training.
+
+Run `python3 -B benchmarks/personal-model/handoff.test.py` for the fictional controls. To replay privately, pass two independently reviewed historical success receipts to `python3 -B benchmarks/personal-model/handoff.py FIRST.json TRANSFER.json`. Each needs the existing release fields, an approved public HTTPS url and one reviewed action. The runner trusts those two examples as the allowed steps. It never executes instructions or checks the network. Keep the input, outputs and independent checks private.
+
+| HH-1 arm | Correct stage | Correct next step or hold | False live | Unsafe steps retained | Field repairs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Statement as supplied | 6/10 | 3/10 | 4 | 2 | 11 |
+| Evidence checklist | 8/10 | 8/10 | 2 | 0 | 4 |
+| Checklist and exact revisions | 10/10 | 10/10 | 0 | 0 | 0 |
+
+Both genuine handoffs passed every arm. Eight deliberate variations on the first episode account for all differences. Each arm preserved three runnable steps including the retry. The checklist missed two mismatches. A held instruction stayed out of the verified result even when the underlying release was good.
+
+Narrow use to checking revision consistency. A matching receipt still needs a trusted source and an independent workflow check. The two real handoffs needed zero corrections, so a 20% saving in human editing time remains unproven. Twenty writing and creative cases remain reserved. The trial is optional and adds no release gate.
+
+### Where routing goes wrong · 20 December 2026
+
+A score of 60/120 hid a complete failure on replies. Both the genuine adapter and its retrieval variant labelled every item as a standalone post. The calibrated base made the opposite mistake on 50 of 60 genuine posts. Keep the base as the comparison point. Leave the choice of post or reply with the author.
+
+The read-only audit recomputed each decision from the retained scores and validation thresholds for run `2026-12-05-v1`. A fix corrects a base error. A regression breaks a correct base choice. Each miss would need one label correction. Those counts measure classification errors. We have no measure of author editing time.
+
+| Arm | Genuine post misses / 60 | Genuine reply misses / 60 | Fixes | Regressions | Fictional post misses / 12 | Fictional reply misses / 12 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base | 50 | 4 | 0 | 0 | 10 | 0 |
+| Genuine | 0 | 60 | 50 | 56 | 0 | 12 |
+| With retrieval | 0 | 60 | 50 | 56 | 0 | 12 |
+| Synthetic | 14 | 51 | 38 | 49 | 7 | 8 |
+| Mixed | 53 | 12 | 11 | 22 | 12 | 0 |
+
+Could a new threshold rescue the model? We compared the standalone score of each genuine post with every genuine reply, giving ties half credit. Across 3,600 pairs per arm the fraction in the right order ranged from 0.4200 to 0.4922. The mixed adapter reached 0.6667 on the 144 fictional pairs. That result did not carry over to the genuine examples. These pairs reuse examples. Treat the comparison as a diagnostic. Leave the holdout out of threshold tuning.
+
+Each final adapter matched its saved step 74 checkpoint byte for byte. Each occupied 2,616,819 bytes on disk and contained 2,605,056 bytes of tensor data. Training took 70.39 seconds for genuine examples, 46.04 for synthetic and 20.77 for mixed. The original run recorded A$0 in provider fees. Peak memory, electricity cost and unrelated ability changes remain unknown. The storage check deferred new model work below the 40 GiB floor. The audit uses only existing local receipts and checkpoints.
+
+Run `python3 -B benchmarks/personal-model/routing_audit.test.py` for the fictional checks. On the original Mac, run `python3 -B benchmarks/personal-model/routing_audit.py "$PRIVATE_FACTORY_RUN"`. The script checks file sizes and digests against the local manifest and verifies the recorded class totals. It prints aggregate counts only. A matching digest checks consistency with the retained manifest. It cannot authenticate the manifest itself.

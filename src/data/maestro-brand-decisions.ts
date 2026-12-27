@@ -1,4 +1,4 @@
-import type { Decision } from "../lib/portfolio-decision-contract.ts";
+import { designCaptureUrl, type Decision } from "../lib/portfolio-decision-contract.ts";
 import captures from "./maestro-brand-captures.json" with { type: "json" };
 
 export const maestroBrandCollection = "/share?tag=maestro-brand";
@@ -14,8 +14,34 @@ function visual(id: Candidate, title: string, pitch: string, outcome: string, pr
 }
 
 const brandSource = { label: "Browse the Maestro identity studies", url: origin + maestroBrandCollection };
+const paletteComparisons = [
+  ["Maestro · phone light", "palette-maestro-phone-light"],
+  ["Maestro · phone dark", "palette-maestro-phone-dark"],
+  ["Maestro · desktop light and dark", "palette-maestro-desktop"],
+  ["Academy · phone light", "palette-academy-phone-light"],
+  ["Academy · phone dark", "palette-academy-phone-dark"],
+  ["Academy · desktop light and dark", "palette-academy-desktop"],
+] as const;
+
 
 export const maestroBrandDecisions = {
+  palette: {
+    baseline: "palette-oxblood-red",
+    id: "maestro-academy-accent",
+    question: "Which accent feels like Maestro?",
+    context: "Compare the mark, Search focus ring and Academy return link in both themes. Open a full-size pair for each screen and device. Oxblood red is on the left and ink blue is on the right.",
+    category: "Creative review",
+    maxSelections: 1,
+    sources: [
+      ...paletteComparisons.map(([label, key]) => ({ label, url: origin + designCaptureUrl(captures[key].digest) })),
+      { label: "Open the current Maestro Academy", url: "https://maestro.loftwah.com/maestro-academy/" },
+      brandSource,
+    ],
+    options: [
+      visual("palette-oxblood-red", "Oxblood red", "A red cue on white or graphite.", "Apply the red roles across Maestro and Academy after approval.", "Has the warmth of a record label.", "Error controls need clear wording and a separate treatment."),
+      visual("palette-ink-blue", "Ink blue", "A blue cue on white or graphite.", "Apply the blue roles across Maestro and Academy after approval.", "Links and focus stand out against both neutral surfaces.", "The mark relies more on its shape to stand out among blue interfaces."),
+    ],
+  },
   logo: {
     baseline: "current-mark",
     id: "maestro-brand-logo",

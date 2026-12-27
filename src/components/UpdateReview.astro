@@ -1,0 +1,91 @@
+---
+import { composition, mountedApps } from '../lib/composition';
+---
+<details id="update-review" data-base={composition.id} data-apps={JSON.stringify(mountedApps.map(({id,name,repository,commit})=>({id,name,repository,commit})))}>
+  <summary>Compare a proposed update with this installation</summary>
+  <p>Follow main for candidates only. The running apps stay pinned until a reviewed release passes validation.</p>
+  <p>Run the <a href="https://github.com/loftwah/app-composer/blob/main/docs/source-update-review.md">source check</a> in your checkout. Open its <code>review.json</code> here to compare both apps. This page reads the file locally. It cannot apply an update.</p>
+  <label hidden>Open a source review <input type="file" accept=".json,application/json" /></label>
+  <p role="status"></p>
+  <div data-comparison></div>
+  <button type="button" class="secondary" hidden>Clear comparison</button>
+</details>
+<style>
+  #update-review { margin-block:1rem; overflow-wrap:anywhere }
+  input { display:block; max-width:100%; margin-block:.5rem; min-height:44px }
+</style>
+<script>
+ const box=document.querySelector<HTMLDetailsElement>('#update-review')!;
+ const apps=JSON.parse(box.dataset.apps!) as {id:string;name:string;repository:string;commit:string}[];
+ const base=box.dataset.base!;
+ const input=box.querySelector('input')!;
+ const clear=box.querySelector('button')!;
+ const status=box.querySelector('[role=status]')!;
+ const output=box.querySelector('[data-comparison]')!;
+ box.querySelector('label')!.hidden=false;
+ let attempt=0;
+ clear.onclick=()=>{
+   attempt++;
+   output.replaceChildren();
+   status.textContent='Comparison cleared.';
+   clear.hidden=true;
+   input.focus();
+ };
+ input.onchange=async()=>{
+   const file=input.files?.[0];
+   if(!file)return;
+   input.value='';
+   const ticket=++attempt;
+   try{
+     if(file.size>65536)throw Error();
+     const data=JSON.parse(await file.text());
+     if(ticket!==attempt)return;
+     const sha=(value:unknown)=>typeof value==='string'&&/^[a-f0-9]{40}$/.test(value);
+     const digest=(value:unknown)=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+     if(data.version!==1||!digest(data.base)||!digest(data.target)||
+       !Array.isArray(data.sources)||data.sources.length!==apps.length||
+       !Array.isArray(data.issues)||!['blocked','unchanged','review'].includes(data.status)||
+       (data.status==='blocked')!==!!data.issues.length) throw Error();
+     const list=document.createElement('ul');
+     let matchesBase=true, matchesTarget=true, moved=false;
+     apps.forEach((app,i)=>{
+       const source=data.sources[i];
+       if(source.id!==app.id||source.repository!==app.repository||!sha(source.installed)||!sha(source.head))throw Error();
+       matchesBase &&= source.installed===app.commit;
+       matchesTarget &&= source.head===app.commit;
+       moved ||= source.head!==source.installed;
+       const row=document.createElement('li');
+       row.textContent=app.name+' · '+app.commit.slice(0,10)+' installed. ';
+       if(source.head===app.commit)row.append('Same commit in the report.');
+       else{
+         const link=document.createElement('a');
+         link.href=app.repository+'/compare/'+app.commit+'...'+source.head;
+         link.rel='noreferrer';
+         link.textContent='Compare with '+source.head.slice(0,10)+' on GitHub';
+         row.append(link);
+       }
+       const problem=data.issues.find((issue:{app:string})=>issue.app===app.id);
+       if(problem){
+         const reason=String(problem.reason);
+         row.append(/overlaps local edits/.test(reason)?' Resolve overlapping edits in a separate checkout.':
+           /manifest/i.test(reason)?' Review the manifest, permissions and data version.':
+           ' Check the local source and rerun the review.');
+       }
+       list.append(row);
+     });
+     if((data.status==='unchanged'&&moved)||(data.status==='review'&&!moved)||
+       (base===data.base&&!matchesBase)||(base===data.target&&!matchesTarget))throw Error();
+     status.textContent=data.status==='blocked'?'This review blocked the update. Keep the installed version.':
+       data.target===base?'The reported commits are already installed.':
+       data.base!==base?'This review started from a different installation. Run the check again.':
+       'The report proposes a change. Recheck the source and validate the build before promotion.';
+     output.replaceChildren(list);
+     clear.hidden=false;
+   }catch{
+     if(ticket!==attempt)return;
+     output.replaceChildren();
+     clear.hidden=true;
+     status.textContent='Choose a valid review.json for these two apps, up to 64 KB.';
+   }
+ };
+</script>

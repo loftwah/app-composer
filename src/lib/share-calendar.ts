@@ -4,6 +4,7 @@
 // copied/downloaded/exported by the owner. The separate Bluesky delivery
 // module records a provider receipt only after an explicit send of an exact
 // approval; this contract stores no credential or token.
+import { calendarFormatter, zonedParts, wallClockInstants } from "./calendar-day.ts";
 import { z } from "zod";
 import { blueskyObservationSchema, type BlueskyObservation } from "./bluesky-observation-contract.ts";
 import { shareCalendarEntry } from "./share-calendar-entry.ts";
@@ -335,6 +336,7 @@ export const shareCalendarCommand = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("create"),
+      studioSourceSha256: catalogueDigest.optional(),
       workspace: workspaceId.optional(),
       stack: stackId,
       channel: shareCalendarChannel,
@@ -1298,79 +1300,32 @@ export function sqliteInstant(value: unknown): string {
   return Number.isFinite(time) ? new Date(time).toISOString() : "";
 }
 
+const labelFormatter = calendarFormatter("en-AU", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZoneName: "short",
+});
+
 export function localTimeLabel(
   value: string,
   timeZone = "Australia/Melbourne",
 ): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Unknown time";
-  const parts = new Intl.DateTimeFormat("en-AU", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZoneName: "short",
-  }).formatToParts(date);
+  const parts = labelFormatter(timeZone).formatToParts(date);
   const part = (type: string) =>
     parts.find((entry) => entry.type === type)?.value ?? "";
   return `${part("year")}/${part("month")}/${part("day")} ${part("hour")}:${part("minute")} ${part("timeZoneName")}`;
 }
 
-// A datetime-local input has no timezone. The owner's calendar is kept in
-// Australia/Melbourne, so the entered wall clock is converted explicitly rather
-// than silently using the browser's zone. A spring-forward gap returns null; an
-// autumn-back overlap resolves to the first valid Melbourne instant.
-function zoneOffsetMinutes(time: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    timeZoneName: "longOffset",
-  }).formatToParts(new Date(time));
-  const name =
-    parts.find((entry) => entry.type === "timeZoneName")?.value ?? "GMT";
-  const match = /^GMT([+-])(\d{1,2})(?::(\d{2}))?$/.exec(name);
-  if (!match) return 0;
-  const sign = match[1] === "-" ? -1 : 1;
-  return sign * (Number(match[2]) * 60 + Number(match[3] ?? 0));
-}
-
-function zonedParts(
-  time: number,
-  timeZone: string,
-): { date: string; time: string } {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date(time));
-  const part = (type: string) =>
-    parts.find((entry) => entry.type === type)?.value ?? "";
-  return {
-    date: `${part("year")}-${part("month")}-${part("day")}`,
-    time: `${part("hour")}:${part("minute")}`,
-  };
-}
+export { wallClockInstants };
 
 export function melbourneLocalInstant(value: string): string | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
-  if (!match) return null;
-  const [, year, month, day, hour, minute] = match.map(Number);
-  const wall = Date.UTC(year, month - 1, day, hour, minute);
-  if (!Number.isFinite(wall)) return null;
-  const first = wall - zoneOffsetMinutes(wall, "Australia/Melbourne") * 60_000;
-  const second =
-    wall - zoneOffsetMinutes(first, "Australia/Melbourne") * 60_000;
-  const candidate = new Date(second);
-  const parts = zonedParts(second, "Australia/Melbourne");
-  if (parts.date !== value.slice(0, 10) || parts.time !== value.slice(11, 16))
-    return null;
-  return candidate.toISOString();
+  return wallClockInstants(value,"Australia/Melbourne").at(-1) ?? null;
 }
 
 export function melbourneLocalInput(value: string | null): string {

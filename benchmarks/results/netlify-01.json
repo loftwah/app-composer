@@ -1,0 +1,87 @@
+{
+  "source": "2c960556736eabba8a4245320d582a1baa6c3728",
+  "generatedAt": "2026-12-26T01:59:56.464Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 8,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 8
+  },
+  "suites": [
+    {
+      "id": "NETLIFY-01",
+      "name": "Can you change the same event twice?",
+      "status": "pass",
+      "durationMs": 1,
+      "checks": [
+        {
+          "id": "nl-j01",
+          "name": "Explain ownership and prerequisites, then begin the event unaided.",
+          "status": "pass",
+          "detail": "Explain ownership and prerequisites, then begin the event unaided. Missing proof blocked in 5 checks.",
+          "module": "netlify-01"
+        },
+        {
+          "id": "nl-j02",
+          "name": "Edit, reload and correct the same interactive event.",
+          "status": "pass",
+          "detail": "Edit, reload and correct the same interactive event. Missing proof blocked in 5 checks.",
+          "module": "netlify-01"
+        },
+        {
+          "id": "nl-j03",
+          "name": "Refuse stale sources, review, apply twice and reverse the title.",
+          "status": "pass",
+          "detail": "Refuse stale sources, review, apply twice and reverse the title. Missing proof blocked in 6 checks.",
+          "module": "netlify-01"
+        },
+        {
+          "id": "nl-j04",
+          "name": "Reconnect after idle and resume without a second approval.",
+          "status": "pass",
+          "detail": "Reconnect after idle and resume without a second approval. Missing proof blocked in 5 checks.",
+          "module": "netlify-01"
+        },
+        {
+          "id": "nl-j05",
+          "name": "Read publicly and keep private data isolated after cache warming and revocation.",
+          "status": "pass",
+          "detail": "Read publicly and keep private data isolated after cache warming and revocation. Missing proof blocked in 10 checks.",
+          "module": "netlify-01"
+        },
+        {
+          "id": "nl-j06",
+          "name": "Verify the live revision, reproduce a change and recover independently.",
+          "status": "pass",
+          "detail": "Verify the live revision, reproduce a change and recover independently. Missing proof blocked in 6 checks.",
+          "module": "netlify-01"
+        },
+        {
+          "id": "nl-j07",
+          "name": "Track one approved distribution through a maintenance return.",
+          "status": "pass",
+          "detail": "Track one approved distribution through a maintenance return. Missing proof blocked in 6 checks.",
+          "module": "netlify-01"
+        },
+        {
+          "id": "nl-j08",
+          "name": "Reconcile cold and warm requests, errors, usability and incremental spend.",
+          "status": "pass",
+          "detail": "Reconcile cold and warm requests, errors, usability and incremental spend. Missing proof blocked in 7 checks.",
+          "module": "netlify-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "NETLIFY-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "The frozen plan awaits local verification."
+    }
+  }
+}

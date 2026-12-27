@@ -45,6 +45,10 @@ const artwork: Record<string, string> = {
   state: "carryforward",
 };
 
+export function stackArtwork(id: string) {
+  return Object.hasOwn(artwork, id) ? `/brand/apps/${artwork[id]}-small-20261018.webp` : undefined;
+}
+
 export function appView(id: string) {
   return catalogue[id] ?? null;
 }
@@ -140,7 +144,7 @@ export function StackView({
               {app && artwork[instance.app] ? (
                 <img
                   className="stack-instance-art"
-                  src={`/brand/apps/${artwork[instance.app]}-small-20261018.webp`}
+                  src={stackArtwork(instance.app)}
                   width="64"
                   height="64"
                   alt=""

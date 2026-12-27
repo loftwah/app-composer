@@ -102,12 +102,17 @@ class Estimate:
     scratch: Optional[int] = None
     note: str = ""
 
+    def __post_init__(self):
+        for key, value in self.as_dict().items():
+            if key != "note" and value is not None and (type(value) is not int or value < 0):
+                raise ValueError(f"Invalid byte estimate for {key}")
+
     def peak(self) -> Optional[int]:
         transient = self.transient()
         if transient is None:
             return None
         parts = [self.downloads, self.retained,
-                 self.scratch if self.scratch is not None else transient]
+                 max(self.scratch or 0, transient)]
         if any(p is None for p in parts):
             return None
         return sum(parts)
@@ -125,21 +130,23 @@ class Estimate:
 
 
 def preflight(directory: Path, estimate: Estimate, *, free: Optional[int] = None,
-              policy: Optional[dict] = None, exception: str = "") -> dict:
+              policy: Optional[dict] = None, exception: str = "", retained_before: int = 0) -> dict:
     """Decide whether to proceed. Never writes to the run directory."""
     policy = {**POLICY, **(policy or {})}
+    if retained_before < 0:
+        raise ValueError("Retained bytes must be nonnegative")
     measured = free_bytes(DATA_VOLUME) if free is None else free
     peak = estimate.peak()
     reasons = []
     if peak is None:
         reasons.append("unknown_size")
     else:
-        if peak > 0 and measured - peak < policy["minimum_free_after_peak"]:
+        if measured - peak < policy["minimum_free_after_peak"]:
             reasons.append("insufficient_headroom")
-        transient = estimate.transient() if estimate.scratch is None else estimate.scratch
+        transient = max(estimate.transient(), estimate.scratch or 0)
         if transient is not None and transient > policy["ordinary_scratch"]:
             reasons.append("scratch_over_policy")
-        if estimate.retained is not None and estimate.retained > policy["programme_retained"]:
+        if estimate.retained is not None and retained_before + estimate.retained > policy["programme_retained"]:
             reasons.append("retained_over_programme")
     # An explicit, bounded exception only covers the two budget overruns. It
     # never covers an unknown size or a floor breach.
@@ -150,6 +157,8 @@ def preflight(directory: Path, estimate: Estimate, *, free: Optional[int] = None
         "schema": "private-storage-preflight/v1",
         "measuredAt": now(),
         "directory": str(directory),
+        "retainedBytesBefore": retained_before,
+        "scratchOwner": Path(directory).name,
         "volume": str(DATA_VOLUME),
         "freeBytes": measured,
         "freeGiB": round(measured / GIB, 2),
@@ -237,6 +246,8 @@ class Recorder:
     receipts: dict = field(default_factory=dict)
 
     def __enter__(self):
+        if (Path(self.directory) / "storage-receipt.json").exists():
+            raise FileExistsError("Use a new run directory for the next version")
         self.free_before = free_bytes(DATA_VOLUME)
         self.cache_before = cache_bytes()
         self.checkpoint("start")
@@ -443,7 +454,12 @@ def scan(path: Path, canary: str = "", limit: int = 5000) -> dict:
 
 def to_bytes(value: Optional[float]) -> Optional[int]:
     """GiB as bytes, preserving None."""
-    return None if value is None else int(value * GIB)
+    import math
+    if value is None:
+        return None
+    if not math.isfinite(value * GIB) or value < 0:
+        raise ValueError("Estimates must be finite and nonnegative")
+    return math.ceil(value * GIB)
 
 
 def main():
@@ -458,7 +474,7 @@ def main():
     pre.add_argument("--checkpoints-gib", type=float, default=0)
     pre.add_argument("--retained-gib", type=float, default=0)
     pre.add_argument("--scratch-gib", type=float, default=None,
-                     help="override transient scratch; omit to sum extraction, indexing and checkpoints")
+                     help="minimum transient scratch; always count extraction, indexing and checkpoints")
     pre.add_argument("--unknown", action="append", default=[],
                      choices=["downloads", "extraction", "indexing", "checkpoints", "retained"],
                      help="mark a category as genuinely unknown")

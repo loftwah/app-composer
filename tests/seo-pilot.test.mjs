@@ -91,3 +91,18 @@ test('deliberately public /studio is not mistaken for a private administrative p
   assert.equal(report.findings.length, 0);
   assert.ok(f.requests.some((r) => r.url === studio));
 });
+
+test('Maestro stays on its own front door even when the sitemap mentions Composer', async () => {
+  const site = 'https://maestro.loftwah.com';
+  const seen = [];
+  const fetcher = async url => {
+    seen.push(url);
+    if (url.endsWith('/robots.txt')) return new Response(robots.replaceAll(base,site));
+    if (url.endsWith('/sitemap.xml')) return new Response(`<urlset><loc>${site}/</loc><loc>${base}/</loc></urlset>`);
+    return new Response(valid('Maestro').replaceAll(base,site),{headers:{'content-type':'text/html'}});
+  };
+  const result = await auditComposerSEO({maestro:true,fetcher});
+  assert.deepEqual(seen,[site+'/robots.txt',site+'/sitemap.xml',site+'/']);
+  assert.equal(result.checkedPages,1);
+  assert.ok(!result.findings.some(item=>['canonical-mismatch','sitemap-not-declared'].includes(item.code)));
+});

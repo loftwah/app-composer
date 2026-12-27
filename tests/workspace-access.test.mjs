@@ -7,6 +7,7 @@ import {
   readWorkspaceAccess,
   changeWorkspaceAccess,
 } from "../src/lib/workspace-access.ts";
+import { loadLauncherRecents, serviceOwnershipHref } from "../src/lib/launcher-recents.ts";
 import { creatorPlugin } from "../src/lib/creator-plugin.ts";
 import { manageMiniapps } from "../src/lib/miniapp-admin.mjs";
 import { manageStacks } from "../src/lib/stacks-admin.mjs";
@@ -77,7 +78,7 @@ const ctx = (user, input, reading = false, headers = {}) => ({
     },
   ),
 });
-function fixture() {
+function fixture({ indexed = true } = {}) {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys=ON");
   for (const name of [
@@ -87,6 +88,7 @@ function fixture() {
     "0006_stack_resources.sql",
     "0008_workspace_access.sql",
     "0011_platform_requests.sql",
+    ...(indexed ? ["0061_member_workspaces.sql"] : []),
   ])
     sqlite.exec(
       readFileSync(new URL("../migrations/" + name, import.meta.url), "utf8"),
@@ -939,6 +941,9 @@ test("native route origin, account role, selectors and strict decoder cannot sup
 test("actual EmDash permission dispatch admits role20 Creator work and refuses legacy/global administration", async () => {
   const f = fixture();
   try {
+    for (const file of ["0016_agent_proposals.sql", "0018_agent_grant_connections.sql", "0062_service_ownership.sql"]) {
+      f.sqlite.exec(readFileSync(new URL("../migrations/" + file, import.meta.url), "utf8"));
+    }
     const definition = creatorPlugin("fictional-admin-entry", f.runtime);
     let invocations = 0;
     const host = {
@@ -1000,6 +1005,14 @@ test("actual EmDash permission dispatch admits role20 Creator work and refuses l
         caller ? 403 : 401,
       );
       assert.equal(
+        (await dispatch(caller, "/serviceOwnershipRead", { action: "list" })).status,
+        caller ? 403 : 401,
+      );
+      assert.equal(
+        (await dispatch(caller, "/serviceOwnershipChange", { action: "assign" })).status,
+        caller ? 403 : 401,
+      );
+      assert.equal(
         invocations,
         0,
         "Host refuses before a Creator handler runs",
@@ -1013,6 +1026,17 @@ test("actual EmDash permission dispatch admits role20 Creator work and refuses l
       assert.equal((await response.json()).data.ok, true);
     }
     const personal = await workspaceForUser(f.db, owner);
+    const selected = { action: "list", workspace: personal.id };
+    f.sqlite.prepare("INSERT INTO creator_app_resources(id,workspace_id,app,account_id,environment,target,state) VALUES(?,?,'guestbook','winter-account','production','https://composer.loftwah.com/guestbook','ready')").run("winter-wall", personal.id);
+    const catalogue = (await (await dispatch(owner, "/serviceOwnershipRead", selected)).json()).data;
+    assert.equal(catalogue.workspace, personal.id);
+    assert.equal(catalogue.services[0].status, "individual");
+    assert.equal(catalogue.services[0].id, "resource:winter-wall");
+    const denied = await dispatch(outside, "/serviceOwnershipRead", selected);
+    assert.doesNotMatch(await denied.text(), /winter-wall|winter-account/);
+    const missingHeader = await dispatch(owner, "/serviceOwnershipChange",
+      { action: "assign" }, "composer-stacks", { "X-EmDash-Request": "" });
+    assert.equal(missingHeader.status, 403);
     const createdResponse = await dispatch(owner, "/write", {
       action: "create",
       workspace: personal.id,
@@ -1101,5 +1125,55 @@ test("actual EmDash permission dispatch admits role20 Creator work and refuses l
     assert.deepEqual(f.sqlite.prepare("PRAGMA foreign_key_check").all(), []);
   } finally {
     f.close();
+  }
+});
+
+test("workspace lists use the member index without changing scope or personal priority", async t => {
+  const f = fixture({ indexed: false });
+  t.after(() => f.close());
+  const personal = await workspaceForUser(f.db, owner);
+  await workspaceForUser(f.db, outside);
+  for (let i = 39; i >= 0; i--) {
+    const id = "shared-space-" + String(i).padStart(2, "0");
+    f.sqlite.prepare("INSERT INTO creator_workspaces(id,name,created_at) VALUES(?,?,'2020-01-01')").run(id, id);
+    f.sqlite.prepare(
+      "INSERT INTO creator_members(workspace_id,user_id,role,created_at) VALUES(?,?,?,'2020-01-01')",
+    ).run(id, owner.id, i % 2 ? "owner" : "viewer");
+  }
+  const list = () => f.route(owner, { action: "list" }, true);
+  const before = await list();
+  assert.equal(before.workspaces.length, 32);
+  assert.equal(before.workspaces[0].id, personal.id);
+  assert.equal(before.workspaces[1].id, "shared-space-00");
+  assert.equal(before.workspaces.at(-1).id, "shared-space-30");
+  // Launcher prefers the oldest owner workspace, while the picker prefers personal.
+  const launch = () => loadLauncherRecents(f.db, owner.id);
+  const priorLaunch = await launch();
+  assert.equal(priorLaunch.workspace.name, "shared-space-01");
+  const migration = readFileSync(new URL("../migrations/0061_member_workspaces.sql", import.meta.url), "utf8");
+  f.sqlite.exec(migration);
+  f.sqlite.exec(migration);
+  const plans = [];
+  f.before((sql, args) => {
+    if (sql.includes("FROM creator_members m JOIN creator_workspaces"))
+      plans.push(f.sqlite.prepare("EXPLAIN QUERY PLAN " + sql).all(...args));
+  });
+  assert.deepEqual(await list(), before);
+  assert.equal(plans.length, 2);
+  for (const plan of plans)
+    assert.ok(plan.some(({ detail }) => detail.includes("creator_members_user")));
+  assert.deepEqual(await launch(), priorLaunch);
+  f.sqlite.exec("DROP INDEX creator_members_user");
+  assert.deepEqual(await list(), before);
+  assert.deepEqual(await launch(), priorLaunch);
+  assert.deepEqual(f.sqlite.prepare("PRAGMA foreign_key_check").all(), []);
+});
+
+test("setup links to the protected resource view without substituting a different team", () => {
+  const page = "https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/resources";
+  assert.equal(serviceOwnershipHref([]), page + "#service-ownership");
+  assert.equal(serviceOwnershipHref(["winter-team"]), page + "?workspace=winter-team#service-ownership");
+  for (const values of [[""], ["winter-team", "other-team"], ["winter-team", "winter-team"], ["winter-team&other"]]) {
+    assert.equal(serviceOwnershipHref(values), undefined);
   }
 });

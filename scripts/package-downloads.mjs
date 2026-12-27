@@ -22,5 +22,6 @@ console.log('Packaged '+rolePacks.version+' ('+rolePacks.bytes+' bytes), sha256 
 
 // Scan the actual emitted archives, including every decompressed member.
 import {checkPublication} from './check-publication.mjs';
-const privacy=checkPublication({roots:['public/downloads/get-ready-core.tgz','public/downloads/get-ready-mcp.tgz','public/downloads/cloudflare-extension.zip','public/resources/v1/starter-kit.zip','public/roles/v1/role-packs.zip']});
+import {packageReceipts} from './package-receipts.mjs';
+const privacy=checkPublication({roots:[...packageReceipts(repository),'public/downloads/get-ready-core.tgz','public/downloads/get-ready-mcp.tgz','public/downloads/cloudflare-extension.zip','public/resources/v1/starter-kit.zip','public/roles/v1/role-packs.zip']});
 if(!privacy.ok) throw Error('Download publication refused: '+privacy.findings.map(item=>item.label+' in '+item.path).join('; '));

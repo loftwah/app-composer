@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import {
@@ -285,7 +286,7 @@ function WorkspaceAccess({ search }: { search: string }) {
           {error}
         </p>
       )}
-      <p role="status" className="ca-message">
+      <p role="status" className="ca-message" data-skeleton={busy && !access && !message ? "rows" : undefined}>
         {message || (busy ? "Checking workspace access…" : "")}
       </p>
       {uncertain && (

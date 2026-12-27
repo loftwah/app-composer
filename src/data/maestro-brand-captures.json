@@ -46,5 +46,37 @@
   "card-wordmark": {
     "digest": "3fdc0e9b495184fbbf4eeaacfe9b98a032af54f10560d9585aee8febb287fa6b",
     "alt": "Maestro by Loftwah in an ivory serif with an orange conductor’s sweep on ink black."
+  },
+  "palette-oxblood-red": {
+    "digest": "def16d11873276bbd4e0bbd6d872cd426f78c7ade2b47ed811985df48c4b001b",
+    "alt": "Maestro Discover in light mode on a phone with the oxblood red mark, sign-in action and search focus ring."
+  },
+  "palette-ink-blue": {
+    "digest": "4385307b68aaa2efaca6ca4a210bd823eae2ff9601f1b4860062b408fd5e3085",
+    "alt": "Maestro Discover in light mode on a phone with the ink blue mark, sign-in action and search focus ring."
+  },
+  "palette-maestro-phone-light": {
+    "digest": "432b90ef9d8c9d6fe9cc08f2c48ea24f0ff29e410da164632a1a79c66f405736",
+    "alt": "Maestro Discover in light mode at 390 pixels. Oxblood red on the left and ink blue on the right."
+  },
+  "palette-maestro-phone-dark": {
+    "digest": "51709b74843e1ec04ef358facb44b7d5a8081bd93a87b7f0788d0e75a50b12da",
+    "alt": "Maestro Discover in dark mode at 390 pixels. Oxblood red on the left and ink blue on the right."
+  },
+  "palette-maestro-desktop": {
+    "digest": "0018eae8484fbe0202950c5aedf9d8bafaf7fb4caf84058ffdf6aadd2fcd98d5",
+    "alt": "Maestro Discover at 1440 pixels. Light mode above dark mode, with oxblood red on the left and ink blue on the right."
+  },
+  "palette-academy-phone-light": {
+    "digest": "6b2db0ff97b899fca69aced3b157c09a038a33c0df741e3c6a261d7866d41ce2",
+    "alt": "Maestro Academy in light mode at 390 pixels. Oxblood red on the left and ink blue on the right."
+  },
+  "palette-academy-phone-dark": {
+    "digest": "448a5664459b2131d38ac436d2ecafb6f33db411b8fa800198e76825a1bd4bb6",
+    "alt": "Maestro Academy in dark mode at 390 pixels. Oxblood red on the left and ink blue on the right."
+  },
+  "palette-academy-desktop": {
+    "digest": "33f530f5b27a2953c5113a17145a3a77bf17dfeaac40e0a885999a207289e230",
+    "alt": "Maestro Academy at 1440 pixels. Light mode above dark mode, with oxblood red on the left and ink blue on the right."
   }
 }

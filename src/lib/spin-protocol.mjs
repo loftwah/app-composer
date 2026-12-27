@@ -1,7 +1,7 @@
 const bytes = new TextEncoder();
 export const spinVersion = 'composer.spin/1';
 export const spinLifetimeDays = 30;
-export const spinChoiceLimit = 32;
+export const spinChoiceLimit = 160;
 export const openSpinMode = 0;
 export const spinModeLabel = bestOf => bestOf === openSpinMode ? 'Open tally' : bestOf === 1 ? 'Single spin' : `Best of ${bestOf}`;
 export const spinIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -81,10 +81,10 @@ export async function spinOpenRound(seed, hash, entries, index) {
   return deriveRound(await signingKey(seed), hash, index, entries.map((_, choice) => choice), false);
 }
 
-export async function verifySpin(receipt) {
-  if (receipt?.version !== spinVersion || !spinIdPattern.test(receipt.id) ||
+export async function verifySpin(receipt, signal) {
+  if (receipt?.version !== spinVersion || typeof receipt.id !== 'string' || !spinIdPattern.test(receipt.id) ||
       !['completed', 'abandoned'].includes(receipt.status) ||
-      !spinSecretPattern.test(receipt.seed) || !Array.isArray(receipt.rounds)) return false;
+      typeof receipt.seed !== 'string' || !spinSecretPattern.test(receipt.seed) || !Array.isArray(receipt.rounds)) return false;
   const config = validateSpinConfig(receipt.config);
   if (!config || JSON.stringify(config) !== JSON.stringify(receipt.config)) return false;
   const open = config.bestOf === openSpinMode;
@@ -95,10 +95,24 @@ export async function verifySpin(receipt) {
   const key = await signingKey(receipt.seed);
   const eligibleOpen = config.entries.map((_, index) => index);
   const replay = [];
+  // Open tallies have the same eligible entries each round. Bound the
+  // outstanding work and still compare every round in its original order.
+  const batchSize = 32;
+  let batch;
   for (const stored of receipt.rounds) {
+    signal?.throwIfAborted();
     const progress = open ? { winner: -1, eligible: eligibleOpen, tieBreak: false } : spinProgress(config, replay);
     if (progress.winner >= 0) return false;
-    const expected = await deriveRound(key, hash, replay.length, progress.eligible, progress.tieBreak);
+    const index = replay.length;
+    if (open && receipt.rounds.length >= batchSize && index % batchSize === 0) {
+      batch = await Promise.all(Array.from(
+        { length: Math.min(batchSize, receipt.rounds.length - index) },
+        (_, offset) => deriveRound(key, hash, index + offset, eligibleOpen, false),
+      ));
+      signal?.throwIfAborted();
+    }
+    const expected = batch ? batch[index % batchSize] :
+      await deriveRound(key, hash, index, progress.eligible, progress.tieBreak);
     if (!stored || stored.index !== expected.index || stored.winner !== expected.winner ||
         stored.tieBreak !== expected.tieBreak ||
         JSON.stringify(stored.eligible) !== JSON.stringify(expected.eligible)) return false;

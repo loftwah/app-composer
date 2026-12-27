@@ -1,0 +1,25 @@
+---
+import "../../styles/control-material.css";
+---
+<button hidden type="button" class="secondary" aria-label="Solid controls" aria-pressed="false" data-workshop-solid>Solid</button>
+
+<script>
+  import { bindControlMaterial } from "../../browser/control-material";
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-workshop-solid]")) {
+    const row = button.closest<HTMLElement>(".workshop-controls");
+    if (row) bindControlMaterial(row, button);
+  }
+</script>
+
+<style>
+  :global(.workshop-controls) {
+    --control-material-solid: var(--color-background);
+    --control-material-edge: var(--color-control-border);
+    --control-material-ink: var(--color-foreground);
+    padding: .75rem;
+    border-radius: .85rem;
+  }
+  button { min-height: 44px; }
+  button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .2em; }
+</style>

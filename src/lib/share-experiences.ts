@@ -1,3 +1,5 @@
+import { questions as loreCards } from "./workshop-questions.ts";
+
 export const experiences = {
   "pick-a-door": {
     title: "Pick a Door",
@@ -31,7 +33,7 @@ export const experiences = {
   },
   "twenty-one-questions": {
     title: "21 Questions",
-    description: "A naturalist’s interview with your life online: twenty-one questions, one at a time. Answers stay in this tab.",
+    description: "Twenty-one questions about your life online. Choose which answers go on your cards.",
     // The stage reuses the owned Internet Workshop “internet-specimen” slide, a
     // museum label for a creature of the internet; see
     // public/campaign/internet-workshop-20261122/provenance.json.
@@ -68,7 +70,7 @@ export const experiences = {
   },
   "one-must-go": {
     title: "One Must Go",
-    description: "Eliminate one of four choices from the poster round or write your own. Your round stays in this tab.",
+    description: "Eliminate one of four choices, or pass the phone and compare picks. Your round stays in this tab.",
     // The stage reuses the owned Internet Workshop “one-must-go” poster and its
     // Music · Games · Code · The Web round; see
     // public/campaign/internet-workshop-20261122/provenance.json.
@@ -459,11 +461,23 @@ export const twentyOnePacks = {
     title: "Your creative life",
     description: "Twenty-one original prompts about the tools, habits, detours and small victories behind making things.",
   },
+  "tech-lore": {
+    name: "Tech lore",
+    title: "My tech lore",
+    description: "Old hardware, strange fixes and internet memories. Answer the questions you like. Pick what goes on your cards.",
+    // Three poster captions need shorter versions for the 72-character editor.
+    questions: loreCards.map(({ text }, index) => {
+      if (index === 4) return "What did you post online that got your first reply from a stranger?";
+      if (index === 12) return "What would you still do by hand if a machine could do it perfectly?";
+      if (index === 13) return "When was checking an AI answer more interesting than the answer?";
+      return text;
+    }),
+  },
   "moss-workshop": {
     name: "Moss workshop",
     questions: mossWorkshopPrompts,
     title: "Your Moss workshop notes",
-    description: "Walk through the deliveries, the repair and what you would try next. Answers stay in this tab.",
+    description: "Walk through the deliveries, the repair and what you would try next. Choose which answers go on your cards.",
   },
 } as const;
 export type TwentyOnePack = keyof typeof twentyOnePacks;

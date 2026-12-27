@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "blender": "4.3.2",
+  "manifestSha256": "d0de8ab424cf9e0db5220742868365236a768b77f2393644f075fadfe70cebc9",
+  "revisedSha256": "dc05deadac24c56c0b5465a5affd385c84d9226fa59a5248bb3286dcc4bcab47",
+  "rubricSha256": "28c5d0f7afb880f4ce66fe25434abef199e50483e63bbe1e117a31fc0ffacf21",
+  "runnerSha256": "132d45175c66c20a04b6f71dc99d535b459389efb643cb8b4f575fd25a82064e",
+  "inputsSha256": "b4dc0d66964a92319de9d5158b780cd6a9ec049773378333b5428b81f5271467",
+  "serial": {
+    "concurrency": 1,
+    "wallMs": 5790,
+    "totalMs": 5777,
+    "p50Ms": 1155,
+    "p95Ms": 1407,
+    "tasks": [
+      {
+        "id": "pier",
+        "meshes": 75,
+        "triangles": 27092,
+        "geometrySha256": "547deaabf64c0c5a6383afd9e0512ec997e705b7aabedb8eac83926fbe85974e",
+        "elapsedMs": 1407
+      },
+      {
+        "id": "lighthouse",
+        "meshes": 43,
+        "triangles": 25112,
+        "geometrySha256": "5dbe2be81867c787cc44fec498d6c94b16de74c1d5959dadd99c960f4d785096",
+        "elapsedMs": 1195
+      },
+      {
+        "id": "ferry",
+        "meshes": 48,
+        "triangles": 19344,
+        "geometrySha256": "aab246f5c9d085576a6fba0a8d1649be707ca6de6e085a0519df3408ec23392c",
+        "elapsedMs": 1155
+      },
+      {
+        "id": "buoy",
+        "meshes": 8,
+        "triangles": 5096,
+        "geometrySha256": "265304ac48cfffccdb1df51334fde5236ad05f30ec2ff34b126e138fc6a68fba",
+        "elapsedMs": 1031
+      },
+      {
+        "id": "dinghy",
+        "meshes": 9,
+        "triangles": 3932,
+        "geometrySha256": "98d1805716e153e7899d2b6adadacf98d242f80ee6020aa4a74eb3bec6dbd1e2",
+        "elapsedMs": 989
+      }
+    ]
+  },
+  "parallel": {
+    "concurrency": 2,
+    "wallMs": 3579,
+    "totalMs": 6173,
+    "p50Ms": 1242,
+    "p95Ms": 1522,
+    "tasks": [
+      {
+        "id": "pier",
+        "meshes": 75,
+        "triangles": 27092,
+        "geometrySha256": "547deaabf64c0c5a6383afd9e0512ec997e705b7aabedb8eac83926fbe85974e",
+        "elapsedMs": 1522
+      },
+      {
+        "id": "lighthouse",
+        "meshes": 43,
+        "triangles": 25112,
+        "geometrySha256": "5dbe2be81867c787cc44fec498d6c94b16de74c1d5959dadd99c960f4d785096",
+        "elapsedMs": 1255
+      },
+      {
+        "id": "ferry",
+        "meshes": 48,
+        "triangles": 19344,
+        "geometrySha256": "aab246f5c9d085576a6fba0a8d1649be707ca6de6e085a0519df3408ec23392c",
+        "elapsedMs": 1242
+      },
+      {
+        "id": "buoy",
+        "meshes": 8,
+        "triangles": 5096,
+        "geometrySha256": "265304ac48cfffccdb1df51334fde5236ad05f30ec2ff34b126e138fc6a68fba",
+        "elapsedMs": 1078
+      },
+      {
+        "id": "dinghy",
+        "meshes": 9,
+        "triangles": 3932,
+        "geometrySha256": "98d1805716e153e7899d2b6adadacf98d242f80ee6020aa4a74eb3bec6dbd1e2",
+        "elapsedMs": 1076
+      }
+    ]
+  },
+  "isolation": {
+    "uid": 10001,
+    "network": "none",
+    "readOnly": true,
+    "canaryDenied": true
+  },
+  "edits": [
+    "buoy",
+    "dinghy"
+  ],
+  "protected": [
+    "pier",
+    "lighthouse",
+    "ferry"
+  ],
+  "reopen": {
+    "native": true,
+    "portable": true,
+    "protectedUnchanged": true
+  },
+  "blendSha256": "c8081c8ba0e2a8d08fd9f16a0e6269d136e4ee0d0b2776c8c7df15550c51b668",
+  "glbSha256": "6efe03de6811be6f88090d3854ef4015c8656c2f57bdf6165263bcb28efd3956",
+  "costUSD": 0,
+  "videoSha256": "2b377587db05b36a2cab43d9887749de990033f099554ebb482bdb2dae0b3222",
+  "width": 768,
+  "height": 432,
+  "frames": 240,
+  "fps": 24,
+  "evidenceSha256": "9acc5625573b7e8bb9c4a1acd6656a58512024e0a1723b8a736490277e0f4e51"
+}

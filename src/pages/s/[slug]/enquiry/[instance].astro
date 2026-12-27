@@ -26,7 +26,7 @@ const title = form
 ---
 <Base
   title={title}
-  description="A private brief delivered to the workspace through its Guestbook app. No contacts, publication or notifications."
+  description="A private brief delivered to the workspace through its Guestbook app. Nothing is published."
   noindex
 >
   {form ? (
@@ -37,6 +37,7 @@ const title = form
       'https://composer.loftwah.com',
       form.selected.title + ' · ' + form.selected.label,
       form.selected.key,
+      form.form.contacts ? 2 : 1,
     )} />
   ) : (
     <>

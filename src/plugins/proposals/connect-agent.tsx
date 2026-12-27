@@ -1,3 +1,5 @@
+import { BriefAgent } from "./brief-agent";
+import { canBrief } from "./goal";
 import { useEffect, useRef, useState } from "react";
 import type {
   AgentConnectionSecret,
@@ -244,6 +246,9 @@ export function ConnectAgent({
         session, Cloudflare Access, Cloudflare credentials and Git credentials
         stay separate from the agent connection.
       </p>
+      {snapshot?.grants.some((grant) => canBrief(snapshot, grant)) && (
+        <a href="#ap-current-agents">Use an existing connection</a>
+      )}
       {snapshot && (
         <div className="ap-capabilities">
           <div>
@@ -480,7 +485,7 @@ export function ConnectAgent({
       )}
 
       {snapshot && (
-        <div className="ap-grants">
+        <div id="ap-current-agents" tabIndex={-1} className="ap-grants">
           <h3>Connections</h3>
           {!snapshot.grants.length && (
             <p className="ap-empty">
@@ -511,6 +516,9 @@ export function ConnectAgent({
                     {grant.environment.id} · {grant.rolePack} · {grant.mode}
                   </small>
                 </div>
+                {canBrief(snapshot, grant) && (
+                  <BriefAgent key={grant.revision} grant={grant} />
+                )}
                 <dl className="ap-facts">
                   <dt>State</dt>
                   <dd>

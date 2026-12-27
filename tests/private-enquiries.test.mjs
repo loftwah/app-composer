@@ -478,7 +478,7 @@ test("public broker derives scope server-side, gives only bounded receipts and r
         "fictional-enquiry-instance",
       ),
       intent = crypto.randomUUID();
-    let delivered = 0,
+    let version = 1, lastSubmission, delivered = 0,
       closeDuringBuild = false,
       builds = 0;
     f.handler(async (request) => {
@@ -486,7 +486,7 @@ test("public broker derives scope server-side, gives only bounded receipts and r
       if (command.action === "form")
         return Response.json({
           contract: 1,
-          format: "guestbook.enquiry-form/v1",
+          format: "guestbook.enquiry-form/v" + version,
           source,
           open: true,
           scope: {
@@ -499,9 +499,10 @@ test("public broker derives scope server-side, gives only bounded receipts and r
           receiptDays: 35,
           delivery: "private-workspace-only",
           notifications: false,
-          contacts: false,
+          contacts: version === 2,
           uploads: false,
         });
+      lastSubmission = command.submission;
       delivered++;
       assert.deepEqual(command.scope, {
         kind: "composer.publication",
@@ -510,7 +511,7 @@ test("public broker derives scope server-side, gives only bounded receipts and r
         publication: selected.scope.publication,
         instance: selected.scope.instance,
       });
-      return Response.json({ contract: 1, intent, received: true });
+      return Response.json({ contract: 1, intent: command.submission.intent, received: true });
     });
     const form = await publishedEnquiry(
       f.runtime,
@@ -587,6 +588,26 @@ test("public broker derives scope server-side, gives only bounded receipts and r
         .get().count,
       1,
     );
+    const submit = (value) => publicEnquiryRequest(
+      request(value), f.runtime, f.published.slug, "fictional-enquiry-instance", "submit",
+    );
+    const optIn = {version: 2, recipient: "fictional@example.test", consent: true};
+    const v2 = {...body, contract: 2, reply: optIn};
+    assert.equal((await submit(v2)).status, 409);
+    version = 2;
+    assert.equal((await submit(body)).status, 409);
+    assert.equal((await submit({...v2,reply:{...optIn,consent:false}})).status, 400);
+    assert.equal((await submit({...v2,reply:{...optIn,recipient:"a@b.c,other@example.test"}})).status, 400);
+    assert.equal(delivered, 2);
+    for (const reply of [optIn,null]) {
+      const fresh = crypto.randomUUID();
+      const accepted = await submit({...v2, intent:fresh, reply});
+      assert.equal(accepted.status, 201);
+      assert.deepEqual(await accepted.json(), {contract:1,intent:fresh,received:true});
+      assert.deepEqual(lastSubmission.reply, reply);
+      assert(!JSON.stringify(f.sqlite.prepare("SELECT * FROM creator_enquiry_notification_outbox").all()).includes("@"));
+    }
+    version = 1;
     const spoof = await publicEnquiryRequest(
       request({ ...body, workspace: "foreign-workspace" }),
       f.runtime,
@@ -595,7 +616,7 @@ test("public broker derives scope server-side, gives only bounded receipts and r
       "submit",
     );
     assert.notEqual(spoof.status, 201);
-    assert.equal(delivered, 2);
+    assert.equal(delivered, 4);
     const original = f.runtime.GUESTBOOK.fetch;
     f.runtime.GUESTBOOK = {
       async fetch(req) {
@@ -618,7 +639,7 @@ test("public broker derives scope server-side, gives only bounded receipts and r
       "submit",
     );
     assert.equal(closed.status, 409);
-    assert.equal(delivered, 2);
+    assert.equal(delivered, 4);
   } finally {
     f.close();
   }
@@ -732,4 +753,78 @@ test("the checked enquiry transport refuses a write without the current-authorit
   } finally {
     f.close();
   }
+});
+
+test("inbox options read the current workspace's latest 50 published stacks once", async (t) => {
+  const f = await prepared();
+  t.after(() => f.close());
+  const list = () => f.route({ action: "list", workspace: f.space.id }, true);
+  const original = await list();
+  assert.equal(original.ok, true, original.message);
+  assert.equal(original.stacks.length, 1);
+  assert.equal(original.stacks[0].instances[0].resource, f.resource);
+  f.sqlite.exec(
+    "UPDATE creator_stacks SET name='Private draft',updated_at='2030-01-01'; INSERT INTO creator_workspaces(id,name) VALUES('foreign-inbox','Other')",
+  );
+  const add = f.sqlite.prepare(`INSERT INTO creator_stacks
+    (id,workspace_id,slug,name,status,draft_json,published_json,published_revision,updated_at)
+    VALUES(?,?,?,'Private draft',?,'{}','{}',2,'2029-01-01')`);
+  const publish = f.sqlite.prepare(
+    "INSERT INTO creator_stack_publications(stack_id,revision,document_json) VALUES(?,?,?)",
+  );
+  const doc = JSON.stringify({
+    version: 1,
+    name: "Published title",
+    description: "Example",
+    theme: "daylight",
+    instances: [{ id: "instance-1", app: "hello", label: "Hello" }],
+  });
+  for (let i = 0; i < 52; i++) {
+    const id = "inbox-stack-" + String(i).padStart(2, "0");
+    const slug = i === 4 ? "Unsafe/Slug" : i === 5 ? "x".repeat(61) : id;
+    add.run(
+      id,
+      i === 0 ? "foreign-inbox" : f.space.id,
+      slug,
+      i === 1 ? "archived" : "published",
+    );
+    publish.run(id, 1, doc);
+    if (i !== 2) publish.run(id, 2, i === 3 ? "{" : doc);
+  }
+  const prepare = f.db.prepare;
+  let publicationReads = 0;
+  let revoke = false;
+  f.db.prepare = (sql) => {
+    if (sql.includes("creator_stack_publications")) {
+      publicationReads++;
+      if (revoke)
+        f.sqlite
+          .prepare(
+            "DELETE FROM creator_members WHERE workspace_id=? AND user_id=?",
+          )
+          .run(f.space.id, user.id);
+    }
+    return prepare(sql);
+  };
+  const result = await list();
+  assert.equal(result.ok, true, result.message);
+  assert.equal(publicationReads, 1);
+  assert.deepEqual(result.stacks[0], original.stacks[0]);
+  // Missing and damaged revisions and two invalid slugs still occupy four slots.
+  assert.deepEqual(
+    result.stacks.slice(1).map((stack) => stack.id),
+    Array.from(
+      { length: 45 },
+      (_, i) => "inbox-stack-" + String(i + 6).padStart(2, "0"),
+    ),
+  );
+  assert.ok(
+    result.stacks
+      .slice(1)
+      .every(
+        (item) => item.name === "Published title" && item.publication === 2,
+      ),
+  );
+  revoke = true;
+  assert.equal((await list()).ok, false);
 });

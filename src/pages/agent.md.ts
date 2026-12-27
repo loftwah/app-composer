@@ -1,9 +1,10 @@
+import { projectMapInventory } from '../lib/project-map-inventory.ts';
 import type { APIRoute } from 'astro';
 import { agentSearchFrontmatter, publicAgentContentSignal } from '../lib/public-agent-search.mjs';
 import { composerOrigin, maestroPublicOrigin } from '../lib/public-pages.mjs';
 import { renderPrompt } from '../lib/prompt-library.ts';
 
-export const agentRequestVersion = '2026-12-07';
+export const agentRequestVersion = '2026-12-26';
 
 function markdown(searchOrigin: string) {
   const request = renderPrompt('assess').text;
@@ -11,7 +12,7 @@ function markdown(searchOrigin: string) {
 
 Version ${agentRequestVersion} · https://composer.loftwah.com/agent
 
-Maestro by Loftwah is the public name of App Composer.
+Maestro by Loftwah runs on the reusable App Composer platform. [Find a mini app](https://maestro.loftwah.com/apps) or [check its source and release owner](https://github.com/loftwah/app-composer/blob/main/docs/project-map.md#choose-the-work). Spin is a Maestro mini app released with App Composer.
 
 Give your existing coding agent this request in a fresh session in your project folder.
 The assessment is read-only. Nothing changes until the owner authorises it.
@@ -38,6 +39,18 @@ When the owner asks you to use an earlier decision:
 ## Search public documentation
 
 Send GET with the q parameter or HTTP QUERY with a plain-text body to ${searchOrigin}/.well-known/search. Use a few topic keywords. The endpoint returns public Markdown excerpts with source links. Open a canonical source before quoting it. If search is unavailable or finds no match, follow the public guides below. See the public experiment and working demo at https://composer.loftwah.com/articles/cloudflare-search-for-agents.
+
+## Find the mini app that owns a change
+
+Use Source to find the maintainer. For the code behind a live result, open the tree returned by the build check. For a mounted app, check the pinned commit against the live build before changing either copy. A repository link gives no permission to write.
+
+From an App Composer checkout run \`node --experimental-strip-types scripts/check-project-release.mjs showcase\`. Replace showcase with the map ID below. Source links follow the maintained branch. For Spin and Your Top Nine, open the package source under the observed release to see the shipped code. If the package cannot be verified, check the served commit before editing. Compare the installed build with the lock at the served Composer commit. A standalone release can move ahead independently. Repeat the affected task at each destination. Use fictional records only for Carry / forward.
+
+Mini app | Source | Delivery | Mounted revision | Map ID | Check the live build
+--- | --- | --- | --- | --- | ---
+${projectMapInventory.filter(app => app.role === 'mini-app').map(app =>
+  `[${app.name}](${app.site}) | [${app.sourceRepository}](${app.source}) | ${app.delivery === 'composer' ? 'App Composer' : app.mount ? 'Standalone and mounted' : 'Standalone'} | ${app.mount ? app.mount.path + ' ' + app.mount.revision : '—'} | ${app.id} | [${app.verification?.field}](${app.verification?.identity})${app.verification?.mountedIdentity ? ' · [mounted revision](' + app.verification.mountedIdentity + ')' : ''}`
+).join('\n')}
 
 ## Public starting points
 

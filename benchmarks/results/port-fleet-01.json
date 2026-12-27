@@ -1,0 +1,262 @@
+{
+  "source": "c62ea79f6734a78536d6dbe805295de123e16165",
+  "generatedAt": "2026-12-26T05:54:21.029Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 33,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 33
+  },
+  "suites": [
+    {
+      "id": "PORT-FLEET-01",
+      "name": "Port receipts, simulated queues and local workspace recovery",
+      "status": "pass",
+      "durationMs": 252,
+      "checks": [
+        {
+          "id": "container-per-thread-1",
+          "name": "container-per-thread · 1",
+          "status": "pass",
+          "detail": "Imported • 1/1 passed. Estimated USD 0.006845 per accepted seat. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "container-per-thread-10",
+          "name": "container-per-thread · 10",
+          "status": "pass",
+          "detail": "Imported • 5/10 passed. Estimated USD 0.009707 per accepted seat. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "isolate-agents-1",
+          "name": "isolate-agents · 1",
+          "status": "pass",
+          "detail": "Imported • 1/1 passed. Estimated USD 0.015088 per accepted seat. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "isolate-agents-10",
+          "name": "isolate-agents · 10",
+          "status": "pass",
+          "detail": "Imported • 2/10 passed. Estimated USD 0.014610 per accepted seat. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "pull-fleet-1",
+          "name": "pull-fleet · 1",
+          "status": "pass",
+          "detail": "Imported • 1/1 passed. Estimated USD 0.009095 per accepted seat. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "pull-fleet-10",
+          "name": "pull-fleet · 10",
+          "status": "pass",
+          "detail": "Imported • 9/10 passed. Estimated USD 0.015397 per accepted seat. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "shared-container-1",
+          "name": "shared-container · 1",
+          "status": "pass",
+          "detail": "Imported • 1/1 passed. Estimated USD 0.009905 per accepted seat. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "shared-container-10",
+          "name": "shared-container · 10",
+          "status": "pass",
+          "detail": "Imported • 3/10 passed. Estimated USD 0.023418 per accepted seat. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "tiered-fleet-1",
+          "name": "tiered-fleet · 1",
+          "status": "pass",
+          "detail": "Imported • 0/1 passed. No accepted seat to price. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "tiered-fleet-10",
+          "name": "tiered-fleet · 10",
+          "status": "pass",
+          "detail": "Imported • 1/10 passed. Estimated USD 0.050221 per accepted seat. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "tiered-pull-fleet-1",
+          "name": "tiered-pull-fleet · 1",
+          "status": "pass",
+          "detail": "Imported • 1/1 passed. Estimated USD 0.012602 per accepted seat. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "tiered-pull-fleet-10",
+          "name": "tiered-pull-fleet · 10",
+          "status": "pass",
+          "detail": "Imported • 10/10 passed. Estimated USD 0.013167 per accepted seat. Reported sweep clear.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "overlap",
+          "name": "Matching fleet records",
+          "status": "pass",
+          "detail": "Imported • Both reports contain the same ten-seat record. Count it once.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "tasks",
+          "name": "Matched tasks",
+          "status": "pass",
+          "detail": "Imported • Five tasks twice in each ten-seat group.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "commands",
+          "name": "Command totals",
+          "status": "pass",
+          "detail": "Imported • 73 isolate commands and 23 container commands.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "settlement",
+          "name": "Final queue and spend",
+          "status": "pass",
+          "detail": "Imported • No active or queued work or reserved USD. 281 unpriced orchestration turns leave the full cost unknown.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "escalation",
+          "name": "Separate Python run",
+          "status": "pass",
+          "detail": "Imported • Python returned 42 in a separate run with 93.123 container seconds.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "inventory",
+          "name": "Shape inventory",
+          "status": "pass",
+          "detail": "Imported • 26 shapes, 17 marked ready. Only one of 23 smoke files orders setup, smoke and teardown chronologically. Three have fleet evidence only.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "pin",
+          "name": "Import and article consistency",
+          "status": "pass",
+          "detail": "Local • The saved import matches the reviewed digest and reproduces all twelve article rows.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "reject-pass",
+          "name": "Misstated pass count",
+          "status": "pass",
+          "detail": "Local control • The valid row passed and its corrupted copy was rejected.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "reject-hidden",
+          "name": "Missing hidden test total",
+          "status": "pass",
+          "detail": "Local control • The valid row passed and its corrupted copy was rejected.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "reject-cost",
+          "name": "Negative projected cost",
+          "status": "pass",
+          "detail": "Local control • The valid row passed and its corrupted copy was rejected.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "reject-cleanup",
+          "name": "Leftover after sweep",
+          "status": "pass",
+          "detail": "Local control • The valid row passed and its corrupted copy was rejected.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "port-queue-isolation",
+          "name": "Duplicate and cross-tenant delivery",
+          "status": "pass",
+          "detail": "Two tenant keys, one cancelled, seven credits charged.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "port-queue-budget",
+          "name": "Retry admission and cost reconciliation",
+          "status": "pass",
+          "detail": "Six of fifteen credits spent. A ten-credit retry was refused. Corrupt receipts failed.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "port-queue-age",
+          "name": "Priority under continuing arrivals",
+          "status": "pass",
+          "detail": "The oldest low-priority job got the fifth slot.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "port-queue-restart",
+          "name": "SQLite checkpoint across two processes",
+          "status": "pass",
+          "detail": "A lost lease cost its full reserve. Two jobs finished after four attempts with zero held.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "port-fleet-dry",
+          "name": "Matched fleet dry runs",
+          "status": "pass",
+          "detail": "Twelve queue trials and 72 fleet simulations reconciled. No provider calls.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "exec-isolate",
+          "name": "Worker isolate",
+          "status": "pass",
+          "detail": "Locked workerd ran the stripped TypeScript task in /tmp with internet disabled. Created the manifest, renamed the binary and removed the old note.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "exec-node",
+          "name": "Local Node runner",
+          "status": "pass",
+          "detail": "Node tested the same TypeScript task. Output matched the Worker. No child or network permission. Reading the adjacent tenant was denied.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "exec-tools",
+          "name": "Independent binary reads",
+          "status": "pass",
+          "detail": "Network-denied Git and isolated Python read the 1,048,591-byte poster. Its Git object ID and SHA-256 matched independent Node calculations.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "exec-recovery",
+          "name": "Interrupted sync and restart",
+          "status": "pass",
+          "detail": "SQLite rolled back a partial sync. A retry and fresh Node process restored the exact file set and bytes. The other tenant retained its files.",
+          "module": "port-fleet-01"
+        },
+        {
+          "id": "exec-install",
+          "name": "Local keep and remove",
+          "status": "pass",
+          "detail": "Reopened a saved handoff by ID, removed it and reconciled the untouched second receipt. Temporary workspaces and both test receipts removed.",
+          "module": "port-fleet-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "PORT-FLEET-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "Awaiting a replay at the pinned source revision."
+    }
+  }
+}

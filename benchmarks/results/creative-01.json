@@ -1,0 +1,52 @@
+{
+  "source": "e7fc25689a1d694c5db4d0001ac3c8bc14a2261d",
+  "generatedAt": "2026-12-26T03:32:13.357Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 3,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 3
+  },
+  "suites": [
+    {
+      "id": "CREATIVE-01",
+      "name": "Two cuts, one brief",
+      "status": "pass",
+      "durationMs": 2,
+      "checks": [
+        {
+          "id": "pairs",
+          "name": "Check both revisions and each project handoff",
+          "status": "pass",
+          "detail": "Twelve core pairs and two follow-ups have distinct film and archive fingerprints. The measurement file records audio shared within each pair.",
+          "module": "creative-01"
+        },
+        {
+          "id": "faults",
+          "name": "Count missed faults and false alarms separately",
+          "status": "pass",
+          "detail": "Eight seeded faults raised flags. Eight clean controls raised none. A changed audio fingerprint can flag an offset but cannot diagnose its cause.",
+          "module": "creative-01"
+        },
+        {
+          "id": "scope",
+          "name": "Refuse missing cases and reused exports",
+          "status": "pass",
+          "detail": "An incomplete set and a duplicate export both fail. Craft and human acceptance are outside this replay.",
+          "module": "creative-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "CREATIVE-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "The measurement replay awaits the final archive checks."
+    }
+  }
+}

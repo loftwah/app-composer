@@ -10,6 +10,7 @@ export interface PackageView {
   cid: string;
   uri: string;
   profile?: Record<string, unknown> | null;
+  labels?: unknown;
   releaseHistoryComplete?: boolean;
 }
 
@@ -26,7 +27,40 @@ export interface ReleaseView {
 
 export interface Discovery {
   getPackage(input: { did: string; slug: string }): Promise<PackageView>;
-  getLatestRelease(input: { did: string; package: string }): Promise<ReleaseView>;
+  getLatestRelease(input: {
+    did: string;
+    package: string;
+  }): Promise<ReleaseView>;
+}
+
+// Legacy snapshots can omit listing labels. A new observation must distinguish
+// an explicit empty list from a failed read. Never re-date the old labels.
+function listingLabels(profile: PackageView) {
+  const labels = curatedPlugin.shape.profileLabels
+    .unwrap()
+    .parse(profile.labels);
+  const uri = `at://${profile.did}/com.emdashcms.experimental.package.profile/${profile.slug}`;
+  // The aggregator can include labels for earlier records at the same URI.
+  // A response containing only old CIDs does not describe this record.
+  const current = labels.filter(
+    (label) => label.cid === undefined || label.cid === profile.cid,
+  );
+  if (profile.uri !== uri || (labels.length && !current.length))
+    throw Error("Listing evidence unavailable");
+  const events = new Map<string, boolean>();
+  for (const label of current) {
+    const key = label.val + "/" + Date.parse(label.cts);
+    const active = !label.neg;
+    if (
+      label.src !== "did:web:labels.emdashcms.com" ||
+      label.uri !== uri ||
+      !label.val.trim() ||
+      (events.has(key) && events.get(key) !== active)
+    )
+      throw Error("Listing evidence unavailable");
+    events.set(key, active);
+  }
+  return current;
 }
 
 const extension = (
@@ -88,6 +122,7 @@ export async function refreshPluginTrust(
           handle: profile.handle ?? null,
           profileCid: profile.cid,
           profileUri: profile.uri,
+          profileLabels: listingLabels(profile),
           releaseCid: release.cid,
           releaseUri: release.uri,
           version: release.version,

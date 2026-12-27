@@ -1,3 +1,13 @@
+import "../styles/loading.css";
+import { withFinder } from "./admin-finder";
+import {
+  Eraser as EraserIcon,
+  History as HistoryIcon,
+  Plus as PlusIcon,
+  RefreshCw as RefreshCwIcon,
+  Trash2 as Trash2Icon,
+  Undo2 as Undo2Icon,
+} from "lucide-react";
 import { FollowingReviewPage } from "./following-review";
 import { followingReview } from "../lib/private-social-review";
 import { Button } from "@cloudflare/kumo";
@@ -161,14 +171,16 @@ function DesignComparison({ decision, selected, choose, pending }: {
   );
   const candidate = alternatives.find((option) => option.id === candidateId);
   if (!baseline?.capture || !candidate?.capture) return null;
+  const paired = alternatives.length === 1;
 
   return (
     <section
       className="decision-comparison"
+      data-paired={paired || undefined}
       aria-labelledby="decision-comparison-title"
     >
       <h3 id="decision-comparison-title">Compare designs</h3>
-      <label className="decision-comparison-picker">
+      {!paired && <label className="decision-comparison-picker">
         Alternative
         <select
           value={candidateId}
@@ -180,7 +192,7 @@ function DesignComparison({ decision, selected, choose, pending }: {
             </option>
           ))}
         </select>
-      </label>
+      </label>}
       <div className="decision-comparison-pair">
         {[baseline, candidate].map((option) => {
           if (!option.capture) return null;
@@ -203,7 +215,7 @@ function DesignComparison({ decision, selected, choose, pending }: {
           );
         })}
       </div>
-      {decision.maxSelections === 1 && (
+      {!paired && decision.maxSelections === 1 && (
         <button
           type="button"
           className="decision-capture-choice"
@@ -357,7 +369,7 @@ function QuestionIndex({
           </select>
         </label>
         {filtering && (
-          <button type="button" onClick={() => setFilters(emptyQuestionFilters)}>Clear filters</button>
+          <button type="button" onClick={() => setFilters(emptyQuestionFilters)}><EraserIcon size={16} aria-hidden="true" /> Clear filters</button>
         )}
       </div>
       {filtering && (
@@ -1021,12 +1033,12 @@ function DecisionForm({
             <div className="decision-choice-tools">
               {shownChoices.length > 0 && (!focusedReview || !single) && (
                 <button type="button" onClick={() => { setChoiceEdited(true); setSelected([]); }}>
-                  Clear choices
+                  <EraserIcon size={16} aria-hidden="true" /> Clear choices
                 </button>
               )}
               {isDirty && (
                 <button type="button" onClick={() => restore(response)}>
-                  Undo changes
+                  <Undo2Icon size={16} aria-hidden="true" /> Undo changes
                 </button>
               )}
             </div>
@@ -1162,7 +1174,7 @@ function DecisionForm({
                     type="button"
                     onClick={() => setImage(response?.image ? null : undefined)}
                   >
-                    Remove from this response
+                    <Trash2Icon size={16} aria-hidden="true" /> Remove from this response
                   </button>
                 </p>
               )}
@@ -1192,13 +1204,13 @@ function DecisionForm({
                       setMedia(media.filter((_, offset) => index !== offset))
                     }
                   >
-                    Remove
+                    <Trash2Icon size={16} aria-hidden="true" /> Remove
                   </button>
                 </div>
               ))}
               {media.length < 4 && (
                 <button type="button" onClick={() => setMedia([...media, ""])}>
-                  Add a media link
+                  <PlusIcon size={16} aria-hidden="true" /> Add a media link
                 </button>
               )}
             </div>
@@ -1212,7 +1224,7 @@ function DecisionForm({
             </p>
             <DecisionResponseContent decision={decision} response={conflict} />
             <button type="button" onClick={() => restore(conflict)}>
-              Use saved response
+              <HistoryIcon size={16} aria-hidden="true" /> Use saved response
             </button>
           </div>
         )}
@@ -1623,7 +1635,7 @@ function DecisionsPage({ search }: { search: string }) {
       </p>
       {!research && !showingPriorities && (
         <div aria-busy={loading}>
-          {loading && <p role="status">Loading question…</p>}
+          {loading && <p role="status" data-skeleton="detail">Loading question…</p>}
           {!loading && loadError && (
             <div className="decision-error" role="alert">
               <p>{loadError}</p>
@@ -1631,7 +1643,7 @@ function DecisionsPage({ search }: { search: string }) {
                 type="button"
                 onClick={() => setAttempt((value) => value + 1)}
               >
-                Retry
+                <RefreshCwIcon size={16} aria-hidden="true" /> Retry
               </button>
               <button type="button" onClick={() => void go(overview)}>
                 Review questions
@@ -1755,10 +1767,10 @@ function SavedDecisionRevision({ id, revision }: { id: string | null; revision: 
             <button type="button" onClick={() => {
               setError("");
               setAttempt((value) => value + 1);
-            }}>Retry</button>
+            }}><RefreshCwIcon size={16} aria-hidden="true" /> Retry</button>
           </div>
         ) : !result ? (
-          <p role="status">Loading saved response…</p>
+          <p role="status" data-skeleton="detail">Loading saved response…</p>
         ) : (
           <>
             <h2>{result.decision.reviewCopy?.title ?? result.decision.question}</h2>
@@ -1792,4 +1804,4 @@ function DecisionReviewPage() {
   return <SavedDecisionRevision key={`${id}:${revision}`} id={id} revision={revision} />;
 }
 
-export const pages: PluginAdminExports["pages"] = { "/review": DecisionReviewPage, "/following": FollowingReviewPage };
+export const pages: PluginAdminExports["pages"] = withFinder({ "/review": DecisionReviewPage, "/following": FollowingReviewPage });

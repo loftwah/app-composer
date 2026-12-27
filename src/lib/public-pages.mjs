@@ -1,20 +1,21 @@
 // These are the deliberately indexable Composer pages. Mounted apps and private
 // routes keep their own routing and publication policies.
 export const publicPagePaths = Object.freeze([
-  '/', '/tour', '/learn', '/articles', '/articles/maestro-tour', '/articles/depot-agent-feedback-loop', '/articles/depot-field-guide', '/articles/why-we-built-spin', '/articles/cloudflare-search-for-agents', '/articles/one-call-many-reads', '/benchmarks/tool-call-race', '/benchmarks/tool-call-race/six-packs', '/articles/rebuild-a-tiny-film', '/articles/why-databases-rewrite-data', '/articles/nanochat-pufferfish', '/articles/picking-release-art', '/articles/workers-ai-to-original', '/ready', '/ready/guide', '/setup', '/prompts', '/agent', '/agent.md', '/resources', '/resources/change', '/resources/incident', '/resources/pipeline', '/resources/hook', '/resources/operating-kit', '/init', '/init/content', '/init/launch-kit',
+  '/', '/tour', '/learn', '/articles', '/articles/first-build-brief', '/share/first-build-brief', '/share/tide-pool', '/articles/agent-and-app', '/articles/paperwork-offline', '/articles/one-postcard-two-apps', '/articles/port-fleet', '/articles/protektahz-live', '/articles/loftwah-pro-bodyboarding', '/articles/raz', '/articles/developer-advocate-2027', '/articles/maestro-tour', '/articles/depot-agent-feedback-loop', '/articles/depot-field-guide', '/articles/why-we-built-spin', '/articles/cloudflare-search-for-agents', '/articles/one-call-many-reads', '/benchmarks/tool-call-race', '/benchmarks/tool-call-race/six-packs', '/articles/rebuild-a-tiny-film', '/articles/why-databases-rewrite-data', '/articles/nanochat-pufferfish', '/articles/picking-release-art', '/articles/workers-ai-to-original', '/ready', '/ready/guide', '/setup', '/prompts', '/agent', '/agent.md', '/resources', '/resources/change', '/resources/incident', '/resources/pipeline', '/resources/hook', '/resources/operating-kit', '/init', '/init/content', '/init/launch-kit',
   '/roles', '/roles/service-owner', '/roles/programmer', '/roles/architect', '/roles/devops', '/roles/security', '/roles/qa',
   '/diagrams', '/discover', '/ecosystem', '/ecosystem/interview', '/for/creator', '/for/small-business', '/for/developer', '/for/designer', '/for/wordpress', '/for/shopify', '/for/platform-team', '/for/media-producer', '/for/marketer', '/for/app-operator',
   '/jobs/profile', '/jobs/enquiries', '/jobs/first-app', '/jobs/branding', '/jobs/diagram', '/jobs/pdf', '/jobs/inspect', '/jobs/produce', '/jobs/publish', '/jobs/operate',
-  '/explore', '/demo', '/demo/screening-room', '/demo/connected-apps', '/benchmarks', '/blueprints', '/projects', '/games', '/games/rapper-tycoon', '/docs', '/docs/how-it-works', '/architecture', '/guide',
+  '/explore', '/demo', '/demo/screening-room', '/demo/connected-apps', '/benchmarks', '/blueprints', '/projects', '/play', '/games', '/games/rapper-tycoon', '/docs', '/docs/how-it-works', '/architecture', '/guide',
   '/tinnitus-lab/', '/tinnitus-lab/care/', '/tinnitus-lab/demo/', '/tinnitus-lab/clinic/', '/tinnitus-lab/night/', '/tinnitus-lab/hearing-replay/',
   '/tinnitus-lab/answers/', '/tinnitus-lab/practice/', '/tinnitus-lab/studio/', '/tinnitus-lab/watch/', '/articles/tinnitus-lab',
   '/doom-edge', '/catalogue', '/apps', '/activity', '/activity/portfolio/room', '/review', '/privacy', '/release', '/capabilities',
-  '/extension', '/state', '/php2shell', '/studio', '/studio/published', '/share', '/share/authorship-research', '/share/maestro-tour', '/share/workflow-replay', '/share/project-map', '/share/spin', '/share/who-keeps-the-map', '/share/who-keeps-the-map/replay',
+  '/extension', '/state', '/php2shell', '/studio', '/studio/published', '/share', '/share/authorship-research', '/share/maestro-tour', '/share/workflow-replay', '/share/noticeboard-release', '/share/storage-pages-and-runs', '/share/project-map', '/share/spin', '/share/who-keeps-the-map', '/share/broadcast-kit', '/share/who-keeps-the-map/replay',
   '/share/sites', '/share/sites/ruth-vale', '/share/sites/ruth-vale/the-thursday-edit', '/share/experiences/pick-a-door', '/top-nine', '/share/experiences/tech-bingo', '/share/experiences/computer-club', '/demo/examples', '/demo/examples/animate-01', '/demo/examples/tool-call-race', '/demo/examples/signal-and-type', '/demo/examples/print-shop', '/manage', '/building', '/effect',
   '/cloudflare', '/pitch', '/pitch/vision', '/pitch/briefing', '/pitch/briefing/film',
-  '/launch-kit', '/paperwork', '/init/paperwork', '/platform', '/platform/demo', '/plugin-trust', '/incident-replay', '/migration-example',
+  '/launch-kit', '/paperwork', '/init/paperwork', '/platform', '/platform/demo', '/plugin-trust', '/incident-replay', '/migration-example', '/wordpress-plugins',
   '/media-studio', '/media-studio/films', '/media-studio/tutorial', '/media-studio/direct', '/launcher',
-  '/widgets', '/opportunities', '/talk-to-loftwah', '/articles/i-gave-my-ai-voice-a-job',
+  '/talk-to-loftwah', '/articles/i-gave-my-ai-voice-a-job',
+  '/widgets', '/opportunities', '/maestro-academy/',
 ]);
 
 // The named-edition return handoff is deliberately narrower than the indexable
@@ -32,7 +33,7 @@ export const builderStaticPaths = Object.freeze(['/launch-kit/example/']);
 
 export const composerOrigin = 'https://composer.loftwah.com';
 export const maestroPublicOrigin = 'https://maestro.loftwah.com';
-const maestroFrontDoor = new Set(['/', '/tour', '/discover', '/projects', '/docs', '/docs/how-it-works']);
+const maestroFrontDoor = new Set(['/', '/tour', '/discover', '/projects', '/docs', '/docs/how-it-works', '/maestro-academy/']);
 const paths = new Set([...publicPagePaths, "/share/experiences/top-nine"]);
 
 const renamedPages = new Map([
@@ -63,6 +64,18 @@ export function maestroFrontDoorRedirect(request, signedIn, productionOrigin) {
       !['GET', 'HEAD'].includes(request.method) || !maestroFrontDoor.has(url.pathname)) return null;
   url.hostname = new URL(maestroPublicOrigin).hostname;
   return new Response(null, {status: 302, headers: {Location: url.href, 'Cache-Control': 'no-store'}});
+}
+
+const archivedAcademyPath = /^\/(?:depot-academy|loftwah-academy)(?:\/(?:index|paths|library|workshops|resilience-lab|linkarooie|workbench)(?:\.html)?)?\/?$/;
+
+export function academyRedirect(request) {
+  const url = new URL(request.url);
+  if (![composerOrigin, maestroPublicOrigin].includes(url.origin) ||
+      !['GET', 'HEAD'].includes(request.method) || !archivedAcademyPath.test(url.pathname)) return null;
+  return new Response(null, {
+    status: 308,
+    headers: { Location: maestroPublicOrigin + '/maestro-academy/#', 'Cache-Control': 'no-store' },
+  });
 }
 
 export function publicPageRedirect(request) {

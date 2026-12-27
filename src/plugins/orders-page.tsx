@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import {
@@ -219,7 +220,7 @@ export function Orders({ search }: { search: string }) {
           Refresh
         </button>
       </div>
-      <p className="or-scope">
+      <p className="or-scope" data-skeleton={!snapshot && !error ? "rows" : undefined}>
         {snapshot ? (
           <>
             Workspace <strong>{snapshot.workspace.name}</strong> ·{" "}
@@ -227,7 +228,7 @@ export function Orders({ search }: { search: string }) {
             <strong>{snapshot.installation.environment}</strong>
           </>
         ) : (
-          "Confirming the selected workspace…"
+          !error && "Confirming the selected workspace…"
         )}
       </p>
       {error && (

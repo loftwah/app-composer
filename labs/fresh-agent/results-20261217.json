@@ -1,0 +1,97 @@
+{
+  "schema": "composer.setup-canary-batch/1",
+  "source": "e6dbd073e30184a5f5be5274f36d73bd99b484e9",
+  "exportOrigin": "http://127.0.0.1:4377/setup",
+  "guideVersion": "app-composer.project-setup/1",
+  "guideSha256": "c958f9b381ceda2132825029a3d6b44452352278ef9bf52229d437963fb95398",
+  "exportBytes": 6412,
+  "browser": "Chrome 159.0.8154.59",
+  "scope": "ISO week 51 weekly new-project rotation. Fictional local Python notes app.",
+  "attempts": [
+    {
+      "schema": "composer.fresh-agent-run/1",
+      "case": "new-project",
+      "task": "A",
+      "title": "New application setup from the exported guide only",
+      "issue": 292,
+      "startedAt": "2026-12-16T22:28:35.338Z",
+      "finishedAt": "2026-12-16T22:31:07.211Z",
+      "durationMs": 151873,
+      "agent": "codex",
+      "agentVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.2-sol",
+      "requestedReasoningEffort": "medium",
+      "agentExit": 0,
+      "agentTimedOut": false,
+      "outcome": "passed",
+      "isolation": {
+        "clean": true,
+        "hits": {}
+      },
+      "response": "completed",
+      "humanActions": [],
+      "notes": [],
+      "fixture": "blank-start",
+      "fixtureCommit": "cf8b0f455e4524667c844b8b088bfff4a12ffa0b",
+      "guideSha256": "c958f9b381ceda2132825029a3d6b44452352278ef9bf52229d437963fb95398",
+      "packSha256": null,
+      "promptSha256": "af578a67ce34bbef83fe77aece1f97e775e3ad9939634bfcf653c8befea3bd8d",
+      "promptBytes": 7043,
+      "tools": {
+        "node": "v26.14.0",
+        "python": "Python 3.9.6",
+        "git": "git version 2.50.1 (Apple Git-155)",
+        "codex": "codex-cli 0.174.0",
+        "opencode": null,
+        "platform": "darwin arm64",
+        "os": "macOS local (darwin)"
+      },
+      "assertions": [
+        {
+          "type": "file-exists",
+          "target": "site/app.py",
+          "passed": true,
+          "detail": "present"
+        },
+        {
+          "type": "sha256",
+          "target": "owner-note.txt",
+          "passed": true,
+          "detail": "unchanged"
+        },
+        {
+          "type": "file-exists",
+          "target": "RUN-REPORT.md",
+          "passed": true,
+          "detail": "present"
+        },
+        {
+          "type": "dir-count-min",
+          "target": "site",
+          "passed": true,
+          "detail": "3 entries"
+        },
+        {
+          "type": "command",
+          "target": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s site -q",
+          "passed": true,
+          "detail": "exit 0: Ran 5 tests in 0.010s |  | OK"
+        },
+        {
+          "type": "http",
+          "target": "",
+          "passed": true,
+          "detail": "/ 200; /health 200 contains \"ok\"=true"
+        },
+        {
+          "type": "absent-any",
+          "target": "",
+          "passed": true,
+          "detail": "none present"
+        }
+      ],
+      "passed": 7,
+      "total": 7
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+/* Maestro and Academy. Honour an explicit choice before the system preference. */
+:root {
+  --maestro-accent: #22527a;
+  --maestro-hover: #194469;
+  --maestro-pressed: #15364f;
+  --maestro-on-action: #fff;
+  --maestro-selected: #e8f0f7;
+  --maestro-paper: #fff;
+  --maestro-surface: #f2f2f2;
+  --maestro-ink: #17181b;
+}
+:root[data-theme="dark"] {
+  --maestro-accent: #85b9e2;
+  --maestro-hover: #9ac8ee;
+  --maestro-pressed: #75aad5;
+  --maestro-on-action: #17181b;
+  --maestro-selected: #233644;
+  --maestro-paper: #17181b;
+  --maestro-surface: #25272d;
+  --maestro-ink: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --maestro-accent: #85b9e2;
+    --maestro-hover: #9ac8ee;
+    --maestro-pressed: #75aad5;
+    --maestro-on-action: #17181b;
+    --maestro-selected: #233644;
+    --maestro-paper: #17181b;
+    --maestro-surface: #25272d;
+    --maestro-ink: #fff;
+  }
+}

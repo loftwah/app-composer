@@ -1,0 +1,21 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ReleaseCoverage from "../../../components/ReleaseCoverage.astro";
+import paths,{coverage} from "virtual:share-web-files";
+import {releaseArtwork} from "../../../lib/share-catalogue-asset.ts";
+import {publishedMedia} from "../../../lib/share-library.ts";
+import {releaseCoverage} from "../../../lib/share-coverage.ts";
+import {watchReleasePaths} from "../../media-studio/watch/[name].ts";
+
+const headers = {"Cache-Control":"private, no-store","Vary":"Cookie","X-Robots-Tag":"noindex"};
+if (Astro.locals.user?.role !== 50) return new Response("Not found", {status:404,headers});
+for(const [key,value] of Object.entries(headers)) Astro.response.headers.set(key,value);
+const art=releaseArtwork();
+const rows=releaseCoverage(paths,coverage,watchReleasePaths,art,publishedMedia(art,[]));
+if(Astro.url.searchParams.get("download")==="1") {
+  return Response.json({revision:coverage.revision,rows},{headers:{...headers,"Content-Disposition":'attachment; filename="maestro-release-'+coverage.revision.slice(0,12)+'.json"'}});
+}
+---
+<Base title="Release files · Maestro Share" description="Check the files in the current Maestro release." noindex>
+  <ReleaseCoverage rows={rows} revision={coverage.revision}/>
+</Base>

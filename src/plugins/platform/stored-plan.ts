@@ -50,6 +50,9 @@ const storedSpec = z
         approval: z.literal("verification-required"),
       })
       .strict(),
+    // Plans saved before delivery profiles had no delivery field. This
+    // recipe only generates local plans without a remote runner.
+    delivery: z.object({ profile: z.literal("local"), runner: z.literal("") }).strict().optional(),
     updates: z.literal("validated-manual"),
     decisions: z.object({}).strict(),
   })

@@ -1,0 +1,109 @@
+---
+import {xTemplate} from '../lib/x-campaign-review';
+const {link}=Astro.props as {link:string};
+---
+<div data-x-review data-link={link}>
+  <details>
+    <summary>What’s free on X?</summary>
+    <p>Sharing here costs US$0 in X API fees. <a href="https://docs.x.com/x-for-websites/post-button/guides/web-intent" rel="noreferrer" data-astro-prefetch="false">X opens the text</a> for review. Attach photos or video yourself. For audio, share a link or make a video.</p>
+    <p>API posting could send a link without opening X. It’s off here. The limit is zero requests and US$0. No automatic top-ups, background reads or retries.</p>
+    <label hidden data-x-volume>Link posts in 30 days
+      <input type="number" min="0" step="1" max="9999" value="10" inputmode="numeric" autocomplete="off" />
+    </label>
+    <p role="status" data-x-quote></p>
+    <p class="small">Example based on <a href="https://docs.x.com/x-api/getting-started/pricing" rel="noreferrer" data-astro-prefetch="false">X prices on 20 December 2026</a>. Each linked post costs US$0.20 via POST /2/tweets. Uploads and readback are excluded. Check the current rate, app approval, permissions and credit before considering API access.</p>
+    <label hidden data-x-other>Already tried another tool?
+      <select autocomplete="off">
+        <option value="">Choose a problem</option>
+        <option value="unknown">Unsure if it posted</option>
+        <option value="timeout">Timed out</option>
+        <option value="budget">Over budget</option>
+        <option value="credit">No credits</option>
+        <option value="401">Sign-in failed (401)</option>
+        <option value="403">Access denied (403)</option>
+        <option value="429">Rate limited (429)</option>
+        <option value="review">Waiting for app review</option>
+        <option value="expired">Connection expired</option>
+      </select>
+    </label>
+    <p role="status" data-x-advice></p>
+  </details>
+  <details data-x-counts hidden>
+    <summary>Check campaign traffic</summary>
+    <p>Match daily totals from your own analytics to the tags in this link. A click and a page load are separate events. The X tag tells you where the link was intended to go. It can’t prove who shared it or how many impressions it earned.</p>
+    <a download="campaign-totals.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(xTemplate(link))}>Download the CSV template</a>
+    <p>Replace the dates and counts. Use UTC dates and remove rows you didn’t measure. Leave out personal details. The file stays on this device. Each import replaces the previous totals.</p>
+    <label>Open daily totals <input type="file" accept=".csv,text/csv" autocomplete="off" /></label>
+    <p role="status" data-x-report></p>
+    <button type="button" class="secondary" data-x-clear hidden>Clear totals</button>
+  </details>
+</div>
+<script>
+  import {xAdvice,xEstimate,xTotals} from '../lib/x-campaign-review';
+  const review=document.querySelector<HTMLElement>('[data-x-review]');
+  if(review){
+    const quote=review.querySelector<HTMLElement>('[data-x-quote]')!;
+    const volume=review.querySelector<HTMLInputElement>('[data-x-volume] input')!;
+    volume.parentElement!.hidden=false;
+    volume.oninput=()=>{
+      const estimate=xEstimate(volume.value);
+      quote.textContent=estimate?'Example API cost US$'+estimate.exampleUSD+'. Manual sharing here stays free.':'Enter a whole number from 0 to 9,999.';
+    };
+    volume.dispatchEvent(new Event('input'));
+    const advice=review.querySelector<HTMLElement>('[data-x-advice]')!;
+    const other=review.querySelector<HTMLSelectElement>('[data-x-other] select')!;
+    const hold=document.querySelector<HTMLButtonElement>('[data-x-checked]')!;
+    other.parentElement!.hidden=false;
+    other.onchange=()=>{
+      const response=xAdvice(other.value);
+      advice.textContent=other.value?response.message:'';
+      if(other.value && response.checkFirst)hold.hidden=false;
+    };
+    hold.onclick=()=>{
+      hold.hidden=true;
+      other.value='';
+      advice.textContent='';
+      document.querySelector<HTMLAnchorElement>('[data-x-draft]')?.focus();
+    };
+    const panel=review.querySelector<HTMLDetailsElement>('[data-x-counts]')!;
+    const input=panel.querySelector<HTMLInputElement>('input')!;
+    const report=panel.querySelector<HTMLElement>('[data-x-report]')!;
+    const clear=panel.querySelector<HTMLButtonElement>('button')!;
+    panel.hidden=false;
+    let sequence=0;
+    clear.onclick=()=>{
+      sequence++;
+      input.value='';
+      report.textContent='';
+      clear.hidden=true;
+      input.focus();
+    };
+    input.onchange=async()=>{
+      const file=input.files?.[0];
+      const attempt=++sequence;
+      clear.hidden=!file;
+      report.textContent='';
+      if(!file)return;
+      if(file.size>131072){report.textContent='Choose a CSV file up to 128 KiB.';return}
+      try{
+        const text=await file.text();
+        if(attempt!==sequence)return;
+        const result=xTotals(review.dataset.link!,text);
+        report.textContent='Your file covers '+result.days+' UTC day'+(result.days===1?'':'s')+' ('+result.from+' to '+result.through+'). Clicks '+(result.click??'unknown')+' · Page loads '+(result.landing??'unknown')+'.';
+      }catch(error){
+        if(attempt!==sequence)return;
+        report.textContent=error instanceof Error && /^(Check row|Use the template)/.test(error.message)?error.message:'Could not read this CSV. Try the template.';
+      }
+    };
+  }
+</script>
+<style>
+  summary{padding-block:.75rem;font-weight:650;cursor:pointer}
+  label{display:block;margin:1rem 0}
+  [hidden]{display:none}
+  input,select{display:block;box-sizing:border-box;max-width:100%;width:100%;font-size:1rem;margin:.5rem 0;min-height:44px}
+  input[type=number]{max-width:10rem}
+  p{overflow-wrap:anywhere}
+  p:empty{display:none}
+  [role=status]{font-weight:600}
+</style>

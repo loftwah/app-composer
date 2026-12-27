@@ -7,6 +7,7 @@ import {
   membership,
   requireCapability,
   publicStack,
+  workspacePublications,
   StackError,
 } from "./stacks.mjs";
 import { resourceConnection, type ResourceRuntime } from "./resource-client.ts";
@@ -311,58 +312,35 @@ export async function manageEnquiries(ctx: Context, runtime: EnquiryRuntime) {
     const workspace = await resolveWorkspace(db, user, input.workspace ?? null);
     requireCapability(workspace.role, "read");
     if (input.action === "list") {
-      const rows = await db
-        .prepare(
-          "SELECT id,configuration_json,state FROM creator_app_resources WHERE workspace_id=? AND app='guestbook' ORDER BY created_at,id LIMIT 32",
-        )
-        .bind(workspace.id)
-        .all<{
-          id: string;
-          configuration_json: string | null;
-          state: string;
-        }>();
-      const stacks = await db
-        .prepare(
-          "SELECT id,slug,name,published_revision,published_json FROM creator_stacks WHERE workspace_id=? AND status='published' AND published_json IS NOT NULL ORDER BY updated_at DESC,id LIMIT 50",
-        )
-        .bind(workspace.id)
-        .all<{
-          id: string;
-          slug: string;
-          name: string;
-          published_revision: number;
-          published_json: string;
-        }>();
-      const stackOptions = (
-        await Promise.all(
-          stacks.results.map(async (row) => {
-            const current = await publicStack(db, row.slug);
-            if (
-              !current ||
-              current.id !== row.id ||
-              current.revision !== row.published_revision
-            )
-              return null;
-            return {
-              id: row.id,
-              slug: row.slug,
-              name: current.name,
-              publication: row.published_revision,
-              instances: current.document.instances
-                .filter(
-                  (item) =>
-                    item.app === "guestbook" && item.visible && item.resource,
-                )
-                .map((item) => ({
-                  id: item.id,
-                  label: item.label,
-                  resource: item.resource!.id,
-                  configuration: item.resource!.configurationRevision,
-                })),
-            };
-          }),
-        )
-      ).filter((row) => row !== null);
+      const [rows, stacks] = await Promise.all([
+        db
+          .prepare(
+            "SELECT id,configuration_json,state FROM creator_app_resources WHERE workspace_id=? AND app='guestbook' ORDER BY created_at,id LIMIT 32",
+          )
+          .bind(workspace.id)
+          .all<{
+            id: string;
+            configuration_json: string | null;
+            state: string;
+          }>(),
+        workspacePublications(db, workspace.id),
+      ]);
+      const stackOptions = stacks.map((current) => ({
+        id: current.id,
+        slug: current.slug,
+        name: current.name,
+        publication: current.revision,
+        instances: current.document.instances
+          .filter(
+            (item) => item.app === "guestbook" && item.visible && item.resource,
+          )
+          .map((item) => ({
+            id: item.id,
+            label: item.label,
+            resource: item.resource!.id,
+            configuration: item.resource!.configurationRevision,
+          })),
+      }));
       requireCapability(await membership(db, workspace.id, user.id), "read");
       return {
         ok: true as const,
@@ -421,6 +399,7 @@ export async function manageEnquiries(ctx: Context, runtime: EnquiryRuntime) {
         throw Error("The app returned another source.");
       for (const item of reply.items)
         if (
+          item.reply ||
           item.provenance.resource !== resource.id ||
           item.provenance.configuration !== item.configuration_revision
         )
@@ -441,6 +420,7 @@ export async function manageEnquiries(ctx: Context, runtime: EnquiryRuntime) {
         throw Error("The app returned another source.");
       for (const item of reply.items)
         if (
+          item.reply ||
           item.provenance.resource !== resource.id ||
           item.provenance.configuration !== item.configuration_revision
         )
@@ -619,6 +599,7 @@ export async function manageEnquiries(ctx: Context, runtime: EnquiryRuntime) {
         action: "configure",
         scope: appScope(scope),
         enabled: input.enabled,
+        ...(input.formVersion === 2 ? { formVersion: 2 } : {}),
         expectedVersion: input.expectedVersion,
         expectedScopeRevision: input.expectedScopeRevision,
         operation: input.operation,
@@ -670,6 +651,7 @@ export async function manageEnquiries(ctx: Context, runtime: EnquiryRuntime) {
         !result.scope ||
         result.item ||
         result.scope.enabled !== input.enabled ||
+        result.scope.formVersion !== input.formVersion ||
         result.scope.revision !== input.expectedScopeRevision + 1 ||
         JSON.stringify(appScope(result.scope.provenance)) !==
           JSON.stringify(command.scope)

@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+
+const engines = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const browser = await engines[process.argv[3] ?? 'chromium'].launch();
+try {
+  await Promise.all([320, 390, 430, 768, 1024, 1440].map(async width => {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width < 768 });
+    page.setDefaultTimeout(9000);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: {
+        async writeText(value) {
+          if (window.denyCopy) throw new Error('Clipboard unavailable');
+          window.lastCopy = value;
+        },
+      } });
+    });
+    await page.goto(process.argv[2] ?? 'https://maestro.loftwah.com/', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('[data-home-starter-copy]:visible');
+    await page.evaluate(() => document.fonts.ready);
+    const prompt = page.locator('[data-home-starter-text]');
+    const copy = page.locator('[data-home-starter-copy]');
+    const reset = page.locator('[data-home-starter-reset]');
+    const original = await prompt.inputValue();
+    const custom = original + '\n\nBuild a roster for our film club.';
+    await prompt.fill(custom);
+    const examples = page.locator('[data-example-prompt]');
+    const height = await prompt.evaluate(el => el.offsetHeight);
+    await examples.nth(1).click();
+    assert.match(await prompt.inputValue(), /noticeboard/);
+    await prompt.fill("My club");
+    await examples.nth(2).click();
+    assert.match(await prompt.inputValue(), /author filter/);
+    assert.equal(await prompt.evaluate(el => el.offsetHeight), height);
+    await examples.nth(1).click();
+    assert.equal(await prompt.inputValue(), "My club");
+    await examples.first().click();
+    assert.equal(await prompt.inputValue(), custom);
+    await copy.click();
+    assert.equal(await page.evaluate(() => window.lastCopy), custom);
+    await reset.click();
+    assert.equal(await prompt.inputValue(), original);
+    await reset.click();
+    assert.equal(await prompt.inputValue(), custom);
+    await prompt.fill('  ');
+    assert.equal(await copy.isDisabled(), true);
+    await prompt.fill(custom);
+    await page.evaluate(() => { window.denyCopy = true; });
+    await copy.click();
+    await page.waitForFunction(() => document.activeElement.selectionEnd === document.activeElement.value?.length &&
+      document.activeElement.selectionStart === 0);
+    assert.equal(await prompt.inputValue(), custom);
+    const keep = page.locator('[data-keep-starters]');
+    assert.equal(await keep.isChecked(), false);
+    await keep.check();
+    await examples.nth(1).click();
+    await reset.click();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await copy.waitFor();
+    assert.equal(await keep.isChecked(), true);
+    assert.equal(await examples.nth(1).getAttribute('aria-pressed'), 'true');
+    await reset.click();
+    assert.equal(await prompt.inputValue(), 'My club');
+    await examples.first().click();
+    assert.equal(await prompt.inputValue(), custom);
+    await keep.uncheck();
+    assert.equal(await prompt.inputValue(), custom);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await copy.waitFor();
+    assert.equal(await prompt.inputValue(), original);
+    assert.equal(await keep.isChecked(), false);
+    const menu = page.locator('.site-menu summary');
+    await menu.click();
+    const links = await page.locator('.site-menu-panel a:visible').evaluateAll(items =>
+      items.map(item => ({ title: item.textContent.trim(), height: item.offsetHeight })));
+    assert.equal(new Set(links.map(item => item.title)).size, links.length);
+    assert(links.every(item => item.height >= 44));
+    await page.keyboard.press('Escape');
+    assert(await menu.evaluate(item => item === document.activeElement));
+    if (width < 761) {
+      const group = page.locator('.home-resource-index details').first();
+      assert.equal(await group.evaluate(item => item.open), false);
+      await group.locator('summary').click();
+      assert(await group.locator('a').first().isVisible());
+    }
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    console.log(width, links.length, 'menu links, exact copy, reset, undo, empty and denied clipboard passed');
+  }));
+} finally {
+  await browser.close();
+}

@@ -233,7 +233,7 @@ test("linked publication paths fail closed", (t) => {
 });
 test("normal build cannot bypass final output guard", () => {
   const pkg = JSON.parse(readFileSync(resolve("package.json")));
-  assert.match(pkg.scripts.build, /&& node scripts\/check-publication\.mjs$/);
+  assert.match(pkg.scripts.build, /&& node scripts\/check-publication\.mjs \.cloudflare\/output\/v1$/);
 });
 test("normal guard rejects a tracked credential source file and passes clean tracked source", (t) => {
   const f = fixture(t);
@@ -413,4 +413,97 @@ test("rejects trailing compressed payload hidden inside a ZIP packed member", (t
   directory.writeUInt32LE(start + tail.length, directory.length - 6);
   f.put("dist/tail.zip", Buffer.concat([local, tail, directory]));
   assert.equal(f.scan().ok, false);
+});
+
+test("parallel inspection keeps every file, archive member and refusal", async t => {
+  const { scanParallel } = await import("../scripts/lib/publication-secrets.mjs");
+  const { root, put, scan } = fixture(t);
+  put("dist/download.tgz", tar("nested.tgz", tar("note.txt", canary)));
+  put("dist/broken.zip", "not a zip");
+  put("dist/.env", canary);
+  put("dist/tiny", "");
+  symlinkSync("index.html", join(root, "dist/link"));
+  const parallel = await scanParallel({ roots: [join(root, "dist")], values: [canary] });
+  const serial = scan();
+  assert.equal(serial.ok, false);
+  assert.equal(serial.members, 2);
+  for (const r of [parallel, serial]) r.findings.sort((a,b) => a.path.localeCompare(b.path));
+  assert.deepEqual(parallel, serial);
+  assert.equal(JSON.stringify(parallel).includes(canary), false);
+});
+
+test("publication probes overlap in small batches and retain failures", async () => {
+  let active = 0, peak = 0;
+  const seen = [];
+  const result = await auditPublication("https://fixture.example.test", {
+    values: [canary],
+    fetcher: async ({ pathname }) => {
+      seen.push(pathname);
+      peak = Math.max(peak, ++active);
+      await Promise.resolve();
+      active--;
+      if (pathname === "/.env.local") throw Error("offline");
+      if (pathname === "/.env") return new Response(canary);
+      if (pathname === "/") return new Response("public");
+      return new Response(null, { status: 404 });
+    },
+  });
+  assert.equal(peak, 3);
+  assert.equal(new Set(seen).size, 10);
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.records.map(r => r.path), seen.filter(p => p !== "/" && p !== "/.env.local"));
+  assert.deepEqual(result.findings.map(f => f.path).sort(), ["/.env", "/.env.local"]);
+  assert.ok(!JSON.stringify(result).includes(canary));
+});
+
+test("only stale hashed assets get a bounded full publication recheck", async () => {
+  for (const [scenario, expectedReads] of [
+    ["recovered", 3], ["still missing", 2], ["regression", 3],
+    ["private", 1], ["server error", 1], ["ordinary", 1],
+  ]) {
+    let reads = 0;
+    const result = await auditPublication("https://fixture.example.test", {
+      values: [canary], propagationDelay: 0,
+      fetcher: async url => {
+        const path = url.pathname;
+        if (path === "/") {
+          reads++;
+          const stale = reads === 1 || scenario === "still missing" || (scenario === "regression" && reads === 3);
+          return new Response(stale
+            ? '<script src="' + (scenario === "ordinary" ? "/missing.js" : "/_astro/home.a1b2c3d4.js") + '"></script>'
+            : '<script src="/_astro/home.b2c3d4e5.js"></script>');
+        }
+        if (path.endsWith("b2c3d4e5.js")) return new Response("export {}");
+        if (path.endsWith(".js")) return new Response(scenario === "private" ? canary : "", {
+          status: scenario === "server error" ? 500 : 404,
+        });
+        return new Response("", { status: 404 });
+      },
+    });
+    assert.equal(reads, expectedReads, scenario);
+    assert.equal(result.ok, scenario === "recovered", scenario);
+    if (reads > 1) assert.equal(result.initialFindings[0].label, "missing Astro asset");
+    assert.ok(!JSON.stringify(result).includes(canary));
+  }
+});
+
+test("shell assets overlap in threes without losing a late failure", async () => {
+  let active = 0, peak = 0;
+  const paths = [1,2,3,4,5].map(n => "/script" + n + ".js");
+  const result = await auditPublication("https://fixture.example.test", {
+    values: [],
+    fetcher: async url => {
+      if (url.pathname === "/")
+        return new Response(paths.map(path => '<script src="' + path + '"></script>').join(""));
+      if (!paths.includes(url.pathname)) return new Response("", {status:404});
+      peak = Math.max(peak, ++active);
+      await new Promise(resolve => setTimeout(resolve, 5));
+      active--;
+      return new Response("", {status:url.pathname === paths[4] ? 503 : 200});
+    },
+  });
+  assert.equal(peak, 3);
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.records.filter(r => paths.includes(r.path)).map(r => r.path), paths.slice(0,4));
+  assert.deepEqual(result.findings, [{path:paths[4], label:"public asset unavailable"}]);
 });

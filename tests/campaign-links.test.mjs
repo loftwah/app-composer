@@ -15,8 +15,8 @@ test('Creator Hub channels keep their exact working links', () => {
   }
 });
 
-test('approved query values and fragments survive deterministic tag replacement', () => {
-  const destination = `${story}?ref=hello%20world&%75tm_source=old&utm_source=stale&page=2#walkthrough`;
+test('approved query values and fragments survive deterministic tag generation', () => {
+  const destination = `${story}?ref=hello%20world&page=2#walkthrough`;
   assert.equal(
     campaignLink(landing, { ...hubTags(' X '), utm_id: 'cmp_17', utm_content: 'Launch_A' }, destination),
     `${story}?ref=hello+world&page=2&utm_source=x&utm_medium=social&utm_campaign=creator_hub&utm_content=launch_a&utm_id=cmp_17#walkthrough`,
@@ -46,4 +46,20 @@ test('the required tags, controlled medium and public slug bounds are enforced',
     () => campaignLink(landing, tags, `${story}?ref=${'a'.repeat(2048)}`),
     /2048/,
   );
+});
+
+test("exact repeat is stable but partial, duplicate and conflicting imports never overwrite the original", () => {
+  const tags = hubTags("x");
+  const generated = campaignLink(landing, tags);
+  assert.equal(campaignLink(landing, tags, generated), generated);
+  for (const destination of [
+    generated + "&%75tm_source=x",
+    generated.replace("source=x", "source=X"),
+    generated.replace("source=x", "source=other"),
+    story + "?utm_medium=social",
+    generated + "&utm_term=private",
+    generated + "&gclid=id",
+    generated + "&utm_source_platform=auto",
+  ]) assert.throws(() => campaignLink(landing, tags, destination));
+  assert.equal(new URL(campaignLink(landing, tags, story + "?ref=é#résumé")).searchParams.get("ref"), "é");
 });

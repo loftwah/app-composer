@@ -84,24 +84,68 @@ Validation is read-only and can run against any independent checkout:
 node scripts/validate-app-manifest.mjs ../app-composer-guestbook/app.manifest.json
 ```
 
-The Guestbook repository is the first app-owned declaration
-(`e668c84cf45c8a16ba36015c7bce13c014cf3a38`). Its live manifest now serves the
-same two reads and the bounded `submit-postcard` effect. The effect is not a
-public write: it requires the app-issued guest invitation code and explicit
-consent, and it creates only a pending private item for owner review. The
-Composer composition pin remains a separate promotion gate; the standalone app
-release and the catalogue proof do not silently move it.
+Composer reads Guestbook operations from the reviewed composition lock and
+validates them with the same rules as the catalogue. An independent release
+changes this listing only after Composer adopts it.
 
-## What it deliberately does not do
+Read the invitation before offering a contribution. When it accepts entries,
+the `Guestbook-Submission` response header tells you which form is available.
+
+- `submit-message` uses the text form with its single-use ticket and optional
+  name. Visitors can download a local copy. The image stays on their device.
+- `submit-postcard` uses the guest code and browser-rendered image.
+- `closed` means no submission is available.
+
+For older responses without the header, open the invitation page and follow
+the form it provides. Both modes require consent and create a private pending
+entry. Only the owner can approve publication.
+
+## Link to Loftwah’s current invitation
+
+Use [Leave a message](https://composer.loftwah.com/leave-a-message) for a
+visitor link. The browser opens the current form when the book accepts
+entries. Otherwise it opens the collection. The link keeps working when the
+owner changes the invitation revision.
+
+For a workflow, make one public read when someone asks to leave a message.
+Send no cookies, credentials or query parameters.
+
+```sh
+curl -sS -H 'Accept: application/json' https://composer.loftwah.com/leave-a-message
+```
+
+Check for HTTP 200, `ok: true` and `operation: "guestbook.read-invitation/1"`.
+If `state` is `open`, offer the returned `form` link and show `messageLimit`.
+Use `mode` to distinguish a message from a postcard. For `paused`, `full` or
+`closed`, `form` is null. Offer `collection` instead. Both paths are relative
+to the Composer origin. Read again on the next request. The visitor chooses
+whether to submit and the owner decides whether to publish.
+
+A query string returns 400 and an unsupported method returns 405. A failed
+read returns 503 to JSON callers. Check `error` for `missing_binding`,
+`wrong_environment`, `contract_changed`, `unavailable` or `invalid_output`.
+Stop the workflow on failure. Browser links fall back to the book.
+
+[The receiver](../src/lib/guestbook-invitation.ts) calls the same
+`readPublicInvitation` operation for the launcher, browser and API. It checks
+one public resource against the pinned Guestbook declaration. A different
+creator needs their own reviewed resource and binding. Keep that decision
+out of caller input.
+
+For a [recipe](https://github.com/loftwah/app-composer/issues/289), use this
+GET as a read step and pass the chosen link to a person. The existing
+launcher and JSON receiver already share the operation. A Whistle command
+could expose the same link. Reserve an Agar adapter for an Oyster target
+that needs one. Neither adapter would grant permission to submit or approve.
+
+## What the catalogue leaves to the app
 
 - It does not call the operation. A caller still uses the app's own HTTPS
   surface, rate limit and identity.
 - It does not turn a guest invitation into authority. The guest code and owner
   approval remain app-issued.
 - It does not install, deploy or publish anything.
-- It does not generate the public catalogue from app manifests yet. The
-  catalogue remains Composer-verified metadata; promotion can now validate an
-  app-owned declaration as an additional, backward-compatible input.
+- The other apps retain their individually reviewed catalogue entries.
 
 ## Adding or changing an operation
 
@@ -111,3 +155,46 @@ release and the catalogue proof do not silently move it.
 3. Run `node --test tests/app-capabilities.test.mjs` and `pnpm check:types`.
 4. Publish through the normal release. The JSON is served with a short public
    cache and no credentials.
+
+## Try a third provider with Linkarooie
+
+The [Field Notes fixture](../tests/fixtures/field-notes/app.manifest.json)
+lists a fictional bird sighting. Run these checks from Composer with a local
+Linkarooie checkout containing the commit in `composition.lock.json`.
+
+```sh
+node --experimental-strip-types --test tests/miniapp-contract.test.mjs
+node scripts/validate-app-manifest.mjs tests/fixtures/field-notes/app.manifest.json
+node --experimental-strip-types scripts/check-provider-contract.mjs ../app-composer-showcase
+```
+
+The last check reads two reviewed files from the pinned Git commit. It checks
+their hashes before loading them in a temporary directory. If either file
+changes, review the source and the expected behaviour before changing its hash.
+The fixture uses an in-memory binding and never publishes a card.
+
+1. Declare `items:read` and a stable namespace. A separate operator configures
+   the binding and HTTPS origin. A manifest alone grants no access.
+2. Serve public items at `GET /api/items` and the current public record at
+   `GET /api/items/:id`. Keep the ID stable across edits. Linkarooie stores
+   the reference and looks up the current title, description, URL and image.
+3. Withdraw the record or return 404. The next lookup drops the linked card.
+   The test also checks standalone and mounted destinations, a changed image,
+   a wrong namespace and an unavailable binding. Guestbook’s scoped resource
+   selector stays specific to Guestbook.
+
+Use the same operation description for the app manifest and catalogue.
+An effect needs POST, a scoped caller, a named permit and boolean `true`
+confirmation. The app still checks permission on the request. A read can
+use POST for structured inputs and must declare boolean `false` confirmation.
+
+Keep saved Init settings with their source references. If a configuration
+changes meaning, retain the old export, review the new contract and map the
+settings explicitly before exporting again. The checks exercise stale pins,
+invalid choices and permission expansion. A new data version needs a reviewed
+migration before promotion.
+
+[Replay a Guestbook update and rollback](source-update-review.md#replay-a-guestbook-update-with-fictional-settings)
+to check that a creator’s saved title, theme and invitation settings survive
+both changes. If Playwright is installed outside the checkout, set
+`PLAYWRIGHT_MODULE` to its module path for this test.

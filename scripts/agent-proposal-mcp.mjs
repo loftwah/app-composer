@@ -25,6 +25,7 @@ import { openLocalDatabase } from "./lib/agent-proposal-local-db.mjs";
 import { inspectSource, SourceError } from "./lib/agent-source.mjs";
 import {
   createAgentBriefing,
+  verifyAgentConnection,
   readAgentBriefing,
   readAgentGrantScope,
   submitAgentProposalViaConnection,
@@ -223,7 +224,6 @@ server.registerTool(
   },
   async (input) => {
     try {
-      await readAgentGrantScope(local.db, auth(), { now: stamp() });
       if ("briefing" in input) {
         const stored = await readAgentBriefing(
           local.db,
@@ -246,10 +246,13 @@ server.registerTool(
         });
       }
       const at = stamp();
+      const checked = await verifyAgentConnection(local.db, auth(), {
+        now: at,
+      });
       const briefing = await createAgentBriefing(
         local.db,
         { workspace, grant, asOf: at, evidence: input.evidence },
-        { now: at },
+        { now: at, verifiedGrantRevision: checked.grant.revision },
       );
       return value({
         briefing: {

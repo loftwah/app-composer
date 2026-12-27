@@ -6,16 +6,18 @@ import {
   pluginTrustSnapshot,
   type TrustSnapshot,
 } from "./plugin-trust-contract.ts";
-import {
-  refreshPluginTrust,
-  type Discovery,
-} from "./plugin-trust-refresh.ts";
+import { refreshPluginTrust, type Discovery } from "./plugin-trust-refresh.ts";
 import { reviewItems } from "./plugin-trust-watch.ts";
 import { workerDiscovery } from "./plugin-trust-discovery.ts";
-import {
-  readAdvisory,
-  type AdvisoryAdapter,
-} from "./plugin-trust-advisory.ts";
+import { readAdvisory, type AdvisoryAdapter } from "./plugin-trust-advisory.ts";
+
+import manifest from "../../package.json" with { type: "json" };
+
+export const buildHost = {
+  emdash: manifest.dependencies.emdash,
+  cloudflare: manifest.dependencies["@emdash-cms/cloudflare"],
+  astro: manifest.dependencies.astro,
+};
 
 export const watchId = "default";
 export type WatchState = "never" | "ok" | "partial" | "failed";
@@ -197,6 +199,7 @@ export async function runPluginTrustWatch(
   // `none`; an injected adapter that fails becomes `unknown`. Neither is clean.
   next = pluginTrustSnapshot.parse({
     ...next,
+    host: buildHost,
     packages: await Promise.all(
       next.packages.map(async (plugin) => ({
         ...plugin,
@@ -260,15 +263,22 @@ export async function runScheduledPluginTrustWatch(
   }
 }
 
-export async function watchView(db?: D1Database) {
+export async function watchReport(db?: D1Database) {
   const [record, reviews] = await Promise.all([readWatch(db), openReviews(db)]);
   return {
-    available: Boolean(db),
-    enabled: record.enabled,
-    lastRunAt: record.lastRunAt,
-    latestSnapshotAt: record.snapshot?.observedAt ?? null,
-    state: record.state,
-    error: record.error,
-    reviews,
+    observation: record.snapshot,
+    state: {
+      available: Boolean(db),
+      enabled: record.enabled,
+      lastRunAt: record.lastRunAt,
+      latestSnapshotAt: record.snapshot?.observedAt ?? null,
+      state: record.state,
+      error: record.error,
+      reviews,
+    },
   };
+}
+
+export async function watchView(db?: D1Database) {
+  return (await watchReport(db)).state;
 }

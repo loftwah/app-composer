@@ -1,3 +1,4 @@
+import { LinkarooieExportCheck } from "./linkarooie-export-check";
 import {useRef,useState,type Dispatch,type SetStateAction} from 'react';
 import {profileSettingsFile,type ProfileSettingsFile,type ProfileValues} from '../lib/miniapp-profile-settings-fields.mjs';
 import type {ProfileReview} from '../lib/miniapp-profile-settings.mjs';
@@ -41,7 +42,7 @@ export function ProfileSettings({draft,change,busy,settingsDirty,request,profile
    const anchor=document.createElement('a');anchor.href=url;anchor.download='linkarooie-profile.json';document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),0);setStatus('The profile settings file is ready.');
   }catch(error){setStatus(error instanceof Error?error.message:'The settings file could not be prepared.');}
  };
- return <details className="ca-disclosure ca-profile-portability" open={expanded} onToggle={event=>setExpanded(event.currentTarget.open)}><summary>Move basic profile settings</summary>
+ return <><details className="ca-disclosure ca-profile-portability" open={expanded} onToggle={event=>setExpanded(event.currentTarget.open)}><summary>Move basic profile settings</summary>
   <p>Move your name, bio, theme, layout and basic profile links. Portrait, banner, share image, X and your collection stay in this app.</p>
   <button type="button" disabled={pending||!exportAllowed} onClick={()=>void download()}>Download profile settings</button>
   <div className="ca-form"><label>Profile settings file<input ref={input} type="file" accept=".json,application/json" disabled={pending} aria-describedby="ca-profile-file-help" onChange={event=>{const file=event.currentTarget.files?.[0];if(file)void readFile(file);}}/></label><p className="ca-muted" id="ca-profile-file-help">Choose a Linkarooie JSON settings file, up to 32 KiB. Reviewing saves nothing.</p>
@@ -49,5 +50,6 @@ export function ProfileSettings({draft,change,busy,settingsDirty,request,profile
   <div className="ca-actions"><button type="button" disabled={pending||!draft?.file} onClick={()=>void review()}>Review settings file</button>{draft&&<button type="button" disabled={pending} onClick={()=>{change(undefined);if(input.current)input.current.value='';setStatus('Review closed.');input.current?.focus();}}>Cancel review</button>}</div></div>
   {draft?.review&&<section aria-labelledby="ca-profile-comparison"><h3 id="ca-profile-comparison" ref={comparison} tabIndex={-1}>Review profile changes</h3><p>{profileDraft?"Applying these settings updates your saved draft. Publish the profile to show visitors.":"Applying these settings updates the public profile immediately."}</p><dl>{draft.review.changedFields.map(key=><div key={key}><dt>{labels[key]}</dt><dd>Saved: {draft.review!.before[key]||'Not set'}</dd><dd>From file: {draft.review!.after[key]||'Not set'}</dd></div>)}</dl>{settingsDirty&&<p role="status">Save your app settings edits or restore their saved values before applying this file.</p>}<button type="button" disabled={pending||settingsDirty||draft.needsReview||!draft.review.changedFields.length} onClick={()=>void apply()}>Apply reviewed settings</button></section>}
   <p ref={message} tabIndex={-1} role="status" aria-live="polite">{status||draft?.status}</p>
- </details>;
+ </details>
+ {exportAllowed && <LinkarooieExportCheck/>}</>;
 }

@@ -1,0 +1,383 @@
+---
+import {env} from 'cloudflare:workers';
+import type {D1Database} from '@cloudflare/workers-types';
+import {Grid2X2,List,Play,AudioLines,Link2,ArrowUpRight} from '@lucide/astro';
+import Base from '../../layouts/Base.astro';
+import ShareReleaseMatch from "../../components/ShareReleaseMatch.astro";
+import ShareSections from '../../components/ShareSections.astro';
+import {listShareArtwork,nativeShareArtwork,SHARE_CATALOGUE_ORIGIN} from '../../lib/share-catalogue-asset.ts';
+import {artworkLabel,readArtworkCuration} from '../../lib/share-gallery.ts';
+import {combinedMedia,mediaPage,publishedMedia,webFile} from '../../lib/share-library.ts';
+import {watchMediaPaths} from '../media-studio/watch/[name].ts';
+import {verifiedWorkshopCut} from "../../lib/creator-hub-films.ts";
+import {choiceId,publicChoices} from "../../lib/media-selection.ts";
+import paths,{coverage} from 'virtual:share-web-files';
+
+Astro.response.headers.set('Cache-Control','private, no-store');
+Astro.response.headers.set('Vary','Cookie');
+Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
+const owner=Astro.locals.user?.role===50;
+const params=Astro.url.searchParams;
+const get=(key:string)=>(params.get(key)??'').trim().slice(0,120);
+const [art,edits]=await Promise.all([listShareArtwork(),readArtworkCuration((env as unknown as {DB?:D1Database}).DB).catch(()=>[])]);
+const artwork=art??nativeShareArtwork();
+const digests=new Map(paths.map((path,i)=>[path,coverage.digests[i]!]));
+const attached=new Map(coverage.extras);
+const published=publishedMedia(artwork,edits).filter(m=>!m.cut||verifiedWorkshopCut(m,digests,attached));
+// This branch must never see private Web files. Imported references resolve
+// against a fresh public catalogue, never an address provided by a file.
+if(get("selection")==="public"){
+  const choices=publicChoices(published);
+  const index=await Promise.all(choices.map(async m=>({
+    id:await choiceId(m,digests),title:m.title,kind:m.kind,project:artworkLabel(m.project),
+    href:m.poster?m.file:m.href
+  })));
+  return Response.json(index,{headers:{"Cache-Control":"private, no-store","X-Robots-Tag":"noindex"}});
+}
+const files=owner?[...new Set([...paths,...watchMediaPaths])].map(webFile):[];
+const all=owner && (get("source")==="files" || (get("category")==="Web files" && get("source")!=="published"))?files:owner && get("source")!=="published"?combinedMedia(published,files):published;
+const {items,total,counts,pages,page}=mediaPage(all,params);
+const keys=await Promise.all(items.map(m=>m.category==="Web files"?null:choiceId(m,digests)));
+const list=get('view')==='list';
+const facets=(key:'project'|'category')=>[...new Set(all.map(m=>m[key]))].sort();
+function href(change:Record<string,string>){
+  const next=new URLSearchParams();
+  for(const key of ['project','q','category','tag','kind','sort','source','view','frame','duration','has']) if(get(key))next.set(key,get(key));
+  for(const [key,value] of Object.entries(change)) if(value)next.set(key,value);else next.delete(key);
+  return '/share/library'+(next.size?'?'+next:'');
+}
+const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Social'};
+---
+<Base title="Media library · Maestro Share" description="Find project images, films, sound and social posts in Maestro Share." noindex>
+<div class="library">
+  <header><div><h1>Media library</h1><ShareSections current="library" showCollections={false} showLiked={Boolean(Astro.locals.user)}/></div>
+    <a class="button" href="https://media.loftwah.com/studio?media=all">My Studio files <ArrowUpRight size={17}/></a></header>
+  {owner && <nav class="sources" aria-label="Library sources">
+    <a href={href({category:"",source:''})} aria-current={!get('source')?'page':undefined}>All sources</a>
+    <a href={href({category:"",source:'published'})} aria-current={get('source')==='published'?'page':undefined}>Published in Share</a>
+    <a href={href({category:"",source:'files'})} aria-current={get('source')==='files'?'page':undefined}>Web files ({files.length})</a>
+    <a href="/share/library/coverage">Check release files</a>
+  </nav>}
+  {owner && <ShareReleaseMatch artwork={artwork}/> }
+  {!art && <p role="status">The external artwork catalogue is unavailable. Showing Maestro’s own media. <a href={href({})}>Retry</a></p>}
+  <form role="search">
+    <input name="q" type="search" aria-label="Search media" maxlength="120" value={get("q")} placeholder="Search files and tags"/>
+    <select name="project" aria-label="Project"><option value="">All projects</option>{facets("project").map(p=><option selected={get("project")===p} value={p}>{artworkLabel(p)}</option>)}</select>
+    <select name="category" aria-label="Category"><option value="">All categories</option>{facets("category").map(c=><option selected={get("category")===c}>{c}</option>)}</select>
+    {['kind','view','source','tag','sort'].map(k=>get(k)&&<input type="hidden" name={k} value={get(k)}/>)}
+    <details class="filters" open={Boolean(get("frame")||get("duration")||get("has"))}>
+      <summary>More filters</summary>
+      <div>
+        {([
+          ["frame","Frame",[["","Any shape"],["landscape","Landscape"],["portrait","Portrait"],["square","Square"]]],
+          ["duration","Duration",[["","Any length"],["short","Up to 30 seconds"],["minute","Up to a minute"],["long","Over a minute"]]],
+          ["has","Includes",[["","Any files"],["captions","Captions"],["kit","Download kit"],["recipe","Render recipe"],["cc0","CC0 sound sources"]]],
+        ] as const).map(([name,label,choices])=><label>{label}<select name={name}>{choices.map(([value,text])=><option value={value} selected={get(name)===value}>{text}</option>)}</select></label>)}
+      </div>
+      <p>Filters use recorded file details. A source licence only covers that source. Check the finished work before reuse.</p>
+    </details>
+    <button class="button">Search</button>
+  </form>
+  <div class="toolbar">
+    <nav aria-label="Media types">{Object.entries(kinds).map(([key,title])=><a href={href({kind:key==='all'?'':key})} aria-current={(get('kind')||'all')===key?'page':undefined}>{title} <small>{counts[key as keyof typeof counts]}</small></a>)}</nav>
+    <nav aria-label="Display">
+      {get('tag')&&<a href={href({tag:''})}>Remove #{get('tag')}</a>}
+      {params.size>0&&<a href="/share/library">Reset</a>}
+      <a href={href({sort:get('sort')?'':'title'})} aria-current={get('sort')?'page':undefined}>A–Z</a>
+      <a aria-label="Grid view" href={href({view:''})} aria-current={!list?'page':undefined}><Grid2X2 size={19}/></a>
+      <a aria-label="List view" href={href({view:'list'})} aria-current={list?'page':undefined}><List size={20}/></a>
+      {(!owner || get('source')==='published') && total>0 && <button type="button" class="copy-results" data-copy={href({source:"published",page:String(page)})}><Link2 size={16}/>Copy results link</button>}
+    </nav>
+  </div>
+  <details class="selection" data-selection hidden>
+    <summary>My selection · <span data-count>0</span></summary>
+    <p>Keep up to 24 public items together in this tab. Download the list to open it in another browser. The file includes your tags and private caption drafts. Nothing is posted. Check the original for reuse rights.</p>
+    <div class="tags">
+      <button data-export-list>Download list</button>
+      <button data-load-list>Open list</button>
+      <input hidden type="file" accept=".json" data-list-file/>
+      <button data-undo-list>Undo</button>
+    </div>
+    <p role="status" data-list-status></p>
+    <ol data-picks></ol>
+    <form data-label-list>
+      <input maxlength="32" placeholder="Tag for all items" aria-label="Tag for all items" required/>
+      <button>Preview tag</button>
+      <button type="button" data-apply-tag hidden>Apply tag</button>
+    </form>
+    <p data-tag-preview aria-live="polite"></p>
+  </details>
+  <input hidden readonly aria-label="Copy this link" class="manual-copy"/>
+  {!total && <p>No files match these filters. <a href="/share/library">Show all media</a></p>}
+  <div class:list={["results",{list}]}>
+    {items.map((m,i)=><article>
+      <a class="preview" href={m.href} data-file={m.file} data-kind={m.kind} data-captions={m.captions} data-description={m.detail} aria-label={m.title}>
+        {m.thumb && <img src={m.thumb} alt={m.alt||''} loading="lazy" decoding="async"/>}
+        {m.kind==='video'&&<Play size={34} fill="currentColor"/>}
+        {m.kind==='audio'&&<AudioLines size={48}/>}
+      </a>
+      <div class="info">
+        <div class="byline"><a href={href({project:m.project})}>{artworkLabel(m.project)}</a> · {m.kind}</div>
+        <h2><a href={m.href}>{m.title}</a></h2>
+        {(m.width || m.seconds || m.captions) && <div class="facts">{[m.width && m.height && m.width+" × "+m.height,m.seconds && Number(m.seconds.toFixed(2))+" s",m.captions && "CC"].filter(Boolean).join(" · ")}</div>}
+        {list&&<p>{m.detail}</p>}
+        {keys[i] && <button hidden type="button" data-pick={keys[i]} data-name={m.title} aria-pressed="false">Add to selection</button>}
+        <details><summary>Details</summary>
+          {!list&&<p>{m.detail}</p>}
+          <div class="tags">{m.tags.map(tag=><a href={href({tag})}>#{tag}</a>)}</div>
+          {m.file && m.kind==='audio'&&<audio controls preload="none" src={m.file} aria-label={m.title}/>}
+          <div class="tags">
+            {m.file && <a href={m.file}>Open {m.poster?"poster":m.kind} file</a>}
+            {m.transcript && <a href={m.transcript}>Read transcript</a>}
+            {m.credit && <span>{m.credit}</span>}
+            {m.captions && <a href={m.captions}>Captions</a>}
+            {m.kit && <a href={m.kit}>Download kit</a>}
+            {m.recipe && <a href={m.recipe}>Render recipe</a>}
+            {m.sourceManifest && <a href={m.sourceManifest}>{m.sourceLicence}</a>}
+          </div>
+          {m.recipe && <p>Check rights for the finished work separately.</p>}
+        </details>
+      </div>
+      <button type="button" data-copy={m.poster?m.file:m.href} aria-label={(m.poster?'Copy poster link for ':'Copy link to ')+m.title} title={m.poster?"Copy poster link":"Copy link"}><Link2 size={17}/></button>
+    </article>)}
+  </div>
+  <nav class="pages" aria-label="Results">
+    {page>1&&<a class="button" href={href({page:String(page-1)})}>Previous</a>}
+    <span>{total} {total===1?"result":"results"} · Page {page} of {pages}</span>
+    {page<pages&&<a class="button" href={href({page:String(page+1)})}>Next</a>}
+  </nav>
+  <dialog aria-labelledby="viewer-title">
+    <div class="controls"><button data-prev>Previous</button><button data-next>Next</button><button data-close autofocus>Close</button></div>
+    <div class="frame"></div>
+    <div class="feedback"><span role="status"></span> <button hidden data-retry>Try again</button></div>
+    <h2 aria-live="polite" id="viewer-title"></h2>
+    <p class="description"></p>
+    <div class="destinations"><a class="open">Open original page</a><a class="file">Open file</a><a class="captions">View captions</a></div>
+  </dialog>
+  <output hidden></output>
+</div>
+</Base>
+<script>
+  import "../../browser/media-selection.ts";
+  const status=document.querySelector<HTMLOutputElement>('.library output')!;
+  let timeout:number;
+  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')){
+    button.onclick=async()=>{
+      const link=new URL(button.dataset.copy!,location.origin).href;
+      const manual=document.querySelector<HTMLInputElement>('.library .manual-copy')!;
+      manual.hidden=true;
+      try{await navigator.clipboard.writeText(link);status.textContent='Link copied';}
+      catch{
+        status.hidden=true;
+        manual.value=link;
+        manual.hidden=false;
+        manual.select();
+        manual.focus();
+        return;
+      }
+      status.hidden=false;
+      clearTimeout(timeout);
+      timeout=window.setTimeout(()=>status.hidden=true,5000);
+    };
+  }
+  const viewer=document.querySelector<HTMLDialogElement>('.library dialog')!;
+  const frame=viewer.querySelector('.frame')!;
+  const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('.library a[data-file]'));
+  const notice=viewer.querySelector<HTMLElement>('[role=status]')!;
+  const retry=viewer.querySelector<HTMLButtonElement>('[data-retry]')!;
+  let current=0;
+  let opener:HTMLAnchorElement;
+  function clearMedia(){
+    frame.querySelector<HTMLMediaElement>('video,audio')?.pause();
+    frame.replaceChildren();
+  }
+  function preview(index:number){
+    current=(index+links.length)%links.length;
+    const link=links[current]!;
+    const {kind,file,captions,description}=link.dataset;
+    const title=link.ariaLabel || '';
+    const media=document.createElement(kind==='video'?'video':kind==='audio'?'audio':'img');
+    if(media instanceof HTMLImageElement) media.alt=link.querySelector('img')?.alt||title;
+    else {
+      media.controls=true;
+      if(media instanceof HTMLVideoElement){
+        media.playsInline=true;
+        const poster=link.querySelector('img')?.src;
+        if(poster)media.poster=poster;
+      }
+      if(captions){
+        const track=document.createElement('track');
+        track.kind='captions';track.srclang='en';track.label='English';track.src=captions;
+        media.append(track);
+      }
+    }
+    clearMedia();
+    notice.textContent='Loading preview…';
+    retry.hidden=true;
+    media.addEventListener(media instanceof HTMLImageElement?'load':'loadedmetadata',()=>{
+      if(frame.contains(media))notice.textContent='';
+    });
+    media.onerror=()=>{
+      if(!frame.contains(media))return;
+      clearMedia();
+      notice.textContent='This preview couldn’t load.';
+      retry.hidden=false;
+    };
+    frame.append(media);
+    media.src=file!;
+    viewer.querySelector('h2')!.textContent=title;
+    viewer.querySelector('.description')!.textContent=description||'';
+    const open=viewer.querySelector('a')!;
+    open.href=link.href;
+    open.textContent=file===link.getAttribute('href')?'Open file':'Open original page';
+    const raw=viewer.querySelector<HTMLAnchorElement>('.file')!;
+    raw.href=file!;
+    raw.hidden=raw.href===open.href;
+    const transcript=viewer.querySelector<HTMLAnchorElement>('.captions')!;
+    transcript.hidden=!captions;
+    transcript.href=captions||'';
+    if(!viewer.open)viewer.showModal();
+    viewer.scrollTop=0;
+  }
+  links.forEach((link,i)=>link.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+    e.preventDefault();
+    opener=link;
+    history.pushState({...history.state,sharePreview:link.dataset.file,shareStart:link.dataset.file},'');
+    preview(i);
+  });
+  function restore(){
+    const index=links.findIndex(link=>link.dataset.file===history.state?.sharePreview);
+    if(index>=0){
+      opener=links.find(link=>link.dataset.file===history.state.shareStart)||links[index]!;
+      preview(index);
+    }else if(viewer.open){
+      viewer.close();
+      clearMedia();
+      opener.focus({preventScroll:true});
+    }
+  }
+  window.addEventListener('popstate',restore);
+  if(history.state?.sharePreview)restore();
+  viewer.oncancel=e=>{e.preventDefault();history.back();};
+  viewer.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>history.back();
+  retry.onclick=()=>{
+    viewer.querySelector<HTMLButtonElement>('[data-close]')!.focus();
+    preview(current);
+  };
+  function step(delta:number){
+    preview(current+delta);
+    history.replaceState({...history.state,sharePreview:links[current]!.dataset.file},'');
+  }
+  for(const [selector,delta] of [['[data-prev]',-1],['[data-next]',1]] as const){
+    const button=viewer.querySelector<HTMLButtonElement>(selector)!;
+    button.hidden=links.length<2;
+    button.onclick=()=>step(delta);
+  }
+  viewer.onkeydown=e=>{
+    if(e.target instanceof HTMLMediaElement||e.altKey||e.metaKey||e.ctrlKey)return;
+    if(e.key==='ArrowLeft')step(-1);
+    if(e.key==='ArrowRight')step(1);
+  };
+
+  document.querySelectorAll('.library details').forEach(d=>d.addEventListener('toggle',()=>{
+    if(d.hasAttribute('open'))d.scrollIntoView({block:'nearest'});
+  }));
+</script>
+<style>
+.selection{border-block:1px solid var(--color-border);margin:0;padding:.3rem 0;overflow-wrap:anywhere}
+.selection summary{font-weight:700;font-size:1rem;padding:.65rem 0;color:inherit}
+.selection button,button[data-pick],.selection :global(li button){background:var(--color-surface);color:inherit;border:1px solid var(--color-border);padding:.55rem .8rem;min-height:44px;border-radius:.6rem;font:inherit;font-size:.9rem;cursor:pointer}
+.selection button:disabled{opacity:.55;cursor:default}
+button[data-pick]{margin-top:.4rem}
+button[data-pick][aria-pressed=true],.selection [data-apply-tag]{background:var(--color-foreground);color:var(--color-background)}
+.selection ol{list-style:none;padding:0}
+.selection :global(li){display:grid;grid-template-columns:1fr auto;align-items:center;gap:.7rem;border-top:1px solid var(--color-border);padding:.55rem 0}
+.selection :global(li label){grid-column:1/-1;min-width:0;font-size:.9rem}
+.selection :global(li textarea){display:block;box-sizing:border-box;margin-top:.35rem;width:100%;max-width:100%;padding:.65rem;border:1px solid var(--color-border);border-radius:.6rem;background:var(--color-surface);color:inherit;font:inherit;font-size:1rem;resize:vertical}
+.selection :global(li span){min-width:0}
+.selection form input{min-width:0;max-width:100%}
+.selection [hidden],button[data-pick][hidden],.selection[hidden]{display:none}
+
+.library{max-width:1520px;margin:auto;display:grid;gap:1rem;min-width:0}
+.library>*{min-width:0}
+header,.toolbar,nav,form,.tags{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+header,.toolbar{justify-content:space-between}
+h1{font-size:clamp(2.25rem,5vw,4.4rem);letter-spacing:-.04em;line-height:1.08;margin:0}
+form input,select{min-height:46px;border:1px solid color-mix(in srgb,var(--color-foreground) 40%,transparent);border-radius:10px;background:var(--color-surface);color:inherit;font:inherit;padding:.65rem;min-width:0}
+.filters{flex-basis:100%;order:5;grid-column:1/-1;margin:0;min-width:0}
+.filters summary{width:fit-content;cursor:pointer;font-weight:600;padding:.55rem 0}
+.filters>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem}
+.filters label{display:grid;gap:.3rem;font-weight:600}
+.filters select{width:100%;max-width:none}
+.filters p,.facts{color:var(--color-muted);font-size:.875rem}
+form input{flex:3 1 20rem}select{flex:1 1 10rem;max-width:23rem}
+.toolbar nav,.sources{gap:.2rem}
+.toolbar a,.sources a,button[data-copy]{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:42px;padding:.5rem .7rem;border-radius:9px;color:inherit;font-weight:600;text-decoration:none}
+.toolbar a:hover,.sources a:hover,button[data-copy]:hover{background:var(--color-surface)}
+.toolbar a[aria-current],.sources a[aria-current],output{background:var(--color-foreground);color:var(--color-background)}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:1.6rem 1rem;align-items:start}
+article{position:relative;min-width:0;overflow-wrap:anywhere}
+.preview{display:grid;place-items:center;aspect-ratio:1.6;background:#131521;color:white;border-radius:12px;overflow:hidden;position:relative}
+.preview img{width:100%;height:100%;object-fit:contain;position:absolute}
+.preview:hover{outline:3px solid var(--color-brand);outline-offset:2px}
+.preview :global(svg){z-index:1;background:#151624dd;padding:9px;border-radius:50%;box-sizing:content-box}
+.info{padding:.75rem 0 0;min-width:0}
+.byline,summary{font-size:.85rem;color:var(--color-muted)}
+h2{font-size:1.08rem;line-height:1.25;margin:.3rem 0}
+h2 a,.byline a{color:inherit;text-decoration:none}
+h2 a:hover,.byline a:hover{text-decoration:underline}
+article button[data-copy]{position:absolute;right:0;bottom:auto;background:none;border:0;cursor:pointer;transform:translateY(0);top:0;background:#14151de6;color:white;border-radius:0 12px 0 10px}
+article button[data-copy]:hover{color:var(--color-foreground)}
+details,p,.tags{font-size:.94rem;line-height:1.5;margin:.45rem 0}
+summary{cursor:pointer;padding-block:.25rem}
+audio{max-width:100%}
+.list{grid-template-columns:1fr;gap:0}
+.list article{display:grid;grid-template-columns:min(28%,13rem) 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--color-border)}
+.list .info{padding:0 2.5rem 0 0}
+.list button[data-copy]{top:1rem;border-radius:9px}
+.pages{justify-content:center}
+output{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);padding:.8rem 1.3rem;border-radius:10px;z-index:20;overflow-wrap:anywhere}
+dialog{background:#121319;color:#fff;border:0;border-radius:14px;padding:1rem;width:min(94vw,1100px);max-height:94dvh;margin:auto;overflow-wrap:anywhere}
+dialog::backdrop{background:#06070ae6}
+dialog .controls{display:flex;gap:.5rem;margin-bottom:.75rem}
+.controls button,.feedback button{background:#30313c;color:white;border:0;padding:.7rem .9rem;cursor:pointer;border-radius:9px}
+.controls button:last-child{margin-left:auto}
+.toolbar .copy-results{background:none;border:0;cursor:pointer;font:inherit;font-weight:600}
+.manual-copy{width:100%;padding:.75rem}
+.destinations{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem}
+.feedback{line-height:2;text-align:center}
+.feedback button{margin-left:.5rem}
+.controls{flex-wrap:wrap}
+.frame:empty{display:none}
+.frame{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:#07080c;min-height:8rem}
+.frame :global(img),.frame :global(video){width:100%;height:60dvh;object-fit:contain}
+.frame :global(audio){width:min(100%,32rem)}
+.frame :global(video::cue){background:#08090d;color:white}
+dialog h2{margin-top:1rem;font-size:1.25rem}
+dialog a{color:#a7d9ff;text-decoration:underline}
+@media(max-width:620px){
+.library{gap:.55rem}
+.controls button{padding:.7rem .55rem;font-size:.9rem}
+.library header{display:block;position:relative}
+.library header>a{font-size:.8rem;padding:.45rem .65rem;min-height:38px}
+.library header :global(.share-sections){display:none}
+.library header{display:flex;align-items:center}
+h1{font-size:clamp(1.4rem,6vw,2rem)}
+.toolbar nav:first-child small{display:none}
+.toolbar nav:first-child{justify-content:space-between;width:100%;gap:0}
+.toolbar nav:first-child a{padding:.35rem;font-size:.8rem}
+.toolbar{gap:0}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:.45rem}
+form input{grid-column:1/3}form button{grid-column:3;grid-row:1}select:first-of-type{grid-column:1/2}select:last-of-type{grid-column:2/4}
+select{width:100%;max-width:none}
+
+.results:not(.list){grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem .65rem}
+.info{padding-right:0}.list .info{padding-right:2.5rem}
+h2{font-size:.96rem}.toolbar a,.toolbar .copy-results{font-size:.875rem;padding:.45rem}
+form input{flex-basis:100%}select{flex:1 1 35%}form button{width:100%}
+article:has(details[open]){grid-column:1/-1}
+article:has(details[open]) .preview{max-height:9rem;width:100%}
+.list article:has(details[open]){grid-template-columns:1fr}
+}
+</style>

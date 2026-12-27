@@ -172,3 +172,25 @@ availability. Open the official listing and inspect each material field before
 changing its verification date. Update the record's change date when a public
 claim changes. Keep unavailable or expired opportunities visible with the
 correct status. The same records serve the directory and its RSS feed.
+
+To compare two sources on a local Mac or Linux checkout, use the same checker
+with private state enabled. The checker reads each selected listing once.
+
+```sh
+python3 scripts/check-opportunity-sources.py --remember \
+  --id industry-growth-program --id alice-anderson-fund
+```
+
+`lastRead` records when the last successful read started in Unix seconds.
+`verifiedOn` still comes from the reviewed directory. A changed text hash
+can mean a footer changed. A missing phrase needs editorial review even if
+the next request returns HTTP 304. `elapsed` identifies an event end or
+application deadline that passed independently of the source check.
+
+The ignored `output/opportunity-review/state.json` stores hashes, validators,
+marker positions and retry state. Only the original URL receives its ETag.
+Redirects must stay on the same HTTPS host. On failure the previous read
+stays visible. The next eligible check starts after 15 minutes, doubling up
+to a day or later if the publisher requests a longer delay. Omit
+`--remember` for the original one-off check without local state. Neither
+mode schedules another run, calls a model or publishes a change.

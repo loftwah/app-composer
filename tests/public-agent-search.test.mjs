@@ -9,10 +9,20 @@ const route = (origin, query) => new Request(`${origin}/.well-known/search?q=${e
 
 test('product questions return canonical Markdown sources for the requested host', async () => {
   for (const [origin, query, source] of [
+    [composer, 'Hello Worker local config', '/articles/agent-and-app'],
+    [composer, 'Paperwork offline', '/articles/paperwork-offline'],
+    [composer, 'postcard moderation', '/articles/one-postcard-two-apps'],
     [composer, 'Maestro', '/docs/how-it-works'],
+    [composer, 'deploy owned Cloudflare app', '/docs/how-it-works'],
     [composer, 'Maestro by Loftwah', '/docs/how-it-works'],
     [composer, 'What does App Composer do?', '/docs/how-it-works'],
     [composer, 'How do I set up my own coding agent?', '/setup'],
+    [composer, 'Loftwah Pro Bodyboarding', '/articles/loftwah-pro-bodyboarding'],
+    [composer, 'Margaret River bodyboarding', '/articles/loftwah-pro-bodyboarding'],
+    [composer, 'Hold the pocket', '/articles/loftwah-pro-bodyboarding'],
+    [composer, 'Protektahz Live', '/articles/protektahz-live'],
+    [composer, 'NOTHIN BUT NET', '/games#spawn'],
+    [composer, 'Cost of Living', '/games#spawn'],
     [composer, 'spin', '/articles/why-we-built-spin'],
     [composer, 'publish a Markdown website to Cloudflare from GitHub', '/init/website#workers-builds'],
     [composer, 'private GitHub repository Worker branch preview', '/init/website#workers-builds'],
@@ -29,6 +39,7 @@ test('product questions return canonical Markdown sources for the requested host
     [prints, 'How do I install Prints Desktop on an Apple Silicon Mac?', '/guide#install'],
     [prints, 'How can I export an original offline?', '/guide#offline'],
     [prints, 'Relay Station original print', '/#afterlight'],
+    [prints, 'Remix the Afterlight storyboard', '/prints-desktop/afterlight-board/'],
     [prints, 'How do I connect Oyster and generate in web Prints?', '/guide#connect'],
     [prints, 'verify both published files', '/make#proof'],
   ]) {
@@ -122,13 +133,14 @@ test('public tool searches link to the usable example or owning site', async () 
       ['Moss workshop board', mossTopNinePath],
       ['nine clues for Moss missing click', mossTopNinePath],
       ['Moss handoff Tier List editable', '/share/experiences/tier-list#moss-workshop'],
+      ['Forbidden lollipop retime', '/create#retime'],
       ['Where did Moss missing click go Wrong Answers', '/share/experiences/wrong-answers'],
       ['Moss Work Order show the missing click before the fix', '/share/experiences/hot-take-factory?prompt=11'],
       ['Moss computer trivia replay', '/share/experiences/computer-club#trivia'],
       ['moss workshop ballot', 'https://paperwork.loftwah.com/?sample=workshop'],
       ['paperwork workshop ballot', 'https://paperwork.loftwah.com/?sample=workshop'],
       ['who stole moss click opening comparison', '/articles/depot-agent-feedback-loop#four-deliveries'],
-      ['depot film academy exercise', '/media-studio/films#depot-films'],
+      ['depot film captioned', '/media-studio/films#depot-films'],
       ['rapper tycoon record sleeve', '/games#rapper-tycoon-game'],
       ['bogan hustler illustrated cover', '/games#bogan-hustler-game'],
       ['rapper tycoon record sleeve share gallery', '/games#rapper-tycoon-game'],
@@ -151,28 +163,19 @@ test('public tool searches link to the usable example or owning site', async () 
   }
 });
 
-test('Academy BI search opens the exact public exercise from either Composer host', async () => {
+test('Search opens Maestro Academy from both origins', async () => {
   const maestro = 'https://maestro.loftwah.com';
-  const source = `${maestro}/depot-academy/linkarooie#bi`;
   for (const origin of [maestro, composer]) {
-    for (const query of [
-      'Reconcile the Linkarooie report stale refresh tenant visibility',
-      'Linkarooie BI report reconciliation',
-    ]) {
-      const get = await publicAgentSearch(route(origin, query));
-      const post = await publicAgentSearch(new Request(`${origin}/.well-known/search`, {
-        method: 'QUERY', headers: { 'Content-Type': 'text/plain' }, body: query,
-      }));
-      const body = await get.text();
-      assert.equal(get.status, 200, query);
-      assert.equal(post.status, 200, query);
-      assert.equal(await post.text(), body, query);
-      assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), `Source: ${source}`, query);
-    }
-    const privateSearch = await publicAgentSearch(route(origin, 'Linkarooie BI private learner receipt'));
-    const body = await privateSearch.text();
-    assert.match(body, /No matching source/);
-    assert.doesNotMatch(body, /^Source: /m);
+    const query = 'Maestro Academy';
+    const get = await publicAgentSearch(route(origin, query));
+    const post = await publicAgentSearch(new Request(`${origin}/.well-known/search`, {
+      method: 'QUERY', headers: { 'Content-Type': 'text/plain' }, body: query,
+    }));
+    const body = await get.text();
+    assert.equal(get.status, 200);
+    assert.equal(post.status, 200);
+    assert.equal(await post.text(), body);
+    assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), `Source: ${maestro}/maestro-academy/`);
   }
 });
 
@@ -221,4 +224,49 @@ test('the public directory, its project anchors and the prompt library are searc
   }
   const archived = await publicAgentSearch(route(maestro, 'original archived Asset Hunter'));
   assert.match(await archived.text(), /No matching source/);
+});
+
+test('search opens the relevant mini-app task and keeps the guestbook demo separate', async () => {
+  for (const [query, expected] of [
+    ['resume 21 questions', composer+'/share/experiences/twenty-one-questions'],
+    ['import LRC lyrics', 'https://media.loftwah.com/tools/video-clip'],
+    ['reopen profile card ZIP', 'https://composer-launch-kit.loftwah.workers.dev/profile.html'],
+    ['completed garden form', 'https://paperwork.loftwah.com/?sample=completed'],
+    ['leave Loftwah a message', composer+'/leave-a-message'],
+    ['guestbook demo', composer+'/demo/connected-apps'],
+    ['play dock drop', 'https://composer-dock-drop.loftwah.workers.dev/'],
+    ['remix a game', composer+'/init/dock-drop'],
+    ['make a profile card', 'https://composer-launch-kit.loftwah.workers.dev/profile.html'],
+    ['make a favicon', 'https://composer-launch-kit.loftwah.workers.dev/?operation=icons'],
+    ['draw a diagram', 'https://ldraw.loftwah.com/guide/'],
+    ['caption a sample clip', 'https://media.loftwah.com/tools/video-clip#script'],
+    ['script captions', 'https://media.loftwah.com/tools/video-clip#script'],
+    ['edit a sample diagram', 'https://ldraw.loftwah.com/#examples'],
+    ['diagram templates', 'https://ldraw.loftwah.com/#examples'],
+    ['contact sheet', 'https://media.loftwah.com/tools/video-clip#frames'],
+    ['top nine backup', composer+'/top-nine#open-backup'],
+    ['launch kit html', 'https://composer-launch-kit.loftwah.workers.dev/#site-url'],
+    ['launch kit zip', 'https://composer-launch-kit.loftwah.workers.dev/#config'],
+    ['top nine', composer+'/top-nine'],
+    ['social play', composer+'/play'],
+    ['caption a video', 'https://media.loftwah.com/tools/video-clip'],
+    ['import WebVTT subtitles', 'https://media.loftwah.com/tools/video-clip'],
+    ['make a sprite sheet', 'https://media.loftwah.com/tools/images'],
+    ['check a link', 'https://share.loftwah.com/'],
+  ]) {
+    const body = await (await publicAgentSearch(route(composer,query))).text();
+    assert.equal(body.match(/^Source: (.+)$/m)?.[1],expected,query);
+  }
+});
+
+test('each remaining Play activity opens directly by its displayed name', async () => {
+  const { playSearchEntries } = await import('../src/lib/play-search.mjs');
+  const { experiences } = await import('../src/lib/share-experiences.ts');
+  const found = new Set(playSearchEntries.map(([title]) => title));
+  for (const [id, activity] of Object.entries(experiences)) {
+    if (id === 'top-nine' || id === 'twenty-one-questions') continue;
+    assert.ok(found.has(activity.title), id);
+    const body = await (await publicAgentSearch(route(composer,activity.title))).text();
+    assert.equal(body.match(/^Source: (.+)$/m)?.[1], composer+'/share/experiences/'+id, id);
+  }
 });

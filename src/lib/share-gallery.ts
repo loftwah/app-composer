@@ -17,12 +17,12 @@ export const artworkCategories: Record<string, string> = {
   screenshots: "Screenshots",
 };
 
-export const defaultArtworkSort = "newest";
+export const defaultArtworkSort = "featured";
 
 export const artworkSorts = {
-  [defaultArtworkSort]: "Latest",
+  [defaultArtworkSort]: "Project mix",
   similar: "Most similar",
-  featured: "Featured",
+  newest: "Latest",
   clef: "Clef’s best",
   "clef-variety": "Clef’s best · variety",
   oldest: "Oldest",
@@ -79,7 +79,7 @@ export function artworkFilters(params: URLSearchParams) {
   const rawSort = params.get("sort") ?? "";
   const sort = Object.hasOwn(artworkSorts, rawSort) && (rawSort !== "similar" || related)
     ? (rawSort as keyof typeof artworkSorts)
-    : related ? "similar" : defaultArtworkSort;
+    : related ? "similar" : params.has("after") || params.get("view") === "liked" ? "newest" : defaultArtworkSort;
   const seed = params.get("seed") ?? "";
   const rawCategory = params.get("category") ?? "";
   const rawOrientation = params.get("orientation") ?? "";
@@ -101,6 +101,7 @@ export function artworkFilters(params: URLSearchParams) {
           ? seed
           : crypto.randomUUID().slice(0, 8)
         : "",
+    locate: normalizeShareAssetId(params.get("locate")) ?? "",
     after: normalizeShareAssetId(params.get("after")) ?? "",
     legacy: !rawSort && params.has("after"),
   };
@@ -160,7 +161,7 @@ export function galleryHref(
   updates: Partial<ArtworkFilters> = {},
 ) {
   const state = { ...filters, ...updates };
-  const defaultSort = state.related ? "similar" : defaultArtworkSort;
+  const defaultSort = state.related ? "similar" : state.liked ? "newest" : defaultArtworkSort;
   const sort = state.sort === "similar" && !state.related ? defaultSort : state.sort;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries({
@@ -192,6 +193,8 @@ export function compareArtworkScores(a?: SocialReview, b?: SocialReview) {
   return (b?.score ?? -1) - (a?.score ?? -1);
 }
 
+let titleCollator: Intl.Collator | undefined;
+
 export function galleryPage(
   catalogue: CatalogueArtwork[],
   curation: ArtworkCuration[],
@@ -222,7 +225,7 @@ export function galleryPage(
     : undefined;
   const relatedTags = related ? relatedSubjectTags(related, edits.get(related.assetId)) : new Set<string>();
   const relations = new Map<string, { sharedTags: string[]; sameProject: boolean; score: number }>();
-  const matches = all.filter((item) => {
+  let matches = all.filter((item) => {
     if (filters.project && item.project !== filters.project) return false;
     if (filters.category && item.category !== filters.category) return false;
     if (filters.orientation !== "any") {
@@ -264,7 +267,12 @@ export function galleryPage(
     a.assetId.localeCompare(b.assetId, "en");
   const newest = (a: CatalogueArtwork, b: CatalogueArtwork) =>
     b.reviewedAt.localeCompare(a.reviewedAt) || idOrder(a, b);
-  matches.sort((a, b) => {
+  // A seed belongs to this page request. Compute each key once before sorting.
+  if (filters.sort === "random" && !filters.legacy) {
+    const keyed = matches.map(item => ({ item, key: shuffleKey(item.assetId, filters.seed) }));
+    keyed.sort((a, b) => a.key - b.key || idOrder(a.item, b.item));
+    matches = keyed.map(({ item }) => item);
+  } else matches.sort((a, b) => {
     if (filters.legacy) return a.assetId < b.assetId ? -1 : 1;
     switch (filters.sort) {
       case "clef":
@@ -283,17 +291,10 @@ export function galleryPage(
           idOrder(a, b)
         );
       case "title":
-        return (
-          a.title.localeCompare(b.title, "en", { sensitivity: "base" }) ||
-          idOrder(a, b)
-        );
+        titleCollator ??= new Intl.Collator("en", { sensitivity: "base" });
+        return titleCollator.compare(a.title, b.title) || idOrder(a, b);
       case "similar":
         return relations.get(b.assetId)!.score - relations.get(a.assetId)!.score || newest(a, b);
-      case "random":
-        return (
-          shuffleKey(a.assetId, filters.seed) -
-            shuffleKey(b.assetId, filters.seed) || idOrder(a, b)
-        );
       default:
         return newest(a, b);
     }
@@ -341,11 +342,15 @@ export function galleryPage(
       );
     });
   }
-  const start = filters.legacy
+  const cursor = filters.legacy
     ? matches.filter((item) => item.assetId <= filters.after).length
     : filters.after
       ? matches.findIndex((item) => item.assetId === filters.after) + 1
       : 0;
+  // Resolve a returning artwork inside the authorised, filtered result set.
+  // A fragment alone cannot address cards outside the server-rendered page.
+  const located = filters.locate ? matches.findIndex(item => item.assetId === filters.locate) : -1;
+  const start = located >= 0 && (located < cursor || located >= cursor + 24) ? located : cursor;
   const items = matches.slice(start, start + 24);
   return {
     items: items.map((item) => ({
@@ -353,6 +358,8 @@ export function galleryPage(
       social: reviews?.get(item.assetId),
       relation: relations.get(item.assetId),
     })),
+    located: located >= 0,
+    start,
     total: matches.length,
     relatedTitle: related?.title,
     relatedProject: related?.project,

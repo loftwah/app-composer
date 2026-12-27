@@ -1,0 +1,49 @@
+{
+  "id": "broadcast-kit-edit-splice",
+  "revision": 1,
+  "title": "Edit Splice",
+  "share": "/share/broadcast-kit#edit-splice",
+  "cutPointMs": 400,
+  "frameRate": 30,
+  "frames": 24,
+  "width": 1920,
+  "height": 1080,
+  "licence": "CC0-1.0 foley sources",
+  "sourceManifest": "https://github.com/loftwah/app-composer/blob/b3476b1892462bfa07d690c824b6b002a054cd72/examples/build-desk/broadcast/sources.json",
+  "masterRecipe": "https://github.com/loftwah/app-composer/blob/b3476b1892462bfa07d690c824b6b002a054cd72/examples/build-desk/broadcast/render-stinger.py",
+  "previewRecipe": "https://github.com/loftwah/app-composer/blob/main/examples/build-desk/render-edit-splice-preview.sh",
+  "preview": {
+    "path": "/creation/broadcast-kit/Edit-Splice-Preview.mp4",
+    "bytes": 199073,
+    "sha256": "72a803c6bd4fd424d3d1cdb4264f6e3355f7842bed606d0fb5ba2a12641d3bd6",
+    "poster": "/creation/broadcast-kit/Edit-Splice-Poster.jpg",
+    "durationSeconds": 1.8,
+    "inputs": [
+      {
+        "path": "/creation/perfect-uptime/perfect-uptime-cover-v1.jpg",
+        "sha256": "9f36a3fa129569bb3ea384d07c4d556846937a9ac3e29a7b0a08bf1806893f60"
+      },
+      {
+        "path": "/diagrams/event-trays/linkarooie-trays-v1.png",
+        "sha256": "19515843a48191c9f87eb507687fa67d8fb3c10bac04f4b7814cf3101c11ad3c"
+      }
+    ]
+  },
+  "masters": [
+    {
+      "path": "/creation/broadcast-kit/Edit-Splice-Sound.webm",
+      "bytes": 5235544,
+      "sha256": "4e88d4c7259d08d6f3b51e74803a827d93e551ff39fa2df95b84f113a67e837f",
+      "label": "Download sound master",
+      "codec": "VP9 alpha + Opus"
+    },
+    {
+      "path": "/creation/broadcast-kit/Edit-Splice-Silent.webm",
+      "bytes": 5223396,
+      "sha256": "153ac2a4f3c1bbfae8d49c78e5132125375b3a77d200a83050b5271b47b71dfd",
+      "label": "Download silent master",
+      "codec": "VP9 alpha"
+    }
+  ],
+  "visualSha256": "2f92df93c97d686f37bafbb0ef38fa08d5f07f258254161a382ad330aeb769fb"
+}

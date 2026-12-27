@@ -1,0 +1,80 @@
+{
+  "version": 2,
+  "preset": "composition",
+  "apps": [
+    "guestbook",
+    "showcase"
+  ],
+  "sources": [
+    {
+      "id": "guestbook",
+      "repository": "https://github.com/loftwah/app-composer-guestbook",
+      "commit": "c95cacdbf75278180fba0aef6bd214fd88e55c44",
+      "manifestDigest": "sha256:bb3292ac7df558fc76d674e47779c9f69fbb6bf4b89b5628d70ae1a97b1a169b"
+    },
+    {
+      "id": "showcase",
+      "repository": "https://github.com/loftwah/app-composer-showcase",
+      "commit": "da250c878ba104d2fbe089f2356d96344beb3171",
+      "manifestDigest": "sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c"
+    }
+  ],
+  "appSettings": {
+    "guestbook": {
+      "title": "Here / there",
+      "intro": "Leave a moment from where you are.",
+      "theme": "daylight",
+      "layout": "editorial",
+      "guestAccess": "closed"
+    },
+    "showcase": {
+      "title": "Ring market",
+      "intro": "A market strung between asteroids.",
+      "theme": "daylight",
+      "layout": "editorial",
+      "handle": "",
+      "website": "",
+      "github": "",
+      "linkedin": "",
+      "x": "",
+      "avatar": "",
+      "banner": "",
+      "shareImage": ""
+    }
+  },
+  "config": {
+    "title": "Ring market",
+    "intro": "A market strung between asteroids.",
+    "theme": "daylight",
+    "layout": "editorial"
+  },
+  "privacy": "review-first",
+  "cards": [
+    {
+      "title": "Latest film",
+      "url": "https://media.loftwah.com/"
+    },
+    {
+      "title": "Source",
+      "url": "https://github.com/loftwah/composer-media-studio"
+    },
+    {
+      "title": "Notes",
+      "url": "https://example.com/notes"
+    }
+  ],
+  "deployment": {
+    "mode": "preview",
+    "hostname": "",
+    "approval": "verification-required"
+  },
+  "delivery": {
+    "profile": "local",
+    "runner": ""
+  },
+  "updates": "validated-manual",
+  "decisions": {
+    "goal": "composition",
+    "privacy": "review-first"
+  }
+}

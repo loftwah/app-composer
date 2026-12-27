@@ -10,7 +10,7 @@ const example = boardExamples.release;
 <Base title="Open a shared noticeboard" description="Use the noticeboard someone sent you, save it offline or make an editable copy." noindex={true}>
   <section class="board-reader" data-board-reader>
     <div class="reader-sheet">
-      <div data-board-sheet><p role="status">Opening noticeboard…</p></div>
+      <div data-board-sheet><p role="status" data-skeleton="detail">Opening noticeboard…</p></div>
       <noscript>
         <div set:html={boardMarkup(example, true)}></div>
         <p>Enable JavaScript to open the shared board.</p>

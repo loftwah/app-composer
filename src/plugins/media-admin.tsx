@@ -1,3 +1,7 @@
+import { StudioReleaseViewer } from "./studio-release";
+import { StudioDiagnosticViewer } from "./studio-diagnostic";
+import "../styles/loading.css";
+import { withFinder } from "./admin-finder";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { PluginAdminExports } from "emdash";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -275,7 +279,7 @@ export function MediaPage() {
     return (
       <main className="composer-media">
         <h1>Images &amp; video</h1>
-        <p role="status">{message || "Reading the saved capability…"}</p>
+        <p role="status" data-skeleton={!message ? "detail" : undefined}>{message || "Reading the saved capability…"}</p>
       </main>
     );
 
@@ -324,6 +328,8 @@ export function MediaPage() {
         </p>
       ) : null}
 
+      <StudioDiagnosticViewer key={status.workspace?.id} />
+      <StudioReleaseViewer key={"music-"+status.workspace?.id} />
       <section aria-labelledby="switch">
         <h2 id="switch">The switch</h2>
         {!status.enabled ? (
@@ -706,4 +712,4 @@ export function MediaPage() {
   );
 }
 
-export const pages: PluginAdminExports["pages"] = { "/media": MediaPage };
+export const pages: PluginAdminExports["pages"] = withFinder({ "/media": MediaPage });

@@ -1,0 +1,30 @@
+{
+  "format": "prints-comparison/1",
+  "sources": [
+    {
+      "id": "bundled:archive:higher-than-before.jpg",
+      "blake3": "ef80857d23035d44b55026303a265d75a89005821e9c9049d4eb06279dfefbb7"
+    },
+    {
+      "id": "bundled:archive:higher-than-before-poster.jpg",
+      "blake3": "1a8437287b086b7db5b8eec40808a7ed49d922edde875e49b9d8975b1f3aff22"
+    }
+  ],
+  "square_crop": false,
+  "selected_original": "bundled:archive:higher-than-before-poster.jpg",
+  "brief": "Compare the original album cover with the release poster. Choose the portrait source for the taller placement and keep the album cover as the square reference.",
+  "notes": [
+    {
+      "asset": "bundled:archive:higher-than-before-poster.jpg",
+      "comparison": [
+        "bundled:archive:higher-than-before.jpg",
+        "bundled:archive:higher-than-before-poster.jpg"
+      ],
+      "disposition": "selected",
+      "purpose": "Portrait release poster",
+      "reason": "Replay observation: keep the LoftwahFM mark above the title and the extra blue space around the orange tablet in the tall layout.",
+      "agent_suggestion": null,
+      "suggestion_needs_review": false
+    }
+  ]
+}

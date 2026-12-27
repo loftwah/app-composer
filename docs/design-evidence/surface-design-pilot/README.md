@@ -42,3 +42,21 @@ This is repository-only prototype/tooling work; no live runtime was changed or r
 
 The HTML author's conservative first edit was **2026/11/28 23:28:12 AEDT / 2026/11/28 12:28:12 UTC**. Larger eight-design exploration remains separate from ordinary product-release prerequisites. No new global verification gate or paid provider run was added.
 
+
+## Comparing all nine views together
+
+[Open the artwork](https://composer.loftwah.com/share/artwork/composer-workshop-01-manifesto?project=app-composer) and tab forward from the private note sign-in. Source record comes next, followed by a return to the filtered collection. The original stage stays. The inspector contributed the grouping around feedback. Gallery previews retain their close and focus behaviour.
+
+The [grouped review](share-artwork-review.json) put the immersive stage first on phone until reversing the finalists favoured the baseline. We ran the [same four desktop questions](clef-2.json) over the nine original signed-out WebP previews in Decisions. Each row below comes from a single holistic request.
+
+| Order | Task | Content | Character | Continuity |
+| --- | --- | --- | --- | --- |
+| Original | C | C | Baseline | C |
+| Reversed | H | H | Baseline | H |
+| Shuffled | D | C | B | F |
+
+No task choice survived all three orders. C is the artwork inspector. H is the sequential lookbook. The first position won the task twice. This is a comparison of layouts in the original desktop study. It cannot establish owner preference, functional behaviour or a model improvement over the earlier grouped method. The earlier study used separately encoded captures and a different model.
+
+The signed-out page before this change took 18 Tab presses from the private note link just to reach the source disclosure. At 320, 390 and 1440 CSS pixels the direct source link took one after the change. The top return link and existing role checks stay in place.
+
+Each run reported 10,102 input tokens and zero output tokens. Total list value was about USD 0.00727 within the existing free allowance. The account schema still advertised four images when the deployed endpoint accepted all nine. The original four-image planner remains unchanged. Run `node --test tests/share-design-compare.test.mjs` from the repository root to reconstruct and verify the three request hashes from the retained inputs without a provider call.

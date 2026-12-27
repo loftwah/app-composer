@@ -147,6 +147,16 @@ async function digest(value: unknown) {
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
 }
+function byOrder<T extends { order_id: string }>(rows: T[]) {
+  const grouped = new Map<string, T[]>();
+  for (const row of rows) {
+    const group = grouped.get(row.order_id);
+    if (group) group.push(row);
+    else grouped.set(row.order_id, [row]);
+  }
+  return grouped;
+}
+
 async function snapshot(
   db: D1Database,
   workspace: { id: string; name: string; role: "owner" | "editor" | "viewer" },
@@ -158,49 +168,56 @@ async function snapshot(
     )
     .bind(workspace.id, target.account, target.environment)
     .all<OrderRow>();
-  const orders = await Promise.all(
-    rows.results.map(async (row) => {
-      const [events, actions] = await Promise.all([
-        db
-          .prepare(
-            "SELECT operation,kind,outcome,created_at FROM creator_order_events WHERE order_id=? AND workspace_id=? ORDER BY created_at DESC,operation DESC LIMIT 30",
-          )
-          .bind(row.id, workspace.id)
-          .all<{
-            operation: string;
-            kind: string;
-            outcome: string;
-            created_at: string;
-          }>(),
-        db
-          .prepare(
-            "SELECT * FROM creator_order_actions WHERE order_id=? AND workspace_id=?",
-          )
-          .bind(row.id, workspace.id)
-          .all<ActionRow>(),
-      ]);
-      const order = decodeOrder(row);
-      confirmCheckout(order, actions.results);
-      return {
-        order,
-        revision: row.revision,
-        createdAt: row.created_at,
-        events: events.results.map((event) => ({
-          operation: event.operation,
-          kind: event.kind,
-          outcome: event.outcome,
-          createdAt: event.created_at,
-        })),
-        actions: actions.results.map((action) => ({
-          id: action.id,
-          kind: action.kind,
-          state: action.state,
-          providerReference: action.provider_reference,
-          revision: action.revision,
-        })),
-      };
-    }),
-  );
+  if (!rows.success) throw new Error("Order list unavailable");
+  const ids = rows.results.map((row) => row.id);
+  const placeholders = ids.map(() => "?").join(",");
+  // Limit each history independently, including when multiple events share a second.
+  // Both queries bind only the workspace and the selected page of up to 50 IDs.
+  const [events, actions] = ids.length ? await Promise.all([
+    db.prepare(
+      `SELECT order_id,operation,kind,outcome,created_at FROM (
+        SELECT order_id,operation,kind,outcome,created_at,
+          ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY created_at DESC,operation DESC) AS position
+        FROM creator_order_events WHERE workspace_id=? AND order_id IN (${placeholders})
+      ) WHERE position<=30 ORDER BY order_id,position`,
+    ).bind(workspace.id, ...ids).all<{
+      order_id: string;
+      operation: string;
+      kind: string;
+      outcome: string;
+      created_at: string;
+    }>(),
+    db.prepare(
+      `SELECT id,order_id,kind,state,provider_reference,revision FROM creator_order_actions WHERE workspace_id=? AND order_id IN (${placeholders}) ORDER BY order_id,kind`,
+    ).bind(workspace.id, ...ids).all<ActionRow & { order_id: string }>(),
+  ]) : [];
+  if (ids.length && (!events?.success || !actions?.success))
+    throw new Error("Order history unavailable");
+  const eventsByOrder = byOrder(events?.results ?? []);
+  const actionsByOrder = byOrder(actions?.results ?? []);
+  const orders = rows.results.map((row) => {
+    const orderActions = actionsByOrder.get(row.id) ?? [];
+    const order = decodeOrder(row);
+    confirmCheckout(order, orderActions);
+    return {
+      order,
+      revision: row.revision,
+      createdAt: row.created_at,
+      events: (eventsByOrder.get(row.id) ?? []).map((event) => ({
+        operation: event.operation,
+        kind: event.kind,
+        outcome: event.outcome,
+        createdAt: event.created_at,
+      })),
+      actions: orderActions.map((action) => ({
+        id: action.id,
+        kind: action.kind,
+        state: action.state,
+        providerReference: action.provider_reference,
+        revision: action.revision,
+      })),
+    };
+  });
   return ordersSnapshot.parse({
     ok: true,
     version: orderVersion,

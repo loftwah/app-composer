@@ -100,9 +100,9 @@ const handle: APIRoute = async ({ request, locals }) => {
     if (!input.ok) return fail(input.status, input.error);
 
     const { ok, summary } = validateBenchmarkSuite(input.value);
-    if (!ok || !summary) return fail(400, "Choose a valid native benchmark suite definition.");
+    if (!ok) return fail(400, "Choose a valid native benchmark suite definition.");
 
-    const checks = summary.checks as { module: string; id: string }[];
+    const checks = summary.checks;
     if (checks.length === 0 || checks.length > MAX_SUITE_CHECKS)
       return fail(400, "Choose between one and 100 supported checks.");
     const known = new Set<string>();

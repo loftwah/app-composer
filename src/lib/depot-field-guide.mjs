@@ -30,7 +30,7 @@ export const depotChooserOptions = {
 
 const defaults = { symptom: 'none', owner: 'personal', scheduler: 'github', os: 'linux' };
 const recommendations = {
-  measure: ['Time one run', 'Write down how long the job queued, then time each step.', '/depot-academy/#project/repair', 'Try the queue-time exercise'],
+  measure: ['Time one run', 'Write down how long the job queued, then time each step.', '/articles/ci-production-infrastructure#try-it', 'Read the CI investigation'],
   keep: ['Keep your current runner', 'Time the step you’re waiting on before changing runners.', depotDocs.github, 'GitHub Actions billing'],
   'github-runners': ['Try one Depot GitHub Actions runner', 'Run the same commit on both runners. Compare wait time and job time.', depotDocs.runners, 'Depot runner setup'],
   'depot-ci': ['Try one Linux job in Depot CI', 'Time the same build or test in Depot CI and in your current setup.', depotDocs.ci, 'Depot CI quickstart'],

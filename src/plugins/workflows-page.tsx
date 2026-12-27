@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import {
@@ -248,7 +249,7 @@ export function Workflows({ search }: { search: string }) {
         </div>
       </div>
       {!snapshot && !error && (
-        <p className="cw-status" role="status">
+        <p className="cw-status" role="status" data-skeleton="rows">
           Confirming the selected workspace…
         </p>
       )}
@@ -294,7 +295,7 @@ export function Workflows({ search }: { search: string }) {
                 type="button"
                 className="cw-primary"
                 disabled={busy || !canWrite}
-                onClick={() => void runAction(lead.run)}
+                onClick={(event) => void runAction(lead.run, event.currentTarget)}
               >
                 {lead.run.synthetic
                   ? "Restore sample & retry"

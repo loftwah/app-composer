@@ -1,0 +1,119 @@
+---
+const source = "https://github.com/loftwah/app-composer/blob/48d31d6edbe19013e179c47f51f70d244f4c8eb7/";
+const notebook = source+"benchmarks/cloudflare-composition/notebook/check.mjs";
+const headings=["Control","Provider","Composer operator","Workload owner or customer"];
+const matrix=[
+["Identity","Document account roles and session controls.","Limit admin access and revoke sessions and grants.","Approve membership and report departures."],
+["Isolation","Describe service and tenant boundaries.","Separate bindings and test denied reads and writes.","Define sharing rules and verify each role."],
+["Changes","Notify operators of service changes.","Bind approval to source and record the release.","Accept the change and rehearse reversal."],
+["Data protection","State storage, encryption and deletion terms.","Configure regions, secrets and retention.","Classify fields and set lawful disposal rules."],
+["Monitoring","Specify log coverage and outage notices.","Collect redacted events and route alerts.","Triage business impact and decide who to notify."],
+["Recovery","Specify backup limits and restore options.","Restore an isolated copy and time recovery.","Reconcile records and test minimum service."],
+["Suppliers","Disclose dependencies and contract terms.","Track services, permissions and exceptions.","Review material risks and subcontractors."],
+["Exit","Explain export windows and residual copies.","Transfer data and code, then revoke access.","Prove the replacement works and verify disposal."]
+];
+const flow=[
+["Ingress","Browser to custom domain","Trace the submitted fields, IP address and headers to the proxied hostname."],
+["Regional HTTP","TLS and Worker execution","With Australian Regional Services configured, eligible HTTPS traffic is decrypted and processed in Australia. Code and secrets still deploy globally."],
+["Separate checks","Where the request goes next","Check each destination below. Outbound subrequests, queues and scheduled work do not inherit this HTTP restriction."]
+];
+const samples=[
+["Access revocation",source+"tests/workspace-access.test.mjs#L198","A revoked writer cannot commit the stack. Test live session expiry separately."],
+["Cross-team denial",notebook+"#L105","A viewer cannot edit the other project. Repeat against deployed tenant boundaries."],
+["Approved change",notebook+"#L119","The scripted owner adds a field after authorisation. Obtain a production approver and release record."],
+["Incident",source+"docs/platform/incident-demo.md","A local visibility fault caused 404s. Customer escalation and communications still need a drill."],
+["Export",notebook+"#L136","A fixture packages draft data and source. Check files, permissions and completeness before exit."],
+["Restore",notebook+"#L158","A fresh database returns the same draft. Full service recovery against customer tolerances remains untested."]
+];
+---
+<div id="review">
+<h3>Can we run this application?</h3>
+<p>Start with one internal team and fictional records. Name the person who can accept the risk. Record the build, configuration, region and decision in your own review system. Keep real data out until that person resolves the gaps.</p>
+<p>Before hosting paying customers, test isolation between tenants, abuse limits and support access. Agree on service hours, incident notices, liability and exit terms. Demonstrate capacity and recovery under concurrent load.</p>
+<nav aria-label="Australian assurance review">
+<a href="#responsibility">Responsibilities</a><a href="#regional-flow">Data flow</a><a href="#apra">APRA</a><a href="#suppliers">Supplier register</a><a href="#wiz">Wiz coverage</a><a href="#samples">Evidence</a>
+</nav>
+<div id="responsibility">
+<h3>Who must show what?</h3>
+<table role="table" aria-label="Proposed responsibilities for an internal application">
+<thead role="rowgroup"><tr role="row">{headings.map(h=><th role="columnheader" scope="col">{h}</th>)}</tr></thead>
+<tbody role="rowgroup">{matrix.map(([label,...cells])=><tr role="row"><th role="rowheader" scope="row">{label}</th>{cells.map((cell,i)=><td role="cell"><b aria-hidden="true">{headings[i+1]}</b>{cell}</td>)}</tr>)}</tbody>
+</table>
+</div>
+<figure id="regional-flow">
+<figcaption>Trace one Australian form submission</figcaption>
+<p>Example architecture. Verify the actual route and every copy before accepting a location requirement.</p>
+<ol role="list">{flow.map(([stage,title,body])=><li><strong>{stage}</strong><h4>{title}</h4>{body}</li>)}</ol>
+<dl>
+<div><dt>Records and files</dt><dd>Map D1 writes, replicas and backups. Check R2 originals, derivatives and exports separately.</dd></div>
+<div><dt>Logs and support</dt><dd>Follow metadata into logs, tickets and support tools. Identify staff locations and subprocessors.</dd></div>
+<div><dt>External services</dt><dd>List fields sent to email, identity or AI providers. Verify onward transfers, retention and deletion.</dd></div>
+</dl>
+<p><strong>Decision for an Australia-only policy</strong> · Reject this example. Even the code leaves Australia. For a hybrid proposal, keep restricted processing, storage and credentials on an assessed regional backend. Check whether even public ingress metadata may leave. If it cannot, keep that ingress off this route too. <a href="#australia">Check the provider limits and conflicting documentation</a>.</p>
+</figure>
+<h3>Which rules apply?</h3>
+<p>Ask the privacy lead whether the Privacy Act and Australian Privacy Principles apply to this organisation and these records. Which state, health, records or sector rules add duties? Record the basis for any exemption.</p>
+<p>Under APP 8, is an overseas transfer a disclosure? What reasonable steps protect the information, who remains accountable and does an exception apply? Under APP 11, how will you protect each copy and destroy or de-identify it when no longer needed, subject to retention duties?</p>
+<p>Who assesses suspected breaches? If the <a href="https://www.oaic.gov.au/privacy/notifiable-data-breaches/quick-reference-guide-for-responding-to-data-breaches">Notifiable Data Breaches scheme</a> applies, notify the OAIC and affected individuals as soon as practicable once there are reasonable grounds to believe an eligible breach occurred. The assessment period gives no extra time to wait.</p>
+<p>Ask security to select applicable <a href="https://www.cyber.gov.au/ism">ISM controls</a> and ASD Essentials actions for cloud and enterprise IT. Reuse patching and recovery evidence, then <a href="https://www.cyber.gov.au/publication/transitioning-from-the-essential-eight">reassess each action</a> without converting Essential Eight maturity scores.</p>
+<div id="apra">
+<h3>Does the customer answer to APRA?</h3>
+<p>Have the customer’s risk lead check the entity, industry, group, effective dates and applicable exceptions. A supplier may have contractual duties even where the standards apply directly only to the regulated customer.</p>
+<h4><a href="https://www.apra.gov.au/standards/cps-230">CPS 230</a> · Operational risk from 1 July 2026</h4>
+<p>For each critical operation, obtain the Board-approved limits on disruption time and data loss, plus the minimum service during fallback. Rehearse a supplier outage. Record the trigger, decision maker, elapsed time, missing records and service delivered against all three limits.</p>
+<p>Register material service providers, including those exposing the customer to material operational risk. Map third parties and the fourth parties they rely on. Check concentration, offshoring, subcontracting, audit and APRA access, notification duties and termination rights against the applicable arrangement. Rehearse an orderly exit to another operator while maintaining service.</p>
+<h4><a href="https://www.apra.gov.au/standards/cps-234">CPS 234</a> · Information security from 1 July 2019</h4>
+<p>Classify assets by sensitivity and criticality, including those held by related parties and suppliers. Assess supplier capability and match controls to threats throughout the asset lifecycle. Have skilled, functionally independent specialists test effectiveness. Record remediation and escalate unresolved delays to senior management or the Board. Exercise incident response and check APRA reporting triggers and deadlines for incidents and control weaknesses separately.</p>
+</div>
+<div id="suppliers">
+<h3>Supplier evidence register</h3>
+<p>Public sources reviewed 26 December 2026 UTC. The <a href="https://github.com/loftwah/app-composer/issues/256">platform assurance maintainer</a> should recheck these references when guidance changes. Both entries remain open. Keep confidential reports private.</p>
+<h4>Cloudflare · SOC 2 Type II</h4>
+<p>The public scope above lists Workers, D1 and R2. Type II examines controls over a reporting period. Procurement must obtain the report under confidentiality terms, record dates, exceptions and any bridge letter, then match the enabled features. Assign each complementary user entity control to an owner and verify account access and configuration against the report. Repeat on renewal or scope change.</p>
+<h4>Cloudflare · IRAP</h4>
+<p>The <a href="https://www.cloudflare.com/cloudflare-for-government/australia/irap/">published assessment scope</a> includes Workers, KV, D1 and R2. Security must obtain the current assessment date, tested configuration, exclusions, residual risks and conditions of use. Map customer controls to the deployed environment and seek system authorisation. Revisit before deployment and after material changes. Neither report period nor contractual coverage has been verified here.</p>
+</div>
+<div id="wiz">
+<h3>What could Wiz see?</h3>
+<p><a href="https://www.wiz.io/blog/wiz-cloudflare-ai-security-integration">Wiz documents</a> DNS records, exposure paths and AI endpoint protection visibility. No connector was tested here. Workers, D1, KV, Durable Objects, Queues and runtime coverage remain unverified.</p>
+<p>For each resource type, record the licence and minimum read permissions. Time discovery of a harmless fixture, capture the finding, fix the configuration and time the rescan. Log missed resources separately from clean results.</p>
+</div>
+<div id="samples">
+<h3>Inspect the evidence</h3>
+<p>These local examples use fictional records. The workspace and notebook checks passed at 48d31d6e on 26 December 2026 UTC. The earlier incident rehearsal has its own dated receipt.</p>
+<dl>{samples.map(([title,url,note])=><div><dt><a href={url}>{title}</a></dt><dd>{note}</dd></div>)}</dl>
+</div>
+</div>
+<style>
+#review {overflow-wrap:anywhere;--trace:#fc5b05}
+#review ol {max-width:none}
+h3, figcaption {font:500 clamp(1.55rem,3vw,2.15rem)/1.2 var(--font-display);margin:44px 0 16px;text-wrap:balance}
+h4 {font-size:1.12rem;margin:24px 0 8px}
+p {max-width:76ch;margin:12px 0;line-height:1.65}
+nav {display:flex;flex-wrap:wrap;column-gap:22px;margin-top:18px}
+nav a {padding:12px 0}
+table {border-collapse:collapse;width:100%;table-layout:fixed}
+th,td {padding:14px 16px 14px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--color-control-border, currentColor)}
+th:first-child {width:17%}
+thead,ol {border-top:3px solid var(--trace)}
+td b {display:none}
+figure {margin:0}
+dl,ol {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin:16px 0;gap:24px;line-height:1.5}
+ol {list-style:none;background:var(--color-surface);padding:24px;gap:48px}
+li {position:relative}
+li strong {color:var(--color-foreground);font-size:.9rem}
+li h4 {margin:8px 0}
+li:not(:last-child)::after {content:"";position:absolute;right:-28px;top:10px;width:10px;height:10px;border:solid var(--trace);border-width:2px 2px 0 0;transform:rotate(45deg)}
+dt {border-top:1px solid var(--color-control-border, currentColor);padding-top:14px;font-weight:650}
+dd {margin:6px 0 0}
+@media(max-width:800px){
+dl,ol {grid-template-columns:1fr}
+li:not(:last-child)::after {transform:rotate(135deg);top:auto;bottom:-26px;left:4px}
+thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+table,tbody,tr,th,td {display:block}
+th:first-child {width:auto;border-top:2px solid var(--trace);font-size:1.15rem}
+td,th {border-bottom:none;padding:8px 0}
+tr {padding-bottom:18px}
+td b {display:block;font-size:.9rem;color:var(--color-muted)}
+}
+</style>

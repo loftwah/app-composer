@@ -1,0 +1,19 @@
+{
+  "id": "broadcast-kit-talkback-out",
+  "revision": 1,
+  "title": "Talkback Out",
+  "share": "/share/broadcast-kit#talkback-out",
+  "master": "/creation/broadcast-kit/02-radio-squelch.wav",
+  "sha256": "a73d0476ab24d7054088554c2181322d6730e4109e7be405182efda32ffddc3f",
+  "durationSeconds": 0.235833,
+  "format": "48 kHz, 24-bit mono WAV",
+  "licence": "CC0-1.0 sources",
+  "sourceRevision": "b3476b1892462bfa07d690c824b6b002a054cd72",
+  "sourceManifest": "https://github.com/loftwah/app-composer/blob/b3476b1892462bfa07d690c824b6b002a054cd72/examples/build-desk/broadcast/sources.json",
+  "renderRecipe": "https://github.com/loftwah/app-composer/blob/main/examples/build-desk/package-broadcast-womp.py",
+  "buildDesk": "/creation/broadcast-kit/build-desk-loftwahfm.html",
+  "rundown": "/creation/broadcast-kit/LoftwahFM-Rundown.json",
+  "rundownSha256": "c6624fb38c06366576aaefa3ebdd2398ee3ea6c055ca7f0dcc33b18d68a13f48",
+  "pad": "radio-squelch",
+  "cueAfterLine": "fm-01"
+}

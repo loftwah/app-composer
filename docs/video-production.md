@@ -17,6 +17,32 @@ the important detail. Check both with captions on. Reserve graphics and
 motion for clarifying a relationship, directing attention or helping a
 transition.
 
+## Choose the tool for the shot
+
+Keep the actual click and its result on screen. If the viewer needs help
+spotting what changed, add a timed outline over the recording. Keep simple
+trims, crops and audio work in the existing editor or FFmpeg.
+
+- Use [HyperFrames](https://github.com/heygen-com/hyperframes) and its
+  matching skills for editable HTML overlays, captions, diagrams and title
+  sequences. Keep the HTML and local assets together. Run
+  `hyperframes lint <folder>` and render at the project's frame rate.
+  Check the cue against the spoken word in the exported frames. In the
+  [Moss comparison](https://github.com/loftwah/app-composer/issues/1551#issuecomment-7459681108),
+  shortening one outline by 0.4 seconds removed 12 frames at 30 fps
+  while the other cues kept their timing.
+- Use [Baku](https://github.com/anomalyco/baku) and its bundled skill for
+  headless Blender work when the viewer needs to see depth, lighting or
+  camera movement. Start a named session, save a separate `.blend` and
+  inspect a still before rendering the range. Bring the rendered shot
+  into the edit and keep labels editable. Close the session with
+  `ba --session <shot> session.shutdown`.
+
+Use these tools locally. Record the versions alongside the source and
+export. Keep a working Remotion or FFmpeg edit when it already does the job.
+Get permission before any upload, telemetry or paid generation.
+Review the complete cut after replacing a shot.
+
 ## Keep the voice and edit separate
 
 Default to voice-only. Music is opt-in for the specific video, and the latest

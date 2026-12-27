@@ -69,7 +69,9 @@ const isCloudflare = game === "developer-type";
 const isLanguage = game === "language-type";
 const isTier = game === "tier-list";
 const isMustGo = game === "one-must-go";
-const mustGoBuiltins = oneMustGoBuiltinIds.map((id) => oneMustGoBuiltinRounds[id]);
+const allRounds = oneMustGoBuiltinIds.map(id => oneMustGoBuiltinRounds[id]);
+const mustGoBuiltins = allRounds.slice(0, 2);
+const moreRounds = allRounds.slice(2);
 const mustGoActiveId = mustGoRound.source === "builtin"
   ? mustGoRound.id
   : mustGoRound.source === "starter" ? "poster" : "";
@@ -105,15 +107,16 @@ const boardHref = (board: typeof exampleBoard) =>
 <article class:list={["share-experience", `experience-${experience.theme}`, { "nine-workspace": isNine }]} data-experience={game}
   data-background={art} data-skin="0">
   {!isNine && <nav class="experience-crumb" aria-label="Internet Workshop">
-    <a href="/share?tag=internet-workshop">← Maestro Share</a>
+    <a href="/play">← Play</a> <a href="/share?tag=internet-workshop">Maestro Share</a>
   </nav>}
   {isNine ? <header class="nine-identity">
     <h1>
       <span class="nine-identity-art"><img src={art.replace(".jpg", "-480.webp")} width="384" height="480" alt="" /></span>
       <span>Your Top Nine</span>
     </h1>
-    <nav class="nine-starter-links" aria-label="Example boards">
-      <a href={boardHref(exampleBoard)} target="_blank" rel="noopener noreferrer">Example board</a>
+    <nav class="nine-starter-links" aria-label="Play and example boards">
+      <a href="/play" target="_blank" rel="noopener noreferrer">Play</a>
+      <a href={boardHref(exampleBoard)} target="_blank" rel="noopener noreferrer">Example</a>
       <a href={mossTopNinePath} target="_blank" rel="noopener noreferrer">Moss workshop board</a>
     </nav>
   </header> : <header class:list={["experience-heading", { "experience-heading--compact": compactHeading }]}>
@@ -129,7 +132,7 @@ const boardHref = (board: typeof exampleBoard) =>
   <noscript><p>Enable JavaScript to play, customise and download your result.</p></noscript>
 
   {(isBingo || isWrong || (isMustGo && mustGoActiveId === "moss-workshop") || (isHotTake && activeHotTake.tab === "Moss")) && <p class="experience-note">
-    <a href="https://maestro.loftwah.com/depot-academy/linkarooie#ci">Open the Moss workshop exercise</a>
+    <a href="https://composer.loftwah.com/articles/depot-agent-feedback-loop#four-deliveries">Read the Moss workshop example</a>
   </p>}
 
   {(isDoor || isCourt || isTournament || isCurse) && <p class="experience-note">
@@ -137,7 +140,7 @@ const boardHref = (board: typeof exampleBoard) =>
       : isCourt ? "Try the Moss replay case."
       : isTournament ? "Undo back to an earlier match and pick a different winner to see how later rounds change."
       : "Try the Moss replay curse."}
-    {" "}<a href="https://maestro.loftwah.com/depot-academy/linkarooie#ci">Open the workshop exercise</a>.
+    {" "}<a href="https://composer.loftwah.com/articles/depot-agent-feedback-loop#four-deliveries">Read the workshop example</a>.
   </p>}
 
   {isDoor && <section data-play-panel class="door-stage" aria-label="Choose a door">
@@ -166,18 +169,55 @@ const boardHref = (board: typeof exampleBoard) =>
       <label for="bingo-pack">Play a pack</label>
       <select id="bingo-pack" data-bingo-pack>
         <option value="dev">Developer</option>
+        <option value="" disabled>Custom board</option>
         <option value="agents">Agent chaos</option>
         <option value="internet">Old internet</option>
         <option value="moss-workshop">Moss workshop checklist</option>
       </select>
       <button type="button" class="secondary" data-clear>Clear marks</button>
+      <button type="button" class="secondary" data-bingo-shuffle disabled>Shuffle squares</button>
+      <button type="button" class="secondary" data-bingo-undo hidden>Undo</button>
     </div>
-    <p class="bingo-score" role="status" data-score>0 lines</p>
-    <div class="bingo-grid" role="group" aria-describedby="bingo-hint" data-bingo-grid>
+    <p class="experience-note" data-bingo-status role="status"></p>
+    <div class="bingo-view">
+      <p class="bingo-score" role="status" data-score>0 lines</p>
+      <button type="button" class="secondary" data-bingo-list aria-pressed="false" aria-controls="bingo-board" disabled>List view</button>
+    </div>
+    <div class="bingo-grid" id="bingo-board" role="group" aria-describedby="bingo-hint" data-bingo-grid>
       {cells.map((value, index) => <button type="button" aria-pressed={index === 12 ? "true" : "false"}
-        disabled={index === 12} data-tile={index}>{value}</button>)}
+        disabled={index === 12} data-tile={index} data-position={String.fromCharCode(65 + Math.floor(index / 5)) + (1 + index % 5)}>{value}</button>)}
     </div>
     <p class="experience-note" id="bingo-hint">Arrow keys move between squares. Enter or Space marks the square.</p>
+    <details class="bingo-files" data-bingo-files>
+      <summary>Save a game or make boards for a group</summary>
+      <p>Send a template to friends. Each player can shuffle the same 24 phrases into a different layout. Shuffling clears the marks.</p>
+      <p>Save a game to keep your layout and marks. Both files leave out your byline and unused edits.</p>
+      <div class="bingo-packs">
+        <button type="button" data-bingo-template disabled>Save template</button>
+        <button type="button" data-bingo-save disabled>Save game</button>
+        <button type="button" class="secondary" data-bingo-open disabled>Open file</button>
+        <input type="file" accept=".json,application/json" data-bingo-file hidden />
+      </div>
+      <h3>Play together</h3>
+      <p>Give everyone a different layout of these 24 phrases. The ZIP includes printable boards and a blank game file for each player. Your marks stay here.</p>
+      <div class="bingo-packs">
+        <label for="bingo-count">Players</label>
+        <select id="bingo-count" data-bingo-count>
+          {Array.from({length:11},(_,i)=><option value={i+2}>{i+2}</option>)}
+        </select>
+        <button type="button" data-bingo-group disabled>Download group ZIP</button>
+      </div>
+      <p class="experience-note" data-bingo-feedback role="status"></p>
+      <section data-bingo-review hidden aria-labelledby="bingo-review-title">
+        <h2 id="bingo-review-title" tabindex="-1"></h2>
+        <p>This replaces the board and phrase editor. You can undo before your next edit.</p>
+        <ol></ol>
+        <div class="bingo-packs">
+          <button type="button" data-bingo-apply>Replace board</button>
+          <button type="button" class="secondary" data-bingo-cancel>Cancel</button>
+        </div>
+      </section>
+    </details>
   </section>}
 
   {isTier && <section data-play-panel class="tier-stage" aria-label="Build your tier list">
@@ -185,14 +225,10 @@ const boardHref = (board: typeof exampleBoard) =>
       <label class="tier-title">List title
         <input id="tier-title" type="text" maxlength={tierListTitleLimit} value={tierListDefaultTitle} data-tier-title disabled />
       </label>
-      <button type="button" class="secondary" data-tier-starter="general" disabled>Try an example list</button>
-      <button type="button" class="secondary" id="moss-workshop" data-tier-starter="moss-workshop" disabled>Use the Moss workshop board</button>
+      <button type="button" class="secondary" data-tier-starter="general" disabled>Example list</button>
+      <button type="button" class="secondary" id="moss-workshop" data-tier-starter="moss-workshop" disabled>Moss workshop</button>
     </div>
-    <p class="experience-note">
-      Sort what you would hand to the next facilitator in the <a href="https://maestro.loftwah.com/depot-academy/linkarooie#ci">Moss workshop</a>.
-      <a href="/demo/examples/event-trays">See the editable event trays</a>.
-    </p>
-    <p class="experience-note tier-local-note" id="tier-local-note">Your board stays in this tab. Download a PNG to keep a copy.</p>
+    <p class="experience-note tier-local-note" id="tier-local-note">Your board stays in this tab. Save an editable copy to keep sorting on another device.</p>
     <form class="tier-add" data-tier-add autocomplete="off">
       <label>New entry
         <input type="text" maxlength={tierListEntryLimit} placeholder="A book, tool, habit…" aria-describedby="tier-local-note" data-tier-add-text disabled />
@@ -204,7 +240,29 @@ const boardHref = (board: typeof exampleBoard) =>
       </label>
       <button type="submit" disabled>Add entry</button>
     </form>
+    <div class="tier-transfer">
+      <button type="button" class="secondary" data-tier-paste aria-expanded="false" aria-controls="tier-paste-panel" disabled>Paste a list</button>
+      <button type="button" class="secondary" data-tier-save disabled>Save editable</button>
+      <button type="button" class="secondary" data-tier-open disabled>Open file</button>
+      <input type="file" accept=".json,application/json" data-tier-file hidden />
+      <button type="button" class="secondary" data-tier-undo hidden>Undo import</button>
+    </div>
+    <div id="tier-paste-panel" hidden>
+      <label>One item per line
+        <textarea data-tier-lines rows="4" spellcheck="false" placeholder="A sketchbook&#10;A pencil&#10;A spare charger" aria-describedby="tier-paste-help"></textarea>
+      </label>
+      <p id="tier-paste-help" class="experience-note">Items fill the rows from the top. To rank them in a spreadsheet, put the row name or number (1–4) in the first column and the items in the next columns.</p>
+      <button type="button" data-tier-preview>Preview additions</button>
+    </div>
     <p class="experience-note" data-tier-status role="status" aria-live="polite"></p>
+    <section class="tier-review" data-tier-review hidden aria-labelledby="tier-review-title">
+      <h2 id="tier-review-title" tabindex="-1"></h2>
+      <dl></dl>
+      <div class="tier-transfer">
+        <button type="button" data-tier-apply></button>
+        <button type="button" class="secondary" data-tier-cancel>Cancel</button>
+      </div>
+    </section>
     <div class="tier-rows">
       {tierListTiers.map((tier, row) => <section class="tier-row" aria-labelledby={`tier-row-${row}`}>
         <div class="tier-row-head">
@@ -216,6 +274,10 @@ const boardHref = (board: typeof exampleBoard) =>
       </section>)}
     </div>
     <p class="experience-note">Up to {tierListEntryTotal} entries, {tierListRowEntryLimit} in a row. Use the row menu beside an entry to move it.</p>
+    <p class="experience-note">
+      Sort what you would hand to the next facilitator in the <a href="https://composer.loftwah.com/articles/depot-agent-feedback-loop#four-deliveries">Moss workshop</a>.
+      <a href="/demo/examples/event-trays">See the editable event trays</a>.
+    </p>
   </section>}
 
   {isMustGo && <section data-play-panel class="omg-stage" aria-label="One must go">
@@ -228,6 +290,18 @@ const boardHref = (board: typeof exampleBoard) =>
         aria-pressed={mustGoActiveId === "poster" ? "true" : "false"} disabled>Poster round</button>
       {mustGoBuiltins.map((entry) => <button type="button" class="secondary" data-omg-round={entry.id}
         aria-pressed={mustGoActiveId === entry.id ? "true" : "false"} disabled>{entry.label}</button>)}
+      <select aria-label="More rounds" data-omg-more disabled>
+        <option value="" disabled selected={!moreRounds.some(entry => entry.id === mustGoActiveId)}>More rounds</option>
+        {moreRounds.map(entry => <option value={entry.id} selected={entry.id === mustGoActiveId}>{entry.label}</option>)}
+      </select>
+    </div>
+    <div class="omg-mode">
+      <button type="button" class="secondary" data-omg-pair disabled>Pass the phone</button>
+      <p class="experience-note" data-omg-rule>Two players can each drop one choice, then reveal both picks together.</p>
+    </div>
+    <div class="omg-handoff" data-omg-handoff hidden>
+      <h3 tabindex="-1"></h3>
+      <button type="button" data-omg-continue disabled></button>
     </div>
     <div class="omg-choices" role="group" aria-labelledby="omg-prompt">
       {mustGoRound.choices.map((choice, index) => <button type="button" class="omg-choice" data-omg-choice={index} disabled>
@@ -238,10 +312,15 @@ const boardHref = (board: typeof exampleBoard) =>
     <p class="experience-note" role="status" aria-live="polite" data-omg-status></p>
     <section hidden class="omg-result" data-omg-result aria-label="Your elimination">
       <h3 tabindex="-1" data-omg-result-title></h3>
+      <dl class="omg-picks" data-omg-picks hidden>
+        <div><dt>Player 1 dropped</dt><dd></dd></div>
+        <div><dt>Player 2 dropped</dt><dd></dd></div>
+      </dl>
       <p data-omg-result-copy></p>
       <ul class="omg-survivors" aria-label="Still on the stage" data-omg-survivors></ul>
       <div class="tot-controls">
         <button type="button" data-omg-again disabled>Choose again</button>
+        <button type="button" class="secondary" data-omg-next disabled>Next round</button>
       </div>
     </section>
     <details class="omg-custom">
@@ -366,7 +445,7 @@ const boardHref = (board: typeof exampleBoard) =>
       <h2 class="tt-title">Name your champion.</h2>
       <p class="tt-progress" role="status" data-tt-progress>Quarter-final 1 of {techTournamentPickCount} · 0 picks</p>
     </div>
-    <p class="experience-note tt-local-note" id="tt-local-note">Your picks stay in this tab.</p>
+    <p class="experience-note tt-local-note" id="tt-local-note">Your picks stay in this tab. Finish the bracket to challenge a second player on this device.</p>
     <div class="tt-bracket" data-tt-bracket aria-label="Seven-match bracket">
       {(["quarter-final", "semi-final", "final"] as const).map((round) => (
         <div class:list={["tt-column", `tt-round-${round}`]} data-tt-round={round}>
@@ -407,6 +486,14 @@ const boardHref = (board: typeof exampleBoard) =>
       <p class="tt-result-pair" data-tt-winner-pair></p>
       <p class="tt-runner-note">Runner-up: <strong data-tt-runner></strong> — <span data-tt-runner-pair></span></p>
       <p class="experience-note">Seven picks, one local champion. Download the portrait or wide card to keep it.</p>
+      <div data-tt-compare hidden>
+        <h3>How you picked</h3>
+        <p data-tt-verdict></p>
+        <ol data-tt-history></ol>
+        <p class="experience-note">The winner card below belongs to player two. Play again clears both brackets.</p>
+      </div>
+      <p class="experience-note" data-tt-hint>Save your card first. Passing the device hides your picks and clears your byline. Both brackets appear after the second final.</p>
+      <button type="button" data-tt-pass>Pass to player two</button>
       <button type="button" data-tt-again disabled>Play again</button>
     </section>
   </section>}
@@ -471,6 +558,7 @@ const boardHref = (board: typeof exampleBoard) =>
         </select>
       </label>
     </div>
+    <button type="button" class="secondary" data-tot-remix>Edit a copy of this starter</button>
     <p class="tot-progress" role="status" data-tot-progress>Question 1 of {thisOrThatQuestions.length}</p>
     {Array.from({ length: thisOrThatDraftRowCount }, (_, index) => {
       const [prompt, left, right] = thisOrThatQuestions[index]
@@ -502,6 +590,8 @@ const boardHref = (board: typeof exampleBoard) =>
           <button type="button" data-reveal-download disabled>Download PNG</button>
           <span class="tot-reveal-download-note" aria-hidden="true" data-reveal-download-note></span>
         </div>
+        <button type="button" class="secondary" data-tot-save-quiz hidden aria-describedby="tot-quiz-note">Download blank quiz</button>
+        <button type="button" class="secondary" data-tot-message hidden aria-describedby="tot-quiz-note">Copy quiz for chat</button>
         <div class="tot-blank" data-tot-blank>
           <button type="button" class="secondary" data-tot-blank-copy>Copy blank starter link</button>
           <input hidden readonly aria-label="Blank starter link" data-tot-blank-manual />
@@ -509,13 +599,42 @@ const boardHref = (board: typeof exampleBoard) =>
         </div>
         <button type="button" class="secondary" data-share-material-choice aria-label="Solid controls" hidden>Solid</button>
       </div>
+      <p class="experience-note" id="tot-quiz-note" data-tot-quiz-note hidden role="status"></p>
+      <div class="tot-compare" data-tot-pass-panel>
+        <button type="button" class="secondary" data-tot-pass>Pass to player two</button>
+        <p class="experience-note">Hide your picks and hand over the same questions. You’ll see both sets of answers together when the second player finishes.</p>
+      </div>
       <ol class="tot-picks" data-reveal-picks></ol>
       <p class="experience-note" data-tot-reveal-note>Every answer is yours — there’s no score and nothing is stored. Download your result, or copy a blank starter link to invite someone to play the same five from the start.</p>
     </section>
     <button hidden type="button" class="secondary experience-reset" data-restart>Play again</button>
+    <details class="experience-custom tot-custom tot-open" data-tot-open id="open-quiz">
+      <summary>Open a quiz file or message</summary>
+      <label>Paste the whole quiz message
+        <textarea rows="3" data-tot-invite autocomplete="off" spellcheck="false" disabled></textarea>
+      </label>
+      <label>Choose a This or That file (.json)
+        <input type="file" accept="application/json,.json" data-tot-quiz-file disabled />
+      </label>
+      <p class="experience-note" data-tot-quiz-preview role="status"></p>
+      <div class="tot-controls" data-tot-quiz-actions hidden>
+        <button type="button" data-tot-quiz-start>Play this quiz</button>
+        <button type="button" class="secondary" data-tot-quiz-edit>Edit a copy</button>
+        <button type="button" class="secondary" data-tot-quiz-cancel>Cancel</button>
+      </div>
+    </details>
     <details class="experience-custom tot-custom" data-tot-custom>
       <summary>Write your own questions</summary>
-      <p class="experience-note">Your questions, answers and photos stay in this tab. The downloaded image lists your choices as text only.</p>
+      <p class="experience-note">Play here or download a blank quiz for a friend. Photos stay in this tab. The result image lists your choices as text.</p>
+      <details class="tot-paste">
+        <summary>Paste questions or spreadsheet rows</summary>
+        <label>One pair per line
+          <textarea rows="4" data-tot-list spellcheck="false" placeholder="Tea | Coffee&#10;Weekend plans? | Beach | Bushwalk"></textarea>
+        </label>
+        <p class="experience-note">Separate choices with | or a tab. Add a question in the first column if you like. You can paste up to 11 rows.</p>
+        <button type="button" class="secondary" data-tot-fill>Fill questions</button>
+      </details>
+      <p role="status" class="experience-note" data-tot-fill-note></p>
       <div class="tot-length">
         <label for="tot-length">Length
           <select id="tot-length" data-tot-length>
@@ -552,7 +671,12 @@ const boardHref = (board: typeof exampleBoard) =>
             </div>
           </fieldset>
         ))}
-        <button type="submit" disabled>Play my questions</button>
+        <div class="tot-controls">
+          <button type="submit" disabled>Play my questions</button>
+          <button type="button" class="secondary" data-tot-copy-invite aria-describedby="tot-export-note" disabled>Copy quiz for chat</button>
+          <button type="button" class="secondary" data-tot-export-quiz aria-describedby="tot-export-note" disabled>Download blank quiz</button>
+        </div>
+        <p class="experience-note" id="tot-export-note">A blank quiz includes only the questions and options shown here. Photos and hidden rows stay out.</p>
         <p class="experience-note" role="status" data-custom-status></p>
       </form>
       <div class="tot-controls">
@@ -583,8 +707,8 @@ const boardHref = (board: typeof exampleBoard) =>
         <button type="button" class="secondary" data-tq-finish disabled>See my answers</button>
       </div>
     </section>
-    <section hidden class="door-result tq-done" data-tq-done aria-label="All questions asked">
-      <h2 tabindex="-1">That’s all {twentyOneQuestions.length} questions.</h2>
+    <section hidden class="door-result tq-done" data-tq-done aria-label="End of questions">
+      <h2 tabindex="-1">End of the list</h2>
       <p data-tq-done-note></p>
       <div class="tq-controls">
         <button type="button" data-tq-finish disabled>See my answers</button>
@@ -595,6 +719,13 @@ const boardHref = (board: typeof exampleBoard) =>
     <section hidden class="door-result tq-summary" data-tq-summary aria-label="Your answers">
       <h2 tabindex="-1" data-tq-summary-title>{twentyOneResultTitle}</h2>
       <p hidden class="experience-note" data-tq-empty>No answers yet. Go back and answer at least one question.</p>
+      <div data-tq-selection hidden>
+        <p>Choose which answers to include in your cards and text. Unticked answers stay in your draft.</p>
+        <div class="tq-controls">
+          <button type="button" class="secondary" data-tq-toggle>Clear selection</button>
+          <span role="status" data-tq-count></span>
+        </div>
+      </div>
       <ol class="tq-picks" data-tq-list></ol>
       <div class="tq-controls">
         <button type="button" class="secondary" data-tq-resume>Back to questions</button>
@@ -608,15 +739,41 @@ const boardHref = (board: typeof exampleBoard) =>
         <p class="experience-note" role="status" data-tq-save-answers-status></p>
       </div>
       <div class="tot-blank" data-tq-blank>
+        <section aria-label="Invite a friend" class="tot-blank" hidden data-tq-friend>
+          <button type="button" class="secondary" data-tq-friend-copy>Copy 21 questions for a friend</button>
+          <p class="experience-note">The message includes all 21 questions you played, even skipped ones. Your answers and other edits stay out.</p>
+          <textarea hidden readonly rows="6" aria-label="Invitation with questions only" data-tq-friend-manual></textarea>
+        </section>
         <button type="button" class="secondary" data-tq-blank-copy>Copy built-in starter link</button>
         <input hidden readonly aria-label="Built-in starter link" data-tq-blank-manual />
         <p class="experience-note" data-tq-blank-note>Copies the built-in 21 Questions starter with no answers.</p>
         <p class="experience-note" role="status" data-tq-blank-status></p>
       </div>
     </section>
+    <details class="experience-custom tq-custom" data-tq-jump>
+      <summary>Jump to a question</summary>
+      <p class="experience-note">A tick marks each question you’ve answered.</p>
+      <div class="tq-jumps" data-tq-numbers></div>
+      <button type="button" class="secondary" data-tq-gap disabled>Next unanswered question</button>
+    </details>
+    <details class="experience-custom tq-custom" data-tq-draft>
+      <summary>Save or resume a draft</summary>
+      <p class="experience-note" id="tq-private">The draft includes your current questions and every answer, even the ones you left off your cards. Anyone with the file can read them. Keep it private.</p>
+      <div class="tq-controls tq-file-actions">
+        <button type="button" class="secondary" data-tq-save-run disabled>Save private draft</button>
+        <label class="tq-file-open">Open a draft
+          <input type="file" accept="application/json,.json" aria-describedby="tq-private" data-tq-open-run disabled />
+        </label>
+      </div>
+      <p role="status" class="experience-note" data-tq-run-status></p>
+      <div class="tq-controls" data-tq-replace hidden>
+        <button type="button" data-tq-restore>Replace and resume</button>
+        <button type="button" class="secondary" data-tq-cancel>Cancel</button>
+      </div>
+    </details>
     <details class="experience-custom tq-custom" data-tq-custom>
       <summary>Edit the 21 prompts</summary>
-      <p class="experience-note" id="tq-custom-help">Enter 21 prompts, one per line, up to {twentyOnePromptLimit} characters each. Applying, switching or restoring a starter clears the current answers.</p>
+      <p class="experience-note" id="tq-custom-help">Paste a friend’s whole invitation here or enter 21 prompts, one per line, up to {twentyOnePromptLimit} characters each. Applying, switching or restoring a starter clears the current answers.</p>
       <div class="tq-packs">
         <label for="tq-pack">Built-in starter
           <select id="tq-pack" data-tq-pack disabled aria-describedby="tq-pack-help">
@@ -655,7 +812,7 @@ const boardHref = (board: typeof exampleBoard) =>
         <button type="button" class="secondary" data-persona-draft-original>Return to original</button>
       </div>
     </div>
-    <details class="experience-custom persona-remix" data-persona-remix>
+    <details class="experience-custom persona-remix" id="remix" data-persona-remix>
       <summary>Remix this quiz</summary>
       <p class="experience-note" id="persona-remix-help">Edit the title, questions and choices. Each choice keeps its original scoring.</p>
       <form data-persona-draft-form autocomplete="off" aria-describedby="persona-remix-help">
@@ -673,7 +830,7 @@ const boardHref = (board: typeof exampleBoard) =>
           value={`My ${persona.stageLabel} remix`} data-persona-draft-title />
         <details class="persona-remix-names" data-persona-draft-names>
           <summary>Rename results (optional)</summary>
-          <p class="experience-note" id="persona-remix-names-note">Leave a name blank to keep the original. A new name appears only on this private draft result and in the saved draft JSON.</p>
+          <p class="experience-note" id="persona-remix-names-note">Leave a name blank to keep the original. Your names appear in this editor, the draft result and the saved draft JSON.</p>
           <div class="persona-remix-names-list">
             {persona.outcomes.map((outcome) => <label class="persona-remix-name">
               <span>{outcome.label}</span>
@@ -683,6 +840,14 @@ const boardHref = (board: typeof exampleBoard) =>
                 data-persona-draft-outcome={outcome.id} />
             </label>)}
           </div>
+        </details>
+        <details class="persona-route" data-quiz-route>
+          <summary>How do I get each result?</summary>
+          <p class="experience-note">Pick a result to see one set of answers that leads to it. Select an answer to edit it. Your picks stay untouched.</p>
+          <label>Result to check
+            <select data-route-result>{persona.outcomes.map(outcome=><option value={outcome.id}>{outcome.label}</option>)}</select>
+          </label>
+          <ol data-route-list></ol>
         </details>
         {persona.questions.map((question, index) => <fieldset data-persona-draft-question={index}>
           <legend>Question {index + 1}</legend>
@@ -698,6 +863,7 @@ const boardHref = (board: typeof exampleBoard) =>
               <span class="persona-remix-map">Direct: {option.primary.label} · paired with {option.secondary.label}</span>
             </label>)}
           </div>
+          <button type="button" class="secondary" data-route-back hidden>Back to answers</button>
         </fieldset>)}
         <div class="tot-controls">
           <button type="submit" data-persona-draft-play>Play draft</button>
@@ -745,6 +911,7 @@ const boardHref = (board: typeof exampleBoard) =>
         <button type="button" class="secondary" data-persona-copy>Copy result link</button>
         <p class="experience-note" id="persona-link-note">The link carries the result name only — never your answers.</p>
         <p class="experience-note" role="status" data-persona-status></p>
+        <p class="experience-note"><a data-persona-type-page data-astro-prefetch="false" rel="noopener noreferrer" target="_blank">Open the public type guide</a> to see the other types or share a card without personal details.</p>
         <div class="persona-caption">
           <button type="button" class="secondary" data-persona-caption-copy aria-describedby="persona-caption-note">Copy caption</button>
           <textarea hidden readonly rows="3" aria-label="Result caption" data-persona-caption-manual></textarea>
@@ -753,6 +920,15 @@ const boardHref = (board: typeof exampleBoard) =>
         </div>
       </div>
     </section>
+    <details class="experience-custom">
+      <summary>Preview all eight quiz types</summary>
+      <ul>
+        {persona.ids.map(id => {
+          const entry = persona.outcome(id)!;
+          return <li><a href={persona.path + "/types/" + id}>{entry.archetype} · {entry.subject}</a></li>;
+        })}
+      </ul>
+    </details>
     <p class="experience-note persona-disclaimer">{persona.disclaimer}</p>
   </section>}
 
@@ -781,11 +957,10 @@ const boardHref = (board: typeof exampleBoard) =>
       <a data-nine-preview-profile-link target="_blank" rel="nofollow ugc noopener noreferrer"
         aria-label="Visit creator profile, opens in a new tab"></a>
     </p>
-    <p class="experience-note nine-download-requirement" role="status" data-status>Add a board title and nine favourites to download.</p>
-    <div class="nine-download-row">
+    <p class="experience-note nine-download-requirement" role="status" data-status>Fill nine tiles to save a PNG.</p>
+    <div class="nine-download-row nine-recipient-actions">
       <a class="button nine-make-own" data-nine-make-own href="/top-nine" hidden>Make your own</a>
-      <button type="button" data-nine-find-first>Find a favourite</button>
-      <button type="button" class="secondary" data-nine-paste-shortcut>Paste a list</button>
+      <button type="button" class="quiet" data-nine-edit-result hidden>Edit this board</button>
     </div>
     <div class="nine-download-row experience-result-controls composer-control-material" role="group" aria-label="Save and share your board" data-nine-result-actions hidden>
       <button type="button" data-download disabled>Save PNG</button>
@@ -797,11 +972,27 @@ const boardHref = (board: typeof exampleBoard) =>
       <button type="button" class="secondary" data-share-material-choice aria-label="Solid controls" hidden>Solid</button>
     </div>
     <input hidden readonly aria-label="Result link" data-manual-copy />
+    <div class="nine-download-row">
+      <button type="button" class="secondary" data-add-photos aria-label="Add photos" aria-describedby="photo-help">Photos</button>
+      <input type="file" hidden multiple accept="image/png,image/jpeg,image/webp" data-photo-files />
+      <button type="button" data-nine-find-first>Search</button>
+      <button type="button" class="secondary" data-nine-paste-shortcut>Paste a list</button>
+    </div>
+    <div class="nine-photos">
+      <p class="experience-note" id="photo-help">Choose up to nine photos. They fill tiles without artwork in order. Nothing uploads.</p>
+      <p class="experience-note" role="status" data-photo-note></p>
+      <div data-photo-sharing hidden>
+        <p class="experience-note">Your photos appear in the PNG. A shared link leaves them out.</p>
+        <button type="button" class="secondary" data-photo-frame>Adjust photo crops</button>
+        <button type="button" class="secondary" data-photo-names>Edit photo titles</button>
+        <button type="button" class="secondary" data-photo-backup-jump>Move board to another device</button>
+      </div>
+      <button type="button" hidden class="secondary" data-undo-photos>Undo photos</button>
+    </div>
     <div class="nine-board-links">
       <button type="button" class="secondary nine-options-jump" data-draft-save>Save draft</button>
       <button type="button" class="secondary nine-options-jump" data-nine-options-jump
         aria-controls="nine-image-options" disabled>Image and sharing options</button>
-      <button type="button" class="quiet" data-nine-edit-result hidden>Edit this board</button>
     </div>
     <p class="experience-note" role="status" data-draft-status></p>
     <p class="experience-note" role="status" data-draft-revision-status></p>
@@ -826,8 +1017,8 @@ const boardHref = (board: typeof exampleBoard) =>
         </form>
         <p class="experience-note" aria-hidden="true" data-reveal-download-note></p>
         <details class="exhibit-list-detail">
-          <summary>Add pages or music links from a spreadsheet</summary>
-          <p class="experience-note">From a spreadsheet, add a tab and a public HTTPS page, then optionally another tab and an exact Apple Music or Spotify album or track link. Leave the page column blank when there isn’t one.</p>
+          <summary>Add pages or catalogue links from a spreadsheet</summary>
+          <p class="experience-note">In a spreadsheet, put titles in column A and public HTTPS pages in B. Leave the page column blank when there isn’t one. In C, paste an Apple Books, App Store or Wikidata link, or an exact album or track from Apple Music or Spotify. Copy all three columns here. Pasting adds links only. Open Search for titles to add reviewed artwork where available. Otherwise, keep the title or add an image you have permission to use.</p>
         </details>
         <p class="experience-note" role="status" aria-live="polite" id="exhibit-list-status" data-list-status></p>
       </details>
@@ -936,12 +1127,13 @@ const boardHref = (board: typeof exampleBoard) =>
         <p class="experience-note" data-music-coverage hidden>Films, TV series, games and programming languages come from Wikidata (CC0 data). Coverage is partial, and each result links to its item page.</p>
       </details>
     </div>
+    <p class="experience-note">Press Enter to move to the next title. After the ninth, you’ll return to the board.</p>
     <div class="exhibition-objects" data-exhibition-objects>
       {Array.from({length: 9}, (_, index) => <label data-nine-current={index === 0 ? "" : undefined}>
         <span class="exhibit-heading" draggable="true" data-drag-slot={index} title="Drag onto another slot to swap exhibits">
           <span class="exhibit-grip" aria-hidden="true"></span><span><em class="exhibit-rank" id={`exhibit-rank-${index}`} data-exhibit-rank={index} hidden>#{index + 1}</em><span class="exhibit-number" aria-hidden="true">{index + 1}</span><em class="exhibit-filling" data-exhibit-filling={index} aria-hidden="true" hidden>· filling</em></span>
         </span>
-        <input type="text" maxlength={nineItemLimit} data-object={index} aria-label={`Exhibit ${index + 1}`} />
+        <input type="text" maxlength={nineItemLimit} enterkeyhint={index === 8 ? "done" : "next"} data-object={index} aria-label={`Exhibit ${index + 1}`} />
         <span class="exhibit-link-state" data-music-slot-state={index} hidden></span>
         <span class="exhibit-page-state" data-page-slot-state={index} hidden></span>
         <span class="exhibit-cover-state" data-cover-slot-state={index} hidden></span>
@@ -976,6 +1168,9 @@ const boardHref = (board: typeof exampleBoard) =>
     {isNine && <h3 id="nine-image-options" class="nine-image-options" tabindex="-1">Image and sharing options</h3>}
     <div class="experience-fields">
       <label>Optional byline<input maxlength="48" data-byline placeholder="Your name or handle" /></label>
+      {persona && <label>Website on your card
+        <input data-card-website type="url" inputmode="url" placeholder="https://example.com/you" autocomplete="off" aria-describedby="website-help website-note" />
+      </label>}
       {isNine && <label>Optional date
         <input type="date" min={topNineDateMin} max={topNineDateMax} autocomplete="off"
           data-nine-date aria-describedby="nine-date-note nine-date-status" />
@@ -1033,6 +1228,10 @@ const boardHref = (board: typeof exampleBoard) =>
     </label>}
     {isNine && <p class="experience-note" id="nine-profile-note">A full HTTPS profile link appears beside your preview and travels only in your result link and saved draft — never in the image or its description.</p>}
     {isNine && <p class="experience-note" role="status" data-profile-status></p>}
+    {persona && <div>
+      <p class="experience-note" id="website-help">Optional. Use a public HTTPS address without a query or fragment. Your quiz link leaves it out.</p>
+      <p class="experience-note" role="status" id="website-note"></p>
+    </div>}
     {persona && <div class="persona-avatar" data-persona-avatar>
       <input hidden type="file" accept="image/png,image/jpeg,image/webp" data-persona-avatar-file
         aria-label="Optional photo for your result card" aria-describedby="persona-avatar-note" />
@@ -1041,6 +1240,20 @@ const boardHref = (board: typeof exampleBoard) =>
       <button type="button" class="secondary" data-persona-avatar-remove hidden>Remove photo</button>
       <p class="experience-note" id="persona-avatar-note">Optional: a small round photo of you in the corner of your card. It stays in this tab and only appears in the card you save — never in a link, caption, description, draft or result.</p>
       <p class="experience-note" role="status" data-persona-avatar-status></p>
+    </div>}
+    {persona && <div class="persona-avatar" data-card-banner>
+      <button type="button" class="secondary" data-banner-pick>Add a banner</button>
+      <input type="file" hidden accept="image/png,image/jpeg,image/webp" aria-label="Card banner" />
+      <button type="button" class="secondary" data-banner-remove hidden>Remove banner</button>
+      <p class="experience-note">Use a strip of your own artwork above the title. Only the saved image includes it. Your draft and result link leave it out.</p>
+      <div class="persona-crop" hidden>
+        <canvas width="936" height="156" role="img" aria-label="Banner crop"></canvas>
+        <label class="banner-fit"><input type="checkbox" data-banner-fit /> Show the whole image</label>
+        <label>Horizontal position<input type="range" value="50" /></label>
+        <label>Vertical position<input type="range" value="50" /></label>
+        <label>Zoom<input type="range" min="100" max="300" value="100" /></label>
+      </div>
+      <p class="experience-note" role="status" data-banner-status></p>
     </div>}
     <div class:list={["experience-actions", { "experience-result-controls workshop-export-controls composer-control-material": useStandardExportControls }]}
       role={useStandardExportControls ? "group" : undefined}
@@ -1079,7 +1292,7 @@ const boardHref = (board: typeof exampleBoard) =>
       ? "A plain-text image description made from the current curse number, its exact wording, your chosen constraint and its consequence, plus any byline."
       : "A plain-text image description made from the selected question, your answer and any byline."}</p>}
     <p class="experience-note" data-share-note>{isTier
-      ? "Download the PNG to keep this board. There is no result link, public board or vote, and your entries are never serialised into a URL."
+      ? "Save editable keeps the title and four rows. Download the PNG for the styled image. Neither creates a public link."
       : isMustGo
       ? "Download the PNG to keep this elimination. There is no result link, public vote or percentage, and a private round never travels in a URL."
       : isWrong
@@ -1093,7 +1306,7 @@ const boardHref = (board: typeof exampleBoard) =>
       : isCurse
       ? "The card prints the current curse, its exact prompt, the constraint you picked and its consequence, plus any byline. There is no result link, public vote, comparison or stored history."
       : isTwentyOne
-      ? "Your answers stay in this tab. Save your cards to keep a copy."
+      ? "Save a private draft before closing the tab. Your starter link never includes answers."
       : isNine
       ? "A result link carries your title, subtitle, exhibits, source links, web page links, byline, optional date, profile link and ranked setting. Approved catalogue covers appear when a recipient opens the board. Save the PNG to keep custom artwork from this device. Social link previews show Top Nine’s artwork. The PNG footer includes your byline and any date you add."
       : isCloudflare
@@ -1177,6 +1390,16 @@ const boardHref = (board: typeof exampleBoard) =>
       <p class="experience-note">A saved draft keeps your artwork on this device.</p>
       <p class="experience-note" id="nine-draft-file-note">A draft file keeps your board, links and approved covers. Save a PNG if you want to share your custom artwork.</p>
       <p class="experience-note" role="status" data-draft-file-status></p>
+      <h3>Move to another device</h3>
+      <p class="experience-note">A private backup includes your board, links and resized photos. Keep the ZIP under 8 MiB.</p>
+      <div class="experience-actions exhibition-draft">
+        <button type="button" data-backup-nine>Download private backup</button>
+        <label class="exhibition-file-open">Open backup ZIP
+          <input type="file" accept=".zip,application/zip" id="open-backup" data-backup-open />
+        </label>
+      </div>
+      <p class="experience-note" data-backup-note role="status"></p>
+      <button type="button" data-backup-replace hidden>Replace open board</button>
     </details>
     <p><a href="/share?tag=internet-workshop">Explore the Internet Workshop</a></p>
   </section>}
@@ -1186,7 +1409,7 @@ const boardHref = (board: typeof exampleBoard) =>
     <form data-custom-form>
       {isDoor && <button type="button" class="secondary" data-door-workshop disabled>Load Moss endings</button>}
       <label for="experience-custom">
-        {isDoor ? "Ten endings. Write one per line as Title | Story." : "Enter 24 phrases, one per line. The centre stays free."}
+        {isDoor ? "Ten endings. Write one per line as Title | Story." : "Enter 24 different phrases, one per line, up to 42 characters each. The centre stays free."}
       </label>
       <textarea id="experience-custom" required rows="9" maxlength={5500} data-custom></textarea>
       <button type="submit" disabled={isDoor}>Use this version</button>

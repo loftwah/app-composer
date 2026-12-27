@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { filterOpportunities, opportunityPath, opportunityStatus, staleOpportunity } from '../../lib/opportunities';
+import { filterOpportunities, opportunityPath, opportunityStatus, participationGuide, staleOpportunity } from '../../lib/opportunities';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 function boundedNumber(value: string | null, fallback: number, maximum: number) {
@@ -29,6 +29,11 @@ export const GET: APIRoute = ({ url }) => {
     startsAt: item.startsAt,
     endsAt: item.endsAt,
     closesAt: item.closesAt ?? null,
+    lastDay: item.lastDay ?? null,
+    timeZone: 'Australia/Melbourne',
+    firstListedOn: item.firstListedOn,
+    change: item.change ?? null,
+    proof: participationGuide(item, now),
     verifiedOn: item.verifiedOn,
     updatedOn: item.updatedOn,
     needsRecheck: staleOpportunity(item, now),

@@ -1,0 +1,611 @@
+---
+import Base from "../../layouts/Base.astro";
+import { publicPageCanonical } from "../../lib/public-pages.mjs";
+import { tekzNine, hipHopNine } from "../../lib/tekz-nine.mjs";
+import { samples } from "../../lib/tekz-samples.mjs";
+import { cases, sleeveNotes, tekz, films } from "../../lib/tekz.mjs";
+import { crate, songs } from "../../lib/tekz.json";
+
+const { title, description, path, cover, play, published } = tekz;
+const asset = (file: string) => path + "/" + file;
+const watch = (file: string) => "/media-studio/watch/" + file;
+const url = publicPageCanonical(path);
+const song = "Which Eva Way Tha Windz Blow";
+const cues = [[0,"0:00","Intro"],[34,"0:34","Timbo King"],[74,"1:14","Bertie Anderson"],[95,"1:35","JR"],[161,"2:41","OptiMystic"],[225,"3:45","Outro"]];
+const clock = (n: number) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+const games = [["loftwah-pro-bodyboarding","Loftwah Pro Bodyboarding"],["nothin-but-net","Nothin But Net"],["cost-of-living-loftwah-tv","Cost of Living | Loftwah TV"]];
+const starts = [0, 110.5, 378.633, 591.833, 910.2, 1161.2, 1417.033, 1723.967, 1967.933, 2213.5, 2526.033, 2792.833, 3026.733, 3394.733, 3727.4];
+const videoSchema = {
+  "@context":"https://schema.org","@type":"VideoObject",name:song,
+  description:"Protektahz featuring Timbo King and Bertie Anderson. Full lyric video recorded in Protektahz Live on Spawn.",
+  thumbnailUrl:new URL(asset("video.webp"),url).href,contentUrl:new URL(watch(films.remaster),url).href,
+  uploadDate:published+"T00:00:00+11:00",duration:"PT4M11S"
+};
+const schema = [
+  videoSchema,
+  {
+    "@context":"https://schema.org", "@type":"VideoObject",
+    name:"Protektahz Live at The Vault", description:"Protektahz Of Da Lost Art • All 15 songs from the concert in Spawn.",
+    thumbnailUrl:new URL(asset("concert.webp"),url).href,contentUrl:new URL(watch(films.concert),url).href,
+    uploadDate:published+"T00:00:00+11:00",duration:"PT1H5M4S",
+    hasPart: songs.map((s,i) => ({
+      "@type":"Clip", name:s.title, startOffset:starts[i], endOffset:starts[i+1] ?? 3903.833,
+      url:new URL("?track="+(i+1)+"#concert",url).href
+    }))
+  },
+  {
+    "@context": "https://schema.org", "@type": "Article", headline: title,
+    description, mainEntityOfPage: url.href, datePublished: published + "T00:00:00+11:00",
+    image: [new URL(cover, url).href, new URL(asset("vault.webp"),url).href],
+    about: [
+      { "@type": "VideoGame", name: "Protektahz Live", url: play, genre: "Rhythm game", gamePlatform: "Web browser" },
+      { "@type": "MusicAlbum", name: "Protektahz Of Da Lost Art", numTracks: songs.length,
+        byArtist: { "@type": "MusicGroup", name: "Protektahz" },
+        track: songs.map((s,i) => ({ "@type": "MusicRecording", name:s.title, url: new URL("#song-"+(i+1),url).href, position:i+1, duration:"PT"+s.seconds+"S", ...(s.feat ? {creditText:"Featuring "+s.feat} : {}) })) }
+    ]
+  }
+];
+---
+<Base title={title} description={description} shareImage={cover} ogType="article" shareAlt="Protektahz Live at The Vault, Perth, WA. A performer in yellow raises his arm beside a gold record. Play on Spawn.">
+  <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(schema)} /></Fragment>
+  <article class="tekz">
+    <header class="hero">
+      <img class="stage" src={asset("vault.webp")} width="1600" height="900" fetchpriority="high" alt="Protektahz on stage at The Vault in Spawn" />
+      <div class="hero-main">
+        <span class="label">The Vault &nbsp; / &nbsp; Perth, WA</span>
+        <h1>Protektahz <em>Live</em></h1>
+        <p>Tap along to Timbo King’s verse. Get 80% for your first gold record.</p>
+        <div class="actions"><a class="gold" href={play}>▶ Play on Spawn</a><button data-try hidden>Try 10 notes</button></div>
+      </div>
+    </header>
+    <nav aria-label="Protektahz"><a href="#guide">Start here</a><a href="#play">Play the beat</a><a href="#film">Lyric video</a><a href="#setlist">Setlist</a><a href="#vinyl">Top 10 vinyl</a><a href="#nine">Top Nine</a><a href="#concert">Full concert</a><a href="#selfies">VIP selfies</a><a href="#games">More games</a></nav>
+    <dialog class="test" aria-labelledby="test-title">
+      <div class="top">
+        <h2 id="test-title">Soundcheck</h2>
+        <button data-level="0" aria-pressed="true">Easy</button>
+        <button data-level="1" aria-pressed="false">Hard</button>
+        <button data-close aria-label="Close soundcheck">✕</button>
+      </div>
+      <audio id="trial" src={watch(samples[4])} preload="none"></audio>
+      <div class="stage-game">
+        <img alt="" src={asset("stage-45.webp")} loading="lazy"/>
+        <div class="top"><span data-response>Ready</span><span data-hits></span></div>
+        <div class="rail" aria-hidden="true">
+          {["A","S","D","F"].map(key=><div data-lane></div>)}
+          <div class="target"></div>
+        </div>
+      </div>
+      <div class="pads">{["A","S","D","F"].map(key=><button data-hit>{key}</button>)}</div>
+      <p role="status" data-outcome>Practice only. Gold records and scores count in Spawn.</p>
+      <div class="actions"><a class="gold" href={play}>Play on Spawn ↗</a><button data-replay>Restart</button></div>
+    </dialog>
+    <section id="guide" aria-labelledby="doors">
+      <div class="top"><span>The Vault / Game guide</span><a href={play}>Open Spawn ↗</a></div>
+      <h2 id="doors">Which button do I press?</h2>
+      <div class="pair guide">
+        <figure>
+          <a href={asset("doors.webp")}><img src={asset("doors.webp")} loading="lazy" width="1280" height="720" alt="Opening screen with Play the Beat, Watch the Show, Explore the Venue and Listen to the Album" /></a>
+          <figcaption>1 / Pick a way in</figcaption>
+          <p><kbd>I</kbd> Listen to the Album<br /><kbd>V</kbd> <a href="#play">Play the Beat</a> · <kbd>Z</kbd> Quick play</p>
+        </figure>
+        <figure>
+          <a href={asset("album-menu.webp")}><img src={asset("album-menu.webp")} loading="lazy" width="1280" height="720" alt="Album menu showing tracks one to five and the Full concert button below Listen" /></a>
+          <figcaption>2 / Start with the intro</figcaption>
+          <p><kbd>U</kbd> Full concert · 01–15<br />Single track · Pick a song, then Listen</p>
+        </figure>
+        <figure>
+          <a href={asset("transport.webp")}><img src={asset("transport.webp")} loading="lazy" width="1280" height="720" alt="Intro playing with arrows, Pause, Play beat and ten-second seek buttons" /></a>
+          <figcaption>3 / Find your spot</figcaption>
+          <p><kbd>U</kbd> Controls · <kbd>F</kbd> Pause or resume<br /><kbd>A</kbd> Previous · <kbd>D</kbd> Next<br /><kbd>S</kbd> −10 s · <kbd>W</kbd> +10 s</p>
+        </figure>
+        <figure>
+          <video controls playsinline preload="none" poster={asset("tape.webp")} src={watch(films.rewind)} aria-label="Dayz of Cassettes rewind">
+            <track kind="captions" src={asset("rewind.vtt")} srclang="en" label="English" />
+          </video>
+          <figcaption>4 / Catch the tape stop</figcaption>
+          <p><button class="inline" data-rewind hidden>↺ Replay the rewind</button><br /><a href="#song-12">12 · Dayz of Cassettes</a> · 2:25</p>
+        </figure>
+        <figure id="selfies">
+          <a href={asset("vip.webp")}><img src={asset("vip.webp")} loading="lazy" width="1280" height="720" alt="Rae and a player posing on the VIP balcony after matching track five" /></a>
+          <figcaption>5 / Meet Rae upstairs</figcaption>
+          <p><kbd>W</kbd> Explore the Venue · <kbd>J</kbd> Phone<br /><kbd>Enter</kbd> VIP selfies<br />Match the clue to a <a href="#setlist">track</a>. Pick a pose.</p>
+        </figure>
+        <figure>
+          <a href={asset("pass.webp")}><img src={asset("pass.webp")} loading="lazy" width="1280" height="720" alt="Phone showing a sleeve print with two vinyl masks and the first stamp on the VIP pass" /></a>
+          <figcaption>6 / Collect all 15 stamps</figcaption>
+          <p><kbd>K</kbd> Take selfie · <kbd>N</kbd> Next stop<br /><kbd>J</kbd> Browse photos · This visit only<br />Sleeve print? Retake for a photo.</p>
+        </figure>
+      </div>
+      <div class="actions"><a class="gold" href={play}>Play on Spawn ↗</a><a href="#concert">Watch all 15 tracks ↓</a><a href="#vinyl">Find the vinyl wall ↓</a></div>
+    </section>
+    <section id="play">
+      <div class="top"><span>01 / The game</span><span>15 tracks · 3 levels</span></div>
+      <div class="pair demos">
+        <div>
+          <video controls playsinline preload="none" poster={asset("hero.jpg")} src={watch(films.hero)} aria-label="Protektahz Live trailer">
+            <track kind="captions" src={asset("hero.vtt")} srclang="en" label="English" />
+          </video>
+          <h2>Start with Space</h2>
+          <p>Press <kbd>Z</kbd> in Spawn to jump into Timbo King’s verse. Hit <kbd>Space</kbd> when the note lands on the line. On a phone, tap <b>Play the Beat</b>, choose Easy and tap the Space pad.</p>
+          <details><summary>Change level or record a run</summary>
+            <p><kbd>V</kbd> opens the level picker. Press <kbd>Q</kbd> to cycle through four cuts and the full song. Use <kbd>T</kbd> for sound, keys and timing.</p>
+            <p>Pick Easy with <kbd>Z</kbd>, Normal with <kbd>X</kbd> or Hard with <kbd>C</kbd>. Play Normal with A S D or Hard with A S D F. Hold long notes to the end. Each stray tap costs a hit.</p>
+            <p>Press <kbd>R</kbd> in the picker to turn on Moments for up to the last 30 seconds. During play, R restarts the run. Afterwards, <kbd>H</kbd> opens sharing. Press <kbd>Q</kbd> to copy a score challenge or <kbd>Space</kbd> to try again.</p>
+          </details>
+          <a class="gold" href={play}>Play Protektahz Live ↗</a>
+        </div>
+        <figure>
+          <video controls playsinline preload="none" poster={asset("vertical.jpg")} src={watch(films.vertical)} aria-label="Protektahz Live vertical trailer">
+            <track kind="captions" src={asset("vertical.vtt")} srclang="en" label="English" />
+          </video>
+        </figure>
+      </div>
+      <div class="pair">
+        {([["gameplay",films.play,"Keyboard run · 37 of 38 · Automated demo · Unranked"],["perfect",films.perfect,"Perfect run · 38 of 38 · Automated demo · Unranked"]] as const).map(([file,src,label])=>(
+          <figure>
+            <video controls playsinline preload="none" poster={asset(file+".jpg")} src={watch(src)} aria-label={label}>
+              <track kind="captions" src={asset(file+".vtt")} srclang="en" label="English" />
+            </video>
+            <figcaption>{label}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+    <section id="concert" aria-labelledby="screening">
+      <div class="top"><span>Spawn gameplay · 65 minutes</span><a href={watch(films.concert)}>Open MP4 ↗</a></div>
+      <h2 id="screening">Full concert at The Vault</h2>
+      <video controls playsinline preload="none" id="full-show" poster={asset("concert.webp")} src={watch(films.concert)} aria-label="Protektahz Live at The Vault, all 15 tracks">
+        <track kind="chapters" src={asset("concert.vtt")} srclang="en" label="Setlist" default />
+      </video>
+      <div class="top concert-info"><span>On stage · Game cast</span><a href="#setlist">Recording credits ↓</a></div>
+      <div class="top now-playing" hidden>
+        <a data-credit href="#song-1"></a>
+        <a data-chapter href="?track=1#concert">Link to this song</a>
+      </div>
+      <div class="chapters" hidden aria-label="Concert chapters" role="group">
+        {songs.map((s,i)=><button data-song={i} data-at={starts[i]} data-credit-line={s.title+(s.feat?" · feat. "+s.feat:"")}>
+          <img src={asset("tracks/"+String(i+1).padStart(2,"0")+".webp")} width="240" height="135" loading="lazy" alt="" />
+          <span><small>{String(i+1).padStart(2,"0")} · {clock(Math.round(starts[i]))}</small>{s.title}</span>
+        </button>)}
+      </div>
+      <details class="moments" hidden>
+        <summary>Listen for the cuts</summary>
+        <div class="actions">
+          <button data-moment={starts[0]+46}>01 · 0:46 · JR and OptiMystic</button>
+          <button data-moment={starts[11]+144}>12 · 2:24 · Cassette rewind</button>
+          <button data-moment={starts[12]+271}>13 · 4:31 · Scratch exchange</button>
+        </div>
+      </details>
+    </section>
+    <section id="film">
+      <div class="top"><span>02 / Full lyric video · 4:11</span><a href={watch(films.remaster)}>Open MP4 ↗</a></div>
+      <h2>{song}</h2>
+      <p>Protektahz feat. Timbo King &amp; Bertie Anderson · Produced by Endemic Emerald</p>
+      <div class="player">
+        <video id="lyrics" controls playsinline preload="none" poster={asset("video.webp")} src={watch(films.remaster)} aria-label={song}>
+          <track kind="captions" src={asset("remaster.vtt")} srclang="en" label="English" />
+        </video>
+      </div>
+      <div class="cues" hidden>{cues.map(([t,time,who],i)=><button data-time={t}><img loading="lazy" alt="" src={asset("stage-"+[9,45,93,99,177,21][i]+".webp")}/><small>{time}</small> {who}</button>)}</div>
+      <p>The whole video was shot in the room you play in. Skip to JR at 1:35 and check out his shirt. Then have a look at the bloke in the middle of the photo.</p>
+    </section>
+    <section id="album">
+      <div class="top"><span>03 / The Tekz</span><a href="https://optimystic-mc.bandcamp.com/album/protektahz-of-da-lost-art">Bandcamp ↗</a></div>
+      <div class="pair bio">
+        <figure><img src={asset("crew.webp")} width="447" height="447" loading="lazy" alt="OptiMystic in green, JR in the middle and Loftwah in a cap on the right" /><figcaption>From left · OptiMystic, JR and Loftwah The Beatsmiff</figcaption></figure>
+        <div>
+          <h2>It took two copies</h2>
+          <p>Andrew Wakely gave JR a CD of Loftwah’s beats. It got left in a taxi. So Andrew brought him another copy and made sure he listened.</p>
+          <p>JR’s <i>Such Iz Life</i> became Loftwah’s first release. Years later, the Tekz dedicated <i>Protektahz Of Da Lost Art</i> to Cory Smith and Andrew Wakely.</p>
+          <p>Listen to <button class="inline" data-sample="2" hidden>▶ Still Spitt’n Fire</button><noscript>Still Spitt’n Fire</noscript> for one of Loftwah’s beats on the album.</p>
+        </div>
+      </div>
+      <details class="taxi" id="taxi">
+        <summary>Find the lost CD in Spawn</summary>
+        <p><kbd>W</kbd> Explore the Venue → <kbd>J</kbd> Phone → <kbd>L</kbd> Flip the cover → Bring JR another copy</p>
+        <a href={asset("taxi.webp")}><img src={asset("taxi.webp")} loading="lazy" width="1280" height="720" alt="The phone displays a yellow taxi card with the button Bring JR another copy" /></a>
+      </details>
+      <h2 id="setlist">Protektahz Of Da Lost Art</h2>
+      <p>17 April 2020 · Mixed by Dean Lofts &amp; Rob Lake · Mastered by Rob Lake at Shake Down Studio · Cuts by Rob Shaker &amp; DJ Messy</p>
+      <div class="album-grid">
+        <div class="deck">
+          <figure>
+            <a href={asset("album.webp")}><img src={asset("album.webp")} width="1100" height="1100" loading="lazy" alt="Protektahz Of Da Lost Art album cover" /></a>
+            <figcaption>Cover art · Justin Roach</figcaption>
+          </figure>
+          <div class="monitor" hidden>
+            <div class="sequence" role="group" aria-label="Album previews">
+              <button data-prev aria-label="Previous preview">‹</button>
+              <button data-sequence aria-pressed="false">Preview all 15</button>
+              <button data-next aria-label="Next preview">›</button>
+            </div>
+            <small data-now aria-live="polite">Choose a 12-second preview</small>
+            <audio id="preview" aria-label="Album preview" controls preload="none"></audio>
+          </div>
+          <p>The play buttons give you 12 seconds of each track. Press <kbd>I</kbd> in Spawn to choose a song. Once it starts, press <kbd>U</kbd> to watch it live.</p>
+          <a class="gold" href={play}>Play the album on Spawn ↗</a>
+        </div>
+        <div>
+          <div class="top"><span>15 tracks</span><span>Full songs on YouTube ↗</span></div>
+          <ol class="songs">{songs.map((s,i)=><li id={"song-"+(i+1)}>
+            <button data-sample={i} data-src={watch(samples[i])} data-title={s.title} data-clock={clock(s.cut)} aria-label={"Preview "+s.title} hidden>▶</button>
+            <a href={s.url}><small>{String(i+1).padStart(2,"0")}</small><span>{s.title}{s.feat&&<b> feat. {s.feat}</b>}<span class="prod">{i===7 || i===10 ? "Bandcamp · " : "Prod. "}{s.prod}</span><small class="tempo">{clock(s.seconds)} · {s.bpm} BPM · Cut 2 at {clock(s.cut)}</small></span><span>↗</span></a>
+          </li>)}</ol>
+          <details class="credits"><summary>Producer credits for 08 and 11</summary>
+            <p><a href="https://optimystic-mc.bandcamp.com/album/protektahz-of-da-lost-art">Bandcamp</a><br />08 · Endemic Emerald<br />11 · Loftwah The Beatsmiff</p>
+            <p>Distributor<br /><a href={songs[7].url}>08 · Kid Tsu</a><br /><a href={songs[10].url}>11 · Endemic Emerald</a></p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section id="vinyl">
+      <div class="top"><span>04 / Loftwah’s top 10 on vinyl</span><span>1988–2000</span></div>
+      <h2>The wall behind you</h2>
+      <p>Onyx turn up on track seven, <a href={songs[6].url}>Madd Rush (Remix)</a>. Turn your back on the stage in Spawn and you’ll find their first album in case 04. Look at the cover next to N.W.A’s. Both crews are staring straight down at you.</p>
+      <img class="wall" src={asset("stage-13.webp")} loading="lazy" alt="The Vinyl Hall of Fame on the back wall of The Vault" />
+      <p>Dr. Dre’s <i>2001</i> and Eminem’s <i>The Marshall Mathers LP</i> were two of the records that got Loftwah into hip-hop. They sit side by side in cases 09 and 10. The wall runs by year. Pick a sleeve below to find its case.</p>
+      <div class="covers" hidden>{crate.map(r=><button data-rank={r.rank} aria-label={r.rank+" • "+r.title}><img src={asset(r.rank+".webp")} loading="lazy" alt="" width="110" height="110"/><span>{r.rank}</span></button>)}</div>
+      <div aria-live="polite">{crate.map(r=><div class="record" id={"record-"+r.rank}>
+        <div class="sleeve"><a href={asset(r.rank+".webp")}><img width="720" height="720" src={asset(r.rank+".webp")} alt={r.title+" cover"} loading="lazy"/></a>
+          {r.variants.length>0 && <div class="step" hidden>
+            {[{asset:r.rank+".webp",label:"Front"},...r.variants].map((pic,i)=><button data-pic={asset(pic.asset)} aria-pressed={i===0 ? "true" : "false"}>{pic.label}</button>)}
+          </div>}
+        </div>
+        <div>
+          <small>#{r.rank} &nbsp; / &nbsp; {r.year} &nbsp; / &nbsp; Spawn case {String(cases[r.rank-1]).padStart(2,"0")}</small>
+          <h3>{r.title}</h3><strong>{r.artist}</strong>
+          <p>{sleeveNotes[r.rank-1]}</p>
+          <p>Start with <i>{r.song}</i><br/>Prod. {r.producer.replaceAll("; ", " & ")}</p>
+          <div class="step" hidden><button data-delta="-1">← Prev</button><button data-delta="1">Next record →</button></div>
+          <details><summary>Track list · {r.tracks.length}</summary><ol>{r.tracks.map(t=><li>{t}</li>)}</ol></details>
+          <a href={r.source}>Album notes ↗</a> · <a href={r.art}>Art source ↗</a>
+        </div>
+      </div>)}</div>
+      <p>Track lists vary by pressing.</p>
+      <h3>Which one gets your vote?</h3>
+      <p>Walk up to the sleeve in Spawn. Press <kbd>E</kbd> or tap Inspect, then choose <b>★ Pick as my #1</b>. The crowd’s favourite goes up above the wall. You can change your pick.</p>
+      <a class="gold" href={play}>Visit the wall in Spawn ↗</a>
+    </section>
+    <section id="nine">
+      <div class="top"><span>05 / Top Nine</span></div>
+      <h2>One square per artist</h2>
+      <p>Dr. Dre has two records in the ten. Give him one square and the whole collection fits a Top Nine. On the Tekz board, each guest line-up gets one turn.</p>
+      <div class="pair boards">
+        <a href={tekzNine}>
+          <div class="mosaic">{[45,93,117,21,9,177,135,99,213].map(t=><img alt="" loading="lazy" src={asset("stage-"+t+".webp")}/>)}</div>
+          <strong>Tekz · Nine guest cuts →</strong>
+          <span>Open the board to play each track on YouTube.</span>
+        </a>
+        <a href={hipHopNine}>
+          <div class="mosaic">{crate.filter((r,i)=>crate.findIndex(a=>a.artist===r.artist)===i).map(r=><img alt="" loading="lazy" src={asset(r.rank+".webp")}/>)}</div>
+          <strong>Hip-hop · Nine artists →</strong>
+          <span>Each square takes you back to its sleeve.</span>
+        </a>
+      </div>
+      <p>Open either board to make your own version and share it.</p>
+    </section>
+    <section id="games">
+      <div class="top"><span>06 / Spawn</span></div>
+      <h2>More games by Loftwah</h2>
+      <div class="games">{games.map(([slug,name])=><a href={"https://www.spawn.co/@loftwah/"+slug}><img loading="lazy" src={asset(slug+".webp")} alt=""/>{name} ↗</a>)}</div>
+      <p><a href="/games#spawn">All Spawn games →</a> &nbsp; <a href="/articles/loftwah-pro-bodyboarding">Inside Loftwah Pro Bodyboarding →</a></p>
+    </section>
+    <section class="last" id="challenge">
+      <img alt="" loading="lazy" src={asset("gold.webp")}/>
+      <div><span class="label">Protektahz Live</span><h2>Go for gold</h2>
+      <p>Aim for 80% on Easy. Earn a gold record on every track to unlock Solid Gold.</p>
+      <a class="gold" href={play}>Play on Spawn ↗</a>
+      <button data-share hidden>Share the challenge</button>
+      <p role="status" data-copy></p></div>
+    </section>
+  </article>
+</Base>
+<script>
+  import "../../lib/tekz-player";
+  const show = document.querySelector<HTMLVideoElement>("#full-show")!;
+  const chapters = document.querySelector<HTMLElement>(".tekz .chapters")!;
+  const tracks = chapters.querySelectorAll<HTMLButtonElement>("button");
+  const times = Array.from(tracks, b => Number(b.dataset.at));
+  const now = document.querySelector<HTMLElement>(".now-playing")!;
+  const credit = now.querySelector<HTMLAnchorElement>("[data-credit]")!;
+  const songLink = now.querySelector<HTMLAnchorElement>("[data-chapter]")!;
+  const moments = document.querySelector<HTMLDetailsElement>(".moments")!;
+  let chapterIndex = -1;
+  function indicate() {
+    const next = times.reduce((index, time, i) => show.currentTime + .001 >= time ? i : index, 0);
+    if (chapterIndex === next) return;
+    tracks[chapterIndex]?.removeAttribute("aria-current");
+    chapterIndex = next;
+    const button = tracks[chapterIndex];
+    button.setAttribute("aria-current", "true");
+    credit.textContent = String(chapterIndex+1).padStart(2,"0")+" · "+button.dataset.creditLine;
+    credit.href = "#song-"+(chapterIndex+1);
+    songLink.href = "?track="+(chapterIndex+1)+"#concert";
+  }
+  function jump(time: number) {
+    show.currentTime = time;
+    show.play().catch(() => show.focus());
+    show.scrollIntoView({block:"center"});
+  }
+  now.hidden = chapters.hidden = moments.hidden = false;
+  tracks.forEach((b,i) => b.onclick = () => jump(times[i]));
+  moments.querySelectorAll("button").forEach(b => b.onclick = () => jump(Number(b.dataset.moment)));
+  const requested = Number(new URLSearchParams(location.search).get("track")) - 1;
+  if (location.hash === "#concert" && times[requested] !== undefined) {
+    show.preload = "metadata";
+    show.currentTime = times[requested];
+  }
+  indicate();
+  show.addEventListener("timeupdate",indicate);
+  show.addEventListener("seeked",indicate);
+  const rewind = document.querySelector<HTMLButtonElement>("[data-rewind]")!;
+  const tape = document.querySelector<HTMLVideoElement>("#guide video")!;
+  rewind.hidden = false;
+  rewind.onclick = () => {
+    tape.currentTime = 0;
+    tape.play().catch(() => tape.focus());
+  };
+  const film = document.querySelector<HTMLVideoElement>("#lyrics")!;
+  const cues = document.querySelector<HTMLElement>(".tekz .cues")!;
+  cues.hidden = false;
+  cues.querySelectorAll("button").forEach(button => button.onclick = () => {
+    film.currentTime = Number(button.dataset.time);
+    film.play().catch(() => film.focus());
+    film.scrollIntoView({block:"center"});
+  });
+  film.addEventListener("timeupdate", () => {
+    const times = cues.querySelectorAll("button");
+    times.forEach((button, i) => {
+      const active = film.currentTime >= Number(button.dataset.time) &&
+        (!times[i+1] || film.currentTime < Number(times[i+1].dataset.time));
+      button.setAttribute("aria-current", String(active));
+    });
+  });
+  const art = document.querySelector<HTMLElement>(".tekz .covers")!;
+  const records = Array.from(document.querySelectorAll<HTMLElement>(".tekz .record"));
+  const buttons = art.querySelectorAll("button");
+  let current = 0;
+  function choose(index: number, focus = false) {
+    current = (index + records.length) % records.length;
+    records.forEach((record,i) => {
+      record.hidden = i !== current;
+      record.querySelector("details")!.open = false;
+      buttons[i].setAttribute("aria-pressed",String(i === current));
+    });
+    if (!art.hidden) history.replaceState(history.state, "", "#"+records[current].id);
+    if (focus) {
+      buttons[current].focus({preventScroll:true});
+      art.scrollIntoView({block:"start"});
+    }
+  }
+  buttons.forEach((button,i) => button.onclick = () => choose(i));
+  document.querySelectorAll<HTMLElement>(".tekz .step").forEach(step => {
+    step.hidden = false;
+    step.querySelectorAll<HTMLButtonElement>("[data-delta]").forEach(button => button.onclick = () => choose(current + Number(button.dataset.delta),true));
+    const variants = step.querySelectorAll<HTMLButtonElement>("[data-pic]");
+    variants.forEach(button => button.onclick = () => {
+      const image = step.parentElement!.querySelector("img")!;
+      image.src = button.dataset.pic!;
+      image.alt = records[current].querySelector("h3")!.textContent + " • " + button.textContent;
+      image.parentElement!.setAttribute("href",image.src);
+      variants.forEach(option => option.setAttribute("aria-pressed",String(option === button)));
+    });
+  });
+  const openRecord = () => {
+    const index = records.findIndex(r => "#"+r.id === location.hash);
+    if (index !== -1) {
+      choose(index);
+      requestAnimationFrame(() => art.scrollIntoView({block:"start",behavior:"instant"}));
+    }
+  };
+  choose(0);
+  openRecord();
+  window.addEventListener("hashchange",openRecord);
+  art.hidden = false;
+</script>
+<style>
+  .tekz{--ink:#121113;--paper:#fff2d8;--gold:#ffbd56;--mint:#82eed0;
+    color-scheme:dark;color:var(--paper);background:var(--ink);max-width:74rem;margin:1rem auto;
+    padding:clamp(1rem,4vw,3.6rem);border-top:7px solid var(--gold);font:1.08rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+  .tekz [hidden]{display:none!important}
+  .tekz :is(h1,h2,h3){color:var(--paper);font-weight:950;line-height:1.02;letter-spacing:-.045em;margin:.35em 0;text-wrap:balance}
+  .tekz em,.tekz i,.tekz strong,.tekz small{color:var(--gold)}
+  .tekz h2{font-size:clamp(2rem,4vw,3.7rem)}
+  .tekz h3{font-size:clamp(1.5rem,3.1vw,2.7rem);margin-top:1.2em}
+  .tekz p{max-width:66ch;color:#eee1d3;margin:1rem 0}
+  .tekz a{color:var(--mint);text-underline-offset:.22em}
+  .tekz :is(a,button,summary):focus-visible{outline:3px solid white;outline-offset:3px}
+  .tekz a:hover{text-decoration:underline}
+  .tekz :is(section,.covers){scroll-margin-top:6rem}
+  .tekz section{margin-top:3rem;border-top:2px solid #806345;padding-top:1.25rem}
+  .top,.tekz nav,.cues,.step{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+  .top{justify-content:space-between;text-transform:uppercase;color:var(--gold);font:700 .9rem/1.45 ui-monospace,monospace;letter-spacing:.05em}
+  .tekz nav a,.tekz button,.tekz .gold,.tekz summary{display:inline-block;background:#292526;color:var(--paper);border:1px solid #514742;padding:.7rem .97rem;border-radius:5px;font:700 .98rem/1.4 system-ui;cursor:pointer;text-decoration:none}
+  .tekz a.gold{background:var(--gold);color:var(--ink)}
+  .tekz :is(nav a,button,summary,.gold):hover{background:var(--mint);color:var(--ink)}
+  .tekz button:hover small{color:inherit}
+  .tekz kbd{padding:2px 6px;background:#352e28;color:var(--gold);border:1px solid #806345}
+  .tekz img,.tekz video{display:block;width:100%;height:auto;object-fit:cover}
+  .tekz video{background:#000;aspect-ratio:16/9;object-fit:contain}
+  .player{margin-bottom:1.3rem}
+  .pair,.games,.record,.covers{display:grid;gap:clamp(.8rem,2vw,2rem);margin-top:1.7rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tekz figure{margin:0}
+  .tekz figcaption{color:var(--gold);margin-top:.65rem;font-size:.95rem}
+  .tekz .taxi{margin-block:1.5rem}
+  .tekz .taxi img{width:min(100%,46rem);height:auto}
+  .concert-info{margin:1rem 0}
+  .tekz .now-playing{margin-bottom:1rem;text-transform:none;letter-spacing:normal}
+  .tekz .now-playing a:first-child{color:var(--gold)}
+  .tekz .moments{margin-top:1rem}
+  .tekz :is(.now-playing,.moments,.chapters)[hidden]{display:none}
+  .chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.4rem}
+  .tekz .chapters button{display:flex;align-items:center;gap:.6rem;min-height:48px;font-size:.95rem;text-align:left}
+  .tekz .chapters button{justify-content:flex-start;padding:.45rem .6rem}
+  .tekz .chapters button img{flex:none;width:4.8rem;height:2.7rem;border-radius:3px;object-fit:cover}
+  .chapters small{display:block;margin-bottom:.16rem;font:700 .85rem ui-monospace,monospace;min-width:5ch}
+  .tekz .chapters button[aria-current=true]{color:var(--ink);background:var(--gold)}
+  .chapters [aria-current] small{color:inherit}
+  .guide figure>a{display:block}
+  .tekz .guide img,.tekz .guide video{border:1px solid #514742;border-radius:6px;aspect-ratio:16/9;object-fit:contain}
+  .guide figcaption{font:700 .96rem/1.4 ui-monospace,monospace}
+  .guide p{margin:.5rem 0 0}
+  .actions{flex-wrap:wrap}
+  #setlist{scroll-margin-top:6rem}
+  .demos{grid-template-columns:1.9fr 1fr}
+  .demos figure video{aspect-ratio:9/16}
+  .songs,.tekz details ol{margin:1rem 0;padding:0}
+  .songs li{list-style:none;border-top:1px solid #49423e}
+  .songs a{display:grid;grid-template-columns:2rem 1fr auto;gap:.4rem;padding:.78rem 0;align-items:baseline;color:var(--paper);text-decoration:none}
+  .songs b{font-weight:400;color:#d0c6be}
+  .songs .prod{color:var(--mint);font-size:.87rem}
+  .covers{grid-template-columns:repeat(10,1fr);gap:.5rem}
+  .covers button{padding:0;position:relative;border:none;background:none}
+  .covers button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}
+  .covers button:focus-visible{outline:3px solid var(--mint)}
+  .covers img,.record img,.pair img{aspect-ratio:1}
+  .covers span{position:absolute;left:0;bottom:0;background:#151314;color:white;font:700 .86rem monospace;padding:.23rem}
+  .record{grid-template-columns:40% 1fr;align-items:start}
+  .record h3{margin:.32em 0}
+  .sleeve img{object-fit:contain;background:#09090a}
+  .sleeve .step{margin-top:1rem}
+  .sleeve [aria-pressed=true]{color:var(--ink);background:var(--gold)}
+  .record img{box-shadow:0 12px 24px #0008}
+  .tekz details{margin:1rem 0}
+  .tekz summary{display:list-item;color:var(--mint)}
+  .tekz details ol{padding-left:2rem}
+  .games{grid-template-columns:repeat(3,1fr)}
+  .games img{margin-bottom:.6rem;aspect-ratio:1.91}
+  @media(max-width:760px){
+    .tekz{font-size:1rem}.tekz nav a,.tekz button{padding:.6rem .7rem;font-size:.92rem}
+    .covers{grid-template-columns:repeat(5,1fr)}.covers button{padding:0}
+    .songs a{grid-template-columns:1.6rem 1fr}.prod{grid-column:2}
+    .pair,.games,.record{grid-template-columns:1fr;gap:1.4rem}
+    .demos figure{max-width:19rem;margin:auto}
+    .record img{max-width:18rem;margin:auto}
+  }
+  @font-face{font-family:Vault;src:url("/articles/protektahz-live/bc.woff2") format("woff2");font-display:swap}
+  .tekz{--inset:clamp(1rem,4vw,3.6rem);padding:0 var(--inset) var(--inset);margin-top:0;border:0;max-width:78rem}
+  .tekz :is(h1,h2,h3){font-family:Vault,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.014em;max-width:none;font-weight:400;font-style:normal}
+  .hero{position:relative;isolation:isolate;overflow:hidden;margin-inline:calc(0px - var(--inset));padding:clamp(2rem,5vw,5rem) var(--inset);border-top:6px solid var(--gold)}
+  .hero .stage{position:absolute;inset:0 0 0 auto;width:78%;height:100%;object-position:55% center;z-index:-2}
+  .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#121113 0%,#121113 23%,#121113e6 38%,transparent 71%),linear-gradient(0deg,#121113,transparent 26%);z-index:-1}
+  .tekz h1{font-size:clamp(4rem,8.7vw,7.6rem);line-height:.89;margin:.22em 0;text-shadow:2px 4px 0 #100b08}
+  .tekz h1 em{display:block;font-style:normal}
+  .label{font:800 .9rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--mint)}
+  .hero p{max-width:30ch;font-weight:650;line-height:1.36;font-size:clamp(1.08rem,1.8vw,1.38rem)}
+  .tekz .hero .actions{margin-bottom:0}
+  .tekz .actions{display:flex;flex-wrap:wrap;gap:.62rem;margin-top:1.7rem}
+  .tekz .actions a.gold,.tekz .actions button,.tekz a.gold{padding:.85rem 1.2rem;font-weight:850;border-radius:6px}
+  .tekz a.gold{display:inline-block;background:var(--gold);color:#161110;border:0;text-decoration:none}
+  .tekz a.gold:hover{background:var(--mint)}
+  .tekz nav{border-block:1px solid #534736;gap:.2rem;justify-content:space-between;padding-block:.4rem}
+  .tekz nav a{font-size:1rem;background:none;border:0;color:var(--paper);padding:.6rem}
+  .tekz nav a:hover{background:#383230;color:var(--mint)}
+  .tekz #play{border:0;padding-top:0;margin-top:2rem}
+  .tekz #film{margin-top:3rem;padding-top:1.4rem;border-top:2px solid #806345}
+  .tekz .demos{margin-top:1rem}
+  .demos figure{max-width:22rem;margin:auto}
+  .tekz .demos video,.tekz .player video{border-radius:6px}
+  .tekz .cues{display:grid;grid-template-columns:repeat(6,1fr);gap:.7rem}
+  .tekz .cues button{overflow:hidden;display:flex;flex-direction:column;align-items:start;gap:.15rem;font-size:.92rem;padding:0 0 .65rem}
+  .cues button img{aspect-ratio:2;object-fit:cover}
+  .tekz .cues button{text-indent:.6rem}
+  .tekz .cues [aria-current=true]{border-color:var(--mint);box-shadow:inset 0 -3px var(--mint)}
+  .tekz [data-share]{margin-block:.5rem}
+  .tekz .last [data-copy]:empty{display:none}
+  .cues small{padding-top:.32rem;color:inherit}
+  .bio{grid-template-columns:38% 1fr;align-items:center;margin-block:2rem 3.5rem}
+  .tekz button.inline{display:inline;background:none;padding:0;font:inherit;text-decoration:underline;color:var(--mint);border:0}
+  .album-grid{display:grid;gap:2rem;grid-template-columns:36% 1fr;align-items:start;margin-top:2rem}
+  .deck{position:sticky;top:5rem}
+  .deck img{aspect-ratio:1}
+  .monitor{margin:1rem 0;background:#231e1d;padding:.8rem;border-radius:6px}
+  .sequence{display:flex;gap:.5rem;margin-bottom:.7rem}
+  .sequence button{min-width:44px;min-height:44px;padding:.4rem;font-size:1rem}
+  .sequence [data-sequence]{flex:1}
+  .sequence [aria-pressed=true]{background:var(--mint);color:var(--ink)}
+  .songs .tempo{display:block;color:#dad8d6;font-size:.8rem;font-variant-numeric:tabular-nums}
+  .songs li:has([aria-pressed=true]),.songs li:target{border-top-color:var(--mint)}
+  #setlist,.songs li{scroll-margin-top:6rem}
+  .monitor audio{width:100%;display:block;margin-top:.5rem}
+  .songs li{display:flex;align-items:center;gap:.7rem}
+  .songs li button{min-width:44px;padding:.65rem}
+  .tekz [data-sample][aria-pressed=true]{background:var(--mint);color:#100e0a}
+  .songs li a{display:grid;grid-template-columns:1.8rem 1fr auto;flex:1;gap:.25rem}
+  .songs li .prod{display:block;font-size:.84rem}
+  .tekz .wall{max-height:22rem;object-position:50% 0%;aspect-ratio:3.8;object-fit:cover}
+  .tekz .record{scroll-margin-top:6rem}
+  .boards a{display:grid;gap:.8rem;align-content:start;text-decoration:none}
+  .boards strong{font:clamp(1.7rem,3vw,2.4rem)/1 Vault,Impact,sans-serif;text-transform:uppercase}
+  .mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .boards a:hover strong{color:var(--mint)}
+  .tekz .mosaic img{aspect-ratio:1;object-fit:cover}
+  .last{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:2rem}
+  .last img{max-width:20rem}
+  .test{border:1px solid #7b603a;background:#151215;color:var(--paper);border-radius:12px;width:min(40rem,96vw);padding:clamp(.5rem,2vw,1rem);margin:auto;max-height:98dvh;box-sizing:border-box}
+  .test::backdrop{background:#0a0708ed}
+  .test .top{gap:.35rem;flex-wrap:nowrap}
+  .test h2{margin-right:auto;font-size:clamp(1.2rem,5vw,2rem)}
+  .test button,.test a.gold{padding:.6rem .75rem}
+  .test button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+  .test .actions{margin:.4rem 0 0;justify-content:center}
+  .test p{font-size:.9rem;text-align:center;margin:.45rem 0;line-height:1.25;min-height:2.5em}
+  .stage-game{height:clamp(8rem,calc(96dvh - 16rem),29rem);position:relative;overflow:hidden;margin-top:.4rem;background:black}
+  .stage-game img{position:absolute;inset:0;height:100%;object-position:center 25%;opacity:.74}
+  .stage-game .top{position:absolute;inset:0 0 auto;padding:.55rem;background:linear-gradient(#080608f5,#08060870);font:1.45rem/1 Vault,sans-serif;color:white}
+  [data-hits]{color:var(--gold)}
+  .rail{position:absolute;inset:28% 0 0;perspective:460px;display:flex;background:linear-gradient(#07060988,#080609eb 78%);transform-origin:center bottom;transform:perspective(380px) rotateX(34deg) scaleY(1.6)}
+  .pads{display:flex;gap:4px}
+  [data-lane],[data-hit]{--lane:#ffbd56;flex:1}
+  [data-lane]:nth-child(2),[data-hit]:nth-child(2){--lane:#82eed0}
+  [data-lane]:nth-child(3),[data-hit]:nth-child(3){--lane:#ff9382}
+  [data-lane]:nth-child(4),[data-hit]:nth-child(4){--lane:#c8b5ff}
+  [data-lane]{position:relative;border-inline:1px solid #ffe8cd55;background:linear-gradient(0deg,color-mix(in srgb,var(--lane) 22%,transparent),transparent 56%)}
+  .rail :global(.beat){display:block;position:absolute;left:8%;width:84%;height:clamp(10px,2.4dvh,17px);border-radius:30px;background:linear-gradient(white 0%,var(--lane) 36% 78%,#241613 79%);border:1px solid var(--lane);box-shadow:0 0 14px color-mix(in srgb,var(--lane) 55%,transparent);transform:translateY(-50%)}
+  .rail :global(.beat.double){outline:2px solid white;outline-offset:2px}
+  .target{position:absolute;inset:89% 0 auto;height:3px;background:white;box-shadow:0 0 9px var(--gold);z-index:-1}
+  .tekz [data-hit]{touch-action:none;user-select:none;color:#171113;background:var(--lane);font:1.45rem Vault,sans-serif;border:0;border-bottom:5px solid #0005;padding:.65rem 0}
+  .tekz [data-hit]:active{transform:translateY(3px);border-bottom-width:2px}
+  @media(max-height:520px){
+    .test{display:grid;grid-template-columns:1fr 10rem;gap:.35rem .7rem}
+    .test:not([open]){display:none}
+    .test .top:first-child{grid-column:1/-1}
+    .test h2,.test p,.test .actions,.stage-game{margin:0}
+    .stage-game{height:calc(96dvh - 9.5rem);grid-row:2/4}
+    .test .pads{grid-column:1;grid-row:4}
+    .test .actions{grid-column:2;grid-row:3/5;align-content:center}
+    .test p{grid-column:2}
+  }
+  @media(max-width:490px){
+    .test{display:block}.test:not([open]){display:none}
+    .test .top button{padding:.65rem .45rem}
+    .test .actions a.gold,.test .actions button{padding:.6rem .45rem}
+  }
+  @media(max-width:800px){
+    .tekz nav{display:grid;grid-template-columns:repeat(3,1fr)}
+    .tekz nav a{font-size:.89rem;text-align:center;padding:.65rem 0}
+    .hero{padding-top:clamp(9rem,44vw,18rem);padding-bottom:1.5rem}
+    .hero .stage{width:100%;height:auto;aspect-ratio:16/9;object-position:top center}
+    .hero:before{background:linear-gradient(to bottom,transparent 0,#12111300 26vw,#121113 57vw)}
+    .tekz h1{font-size:clamp(2.55rem,10.3vw,5rem);margin:.2em 0}
+    .tekz h1 em{display:inline}
+    .hero p{max-width:36ch}
+    .tekz .actions{margin-top:1rem;gap:.4rem}
+    .tekz .actions a.gold,.tekz .actions button{padding:.85rem .65rem;font-size:.93rem}
+    .bio,.album-grid{grid-template-columns:1fr;gap:1rem}
+    .deck{position:static}
+    .tekz .cues{grid-template-columns:repeat(3,1fr);gap:.4rem}
+    .tekz .cues button{font-size:clamp(.68rem,2.8vw,.9rem);text-indent:.22rem}
+    .tekz .wall{aspect-ratio:2}
+    .last{grid-template-columns:1fr;gap:1rem}.last img{width:50%;margin:auto}
+  }
+  @media(max-height:540px) and (min-width:540px){
+    .hero{padding-block:1rem}
+    .hero .stage{height:100%;width:68%;object-position:center}
+    .hero:before{background:linear-gradient(90deg,#121113 30%,#121113dd 48%,transparent 90%)}
+    .hero h1{font-size:clamp(2rem,6vw,3rem)}
+    .hero h1 em{display:inline}
+    .hero p{margin:.5rem 0;font-size:.94rem}
+    .hero .actions{margin-top:.5rem}
+  }
+</style>

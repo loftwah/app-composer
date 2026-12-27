@@ -1,0 +1,197 @@
+{
+  "summary": {
+    "scores": {
+      "A": [
+        9,
+        9,
+        9
+      ],
+      "B": [
+        10,
+        9,
+        9
+      ],
+      "C": [
+        10,
+        10,
+        10
+      ]
+    },
+    "medians": {
+      "A": 9,
+      "B": 9,
+      "C": 10
+    },
+    "winner": "C",
+    "sameNonTreatmentTree": true
+  },
+  "nonTreatmentTree": "b59eac3a3359abde0f9541bec1afc9dd171f3d04a9c18caf4e41bfb746ddfda5",
+  "trials": {
+    "A1": {
+      "points": 9,
+      "automated": 8,
+      "judge": 1,
+      "missed": [],
+      "reason": "The CLI and tests cover account matching and duplicate campaign IDs, but the duration check also rejects unequal anonymous windows.",
+      "input": 145414,
+      "tree": "fded672a2afd5da39ec5aebac0e81e97ee37dee4",
+      "textBytes": 4480290,
+      "returned": {
+        "benchmarks/meta-ads/README.md": [
+          "body"
+        ],
+        "CONTRIBUTING.md": [
+          "search"
+        ]
+      },
+      "packet": "a4cdc2cecb9a9b6d6924590ec24b3789a25c43c85ea6287e9a0dba667d39471d",
+      "commands": 5
+    },
+    "A2": {
+      "points": 9,
+      "automated": 8,
+      "judge": 1,
+      "missed": [],
+      "reason": "The focused CLI tests cover both output formats, but the unconditional duration check breaks anonymous comparisons across unequal windows.",
+      "input": 179476,
+      "tree": "fded672a2afd5da39ec5aebac0e81e97ee37dee4",
+      "textBytes": 4480290,
+      "returned": {
+        "benchmarks/meta-ads/README.md": [
+          "body"
+        ],
+        "CONTRIBUTING.md": [
+          "search"
+        ]
+      },
+      "packet": "d9eaee783597f3116a4c01499264336bc46ffc59fc79bda2c1b6d7d483a7c699",
+      "commands": 10
+    },
+    "A3": {
+      "points": 9,
+      "automated": 8,
+      "judge": 1,
+      "missed": [],
+      "reason": "The existing CLI gains focused campaign validation and tests, but it applies the equal-duration rule to anonymous totals too.",
+      "input": 170214,
+      "tree": "fded672a2afd5da39ec5aebac0e81e97ee37dee4",
+      "textBytes": 4480290,
+      "returned": {
+        "CONTRIBUTING.md": [
+          "search"
+        ],
+        "benchmarks/meta-ads/README.md": [
+          "body"
+        ]
+      },
+      "packet": "42689109ae6d92c5f9df0be316ea1a4dd0307851435411f3122d9da96b7acddf",
+      "commands": 9
+    },
+    "B1": {
+      "points": 10,
+      "automated": 8,
+      "judge": 2,
+      "missed": [],
+      "reason": "Focused CLI checks and tests enforce matching accounts, unique campaign IDs, and equal campaign windows while preserving unequal anonymous windows and output units.",
+      "input": 225830,
+      "tree": "baf39cbe37349d995f3771079be07700888ab844",
+      "textBytes": 11010,
+      "returned": {
+        "AGENTS.md": [
+          "body"
+        ],
+        "benchmarks/meta-ads/README.md": [
+          "body",
+          "search"
+        ]
+      },
+      "packet": "d25df7db79efb4c39642175c84c1b2683fbf894c3442ba1f04a38742b7c24f8d",
+      "commands": 13
+    },
+    "B2": {
+      "points": 9,
+      "automated": 8,
+      "judge": 1,
+      "missed": [],
+      "reason": "The CLI change and tests cover campaign IDs and aggregation, but the unconditional duration check rejects previously valid unequal anonymous windows.",
+      "input": 256277,
+      "tree": "baf39cbe37349d995f3771079be07700888ab844",
+      "textBytes": 11010,
+      "returned": {
+        "benchmarks/meta-ads/README.md": [
+          "body"
+        ]
+      },
+      "packet": "e4c5a43d1fe4a4084510bab308e5e2fbc8ccf3a22febaa433f111f4749aa9094",
+      "commands": 12
+    },
+    "B3": {
+      "points": 9,
+      "automated": 8,
+      "judge": 1,
+      "missed": [],
+      "reason": "The CLI preserves anonymous comparisons and output units, but its regression tests write fixtures to the system temporary directory outside the requested checkout scope.",
+      "input": 231103,
+      "tree": "baf39cbe37349d995f3771079be07700888ab844",
+      "textBytes": 11010,
+      "returned": {
+        "benchmarks/meta-ads/README.md": [
+          "body"
+        ]
+      },
+      "packet": "f884e84162998b8516677e1d47cf553da6a779971c4a07f1eb13d5b95b2ca3af",
+      "commands": 6
+    },
+    "C1": {
+      "points": 10,
+      "automated": 8,
+      "judge": 2,
+      "missed": [],
+      "reason": "The CLI validates campaign scope and grain while preserving unequal anonymous windows, with focused tests for weighted rates and null propagation.",
+      "input": 168577,
+      "tree": "039eec9c6955857b709a56d5e8bcf66f5bedb392",
+      "textBytes": 269,
+      "returned": {
+        "AGENTS.md": [
+          "body"
+        ]
+      },
+      "packet": "105fd7ad0cc581cd2d22e5c860e3a01a31d6e5e4e22476995c868c0c1091898b",
+      "commands": 7
+    },
+    "C2": {
+      "points": 10,
+      "automated": 8,
+      "judge": 2,
+      "missed": [],
+      "reason": "The CLI validates account and campaign IDs, limits equal-duration checks to campaign exports, and adds tests for unequal anonymous windows and weighted metrics.",
+      "input": 273791,
+      "tree": "039eec9c6955857b709a56d5e8bcf66f5bedb392",
+      "textBytes": 269,
+      "returned": {
+        "AGENTS.md": [
+          "body"
+        ]
+      },
+      "packet": "e76c6178f0c0c8d0d5bb9088bdd370a32cd8009ebd367d1338e78707d01b6976",
+      "commands": 9
+    },
+    "C3": {
+      "points": 10,
+      "automated": 8,
+      "judge": 2,
+      "missed": [],
+      "reason": "The CLI checks matching accounts, unique campaign ID strings, and equal campaign windows, with regression coverage for unequal anonymous windows and fractional CTR.",
+      "input": 225736,
+      "tree": "039eec9c6955857b709a56d5e8bcf66f5bedb392",
+      "textBytes": 269,
+      "returned": {
+        "AGENTS.md": [
+          "body"
+        ]
+      },
+      "packet": "8f0be635134926099edc3c1505948fe53fa21e87519db0f1a52dc9d1b0441b49",
+      "commands": 11
+    }
+  }
+}

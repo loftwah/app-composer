@@ -1,3 +1,4 @@
+import { composerPageTitle } from "./site-share-artwork.mjs";
 // MIT. Governed requests reuse the existing workspace, stack and resource store.
 import { z } from "zod";
 import type { D1Database } from "@cloudflare/workers-types";
@@ -983,16 +984,12 @@ export async function runPlatformRequest(
     }
     await publicHTML("application", publicPath, [
       'data-app="guestbook"',
-      "<h1>" + escape(published.name) + "</h1>",
+      '<h1 id="collection-title">' + escape(published.name) + "</h1>",
       'rel="canonical" href="' + origin + publicPath + '"',
     ]);
     await guard();
     await publicHTML("publication", "/s/" + published.slug, [
-      "<title>" +
-        (published.name.includes("App Composer")
-          ? escape(published.name)
-          : escape(published.name) + " · App Composer") +
-        "</title>",
+      "<title>" + escape(composerPageTitle(published.name)) + "</title>",
       'href="' + publicPath + '"',
       'data-outcome-publication="' + published.publishedRevision + '"',
     ]);

@@ -82,7 +82,7 @@ On a 14-core macOS host with Node 22.23.4 and a warm pnpm store, 8 November 2026
 
 A Version URL is not a sandbox. It can serve code that still reaches production bindings. This journey therefore treats the **local candidate build** as the safe preview step and refuses a candidate whose generated Worker does not prove isolation.
 
-The checker requires all of the following in `wrangler.jsonc` and in the generated `dist/server/wrangler.json`:
+The build maps `CLOUDFLARE_ENV=preview` to `cf build --mode preview`. The checker requires all of the following in `wrangler.jsonc` and in the Cloudflare build output under `.cloudflare/output/v1/`:
 
 - the preview Worker name is not the production Worker name;
 - `PUBLIC_ORIGIN` is distinct from production;
@@ -91,7 +91,7 @@ The checker requires all of the following in `wrangler.jsonc` and in the generat
 - no Queue producer/consumer or Workflow binding, in either the authored preview or generated candidate; these background paths have no qualified isolation in this journey;
 - the generated Worker name matches `env.preview`, which proves `CLOUDFLARE_ENV=preview` was selected at build time rather than only at deploy time.
 
-The candidate receipt records the generated configuration digest and `uploaded: false`. It leaves `dist/` containing the preview build; the release step rebuilds production before upload.
+The candidate receipt records the generated configuration digest and `uploaded: false`. It leaves `.cloudflare/output/v1/` containing the preview build; the release step rebuilds production before upload.
 
 Wrangler may warn that top-level service or rate-limit bindings are not inherited by `env.preview`. That warning is expected here: isolation means the preview must not receive those production bindings, and the checker refuses any preview service binding.
 
@@ -167,7 +167,7 @@ change which steps run. `--run-url` is stored, never fetched.
 
 ### Artefact identity
 
-`artefact` is a deterministic SHA-256 over the sorted `dist/` file list and
+`artefact` is a deterministic SHA-256 over the sorted `.cloudflare/output/v1/` file list and
 each file's own digest, with the file count and byte size. A candidate records
 the same object under `candidate.artefact`. Symlinks are refused so a digest
 can never cover a file outside the workspace. Changing any built file changes
@@ -305,3 +305,60 @@ GitLab, Buildkite, Azure Pipelines, CircleCI and CodeBuild stay templates until
 one is exercised the same way; the repository ships no generator for them.
 
 The same commands are importable for an agent through `runDeliveryJourney()` in `scripts/delivery-journey.mjs`; the CLI is the supported human interface.
+
+## Cloudflare CLI migration evidence, 20 December 2026
+
+The Maestro Worker, generated content sites and Riverton lab now build with
+`cf 1.1.0`. This is the App Composer result for [#2289](https://github.com/loftwah/app-composer/issues/2289)
+in the [portfolio rollout](https://github.com/loftwah/app-composer/issues/2288).
+Get Ready and the mounted Worker compiler retain their pinned Wrangler tooling.
+The root `wrangler.jsonc` still supplies resource IDs, service pins and account
+selection to the typed configuration, record queries and rollback checks.
+
+### What the migration flagged
+
+For each source below, the check used a fresh archive of its parent revision,
+installed the locked dependencies and ran
+`cf migrate --dry-run --wrangler-config wrangler.jsonc` in the project.
+All three runs exited 1 with required follow-up work. Each proposed the same
+three paths, `cloudflare.config.ts`, `package.json` and `pnpm-lock.yaml`.
+
+| Migration | Follow-up and resolution |
+| --- | --- |
+| [Maestro](https://github.com/loftwah/app-composer/commit/91e0c3eb) | Both D1 migration directories needed manual handling. The release passes the reviewed production UUID and explicit `--dir migrations`. The build compares both modes’ D1 inventories. The environment notice maps to explicit mode selection. |
+| [Content site](https://github.com/loftwah/app-composer/commit/c898dfb8) | Astro and Vite emit the client assets. A generated starter passed four tests, the type checks, build and prebuilt dry run with DB, MEDIA, SESSION and ASSETS. Its identifiers remain local placeholders. |
+| [Riverton](https://github.com/loftwah/app-composer/commit/92a5d03a) | The [local recipe](self-use-club.md#exact-reproduction) passes the migration directory and keeps the same local persistence path. Both migrations, seed, 18 tests, build, dry run and the local health check passed. Wrangler remains the bundler. |
+
+### Repeat the production and preview checks
+
+At [d644b2ed](https://github.com/loftwah/app-composer/tree/d644b2ed), Node
+26.14.0 and pnpm 12.25.1, the root type check and 121 focused tests passed.
+The local `cf dev` server returned the expected source at `/build.json`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm generate-types
+node --test tests/{content-model,content-project,delivery-journey,delivery-runs,emdash-key-deploy-gate,verify-live,promotion-boundary,publication-secrets}.test.mjs
+CLOUDFLARE_ENV=preview pnpm build
+pnpm cf deploy --mode preview --prebuilt --dry-run --no-provision
+pnpm build
+pnpm cf deploy --mode production --prebuilt --dry-run --no-provision
+```
+
+Both builds passed the publication scan and the [manifest comparison](../scripts/cf-output.mjs).
+Both dry runs read 3,890 assets. Preview had its own D1, KV and R2, with no
+production services, domains or cron. Production included all five service
+bindings, including the Guestbook member entry point. The comparison checks
+secret declarations without reading their values.
+
+The guarded release of [f8ed08ff](https://github.com/loftwah/app-composer/commit/f8ed08ff)
+verified Worker version `f2ed01db-577d-4595-ae15-574296485f77` in 81.5 seconds.
+A later [release receipt](https://github.com/loftwah/app-composer/issues/2403)
+records the 85.4-second guard and the separate edit-to-live overrun. Independent
+readback matched `736c3b0c` and both mounted app pins before the next release.
+
+The rollback tests exercised accepted and refused requests against fixtures.
+A separate `cf workers deployments create --dry-run` produced the expected
+single-version deployment request for that earlier Worker. No live rollback
+ran. For an actual recovery use the [guarded operator path](operator-reference.md)
+with a reviewed compatible lock and version. The Worker change leaves data in place.

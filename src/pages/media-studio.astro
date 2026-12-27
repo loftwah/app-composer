@@ -1,4 +1,7 @@
 ---
+import { ChevronRight } from '@lucide/astro';
+import DeviceSupport from '../components/DeviceSupport.astro';
+import { appDeviceSupport } from '../lib/app-device-support';
 import Base from '../layouts/Base.astro';
 import MaestroReviewPrompt from '../components/MaestroReviewPrompt.astro';
 import { mediaStudioShareArtwork } from '../lib/site-share-artwork.mjs';
@@ -17,6 +20,7 @@ const brandStill = '/media-studio/brand/brand-still-20261114.jpg';
 const brandEdit = '/media-studio/brand/brand-edit-20261114.png';
 const brandMask = '/media-studio/brand/brand-mask-20261114.png';
 const brandShare = '/media-studio/brand/brand-share-1200x630-20261114.png';
+const brandPreview = '/media-studio/brand/brand-share-1200x630-20261114.webp';
 const brandSquare = '/media-studio/brand/brand-square-1080-20261114.png';
 const brandPortrait = '/media-studio/brand/brand-portrait-1080x1350-20261114.png';
 const brandMotion = '/media-studio/brand/brand-916-motion-20261114.mp4';
@@ -34,6 +38,7 @@ const contents = [
   ['architecture', 'How it fits together'],
   ['evidence', 'Evidence, costs and limits'],
   ['free-tools', 'Start free, without an account'],
+  ['rune-preview', 'Review a clip on your Mac'],
   ['repeat', 'Repeat it'],
 ];
 
@@ -97,12 +102,13 @@ const costs = [
 <article class="art">
   <header class="art-hero">
     <div class="art-hero-copy">
-      <p class="kicker">Build log · Media Studio</p>
-      <h1>Building an open-source AI media studio with App Composer</h1>
+      <p class="kicker">App Composer build log</p>
+      <h1>Inside Media Studio</h1>
       <p class="deck">I wanted a place to make images, video and sound, and keep the work in an app I own. So I described it in App Composer and built Media Studio with an agent. Here’s what we made with it, how it came together and what it cost to try. <a href="/media-studio/tutorial">Follow the tutorial</a> to build your own.</p>
+    <DeviceSupport support={appDeviceSupport("media-studio")} />
       <div class="row">
-        <a class="button" href="https://media.loftwah.com/tools/images">Try Image Tools</a>
-        <a class="button secondary" href="/init?start=media-studio">Build your own studio</a>
+        <a class="button" href="https://media.loftwah.com/tools/images">Try Image Tools <ChevronRight size={16} aria-hidden="true" /></a>
+        <a class="button secondary" href="/init?start=media-studio">Build your own studio <ChevronRight size={16} aria-hidden="true" /></a>
       </div>
       <nav class="hero-links" aria-label="More about Media Studio">
         <a href="#watch">Watch the 82-second build</a>
@@ -112,7 +118,7 @@ const costs = [
       <p class="meta"><time datetime="2026-11-14">14 November 2026</time> · App Composer + Media Studio</p>
     </div>
     <figure class="art-hero-figure">
-      <a href="#made"><img src={brandShare} width="1200" height="630" alt="App Composer’s paper studio, with a film strip, waveform, camera and orange ring." fetchpriority="high" /></a>
+      <a href="#made"><img src={brandPreview} width="1200" height="630" alt="App Composer’s paper studio, with a film strip, waveform, camera and orange ring." fetchpriority="high" /></a>
       <figcaption class="hero-art-note"><a href="#made">How we made the Studio launch artwork →</a></figcaption>
     </figure>
   </header>
@@ -121,7 +127,7 @@ const costs = [
   <section id="watch" class="showcase" aria-labelledby="showcase-heading">
     <h2 id="showcase-heading">Build an owned Media Studio</h2>
     <figure class="figure showcase-film">
-      <video controls playsinline preload="none" poster="/media-studio/watch/media-studio-showcase-poster.jpg" width="1920" height="1080" aria-label="Build an owned Media Studio: the 82-second showcase">
+      <video loading="lazy" controls playsinline preload="none" poster="/media-studio/watch/media-studio-showcase-poster.jpg" width="1920" height="1080" aria-label="Build an owned Media Studio: the 82-second showcase">
         <source src="/media-studio/watch/media-studio-showcase.mp4" type="video/mp4" />
         <track kind="captions" src="/media-studio/watch/media-studio-showcase.vtt" srclang="en" label="English captions" />
         <a href="/media-studio/watch/media-studio-showcase.mp4">Download the 82-second showcase</a>
@@ -279,7 +285,7 @@ url.searchParams.set("s", signature);`}</code></pre>
     <h3 id="pippa-demo">Make a clip from Pippa</h3>
     <p>We trimmed the Pippa animation to four seconds and made a poster. <a href={pippaClipExample.editor}>Try the same Pippa animation</a>, then select <strong>Load published video</strong>. You can also <a href="https://media.loftwah.com/tools/video-clip">edit your own video</a>.</p>
     <figure class="figure pippa-demo">
-      <video controls playsinline preload="none" poster="/media-studio/demos/pippa-clip-workflow-poster-20261115.jpg" width="1280" height="900">
+      <video loading="lazy" controls playsinline preload="none" poster="/media-studio/demos/pippa-clip-workflow-poster-20261115.jpg" width="1280" height="900">
         <source src="/media-studio/demos/pippa-clip-workflow-20261115.mp4" type="video/mp4" />
         <track kind="captions" src="/media-studio/demos/pippa-clip-workflow-20261115.vtt" srclang="en" label="English captions" default />
         <a href="/media-studio/demos/pippa-clip-workflow-20261115.mp4">Download the Pippa demo</a>
@@ -290,7 +296,7 @@ url.searchParams.set("s", signature);`}</code></pre>
     <h3 id="fighter-after-hours">Fighter: After Hours</h3>
     <p>We clipped Fighter gameplay and added music using Studio’s local tools, then exported this 720p film. The accompanying square study is <a href="https://media.loftwah.com/p/yFSN93LOFy1ja4j0">Before the Bell</a>, a separate artwork made in Media Studio.</p>
     <figure class="figure pippa-demo">
-      <video controls playsinline preload="none" poster="/media-studio/demos/fighter-after-hours-poster-20261115.jpg" width="1280" height="720" aria-label="Fighter gameplay with After Hours music">
+      <video loading="lazy" controls playsinline preload="none" poster="/media-studio/demos/fighter-after-hours-poster-20261115.jpg" width="1280" height="720" aria-label="Fighter gameplay with After Hours music">
         <source src="/media-studio/demos/fighter-after-hours-20261115.mp4" type="video/mp4" />
         <a href="/media-studio/demos/fighter-after-hours-20261115.mp4">Download the Fighter clip</a>
       </video>
@@ -300,7 +306,7 @@ url.searchParams.set("s", signature);`}</code></pre>
     <div class="films">
       <div>
         <h4>Overview · 1 min 8 s</h4>
-        <video controls preload="none" poster="/media-studio/watch/overview-poster.jpg" width="1440" height="900">
+        <video loading="lazy" controls preload="none" poster="/media-studio/watch/overview-poster.jpg" width="1440" height="900">
           <source src="/media-studio/watch/overview.mp4" type="video/mp4" />
           <track kind="captions" src="/media-studio/watch/overview.vtt" srclang="en" label="English captions" default />
           <a href="/media-studio/watch/overview.mp4">Download the overview</a>
@@ -309,7 +315,7 @@ url.searchParams.set("s", signature);`}</code></pre>
       </div>
       <div>
         <h4>Walkthrough · 1 min 24 s</h4>
-        <video controls preload="none" poster="/media-studio/watch/walkthrough-poster.jpg" width="1440" height="900">
+        <video loading="lazy" controls preload="none" poster="/media-studio/watch/walkthrough-poster.jpg" width="1440" height="900">
           <source src="/media-studio/watch/walkthrough.mp4" type="video/mp4" />
           <track kind="captions" src="/media-studio/watch/walkthrough.vtt" srclang="en" label="English captions" default />
           <a href="/media-studio/watch/walkthrough.mp4">Download the walkthrough</a>
@@ -331,7 +337,7 @@ url.searchParams.set("s", signature);`}</code></pre>
     <p>For the launch artwork, I wanted a tactile paper studio with warm ink and an orange signal running through it. We made the first still with Workers AI, then painted a mask over the empty panel and asked FLUX.1 Fill to add the ring. The original, mask and edited image are all still in the project.</p>
     <p>Hailuo 2.3 brought the selected image to life, and Studio Effect supplied a sound bed. We added the type, mark, crops and vertical frame in a separate finishing step.</p>
     <figure class="figure">
-      <img src={brandShare} width="1200" height="630" alt="Share card: a paper-cut studio desk with a film strip, waveform, camera and orange ring, titled Build your own media studio with the App Composer mark." loading="lazy" />
+      <img src={brandPreview} width="1200" height="630" alt="Share card: a paper-cut studio desk with a film strip, waveform, camera and orange ring, titled Build your own media studio with the App Composer mark." loading="lazy" />
       <figcaption>The 1200×630 share card used by this article and the catalogue. The illustration is the selected masked edit; the title, rule, URL and mark were added during finishing.</figcaption>
     </figure>
 
@@ -366,7 +372,7 @@ url.searchParams.set("s", signature);`}</code></pre>
       </div>
     </figure>
     <figure class="figure portrait">
-      <video controls preload="none" poster={brandMotionPoster} width="720" height="1280">
+      <video loading="lazy" controls preload="none" poster={brandMotionPoster} width="720" height="1280">
         <source src="/media-studio/watch/brand-916-motion.mp4" type="video/mp4" />
         <a href={brandMotion}>Download the 9:16 motion</a>
       </video>
@@ -527,6 +533,9 @@ url.searchParams.set("s", signature);`}</code></pre>
     <h2>Start free, without an account</h2>
     <p>These tools run entirely in your browser, on your own files, with no sign-in, model call or upload. They are the same operations the studio uses for preparation, and they are a fair way to judge the product before you connect Cloudflare or a provider account.</p>
     <ul>
+      <li><a href="/launch-kit#studio-card">Fit a video thumbnail to a link preview</a>. Download your preferred pair ZIP in Studio, then choose which edge to trim in Launch Kit.</li>
+      <li><a href="https://media.loftwah.com/tools/images#pdf">Turn photos into a PDF</a>. Put the pages in order, set the margins and download the file. Open it in <a href="/paperwork">Paperwork</a> to add text or a signature.</li>
+      <li><a href="https://media.loftwah.com/tools/images">Make a colour palette</a>. Add a picture, find Colour and download the editable swatches. Open the file in <a href="/ldraw">LDraw</a> to move and label the colours.</li>
       <li><a href="https://media.loftwah.com/tools/images">Edit an image</a> — resize, crop and convert an image, then download the result or make a four-size social kit from a PNG.</li>
       <li><a href="https://media.loftwah.com/tools/audio-trim">Trim a song</a> — choose a track, set the in and out points, add fades and export a new WAV. The source file is never modified.</li>
       <li><a href="https://media.loftwah.com/tools/audio-compare">Compare two WAVs</a> at the same playhead.</li>
@@ -534,6 +543,12 @@ url.searchParams.set("s", signature);`}</code></pre>
       <li><a href="https://media.loftwah.com/tools/add-music">Add music to a clip</a> — combine your own video with a song or narration, mute or duck the original soundtrack, add fades and export a playable clip.</li>
     </ul>
     <p>Your files stay on your device until you press <strong>Import to Studio</strong>. That step needs the owner session and a project, and the imported file arrives as a new private asset. <a href="https://media.loftwah.com/gallery">The public gallery</a> shows what other people published from a studio built this way; nothing appears there unless its owner published it.</p>
+  </section>
+
+  <section id="rune-preview" class="prose">
+    <h2>Review a clip on your Mac</h2>
+    <p>Build the Rune Review preview on Apple silicon. Open a local video, mark the range and save a new clip. Your original stays on the Mac.</p>
+    <p><a href="https://github.com/loftwah/composer-media-studio/blob/085e1803449a9ed81c448e5c046e717d56ec6d7e/native/README.md#build-and-open-the-local-mac-preview">Build the Mac preview from source</a> · <a href="https://media.loftwah.com/tools/video-clip">Continue in the browser</a></p>
   </section>
 
   <section id="repeat" class="prose">
@@ -549,8 +564,8 @@ url.searchParams.set("s", signature);`}</code></pre>
     <p>The <a href="/media-studio/tutorial">illustrated tutorial</a> carries the same recipe chapter by chapter, with what you do, what the agent does, what you should see, and how to recover. The <a href="/media-studio/media-studio-brief-20261114.json" download>portable brief used here</a> is a real exported example, not a sketch. The <a href="/media-studio/share-kit/README.txt">share kit</a> carries the public-safe text, alt text and derivatives from the brand project.</p>
     <p class="small">Source: <a href="https://github.com/loftwah/composer-media-studio">loftwah/composer-media-studio</a> (MIT) · <a href="https://github.com/loftwah/app-composer">loftwah/app-composer</a>. Oyster, Prints and Darkroom are Levi's MIT-licensed Fungi projects. The studio keeps their attribution and licence notices.</p>
     <div class="row end">
-      <a class="button" href="/init?start=media-studio">Start your own</a>
-      <a class="button secondary" href="/media-studio/tutorial">Read the tutorial</a>
+      <a class="button" href="/init?start=media-studio">Start your own <ChevronRight size={16} aria-hidden="true" /></a>
+      <a class="button secondary" href="/media-studio/tutorial">Read the tutorial <ChevronRight size={16} aria-hidden="true" /></a>
     </div>
   </section>
 </article>
@@ -566,15 +581,15 @@ url.searchParams.set("s", signature);`}</code></pre>
   .kicker{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--accent,#ff5a1f);margin:0 0 12px}
   .art-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:center;padding:16px 0 34px;border-bottom:0}
   .art-hero-copy{min-width:0;max-width:74ch}
-  .art h1{font:600 clamp(2.3rem,4.6vw,3.9rem)/1.04 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 18px;max-width:22ch}
+  .art h1{font:600 clamp(2.3rem,4.6vw,3.9rem)/1.04 var(--composer-display);letter-spacing:-.035em;margin:0 0 18px;max-width:22ch}
   .deck{font-size:1.14rem;line-height:1.6;color:var(--muted,#b9b2a8);max-width:56ch}
   .meta{font:500 .78rem/1.5 ui-monospace,monospace;letter-spacing:.04em;color:var(--muted,#b9b2a8);margin-top:18px}
   .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:22px 0 0}
   .row.end{margin-top:36px;padding-top:24px;border-top:1px solid var(--line,rgba(255,255,255,.16))}
   .quiet-link{font-weight:600;font-size:.92rem}
-  .art-hero-figure{min-width:0;width:100%;margin:0;padding:clamp(16px,2vw,28px);background:#312a25;color:#fff4de}
-  .hero-art-note{margin:18px 0 0;font-size:.9rem;font-weight:600;line-height:1.5}
-  .art .hero-art-note a{color:#fff4de;text-decoration:underline;text-underline-offset:3px}
+  .art-hero-figure{min-width:0;width:100%;margin:0;padding:clamp(16px,2vw,28px);background:#2c2c2c;color:#fff}
+  .hero-art-note{margin:18px 0 0;color:inherit;font-size:.9rem;font-weight:600;line-height:1.5}
+  .art .hero-art-note a{color:inherit;text-decoration:underline;text-underline-offset:3px}
   .art-hero-figure img,.figure img{display:block;width:100%;height:auto;border:1px solid var(--line,rgba(255,255,255,.16));box-shadow:0 32px 70px -52px rgba(0,0,0,.7)}
   figcaption{font-size:.78rem;line-height:1.55;color:var(--muted,#b9b2a8);margin-top:10px}
   .contents {
@@ -605,14 +620,14 @@ url.searchParams.set("s", signature);`}</code></pre>
     align-items: center;
     min-height: 36px;
     padding-block: 6px;
-    font: 600 .9375rem/1.4 system-ui, sans-serif;
+    font: 600 .9375rem/1.4 var(--composer-text, system-ui);
     overflow-wrap: anywhere;
   }
   .contents a:hover { color: var(--color-accent-hover, var(--accent)); }
   .prose{max-width:74ch;margin:0 auto;padding-top:44px}
-  .prose h2{font:600 clamp(1.6rem,2.6vw,2.3rem)/1.1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 16px}
-  .prose h3{font:600 1.16rem/1.35 "Space Grotesk",system-ui,sans-serif;margin:34px 0 10px}
-  .prose h4{font:600 1rem/1.35 "Space Grotesk",system-ui,sans-serif;margin:0 0 8px}
+  .prose h2{font:600 clamp(1.6rem,2.6vw,2.3rem)/1.1 var(--composer-display);letter-spacing:-.03em;margin:0 0 16px}
+  .prose h3{font:600 1.16rem/1.35 var(--composer-display);margin:34px 0 10px}
+  .prose h4{font:600 1rem/1.35 var(--composer-display);margin:0 0 8px}
   .prose p,.prose li{font-size:1.04rem;line-height:1.68}
   /* Keep enlarged story text and diagram labels inside a narrow viewport.
      Tables and code keep their own horizontal scrolling. */
@@ -658,7 +673,7 @@ url.searchParams.set("s", signature);`}</code></pre>
   .arrow{font:600 .64rem/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#b9b2a8);padding-left:16px;position:relative}
   .arrow::before{content:"↓";position:absolute;left:0;top:-2px;color:var(--accent,#ff5a1f)}
   .showcase{max-width:1040px;margin:0 auto 42px;scroll-margin-top:24px}
-  .showcase h2{font:600 clamp(1.6rem,2.6vw,2.3rem)/1.1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 16px}
+  .showcase h2{font:600 clamp(1.6rem,2.6vw,2.3rem)/1.1 var(--composer-display);letter-spacing:-.03em;margin:0 0 16px}
   .showcase-film{margin:0 0 12px}
   .showcase-film video{display:block;width:100%;height:auto;background:#000}
   .showcase figcaption,.showcase>.small{max-width:74ch}
@@ -669,7 +684,9 @@ url.searchParams.set("s", signature);`}</code></pre>
   .inline-cta{font-weight:600;font-size:.92rem}
   .art :is(a,button,summary,video):focus-visible{outline:2px solid var(--accent,#ff5a1f);outline-offset:3px}
   @media (max-width:900px){
-    .art-hero{grid-template-columns:minmax(0,1fr);gap:24px}
+    .art-hero{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:0}
+    .art-hero .art-hero-figure{grid-row:1;padding:0;background:none;color:inherit}
+    .art-hero-figure .hero-art-note{margin:0;padding:.75rem 1rem 1rem}
     .art-hero-copy,.art-hero-figure{width:100%;margin-inline:auto}
     .figure.pair,.films{grid-template-columns:1fr}
     .node .leaves{grid-template-columns:1fr}

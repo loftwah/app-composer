@@ -41,7 +41,7 @@ test("Only known projects and equal, completed windows can be selected", () => {
     assert.equal(analyticsSelection(input, now), null);
   assert.equal(
     analyticsSelection({ project: "media-studio" }, now).project.endpoint,
-    undefined,
+    "https://media.loftwah.com/api/portfolio-analytics",
   );
   assert.equal(
     new Set(projectMonitors.map(({ project }) => project)).size,
@@ -198,7 +198,8 @@ test("Missing slots differ from failures and recovery requires adjacent samples"
   assert.equal(checkDay(week.to, dense).p95Ms, 19);
 });
 
-test("Migration supports idempotent sampling and preserves history and revision changes", async () => {
+test("Migration supports idempotent sampling and preserves history and revision changes", async (t) => {
+  t.mock.method(globalThis,"fetch",async()=>new Response(null,{status:503}));
   const sqlite = new DatabaseSync(":memory:");
   try {
     sqlite.exec(
@@ -252,7 +253,7 @@ test("Migration supports idempotent sampling and preserves history and revision 
       now,
     );
     assert.equal(report.checks.state, "stale");
-    assert.equal(report.usage.status, "unconfigured");
+    assert.equal(report.usage.status, "unavailable");
     assert.equal(report.monitoring.history.expected, 672);
     assert.equal(report.monitoring.history.passed, 2);
     assert.equal(report.monitoring.history.failed, 1);
@@ -271,7 +272,8 @@ test("Migration supports idempotent sampling and preserves history and revision 
   }
 });
 
-test("Native routes require admin and agent routes require an exact live grant", async () => {
+test("Native routes require admin and agent routes require an exact live grant", async (t) => {
+  t.mock.method(globalThis,"fetch",async()=>new Response(null,{status:503}));
   let scopes = [analyticsMcpScope];
   let expiresAt = new Date(Date.now() + 60_000).toISOString();
   const workspaceSql = [];

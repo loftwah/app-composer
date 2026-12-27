@@ -9,7 +9,7 @@ import {
   moveTierListEntryWithinRow, removeTierListEntry, startTierListBoard, tierListCount, tierListDefaultTitle,
   tierListEntryLimit, tierListEntryTotal, tierListHasRoom, tierListRowEntryLimit,
   tierListRows, tierListSnapshot, tierListStarter, tierListTierCount, tierListTiers,
-  tierListTitleLimit,
+  tierListTitleLimit, readTierFile, writeTierFile, pasteTierEntries,
 } from '../src/lib/tier-list.ts';
 
 // #1074 early slice: four authored rows, a bounded set of editable entries,
@@ -217,4 +217,32 @@ test('the renderer gets four rows and falls back safely on a malformed size list
   assert.deepEqual(tierListRows(['A', 'B'], [1, 2, 0, 0]), [['A', 'B'], [], [], []], 'sizes must sum to the entries');
   assert.deepEqual(tierListRows(['A'], [1]), [['A'], [], [], []], 'there are always four rows');
   assert.deepEqual(tierListRows('not an array', [1, 0, 0, 0]), [[], [], [], []]);
+});
+
+test('a tier file is an exact local edit, never a publishable result', () => {
+  const draft = {title:'  A draft 🐤 ', rows:[['One',''],[],['<b>hi</b>'],['a   b']]};
+  const file = writeTierFile({...draft, byline: 'private name'});
+  assert.deepEqual(readTierFile(file),draft);
+  assert.equal(file.includes('private name'),false);
+  const value = JSON.parse(file);
+  for (const invalid of [
+    {...value, link:'https://example.org/'}, {...value, schema:'composer.tier-list/2'},
+    {...value, title:'x'.repeat(61)}, {...value, rows:[['two\nlines'],[],[],[]]},
+    {...value, rows:[[false],[],[],[]]}, {...value, rows:[['x'.repeat(53)],[],[],[]]},
+    {...value, rows:[Array(7).fill('x'),[],[],[]]}, {...value, rows:[[],[],[]]},
+    {...value, rows:[Array(6).fill('x'),Array(6).fill('y'),['z'],[]]},
+  ]) assert.equal(readTierFile(JSON.stringify(invalid)),null);
+  assert.equal(readTierFile('x'.repeat(8193)),null);
+  assert.equal(readTierFile('not JSON'),null);
+});
+
+test('spreadsheet names, row numbers and individual lines append without mutating the board', () => {
+  const board = [['Existing'],[],[],[]];
+  const added = pasteTierEntries('4\tOne\tTwo\r\nWorth the space\tThree\nFour\n3\t🌴', board);
+  assert.deepEqual(added.rows, [['Existing','Four'],['Three'],['🌴'],['One','Two']]);
+  assert.deepEqual(pasteTierEntries('a\nb\nc\nd\ne\nf\ng',board).rows,
+    [['Existing','a','b','c','d','e'],['f','g'],[],[]]);
+  for (const input of ['1\t1\t2\t3\t4\t5\t6','First\n5\twrong','2\t','\tno rank','', 'x'.repeat(53), '1\n'.repeat(12)])
+    assert.ok(pasteTierEntries(input,board).error,input);
+  assert.deepEqual(board,[['Existing'],[],[],[]]);
 });

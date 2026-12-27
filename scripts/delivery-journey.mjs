@@ -9,6 +9,7 @@ import {createHash} from 'node:crypto';
 import {existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {readCfOutput} from './cf-output.mjs';
 import {verifyLive} from './verify-live.mjs';
 import {assertProductionTarget} from './deployment-target.mjs';
 
@@ -30,8 +31,9 @@ const limits = [
 const maximumCandidateReceiptBytes = 24 * 1024;
 const digestPattern = /^sha256:[a-f0-9]{64}$/;
 const commitPattern = /^[a-f0-9]{40}$/;
+const outputDirectory = '.cloudflare/output/v1';
 const previewWarning =
-  'The local dist directory now contains the preview candidate. The release step rebuilds production before upload.';
+  'The local Cloudflare build output now contains the preview candidate. The release step rebuilds production before upload.';
 
 // Runner identity is recorded, never inferred as success. A selected runner is
 // configuration; only the steps and the independent live read are evidence.
@@ -133,7 +135,7 @@ export function selectRunner({kind = null, runId = null, runUrl = null, environm
  * Deterministic identity of a build output directory. Symlinks are refused so
  * the digest can never cover a file outside the workspace.
  */
-export function readArtefactIdentity(workspace = process.cwd(), directory = 'dist') {
+export function readArtefactIdentity(workspace = process.cwd(), directory = outputDirectory) {
   const root = resolve(workspace, directory);
   if (!existsSync(root)) return null;
   const digest = createHash('sha256');
@@ -477,56 +479,15 @@ export function productionEnvironment(environment) {
   return {...environment};
 }
 
-export function readGeneratedConfig(workspace = process.cwd()) {
-  const pointerPath = resolve(workspace, '.wrangler/deploy/config.json');
-  if (!existsSync(pointerPath))
+export function readGeneratedConfig(workspace = process.cwd(), config = inspectTarget(workspace).config) {
+  inspectPreviewIsolation(config);
+  if (!existsSync(resolve(workspace, outputDirectory, 'config.json')))
     throw new DeliveryRefusal('candidate-missing', 'No generated preview build was found. Run the candidate build first.');
-  let pointer;
-  let bytes;
   try {
-    pointer = JSON.parse(readFileSync(pointerPath, 'utf8'));
-    const configPath = resolve(dirname(pointerPath), pointer.configPath);
-    const expected = resolve(workspace, 'dist/server/wrangler.json');
-    if (configPath !== expected)
-      throw new DeliveryRefusal('candidate-path', 'The generated deployment configuration is not dist/server/wrangler.json.');
-    bytes = readFileSync(configPath);
-    return {path: configPath, bytes, config: JSON.parse(bytes.toString('utf8'))};
-  } catch (error) {
-    if (error instanceof DeliveryRefusal) throw error;
-    throw new DeliveryRefusal('candidate-invalid', 'The generated preview configuration could not be read.');
+    return readCfOutput(workspace, config, 'preview');
+  } catch {
+    throw new DeliveryRefusal('candidate-invalid', 'The Cloudflare build output is missing, unreadable or differs from the reviewed preview target.');
   }
-}
-
-export function assertPreviewGenerated(generated, config) {
-  const preview = inspectPreviewIsolation(config);
-  refuseBackgroundBindings(generated, 'candidate');
-  if (generated?.name !== preview.worker)
-    throw new DeliveryRefusal('candidate-worker', 'The generated Worker name does not match env.preview. Select CLOUDFLARE_ENV at build time.');
-  if (generated?.account_id !== config.account_id)
-    throw new DeliveryRefusal('candidate-account', 'The generated preview account does not match the selected account.');
-  if (text(generated?.vars?.PUBLIC_ORIGIN) !== preview.origin)
-    throw new DeliveryRefusal('candidate-origin', 'The generated preview origin does not match env.preview.');
-  if (list(generated.services).length) throw new DeliveryRefusal('candidate-service', 'The generated preview still binds app services.');
-  if (list(generated.routes).length) throw new DeliveryRefusal('candidate-route', 'The generated preview still attaches routes.');
-  if (list(generated.triggers?.crons).length) throw new DeliveryRefusal('candidate-cron', 'The generated preview still has cron triggers.');
-
-  const checks = [
-    ['d1', generated.d1_databases, preview.d1, 'database_id'],
-    ['r2', generated.r2_buckets, preview.r2, 'bucket_name'],
-    ['kv', generated.kv_namespaces, preview.kv, 'id'],
-  ];
-  for (const [kind, actualValue, expected, field] of checks) {
-    const actual = bindingPairs(actualValue, field);
-    if (actual.length !== expected.length)
-      throw new DeliveryRefusal(`candidate-${kind}`, `The generated preview ${kind} bindings do not match env.preview.`);
-    for (const binding of expected) {
-      if (!actual.some(candidate => candidate.binding === binding.binding && candidate.id === binding.id))
-        throw new DeliveryRefusal(`candidate-${kind}`, `The generated preview ${kind} binding ${binding.binding} does not match env.preview.`);
-    }
-    const shared = sharedBinding(actual, kind === 'r2' ? config.r2_buckets : kind === 'd1' ? config.d1_databases : config.kv_namespaces, field);
-    if (shared) throw new DeliveryRefusal(`candidate-shared-${kind}`, `The generated preview ${kind} binding ${shared.binding} points at production.`);
-  }
-  return preview;
 }
 
 export function runCommand(command, args, {workspace = process.cwd(), env = process.env, stdio = 'inherit'} = {}) {
@@ -671,17 +632,16 @@ export async function runDeliveryJourney({
       await runStep('preview-build', 'Preview candidate build', 'pnpm', ['build'], {
         env: previewBuildEnvironment(environment),
       });
-      const generated = readGeneratedConfig(workspace);
-      assertPreviewGenerated(generated.config, selectedTarget.config);
+      const generated = readGeneratedConfig(workspace, selectedTarget.config);
       const digest = createHash('sha256').update(generated.bytes).digest('hex');
       receipt.artefact = readArtefactIdentity(workspace);
       receipt.candidate = {
         built: true,
         uploaded: false,
         versionUrlUsed: false,
-        worker: generated.config.name,
-        origin: generated.config.vars?.PUBLIC_ORIGIN ?? null,
-        configPath: 'dist/server/wrangler.json',
+        worker: generated.worker.name,
+        origin: generated.worker.env.PUBLIC_ORIGIN.value,
+        configPath: `${outputDirectory}/config.json`,
         digest: `sha256:${digest}`,
         artefact: receipt.artefact,
         isolation: receipt.target.preview,

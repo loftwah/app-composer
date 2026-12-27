@@ -51,10 +51,10 @@ export function validateAnnouncement(value){
  if(!checks)throw new Error('Announcement: checks must be an array');
  const deployed=value.deployed===true;
  const stage=value.stage;
- const hasLiveCheck=Array.isArray(value.checks)&&value.checks.slice(0,10).some(
+ const hasCheck=Array.isArray(value.checks)&&value.checks.slice(0,10).some(
   check=>typeof check==='string'&&check.trim(),
  );
- if(deployed&&(!commit||!production||!evidence||!hasLiveCheck))
+ if(deployed&&(!commit||!production||!evidence||!hasCheck))
   throw new Error('Announcement: production claims require source, production identity, a completed live check and evidence');
  if(stage!==undefined){
   if(!deliveryStages.includes(stage))throw new Error('Announcement: unknown delivery stage');
@@ -65,7 +65,7 @@ export function validateAnnouncement(value){
    throw new Error('Announcement: only PRODUCTION_VERIFIED can set deployed: true');
   }else if(stage==='MERGED_TO_MAIN'||stage==='DOCS_TOOLING_DONE'){
    if(!commit||!evidence)throw new Error('Announcement: an integrated stage requires source and evidence');
-   if(stage==='DOCS_TOOLING_DONE'&&!checks.some(Boolean))
+   if(stage==='DOCS_TOOLING_DONE'&&!hasCheck)
     throw new Error('Announcement: DOCS_TOOLING_DONE requires a focused check');
   }else if(!summary||!next){
    throw new Error('Announcement: a stopped stage requires a reason and next action');

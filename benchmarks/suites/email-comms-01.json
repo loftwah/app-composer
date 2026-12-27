@@ -1,0 +1,41 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "EMAIL-COMMS-01",
+  "name": "Can a reply close an incident?",
+  "description": "A fictional owner reports a missing draft title by email. Follow the reply into the Inbox and see what the reviewer can do when the same message arrives twice.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "email-comms-01",
+      "id": "routing"
+    },
+    {
+      "module": "email-comms-01",
+      "id": "transport"
+    },
+    {
+      "module": "email-comms-01",
+      "id": "recovery"
+    },
+    {
+      "module": "email-comms-01",
+      "id": "handoff"
+    }
+  ],
+  "evidence": {
+    "status": "recorded",
+    "file": "benchmarks/results/email-comms-01.json",
+    "source": "2e0ecece6b445ab4757064bce09df42e24194b5a",
+    "recordedAt": "2026-12-23T10:25:28.933Z"
+  },
+  "limits": [
+    "The replay uses fictional mail and a local database. Live delivery and external MCP access remain unverified.",
+    "Bounce handling and provider switching are simulated."
+  ]
+}

@@ -75,3 +75,15 @@ test('unknown apps, unsafe paths and stray fields fail closed', () => {
   const duplicated = [...appCapabilities, structuredClone(appCapabilities[0])];
   assert.throws(() => validateCapabilities(duplicated), /repeated/);
 });
+
+test('the reviewed Guestbook lists a separate text-only operation with consent', () => {
+  const {operations} = appCapabilities.find(app => app.id === 'guestbook');
+  const message = operations.find(op => op.name === 'submit-message');
+  assert.equal(message.availability, 'guest-invitation');
+  assert.equal(message.kind, 'effect');
+  assert.equal(message.confirmation, true);
+  assert.equal(message.method, 'POST');
+  assert.equal(message.path, '/r/:resource/api/guest-postcard');
+  assert.deepEqual(message.requires, ['guest-form-ticket', 'consent']);
+  assert.match(operations.find(op => op.name === 'read-invitation').description, /Guestbook-Submission/);
+});

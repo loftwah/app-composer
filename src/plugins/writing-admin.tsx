@@ -1,3 +1,5 @@
+import "../styles/loading.css";
+import { withFinder } from "./admin-finder";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { Button } from "@cloudflare/kumo";
 import { useRouter } from "@tanstack/react-router";
@@ -6,6 +8,7 @@ import {
   creatorDeskPage, prepareWritingRun, writingDraftLinks, writingRead, writingDeskRoute, writingDeskScope, writingFormats, writingLanes, writingModes,
   type WritingBrief, type WritingDeskList, type WritingPlanInput, type WritingRecord,
 } from "../lib/writing-desk";
+import { OpportunityPicker } from "./opportunity-picker";
 import { CreatorDeskPage } from "./creator-desk";
 import { callDesk } from "./writing-client";
 import "./writing-admin.css";
@@ -279,7 +282,7 @@ function WritingDeskPage() {
         <section className="wd-queue" aria-labelledby="wd-queue-heading">
           <h2 id="wd-queue-heading">Private drafts</h2>
           <Button type="button" variant="secondary" disabled={busy || changed} onClick={startOver}>New draft</Button>
-          {loading && <p role="status">Loading drafts…</p>}
+          {loading && <p role="status" data-skeleton={drafts ? undefined : "rows"}>Loading drafts…</p>}
           {drafts && drafts.items.length === 0 && <p>Save your first brief to find it here.</p>}
           <ul>{drafts?.items.map((draft) => (
             <li key={draft.id}>
@@ -305,6 +308,12 @@ function WritingDeskPage() {
           )}</p>}
           <form onSubmit={save}>
             <fieldset disabled={busy}>
+              {!current && !changed && !busy && !loading && drafts && !error &&
+                <OpportunityPicker onUse={(value) => {
+                  setBrief(value);
+                  setStatus("Listing copied into this brief. Check the sources before saving.");
+                  draftText.current?.focus();
+                }} />}
               <div className="wd-fields">
                 <label>Project<input required maxLength={120} value={brief.project} onChange={(e) => edit("project", e.target.value)} /></label>
                 <label>Audience<input required maxLength={160} value={brief.audience} onChange={(e) => edit("audience", e.target.value)} /></label>
@@ -350,4 +359,4 @@ function WritingDeskPage() {
   );
 }
 
-export const pages: PluginAdminExports["pages"] = { "/desk": WritingDeskPage, "/creator": CreatorDeskPage };
+export const pages: PluginAdminExports["pages"] = withFinder({ "/desk": WritingDeskPage, "/creator": CreatorDeskPage });

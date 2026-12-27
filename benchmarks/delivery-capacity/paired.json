@@ -1,0 +1,108 @@
+{
+  "id": "DELIVERY-CAPACITY-01",
+  "started": "2026-12-20T04:25:27.988Z",
+  "node": "v26.14.0",
+  "baselineHash": "40491f1aa3e635c452c537873dc5321b4e16064931902fde7fb5964b8cfb6e35",
+  "attempts": [
+    {
+      "revision": "7c00aff209d2395ad2e56168dfcdb5ea24c70ead",
+      "arm": "A",
+      "start": "2026-12-20T04:25:28.058Z",
+      "status": "scored",
+      "normal": [
+        "320 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed",
+        "390 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed",
+        "1440 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed"
+      ],
+      "normalMs": 20672,
+      "probe": {
+        "browser": "27.2",
+        "titleAfter": "Offcut Exchange",
+        "preview": false,
+        "focus": {
+          "tag": "BODY",
+          "description": null
+        },
+        "draft": false,
+        "keyboard": false
+      },
+      "totalMs": 22714,
+      "accepted": true
+    },
+    {
+      "revision": "7c00aff209d2395ad2e56168dfcdb5ea24c70ead",
+      "arm": "B",
+      "start": "2026-12-20T04:25:50.783Z",
+      "status": "scored",
+      "normal": [
+        "320 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed",
+        "390 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed",
+        "1440 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed"
+      ],
+      "normalMs": 18745,
+      "probe": {
+        "browser": "27.2",
+        "titleAfter": "Offcut Exchange",
+        "preview": false,
+        "focus": {
+          "tag": "BUTTON",
+          "description": null
+        },
+        "draft": false,
+        "keyboard": false
+      },
+      "totalMs": 20597,
+      "accepted": false
+    },
+    {
+      "revision": "337452e7790447ddc488c66c2d81a5f5246db313",
+      "arm": "B",
+      "start": "2026-12-20T04:26:11.615Z",
+      "status": "scored",
+      "normal": [
+        "320 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed",
+        "390 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed",
+        "1440 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed"
+      ],
+      "normalMs": 10871,
+      "probe": {
+        "browser": "27.2",
+        "titleAfter": "Late shift book swap",
+        "preview": true,
+        "focus": {
+          "tag": "H2",
+          "description": "lesson receipt"
+        },
+        "draft": true,
+        "keyboard": true
+      },
+      "totalMs": 11623,
+      "accepted": true
+    },
+    {
+      "revision": "337452e7790447ddc488c66c2d81a5f5246db313",
+      "arm": "A",
+      "start": "2026-12-20T04:26:23.238Z",
+      "status": "scored",
+      "normal": [
+        "320 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed",
+        "390 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed",
+        "1440 two turns, PNG, challenge, budget, brief, spec, Init review and re-export passed"
+      ],
+      "normalMs": 8205,
+      "probe": {
+        "browser": "27.2",
+        "titleAfter": "Late shift book swap",
+        "preview": true,
+        "focus": {
+          "tag": "H2",
+          "description": "lesson receipt"
+        },
+        "draft": true,
+        "keyboard": true
+      },
+      "totalMs": 8950,
+      "accepted": true
+    }
+  ]
+}

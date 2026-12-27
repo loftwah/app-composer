@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { enquiryLimits } from "../enquiries/enquiry-model.ts";
+import { enquiryLimits, enquiryRecipient } from "../enquiries/enquiry-model.ts";
 export { enquiryLimits };
 export const enquiryID = z.string().regex(/^[a-z0-9-]{6,64}$/);
 export const enquirySource = z.string().regex(/^[a-f0-9]{40}$/);
@@ -56,7 +56,7 @@ export const enquiryValues = z
       .max(enquiryLimits.deliverables),
   })
   .strict();
-export const enquirySubmission = z
+const noContactSubmission = z
   .object({
     contract: z.literal(1),
     intent: enquiryIntent,
@@ -64,6 +64,18 @@ export const enquirySubmission = z
     consent: z.literal(true),
   })
   .strict();
+const recipient = z.string().refine(enquiryRecipient);
+export const enquirySubmission = z.discriminatedUnion("contract", [
+  noContactSubmission,
+  noContactSubmission.extend({
+    contract: z.literal(2),
+    reply: z.object({
+      version: z.literal(2),
+      recipient,
+      consent: z.literal(true),
+    }).strict().nullable(),
+  }),
+]);
 // A reply is offered only by the versioned consented form export (v2). The
 // current no-contact form is v1 and has no `reply` object, so it can never
 // create a reply job. The recipient stays app-owned; Composer keeps a digest.
@@ -72,10 +84,7 @@ export const enquiryReplyConsent = z
     version: z.literal(2),
     consented_at: z.string().min(1).max(40),
     expires_at: z.string().min(1).max(40),
-    recipient: z
-      .string()
-      .max(254)
-      .regex(/^[^\s<>@,]+@[^\s<>@,]+\.[^\s<>@,]+$/),
+    recipient,
   })
   .strict();
 const resource = z.object({
@@ -110,6 +119,7 @@ export const enquiryScopeView = z
     key: z.string().max(64),
     provenance: enquiryScope,
     enabled: z.boolean(),
+    formVersion: z.literal(2).optional(),
     revision: enquiryPositive,
   })
   .strict();
@@ -234,7 +244,7 @@ export type EnquirySummary = z.infer<typeof enquirySummary>;
 export const enquiryFormReply = z
   .object({
     contract: z.literal(1),
-    format: z.literal("guestbook.enquiry-form/v1"),
+    format: z.enum(["guestbook.enquiry-form/v1", "guestbook.enquiry-form/v2"]),
     source: enquirySource,
     open: z.boolean(),
     scope: z
@@ -250,10 +260,11 @@ export const enquiryFormReply = z
     receiptDays: z.literal(35),
     delivery: z.literal("private-workspace-only"),
     notifications: z.literal(false),
-    contacts: z.literal(false),
+    contacts: z.boolean(),
     uploads: z.literal(false),
   })
-  .strict();
+  .strict()
+  .refine(form => form.contacts === (form.format === "guestbook.enquiry-form/v2"));
 
 export const enquiryCommand = z.discriminatedUnion("action", [
   z
@@ -266,6 +277,7 @@ export const enquiryCommand = z.discriminatedUnion("action", [
       source: enquirySource,
       expectedScopeRevision: enquiryRevision,
       enabled: z.boolean(),
+      formVersion: z.literal(2).optional(),
       mode: z.enum(["standalone", "publication"]),
       stack: enquiryID.optional(),
       instance: enquiryID.optional(),

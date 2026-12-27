@@ -1,6 +1,10 @@
 # Maestro
 
-Maestro is an open-source platform for creating, shipping and running projects with AI agents. It brings together creative tools, reusable building blocks and production infrastructure so people can direct the work and keep control of what they make.
+Maestro is an open-source platform for creating, shipping and running projects with AI agents. Use the full stack with a WordPress-style editor (EmDash), a backend on Cloudflare Workers, a D1 database and R2 file storage. Or keep your own frontend and connect just the service you need.
+
+For example, [Guestbook](https://github.com/loftwah/app-composer-guestbook) can take postcards, hold them for review and show the approved ones on your site. If you use TanStack or Effect UI, your agent can wire that API into your existing frontend. You can deploy Guestbook from its own repository and moderate it from its own studio, even after you stop using Maestro. [Add it to an existing app](https://maestro.loftwah.com/creator-hub#prompt-add) · [See what you keep](https://maestro.loftwah.com/creator-hub#own)
+
+Try the [browser noticeboard](https://maestro.loftwah.com/jobs/first-app#try) for free. When you deploy to your own Cloudflare account, some apps fit the free tier. Workers Paid starts at US$5 per month per account, with extra charges for usage above the included amounts. [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)
 
 ## Origins: from Woodhouse to App Composer
 
@@ -22,6 +26,8 @@ Try the published fictional examples: [Trail Notes](https://composer.loftwah.com
 
 Actual production capture, 13 November 2026, source `ca1604d8ed9340370ee45087619276160138471c`. [Phone view](docs/images/composer-20261113-phone.png) · [Capture provenance](docs/images/capture-20261113.json).
 
+[Can App Composer build App Composer?](https://composer.loftwah.com/benchmarks/suites#self-rebuild) Try the editor’s blueprint test and see what an independent installation still needs.
+
 ## Run locally
 
 Use Node 26.14.0 with pnpm 12.25.1. The security-patched compatibility floors are Node 22.23.5+, 24.22.3+ or 26.13.1+ on their respective LTS lines; `.node-version` selects 26.14.0 by default. Install the pinned dependencies, then start the local site:
@@ -35,7 +41,7 @@ Local EmDash data is separate from production. A fresh checkout does not contain
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm dev` | Check generated application source and start local Astro |
+| `pnpm dev` | Check generated source and start Astro through Cloudflare CLI (`cf dev`) |
 | `pnpm check:types` | Check strict source, emitted distributions and Astro |
 | `pnpm lint` | Check changed comments plus semantic and unused-source rules in the maintained content/Creator programs |
 | `pnpm format:check` | Check maintained Creator and enquiry files named by the format gate |
@@ -45,7 +51,7 @@ Local EmDash data is separate from production. A fresh checkout does not contain
 | `pnpm check:fast -- tests/...` | Run only the named test files |
 | `pnpm freshness` | Report installed dependencies against the reviewed supported ranges |
 | `pnpm freshness:remote` | Explicitly compare locked versions with the npm registry and refresh the committed Stack status report |
-| `pnpm build` | Build and inspect the public artifact |
+| `pnpm build` | Build with `cf build` and check the Worker and public files in `.cloudflare/output/v1` |
 | `pnpm source:write` | Explicitly regenerate checked runtime files |
 | `pnpm deploy` | Guarded clean pushed-main production release and live verification with a two-minute routine budget |
 | `pnpm ready` | Inspect the explicitly selected workspace and environment |
@@ -86,7 +92,7 @@ This is a locally runnable third-party implementation with its own adapter, **no
 
 Owner administration retains this installation's Cloudflare Access and native EmDash permission boundaries. Specs and exports are data, never credentials or execution authority. Code rollback, configuration rollback and content/media recovery have different coverage. New accounts, permissions, invitations, purchases and public arbitrary builds are separate gates.
 
-Maestro by Loftwah is the public name of App Composer. Loftwah is its first reference creator; personal material belongs only on the appropriate owner surfaces. Artwork provenance and font licences travel with the assets. Real UI captures demonstrate software; generated artwork never substitutes for a screenshot. The [hostname cutover runbook](docs/maestro-hostname-cutover.md) records which address serves each workflow.
+Maestro by Loftwah runs on App Composer, the [reusable platform](docs/project-map.md#choose-the-work). Loftwah is its first reference creator; personal material belongs only on the appropriate owner surfaces. Artwork provenance and font licences travel with the assets. Real UI captures demonstrate software; generated artwork never substitutes for a screenshot. The [hostname cutover runbook](docs/maestro-hostname-cutover.md) records which address serves each workflow.
 
 [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Accessibility](ACCESSIBILITY.md) · [MIT licence](LICENSE)
 

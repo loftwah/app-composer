@@ -128,6 +128,7 @@ export interface ChangeRecord {
   removedProviders: string[];
   addedModels: FieldChange[];
   removedModels: FieldChange[];
+  materialByProvider?: Record<string, number>;
   material: FieldChange[];
   cosmetic: FieldChange[];
   counts: {
@@ -339,7 +340,7 @@ export function validateModelsDev(value: unknown): ValidationResult {
       return {
         ok: false,
         signature: "schema-invalid",
-        detail: `Provider id "${providerId.slice(0, 40)}" is not a stable identifier.`,
+        detail: "Provider id is not a stable identifier.",
       };
     if (!rawProvider || typeof rawProvider !== "object" || Array.isArray(rawProvider))
       return {
@@ -391,7 +392,7 @@ export function validateModelsDev(value: unknown): ValidationResult {
         return {
           ok: false,
           signature: "schema-invalid",
-          detail: `Model id "${modelId.slice(0, 40)}" in "${providerId}" is not a stable identifier.`,
+          detail: `A model id in "${providerId}" is not a stable identifier.`,
         };
       if (!rawModel || typeof rawModel !== "object" || Array.isArray(rawModel))
         return {
@@ -436,6 +437,7 @@ export interface ChangeReport {
   removedModels: FieldChange[];
   material: FieldChange[];
   cosmetic: FieldChange[];
+  materialByProvider: Record<string, number>;
   counts: ChangeRecord["counts"];
 }
 
@@ -506,7 +508,13 @@ export function classifyChanges(
   }
   // A removed provider is one material retirement, represented by one entry so
   // its per-model removals do not flood the retained change record.
+  const materialByProvider: Record<string, number> = Object.create(null);
+  for (const id of removedProviders) materialByProvider[id] = 1;
+  for (const changes of [removedModels, material])
+    for (const { provider } of changes)
+      materialByProvider[provider] = (materialByProvider[provider] ?? 0) + 1;
   return {
+    materialByProvider: {...materialByProvider},
     addedProviders,
     removedProviders,
     addedModels: addedModels.slice(0, MAX_CHANGE_SAMPLES),
@@ -568,7 +576,8 @@ export function freshness(state: ModelsDevState, now = Date.now()): Freshness {
   const failed = state.lastAttempt
     ? !["changed", "unchanged", "deferred"].includes(state.lastAttempt.outcome)
     : false;
-  if (failed) {
+  // Recording a local deferral must not clear the last upstream failure.
+  if (failed || (checked && state.outage)) {
     return {
       state: "degraded",
       checkedAt: checked,
@@ -577,7 +586,7 @@ export function freshness(state: ModelsDevState, now = Date.now()): Freshness {
       ageHours,
       retained,
       note: retained
-        ? `The latest attempt failed (${state.lastAttempt?.outcome}). The retained catalogue is last-known-good, not current.`
+        ? `The latest attempt failed (${state.outage?.signature ?? state.lastAttempt?.outcome}). The retained catalogue is last-known-good, not current.`
         : "The latest attempt failed and no validated catalogue is retained.",
     };
   }
@@ -821,7 +830,7 @@ function recordSuccess(
       etag: success.etag,
       lastModified: success.lastModified,
       contentHash: success.contentHash,
-      bytes: success.bytes,
+      bytes: success.status === 304 && state.upstream ? state.upstream.bytes : success.bytes,
       providers: success.providers,
       models: success.models,
     },
@@ -894,7 +903,8 @@ export async function refreshModelsDev(
   const now = options.now ?? Date.now();
   const fetcher = options.fetcher ?? fetch;
   const sleep = options.sleep ?? defaultSleep;
-  const maxAttempts = Math.max(1, Math.min(options.attempts ?? MAX_ATTEMPTS, MAX_ATTEMPTS));
+  const attemptsLimit = options.attempts ?? MAX_ATTEMPTS;
+  const maxAttempts = Number.isInteger(attemptsLimit) ? Math.max(1, Math.min(attemptsLimit, MAX_ATTEMPTS)) : 1;
   const url = options.url ?? MODELS_DEV_URL;
   const state = options.state;
   if (state.outage && Date.parse(state.outage.nextAttemptAt) > now) {
@@ -924,13 +934,16 @@ export async function refreshModelsDev(
     Accept: "application/json",
     "User-Agent": "app-composer-models-intelligence/1 (+https://composer.loftwah.com)",
   };
-  if (state.upstream?.etag) headers["If-None-Match"] = state.upstream.etag;
-  if (state.upstream?.lastModified) headers["If-Modified-Since"] = state.upstream.lastModified;
+  if (options.previous && state.upstream?.etag) headers["If-None-Match"] = state.upstream.etag;
+  if (options.previous && state.upstream?.lastModified) headers["If-Modified-Since"] = state.upstream.lastModified;
   const startedAt = Date.now();
   let attempts = 0;
+  let status: number | null = null;
+  let received = 0;
   let lastError: { signature: FailureSignature; detail: string; retryAfter: number | null } | null =
     null;
   for (; attempts < maxAttempts; attempts++) {
+    status = null;
     try {
       const response = await fetcher(url, {
         method: "GET",
@@ -938,7 +951,17 @@ export async function refreshModelsDev(
         headers,
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
+      status = response.status;
       if (response.status === 304) {
+        if (!options.previous || !state.upstream || !state.lastSuccess ||
+            (!headers["If-None-Match"] && !headers["If-Modified-Since"])) {
+          lastError = {
+            signature: "state-invalid",
+            detail: "A 304 needs a retained catalogue and a conditional request. Check the state and snapshot pair.",
+            retryAfter: null,
+          };
+          break;
+        }
         const at = now;
         const success: SuccessRecord = {
           at: atIso(at),
@@ -976,6 +999,7 @@ export async function refreshModelsDev(
           detail: "Not modified. Checked-at advanced; changed-at and the recipe revision did not.",
         };
       }
+      if (response.status !== 200) await response.body?.cancel().catch(() => {});
       if (response.status >= 300 && response.status < 400) {
         lastError = {
           signature: "http-client-error",
@@ -992,22 +1016,23 @@ export async function refreshModelsDev(
         };
         break;
       }
-      if (!response.ok) {
+      if (response.status !== 200) {
         lastError = {
           signature: response.status >= 500 ? "http-server-error" : "http-client-error",
           detail: `Upstream answered HTTP ${response.status}.`,
           retryAfter: retryAfterMs(response, now),
         };
-        if (response.status >= 500 && attempts + 1 < maxAttempts) {
+        if (response.status >= 500 && lastError.retryAfter === null && attempts + 1 < maxAttempts) {
           await sleep(Math.min(250 * 2 ** attempts, 2000));
           continue;
         }
         break;
       }
       const bytes = await boundedBody(response);
+      received = bytes.byteLength;
       const contentHash = await digestBytes(bytes);
       const at = now;
-      if (state.upstream?.contentHash === contentHash) {
+      if (options.previous && state.upstream?.contentHash === contentHash) {
         const success: SuccessRecord = {
           at: atIso(at),
           status: 200,
@@ -1100,6 +1125,7 @@ export async function refreshModelsDev(
         addedModels: report.addedModels,
         removedModels: report.removedModels,
         material: report.material,
+        materialByProvider: report.materialByProvider,
         cosmetic: report.cosmetic,
         counts: report.counts,
       };
@@ -1121,7 +1147,9 @@ export async function refreshModelsDev(
       const signature = failureSignatureOf(error);
       lastError = {
         signature,
-        detail: error instanceof Error ? error.message.slice(0, 200) : "Request failed.",
+        // A system error can contain a private path or URL.
+        detail: error instanceof BoundedReadError ? error.message
+          : signature === "timeout" ? "The catalogue request timed out." : "The catalogue request failed.",
         retryAfter: null,
       };
       if ((signature === "timeout" || signature === "network") && attempts + 1 < maxAttempts) {
@@ -1140,10 +1168,10 @@ export async function refreshModelsDev(
     lastAttempt: {
       at: atIso(at),
       outcome: signature,
-      status: null,
+      status,
       durationMs: Date.now() - startedAt,
-      bytes: 0,
-      attempts: attempts || 1,
+      bytes: received,
+      attempts: attempts + 1,
       detail,
     },
   };

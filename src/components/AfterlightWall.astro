@@ -201,7 +201,7 @@ const original = (id: string) => `${collection}/${id}.jpg`;
     gap: 5px;
     background: transparent;
     color: var(--ink);
-    font: 650 .78rem/1.2 system-ui, sans-serif;
+    font: 650 .78rem/1.2 var(--composer-text, system-ui);
   }
   .print-actions button[hidden] { display: none; }
   .print-actions :is(a, button):hover { background: #f2f2f2; border-radius: 5px; }

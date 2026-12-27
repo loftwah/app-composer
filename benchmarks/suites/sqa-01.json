@@ -1,0 +1,21 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "SQA-01",
+  "name": "Search coverage and missing evidence",
+  "description": "Distinguish duplicate metadata from a missing page. Check eight synthetic responses without calling a website or installing a crawler.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "checks": [
+    { "module": "sqa-01", "id": "truth" },
+    { "module": "sqa-01", "id": "scope" },
+    { "module": "sqa-01", "id": "coverage" }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "No third-party engine run is attached. Run the local comparison to check the built-in inspector."
+  },
+  "limits": [
+    "Checks server HTML. Browser rendering, field performance and index coverage remain unmeasured."
+  ]
+}

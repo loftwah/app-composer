@@ -1,0 +1,15 @@
+{
+  "contract": 1,
+  "id": "top-nine",
+  "name": "Your Top Nine",
+  "version": "1.0.0",
+  "repository": "https://github.com/loftwah/app-composer",
+  "runtime": "cloudflare-worker",
+  "entry": "App.astro",
+  "dataVersion": 1,
+  "routes": [
+    "/top-nine"
+  ],
+  "capabilities": [],
+  "configuration": {}
+}

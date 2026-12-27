@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
@@ -405,7 +406,7 @@ export function DeliveryRunsPage() {
       </header>
 
       {!report && !error && (
-        <p role="status">Loading recorded delivery runs…</p>
+        <p role="status" data-skeleton="rows">Loading recorded delivery runs…</p>
       )}
       {error && (
         <div role="alert" className="dr-alert">

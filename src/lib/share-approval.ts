@@ -22,10 +22,10 @@ import {
   type BlueskyIdentityResult,
 } from "./bluesky-account.ts";
 
+import { BLUESKY_TEXT_GRAPHEMES, BLUESKY_TEXT_BYTES, blueskyUsage, portfolioBlueskyText, type BlueskyUsage } from "./share-text.ts";
+export { BLUESKY_TEXT_GRAPHEMES, BLUESKY_TEXT_BYTES, blueskyUsage, graphemeCount, portfolioBlueskyText, type BlueskyUsage } from "./share-text.ts";
 export type { BlueskyApprovalRecord } from "./share-calendar.ts";
 
-export const BLUESKY_TEXT_GRAPHEMES = 300;
-export const BLUESKY_TEXT_BYTES = 3000;
 export const BLUESKY_MEDIA_MAX = 4;
 export const BLUESKY_APPROVAL_TTL_HOURS = 24;
 export const BLUESKY_APPROVAL_GRACE_HOURS = 2;
@@ -138,15 +138,6 @@ export type BlueskyDraftProblemCode =
 export interface BlueskyDraftProblem {
   code: BlueskyDraftProblemCode;
   message: string;
-}
-
-export interface BlueskyUsage {
-  count: number;
-  limit: number;
-  unit: "graphemes";
-  bytes: number;
-  byteLimit: number;
-  withinLimit: boolean;
 }
 
 export interface BlueskyMediaAttachment {
@@ -302,13 +293,6 @@ export function hasBlueskyDraft(
   );
 }
 
-export function portfolioBlueskyText(
-  caption: string,
-  asset: { credit: string; projectUrl: string },
-): string {
-  return `${caption.trim()}\n\nArtwork by ${asset.credit}\n${asset.projectUrl}`;
-}
-
 export function blueskyTextForItem(
   item: Pick<
     ShareCalendarItem,
@@ -322,28 +306,6 @@ export function blueskyTextForItem(
       .find((variant) => variant.channel === "bluesky")
       ?.caption.trim() ?? ""
   );
-}
-
-export function graphemeCount(value: string): number {
-  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
-    return [
-      ...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(value),
-    ].length;
-  }
-  return Array.from(value).length;
-}
-
-export function blueskyUsage(value: string): BlueskyUsage {
-  const count = graphemeCount(value);
-  const bytes = new TextEncoder().encode(value).length;
-  return {
-    count,
-    limit: BLUESKY_TEXT_GRAPHEMES,
-    unit: "graphemes",
-    bytes,
-    byteLimit: BLUESKY_TEXT_BYTES,
-    withinLimit: count <= BLUESKY_TEXT_GRAPHEMES && bytes <= BLUESKY_TEXT_BYTES,
-  };
 }
 
 export async function sha256Text(value: string): Promise<string> {

@@ -20,7 +20,7 @@ const templateFiles = [
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
   "astro.config.mjs",
-  "wrangler.jsonc",
+  "cloudflare.config.ts",
   "tsconfig.json",
   ".gitignore",
   ".node-version",
@@ -157,6 +157,7 @@ function collectContentProjectFiles(
   for (const name of [
     "launcher.js",
     "launcher.css",
+    "maestro-ink.svg",
     "apps/launch-kit-20261023-32.png",
     "apps/paperwork-icon-20261024.svg",
     "apps/media-studio-launcher-20261118.webp",

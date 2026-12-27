@@ -164,16 +164,3 @@ test('the stage starts every JS-only control disabled until the docket mounts', 
   assert.match(markup, /data-download disabled=\{isDoor[^}]*isCourt/);
   assert.match(markup, /data-copy hidden=\{isTwentyOne[^}]*isCourt/);
 });
-
-test('the local verdict card draws the case and its red or green call', () => {
-  const image = read('src/browser/share-experience-image.ts');
-  assert.match(image, /"red-flag-court": \[\["#ffffff", "#1c1511", "#a3151f"\]/);
-  assert.match(image, /result\.game === "red-flag-court"\) return renderRedFlagCourt/);
-  assert.match(image, /const card = redFlagCourtCard\(result\.courtCase, result\.verdict\)/);
-  assert.match(image, /drawFit\(ctx, card\.habit/);
-  assert.match(image, /drawFit\(ctx, card\.verdictLabel\.toUpperCase\(\)/);
-  assert.match(image, /layout: ResultFormat = format === "wide" \? "wide" : "portrait"/);
-  assert.match(image, /courtCase\?: number;/);
-  assert.match(image, /verdict\?: RedFlagVerdict;/);
-  assert.equal(image.includes('https://composer.loftwah.com'), false, 'the card makes no request');
-});

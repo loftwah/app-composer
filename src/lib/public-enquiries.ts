@@ -183,12 +183,13 @@ export async function publicEnquiryRequest(
         400,
       );
     const body = parsed.data;
-    const { selected, connection, guard } = await publishedEnquiry(
+    const { selected, connection, guard, form } = await publishedEnquiry(
       runtime,
       slug,
       instance,
     );
     if (
+      (kind === "submit" && body.contract !== (form.contacts ? 2 : 1)) ||
       request.headers.get("X-Composer-Enquiry-Key") !== selected.key ||
       request.headers.get("X-Guestbook-Enquiry-Source") !== connection.source
     )
@@ -230,7 +231,9 @@ export async function publicEnquiryRequest(
         {
           contract: 1,
           ...(remote.status >= 500 ? { outcome: "unknown" } : {}),
-          error: error.success
+          error: body.contract === 2
+            ? "The app could not confirm this brief. Check its receipt before retrying."
+            : error.success
             ? error.data.error
             : "The app did not confirm delivery. Keep this intent and check its receipt.",
         },
@@ -308,7 +311,8 @@ export async function publicEnquiryRequest(
             },
             receipt.intent,
             submitted.values,
-            appScope(selected.scope),
+            selected.scope,
+            submitted.contract === 2 && Boolean(submitted.reply),
           );
         } catch {
           console.warn(

@@ -102,3 +102,15 @@ test('reused date formatters retain the output across daylight-saving boundaries
     }
   }
 });
+
+test('a closed program stays in the funding archive once and leaves current listings', async () => {
+  const { filterOpportunities } = await import('../src/lib/opportunities.ts');
+  const now = Date.parse('2026-12-20T05:00:00Z');
+  const find = query => filterOpportunities(new URLSearchParams(query), now).matches
+    .filter(item => item.id === 'industry-growth-program');
+  assert.equal(find('category=funding').length, 0);
+  const archive = find('category=funding&show=all');
+  assert.equal(archive.length, 1);
+  assert.equal(archive[0].status, 'closed');
+  assert.deepEqual(opportunityCalendarDates(archive[0], now), []);
+});

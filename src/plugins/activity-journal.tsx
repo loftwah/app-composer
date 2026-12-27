@@ -1,4 +1,6 @@
+import { AdminFinder } from "./admin-finder";
 import { useEffect, useRef } from "react";
+import { Boxes, Inbox, ListChecks, Images, Layers, ArrowRight } from "lucide-react";
 import build from "../lib/build.json";
 import { bindControlMaterial } from "../browser/control-material";
 import { adminTime } from "../lib/admin-time";
@@ -12,10 +14,10 @@ import type { ComposerPriorityStatus } from "../lib/composer-priorities.ts";
 import "./activity-journal.css";
 
 const destinations = [
-  ["Projects", commandCentreUrl(composerProjectRepository, "map")],
-  ["Inbox", "/_emdash/admin/plugins/composer-stacks/enquiries"],
-  ["Decisions", composerPrioritiesUrl],
-  ["Media", "/_emdash/admin/media"],
+  ["Projects", commandCentreUrl(composerProjectRepository, "map"), Boxes],
+  ["Inbox", "/_emdash/admin/plugins/composer-stacks/enquiries", Inbox],
+  ["Decisions", composerPrioritiesUrl, ListChecks],
+  ["Media", "/_emdash/admin/media", Images],
 ] as const;
 
 export function WorkspaceShortcuts() {
@@ -29,8 +31,16 @@ export function WorkspaceShortcuts() {
 
   return (
     <nav className="composer-workspace-links composer-control-material" aria-label="Composer workspace" ref={navigation}>
-      {destinations.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
-      <button type="button" className="workspace-solid" aria-label="Solid controls" ref={solid} hidden>Solid</button>
+      {destinations.map(([label, href, Icon]) => (
+        <a key={label} href={href} data-workspace-link={label}>
+          <Icon aria-hidden="true" size={22} />
+          {label}
+        </a>
+      ))}
+      <button type="button" className="workspace-solid" aria-label="Solid controls" ref={solid} hidden>
+        <Layers aria-hidden="true" size={18} />
+        Solid
+      </button>
     </nav>
   );
 }
@@ -82,6 +92,10 @@ export function ActivityJournal() {
 
   return (
     <div className="composer-activity-journal">
+      <AdminFinder />
+      <a className="journal-home" href="/_emdash/admin/plugins/composer-stacks/overview">
+        Workspace home <ArrowRight aria-hidden="true" size={18} />
+      </a>
       <WorkspaceShortcuts />
       <ul role="list" aria-label="Current workspace activity" ref={list}>
         {activity.map((item) => (

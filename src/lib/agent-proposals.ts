@@ -1,8 +1,14 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { PluginRouteError } from "emdash";
+import { serviceOwnershipGuard } from "./service-ownership.ts";
 import { isCreatorRole } from "./creator-access.ts";
-import { resolveWorkspace, requireCapability, StackError } from "./stacks.mjs";
+import {
+  resolveExistingWorkspace,
+  resolveWorkspace,
+  requireCapability,
+  StackError,
+} from "./stacks.mjs";
 import { apps } from "./apps.ts";
 import {
   AgentProposalError,
@@ -233,6 +239,7 @@ export interface AgentStoreOptions {
   sourceCheck?: AgentSourceCheck;
   actorKind?: "human" | "agent";
   workspaceRole?: "owner" | "editor" | "viewer";
+  verifiedGrantRevision?: number;
   deduplicate?: (proposal: AgentProposalView) => void;
 }
 
@@ -1007,9 +1014,9 @@ export async function verifyAgentConnection(
     );
   await db
     .prepare(
-      "UPDATE creator_agent_grants SET connection_last_used_at=? WHERE id=? AND workspace_id=?",
+      "UPDATE creator_agent_grants SET connection_last_used_at=? WHERE id=? AND workspace_id=? AND revision=? AND revoked_at IS NULL",
     )
-    .bind(now, row.id, row.workspace_id)
+    .bind(now, row.id, row.workspace_id, row.revision)
     .run();
   return { grant: { ...row, connection_last_used_at: now }, now };
 }
@@ -1131,7 +1138,11 @@ export async function submitAgentProposalViaConnection(
     risk: command.risk,
     change: command.change,
   });
-  return submitAgentProposal(db, submit, { ...options, now });
+  return submitAgentProposal(db, submit, {
+    ...options,
+    now,
+    verifiedGrantRevision: grant.revision,
+  });
 }
 
 /** Owner-facing list. Connection secrets and hashes never appear here. */
@@ -1159,7 +1170,7 @@ export async function createAgentBriefing(
     asOf: string;
     evidence: unknown;
   },
-  _options: AgentStoreOptions = {},
+  options: AgentStoreOptions = {},
 ): Promise<{
   id: string;
   digest: string;
@@ -1184,6 +1195,15 @@ export async function createAgentBriefing(
     await grantRow(db, command.grant, command.workspace),
     asOf,
   );
+  if (
+    options.verifiedGrantRevision !== undefined &&
+    options.verifiedGrantRevision !== grant.revision
+  )
+    fail(
+      "CONFLICT",
+      "The connection changed. Confirm its scope and retry.",
+      409,
+    );
   const workspace = await db
     .prepare("SELECT id,name FROM creator_workspaces WHERE id=?")
     .bind(command.workspace)
@@ -1221,7 +1241,15 @@ export async function createAgentBriefing(
   );
   const result = await db
     .prepare(
-      "INSERT OR IGNORE INTO creator_agent_briefings (id,grant_id,workspace_id,app,environment_id,role_pack,role_pack_version,as_of,evidence_json,content_json,digest) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+      `INSERT OR IGNORE INTO creator_agent_briefings
+         (id,grant_id,workspace_id,app,environment_id,role_pack,role_pack_version,as_of,evidence_json,content_json,digest)
+       SELECT ?,?,?,?,?,?,?,?,?,?,?
+       WHERE EXISTS (SELECT 1 FROM creator_agent_grants g
+          WHERE g.id=? AND g.revision=? AND g.revoked_at IS NULL
+            AND (?=0 OR EXISTS (SELECT 1 FROM creator_members m
+                WHERE m.workspace_id=g.workspace_id AND m.user_id=g.owner_id AND m.role='owner')))
+         AND NOT EXISTS (SELECT 1 FROM creator_agent_briefings
+           WHERE grant_id=? AND created_at > datetime('now','-1 minute') LIMIT 1 OFFSET 29)`,
     )
     .bind(
       id,
@@ -1235,18 +1263,39 @@ export async function createAgentBriefing(
       JSON.stringify(evidence),
       canonicalJson(built.content),
       digest,
+      grant.id,
+      grant.revision,
+      options.workspaceRole ? 1 : 0,
+      grant.id,
     )
     .run();
   const row = await db
     .prepare("SELECT * FROM creator_agent_briefings WHERE id=?")
     .bind(id)
     .first<BriefingRow>();
-  if (!row)
-    fail(
-      "UNAVAILABLE",
-      "The briefing could not be saved. No proposal can be submitted from it.",
-      500,
+  if (!row || !result.meta?.changes) {
+    const fresh = requireActiveGrant(
+      await grantRow(db, grant.id, command.workspace),
+      asOf,
     );
+    if (fresh.revision !== grant.revision)
+      fail("CONFLICT", "The connection changed. Recheck its scope.", 409);
+    if (
+      options.workspaceRole &&
+      (await memberRow(db, command.workspace, grant.owner_id))?.role !== "owner"
+    )
+      fail(
+        "FORBIDDEN",
+        "The connection owner no longer owns this workspace.",
+        403,
+      );
+    if (!row)
+      fail(
+        "RATE_LIMIT",
+        "This grant created 30 briefings in a minute. Wait a minute before trying again.",
+        429,
+      );
+  }
   if (row.digest !== digest)
     fail(
       "DIGEST_MISMATCH",
@@ -1307,6 +1356,15 @@ export async function submitAgentProposal(
     await grantRow(db, command.grant, command.workspace),
     now,
   );
+  if (
+    options.verifiedGrantRevision !== undefined &&
+    options.verifiedGrantRevision !== grant.revision
+  )
+    fail(
+      "CONFLICT",
+      "The connection changed. Confirm its scope and retry.",
+      409,
+    );
   assertGrantScope(grant, {
     workspace: command.workspace,
     app: command.app,
@@ -1423,6 +1481,7 @@ export async function submitAgentProposal(
   }
   let proposalId: string;
   let version: number;
+  let previousState = "submitted";
   if (command.proposal) {
     const row = await db
       .prepare(
@@ -1476,10 +1535,50 @@ export async function submitAgentProposal(
       );
     proposalId = row.id;
     version = row.current_version + 1;
+    previousState = row.state;
   } else {
     proposalId = `prop-${crypto.randomUUID()}`;
     version = 1;
   }
+  // The grant or review may change while the agent is still preparing a
+  // revision. Bind both observations inside the same transaction as the write.
+  // A stale selection returns NULL for the required workspace column, rolling
+  // back the entire D1 batch (including the parent on a first submission).
+  const insertVersion = db
+    .prepare(
+      `
+    INSERT INTO creator_agent_proposal_versions
+      (workspace_id,proposal_id,version,digest,source_json,evidence_json,risk,change_json,submitted_at)
+    VALUES ((SELECT p.workspace_id FROM creator_agent_proposals p
+      JOIN creator_agent_grants g ON g.id=p.grant_id AND g.workspace_id=p.workspace_id
+      WHERE p.id=? AND p.workspace_id=? AND p.current_version=? AND p.state=?
+        AND g.id=? AND g.revision=? AND g.revoked_at IS NULL
+        AND (?=0 OR EXISTS (SELECT 1 FROM creator_members m WHERE m.workspace_id=g.workspace_id AND m.user_id=g.owner_id AND m.role='owner'))
+        AND NOT EXISTS (SELECT 1 FROM creator_agent_proposal_versions v
+          JOIN creator_agent_proposals recent ON recent.id=v.proposal_id
+          WHERE v.workspace_id=p.workspace_id AND recent.grant_id=g.id
+          AND julianday(v.submitted_at)>julianday(?,'-1 minute') LIMIT 1 OFFSET 29)
+      ),?,?,?,?,?,?,?,?)
+    `,
+    )
+    .bind(
+      proposalId,
+      command.workspace,
+      Math.max(1, version - 1),
+      previousState,
+      grant.id,
+      grant.revision,
+      options.workspaceRole ? 1 : 0,
+      now,
+      proposalId,
+      version,
+      digest,
+      JSON.stringify(source),
+      JSON.stringify(evidence),
+      command.risk,
+      JSON.stringify(command.change),
+      now,
+    );
   try {
     if (version === 1) {
       await db.batch([
@@ -1508,39 +1607,11 @@ export async function submitAgentProposal(
             now,
             now,
           ),
-        db
-          .prepare(
-            "INSERT INTO creator_agent_proposal_versions (workspace_id,proposal_id,version,digest,source_json,evidence_json,risk,change_json,submitted_at) VALUES (?,?,?,?,?,?,?,?,?)",
-          )
-          .bind(
-            command.workspace,
-            proposalId,
-            1,
-            digest,
-            JSON.stringify(source),
-            JSON.stringify(evidence),
-            command.risk,
-            JSON.stringify(command.change),
-            now,
-          ),
+        insertVersion,
       ]);
     } else {
       await db.batch([
-        db
-          .prepare(
-            "INSERT INTO creator_agent_proposal_versions (workspace_id,proposal_id,version,digest,source_json,evidence_json,risk,change_json,submitted_at) VALUES (?,?,?,?,?,?,?,?,?)",
-          )
-          .bind(
-            command.workspace,
-            proposalId,
-            version,
-            digest,
-            JSON.stringify(source),
-            JSON.stringify(evidence),
-            command.risk,
-            JSON.stringify(command.change),
-            now,
-          ),
+        insertVersion,
         db
           .prepare(
             "UPDATE creator_agent_proposals SET current_version=?,digest=?,briefing_id=?,briefing_digest=?,state='submitted',accepted_digest=NULL,accepted_version=NULL,accepted_by_id=NULL,accepted_by_name=NULL,accepted_at=NULL,updated_at=? WHERE id=? AND workspace_id=? AND current_version=?",
@@ -1571,9 +1642,70 @@ export async function submitAgentProposal(
         )
         .bind(raced.proposal_id, command.workspace)
         .first<ProposalRow>();
-      if (row)
+      if (
+        row &&
+        row.digest === digest &&
+        (!command.proposal || row.id === command.proposal)
+      )
         return { view: await buildView(db, row, now), deduplicated: true };
+      fail("SUPERSEDED", "The submitted change is no longer current.", 409);
     }
+    if (
+      error instanceof Error &&
+      /NOT NULL constraint failed: creator_agent_proposal_versions.workspace_id/.test(
+        error.message,
+      )
+    ) {
+      const fresh = requireActiveGrant(
+        await grantRow(db, grant.id, command.workspace),
+        now,
+      );
+      if (fresh.revision !== grant.revision)
+        fail("CONFLICT", "The connection changed. Recheck its scope.", 409);
+      if (
+        options.workspaceRole &&
+        (await memberRow(db, command.workspace, grant.owner_id))?.role !==
+          "owner"
+      )
+        fail(
+          "FORBIDDEN",
+          "The connection owner no longer owns this workspace.",
+          403,
+        );
+      if (version > 1) {
+        const current = await db
+          .prepare(
+            "SELECT current_version,state FROM creator_agent_proposals WHERE id=? AND workspace_id=?",
+          )
+          .bind(proposalId, command.workspace)
+          .first<ProposalRow>();
+        if (
+          current?.current_version !== version - 1 ||
+          current.state !== previousState
+        )
+          fail(
+            "CONFLICT",
+            "The review changed. Read the current proposal.",
+            409,
+          );
+      }
+      fail(
+        "RATE_LIMIT",
+        "This grant submitted 30 versions in a minute. Wait a minute before trying again.",
+        429,
+      );
+    }
+    if (
+      error instanceof Error &&
+      /UNIQUE constraint failed: creator_agent_proposal_versions.proposal_id/.test(
+        error.message,
+      )
+    )
+      fail(
+        "CONFLICT",
+        "Another revision arrived first. Read the current proposal.",
+        409,
+      );
     throw error;
   }
   const row = await db
@@ -1647,6 +1779,74 @@ export async function showAgentProposal(
       404,
     );
   return buildView(db, row, now);
+}
+
+// Production is already refused at grant time. High-risk isolated work
+// requires a current human owner in the authenticated workspace too. A
+// reviewer name supplied on the local CLI cannot establish that authority.
+async function highRiskGuard(
+  db: D1Database,
+  row: ProposalRow,
+  grant: GrantRow,
+  actor: AgentActor,
+  options: AgentStoreOptions,
+  now: string,
+) {
+  if (options.workspaceRole !== "owner")
+    fail(
+      "FORBIDDEN",
+      "Open this high-risk proposal as the workspace owner in Composer.",
+      403,
+    );
+  if (
+    actor.id !== grant.owner_id &&
+    (row.state === "accepted" || actor.id !== grant.fallback_id)
+  )
+    fail(
+      "REVIEWER_NOT_AUTHORISED",
+      "Use the exact account named in this grant.",
+      403,
+    );
+  const guard = await serviceOwnershipGuard(db, {
+    workspace: row.workspace_id,
+    app: row.app,
+    account: row.account_id,
+    environment: row.environment_id,
+    kind: row.environment_kind,
+    grant: row.grant_id,
+    now,
+  });
+  // Bind the exact proposal target and reviewer in the same write as
+  // the ownership check, even if the session was valid at page load.
+  return {
+    version: guard.version,
+    sql: `(${guard.sql})
+      AND EXISTS (SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role='owner')
+      AND EXISTS (SELECT 1 FROM creator_agent_grants WHERE id=? AND revision=? AND owner_id=? AND fallback_id=? AND agent_id=? AND role_pack=?)
+      AND EXISTS (SELECT 1 FROM creator_agent_proposals WHERE id=? AND workspace_id=? AND grant_id=?
+        AND app=? AND account_id=? AND environment_id=? AND environment_kind=? AND current_version=? AND digest=? AND state=?)`,
+    bindings: [
+      ...guard.bindings,
+      row.workspace_id,
+      actor.id,
+      grant.id,
+      grant.revision,
+      grant.owner_id,
+      grant.fallback_id,
+      row.proposer_id,
+      row.role_pack,
+      row.id,
+      row.workspace_id,
+      row.grant_id,
+      row.app,
+      row.account_id,
+      row.environment_id,
+      row.environment_kind,
+      row.current_version,
+      row.digest,
+      row.state,
+    ],
+  };
 }
 
 /** Human decision. Accept stores the exact digest but performs no execution. */
@@ -1753,11 +1953,22 @@ export async function reviewAgentProposal(
     requireCurrentSource(decodeSource(version), options, now, "review");
   const reviewId = crypto.randomUUID();
   const accepted = command.decision === "accept";
+  const guard =
+    accepted && version.risk === "high"
+      ? await highRiskGuard(db, row, grant, command.actor, options, now)
+      : null;
   try {
     const results = await db.batch([
       db
         .prepare(
-          "INSERT INTO creator_agent_proposal_reviews (id,proposal_id,version,digest,decision,actor_id,actor_name,reason,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM creator_agent_proposals WHERE id=? AND workspace_id=? AND current_version=? AND digest=?)",
+          `INSERT INTO creator_agent_proposal_reviews
+            (id,proposal_id,version,digest,decision,actor_id,actor_name,reason,created_at${guard ? ",ownership_version" : ""})
+            SELECT ?,?,?,?,?,?,?,?,?${guard ? ",?" : ""}
+            WHERE EXISTS (SELECT 1 FROM creator_agent_proposals
+              WHERE id=? AND workspace_id=? AND current_version=? AND digest=?
+              AND (?=0 OR EXISTS (SELECT 1 FROM creator_agent_grants WHERE id=? AND revision=? AND revoked_at IS NULL))
+              AND (?=0 OR EXISTS (SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role=?)))
+            ${guard ? "AND " + guard.sql : ""}`,
         )
         .bind(
           reviewId,
@@ -1769,18 +1980,27 @@ export async function reviewAgentProposal(
           command.actor.name,
           command.reason,
           now,
+          ...(guard ? [guard.version] : []),
           row.id,
           row.workspace_id,
           row.current_version,
           recomputed,
+          accepted ? 1 : 0,
+          grant.id,
+          grant.revision,
+          options.workspaceRole ? 1 : 0,
+          row.workspace_id,
+          command.actor.id,
+          options.workspaceRole ?? null,
+          ...(guard?.bindings ?? []),
         ),
       db
         .prepare(
           accepted
-            ? "UPDATE creator_agent_proposals SET state='accepted',accepted_digest=?,accepted_version=?,accepted_by_id=?,accepted_by_name=?,accepted_at=?,updated_at=? WHERE id=? AND workspace_id=? AND current_version=? AND digest=?"
+            ? "UPDATE creator_agent_proposals SET state='accepted',accepted_digest=?,accepted_version=?,accepted_by_id=?,accepted_by_name=?,accepted_at=?,updated_at=? WHERE id=? AND workspace_id=? AND current_version=? AND digest=? AND EXISTS (SELECT 1 FROM creator_agent_proposal_reviews WHERE id=?)"
             : command.decision === "request-changes"
-              ? "UPDATE creator_agent_proposals SET state='changes-requested',accepted_digest=NULL,accepted_version=NULL,accepted_by_id=NULL,accepted_by_name=NULL,accepted_at=NULL,updated_at=? WHERE id=? AND workspace_id=? AND current_version=? AND digest=?"
-              : "UPDATE creator_agent_proposals SET state='rejected',accepted_digest=NULL,accepted_version=NULL,accepted_by_id=NULL,accepted_by_name=NULL,accepted_at=NULL,updated_at=? WHERE id=? AND workspace_id=? AND current_version=? AND digest=?",
+              ? "UPDATE creator_agent_proposals SET state='changes-requested',accepted_digest=NULL,accepted_version=NULL,accepted_by_id=NULL,accepted_by_name=NULL,accepted_at=NULL,updated_at=? WHERE id=? AND workspace_id=? AND current_version=? AND digest=? AND EXISTS (SELECT 1 FROM creator_agent_proposal_reviews WHERE id=?)"
+              : "UPDATE creator_agent_proposals SET state='rejected',accepted_digest=NULL,accepted_version=NULL,accepted_by_id=NULL,accepted_by_name=NULL,accepted_at=NULL,updated_at=? WHERE id=? AND workspace_id=? AND current_version=? AND digest=? AND EXISTS (SELECT 1 FROM creator_agent_proposal_reviews WHERE id=?)",
         )
         .bind(
           ...(accepted
@@ -1795,16 +2015,27 @@ export async function reviewAgentProposal(
                 row.workspace_id,
                 row.current_version,
                 recomputed,
+                reviewId,
               ]
-            : [now, row.id, row.workspace_id, row.current_version, recomputed]),
+            : [
+                now,
+                row.id,
+                row.workspace_id,
+                row.current_version,
+                recomputed,
+                reviewId,
+              ]),
         ),
     ]);
-    if (results[1]?.meta && results[1].meta.changes === 0)
+    if (results[1]?.meta && results[1].meta.changes === 0) {
+      if (accepted)
+        requireActiveGrant(await grantRow(db, grant.id, row.workspace_id), now);
       fail(
         "CONFLICT",
         "The proposal changed while it was reviewed. Refresh before retrying.",
         409,
       );
+    }
   } catch (error) {
     if (error instanceof Error && /UNIQUE|constraint/i.test(error.message))
       fail(
@@ -1825,12 +2056,15 @@ export async function reviewAgentProposal(
     fresh.current_version !== row.current_version ||
     fresh.digest !== recomputed ||
     fresh.state === "submitted"
-  )
+  ) {
+    if (accepted)
+      requireActiveGrant(await grantRow(db, grant.id, row.workspace_id), now);
     fail(
       "CONFLICT",
       "The proposal changed while it was reviewed. Refresh before retrying.",
       409,
     );
+  }
   return { view: await buildView(db, fresh, now), execution: "not-performed" };
 }
 
@@ -1877,9 +2111,9 @@ export async function prepareAgentHandoff(
   const grant = await grantRow(db, row.grant_id, row.workspace_id);
   if (!grant)
     fail("GRANT_NOT_FOUND", "This proposal grant does not exist.", 404);
-  // The handoff is a human release action on an already accepted digest. It
-  // remains available after the agent grant expires or is revoked, provided
-  // the named accountable owner is still the caller.
+  // A human can prepare an accepted low- or medium-risk handoff after the
+  // grant expires. High-risk handoffs also require a current service record
+  // and active grant, checked again when the artifact is saved and read.
   if (key(command.actor.id) !== key(grant.owner_id))
     fail(
       "REVIEWER_NOT_AUTHORISED",
@@ -1913,18 +2147,24 @@ export async function prepareAgentHandoff(
       409,
     );
   requireCurrentSource(decodeSource(version), options, now, "review");
-  const existing = await db
-    .prepare(
-      "SELECT * FROM creator_agent_proposal_handoffs WHERE proposal_id=? AND version=?",
-    )
-    .bind(row.id, row.current_version)
-    .first<HandoffRow>();
-  if (existing) {
-    return {
-      view: await buildView(db, row, now),
-      artifact: agentHandoffArtifact.parse(JSON.parse(existing.artifact_json)),
-    };
-  }
+  const guard =
+    version.risk === "high"
+      ? await highRiskGuard(db, row, grant, command.actor, options, now)
+      : null;
+  // A later assignment, even a valid one, needs a fresh decision.
+  const predicate = guard
+    ? `${guard.sql} AND EXISTS (SELECT 1 FROM creator_agent_proposal_reviews
+        WHERE proposal_id=? AND version=? AND digest=? AND decision='accept' AND ownership_version=?)`
+    : "1";
+  const bindings = guard
+    ? [
+        ...guard.bindings,
+        row.id,
+        row.current_version,
+        recomputed,
+        guard.version,
+      ]
+    : [];
   const artifact = agentHandoffArtifact.parse({
     version: "composer.agent-handoff/1",
     id: crypto.randomUUID(),
@@ -1956,7 +2196,8 @@ export async function prepareAgentHandoff(
   });
   await db
     .prepare(
-      "INSERT OR IGNORE INTO creator_agent_proposal_handoffs (id,proposal_id,version,digest,destination,actor_id,actor_name,artifact_json,state,execution,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+      `INSERT OR IGNORE INTO creator_agent_proposal_handoffs (id,proposal_id,version,digest,destination,actor_id,actor_name,artifact_json,state,execution,created_at)
+        SELECT ?,?,?,?,?,?,?,?,?,?,? WHERE ${predicate}`,
     )
     .bind(
       artifact.id,
@@ -1970,8 +2211,24 @@ export async function prepareAgentHandoff(
       "prepared",
       "not-performed",
       now,
+      ...bindings,
     )
     .run();
+  // A duplicate request returns the persisted artifact. Never return a
+  // locally constructed artifact after a refused or concurrent insert.
+  const saved = await db
+    .prepare(
+      `SELECT * FROM creator_agent_proposal_handoffs
+      WHERE proposal_id=? AND version=? AND digest=? AND ${predicate}`,
+    )
+    .bind(row.id, row.current_version, recomputed, ...bindings)
+    .first<HandoffRow>();
+  if (!saved)
+    fail(
+      "CONFLICT",
+      "The service or approval changed. Review the current assignment and proposal.",
+      409,
+    );
   const fresh = await db
     .prepare(
       "SELECT * FROM creator_agent_proposals WHERE id=? AND workspace_id=?",
@@ -1979,7 +2236,10 @@ export async function prepareAgentHandoff(
     .bind(row.id, row.workspace_id)
     .first<ProposalRow>();
   if (!fresh) fail("UNAVAILABLE", "The handoff could not be confirmed.", 500);
-  return { view: await buildView(db, fresh, now), artifact };
+  return {
+    view: await buildView(db, fresh, now),
+    artifact: agentHandoffArtifact.parse(JSON.parse(saved.artifact_json)),
+  };
 }
 
 /** Recompute the exact reviewable content and report every consistency check. */
@@ -2341,14 +2601,14 @@ export async function manageAgentTools(
     if (!input) fail("INVALID", "Choose a supported agent tool.", 400);
     const db = runtime.DB;
     const user = ctx.user;
-    const workspace = await resolveWorkspace(db, user, input.workspace);
+    const workspace = await resolveExistingWorkspace(db, user, input.workspace);
     requireCapability(workspace.role, "read");
     const now = new Date().toISOString();
     const row = requireActiveGrant(
       await grantRow(db, input.grant, workspace.id),
       now,
     );
-    if (key(row.owner_id) !== key(user.id))
+    if (workspace.role !== "owner" || key(row.owner_id) !== key(user.id))
       fail(
         "REVIEWER_NOT_AUTHORISED",
         "This agent connection belongs to another accountable owner.",
@@ -2393,7 +2653,7 @@ export async function manageAgentTools(
           asOf: now,
           evidence: briefInput!.evidence,
         },
-        {},
+        { workspaceRole: workspace.role, verifiedGrantRevision: row.revision },
       );
       return {
         ok: true,
@@ -2437,6 +2697,8 @@ export async function manageAgentTools(
       },
       {
         now,
+        verifiedGrantRevision: row.revision,
+        workspaceRole: workspace.role,
         source: agentStoredSource.parse({
           kind: "repo",
           repository: submitInput!.repository,
@@ -2505,11 +2767,9 @@ export async function manageAgentProposals(
         ctx.input,
         "The proposal view could not be read.",
       );
-      const workspace = await resolveWorkspace(
-        db,
-        user,
-        input.workspace ?? null,
-      );
+      const workspace = input.workspace
+        ? await resolveExistingWorkspace(db, user, input.workspace)
+        : await resolveWorkspace(db, user, null);
       requireCapability(workspace.role, "read");
       if (input.action === "show")
         return agentProposalView.parse(
@@ -2582,7 +2842,8 @@ export async function manageAgentProposals(
       ctx.input,
       "The proposal decision could not be read.",
     );
-    const workspace = await resolveWorkspace(db, user, input.workspace);
+    // A decision must rely on existing membership, never recreate it.
+    const workspace = await resolveExistingWorkspace(db, user, input.workspace);
     requireCapability(workspace.role, "save");
     if (workspace.role === "viewer")
       fail("FORBIDDEN", "A viewer cannot review a proposal.", 403);

@@ -41,6 +41,7 @@
     "engine.mjs",
     "index.mjs",
     "inspect.mjs",
+    "provider.mjs",
     "local-checks.mjs",
     "local.mjs",
     "ownership.mjs",

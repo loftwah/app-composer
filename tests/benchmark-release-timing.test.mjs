@@ -335,3 +335,30 @@ test("the CLI prints the same report and refuses bad usage", async () => {
   assert.equal(main(["--dir", path.join(fixturesDir, "missing")], io), 1);
   assert.equal(main(["--help"], io), 0);
 });
+
+test("a short guard can miss both edit targets and missing times do not count", () => {
+  const entries = [60000, 120000, 300000, null].map((ms, i) => {
+    const raw = validReceipt({ runId: "run-11111111-1111-4111-8111-11111111111" + i });
+    if (ms !== null) {
+      raw.notes.firstEditAt = new Date(Date.parse(raw.endedAt) - ms).toISOString();
+      raw.notes.firstEditToLiveIdentityMs = ms;
+    }
+    return validateReceipt(raw);
+  });
+  assert.deepEqual(buildReport(entries).groups[0].editToLive, {
+    measured: 3, unknown: 1, underTwoMinutes: 1, underFiveMinutes: 2,
+    p50Ms: 120000, p90Ms: 300000,
+  });
+  const raw = validReceipt();
+  raw.notes.firstEditAt = raw.startedAt;
+  raw.notes.firstEditToLiveIdentityMs = 100;
+  assert.throws(() => validateReceipt(raw), /inconsistent first edit/);
+});
+
+test("the recent window retains each release path and rejects invalid sizes", () => {
+  const entries = loadReceiptDirectory(fixturesDir);
+  const report = buildReport(entries, 1);
+  assert.equal(report.runs, report.groups.length);
+  assert.ok(report.groups.every(group => group.history.length === 1));
+  assert.equal(main(["--dir", fixturesDir, "--last", "0"], { error() {} }), 2);
+});

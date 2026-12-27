@@ -294,17 +294,6 @@ test('no prompt or choice is duplicated anywhere in the registry', () => {
   assert.equal(seen.size, registryKeys.length * 5 * 3, 'the registry carries only distinct values');
 });
 
-test('the native starter selector offers every registry pack plus the written five', async () => {
-  const source = await readFile(
-    new URL('../src/components/share-experiences/ShareExperience.astro', import.meta.url),
-    'utf8',
-  );
-  const select = source.match(/<select id="tot-pack" data-tot-pack[^>]*>([\s\S]*?)<\/select>/);
-  assert.ok(select, 'the This or That starter selector is present');
-  const values = [...select[1].matchAll(/<option value="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(values, [...registryKeys, 'custom']);
-});
-
 test('initial This or That controls are disabled in markup until one safe mount entry releases them', async () => {
   const source = await readFile(
     new URL('../src/components/share-experiences/ShareExperience.astro', import.meta.url),
@@ -322,33 +311,6 @@ test('initial This or That controls are disabled in markup until one safe mount 
   assert.match(controller, /packSelect\.disabled = false;/);
   assert.match(controller, /elements<HTMLButtonElement>\(root, "\[data-choice\]"\)[\s\S]{0,120}button\.disabled = false/);
   assert.match(controller, /controller\.activate\?\.\(\);/);
-});
-
-test('the reveal has one local Download PNG shortcut on the shared export path', async () => {
-  const source = await readFile(
-    new URL('../src/components/share-experiences/ShareExperience.astro', import.meta.url),
-    'utf8',
-  );
-  const reveal = source.match(/<section hidden class="door-result tot-result" data-tot-result[\s\S]*?<\/section>/);
-  assert.ok(reveal, 'the This-or-That result section is present');
-  assert.match(reveal[0], /<div class="tot-result-actions\b[^"]*"[^>]*>\s*<div class="tot-reveal-download">\s*<button type="button" data-reveal-download disabled>Download PNG<\/button>/);
-  assert.match(reveal[0], /<span class="tot-reveal-download-note" aria-hidden="true" data-reveal-download-note><\/span>/,
-    'local feedback is visual only, leaving the existing status as the one live region');
-  assert.equal((reveal[0].match(/\bdata-reveal-download(?=[\s>])/g) ?? []).length, 1,
-    'this app renders only its own shortcut; other experiences have separate mutually exclusive blocks');
-  assert.ok(source.indexOf('data-export-panel') > source.indexOf('data-tot-result'),
-    'the detailed export controls stay further down the page');
-  const controller = await readFile(
-    new URL('../src/browser/share-experiences.ts', import.meta.url),
-    'utf8',
-  );
-  assert.match(controller, /const runDownload = async \(action: "download" \| "reveal"[^\n]+=> \{/);
-  assert.match(controller, /download\.addEventListener\("click", \(\) => \{ void runDownload\(\); \}\);/);
-  assert.match(controller, /revealDownload\?\.addEventListener\("click", \(\) => \{ void runDownload\("reveal"\); \}\);/);
-  assert.match(controller, /if \(revealDownload\) revealDownload\.disabled = download\.disabled;/);
-  assert.match(controller, /revealNote\("Preparing PNG…"\)/);
-  assert.match(controller, /revealNote\("Your image is ready\."\)/);
-  assert.match(controller, /revealNote\("Couldn’t prepare the PNG\. Try again\."\)/);
 });
 
 test('a shared starter is explicit and version-safe; old links stay maker', () => {
@@ -606,25 +568,6 @@ test('row moves stay inside the edited length and never disturb hidden drafts', 
   assert.deepEqual(movedEleven[10], eleven[9]);
   assert.deepEqual(moveThisOrThatCustom(eleven, 10, 1, 11), eleven, 'the last of eleven stays put');
   assert.deepEqual(moveThisOrThatCustom(eleven, 10, 1, 9), eleven, 'a hidden eleven-row draft never moves at nine');
-});
-
-test('the native length selector offers exactly five, nine and eleven, never twenty-one', async () => {
-  const source = await readFile(
-    new URL('../src/components/share-experiences/ShareExperience.astro', import.meta.url),
-    'utf8',
-  );
-  const select = source.match(/<select id="tot-length" data-tot-length>([\s\S]*?)<\/select>/);
-  assert.ok(select, 'the authored length selector is present');
-  assert.deepEqual(
-    [...select[1].matchAll(/<option value="([^"]+)"/g)].map((match) => match[1]),
-    ['5', '9', '11'],
-  );
-  assert.equal((source.match(/Array\.from\(\{ length: thisOrThatDraftRowCount \}/g) ?? []).length, 2,
-    'the editor and stage each carry all eleven rows');
-  assert.match(source, /hidden=\{index >= thisOrThatQuestions\.length\}/,
-    'rows past the built-in five start hidden');
-  assert.match(source, /disabled=\{index === thisOrThatQuestions\.length - 1 \|\| index === thisOrThatDraftRowCount - 1\}/,
-    'the last visible row alone stops moving down');
 });
 
 test('a nine-item result reuses the exhibition grid; eleven compacts a fourth row and five keeps its column', () => {

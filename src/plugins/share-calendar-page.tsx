@@ -1,3 +1,21 @@
+import "../styles/loading.css";
+import { ArcadeEpisode } from "./arcade-episode";
+import { PrivateCaptionFile } from "./share-caption-file";
+import { MelbourneSchedule, useMelbourneSchedule } from "./melbourne-schedule";
+import {
+  ChevronDown, ChevronRight, ChevronUp, Search, ScanEye, Send, UserSearch, Undo2, CalendarPlus, ClipboardPaste,
+  Check as CheckIcon,
+  Clock as ClockIcon,
+  Copy as CopyIcon,
+  Download as DownloadIcon,
+  Eraser as EraserIcon,
+  Plus as PlusIcon,
+  RefreshCw as RefreshCwIcon,
+  Save as SaveIcon,
+  Trash2 as Trash2Icon,
+  Upload as UploadIcon,
+  X as XIcon,
+} from "lucide-react";
 import { audiencePage } from "../lib/bluesky-audience-contract";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "@tanstack/react-router";
@@ -16,7 +34,6 @@ import {
   MELBOURNE_WEEKDAYS,
   QUEUE_NEXT_HORIZON_WEEKS,
   melbourneLocalInput,
-  melbourneLocalInstant,
   primaryCaptionProblem,
   queueNextPreviewReplySchema,
   scheduleLabels,
@@ -55,7 +72,7 @@ import {
   blueskyObservationSchedule,
   type BlueskyObservation,
 } from "../lib/bluesky-observation-contract.ts";
-import { shareCalendarAgenda } from "../lib/share-calendar-agenda";
+import { shareCalendarAgenda, calendarMonth } from "../lib/share-calendar-agenda";
 import {
   catalogueSearchReplySchema,
   sameCatalogueAsset,
@@ -384,7 +401,7 @@ function QueuePresets({
             void write({ action: "queuePresetSave", category, weekday, time })
           }
         >
-          {existing ? "Update preset" : "Save preset"}
+          <SaveIcon size={16} aria-hidden="true" /> {existing ? "Update preset" : "Save preset"}
         </button>
       </div>
       {existing && (
@@ -393,7 +410,7 @@ function QueuePresets({
           disabled={disabled || saving}
           onClick={() => void write({ action: "queuePresetDelete", category })}
         >
-          Remove preset
+          <Trash2Icon size={16} aria-hidden="true" /> Remove preset
         </button>
       )}
       {presets?.length === SHARE_QUEUE_PRESET_MAX && !existing && (
@@ -405,7 +422,7 @@ function QueuePresets({
           <p>{error}</p>
           {!presets && (
             <button type="button" onClick={() => setRead((value) => value + 1)}>
-              Try again
+              <RefreshCwIcon size={16} aria-hidden="true" /> Try again
             </button>
           )}
         </div>
@@ -824,7 +841,7 @@ function ArtworkXExport({
               disabled={checking || !draft}
               onClick={() => void copy(draft, "X draft")}
             >
-              Copy X draft
+              <CopyIcon size={16} aria-hidden="true" /> Copy X draft
             </button>
             {draft && !checking && (
               <a
@@ -841,21 +858,21 @@ function ArtworkXExport({
               disabled={checking}
               onClick={() => void copy(asset.alt, "Image alt text")}
             >
-              Copy image alt text
+              <CopyIcon size={16} aria-hidden="true" /> Copy image alt text
             </button>
             <button
               type="button"
               disabled={checking || !draft}
               onClick={downloadHandoff}
             >
-              Download X handoff
+              <DownloadIcon size={16} aria-hidden="true" /> Download X handoff
             </button>
             <button
               type="button"
               disabled={checking || saving || busy || !draft || text.trim() === savedCaption}
               onClick={() => void save()}
             >
-              {saving ? "Saving X draft…" : "Save X draft"}
+              <SaveIcon size={16} aria-hidden="true" /> {saving ? "Saving X draft…" : "Save X draft"}
             </button>
           </div>
         </>
@@ -1076,17 +1093,17 @@ function ApprovalPackageView({
       <p className="sc-package-posting">{value.posting.statement}</p>
       <div className="sc-actions">
         <button type="button" onClick={onCopy} disabled={busy}>
-          Copy package
+          <CopyIcon size={16} aria-hidden="true" /> Copy package
         </button>
         <button
           type="button"
           onClick={() => onDownload("json")}
           disabled={busy}
         >
-          Download JSON
+          <DownloadIcon size={16} aria-hidden="true" /> Download JSON
         </button>
         <button type="button" onClick={() => onDownload("md")} disabled={busy}>
-          Download Markdown
+          <DownloadIcon size={16} aria-hidden="true" /> Download Markdown
         </button>
       </div>
     </section>
@@ -1274,7 +1291,7 @@ function BlueskyPanel({
           onClick={onCheck}
           disabled={busy || checking || !handle.trim()}
         >
-          {checking ? "Checking public profile…" : "Resolve public identity"}
+          <UserSearch size={16} aria-hidden="true" /> {checking ? "Checking public profile…" : "Resolve public identity"}
         </button>
         <p className="sc-hint">
           {handle.trim()
@@ -1343,7 +1360,7 @@ function BlueskyPanel({
           )}
           {connection.state !== "configured" && (
             <button type="button" onClick={onCopyPackage} disabled={busy}>
-              Copy approval package
+              <CopyIcon size={16} aria-hidden="true" /> Copy approval package
             </button>
           )}
         </div>
@@ -1414,7 +1431,7 @@ function BlueskyPanel({
               disabled={busy}
               className="sc-bluesky-recheck"
             >
-              Revalidate time
+              <ClockIcon size={16} aria-hidden="true" /> Revalidate time
             </button>
             <p className="sc-hint">{content.source.rightsNote}</p>
             {!published && content.problems.length > 0 && (
@@ -1473,14 +1490,14 @@ function BlueskyPanel({
                     disabled={busy || !canWrite || !status.canApprove}
                     onClick={onApprove}
                   >
-                    Approve this exact revision
+                    <CheckIcon size={16} aria-hidden="true" /> Approve this exact revision
                   </button>
                   <button
                     type="button"
                     disabled={busy || !canWrite || !status.canCancel}
                     onClick={onCancel}
                   >
-                    Cancel approval
+                    <XIcon size={16} aria-hidden="true" /> Cancel approval
                   </button>
                 </div>
               )}
@@ -1568,14 +1585,14 @@ function BlueskyPanel({
                           onClick={onReconcile}
                           disabled={busy || sending}
                         >
-                          {sending ? "Reconciling…" : "Reconcile receipt"}
+                          <RefreshCwIcon size={16} aria-hidden="true" /> {sending ? "Reconciling…" : "Reconcile receipt"}
                         </button>
                         <button
                           type="button"
                           onClick={onCopyPackage}
                           disabled={busy}
                         >
-                          Copy approval package
+                          <CopyIcon size={16} aria-hidden="true" /> Copy approval package
                         </button>
                       </div>
                       <p className="sc-hint">
@@ -1619,14 +1636,14 @@ function BlueskyPanel({
                           onClick={onSend}
                           disabled={!canSend}
                         >
-                          {sending ? "Sending…" : "Send approved post"}
+                          <Send size={16} aria-hidden="true" /> {sending ? "Sending…" : "Send approved post"}
                         </button>
                         <button
                           type="button"
                           onClick={onCopyPackage}
                           disabled={busy}
                         >
-                          Copy approval package
+                          <CopyIcon size={16} aria-hidden="true" /> Copy approval package
                         </button>
                       </div>
                     </>
@@ -1676,7 +1693,7 @@ function BlueskyPanel({
                               onClick={onSchedule}
                               disabled={!canSchedule}
                             >
-                              Publish automatically at this time
+                              <UploadIcon size={16} aria-hidden="true" /> Publish automatically at this time
                             </button>
                           )}
                         <button
@@ -1685,7 +1702,7 @@ function BlueskyPanel({
                           onClick={onSend}
                           disabled={!canSend}
                         >
-                          {sending ? "Sending…" : "Send approved post"}
+                          <Send size={16} aria-hidden="true" /> {sending ? "Sending…" : "Send approved post"}
                         </button>
                         {connection.state !== "configured" && (
                           <button
@@ -1693,7 +1710,7 @@ function BlueskyPanel({
                             onClick={onCopyPackage}
                             disabled={busy}
                           >
-                            Copy approval package
+                            <CopyIcon size={16} aria-hidden="true" /> Copy approval package
                           </button>
                         )}
                       </div>
@@ -1780,7 +1797,8 @@ function ShareCalendar({ search }: { search: string }) {
   const [caption, setCaption] = useState("");
   const [variants, setVariants] = useState<ShareCalendarVariant[]>([]);
   const [link, setLink] = useState("");
-  const [scheduledLocal, setScheduledLocal] = useState("");
+  const schedule = useMelbourneSchedule();
+  const { local: scheduledLocal, change: setScheduledLocal } = schedule;
   const [editing, setEditing] = useState<ShareCalendarItem>();
   const [packageFor, setPackageFor] = useState("");
   const [packageValue, setPackageValue] = useState<ShareApprovalPackage>();
@@ -1795,7 +1813,13 @@ function ShareCalendar({ search }: { search: string }) {
   const calendarSearchRef = useRef<HTMLInputElement>(null);
   // The full, actionable list is the default. Agenda is a read-only grouping of
   // the same filtered items by intended date; it adds no state of its own.
-  const [calendarView, setCalendarView] = useState<"list" | "agenda">("list");
+  const [calendarView, setCalendarView] = useState<"list" | "agenda" | "month">("list");
+  const [monthCursor, setMonthCursor] = useState("");
+  const [dayFilter, setDayFilter] = useState("");
+  function changeMonth(month: string) {
+    setMonthCursor(month);
+    setDayFilter("");
+  }
   // Owner-only, read-only Queue Next preview state. It never writes and is
   // cleared when the weekday or time changes so a stale slot is not shown.
   const [queueWeekday, setQueueWeekday] = useState(1);
@@ -1807,41 +1831,110 @@ function ShareCalendar({ search }: { search: string }) {
     preview: QueueNextPreview;
   }>();
   const [queueChecking, setQueueChecking] = useState(false);
-  const classified = snapshot
-    ? snapshot.items.map((item) => {
-        const now = Date.parse(snapshot.now);
-        const status = shareDeliveryStatus(snapshot, item, now);
-        return { item, status, filters: shareListItemFilters(snapshot, item, status) };
-      })
-    : [];
-  const statusById = new Map(classified.map(({ item, status }) => [item.id, status]));
   const searchTerm = calendarQuery.trim().toLowerCase();
-  const statusItems = classified
-    .filter(({ filters }) => filters.includes(listFilter))
-    .map(({ item }) => item);
-  const visibleItems = searchTerm && snapshot
-    ? statusItems.filter((item) => {
-        const { approval } = itemApprovalAndDelivery(snapshot, item);
-        const account = approval?.accountHandle ??
-          (item.catalogue ? snapshot.bluesky.configuredHandle : null);
-        const values = [
-          item.stackName,
-          item.caption,
-          item.destination,
-          SHARE_CHANNEL_LABELS[item.channel],
-          account ? `@${account}` : null,
-        ];
-        return values.some((value) => value?.toLowerCase().includes(searchTerm));
-      })
-    : statusItems;
-  // The agenda is derived from the same filtered items; it owns no state and
-  // only shows intended dates, never a new action or permission.
-  const agendaDays =
-    calendarView === "agenda" ? shareCalendarAgenda(visibleItems) : [];
+  const { classified, statusById, statusItems, visibleItems, today, month, agendaDays } = useMemo(() => {
+    const classified = snapshot
+      ? snapshot.items.map((item) => {
+          const now = Date.parse(snapshot.now);
+          const status = shareDeliveryStatus(snapshot, item, now);
+          return { item, status, filters: shareListItemFilters(snapshot, item, status) };
+        })
+      : [];
+    const statusById = new Map(classified.map(({ item, status }) => [item.id, status]));
+    const statusItems = classified
+      .filter(({ filters }) => filters.includes(listFilter))
+      .map(({ item }) => item);
+    const visibleItems = searchTerm && snapshot
+      ? statusItems.filter((item) => {
+          const { approval } = itemApprovalAndDelivery(snapshot, item);
+          const account = approval?.accountHandle ??
+            (item.catalogue ? snapshot.bluesky.configuredHandle : null);
+          const values = [
+            item.stackName,
+            item.caption,
+            item.destination,
+            SHARE_CHANNEL_LABELS[item.channel],
+            account ? `@${account}` : null,
+          ];
+          return values.some((value) => value?.toLowerCase().includes(searchTerm));
+        })
+      : statusItems;
+    // The agenda is derived from the same filtered items; it owns no state and
+    // only shows intended dates, never a new action or permission.
+    const today = melbourneLocalInput(snapshot?.now ?? null).slice(0,10);
+    const dated = calendarView !== "list" ? shareCalendarAgenda(visibleItems) : [];
+    const month = calendarView === "month" && today
+      ? calendarMonth(monthCursor || today.slice(0,7), dated) : null;
+    const agendaDays = month ? month.inMonth.filter(day => !dayFilter || day.date === dayFilter) : dated;
+    return { classified, statusById, statusItems, visibleItems, today, month, agendaDays };
+  }, [snapshot, listFilter, searchTerm, calendarView, monthCursor, dayFilter]);
   // "Open in list" only switches back to the full list and moves focus to the
   // same item. Nothing is saved, approved or sent, and no new permission is
   // introduced for the read-only agenda.
   const openInListId = useRef<string | null>(null);
+  // Caption edits and the send-window clock do not change the saved agenda.
+  const agenda = useMemo(() => calendarView !== "list" ? (
+    <div
+      className="sc-agenda"
+      aria-label="Agenda by intended Melbourne date"
+    >
+      {agendaDays.map((group) => (
+        <section
+          className="sc-agenda-group"
+          key={group.date}
+          aria-label={`Intended date ${group.date}`}
+        >
+          <h3 className="sc-agenda-date">
+            Intended date · {group.date}
+          </h3>
+          <ol className="sc-agenda-items">
+            {group.items.map((item) => {
+              const labels = item.scheduledAt
+                ? scheduleLabels(item.scheduledAt)
+                : null;
+              const status = statusById.get(item.id)!;
+              return (
+                <li key={item.id} className="sc-agenda-item">
+                  <div className="sc-item-top">
+                    <span
+                      className={`sc-badge sc-badge-${status.category}`}
+                    >
+                      {status.label}
+                    </span>
+                    <span className="sc-channel">
+                      {SHARE_CHANNEL_LABELS[item.channel]}
+                    </span>
+                    {labels && (
+                      <span className="sc-when">
+                        Intended time · {labels.melbourne} ·{" "}
+                        {labels.utc}
+                      </span>
+                    )}
+                  </div>
+                  <p className="sc-source-line">
+                    <strong>{item.stackName}</strong>
+                  </p>
+                  <p className={`sc-caption sc-caption-${item.state}`}>
+                    {item.caption}
+                  </p>
+                  <button
+                    type="button"
+                    className="sc-agenda-open"
+                    onClick={() => {
+                      openInListId.current = item.id;
+                      setCalendarView("list");
+                    }}
+                  >
+                    Open in list <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))}
+    </div>
+  ) : null, [calendarView, agendaDays, statusById]);
   useEffect(() => {
     if (calendarView !== "list" || !openInListId.current) return;
     const id = openInListId.current;
@@ -1921,6 +2014,9 @@ function ShareCalendar({ search }: { search: string }) {
     [scheduled],
   );
 
+  const exportIds = new Set((month ? agendaDays.flatMap(day=>day.items) : visibleItems).map(item=>item.id));
+  const viewEvents = scheduled.filter(item=>exportIds.has(item.id));
+
   function fillFromSource(id: string, current?: ShareCalendarItem) {
     setSourceId(id);
     setSourceKind("stack");
@@ -1939,7 +2035,7 @@ function ShareCalendar({ search }: { search: string }) {
           })),
       );
       setLink(current.link);
-      setScheduledLocal(melbourneLocalInput(current.scheduledAt));
+      setScheduledLocal(melbourneLocalInput(current.scheduledAt), current.scheduledAt);
       return;
     }
     setChannel("instagram");
@@ -2280,7 +2376,7 @@ function ShareCalendar({ search }: { search: string }) {
     if (!local) return;
     // Form-local only: no request, no reservation, no change to approval or
     // send paths. The user can then edit the field before saving.
-    setScheduledLocal(local);
+    setScheduledLocal(local, instant);
     dateInputRef.current?.focus();
   }
 
@@ -2519,7 +2615,7 @@ function ShareCalendar({ search }: { search: string }) {
       }
       let scheduledAt: string | null = null;
       if (scheduledLocal) {
-        const time = melbourneLocalInstant(scheduledLocal);
+        const time = schedule.instant;
         if (!time) {
           setError(
             "Choose a real Australia/Melbourne date and time, or leave the date empty. A daylight-saving gap is not a valid local time.",
@@ -2621,7 +2717,7 @@ function ShareCalendar({ search }: { search: string }) {
     }
     let scheduledAt: string | null = null;
     if (scheduledLocal) {
-      const time = melbourneLocalInstant(scheduledLocal);
+      const time = schedule.instant;
       if (!time) {
         setError(
           "Choose a real Australia/Melbourne date and time, or leave the date empty. A daylight-saving gap is not a valid local time.",
@@ -2838,9 +2934,9 @@ function ShareCalendar({ search }: { search: string }) {
     await shared(item, "Caption and link copied.");
   }
 
-  function downloadCalendar(event?: ShareCalendarIcsItem) {
+  function downloadCalendar(event?: ShareCalendarIcsItem, filtered = false) {
     if (!snapshot) return;
-    const entries = event ? [event] : scheduled;
+    const entries = event ? [event] : filtered ? viewEvents : scheduled;
     if (!entries.length) {
       setNotice("Add a scheduled share before downloading the calendar.");
       return;
@@ -2940,13 +3036,6 @@ function ShareCalendar({ search }: { search: string }) {
     }
   }
 
-  const preview = scheduledLocal
-    ? (() => {
-        const time = melbourneLocalInstant(scheduledLocal);
-        return time ? scheduleLabels(time) : null;
-      })()
-    : null;
-
   const primaryUsage = captionUsage(channel, caption, true);
   const catalogueBody =
     catalogueMode && previewAsset
@@ -2998,6 +3087,7 @@ function ShareCalendar({ search }: { search: string }) {
           Open Audience inbox
         </a></p>
       )}
+      {isOwner && snapshot && <ArcadeEpisode key={snapshot.workspace.id} />}
       <details className="sc-delivery-help">
         <summary>How delivery and dates work</summary>
         <p>
@@ -3030,7 +3120,7 @@ function ShareCalendar({ search }: { search: string }) {
         <p className="sc-hint">Choose a workspace you own to preview the linked artwork.</p>
       )}
       {loading && (
-        <p role="status">Loading published stacks and saved shares…</p>
+        <p role="status" data-skeleton={snapshot ? undefined : "rows"}>Loading published stacks and saved shares…</p>
       )}
       {snapshot && !sources.length && !loading && !isOwner && (
         <div className="sc-empty">
@@ -3123,7 +3213,7 @@ function ShareCalendar({ search }: { search: string }) {
                         !assetQuery.trim()
                       }
                     >
-                      {assetSearching ? "Searching…" : "Search catalogue"}
+                      <Search size={16} aria-hidden="true" /> {assetSearching ? "Searching…" : "Search catalogue"}
                     </button>
                     <p className="sc-hint" role="status">
                       {assetSearching
@@ -3423,7 +3513,7 @@ function ShareCalendar({ search }: { search: string }) {
                     onClick={useArtworkText}
                     disabled={busy || !canWrite}
                   >
-                    Use artwork text
+                    <ClipboardPaste size={16} aria-hidden="true" /> Use artwork text
                   </button>
                 </div>
               )}
@@ -3469,6 +3559,13 @@ function ShareCalendar({ search }: { search: string }) {
                   </p>
                 </>
               )}
+              {catalogueMode && snapshot && isOwner && previewAsset && !editing && !busy &&
+                !rightsConfirmed && !catalogueChecking && (
+                  <PrivateCaptionFile
+                    key={JSON.stringify([snapshot.workspace.id, previewAsset.assetId, previewAsset.assetRevision, previewAsset.bytesSha256])}
+                    workspace={snapshot.workspace.id} asset={previewAsset} caption={caption}
+                    onRestore={setCaption} />
+                )}
               <fieldset
                 className="sc-variants"
                 hidden={catalogueMode}
@@ -3530,7 +3627,7 @@ function ShareCalendar({ search }: { search: string }) {
                             )
                           }
                         >
-                          Remove draft
+                          <Trash2Icon size={16} aria-hidden="true" /> Remove draft
                         </button>
                       </div>
                       <label className="sc-field">
@@ -3601,7 +3698,7 @@ function ShareCalendar({ search }: { search: string }) {
                     )
                   }
                 >
-                  Add channel draft
+                  <PlusIcon size={16} aria-hidden="true" /> Add channel draft
                 </button>
                 <p className="sc-hint">
                   Additional drafts are saved one at a time after the main
@@ -3622,21 +3719,7 @@ function ShareCalendar({ search }: { search: string }) {
                   />
                 </label>
               )}
-              <label className="sc-field">
-                Intended date and time (Australia/Melbourne, optional)
-                <input
-                  ref={dateInputRef}
-                  type="datetime-local"
-                  value={scheduledLocal}
-                  onChange={(event) => setScheduledLocal(event.target.value)}
-                  disabled={busy || !canWrite}
-                />
-              </label>
-              {preview && (
-                <p className="sc-preview-time">
-                  Melbourne {preview.melbourne} · UTC {preview.utc}
-                </p>
-              )}
+              <MelbourneSchedule field={schedule} disabled={busy || !canWrite} inputRef={dateInputRef} />
               <div className="sc-actions">
                 <button
                   type="submit"
@@ -3651,7 +3734,7 @@ function ShareCalendar({ search }: { search: string }) {
                       : !sourceId)
                   }
                 >
-                  {scheduledLocal
+                  <SaveIcon size={16} aria-hidden="true" /> {scheduledLocal
                     ? editing
                       ? "Save changes and date"
                       : "Save share with date"
@@ -3676,7 +3759,7 @@ function ShareCalendar({ search }: { search: string }) {
                       }
                     }}
                   >
-                    Cancel edit
+                    <XIcon size={16} aria-hidden="true" /> Cancel edit
                   </button>
                 )}
               </div>
@@ -3733,6 +3816,7 @@ function ShareCalendar({ search }: { search: string }) {
                 >
                   Agenda
                 </button>
+                <button type="button" aria-pressed={calendarView === "month"} onClick={() => setCalendarView("month")}>Month</button>
               </div>
               {Boolean(snapshot.items.length) && (
                 <div className="sc-history-search">
@@ -3754,7 +3838,7 @@ function ShareCalendar({ search }: { search: string }) {
                         calendarSearchRef.current?.focus();
                       }}
                     >
-                      Clear search
+                      <EraserIcon size={16} aria-hidden="true" /> Clear search
                     </button>
                   )}
                   <p role="status" className="sc-hint">
@@ -3766,10 +3850,10 @@ function ShareCalendar({ search }: { search: string }) {
               )}
               <button
                 type="button"
-                onClick={() => downloadCalendar()}
-                disabled={busy || !scheduled.length}
+                onClick={() => downloadCalendar(undefined,true)}
+                disabled={busy || !viewEvents.length}
               >
-                Download .ics
+                <DownloadIcon size={16} aria-hidden="true" /> Export this view ({viewEvents.length}) · .ics
               </button>
             </div>
             {isOwner && queueAccount && (
@@ -3816,7 +3900,7 @@ function ShareCalendar({ search }: { search: string }) {
                     disabled={!queueTime || busy}
                     onClick={() => void previewQueueNext()}
                   >
-                    {queueChecking ? "Previewing…" : "Preview next slot"}
+                    <ScanEye size={16} aria-hidden="true" /> {queueChecking ? "Previewing…" : "Preview next slot"}
                   </button>
                 </div>
                 <div role="status">
@@ -3834,7 +3918,7 @@ function ShareCalendar({ search }: { search: string }) {
                 </div>
                 {canApplyQueuePreview && (
                   <button type="button" onClick={applyQueuePreview}>
-                    Use this time in the new Bluesky draft
+                    <CalendarPlus size={16} aria-hidden="true" /> Use this time in the new Bluesky draft
                   </button>
                 )}
                 <QueuePresets
@@ -3876,6 +3960,27 @@ function ShareCalendar({ search }: { search: string }) {
                 </p>
               </div>
             )}
+            {month && <section className="sc-month" aria-label="Melbourne calendar">
+              <div className="sc-month-nav">
+                <button type="button" aria-label="Previous month" onClick={()=>changeMonth(month.previous)}>←</button>
+                <strong aria-live="polite">{month.label}</strong>
+                <button type="button" aria-label="Next month" onClick={()=>changeMonth(month.next)}>→</button>
+                <button type="button" onClick={()=>changeMonth(today.slice(0,7))}>This month</button>
+              </div>
+              <div className="sc-month-grid">
+                {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day=><small key={day}>{day}</small>)}
+                {Array.from({length:month.offset},(_,i)=><span key={i}/>)}
+                {month.cells.map(cell=><button type="button" key={cell.date} disabled={!cell.count}
+                  aria-pressed={dayFilter===cell.date} aria-current={cell.date===today ? "date" : undefined}
+                  aria-label={cell.date+" · "+cell.count+(cell.count===1?" item":" items")}
+                  onClick={()=>setDayFilter(dayFilter===cell.date ? "" : cell.date)}>
+                    {cell.day}{!!cell.count && <b>{cell.count}</b>}
+                </button>)}
+              </div>
+              <p className="sc-hint" role="status">{agendaDays.reduce((n,day)=>n+day.items.length,0)} items · {dayFilter || month.label} · Melbourne time</p>
+              {dayFilter && <button type="button" onClick={()=>setDayFilter("")}>Show whole month</button>}
+              {!month.inMonth.length && <p>No intended dates this month. Choose another month or open Agenda for all dates.</p>}
+            </section>}
             {calendarView === "agenda" &&
               Boolean(visibleItems.length) &&
               !agendaDays.length && (
@@ -3884,68 +3989,7 @@ function ShareCalendar({ search }: { search: string }) {
                   <p>Open List to see undated items in this view.</p>
                 </div>
               )}
-            {calendarView === "agenda" ? (
-              <div
-                className="sc-agenda"
-                aria-label="Agenda by intended Melbourne date"
-              >
-                {agendaDays.map((group) => (
-                  <section
-                    className="sc-agenda-group"
-                    key={group.date}
-                    aria-label={`Intended date ${group.date}`}
-                  >
-                    <h3 className="sc-agenda-date">
-                      Intended date · {group.date}
-                    </h3>
-                    <ol className="sc-agenda-items">
-                      {group.items.map((item) => {
-                        const labels = item.scheduledAt
-                          ? scheduleLabels(item.scheduledAt)
-                          : null;
-                        const status = statusById.get(item.id)!;
-                        return (
-                          <li key={item.id} className="sc-agenda-item">
-                            <div className="sc-item-top">
-                              <span
-                                className={`sc-badge sc-badge-${status.category}`}
-                              >
-                                {status.label}
-                              </span>
-                              <span className="sc-channel">
-                                {SHARE_CHANNEL_LABELS[item.channel]}
-                              </span>
-                              {labels && (
-                                <span className="sc-when">
-                                  Intended time · {labels.melbourne} ·{" "}
-                                  {labels.utc}
-                                </span>
-                              )}
-                            </div>
-                            <p className="sc-source-line">
-                              <strong>{item.stackName}</strong>
-                            </p>
-                            <p className={`sc-caption sc-caption-${item.state}`}>
-                              {item.caption}
-                            </p>
-                            <button
-                              type="button"
-                              className="sc-agenda-open"
-                              onClick={() => {
-                                openInListId.current = item.id;
-                                setCalendarView("list");
-                              }}
-                            >
-                              Open in list
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  </section>
-                ))}
-              </div>
-            ) : null}
+            {agenda}
             {calendarView === "list" && <ol className="sc-items">
               {visibleItems.map((item) => {
                 const exportEvent = scheduledById.get(item.id);
@@ -4136,7 +4180,7 @@ function ShareCalendar({ search }: { search: string }) {
                         type="button"
                         onClick={() => void copyItemLink(item)}
                       >
-                        Copy item link
+                        <CopyIcon size={16} aria-hidden="true" /> Copy item link
                       </button>
                       {manualItemLink?.item === item.id && (
                         <a className="sc-text-link" href={manualItemLink.href} target="_blank" rel="noopener noreferrer">
@@ -4145,7 +4189,7 @@ function ShareCalendar({ search }: { search: string }) {
                       )}
                       {exportEvent && (
                         <button type="button" onClick={() => downloadCalendar(exportEvent)}>
-                          Download this event (.ics)
+                          <DownloadIcon size={16} aria-hidden="true" /> Download this event (.ics)
                         </button>
                       )}
                       <button
@@ -4158,6 +4202,7 @@ function ShareCalendar({ search }: { search: string }) {
                         {packageFor === item.id
                           ? "Hide approval package"
                           : "Prepare approval package"}
+                        {packageFor === item.id ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
                       </button>
                       {!portfolio && (
                         <button
@@ -4165,7 +4210,7 @@ function ShareCalendar({ search }: { search: string }) {
                           disabled={busy || !item.sourceCurrent}
                           onClick={() => void copyItem(item)}
                         >
-                          Copy main caption + link
+                          <CopyIcon size={16} aria-hidden="true" /> Copy main caption + link
                         </button>
                       )}
                       {!portfolio &&
@@ -4205,7 +4250,7 @@ function ShareCalendar({ search }: { search: string }) {
                             )
                           }
                         >
-                          Refresh source
+                          <RefreshCwIcon size={16} aria-hidden="true" /> Refresh source
                         </button>
                       )}
                       {!portfolio && item.state === "shared" && canWrite && (
@@ -4223,7 +4268,7 @@ function ShareCalendar({ search }: { search: string }) {
                             )
                           }
                         >
-                          Reopen
+                          <Undo2 size={16} aria-hidden="true" /> Reopen
                         </button>
                       )}
                       {canWrite &&
@@ -4241,7 +4286,7 @@ function ShareCalendar({ search }: { search: string }) {
                                 setRightsConfirmed(false);
                                 setCaption(item.caption);
                                 setScheduledLocal(
-                                  melbourneLocalInput(item.scheduledAt),
+                                  melbourneLocalInput(item.scheduledAt), item.scheduledAt,
                                 );
                               } else if (stackId) {
                                 setSourceKind("stack");
@@ -4252,7 +4297,7 @@ function ShareCalendar({ search }: { search: string }) {
                                 ?.scrollIntoView({ block: "start" });
                             }}
                           >
-                            Edit
+                            Edit <ChevronRight size={16} aria-hidden="true" />
                           </button>
                         )}
                       {canWrite && (
@@ -4276,7 +4321,7 @@ function ShareCalendar({ search }: { search: string }) {
                               );
                           }}
                         >
-                          Delete
+                          <Trash2Icon size={16} aria-hidden="true" /> Delete
                         </button>
                       )}
                     </div>
@@ -4387,7 +4432,7 @@ function ShareCalendar({ search }: { search: string }) {
                 onClick={() => downloadCalendar()}
                 disabled={busy || !scheduled.length}
               >
-                Download calendar (.ics)
+                <DownloadIcon size={16} aria-hidden="true" /> Export all eligible dates ({scheduled.length}) · .ics
               </button>
             </div>
           </div>

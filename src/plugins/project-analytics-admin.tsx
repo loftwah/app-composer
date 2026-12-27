@@ -1,3 +1,5 @@
+import "../styles/loading.css";
+import { withFinder } from "./admin-finder";
 import {
   useEffect,
   useState,
@@ -1053,7 +1055,7 @@ function AnalyticsReport({ search }: { search: string }) {
         </p>
       )}
       {busy && (
-        <p role="status">
+        <p role="status" data-skeleton={!report ? "report" : undefined}>
           {report
             ? "Refreshing report…"
             : "Reading project data and endpoint checks…"}
@@ -1144,6 +1146,6 @@ function AnalyticsReport({ search }: { search: string }) {
   );
 }
 
-export const pages: PluginAdminExports["pages"] = {
+export const pages: PluginAdminExports["pages"] = withFinder({
   "/projects": AnalyticsPage,
-};
+});

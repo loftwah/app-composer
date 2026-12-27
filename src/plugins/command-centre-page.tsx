@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { LinkButton } from "@cloudflare/kumo";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useRouter } from "@tanstack/react-router";
@@ -44,6 +45,7 @@ import { projectMapInventory } from "../lib/project-map-inventory.ts";
 import { Explain } from "../components/Explain";
 import OwnerFeedback, { ProjectEvidenceRequests } from "../components/OwnerFeedback";
 import { mapStations, type MapStation } from "../components/ProjectMap";
+import { GameCapturePanel } from "./game-capture-panel";
 import { ProjectMapPanel } from "./project-map-panel";
 import { bindControlMaterial } from "../browser/control-material.ts";
 import "./command-centre-page.css";
@@ -75,10 +77,13 @@ export async function loadCommandCentre(
   return parsed.data;
 }
 
+let timestampFormat: Intl.DateTimeFormat | undefined;
+let dayFormat: Intl.DateTimeFormat | undefined;
+
 function stamp(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "an unreadable time";
-  return new Intl.DateTimeFormat("en-AU", {
+  timestampFormat ??= new Intl.DateTimeFormat("en-AU", {
     year: "numeric",
     month: "short",
     day: "2-digit",
@@ -87,19 +92,21 @@ function stamp(value: string) {
     hourCycle: "h23",
     timeZone: "UTC",
     timeZoneName: "short",
-  }).format(date);
+  });
+  return timestampFormat.format(date);
 }
 
 function dayStamp(value: string | null) {
   if (!value) return "an unreadable date";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "an unreadable date";
-  return new Intl.DateTimeFormat("en-AU", {
+  dayFormat ??= new Intl.DateTimeFormat("en-AU", {
     year: "numeric",
     month: "short",
     day: "2-digit",
     timeZone: "UTC",
-  }).format(date);
+  });
+  return dayFormat.format(date);
 }
 
 function Unknown({
@@ -1912,8 +1919,10 @@ export function ProjectPicker({
   onSelect: (href: string) => void;
 }) {
   const groups = [
-    { name: "GitHub work and project context", projects: projectMapInventory.filter(({ repository }) => repository) },
-    { name: "Project context", projects: projectMapInventory.filter(({ repository, lifecycle }) => !repository && lifecycle !== "paused" && lifecycle !== "retired") },
+    { name: "Maestro and platform", projects: projectMapInventory.filter(({ role }) => role === "platform") },
+    { name: "Maestro mini apps", projects: projectMapInventory.filter(({ role }) => role === "mini-app") },
+    { name: "Independent portfolio", projects: projectMapInventory.filter(({ role, lifecycle }) => role === "portfolio" && lifecycle === "active") },
+    { name: "Tools and references", projects: projectMapInventory.filter(({ role }) => role === "support" || role === "reference") },
     { name: "Paused and retired", projects: projectMapInventory.filter(({ lifecycle }) => lifecycle === "paused" || lifecycle === "retired") },
   ];
   return (
@@ -1940,6 +1949,19 @@ function ProjectContextDetails({ project }: { project: ProjectContext }) {
   const snapshot = project.snapshot;
   return (
     <div className="cc-project-context">
+      {project.delivery && <p className="cc-meta">
+        {project.role === "mini-app" ? "Maestro mini app" : "Platform capability"} · {project.delivery === "composer"
+          ? "Released with App Composer" : "Independent release"}
+        {project.mount && <> · <a href={project.mount.path}>Mounted copy</a> pinned to <code>{project.mount.revision.slice(0, 12)}</code></>}
+      </p>}
+      {project.verification && !project.repository && <>
+        <p>{project.verification.next}</p>
+        <div className="cc-work-links">
+          <a href={project.verification.identity}>{project.delivery === "composer" ? "Composer" : "Standalone"} build · {project.verification.field}</a>
+        </div>
+        <p className="cc-meta">From the App Composer checkout <code style={{ overflowWrap: "anywhere" }}>{project.verification.command}</code></p>
+      </>}
+      {project.role === "portfolio" && project.lifecycle === "active" && <p>Check this product’s own priorities before starting work. For Maestro, follow the integration affected by the change.</p>}
       {snapshot ? (
         <>
           <p className="cc-meta">
@@ -1955,7 +1977,7 @@ function ProjectContextDetails({ project }: { project: ProjectContext }) {
       ) : <p className="cc-meta">{project.lifecycle === "reference" ? "Reference project" : "Project purpose from the linked source"}</p>}
       <div className="cc-work-links">
         <a href={project.source}>Read project source</a>
-        {project.site && project.site !== project.source && <a href={project.site}>Open project</a>}
+        {project.site && project.site !== project.source && <a href={project.site}>{project.lifecycle === "paused" || project.lifecycle === "retired" ? "Historical site" : "Open project"}</a>}
       </div>
     </div>
   );
@@ -1972,7 +1994,10 @@ function ProjectContextPage({ project, onSelect }: { project?: ProjectContext; o
           <Explain label="Full context">
             <ProjectContextDetails project={project} />
           </Explain>
-          <p className="cc-meta">GitHub work and live release checks are unavailable for this project in Command centre.</p>
+          {project.delivery === "composer" ? (
+            <a href={commandCentreUrl(composerProjectRepository, "map")}>Review App Composer issues and release evidence</a>
+          ) : <p className="cc-meta">GitHub work and live release checks are unavailable for this project in Command centre.</p>}
+          {(project.id === "fighter" || project.id === "shoalshot") && <GameCapturePanel key={project.id} project={project.id} />}
         </section>
       ) : <p role="alert">That project is unavailable. Choose another project from the portfolio.</p>}
     </>
@@ -2094,7 +2119,7 @@ export function CommandCentreBoard({
         {view === "pulse" && full && <PulseLens report={full} />}
         {view === "plan" && full && <PlanLens report={full} />}
         {view === "delivery" && full && <DeliveryLens report={full} />}
-        {view !== "understanding" && !full && loading && <p role="status">Reading issues and reviews…</p>}
+        {view !== "understanding" && !full && loading && <p role="status" data-skeleton="rows">Reading issues and reviews…</p>}
       </div>
 
       {mapIsOpen && <div className="cc-map-project-details">
@@ -2244,7 +2269,7 @@ function CommandCentre({ repository, view, station, issueNumber, issueSource }: 
           onSelect={(href) => router.history.push(href)}
         />
       </header>
-      {!report && !error && <p role="status">Reading the source…</p>}
+      {!report && !error && <p role="status" data-skeleton="report">Reading the source…</p>}
 
       {error && (
         <div role="alert" className="cc-alert">

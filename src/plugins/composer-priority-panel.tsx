@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { Explain } from "../components/Explain";
 import { Button } from "@cloudflare/kumo";
 import { useRouter } from "@tanstack/react-router";
@@ -198,7 +199,7 @@ function ProjectIssues({ sources, search, openDecision }: { sources: SourcePage[
           update({ query: "", page: 1 });
         }}>Clear search</button>}
       </form>
-      {!current && !reason && <p role="status">{query ? "Searching GitHub…" : "Reading GitHub…"}</p>}
+      {!current && !reason && <p role="status" data-skeleton="rows">{query ? "Searching GitHub…" : "Reading GitHub…"}</p>}
       {reason && (
         <p role="alert">{reason}{" "}<button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></p>
       )}
@@ -564,7 +565,7 @@ export function ComposerPriorityPanel({
         </Explain>
       </header>
       {!data && !error && (
-        <p role="status">Reading GitHub, Share and Decisions…</p>
+        <p role="status" data-skeleton="rows">Reading GitHub, Share and Decisions…</p>
       )}
       {error && (
         <p role="alert">

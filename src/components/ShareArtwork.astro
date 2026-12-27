@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, SlidersHorizontal, X } from '@lucide/astro';
+import { Bookmark, Link2, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, X, ChevronRight } from '@lucide/astro';
 import { artworkRevision, SHARE_CATALOGUE_QUERY_MAX } from '../lib/share-catalogue-asset.ts';
 import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, defaultArtworkSort, galleryHref, relatedArtworkHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
 import { writingDeskPage } from '../lib/writing-desk.ts';
@@ -43,7 +43,7 @@ const facets = [
 const noSubjectMatches = Boolean(related && catalogue?.relatedTitle && facets.length === 1 && !liked);
 const ranked = sort === 'clef' || sort === 'clef-variety';
 const facetCount = [category, orientation !== 'any', tag].filter(Boolean).length;
-const artworkFirst = !liked && !legacy && !facets.length && (sort === defaultArtworkSort || sort === 'featured' || sort === 'random');
+const artworkFirst = !liked && !legacy && !facets.length && (sort === defaultArtworkSort || sort === 'newest' || sort === 'random');
 const starts = [
   { title: 'Make a poster', href: '/prints-desktop/make#brief' },
   { title: 'Build a palette', href: '/share/artwork/atlas-04-composer-family/palette' },
@@ -62,16 +62,34 @@ const options = {
       {filters.fromDiscovery && <a href="/discover#from-share"><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>}
       <slot name="intro" />
       {liked && <p>Artwork you’ve given a thumbs-up in private feedback.</p>}
-      <p class="gallery-account-state">{signedIn ? `Signed in as ${accountLabel}. Reactions save privately.` : 'Signed out. Sign in to like, save or react.'}</p>
+      {signedIn ? <p class="gallery-account-state">Signed in as {accountLabel}. Reactions save privately.</p> :
+        !liked && <p class="gallery-account-state">Signed out. <a href={signIn}>Sign in to save your reactions</a></p>}
       <ShareSections current={liked ? 'liked' : 'artwork'} showLiked={signedIn || liked} showCollections={false} />
     </div>
-    {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle artwork</a> : null}
+    {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle</a> : null}
   </header>
 
+  <details class="saved-boards" hidden data-material="solid">
+    <summary>Saved shortlists</summary>
+    <p>Saved in this browser. Anyone using this profile can read the notes. Open a list to check the current artwork.</p>
+    <div class="review-list"></div>
+    <button type="button" data-save-file>Download lists and notes</button>
+    <label>Import shortlists <input type="file" accept=".json,application/json" data-read-file /></label>
+    <p role="status"></p>
+  </details>
+  {catalogue && !related && !liked && !facets.length && <nav class="gallery-picks" aria-label="Artwork collections">
+    <a href="/share" aria-current={sort === 'featured' ? 'page' : undefined}>Project mix</a>
+    <a href="/share?sort=newest" aria-current={sort === 'newest' ? 'page' : undefined}>Latest</a>
+    <a href="/share?category=posters">Posters</a>
+    <a href="/share?category=illustration">Illustrations</a>
+    <a href="/share?category=icons">Icons</a>
+    <a href="/share?tag=maestro-brand">Maestro kit</a>
+    <a href="/share?sort=clef-variety">Clef’s picks</a>
+  </nav>}
   {catalogue && <form class="gallery-controls" method="get" action="/share" role="search" aria-label="Browse artwork">
     <label class="gallery-search">
-      <span class="gallery-visually-hidden">Search artwork</span><Search size={18} aria-hidden="true" />
-      <input type="search" name="art" placeholder="Search artwork" value={query} maxlength={SHARE_CATALOGUE_QUERY_MAX} />
+      <Search size={18} aria-hidden="true" />
+      <input type="search" aria-label="Search artwork" name="art" placeholder="Find artwork" value={query} maxlength={SHARE_CATALOGUE_QUERY_MAX} />
     </label>
     <div class="gallery-sort gallery-project">
       <label for="gallery-project">Project</label>
@@ -81,7 +99,7 @@ const options = {
       </select>
     </div>
     <details class="gallery-filter-menu">
-      <summary><SlidersHorizontal size={16} aria-hidden="true" /> Filters{facetCount > 0 && ` (${facetCount})`} <ChevronDown size={14} aria-hidden="true" /></summary>
+      <summary>Filters{facetCount > 0 && ` (${facetCount})`} <ChevronDown size={14} aria-hidden="true" /></summary>
       <div class="gallery-filters">
         <div>
           <label for="gallery-sort">Sort</label>
@@ -109,10 +127,10 @@ const options = {
             {options.tags.map(value => <option value={value} selected={value === tag}>{artworkLabel(value)}</option>)}
           </select>
         </div>
-        <button type="submit">Apply filters</button>
+        <button type="submit">Apply filters <ChevronRight size={16} aria-hidden="true" /></button>
       </div>
     </details>
-    <button class="secondary gallery-apply" type="submit">Apply <span class="gallery-visually-hidden">search, project and sort</span></button>
+    <button class="secondary gallery-apply" type="submit">Search <ChevronRight size={16} aria-hidden="true" /></button>
     {liked && <input type="hidden" name="view" value="liked" />}
     {related && <input type="hidden" name="related" value={related} />}
     {filters.fromDiscovery && <input type="hidden" name="from" value="discovery" />}
@@ -128,13 +146,15 @@ const options = {
   )}
   <div class="gallery-readout">
     <div class="gallery-results">
-      {catalogue && <p>{catalogue.total.toLocaleString('en-AU')} {catalogue.total === 1 ? 'piece' : 'pieces'}{facets.length > 0 && ' found'}{sort === 'similar' && ' · Most similar'}{sort === defaultArtworkSort && ' · Latest first'}</p>}
+      {catalogue && <p>{catalogue.total.toLocaleString('en-AU')} {catalogue.total === 1 ? 'piece' : 'pieces'}{facets.length > 0 && ' found'}{sort === 'similar' && ' · Most similar'}{sort === defaultArtworkSort && !facets.length && ' · Project mix'}</p>}
       {facets.map(({ key, label }) => (
         <a class="gallery-active-filter" href={href({ [key]: '' })} aria-label={`Remove filter: ${label}`}>
           {label} <X size={13} aria-hidden="true" />
         </a>
       ))}
       {facets.length > 1 && <a href={href({ related: '', query: '', project: '', category: '', orientation: 'any', tag: '' })}>Clear filters</a>}
+      {filters.locate && catalogue && !catalogue.located && <span>This artwork isn’t in the current results.</span>}
+      {filters.locate && catalogue && catalogue.start > 0 && <a href={href()}>First page of results</a>}
       {subjectHref && <a href={subjectHref}><ArrowLeft size={14} aria-hidden="true" /> Back to original artwork</a>}
     </div>
     <details class="gallery-more">
@@ -148,6 +168,9 @@ const options = {
         <a href="/share/campaigns/first-app">Campaign kits <ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href="/share/project-map">Project Map replay <ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href="/share/workflow-replay">Workflow replays <ArrowUpRight size={13} aria-hidden="true" /></a>
+        <a href="/share/tide-pool">Tide Pool moving postcards <ArrowUpRight size={13} aria-hidden="true" /></a>
+        <a href="/share/first-build-brief">Pottery club walkthrough <ArrowUpRight size={13} aria-hidden="true" /></a>
+        <a href="/share/storage-pages-and-runs">B-tree and LSM diagram <ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href="/widgets">Widget library <ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href="/share/spin">Spin <ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href="https://media.loftwah.com/gallery">Media Studio <ArrowUpRight size={13} aria-hidden="true" /></a>
@@ -164,14 +187,18 @@ const options = {
   ) : catalogue.items.length ? (
     <div class="gallery-grid" data-artwork-grid>
       {catalogue.items.map((item, index) => (
-        <article class="gallery-tile" id={`artwork-${item.assetId}`} data-artwork-id={item.assetId}>
+        <article class="gallery-tile"
+          data-lead={artworkFirst && !after && index === 0 &&
+            item.thumbnailSize?.width && item.thumbnailSize.height &&
+            item.thumbnailSize.width > item.thumbnailSize.height ? "" : undefined}
+          id={`artwork-${item.assetId}`} data-artwork-id={item.assetId}>
           <a href={`/share/artwork/${item.assetId}${browse}`} data-artwork-open aria-label={`View ${item.title}`}>
             <div class="gallery-thumbnail" data-width={item.thumbnailSize?.width} data-height={item.thumbnailSize?.height}>
               <img src={item.thumbnailUrl} width={item.thumbnailSize?.width ?? undefined} height={item.thumbnailSize?.height ?? undefined}
                 alt={item.alt} loading={index < 5 && !after ? 'eager' : 'lazy'} decoding="async" fetchpriority={!after && index === 0 ? "high" : undefined} referrerpolicy="no-referrer" />
               {!artworkFirst && item.featured && <span class="gallery-featured">Featured</span>}
             </div>
-            {!artworkFirst && <div class="gallery-caption">
+            <div class="gallery-caption">
               <div>
                 <h2>{item.title}</h2>
                 <p>{artworkLabel(item.project)} <span aria-hidden="true">·</span> {artworkCategories[item.category]}</p>
@@ -182,9 +209,16 @@ const options = {
                 {ranked && <p>{item.social ? `Clef · ${item.social.score.toFixed(2)} / 4` : 'Needs a current review'}</p>}
               </div>
               <Maximize2 size={15} aria-hidden="true" />
-            </div>}
+            </div>
           </a>
+          {!item.hiddenFromGallery && <button type="button" hidden class="pin-art" data-pin aria-pressed="false" aria-label={`Shortlist ${item.title}`} title="Add to shortlist">
+            <Bookmark size={20} aria-hidden="true" />
+          </button>}
           <div class="gallery-tile-reactions">
+          <button type="button" class="gallery-tile-action tile-send" data-send-piece={`/share/artwork/${item.assetId}`} aria-label={`Copy link to ${item.title}`} hidden>
+            <Link2 size={16} aria-hidden="true" /> <span>Copy link</span>
+          </button>
+          <span role="status" data-send-status></span>
           <ShareQuickLike id={item.assetId} title={item.title} revision={revisions.get(item.assetId)}
             liked={likes?.get(item.assetId) === revisions.get(item.assetId)}
             less={signals?.get(item.assetId)?.revision === revisions.get(item.assetId) && signals?.get(item.assetId)?.discoverySignal === 'less'}
@@ -219,6 +253,38 @@ const options = {
     </nav>
   )}
 
+  <button class="open-board" type="button" aria-haspopup="dialog" hidden></button>
+  <dialog class="art-board" aria-labelledby="board-title">
+    <header><h2 id="board-title">Shortlist</h2><button type="button" data-board-undo hidden>Undo</button><form method="dialog"><button>Close</button></form></header>
+    <div class="board-grid"></div>
+    <div class="board-wipe" hidden>
+      <div class="wipe-pair"><select aria-label="Left artwork"></select><select aria-label="Right artwork"></select></div>
+      <div class="wipe-stage"></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Reveal the first artwork" />
+      <div class="wipe-labels"><span></span><span></span></div>
+    </div>
+    <div class="sheet-export"><a data-face-off hidden>Rank in pairs →</a><button type="button" data-sheet>Download contact sheet</button>
+      <span>ZIP with artwork previews, credits and sources. No private notes.</span>
+      <span role="status"></span>
+    </div>
+    <details class="save-board" data-material="solid">
+      <summary>Save shortlist and notes</summary>
+      <form>
+        <label>List name<input required maxlength="60" name="name" /></label>
+        <label>My pick<select name="choice"></select></label>
+        <label>Notes<textarea name="note" maxlength="500" rows="3"></textarea></label>
+        <p>The public link leaves out the list name, pick and notes. Anyone using this browser profile can read saved lists.</p>
+        <button type="submit">Save a copy here</button>
+        <button type="button" data-download-review>Download with notes</button>
+        <p role="status"></p>
+      </form>
+    </details>
+    <footer><button type="button" data-wipe aria-pressed="false">Compare</button><button type="button" data-copy-shortlist>Copy shortlist link</button>
+      <button type="button" data-copy-board>Copy all links</button>
+      <a data-spin-board target="_blank" rel="noreferrer">Spin wheel ↗</a>
+      <a data-slots-board target="_blank" rel="noreferrer">Spin slots ↗</a><span role="status"></span></footer>
+    <textarea hidden readonly aria-label="Artwork links"></textarea>
+  </dialog>
   <dialog class="gallery-lightbox" data-gallery-dialog aria-label="Artwork preview">
     <header class="gallery-lightbox-bar">
       <button type="button" data-gallery-close autofocus><X size={20} aria-hidden="true" /> Close</button>
@@ -232,6 +298,7 @@ const options = {
 </section>
 
 <script>
+  import { mountBoard } from "../browser/share-board";
   import { mountShareGallery } from '../browser/share-gallery.ts';
   const wall = document.querySelector<HTMLElement>('[data-share-artwork]');
   if (wall) {
@@ -249,6 +316,24 @@ const options = {
         filters.querySelector('summary')?.focus();
       });
     }
+    if (typeof navigator.clipboard?.writeText === 'function') {
+      const grid = wall.querySelector('[data-artwork-grid]');
+      const enableCopy = () => grid?.querySelectorAll<HTMLButtonElement>('[data-send-piece][hidden]').forEach(button => button.hidden = false);
+      enableCopy();
+      if (grid) new MutationObserver(enableCopy).observe(grid, {childList:true});
+    }
     mountShareGallery(wall);
+    mountBoard(wall);
+    wall.addEventListener('click', async (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-send-piece]');
+      if (!button) return;
+      const url = new URL(button.dataset.sendPiece!, location.origin).href;
+      const status = button.parentElement!.querySelector<HTMLElement>('[data-send-status]')!;
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Copied';
+        setTimeout(() => { status.textContent = ''; }, 2000);
+      } catch { window.prompt('Copy this artwork link', url); }
+    });
   }
 </script>

@@ -69,3 +69,5 @@ File confirmed findings with their existing owner. If a fix is in scope,
 rerun the same journey and compare the actual result. Return the evidence,
 open gaps and issue links.
 ```
+
+[First-pass findings and owning releases](interface-audit-first-pass.md)

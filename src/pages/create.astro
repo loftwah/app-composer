@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight, Check, Download, Play, Scissors, Volume2, X } from '@lucide/astro';
+import { ArrowUpRight, Check, Play, Scissors, Volume2, X, ChevronRight, RotateCcw } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import projects from '../data/creation-projects.json';
 import rollout from '../data/creation-rollout.json';
@@ -26,7 +26,7 @@ const stateLabel = {
 
 <Base
   title="Make something from what you already have"
-  description="A working tutorial for turning an authorised post, note or conversation into finished work. Play the eight-second sketch, compare two real tools, retime the reveal and follow the same workflow into Depot Academy and another creator's workspace."
+  description="A working tutorial for turning an authorised post, note or conversation into finished work. Play the eight-second sketch, compare two real tools, retime the reveal and follow the same workflow into another creator's workspace."
   shareImage={`${assets}/mic-social-square-v1.jpg`}
   shareAlt="A stylised broadcast microphone wrapped in a glossy amber candy shell, with the metal grille clearly visible."
   shareWidth={1080}
@@ -39,9 +39,9 @@ const stateLabel = {
       <h1>Make something from<br />what you already have.</h1>
       <p class="deck">Give your agent the brief in ordinary language. It finds the material, recovers what you meant, chooses the treatment and puts the finished result where you work. The source, the other people’s words and the new writing stay distinguishable.</p>
       <div class="actions">
-        <a class="button" href="#forbidden-lollipop"><Play size={17} aria-hidden="true" /> Play the eight-second cut</a>
-        <a class="button secondary" href="#workflow">See the workflow</a>
-        <a class="button secondary" href="/depot-academy/linkarooie#dispatch">Open the Academy exercise</a>
+        <a class="button" href="#forbidden-lollipop">Play the eight-second cut <ChevronRight size={16} aria-hidden="true" /></a>
+        <a class="button secondary" href="#workflow">See the workflow <ChevronRight size={16} aria-hidden="true" /></a>
+        <a class="button secondary" href="https://maestro.loftwah.com/maestro-academy/">Maestro Academy <ChevronRight size={16} aria-hidden="true" /></a>
       </div>
       <div class="head-grid">
         <figure class="hero-still">
@@ -128,7 +128,7 @@ const stateLabel = {
           <input id="reveal" type="range" min="0.6" max="6.4" step="0.1" value="4.2" />
           <div class="row">
             <button class="button" type="button" id="retime-play"><Play size={16} aria-hidden="true" /> Play this edit</button>
-            <button class="button secondary" type="button" id="retime-reset">Use 4.2s</button>
+            <button class="button secondary" type="button" id="retime-reset"><RotateCcw size={16} aria-hidden="true" /> Use 4.2s</button>
           </div>
           <p class="small" id="retime-status" aria-live="polite">Caption appears when playback reaches 4.2 seconds.</p>
           <p class="small">The saved revision path uses the same named field. A retime appends a child revision and leaves the earlier cuts intact.</p>
@@ -262,7 +262,6 @@ const stateLabel = {
           </tbody>
         </table>
       </div>
-      <p class="small">The two first-wave placements beyond Maestro and Academy are LDraw and LoftwahFM. They are queued here until their own live checks pass; this page does not call a queued preview a completed placement.</p>
     </section>
 
     <section id="downloads" class="section" aria-labelledby="downloads-title">
@@ -284,10 +283,10 @@ const stateLabel = {
       <div class="limits-grid">
         <div><Check size={18} aria-hidden="true" /><h3>Working now</h3><p>Two real cuts, an original cue, captions, a failed model attempt, a local alternative, a retime control, a second discovered piece and a synthetic second workspace. The source labels survive the portable brief.</p></div>
         <div><X size={18} aria-hidden="true" /><h3>Not claimed</h3><p>No owner preference or viewer comprehension study. No live social post. No native Media Studio project import. No physical-device check. No claim that every portfolio destination is delivered.</p></div>
-        <div><Scissors size={18} aria-hidden="true" /><h3>Next honest edit</h3><p>Take the LDraw and LoftwahFM placements through their own release lanes, then continue the queued game, support and native-help rows. Keep the preview and verified states separate.</p></div>
+        <div><Scissors size={18} aria-hidden="true" /><h3>Portfolio rollout</h3><p><a href="#rollout">Open the current placements and their release evidence.</a></p></div>
       </div>
       <p class="closing">The point isn’t that an agent can make an eight-second joke. It’s that the source can be found, the other person’s words stay theirs, the failed take stays visible, and the next person can change the reveal without starting over.</p>
-      <div class="row"><a class="button" href="#forbidden-lollipop"><Play size={16} aria-hidden="true" /> Play it again</a><a class="button secondary" href="/share"><Download size={16} aria-hidden="true" /> Explore Share</a></div>
+      <div class="row"><a class="button" href="#forbidden-lollipop">Play it again <ChevronRight size={16} aria-hidden="true" /></a><a class="button secondary" href="/share">Explore Share <ChevronRight size={16} aria-hidden="true" /></a></div>
     </section>
   </article>
 </Base>
@@ -345,7 +344,7 @@ const stateLabel = {
 <style>
   .create { max-width: 1240px; margin-inline: auto; }
   .create-head { display: grid; gap: 28px; margin-bottom: 48px; }
-  .create-head h1 { max-width: 15ch; margin: 0; font-size: clamp(3rem, 7.2vw, 6.5rem); line-height: .92; letter-spacing: -.045em; }
+  .create-head h1 { max-width: 15ch; margin: 0; font-size: clamp(3rem, 7.2vw, 6rem); line-height: 1.02; letter-spacing: -.04em; }
   .create-head .deck { max-width: 64ch; font-size: clamp(1.05rem, 1.7vw, 1.35rem); color: var(--color-muted); }
   .kicker { margin: 0 0 12px; color: var(--color-accent); font-size: .76rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
   .actions, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
@@ -403,11 +402,11 @@ const stateLabel = {
   .retime input[type="range"] { width: 100%; margin: 12px 0 18px; accent-color: var(--color-accent); }
   .retime-stage { position: relative; background: #0d0b0b; border: 1px solid var(--color-border); }
   .retime-stage video { display: block; width: 100%; aspect-ratio: 9/16; object-fit: contain; }
-  .live-caption { position: absolute; inset: auto 7% 8% 7%; margin: 0; text-align: center; color: #fff4df; background: rgb(17 14 12 / .82); padding: .35em .55em; font-size: clamp(1.05rem, 2.3vw, 1.55rem); font-weight: 800; line-height: 1.18; text-shadow: 0 1px 0 #000; }
+  .live-caption { position: absolute; inset: auto 7% 8% 7%; margin: 0; text-align: center; color: #ffffff; background: rgb(17 14 12 / .82); padding: .35em .55em; font-size: clamp(1.05rem, 2.3vw, 1.55rem); font-weight: 800; line-height: 1.18; text-shadow: 0 1px 0 #000; }
   .asset-row { display: grid; grid-template-columns: minmax(200px, .72fr) minmax(0, 1fr) minmax(0, 1fr); gap: 22px; margin-top: 32px; }
   .asset-row figure { margin: 0; }
   .asset-row img { display: block; width: 100%; height: auto; border: 1px solid var(--color-border); }
-  .audio-card, .copy-card { border: 1px solid var(--color-border); background: var(--color-surface); padding: 20px; }
+  .audio-card, .copy-card { min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--color-border); background: var(--color-surface); padding: 20px; }
   .audio-card audio { width: 100%; margin: 12px 0 16px; }
   .audio-card a[download] { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
   .audio-card p, .copy-card p { color: var(--color-muted); line-height: 1.55; }
@@ -471,8 +470,8 @@ const stateLabel = {
     .limits-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 620px) {
-    .create-head h1 { font-size: clamp(2.7rem, 15vw, 4.2rem); }
-    .head-notes, .cut-pair, .compare-grid, .downloads, .asset-row { grid-template-columns: 1fr; }
+    .create-head h1 { font-size: clamp(2.15rem, 1.25rem + 5vw, 3.2rem); }
+    .head-notes, .cut-pair, .compare-grid, .downloads, .asset-row { grid-template-columns: minmax(0, 1fr); }
     .workflow li { grid-template-columns: 26px 1fr; }
     .workflow span { grid-column: 2; }
     .retime { padding: 18px; }

@@ -168,15 +168,14 @@ pnpm install --frozen-lockfile --prefer-offline
 node --test tests/content-model.test.mjs tests/content-project.test.mjs
 pnpm check
 
-# Fresh local app
+# Use a fresh checkout for the fictional seed. Leave existing local data intact.
 cd labs/self-use-club/app
-pnpm install --prefer-offline
-rm -rf .wrangler
-pnpm exec wrangler d1 execute riverton-rowing-club --local --file=migrations/0001_init.sql
+pnpm install --frozen-lockfile --prefer-offline
+pnpm db:migrate   # both migrations, local D1 only
 pnpm db:seed
-pnpm exec wrangler d1 execute riverton-rowing-club --local --file=migrations/0002_volunteers.sql
 pnpm check
 pnpm build
+pnpm deploy:dry-run
 pnpm dev          # http://localhost:8787
 ```
 

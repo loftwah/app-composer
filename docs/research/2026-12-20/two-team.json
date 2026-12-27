@@ -1,0 +1,63 @@
+{
+  "schema": "composer.platform-demo/1",
+  "observedAt": "2026-12-20T04:53:14.929Z",
+  "runtime": {
+    "node": "v26.14.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "composerSource": "7d0927e0b4b66af485569d8b33c58510e184b300",
+  "guestbookSource": "5021a1a6068419ef016e0d16b3069665013ad0fd",
+  "execution": {
+    "entrypoint": "src/worker.ts",
+    "entrypointSha256": "460080f51889c41fa6755c6076a458d8b98ca1c7bf2b12d66f05072510aacf9b",
+    "executedModule": "src/app.ts",
+    "executedModuleSha256": "17e9b333efa1eaa817bf52926dbe6de5c91654e427b8fc532dcac4746cd90ba0",
+    "exactDefaultReexport": true,
+    "namedServiceBinding": "not-exercised",
+    "workersEntrypointRuntime": "not-exercised"
+  },
+  "boundaries": {
+    "admission": "Synthetic trusted-host actors; Access/EmDash login not exercised",
+    "guestbook": "Exact pinned default fetch module over real local HTTP and SQLite; D1/R2 interfaces use local adapters, not workerd",
+    "entrypoint": "Workers entrypoint and named service binding are not exercised by this Node fetch-module lab",
+    "composition": "Actual StackView React SSR in a labelled local wrapper; Astro routing/layout not exercised",
+    "provider": "No external network, provider writes or vendor events"
+  },
+  "checks": {
+    "twoTeamCreateAndDuplicateSubmission": true,
+    "crossTeamPortalAndRealAppScopeDenied": true,
+    "scopedUpdatePreservesBothIdentitiesAndTeamB": true,
+    "realCommittedActivationLostAckReconciledWithoutDuplicate": true,
+    "refusedUpdateHasNoAppWrites": true,
+    "realApprovedMediaAndPortableExport": true
+  },
+  "operations": {
+    "resources": 2,
+    "durableOperations": 10,
+    "lostAcknowledgementDispatches": 1
+  },
+  "export": {
+    "format": "guestbook.approved-portable/v1",
+    "items": 1,
+    "mediaSha256": "becfb5147363006c5ac784e44b6054184ecd7d264cd0b24f832e194d3ca71048",
+    "sourceBuild": "5021a1a6068419ef016e0d16b3069665013ad0fd"
+  },
+  "independentReview": {
+    "pendingWrites": 0,
+    "selfReview": "refused",
+    "approvedWrites": 3,
+    "afterRemoval": "refused"
+  },
+  "comparison": {
+    "teams": 2,
+    "directCreateMs": 21,
+    "governedCreateMs": 79,
+    "directOperations": 10,
+    "peerReadDenied": true,
+    "peerUnchanged": true,
+    "lostReplyReconciled": true,
+    "localControlAfterWithdrawal": "refused"
+  },
+  "ownedTemporaryRootRemoved": true
+}

@@ -1,0 +1,246 @@
+{
+  "source": {
+    "stoppedAt": "2026-12-20T08:25:12.050Z",
+    "dockerDownSucceeded": true,
+    "rootRemoved": true,
+    "startUTC": "2026-12-20T08:18:44Z",
+    "startMelbourne": "2026-12-20T19:18:44+11:00",
+    "stopMelbourne": "2026-12-20T19:25:12.050000+11:00"
+  },
+  "restore1": {
+    "stoppedAt": "2026-12-20T08:25:15.951Z",
+    "dockerDownSucceeded": true,
+    "rootRemoved": true,
+    "schema": "app-composer.weekender-recovery/1",
+    "startedAt": "2026-12-20T08:20:06.770Z",
+    "finishedAt": "2026-12-20T08:20:30.743Z",
+    "sourceBase": "3fcf7a05b6903b8dbbaf55d3cad99505eec8ff18",
+    "runnerBase": "3fcf7a05b6903b8dbbaf55d3cad99505eec8ff18",
+    "sourceInventorySHA256": "aed1466c4aebe5120a53ec63818a1942bc4a90703283d3c05b39e5c90733b5a5",
+    "databaseBytes": 81265,
+    "filesBytes": 642122,
+    "filesSHA256": "df30cc19fff09c04360e57a9a188d115a804dcf1ec32b4f461c129c37ee9e82a",
+    "missingMediaDetected": true,
+    "counts": {
+      "articles": 8,
+      "pages": 3,
+      "attachments": 3,
+      "comments": 2,
+      "categories": 4,
+      "tags": 3
+    },
+    "sourceUnchanged": true,
+    "localOnly": true,
+    "reader": [
+      {
+        "id": 7,
+        "status": 200,
+        "bytes": 63772,
+        "media": false
+      },
+      {
+        "id": 8,
+        "status": 200,
+        "bytes": 59380,
+        "media": false
+      },
+      {
+        "id": 9,
+        "status": 200,
+        "bytes": 59384,
+        "media": false
+      },
+      {
+        "id": 10,
+        "status": 200,
+        "bytes": 59385,
+        "media": false
+      },
+      {
+        "id": 11,
+        "status": 404,
+        "bytes": 52887,
+        "media": false
+      },
+      {
+        "id": 12,
+        "status": 404,
+        "bytes": 52887,
+        "media": false
+      },
+      {
+        "id": 13,
+        "status": 404,
+        "bytes": 52887,
+        "media": false
+      },
+      {
+        "id": 14,
+        "status": 404,
+        "bytes": 52887,
+        "media": false
+      },
+      {
+        "id": 15,
+        "status": 200,
+        "bytes": 53498,
+        "media": false
+      },
+      {
+        "id": 16,
+        "status": 200,
+        "bytes": 53405,
+        "media": false
+      },
+      {
+        "id": 17,
+        "status": 200,
+        "bytes": 53490,
+        "media": false
+      },
+      {
+        "id": 4,
+        "status": 200,
+        "bytes": 129970,
+        "media": true
+      },
+      {
+        "id": 5,
+        "status": 200,
+        "bytes": 60176,
+        "media": true
+      },
+      {
+        "id": 6,
+        "status": 200,
+        "bytes": 221,
+        "media": true
+      }
+    ],
+    "wxrSHA256": "4834847e7a00503d35ea7c73ded13f4cb002183869906a9875fc631fd21d7f31"
+  },
+  "stale": {
+    "stoppedAt": "2026-12-20T08:22:53.966Z",
+    "dockerDownSucceeded": true,
+    "rootRemoved": true,
+    "failure": "Weekender inventory changed in pages. Check the source snapshot before continuing."
+  },
+  "restore2": {
+    "stoppedAt": "2026-12-20T08:25:15.874Z",
+    "dockerDownSucceeded": true,
+    "rootRemoved": true,
+    "schema": "app-composer.weekender-recovery/1",
+    "startedAt": "2026-12-20T08:23:48.836Z",
+    "finishedAt": "2026-12-20T08:24:09.609Z",
+    "sourceBase": "3fcf7a05b6903b8dbbaf55d3cad99505eec8ff18",
+    "runnerBase": "3fcf7a05b6903b8dbbaf55d3cad99505eec8ff18",
+    "sourceInventorySHA256": "97e2ff167f350585c3f42157ef52bebe7ce820201360ad69514e0c8042f958e8",
+    "databaseBytes": 83527,
+    "filesBytes": 642122,
+    "filesSHA256": "df30cc19fff09c04360e57a9a188d115a804dcf1ec32b4f461c129c37ee9e82a",
+    "missingMediaDetected": true,
+    "counts": {
+      "articles": 8,
+      "pages": 4,
+      "attachments": 3,
+      "comments": 2,
+      "categories": 4,
+      "tags": 3
+    },
+    "sourceUnchanged": true,
+    "localOnly": true,
+    "reader": [
+      {
+        "id": 7,
+        "status": 200,
+        "bytes": 63772,
+        "media": false
+      },
+      {
+        "id": 8,
+        "status": 200,
+        "bytes": 59380,
+        "media": false
+      },
+      {
+        "id": 9,
+        "status": 200,
+        "bytes": 59384,
+        "media": false
+      },
+      {
+        "id": 10,
+        "status": 200,
+        "bytes": 59385,
+        "media": false
+      },
+      {
+        "id": 11,
+        "status": 404,
+        "bytes": 52887,
+        "media": false
+      },
+      {
+        "id": 12,
+        "status": 404,
+        "bytes": 52887,
+        "media": false
+      },
+      {
+        "id": 13,
+        "status": 404,
+        "bytes": 52887,
+        "media": false
+      },
+      {
+        "id": 14,
+        "status": 404,
+        "bytes": 52887,
+        "media": false
+      },
+      {
+        "id": 15,
+        "status": 200,
+        "bytes": 53498,
+        "media": false
+      },
+      {
+        "id": 16,
+        "status": 200,
+        "bytes": 53405,
+        "media": false
+      },
+      {
+        "id": 17,
+        "status": 200,
+        "bytes": 53490,
+        "media": false
+      },
+      {
+        "id": 18,
+        "status": 200,
+        "bytes": 58000,
+        "media": false
+      },
+      {
+        "id": 4,
+        "status": 200,
+        "bytes": 129970,
+        "media": true
+      },
+      {
+        "id": 5,
+        "status": 200,
+        "bytes": 60176,
+        "media": true
+      },
+      {
+        "id": 6,
+        "status": 200,
+        "bytes": 221,
+        "media": true
+      }
+    ],
+    "wxrSHA256": "402367edcdfa2c747067ef5a9f4192427ad3c663a305769cf10268ed57a196ac"
+  }
+}

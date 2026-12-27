@@ -1,10 +1,11 @@
 ---
+import { ChevronDown } from '@lucide/astro';
 import { maxProjectReferences } from '../lib/project-direction.mjs';
 ---
 <fieldset>
   <legend>Creative direction</legend>
   <details id="project-direction">
-    <summary>Keep your voice and references with this draft</summary>
+    <summary>Keep your voice and references with this draft <ChevronDown size={16} aria-hidden="true" /></summary>
     <p class="small">The downloaded spec and copied handoff include these fields. Share only guidance you want your agent to see; keep private links and credentials in their original location.</p>
     <label>Writing voice
       <textarea id="project-voice" rows="2" maxlength="320" placeholder="Plain, warm captions. Keep the artist’s own spelling and names."></textarea>

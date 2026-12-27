@@ -1,0 +1,168 @@
+{
+  "schema": "motion-edit/1",
+  "renderer": "HyperFrames 0.10.70",
+  "width": 720,
+  "height": 1280,
+  "previewFrames": [
+    0,
+    96,
+    174,
+    204,
+    348,
+    516
+  ],
+  "rows": [
+    {
+      "source": "2d80c239db98561e1015bc64b4a0f6c926bcbf45333a35d68c87a1780f806298",
+      "file": "04a3ee282aa00e0dc54c103c5ed82e7b4938cffdec440983e1f51cf2af46c75e",
+      "plan": "4aef769c5f3343d98a9ca9816359d3f4e0f1f08f0e1eee77f7230a0503d8c3f5",
+      "pcm": "a4a3f5aade1b80bf821d0f388cc8ae0f10fb8485c1253cd97841676793fc3989",
+      "assets": "1029201ddddca7c290ddd381e6b5d7345bb2e09c4c83ffcf54b7004123f17682",
+      "previewMAE": [
+        1.74,
+        2.121,
+        1.768,
+        1.768,
+        1.945,
+        1.741
+      ],
+      "lane": "a",
+      "revision": 1,
+      "cues": [
+        0,
+        72,
+        168,
+        240,
+        312,
+        384,
+        456
+      ],
+      "frames": 528,
+      "fps": 24,
+      "taps": [
+        162,
+        306
+      ]
+    },
+    {
+      "source": "e8c15e98a2298729836f0511d818e7718e169875bc4ae214ebc97dbea31a1d14",
+      "file": "9273447057981eb9a3486296c3c291a2b8ecb6375a74e941b514085e2f3cb41b",
+      "plan": "935e39dd0a59171d59d3a2614c494a8250be58ddd68e727b8991a48c7fa6544e",
+      "pcm": "a4a3f5aade1b80bf821d0f388cc8ae0f10fb8485c1253cd97841676793fc3989",
+      "assets": "1029201ddddca7c290ddd381e6b5d7345bb2e09c4c83ffcf54b7004123f17682",
+      "previewMAE": [
+        1.744,
+        2.114,
+        2.121,
+        1.768,
+        1.939,
+        1.741
+      ],
+      "reopened": "9273447057981eb9a3486296c3c291a2b8ecb6375a74e941b514085e2f3cb41b",
+      "maxOutside": 0.1173,
+      "lane": "a",
+      "revision": 2,
+      "cues": [
+        0,
+        72,
+        180,
+        240,
+        312,
+        384,
+        456
+      ],
+      "frames": 528,
+      "fps": 24,
+      "taps": [
+        162,
+        306
+      ],
+      "changedRanges": [
+        [
+          0,
+          71
+        ],
+        [
+          168,
+          179
+        ]
+      ]
+    },
+    {
+      "source": "c728d4907c8207b94aefd571524160b1be13b08a6c700ec93c251fb344174129",
+      "file": "f1ef060824b6f6d3aaad740ab8ece6312faef01e3af5aaf3ac8217123df6c02c",
+      "plan": "87b850816fdc5ec4f9428e506220d2ae60d3124227081621d1834aafe5bb9a66",
+      "pcm": "a4a3f5aade1b80bf821d0f388cc8ae0f10fb8485c1253cd97841676793fc3989",
+      "assets": "1029201ddddca7c290ddd381e6b5d7345bb2e09c4c83ffcf54b7004123f17682",
+      "previewMAE": [
+        1.736,
+        2.126,
+        2.068,
+        2.078,
+        2.222,
+        2.071
+      ],
+      "lane": "b",
+      "revision": 1,
+      "cues": [
+        0,
+        72,
+        168,
+        240,
+        312,
+        384,
+        456
+      ],
+      "frames": 528,
+      "fps": 24,
+      "taps": [
+        162,
+        306
+      ]
+    },
+    {
+      "source": "6f8ab23baae87002ae03b2d8032c51d08bf6edded3d36558b76905c14ecdcf47",
+      "file": "c480f46aeaf842f550777371dff5707daa50f9735520db96de25a36114c226d0",
+      "plan": "a5edbe7487d109457372a2bf0b0d8825b50d50e3a32f9a5c53312c555aaf7f7f",
+      "pcm": "a4a3f5aade1b80bf821d0f388cc8ae0f10fb8485c1253cd97841676793fc3989",
+      "assets": "1029201ddddca7c290ddd381e6b5d7345bb2e09c4c83ffcf54b7004123f17682",
+      "previewMAE": [
+        1.738,
+        2.126,
+        2.146,
+        2.084,
+        2.222,
+        2.071
+      ],
+      "reopened": "c480f46aeaf842f550777371dff5707daa50f9735520db96de25a36114c226d0",
+      "maxOutside": 0.2276,
+      "lane": "b",
+      "revision": 2,
+      "cues": [
+        0,
+        72,
+        180,
+        240,
+        312,
+        384,
+        456
+      ],
+      "frames": 528,
+      "fps": 24,
+      "taps": [
+        162,
+        306
+      ],
+      "changedRanges": [
+        [
+          0,
+          71
+        ],
+        [
+          168,
+          183
+        ]
+      ]
+    }
+  ]
+}

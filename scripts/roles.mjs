@@ -2,6 +2,8 @@
 // Assemble and validate App Composer role-pack review briefs.
 //
 //   node scripts/roles.mjs list
+//   node scripts/roles.mjs tools [--json]
+//   node scripts/roles.mjs handoff --scope <scope.json> --input <bundle.json>
 //   node scripts/roles.mjs check
 //   node scripts/roles.mjs brief --role qa --input examples/role-packs/fictional-trail-notes.json
 //   node scripts/roles.mjs brief --role security --input bundle.json --out output/security-brief.md
@@ -35,6 +37,7 @@ function parseArgs(argv) {
     if (arg === '--role' || arg === '-r') options.role = rest.shift() ?? '';
     else if (arg === '--input' || arg === '-i') options.input = rest.shift() ?? '';
     else if (arg === '--out' || arg === '-o') options.out = rest.shift() ?? '';
+    else if (arg === '--scope') options.scope = rest.shift() ?? '';
     else if (arg === '--json') options.json = true;
     else if (arg === '--help' || arg === '-h') options.command = 'help';
     else throw new RolePackError('unknown-argument', `Unknown argument: ${arg}`, 'Run node scripts/roles.mjs --help.');
@@ -48,6 +51,8 @@ Reviewed ${rolePackReviewed}
 
 Usage
   node scripts/roles.mjs list
+  node scripts/roles.mjs tools [--json]
+  node scripts/roles.mjs handoff --scope <scope.json> --input <bundle.json>
   node scripts/roles.mjs check
   node scripts/roles.mjs brief --role <id> --input <bundle.json> [--out <brief.md>] [--json]
 
@@ -93,7 +98,7 @@ function writeOut(path, text) {
   return absolute;
 }
 
-function main() {
+async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.command === 'help' || options.command === '--help') {
     process.stdout.write(help());
@@ -101,6 +106,29 @@ function main() {
   }
   if (options.command === 'list') {
     process.stdout.write(list() + '\n');
+    return 0;
+  }
+  if (options.command === 'tools') {
+    try {
+      const { roleTools } = await import('./lib/role-tools.mjs');
+      const tools = await roleTools();
+      const note = 'Installed EmDash tools. Check tools/list on the selected connection before use. If a tool is missing, ask the owner to check access. Only a person can review a proposal.';
+      process.stdout.write(options.json ? JSON.stringify({ note, tools }, null, 2) + '\n' : [
+        note, ...tools.map(tool => [
+          tool.name, tool.description, 'Required inputs: ' + tool.required.join(', '),
+          ...(tool.optional.length ? ['Optional inputs: ' + tool.optional.join(', ')] : []),
+        ].join('\n')),
+      ].join('\n\n') + '\n');
+      return 0;
+    } catch {
+      throw new RolePackError('tools-unavailable', 'The installed proposal tools could not be verified.', 'Check dependencies and run node scripts/identity.mjs in this checkout. You can still run a local brief.');
+    }
+  }
+  if (options.command === 'handoff') {
+    if (!options.scope) throw new RolePackError('missing-scope', 'The owner-issued scope is missing.', 'Use --scope with the scope response. Never supply a token.');
+    const { prepareRoleHandoff } = await import('./lib/role-handoff.mjs');
+    const payload = prepareRoleHandoff(readBundle(options.input), readBundle(options.scope));
+    process.stdout.write(JSON.stringify(payload, null, 2) + '\n');
     return 0;
   }
   if (options.command === 'check') {
@@ -131,7 +159,7 @@ function main() {
 }
 
 try {
-  process.exitCode = main();
+  process.exitCode = await main();
 } catch (error) {
   if (error instanceof RolePackError) {
     process.stderr.write(`Refused (${error.code}): ${error.message}\nHuman action: ${error.humanAction}\n`);

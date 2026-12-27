@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-20",
+  "brief": "Copy a finished wheel result with clipboard access denied. Can the visitor recover the exact result on the first attempt?",
+  "production": "73b755a32b2d17e76a2a9ff250e3abebe7fc59ad",
+  "prototypeSha256": "43b4752514bc630186de6d4a4e3a7ce51346b120b666d05ddb2a9361269d7d61",
+  "trials": [
+    {"arm":"existing","width":1440,"elapsedMs":864,"dialog":true,"selected":false,"claimedCopy":false},
+    {"arm":"existing","width":390,"elapsedMs":1042,"dialog":true,"selected":false,"claimedCopy":false},
+    {"arm":"stitch","width":1440,"elapsedMs":439,"dialog":false,"selected":false,"claimedCopy":true},
+    {"arm":"stitch","width":390,"elapsedMs":456,"dialog":false,"selected":false,"claimedCopy":true},
+    {"arm":"origami","blocked":"No installed editor or authorised build dependencies."},
+    {"arm":"combined","blocked":"Requires the same local editor."}
+  ],
+  "repair": [
+    {"width":1440,"selected":true,"latestWin":true},
+    {"width":390,"selected":true,"latestWin":true},
+    {"width":320,"selected":true,"latestWin":true}
+  ]
+}

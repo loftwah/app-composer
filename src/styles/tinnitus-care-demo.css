@@ -61,7 +61,7 @@
 .t-demo-navigation li.is-before { border-color: var(--demo-ink); }
 .t-demo-navigation li[aria-current] { border-color: var(--demo-orange); color: var(--demo-ink); font-weight: 720; }
 .t-demo-actions { display: flex; gap: .55rem; flex-wrap: wrap; }
-:root[data-theme] .t-demo button { min-height: 46px; display: inline-flex; align-items: center; gap: .5rem; padding: .55rem .85rem; border: 1px solid var(--demo-rule); border-radius: .5rem; background: var(--demo-paper); color: var(--demo-ink); font: 675 .94rem/1.35 system-ui, sans-serif; text-align: left; }
+:root[data-theme] .t-demo button { min-height: 46px; display: inline-flex; align-items: center; gap: .5rem; padding: .55rem .85rem; border: 1px solid var(--demo-rule); border-radius: .5rem; background: var(--demo-paper); color: var(--demo-ink); font: 675 .94rem/1.35 var(--composer-text, system-ui); text-align: left; }
 :root[data-theme] .t-demo .t-demo-next { background: var(--demo-orange); color: #161d27; border-color: var(--demo-orange); }
 .t-demo button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
 .t-demo button:disabled { opacity: .55; cursor: default; }

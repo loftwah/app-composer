@@ -1,7 +1,9 @@
+import { packArtwork } from '../lib/spin-dining.mjs';
 import { spinImageFormats } from '../lib/spin-site.mjs';
-import { encodeSpinPng, renderSpinPoster, renderSpinVideo, replayVideoType } from './spin-export.mjs';
+import { lookupPack } from "../lib/spin-pack-links.mjs";
+import { spinQr, inviteStory, encodeSpinPng, renderSpinPoster, renderSpinVideo, replayVideoType } from './spin-export.mjs';
 
-export function mountSpinShare(dialog, result, previewMount, getVideoAudio, reducedMotion) {
+export function mountSpinShare(dialog, previewMount, getVideoAudio, reducedMotion) {
   const content = dialog.querySelector('[data-share-content]');
   const get = name => content.querySelector('[data-' + name + ']');
   const url = get('share-url');
@@ -18,7 +20,7 @@ export function mountSpinShare(dialog, result, previewMount, getVideoAudio, redu
   const nativeImage = get('native-image');
   const openImage = get('open-image');
   const imageFeedback = get('image-feedback');
-  const feedback = get('share-feedback');
+  const feedback = dialog.querySelector('[data-share-feedback]');
   const textCopyButtons = ['copy-link', 'copy-caption', 'copy-alt'].map(get);
   const canCopyImage = typeof navigator.clipboard?.write === 'function' && typeof ClipboardItem !== 'undefined' &&
     (ClipboardItem.supports?.('image/png') ?? true);
@@ -124,27 +126,103 @@ export function mountSpinShare(dialog, result, previewMount, getVideoAudio, redu
     }
   }
 
+  const room = get('room');
+  const showQr = get('show-qr');
+  const code = get('room-code');
+
+  function setRoom(open) {
+    room.hidden = !open;
+    showQr.setAttribute('aria-expanded', String(open));
+    showQr.querySelector('span').textContent = open ? 'Back' : 'QR';
+    showQr.setAttribute('aria-label', open ? 'Back to sharing' : 'Show QR code');
+    code.replaceChildren();
+    content.scrollTop = 0;
+  }
+
+  showQr.addEventListener('click', () => {
+    feedback.textContent = '';
+    if (!room.hidden) return setRoom(false);
+    try {
+      const canvas = spinQr(current.link);
+      setRoom(true);
+      get('room-question').textContent = current.question;
+      get('room-instruction').textContent = current.isDraft
+        ? 'Scan to edit a copy and spin.'
+        : current.session.status === 'completed' ? 'Scan to replay the result.' : 'Scan to see this draw.';
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', 'QR code for this Spin link');
+      code.append(canvas);
+    } catch {
+      feedback.textContent = 'Can’t make a QR code for this link. Copy the link to send all the choices.';
+    }
+  });
+  get('save-qr').addEventListener('click', () => {
+    code.querySelector('canvas')?.toBlob(blob => {
+      if (blob) download(blob, 'spin-qr.png');
+      else feedback.textContent = 'Couldn’t save the code. Copy the link instead.';
+    });
+  });
+
   function configure(data) {
-    if (current?.session !== data.session) images.clear();
+    setRoom(false);
+    if (current?.session !== data.session || current?.link !== data.link) images.clear();
     current = data;
     const { session, link, question, isDraft } = data;
     const completed = session?.status === 'completed';
-    get('share-title').textContent = completed ? 'Share the result' : isDraft ? 'Share wheel' : 'Share draw';
+    previewMount.hidden = !completed;
+    const slots = new URL(link).searchParams.get('display') === 'slots';
+    get('share-title').textContent = completed ? 'Share the result' : isDraft ? 'Share a copy' : 'Share draw';
     const description = get('share-description');
     description.hidden = completed;
     description.textContent = isDraft
-      ? 'Send a copy of your wheel that friends can edit.'
-      : 'Send this link now. Friends can come back to the same link to see where the wheel lands.';
+      ? 'Friends can change the choices and spin as often as they like.'
+      : 'Friends can return to this link to see each recorded result.';
     get('share-draft').hidden = !isDraft;
     get('share-social').hidden = !completed;
-    get('link-field').hidden = completed;
+    get('link-field').hidden = true;
     get('share-more').hidden = !completed;
     get('share-more').open = false;
-    get('copy-link-label').textContent = completed ? 'Copy result link' : 'Copy link';
+    get('copy-link-label').textContent = completed ? 'Copy result link' : isDraft ? (slots ? 'Copy slots link' : 'Copy wheel link') : 'Copy draw link';
     get('receipt-actions').hidden = session?.status !== 'abandoned';
     get('native-share').hidden = typeof navigator.share !== 'function';
     get('replay-video').hidden = !completed || !replayVideoType();
     url.value = link;
+    const pack=lookupPack(new URL(link).searchParams.get('preset'));
+    const invite=pack && isDraft && !new URL(link).hash;
+    const art=get('pack-preview');
+    art.hidden=!invite;
+    get('pack-downloads').hidden = !invite;
+    if (invite) {
+      const spark=slots && new URL(link).searchParams.get('play')==='spark';
+      art.src = packArtwork(spark?'slots':pack.id);
+      art.alt = spark?'Triple spark':pack.label;
+      get('pack-save').href = art.src;
+      get('pack-post').href = 'https://composer.loftwah.com/share/spin?poster=' + encodeURIComponent(spark ? 'slots' : pack.id) + '#local-wheels';
+    }
+    get('story').hidden=!isDraft && !completed;
+    const challenge=get('challenge');
+    challenge.hidden=!data.challenge;
+    if(data.challenge){
+      const {score,link:play}=data.challenge;
+      challenge.textContent='Challenge a friend · '+score+'/300';
+      challenge.onclick=()=>copy('I scored '+score+'/300 on Triple spark. Can you beat it?\n'+play,'Challenge copied. Send it to a friend.');
+    }
+    get('facebook').hidden=Boolean(new URL(link).hash);
+    get('facebook').href='https://www.facebook.com/sharer/sharer.php?'+new URLSearchParams({u:link});
+    get('x').hidden=link.length>1800;
+    get('x').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text:question,url:link});
+    get('discord').hidden=link.length+question.length>1980;
+    get('discord').onclick=()=>copy(question+'\n'+link,'Copied for Discord. Paste it in chat.',url);
+    get('story').onclick=async()=>{
+      const button=get('story');
+      button.disabled=true;
+      try{
+        const canvas=completed ? await renderSpinPoster(session,link,'story') : await inviteStory(invite?art:null,link,question,data.entries);
+        download(await encodeSpinPng(canvas),'spin-story.png');
+        feedback.textContent='Check Downloads for spin-story.png, then share it in Instagram.';
+      }catch{feedback.textContent='Couldn’t save the Story. Try copying the link.';}
+      finally{button.disabled=false;}
+    };
     feedback.textContent = '';
     if (!completed) return;
     const winner = session.config.entries[session.winner];
@@ -154,33 +232,26 @@ export function mountSpinShare(dialog, result, previewMount, getVideoAudio, redu
     const leaders = session.config.entries.map((entry, index) => ({ entry, wins: session.totals[index] }))
       .filter(choice => choice.wins > 0).sort((left, right) => right.wins - left.wins).slice(0, 2);
     const tally = spins > 1 ? ' ' + leaders.map(choice => `${choice.entry} ${choice.wins}`).join(' · ') + '.' : '';
-    alt = `Spin wheel for “${question}”. ${outcome} ${count}.${tally}`;
+    alt = `Spin ${slots ? 'slots' : 'wheel'} for “${question}”. ${outcome} ${count}.${tally}`;
     get('share-caption').value = `${question}\n${outcome}${tally}\nSee the spin
 ${link}`;
     void preview();
   }
 
-  function present(data) {
-    if (!result.hidden && current?.session === data.session) return;
-    if (dialog.open) dialog.close();
-    result.append(content);
-    result.hidden = false;
-    configure(data);
-  }
-
-  function hideResult() {
-    if (result.hidden) return;
-    active = undefined;
-    images.clear();
-    releasePreview();
-    result.hidden = true;
-    dialog.append(content);
-  }
-
   function open(data) {
-    hideResult();
     configure(data);
     if (!dialog.open) dialog.showModal();
+    content.scrollTop = 0;
+    if (data.manualCopy) selectLink();
+  }
+
+  function selectLink() {
+    if (!room.hidden) setRoom(false);
+    get('link-field').hidden = false;
+    url.focus({ preventScroll: true });
+    url.select();
+    url.scrollIntoView({ block: 'center', behavior: 'instant' });
+    feedback.textContent = 'Link selected. Use your device’s Copy command.';
   }
 
   function setClipboardBusy(value) {
@@ -196,8 +267,8 @@ ${link}`;
       await navigator.clipboard.writeText(value);
       feedback.textContent = success;
     } catch {
+      if (field === url) return selectLink();
       if (field) {
-        if (field === url) get('link-field').hidden = false;
         field.focus();
         field.select();
       }
@@ -219,7 +290,7 @@ ${link}`;
   get('copy-caption').addEventListener('click', () => void copy(caption.value, 'Caption copied.', caption));
   get('copy-alt').addEventListener('click', () => void copy(alt, 'Image alt text copied.'));
   get('native-share').addEventListener('click', () => void nativeShare(
-    { title: 'Spin by Composer', url: url.value }, feedback, 'Sharing didn’t open. Use Copy link.',
+    { title: 'Spin by Maestro', url: url.value }, feedback, 'Sharing didn’t open. Use Copy link.',
   ));
   nativeImage.addEventListener('click', () => {
     if (active?.file) void nativeShare(
@@ -250,26 +321,26 @@ ${link}`;
   saveImage.addEventListener('click', () => {
     if (!active?.file) return;
     download(active.file, active.file.name);
-    imageFeedback.textContent = `${active.format.name} PNG saved.`;
+    imageFeedback.textContent = `Check Downloads for your ${active.format.name} PNG.`;
   });
   const saveReceipt = () => {
     const { session } = current;
     download(new Blob([JSON.stringify(session, null, 2)], { type: 'application/json' }), `spin-${session.id}.json`);
-    feedback.textContent = 'Draw record saved.';
+    feedback.textContent = 'Check Downloads for your draw record.';
   };
   get('receipt').addEventListener('click', saveReceipt);
   get('abandoned-receipt').addEventListener('click', saveReceipt);
   get('replay-video').addEventListener('click', async event => {
     const button = event.currentTarget;
     const { session, link } = current;
-    const report = message => { if (!result.hidden && current.session === session) feedback.textContent = message; };
+    const report = message => { if (dialog.open && current.session === session) feedback.textContent = message; };
     button.disabled = true;
     report('Making the video. Keep this tab open…');
     try {
       const audio = await getVideoAudio();
       const video = await renderSpinVideo(session, link, reducedMotion.matches, audio);
       download(video.blob, `spin-${session.id.slice(0, 8)}-replay.${video.extension}`);
-      report('Video saved.');
+      report('Check Downloads for your video.');
     } catch (error) {
       report(error instanceof Error ? error.message : 'Spin couldn’t make the video. Try saving the story image.');
     } finally {
@@ -287,5 +358,5 @@ ${link}`;
     releasePreview();
   });
 
-  return { open, present, hideResult, error: message => { feedback.textContent = message; } };
+  return { open, error: message => { feedback.textContent = message; } };
 }

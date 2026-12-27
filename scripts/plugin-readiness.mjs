@@ -9,11 +9,11 @@ const docs = "https://docs.emdashcms.com/deployment/plugin-sandbox/";
 
 export function evaluatePluginReadiness(input) {
   const checks = [
-    ["emdash", input.emdash === "1.3.1", "Reviewed EmDash 1.3.1 pin"],
+    ["emdash", input.emdash === "1.7.0", "Reviewed EmDash 1.7.0 pin"],
     [
       "adapter",
-      input.adapter === "1.3.1",
-      "Reviewed Cloudflare adapter 1.3.1 pin",
+      input.adapter === "1.7.0",
+      "Reviewed Cloudflare adapter 1.7.0 pin",
     ],
     ["database", input.database, "Selected environment has D1 binding DB"],
     ["media", input.media, "Selected environment has R2 binding MEDIA"],

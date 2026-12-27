@@ -1,0 +1,182 @@
+[
+  {
+    "id": "comfort-tv",
+    "label": "Comfort TV",
+    "sha256": "9f696562757374504df5a25e83d5292022d30bd2412ef6559245822cc8c2529d"
+  },
+  {
+    "id": "sitcoms",
+    "label": "One more episode",
+    "sha256": "545f157a45b9ac1b9bae09535bb5b907051e1f93cb7aa6b2e93cd551dd41e3e5"
+  },
+  {
+    "id": "cult-comedy",
+    "label": "Cult comedies",
+    "sha256": "188e9416888f81aa96d20d01dcdc6f09a71a39ae233b817dd7be2ab1cd0f77b1"
+  },
+  {
+    "id": "tech-films",
+    "label": "Tech on film",
+    "sha256": "9733a2f26654c36ff4b3c74daf3b828e58b181da816b62f35a57a18affc337e0"
+  },
+  {
+    "id": "statham",
+    "label": "Jason Statham night",
+    "sha256": "0f34751f30afe0ac531badb593cb7b5940f4970a3f137afa29ded63c78711ee4"
+  },
+  {
+    "id": "final-destination",
+    "label": "Final Destination",
+    "sha256": "05fa838b5668e5ef9cd5720381b60f018fe210c06efe459f1fd9050ced850ebd"
+  },
+  {
+    "id": "midnight-films",
+    "label": "Midnight movies",
+    "sha256": "555613ee19747117bb61435d5597c5646958014c0463458cebd8de39e1aa5b82"
+  },
+  {
+    "id": "animation-night",
+    "label": "Animation night",
+    "sha256": "bebf343573ca3e2f862bf5a00ef3a7742ed3231bdfb45418243e718e7a6c1ca5"
+  },
+  {
+    "id": "page-to-screen",
+    "label": "Comics on screen",
+    "sha256": "0b2249cb84661f12be80e1de1b7cf8ee51d62d7e84e721d7fd03504f05284a8c"
+  },
+  {
+    "id": "comedy-clips",
+    "label": "Comedy clips",
+    "sha256": "c6a6023ae4635b9491719c7ce3aa9b90d6747001f2aa56d3819029f9032f9ea5"
+  },
+  {
+    "id": "out-of-context",
+    "label": "Out of context",
+    "sha256": "e97d0f320779ea709f48f6c5fc1ddd1e58d0c58b51e0f4e23bea2d12609f3239"
+  },
+  {
+    "id": "electro",
+    "label": "Electronic rotation",
+    "sha256": "4c6cce130dbcb9d1415973986ebd89df7cacd90b6d9e3627c39f0aa69e13d596"
+  },
+  {
+    "id": "bass-lines",
+    "label": "Bass after dark",
+    "sha256": "b03b069a715cd9473e0f22bc198194bc098847d7c4f5800304175bb32c6ff403"
+  },
+  {
+    "id": "rap-rotation",
+    "label": "Hip-hop rotation",
+    "sha256": "685f7dd5421db10f945575c7439d5e8ea5b877b3394d0a5a1b4cd84db778943e"
+  },
+  {
+    "id": "beat-starter",
+    "label": "Beat starter",
+    "sha256": "3854692e08e68a136aa823cdc718918132b78c86f5878442efc0dfbb0cdfb23f"
+  },
+  {
+    "id": "malo",
+    "label": "MALO tracks",
+    "sha256": "e888a2e437d6f3dc35c75f8e6df28eacb331f38493859a3aac876ec69a2b8cbe"
+  },
+  {
+    "id": "album-pick",
+    "label": "Album roulette",
+    "sha256": "4cfccd4ad61fe5c56633880a2c3a55e51f8933c3687f40043550ac367f05ee72"
+  },
+  {
+    "id": "aux-cord",
+    "label": "Road trip mixtape",
+    "sha256": "3f92e73839902ab9aca78f5a1f59f5a9f459fcb7cdba1093069508752fa2fb8f"
+  },
+  {
+    "id": "pop-crossing",
+    "label": "Pop crossover",
+    "sha256": "9d2dbbcfb443f0dc59fad479875396360ebb43f5040cc8e5fd41dbc24967f791"
+  },
+  {
+    "id": "study-sounds",
+    "label": "Study sounds",
+    "sha256": "61404baaed89305097da3c5664cd6c7c06c5362c5afa06153da24c0a7cc916b2"
+  },
+  {
+    "id": "quakeworld",
+    "label": "QuakeWorld Team Fortress",
+    "sha256": "e5a45e83533c437a11bff5cf958f3291c000a6ca63458457be4a9343bce76281"
+  },
+  {
+    "id": "retro-games",
+    "label": "Retro game night",
+    "sha256": "29a78819bc02320380a5843a20c6b0ac42766ac4dd262c0404257334486aa8ee"
+  },
+  {
+    "id": "multiplayer",
+    "label": "Multiplayer night",
+    "sha256": "1bcbbaff58556c9c1363465fc64acb3e6e3f41c501b5d5987f04c679bd81877f"
+  },
+  {
+    "id": "roblox",
+    "label": "Roblox night",
+    "sha256": "633a21c93de8c435ff8bb1e95bbc29d4e22e8c33675c3eba7d0ef5900c780c3c"
+  },
+  {
+    "id": "score-attack",
+    "label": "High score challenge",
+    "sha256": "af80205e8e4ff874e95633e0252887e40e83738f0255a56dfaf4d1ef1513248b"
+  },
+  {
+    "id": "arcade-build",
+    "label": "Arcade prototype",
+    "sha256": "ea11936a2941e7fe84ddd96d3b18e64bbac53b8fbfee4250f489a404379cf9f2"
+  },
+  {
+    "id": "anime-club",
+    "label": "Anime club",
+    "sha256": "3b7c628977b5246fdd6455105572e7510fc225b39999d670d135cd4ee1fe276c"
+  },
+  {
+    "id": "fan-night",
+    "label": "Fandom night",
+    "sha256": "d540e0ac59f1e2abd2fd9dc26b6357c59152c3c8b41a9492b9dfe66be99bde8c"
+  },
+  {
+    "id": "sketchbook",
+    "label": "Sketchbook roulette",
+    "sha256": "b02f79aed6aaecc0fea5cfed4802b869a4c89bb836cdb72fb88dbc866681e208"
+  },
+  {
+    "id": "con-day",
+    "label": "Convention day",
+    "sha256": "c90db809bffd58ec40aee2527720e88fa1b550fffed13ef80bd5e1db838c3c40"
+  },
+  {
+    "id": "japan-day",
+    "label": "Japan in Melbourne",
+    "sha256": "2b5a5d5759fc4e412cc0c043443e780bb17783e15914a09b0b3db0756ebed225"
+  },
+  {
+    "id": "sing-along",
+    "label": "Karaoke styles",
+    "sha256": "6878056737ec5623b6304c40aa9724df0ecbba43d61663ef06aa4e17cccb124f"
+  },
+  {
+    "id": "together",
+    "label": "Two of us",
+    "sha256": "985961e2525434a91e5c4d02b504625213bbb5a1a74072190814bd3d885f23f3"
+  },
+  {
+    "id": "channel-surf",
+    "label": "YouTube shuffle",
+    "sha256": "4737d51e9b94cd128c2ad495ce0915ce2d3826ff0c7ad28ff9dd3a0dc9b7ce0f"
+  },
+  {
+    "id": "rabbit-hole",
+    "label": "YouTube rabbit holes",
+    "sha256": "dfb301eed85f7941b07676579408317785eac89eb8392ea34b2baeae7e0a7484"
+  },
+  {
+    "id": "bookshelf",
+    "label": "Bookshelf",
+    "sha256": "5b5fc524ea6729677eb1ea0816785afef2873ddc5311a0cc6debd00ad7810a80"
+  }
+]

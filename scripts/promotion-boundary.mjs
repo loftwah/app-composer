@@ -1,17 +1,53 @@
+import {rehearseMount} from "./mount-rehearsal.mjs";
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,lstatSync,realpathSync,readdirSync,openSync,closeSync,fstatSync,ftruncateSync,constants} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,lstatSync,realpathSync,readdirSync,openSync,closeSync,fstatSync,ftruncateSync,constants} from 'node:fs';
 import {dirname,resolve,relative,isAbsolute} from 'node:path';
 import {tmpdir} from 'node:os';
 import {validateComposition} from './contracts.mjs';
 import {installedWrangler,wranglerEnvironment} from '../lib/get-ready/local-checks.mjs';
 import {referenceCloneEnvironment,referenceInstallEnvironment} from '../lib/get-ready/local.mjs';
-import {compositionServices} from './deployment-target.mjs';
+import {compositionServices,parseAdminSecrets} from './deployment-target.mjs';
+
+export function memberConfig(id, snapshot) {
+ const legacy=resolve(snapshot,'wrangler.jsonc');
+ if(id!=='showcase'||existsSync(legacy))return JSON.parse(readFileSync(legacy,'utf8'));
+ const reviewed=(path,expected)=>{
+  const bytes=readFileSync(path);
+  if(createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('Review the Linkarooie configuration before updating its mounted service.');
+  return bytes;
+ };
+ reviewed(resolve(snapshot,'cloudflare.config.ts'),'776d8a0ef3867636574792f317e0177a1419b0d0ed9baf92de0605988d423c26');
+ reviewed(resolve(snapshot,'wrangler.config.ts'),'34a83ec5d434d28b37bacd5f7e0806781ba3b30900bef4cd6d8731b10b546aba');
+ const config=reviewed(new URL('./member-config/showcase.json',import.meta.url),'ef99b77d86347aed8888e9ec623f0badad7df97936a892733008ac96483b12e4');
+ return JSON.parse(config.toString('utf8'));
+}
+
+// Keep the existing connections in Composer. Only the two reviewed apps
+// receive their respective owner and member bindings, via Wrangler stdin.
+function installedTokens(workspace) {
+ const path=resolve(workspace,'.private','miniapp-admin-secrets.json');
+ const check=(stat)=>stat.uid===process.getuid() && !(stat.mode & 0o077);
+ if(realpathSync(path)!==path || !check(lstatSync(dirname(path))))
+  throw Error('Use the private Composer connection directory.');
+ const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+ try {
+  const file=fstatSync(fd);
+  if(!file.isFile()||file.nlink!==1||file.size>65536||!check(file))
+   throw Error('Use a private, unlinked Composer connection file.');
+  const data=JSON.parse(parseAdminSecrets(readFileSync(fd,'utf8')));
+  return {
+   guestbook:{OWNER_API_TOKEN:data.GUESTBOOK_OWNER_TOKEN,MEMBER_SERVICE_TOKEN:data.GUESTBOOK_MEMBER_TOKEN},
+   showcase:{OWNER_API_TOKEN:data.SHOWCASE_OWNER_TOKEN,COMPOSER_PROFILE_BRIDGE_TOKEN:data.COMPOSER_PROFILE_BRIDGE_TOKEN},
+  };
+ } finally {closeSync(fd);}
+}
 
 // Compile captured reviewed bytes without credentials, ignored owner files,
 // package scripts or inherited Node controls. Upload gets selected credentials.
-export function promoteComposition({workspace,dryRun=false,env=process.env,sources={}}){
+export function promoteComposition({workspace,dryRun=false,env=process.env,sources={},installedConnections=false,checkRoot}){
  workspace=realpathSync(workspace);
+ if(installedConnections && Object.keys(sources).length)throw Error('Use the installed sibling checkouts.');
  const lockPath=resolve(workspace,'composition.lock.json'),rootConfigPath=resolve(workspace,'wrangler.jsonc');
  const rootFile=lstatSync(rootConfigPath);
  if(!rootFile.isFile()||rootFile.nlink!==1||realpathSync(rootConfigPath)!==rootConfigPath)throw Error('Composer target must be its own unlinked regular file.');
@@ -38,6 +74,8 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
   const gitEnv=referenceCloneEnvironment(env,home);
   const prepared=lock.apps.map(app=>{
    const source=realpathSync(sources[app.id]??resolve(dirname(workspace),'app-composer-'+app.id));
+   if(installedConnections && (source!==resolve(dirname(workspace),'app-composer-'+app.id) || app.url!=='https://'+app.id+'.loftwah.com'))
+    throw Error('The installed connection requires the canonical sibling and origin.');
    const git=(args,encoding='utf8')=>execFileSync('git',['--no-replace-objects','-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null','-c','core.attributesFile=/dev/null',...args],{cwd:source,env:gitEnv,encoding,timeout:20000,maxBuffer:32*1024*1024,stdio:['ignore','pipe','pipe']});
    const repo='https://github.com/loftwah/app-composer-'+app.id;
    if(app.repository!==repo||app.manifest.repository!==repo||app.manifest.id!==app.id||!/^[a-f0-9]{40}$/.test(app.commit)||app.manifestDigest!=='sha256:'+createHash('sha256').update(JSON.stringify(app.manifest)).digest('hex'))throw Error('The source pin or manifest is not the reviewed authored app.');
@@ -63,7 +101,7 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
    verifySource();
    const snapshot=resolve(temp,app.id);mkdirSync(snapshot);
    for(const file of files){const target=resolve(snapshot,file.name);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,file.bytes,{flag:'wx',mode:file.mode});}
-   const config=JSON.parse(readFileSync(resolve(snapshot,'wrangler.jsonc'),'utf8'));
+   const config=memberConfig(app.id,snapshot);
    if(config.build||config.account_id!==account||config.main!=='./src/worker.ts'||config.assets?.directory!=='./public'||config.assets.binding!=='ASSETS'||config.d1_databases?.length!==1||config.d1_databases[0].binding!=='DB'||config.vars?.PUBLIC_ORIGIN!==app.url)throw Error('The app deployment contract differs from the supported target.');
    if(JSON.stringify(JSON.parse(readFileSync(resolve(snapshot,'app.manifest.json'),'utf8')))!==JSON.stringify(app.manifest))throw Error('Captured manifest differs from the composition pin.');
    config.name=services[app.id];config.main=resolve(snapshot,'src/worker.ts');config.routes=[];config.vars.PUBLIC_ORIGIN='https://composer.loftwah.com';delete config.vars.USAGE_ENDPOINT;delete config.vars.USAGE_TOKEN;config.workers_dev=false;config.preview_urls=false;config.assets.directory=resolve(snapshot,'public');delete config.env;config.d1_databases[0].migrations_dir=resolve(snapshot,'migrations');
@@ -89,18 +127,37 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
    // Exercise the upload configuration without credentials or recompilation.
    item.wrangler(['deploy','--config',item.uploadConfigPath,'--no-bundle','--dry-run']);item.verify();item.verifyArtifact();
   }
+  for(const item of prepared){item.verifyArtifact();rehearseMount(item,temp,buildEnv);item.verifyArtifact();item.verify();}
+  checkRoot?.({workspace,prepared,temp});
   if(!dryRun){
    // Every app must compile before the first secret or deployment mutation.
    const verifyAll=()=>{for(const other of prepared){other.verify();other.verifyArtifact();}};
    // Read the finite selected connection set before the first cloud mutation.
    // No credentials are passed to compilation or included in snapshot assets.
+   const installed=installedConnections ? installedTokens(workspace) : null;
    const credentials=prepared.map(item=>{
     const names=['OWNER_API_TOKEN',...(item.app.manifest.memberProfiles?['COMPOSER_PROFILE_BRIDGE_TOKEN']:[]),...(item.app.manifest.memberService?['MEMBER_SERVICE_TOKEN']:[])];
-    const values=names.map(name=>{const token=readFileSync(resolve(item.source,'.private',name),'utf8').trim();if(!token||token.length>4096||/[\r\n]/.test(token))throw Error('Missing or invalid selected app connection.');return {name,token};});
+    const values=names.map(name=>{const token=installed ? installed[item.app.id][name] : readFileSync(resolve(item.source,'.private',name),'utf8').trim();if(!token||token.length>4096||/[\r\n]/.test(token))throw Error('Missing or invalid selected app connection.');return {name,token};});
     if(new Set(values.map(value=>value.token)).size!==values.length)throw Error('Member and owner connections must use separate credentials.');
     return values;
    });
-   for(const [index,item] of prepared.entries()){verifyAll();for(const {name,token} of credentials[index]){item.wrangler(['secret','put',name,'--config',item.uploadConfigPath],true,token);verifyAll();}item.wrangler(['deploy','--config',item.uploadConfigPath,'--no-bundle','--message','Pinned composition '+lock.id],true);verifyAll();}
+   for(const [index,item] of prepared.entries()){
+    verifyAll();
+    const deploy=['deploy','--config',item.uploadConfigPath,'--no-bundle','--message','Pinned composition '+lock.id];
+    // Darwin allows the CLI to reopen the inherited stdin descriptor. Send
+    // only this service's values with its reviewed build, never as arguments.
+    if(process.platform==='darwin'){
+     const input=Object.fromEntries(credentials[index].map(({name,token})=>[name,token]));
+     item.wrangler([...deploy,'--secrets-file','/dev/stdin'],true,JSON.stringify(input));
+    }else{
+     for(const {name,token} of credentials[index]){
+      item.wrangler(['secret','put',name,'--config',item.uploadConfigPath],true,token);
+      verifyAll();
+     }
+     item.wrangler(deploy,true);
+    }
+    verifyAll();
+   }
    unchangedRoot();rootConfig.services=compositionServices(lock);
    const fd=openSync(rootConfigPath,constants.O_WRONLY|constants.O_NOFOLLOW);try{const file=fstatSync(fd);if(file.dev!==rootFile.dev||file.ino!==rootFile.ino||file.nlink!==1)throw Error('Composer target changed before binding preparation.');ftruncateSync(fd,0);writeFileSync(fd,JSON.stringify(rootConfig,null,2)+'\n');}finally{closeSync(fd);}
   }

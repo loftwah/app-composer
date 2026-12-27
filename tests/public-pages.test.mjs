@@ -1,3 +1,4 @@
+import {academyRedirect} from '../src/lib/public-pages.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
@@ -130,4 +131,20 @@ test('the Maestro hostname serves public discovery and preserves links to the ca
   }
   assert.equal(await maestroHostnameRequest(new Request(composer + '/_emdash/admin'), composer), null);
   assert.equal((await maestroHostnameRequest(new Request(maestro + '/'), 'https://app-composer-preview.loftwah.workers.dev')).status, 404);
+});
+
+test('Academy bookmarks go to the empty Academy canonical path', () => {
+  for (const origin of ['https://composer.loftwah.com', 'https://maestro.loftwah.com']) {
+    for (const path of ['/depot-academy', '/depot-academy/', '/depot-academy/linkarooie#ci',
+      '/depot-academy/linkarooie.html#bi', '/loftwah-academy/paths.html',
+      '/depot-academy/workbench#project/repair', '/depot-academy/resilience-lab']) {
+      const redirect = academyRedirect(new Request(origin + path));
+      assert.equal(redirect?.status, 308);
+      assert.equal(redirect?.headers.get('Location'), 'https://maestro.loftwah.com/maestro-academy/#');
+    }
+    for (const path of ['/depot-academy/no-such-lesson', '/depot-academy/assets/academy.js',
+      '/articles/ci-production-infrastructure', '/maestro-academy/']) {
+      assert.equal(academyRedirect(new Request(origin + path)), null);
+    }
+  }
 });

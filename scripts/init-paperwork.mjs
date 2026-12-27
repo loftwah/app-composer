@@ -94,13 +94,26 @@ export function reproducePaperwork({ source, destination, configuration }) {
       }
     }
     // Reproduction transfers source, never the reference instance's upload target.
-    const target = JSON.parse(readFileSync(join(to, "wrangler.jsonc"), "utf8"));
-    delete target.account_id;
-    delete target.routes;
-    // A copied instance chooses its own public URL before it becomes indexable.
+    // Do not execute or patch the upstream TypeScript configuration. Replace
+    // it with local static defaults, leaving the pinned bundler intact.
+    const edge = join(to, "edge/cloudflare.config.ts");
+    if (!entries.includes("edge/cloudflare.config.ts") || entries.includes("wrangler.jsonc"))
+      throw Error("Review the changed Paperwork deployment configuration before copying.");
+    writeFileSync(edge, `import { defineConfig } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "paperwork-unconfigured",
+    compatibilityDate: "2026-10-24",
+    workersDev: false,
+    previewUrls: false,
+    assets: {
+      notFoundHandling: "404-page",
+    },
+  },
+});
+`);
     rmSync(join(to, "site.json"), { force: true });
-    target.name = "paperwork-unconfigured";
-    writeFileSync(join(to, "wrangler.jsonc"), JSON.stringify(target, null, 2) + "\n");
     writeFileSync(
       join(to, "public/paperwork.json"),
       JSON.stringify(config, null, 2) + "\n",

@@ -103,7 +103,7 @@ export async function getSocialReview(
     cohorts[cohort]++;
     if (groupFlagged) groupFlagCount++;
     if (response?.choice) outcomes[response.choice]++;
-    return { ...account, response, cohort, groupFlagged, posting, quietCandidate, removalCandidate, importantCandidate, markedImportant, importance };
+    return { ...account, response, cohort, groupFlagged, posting, quietCandidate, removalCandidate, importantCandidate, markedImportant, importance } as const;
   });
   const answered = cohorts.kept + cohorts["set-aside"];
   const groupFlags = { revision: group.revision, count: groupFlagCount, canUndo: Boolean(group.latest) };

@@ -471,7 +471,8 @@ def main():
             os.chmod(args.directory, 0o700)
             args.directory = private_directory(args.directory)
             decision = storage.preflight(args.directory, storage_estimate(args),
-                                         exception=args.storage_exception)
+                                         exception=args.storage_exception,
+                                         retained_before=storage.tree_bytes(storage.PROGRAMME_ROOT))
             if args.json:
                 print(json.dumps(decision, indent=2))
             else:
@@ -517,15 +518,16 @@ def storage_estimate(args):
 
 def run_with_storage(args):
     """Admit, lock, record and dispatch one run."""
-    decision = storage.preflight(args.directory, storage_estimate(args),
-                                 exception=args.storage_exception)
-    receipt = args.directory / f"storage-preflight-{os.getpid()}-{int(time.time())}.json"
-    with receipt.open("x", encoding="utf-8") as stream:
-        json.dump(decision, stream, ensure_ascii=False, indent=2)
-        stream.write("\n")
-    if decision["decision"] != "proceed":
-        raise ValueError("storage preflight deferred: " + ", ".join(decision["reasons"]))
     with storage.HeavyRunLock(storage.PROGRAMME_ROOT, run_id=args.directory.name):
+        decision = storage.preflight(args.directory, storage_estimate(args),
+                                     exception=args.storage_exception,
+                                     retained_before=storage.tree_bytes(storage.PROGRAMME_ROOT))
+        receipt = args.directory / f"storage-preflight-{os.getpid()}-{int(time.time())}.json"
+        with receipt.open("x", encoding="utf-8") as stream:
+            json.dump(decision, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+        if decision["decision"] != "proceed":
+            raise ValueError("storage preflight deferred: " + ", ".join(decision["reasons"]))
         with storage.Recorder(args.directory, run_id=args.directory.name) as recorder:
             with storage.Scratch(args.directory, f"factory-{os.getpid()}") as scratch:
                 previous = os.environ.get("FACTORY_SCRATCH")

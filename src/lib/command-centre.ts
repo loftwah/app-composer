@@ -74,7 +74,7 @@ import {
   type GithubPull,
   type GithubRepository,
 } from "./command-centre-contract.ts";
-import { composerProjectRepository, mediaStudioProjectRepository, priorityCandidates, projectUnderstandingAvailable } from "./composer-priority-decision.ts";
+import { composerFocusDecisionUrl, composerProjectRepository, mediaStudioProjectRepository, priorityCandidates, projectUnderstandingAvailable } from "./composer-priority-decision.ts";
 import { deriveForecast } from "./command-centre-forecast.ts";
 import { normalizePrioritySourceQuery, prioritySourceIssueNumber, prioritySourceMaxPage } from "./priority-source-query.ts";
 
@@ -437,6 +437,8 @@ export type PrioritySourceSelection = {
   page: number;
   query?: string;
 };
+
+type GithubIssue = z.infer<typeof githubIssue>;
 
 function priorityIssueLabels(issue: GithubIssue) {
   return issue.labels.map((label) => typeof label === "string" ? label : label.name).sort();
@@ -822,6 +824,83 @@ function readStudioDeploymentReceipts(rows: unknown, revision: string, pull: num
   });
 }
 
+function newestItems(rows: NonNullable<ReturnType<typeof releaseReceipts>>) {
+  const seen = new Set<string>();
+  const items: Extract<NonNullable<CommandCentreRepo["receiptHistory"]>, { state: "ok" }>["items"] = [];
+  // Page membership can shift between requests. The selected comment and its
+  // scope stay together and the latest validated ID for each revision wins.
+  for (const { revision, url, stage, issues, title, createdAt, verificationScope, pullRequestNumber } of rows.toSorted((a, b) => b.id - a.id)) {
+    if (!createdAt || seen.has(revision)) continue;
+    seen.add(revision);
+    items.push({ revision, url, stage, issues, title, createdAt,
+      ...(verificationScope && { verificationScope }), ...(pullRequestNumber && { pullRequestNumber }) });
+    if (items.length === receiptHistoryLimit) break;
+  }
+  return items;
+}
+
+// REST comment reads stay anonymous. If the shared public pool runs out,
+// only the signed-in report may use its existing GitHub connection. Check
+// visibility and the exact ledger in the same response as the comments.
+const ledgerQuery = `query ComposerReleaseHistory {
+  repository(owner:"loftwah", name:"app-composer") {
+    nameWithOwner visibility isArchived
+    issue(number:11) {
+      url
+      comments(last:20) {
+        nodes { url authorAssociation isMinimized createdAt body }
+      }
+    }
+  }
+}`;
+const ledgerResponse = z.object({
+  errors: z.never().optional(),
+  data: z.object({
+    repository: z.object({
+      nameWithOwner: z.literal(composerProjectRepository),
+      visibility: z.literal("PUBLIC"),
+      isArchived: z.literal(false),
+      issue: z.object({
+        url: z.literal(composerReceiptIndex),
+        comments: z.object({
+          nodes: z.array(z.object({
+            url: z.string(), authorAssociation: z.string(), isMinimized: z.boolean(),
+            createdAt: z.iso.datetime(), body: z.string(),
+          })).max(receiptPageSize),
+        }),
+      }),
+    }),
+  }),
+});
+
+async function readLedgerWithConnection(fetcher: typeof fetch, token: string, now: number) {
+  try {
+    const response = await fetcher(api + "/graphql", {
+      method: "POST", redirect: "manual", signal: AbortSignal.timeout(requestTimeoutMs),
+      headers: {
+        "User-Agent": userAgent, "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ query: ledgerQuery }),
+    });
+    if (!response.ok) return;
+    const parsed = ledgerResponse.safeParse(await response.json());
+    if (!parsed.success) return;
+    const rows = parsed.data.data.repository.issue.comments.nodes.flatMap((node) => {
+      const id = Number(node.url.split("#issuecomment-")[1]);
+      const created = Date.parse(node.createdAt);
+      if (node.isMinimized || !Number.isSafeInteger(id) || id < 1 ||
+          node.url !== composerReceiptIndex + "#issuecomment-" + id ||
+          created < now - releaseHistoryMs || created > now) return [];
+      return [{ id, author_association: node.authorAssociation, created_at: node.createdAt, body: node.body }];
+    });
+    return newestItems(releaseReceipts(rows, receiptPageSize) ?? []);
+  } catch {
+    // Retain the original source failure. Never expose provider error content.
+    return;
+  }
+}
+
 async function readReceiptHistory(
   read: (path: string) => Promise<GetResult>,
   now: number,
@@ -837,20 +916,6 @@ async function readReceiptHistory(
   const records = releaseReceipts(latest.data, receiptPageSize);
   if (records === null) return unknown("GitHub did not return a readable page of release comments.");
 
-  const newestItems = (rows: NonNullable<ReturnType<typeof releaseReceipts>>) => {
-    const seen = new Set<string>();
-    const items: Extract<NonNullable<CommandCentreRepo["receiptHistory"]>, { state: "ok" }>["items"] = [];
-    // Page membership can shift between requests. The selected comment and its
-    // scope stay together and the latest validated ID for each revision wins.
-    for (const { revision, url, stage, issues, title, createdAt, verificationScope, pullRequestNumber } of rows.toSorted((a, b) => b.id - a.id)) {
-      if (!createdAt || seen.has(revision)) continue;
-      seen.add(revision);
-      items.push({ revision, url, stage, issues, title, createdAt,
-        ...(verificationScope && { verificationScope }), ...(pullRequestNumber && { pullRequestNumber }) });
-      if (items.length === receiptHistoryLimit) break;
-    }
-    return items;
-  };
   const items = newestItems(records);
 
   if (last && last > 1 && /rel="next"/i.test(latest.link ?? "")) {
@@ -1292,7 +1357,15 @@ async function readRepository(
   const publicReceiptRate: RateLimit = { limit: null, remaining: null, resetAt: null };
   const readPublicReceipt = (path: string) => githubGet(fetcher, `${base}${path}`, null, publicReceiptRate);
   const receiptHistoryRead = repository === composerProjectRepository
-    ? publicMetadata.then((metadata) => metadata.ok ? readReceiptHistory(readPublicReceipt, now) : unknown(metadata.reason))
+    ? publicMetadata.then(async (metadata) => {
+        if (!metadata.ok) return unknown(metadata.reason);
+        const history = await readReceiptHistory(readPublicReceipt, now);
+        if (token && history.state === "unknown" && publicReceiptRate.remaining === 0) {
+          const items = await readLedgerWithConnection(fetcher, token, now);
+          if (items) return { state: "ok" as const, items };
+        }
+        return history;
+      })
     : undefined;
 
   // Each follow-up depends only on the initial record that selects its scope.
@@ -1573,7 +1646,7 @@ export async function readCommandCentre(
 
 async function readPublicProjectEvidence(
   entry: RepositoryEntry, fetcher: typeof fetch, now: number, observed?: CommandCentreRepo["liveIdentity"],
-) {
+): Promise<ProjectEvidence> {
   const { repository, label } = entry;
   const fetchedAt = new Date(now).toISOString();
   const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
@@ -1608,7 +1681,14 @@ async function readPublicProjectEvidence(
   }
 }
 
-type ProjectEvidence = Awaited<ReturnType<typeof readPublicProjectEvidence>>;
+type ProjectEvidence = {
+  repository: string;
+  label: string;
+  fetchedAt: string;
+  liveIdentity: CommandCentreRepo["liveIdentity"];
+  receiptHistory: CommandCentreRepo["receiptHistory"] | null;
+  githubUnavailableReason?: string;
+};
 
 async function refreshNewComposerReceipt(
   fetcher: typeof fetch,
@@ -1782,7 +1862,14 @@ export async function manageCommandCentre(
     const context = projectMapInventoryRead(typeof input.project === "string" ? input.project : undefined);
     if (!context.projects.length)
       return reject("INVALID", "Choose a project from the portfolio.", 400);
-    return context;
+    return {
+      ...context,
+      maestro: {
+        platform: "App Composer",
+        focusDecision: composerFocusDecisionUrl,
+        guidance: "https://github.com/loftwah/app-composer/blob/main/docs/project-map.md#choose-the-work",
+      },
+    };
   }
   const extra = Object.keys(input).filter((key) => key !== "repo" && key !== "view");
   if (extra.length)

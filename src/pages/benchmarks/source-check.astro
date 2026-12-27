@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import trial from '../../../benchmarks/agent-search/clef-shadow-20261207.json';
+const choices = trial.cases;
+const uid = Astro.url.searchParams.get('case');
+const index = Math.max(0, choices.findIndex(row => row.id === uid));
+const sample = choices[index]!;
+const decision = trial.summary.decisions.find(d => d.id === sample.id)!;
+const first = decision.judgments[0];
+const second = decision.judgments[1];
+const accepted = decision.route !== 'normal-search';
+const pick = first?.source;
+const source = 'https://github.com/loftwah/app-composer/tree/main/benchmarks/agent-search';
+---
+<Base title="Can I cite that?" description="Try twelve real search decisions. See which answers a small business could back up with a public source.">
+  <section class="lesson">
+    <a href="/benchmarks#agent-search-01">← Search experiment</a>
+    <h1>Can I cite that?</h1>
+    <p>A customer asks a question. You have one public link. Would you send it?</p>
+    <nav aria-label="Practice questions">{choices.map((c,i)=><a href={'?case='+c.id} aria-current={i===index?'page':undefined} aria-label={'Question '+(i+1)}>{i+1}</a>)}</nav>
+    <article>
+      <strong>Question {index+1} of {choices.length}</strong>
+      <h2>{sample.question}</h2>
+      {decision.baseline ? <p>First search result<br/><a href={decision.baseline}>{decision.baseline}</a></p> : <p>The search returned no result.</p>}
+      <details>
+        <summary>Check the source</summary>
+        <h3>{!decision.answerable ? 'Leave this unanswered' : decision.baselineCorrect ? 'The first result fits' : 'Try another page'}</h3>
+        {decision.answerable ? <p>Check the answer against <a href={new URL(sample.expected[0]!, 'https://composer.loftwah.com').href}>{sample.expected[0]}</a> before you reply.</p> : <p>The public material cannot establish this. Ask the person responsible for the account or agreement. Keep private information out of search.</p>}
+        <h3>What happened in the trial?</h3>
+        {first && second ? <p>Clef picked {pick ? <a href={pick}>{new URL(pick).pathname}</a> : 'no source'} in both orders. It gave that choice {(100*first.probability).toFixed(1)}% and {(100*second.probability).toFixed(1)}% of the weight.</p> : <p>No candidates reached the model.</p>}
+        <p>{accepted ? 'The selection met the 90% rule in both orders.' : !pick ? 'No link qualified. The reader keeps control.' : 'The selection fell below 90% in at least one order. The reader keeps control.'} This replay sends no reply.</p>
+        <a href={'?case='+choices[(index+1)%choices.length]!.id}>{index===choices.length-1?'Start again':'Next question'} →</a>
+      </details>
+    </article>
+    <p>Recorded on 7 December 2026 with Workers AI. Five links cleared the rule. All five matched the reference. Seven questions stayed with the reader.</p>
+    <p><a href={source+'/clef-shadow-20261207.json'}>Read the 12 results</a> · <a href={source+'/source-check.md'}>Run the workshop</a></p>
+  </section>
+</Base>
+<style>
+.lesson{max-width:46rem;margin:2rem auto 5rem;overflow-wrap:anywhere;line-height:1.55}
+h1{font-size:clamp(2rem,6vw,4rem);line-height:1.05;margin:1.5rem 0 .5rem}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.5rem 0}
+nav a{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid;border-radius:50%;text-decoration:none;font-weight:700}
+[aria-current]{background:#163d80;color:white;text-decoration:underline}
+article{border:1px solid currentColor;border-radius:1rem;padding:clamp(1rem,4vw,2rem)}
+h2{font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.25;margin:.6rem 0 1.25rem}
+summary{cursor:pointer;font-weight:700;padding:1rem 0;border-top:1px solid}
+</style>

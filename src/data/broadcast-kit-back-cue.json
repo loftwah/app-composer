@@ -1,0 +1,39 @@
+{
+  "id": "broadcast-kit-back-cue",
+  "revision": 1,
+  "title": "Back Cue",
+  "share": "/share/broadcast-kit#back-cue",
+  "master": "/creation/broadcast-kit/06-scratch-stop.wav",
+  "sha256": "638e415e29cfec76e19a50905f9f25e42867f10fd59e65b6c53f89a8f3739bbb",
+  "durationSeconds": 0.603,
+  "format": "48 kHz, 24-bit mono WAV",
+  "licence": "CC0-1.0 source",
+  "sourceRevision": "b3476b1892462bfa07d690c824b6b002a054cd72",
+  "sourceManifest": "https://github.com/loftwah/app-composer/blob/b3476b1892462bfa07d690c824b6b002a054cd72/examples/build-desk/broadcast/sources.json",
+  "renderRecipe": "https://github.com/loftwah/app-composer/blob/main/examples/build-desk/package-broadcast-womp.py",
+  "buildDesk": "/creation/broadcast-kit/build-desk-back-cue.html",
+  "pad": "scratch-stop",
+  "cueAfterLine": "broadcast-back-cue-01",
+  "compare": [
+    {
+      "label": "Scratch stop",
+      "path": "/creation/broadcast-kit/compare-back-cue.wav",
+      "sha256": "04f96c747e07f3be60350283abef6dce5ab60c8c19b1a1e222c316902f4e64be"
+    },
+    {
+      "label": "Dry",
+      "path": "/creation/broadcast-kit/compare-dry.wav",
+      "sha256": "f7c68aead240fc4a44031206f9643e2861d0bcf12dac1e962b35a807f7c6002f"
+    }
+  ],
+  "comparisonSettings": {
+    "durationSeconds": 3,
+    "markerSeconds": [
+      0.3,
+      2.5
+    ],
+    "cueSeconds": 0.85,
+    "cuePeakDbfs": -12,
+    "markerPeakDbfs": -24
+  }
+}

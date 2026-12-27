@@ -1,0 +1,74 @@
+---
+import {artworkFiles,type CatalogueArtwork} from '../lib/share-catalogue-asset.ts';
+interface Props { artwork: CatalogueArtwork[] }
+const records=Astro.props.artwork.filter(a=>!a.hiddenFromGallery).flatMap(a=>
+  artworkFiles(a).flatMap(f=>f.sha256?[[f.sha256,a.assetId,a.title,f.label]]:[]));
+---
+<details id="release-cover" data-records={JSON.stringify(records)}>
+  <summary>Find a Studio release cover</summary>
+  <p>Check a private release record against {records.length} published artwork files with saved checksums. Nothing from the record leaves this tab. Close to clear it.</p>
+  <label>Open Studio release record<input type="file" accept=".json" disabled /></label>
+  <p role="status"></p>
+  <div data-result></div>
+</details>
+<script>
+  const panel=document.querySelector<HTMLDetailsElement>('#release-cover');
+  if(panel){
+    const input=panel.querySelector('input')!;
+    const result=panel.querySelector<HTMLElement>('[data-result]')!;
+    const status=panel.querySelector<HTMLElement>('[role=status]')!;
+    const records=JSON.parse(panel.dataset.records!) as [string,string,string,string][];
+    let revision=0;
+    panel.ontoggle=async()=>{
+      const token=++revision;
+      input.disabled=true;
+      if(!panel.open){
+        result.replaceChildren();status.textContent='';input.value='';
+        return;
+      }
+      try{
+        const {readRelease,sourceLink}=await import('../lib/studio-release.ts');
+        if(token!==revision)return;
+        input.disabled=false;
+        input.onchange=async()=>{
+          const file=input.files?.[0];
+          input.value='';
+          if(!file)return;
+          const operation=++revision;
+          try{
+            if(file.size>32768)throw Error();
+            const r=readRelease(await file.text());
+            if(operation!==revision)return;
+            const matches=records.filter(([digest])=>digest===r.spec.cover?.sha256);
+            const title=document.createElement('strong');
+            title.textContent=r.spec.title+' · '+r.spec.artist+' · r'+r.revision+' · '+r.state;
+            const open=document.createElement('a');
+            open.href=sourceLink(r);open.rel='noreferrer';open.target='_blank';
+            open.textContent='Check the latest release in Studio';
+            const list=document.createElement('ul');
+            for(const [,id,name,label] of matches){
+              const link=document.createElement('a');
+              link.href='/share/artwork/'+encodeURIComponent(id);
+              link.textContent=name+' · '+label;
+              const row=document.createElement('li');row.append(link);list.append(row);
+            }
+            result.replaceChildren(title,list,open);
+            status.textContent=!r.spec.cover?'No cover was selected.':matches.length?
+              'The recorded checksum matches. Review the artwork and its reuse terms before sharing.':
+              'No matching checksum in this selection. Unindexed files may still exist.';
+          }catch{
+            if(operation===revision)status.textContent='Choose a Studio release record up to 32 KiB.'+(result.childElementCount?' The previous result is still open.':'');
+          }
+        };
+      }catch{if(token===revision)status.textContent='Could not load the reader. Close and reopen this panel to retry.';}
+    };
+    if(location.hash==='#release-cover')panel.open=true;
+  }
+</script>
+<style>
+  details {margin:1rem 0;padding:1rem;border:1px solid currentColor;border-radius:.9rem;overflow-wrap:anywhere}
+  summary {font-weight:700;cursor:pointer}
+  input {display:block;max-width:100%;min-height:44px;box-sizing:border-box;margin-top:.5rem}
+  p {max-width:65ch}
+  [data-result] :global(a) {display:inline-block;padding-block:.65rem;text-decoration:underline}
+</style>

@@ -167,7 +167,7 @@ export declare function manageMiniapps(ctx: MiniappContext, runtime: unknown, pi
     message: string;
 } | {
     ok: boolean;
-    observation: import("./postcard-journey.ts").PostcardObservation;
+    observation: import("./postcard-observation.ts").PostcardObservation;
     png?: undefined;
     id?: undefined;
 } | {
@@ -201,6 +201,25 @@ export declare function manageMiniapps(ctx: MiniappContext, runtime: unknown, pi
     tagProblem?: string;
     achievementCollection?: ReturnType<typeof achievementCollection> | null;
     achievementProblem?: string;
+    capacity?: {
+        version: number;
+        app: string;
+        site: string;
+        revision: string;
+        capture: string;
+        observedAt: string;
+        enabled: boolean;
+        paused: boolean;
+        pending: number;
+        stored: number;
+        daily: number;
+        limits: {
+            pending: number;
+            stored: number;
+            daily: number;
+        };
+        reasons: string[];
+    } | null | undefined;
     ok: boolean;
     app: "guestbook" | "showcase";
     site: string;

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "CF-GAP-001",
+      "title": "Show the required fields before a report fails",
+      "status": "Candidate",
+      "area": "CLI help",
+      "priority": "Low",
+      "reviewed": "2026-12-20",
+      "outcome": "A maintainer following the command help should be able to preview a report in one attempt.",
+      "observed": "The help for cf 1.1.0 describes the schema version and submission ID without marking them as required. A non-interactive preview stopped first at the missing version and then at the missing ID.",
+      "alternative": "Use the official example with both flags and add --dry-run. Our local rehearsal took three attempts from the help text and one from the guide. No account change or feedback submission was needed.",
+      "request": "In cf feedback send --help, label --schema-version and --submission-id as required for non-interactive flag input. Include a --dry-run example with both. Check that a user can copy it into a non-interactive shell and see a preview on the first try.",
+      "decision": "Keep using the guide. A help change could save two retries without changing the API or adding a wrapper. Check again when the CLI changes.",
+      "history": ["25 Nov 2026 · Native reporting identified in the documentation.", "20 Dec 2026 · Reproduced two local validation errors and a successful preview."],
+      "source": "https://developers.cloudflare.com/cf/agent-feedback/",
+      "evidence": "https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/feedback.test.mjs"
+    },
+    {
+      "id": "CF-GAP-002",
+      "title": "Review feedback without submitting it",
+      "status": "Supported",
+      "area": "CLI preview",
+      "priority": "High",
+      "reviewed": "2026-12-20",
+      "outcome": "An owner can check the exact request body before deciding whether it should leave the project.",
+      "observed": "The native dry run returned a POST preview with the fictional message and the supplied ID. It produced no server receipt. Repeating the same input reproduced the same body.",
+      "alternative": "Use cf feedback send --dry-run. Review every field, omit private details and keep the preview local. A preview ID alone does not establish delivery.",
+      "request": null,
+      "decision": "Use the built-in preview. Building another submission service would introduce permission and retry handling for no demonstrated benefit. Check the body again on upgrade.",
+      "history": ["25 Nov 2026 · Preview behaviour needed verification.", "20 Dec 2026 · Verified locally with cf 1.1.0. No upstream change needed."],
+      "source": "https://developers.cloudflare.com/cf/agent-feedback/",
+      "evidence": "https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/feedback.test.mjs"
+    }
+  ]
+}

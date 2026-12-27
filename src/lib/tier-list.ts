@@ -188,3 +188,67 @@ export function tierListRows(items: unknown, tierSizes: unknown): string[][] {
     return row;
   });
 }
+
+/** Editable local files preserve row and entry order, unfinished fields and
+ * spaces. The exported image uses tierListSnapshot and omits blank entries. */
+export const tierFileLimit = 8192;
+const tierSchema = "composer.tier-list/1";
+export type TierDraft = { title: string; rows: TierListBoard };
+
+function validField(value: unknown, limit: number): value is string {
+  return typeof value === "string" && value.length <= limit && !/[\u0000-\u001f\u007f]/.test(value);
+}
+
+export function readTierFile(text: string): TierDraft | null {
+  if (new TextEncoder().encode(text).length > tierFileLimit) return null;
+  try {
+    const data = JSON.parse(text);
+    if (data?.schema !== tierSchema || Object.keys(data).length !== 3 ||
+        !validField(data.title, tierListTitleLimit) ||
+        !Array.isArray(data.rows) || data.rows.length !== tierListTierCount) return null;
+    for (const row of data.rows) {
+      if (!Array.isArray(row) || row.length > tierListRowEntryLimit ||
+          !row.every(value => validField(value, tierListEntryLimit))) return null;
+    }
+    if (tierListCount(data.rows) > tierListEntryTotal) return null;
+    return { title: data.title, rows: data.rows };
+  } catch {
+    return null;
+  }
+}
+
+export function writeTierFile({ title, rows }: TierDraft): string | null {
+  const text = JSON.stringify({ schema: tierSchema, title, rows }, null, 2) + "\n";
+  return readTierFile(text) ? text : null;
+}
+
+/** A one-column list fills available spaces from top to bottom. Explicit
+ * spreadsheet rankings never spill into a different row. */
+export function pasteTierEntries(text: string, board: TierListBoard): { rows: TierListBoard } | { error: string } {
+  if (text.length > tierFileLimit) return { error: "Paste a shorter list of up to 12 entries." };
+  const rows = board.map(row => row.slice());
+  let added = 0;
+  for (const [index, line] of text.split(/\r\n?|\n/).entries()) {
+    if (!line.trim()) continue;
+    const cells = line.split("\t").map(cell => cell.trim());
+    const at = "Line " + (index + 1);
+    let row: number;
+    if (cells.length === 1) {
+      row = rows.findIndex(entries => entries.length < tierListRowEntryLimit);
+    } else {
+      const heading = cells.shift()!.toLowerCase();
+      row = tierListTiers.findIndex((tier, i) => heading === String(i + 1) || heading === tier.label.toLowerCase());
+      if (row < 0) return { error: at + " needs a row name or a number from 1 to 4 in the first column." };
+    }
+    const items = cells.filter(Boolean);
+    if (!items.length) return { error: at + " needs at least one item after the row name." };
+    for (const item of items) {
+      if (!validField(item, tierListEntryLimit)) return { error: at + " needs plain text up to 52 characters per item." };
+      if (tierListCount(rows) >= tierListEntryTotal) return { error: at + " takes the list over 12 entries. Remove an item first." };
+      if (!tierListHasRoom(rows, row)) return { error: at + " takes " + tierListTiers[row].label + " over six entries. Choose another row." };
+      rows[row].push(item);
+      added++;
+    }
+  }
+  return added ? { rows } : { error: "Paste at least one item first." };
+}

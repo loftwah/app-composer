@@ -1,29 +1,49 @@
 ---
-import { ArrowDownToLine, ArrowLeft, ArrowUpRight, Copy } from '@lucide/astro';
+import { Compass, ArrowDownToLine, ArrowLeft, ArrowUpRight, Copy } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
 import { spinArtwork, spinArtworkAlt, spinBrandFiles, spinDiscovery, spinOrigin } from '../../lib/spin-site.mjs';
 
+import { rotations } from '../../lib/spin-rotation.mjs';
+import OwnerFeedback from '../../components/OwnerFeedback.tsx';
+import build from '../../lib/build.json';
+import { lookupPack } from '../../lib/spin-pack-links.mjs';
+const feedback = Astro.url.searchParams.get('feedback') === '1';
+const subject = lookupPack(Astro.url.searchParams.get('preset'));
+const context = [subject?.label ?? 'Spin',Astro.url.searchParams.get('display')==='slots'?'Slots':'Wheel'].join(' · ');
+const redirect = '/share/spin?'+new URLSearchParams({feedback:'1',...(subject?{preset:subject.id}:{}),...(Astro.url.searchParams.get('display')==='slots'?{display:'slots'}:{})})+'#spin-feedback';
+import gallery from '../../lib/spin-share-20261127.json';
+const cards = gallery.filter(card => /^composer-spin-(arcade|rotation|atlas)-/.test(card.id));
+const posterId = (url:string) => new URL(url).searchParams.get('preset') || 'slots';
 const campaign = '/campaign/spin/';
 const caption = `What’s for dinner? Let the wheel pick. ${spinDiscovery.href}`;
 const formats = [
-  { file: 'let-it-spin-portrait', label: 'Feed portrait', width: 1080, height: 1350 },
-  { file: 'let-it-spin-square', label: 'Square feed', width: 1080, height: 1080 },
-  { file: 'let-it-spin-story', label: 'Story', width: 1080, height: 1920 },
+  { file: 'portrait', label: 'Feed portrait', width: 1080, height: 1350 },
+  { file: 'square', label: 'Square feed', width: 1080, height: 1080 },
+  { file: 'story', label: 'Story', width: 1080, height: 1920 },
 ];
 const demo = spinOrigin + '/?example=any-choice-demo';
 ---
 
-<Base title={spinDiscovery.name} description="Play Spin or download the artwork to share it."
+<Base ownerFeedback={!feedback} title={spinDiscovery.name} description="Play Spin or download the artwork to share it."
   shareImage={spinArtwork} shareAlt={spinArtworkAlt} shareType="image/jpeg" shareWidth={1200} shareHeight={630}>
   <article class="spin-feature">
     <a class="back" href="/share"><ArrowLeft size={16} aria-hidden="true" /> Share</a>
+    {feedback && <section id="spin-feedback">
+      <h2>Feedback on {context}</h2>
+      {Astro.locals.user?.role === 50
+        ? <OwnerFeedback client:load target={{type:'page',path:'/share/spin',revision:build.commit}} label="Spin feedback" autoOpen initialNote={context+' — '} />
+        : <p><a href={'/_emdash/admin/login?'+new URLSearchParams({redirect})}>Owner sign-in</a> · <a href={'https://github.com/loftwah/app-composer/issues/new?'+new URLSearchParams({title:context})}>Suggest a change on GitHub</a></p>}
+    </section>}
     <header class="opening">
       <img src={spinArtwork} alt={spinArtworkAlt} width="1200" height="630" fetchpriority="high" />
       <div>
         <h1>Spin<span>.</span></h1>
-        <p>When everyone has an opinion and nobody wants to decide, give the wheel a spin.</p>
+        <p>Spin the wheel or pull the lever. Switch between rounds and keep the score.</p>
         <div class="feature-actions">
           <a class="button" href={spinOrigin}>Play Spin <ArrowUpRight size={18} aria-hidden="true" /></a>
+          <a href={spinOrigin + "/?explore=1"}>Explore wheels <Compass size={18} aria-hidden="true" /></a>
+          <a href={spinOrigin + "/?display=slots&play=spark"}>Play Triple spark <ArrowUpRight size={18} aria-hidden="true" /></a>
+          <a href="#local-wheels">Browse the posters</a>
           <a href={demo} id="watch">See a spin <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
       </div>
@@ -35,14 +55,14 @@ const demo = spinOrigin + '/?example=any-choice-demo';
           <h2 id="spin-social-heading">Share Spin</h2>
           <p>Pick a format, grab the caption and post it wherever you like.</p>
         </div>
-        <a class="button secondary" href={campaign + 'spin-let-it-spin-kit-20261202.zip'} download>Download post package <ArrowDownToLine size={18} aria-hidden="true" /></a>
+        <a class="button secondary" href={campaign + 'arcade/spin-arcade.zip'} download>Download post package <ArrowDownToLine size={18} aria-hidden="true" /></a>
       </div>
       <div class="social-formats">
         {formats.map(({file, label, width, height}) => (
-          <a class="social-format" href={campaign + `${file}-20261202.jpg`} download>
+          <a class="social-format" href={campaign + `arcade/${file}.jpg`} download>
             <div class="format-image">
-              <img src={campaign + `${file}-thumb-20261202.webp`} width={width} height={height}
-                alt={spinArtworkAlt} loading="lazy" decoding="async" />
+              <img src={campaign + `arcade/${file}-thumb.webp`} width={width} height={height}
+                alt="What’s for dinner? A burger, pizza and chips fly out of a spinning wheel." loading="lazy" decoding="async" />
             </div>
             <span class="format-caption"><span>{label}<small>{width} × {height}</small></span><ArrowDownToLine size={18} aria-hidden="true" /></span>
           </a>
@@ -58,8 +78,68 @@ const demo = spinOrigin + '/?example=any-choice-demo';
             <a class="button secondary" href={spinArtwork} download>Save link image <ArrowDownToLine size={16} aria-hidden="true" /></a>
           </div>
           <p class="copy-status" data-spin-copy-status role="status"></p>
-          <a href="/share/artwork/composer-spin-let-it-spin">Open the artwork in Share <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <a href="/share/artwork/composer-spin-arcade-fast-food">Open the artwork in Share <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
+      </div>
+    </section>
+
+    <section class="launch-kit" id="local-wheels">
+      <div class="kit-heading"><h2>Pick a wheel</h2><a href="/share?tag=spin">All Spin artwork ↗</a></div>
+      <div class="poster-filter">
+        <label>Find a poster<input type="search" data-poster-search placeholder="Try Sunbury or Triple spark" /></label>
+        <label>Browse posters
+          <select data-poster-filter>
+            <option value="">All {cards.length} posters</option>
+            <option value="food">Food, drinks &amp; local wheels</option>
+            <option value="travel">Travel</option>
+            <option value="slots">Slots</option>
+            {rotations.map(([id,label])=><option value={id}>{label}</option>)}
+          </select>
+        </label>
+        <button type="button" class="secondary" data-poster-reset>Show all</button>
+        <output data-poster-count></output>
+        <a data-open-group href={spinOrigin+'/?explore=1'}>Open in Spin ↗</a>
+      </div>
+      <section class="post-editor" data-post-editor hidden aria-labelledby="post-title">
+        <div>
+          <img data-post-image alt="" width="1200" height="630" />
+          <a data-post-play>Try it in Spin ↗</a>
+        </div>
+        <div>
+          <h3 id="post-title" tabindex="-1">Prepare a post</h3>
+          <label>Caption<textarea data-post-text maxlength="220" rows="2"></textarea></label>
+          <small>The Spin link follows your caption.</small>
+          <label>Image description<textarea data-post-alt maxlength="800" rows="3"></textarea></label>
+          <p>Edits stay here until you leave. Save the ZIP to keep your text and poster. In X, attach the image and add its description before you post.</p>
+          <div class="feature-actions">
+            <button type="button" class="button" data-post-save>Save post ZIP</button>
+            <a data-post-x data-astro-prefetch="false" target="_blank" rel="noopener noreferrer">Open draft in X ↗</a>
+            <a data-post-feedback>Give feedback</a>
+          </div>
+          <div role="status" data-post-status></div>
+          <details data-post-reminder hidden>
+            <summary>Remind me to review this post</summary>
+            <p>Import one reminder into your calendar. Nothing posts automatically.</p>
+            <label>Review time in <span data-post-zone></span><input type="datetime-local" data-post-time /></label>
+            <label class="include"><input type="checkbox" data-post-include /> Include my caption and image description</label>
+            <small>The reminder links to the original poster. Anyone with access to the event can read text you include.</small>
+            <button type="button" class="secondary" data-post-calendar>Download reminder (.ics)</button>
+            <div role="status" data-post-reminder-status></div>
+          </details>
+        </div>
+      </section>
+      <div class="wheel-gallery">
+        {cards.map(card => <article data-poster-group={card.id.startsWith('composer-spin-arcade-') ? 'food' : card.tags[2]}>
+          <a href={card.projectUrl}>
+            <img src={new URL(card.thumbnailUrl).pathname} loading="lazy" alt={card.alt} width="600" height="315" />
+            <strong>{card.title.split(' · ')[0]} ↗</strong>
+          </a>
+          <button type="button" class="secondary" data-prepare={posterId(card.projectUrl)}
+            data-caption={card.caption.replace(card.projectUrl,'').trim()} data-version={card.original.version}
+            data-sha={card.original.sha256}>Prepare post</button>
+          <a href={'/share/artwork/'+card.id}>Share</a>
+          <a href={new URL(card.previewUrl).pathname} download>Save image <ArrowDownToLine size={15}/></a>
+        </article>)}
       </div>
     </section>
 
@@ -85,6 +165,33 @@ const demo = spinOrigin + '/?example=any-choice-demo';
 </Base>
 
 <script>
+  import '../../browser/spin-post';
+  const filter = document.querySelector<HTMLSelectElement>('[data-poster-filter]');
+  const open = document.querySelector<HTMLAnchorElement>('[data-open-group]');
+  if (filter && open) {
+    const url = new URL(open.href);
+    const search = document.querySelector<HTMLInputElement>('[data-poster-search]')!;
+    const update = () => {
+      let total = 0;
+      const term = search.value.trim().toLowerCase();
+      document.querySelectorAll<HTMLElement>('[data-poster-group]').forEach(card => {
+        card.hidden = Boolean(filter.value && filter.value !== card.dataset.posterGroup) ||
+          !card.querySelector('strong')!.textContent!.toLowerCase().includes(term);
+        if (!card.hidden) total++;
+      });
+      document.querySelector('output[data-poster-count]')!.textContent = total ? total+' matching' : 'No posters found. Try another name.';
+      url.search = filter.value === 'slots' ? '?display=slots&play=spark' : '?explore='+(filter.value || '1');
+      open.href = url.href;
+    };
+    search.addEventListener('input',update);
+    document.querySelector('[data-poster-reset]')?.addEventListener('click',()=>{
+      search.value=filter.value='';
+      update();
+      search.focus();
+    });
+    filter.addEventListener('change',update);
+    update();
+  }
   const status = document.querySelector<HTMLElement>('[data-spin-copy-status]');
   const caption = document.querySelector('[data-spin-caption]');
   const alt = document.querySelector<HTMLButtonElement>('[data-copy-alt-text]');
@@ -104,6 +211,26 @@ const demo = spinOrigin + '/?example=any-choice-demo';
 </script>
 
 <style>
+  .post-editor:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr));gap:18px;margin:20px 0 32px}
+  .post-editor summary,.post-editor details button {cursor:pointer;min-height:44px;margin-top:10px;padding-block:10px;font-weight:700}
+  .post-editor details label {display:block;margin:12px 0}
+  .post-editor details input[type=datetime-local] {display:block;margin-top:6px;max-width:100%;width:100%;box-sizing:border-box;font:inherit;min-height:44px}
+  .post-editor details small {display:block}
+  .post-editor .include input {vertical-align:middle;width:20px;height:20px}
+  .post-editor img {width:100%;height:auto;border-radius:12px}
+  .post-editor label {display:grid;gap:4px;font-weight:700;margin-top:10px}
+  .poster-filter input,.post-editor textarea {min-width:0;width:100%;padding:9px;border:1px solid var(--color-border);border-radius:10px;font:inherit;background:transparent;color:inherit;min-height:44px}
+  .post-editor p {margin:12px 0}
+  .wheel-gallery button,.poster-filter button {min-height:44px;margin-right:10px;cursor:pointer}
+  .poster-filter {display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-block:16px}
+  .poster-filter label {display:grid;gap:6px;max-width:100%;font-weight:700}
+  .poster-filter select {width:100%;min-width:0;min-height:44px;border-radius:10px;padding:6px}
+  .poster-filter a {display:inline-flex;align-items:center;min-height:44px}
+  .wheel-gallery [hidden] {display:none}
+  .wheel-gallery {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
+  .wheel-gallery img {display:block;width:100%;height:auto;border-radius:12px}
+  .wheel-gallery strong {display:block;font-size:1.25rem;margin-top:8px}
+  .wheel-gallery a:not(:first-child) {display:inline-flex;align-items:center;gap:6px;margin-right:18px;min-height:44px}
   .spin-feature { max-width: 1150px; margin-inline: auto; }
   .back, .feature-actions a, .format-caption, .lockup-item > span + span, .promotion a { display: inline-flex; align-items: center; gap: 6px; }
   .back { min-height: 44px; margin-bottom: 14px; }

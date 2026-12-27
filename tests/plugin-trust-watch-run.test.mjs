@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { pluginTrustSnapshot } from "../src/lib/plugin-trust-contract.ts";
+import { workerDiscovery } from "../src/lib/plugin-trust-discovery.ts";
+import { evaluatePlugin, pluginTrustSnapshot } from "../src/lib/plugin-trust-contract.ts";
 import { refreshPluginTrust } from "../src/lib/plugin-trust-refresh.ts";
 import {
   openReviews,
@@ -34,6 +35,7 @@ export function discoveryFor(snapshot, { version = null, failSlug = null } = {})
         handle: p.handle,
         cid: p.profileCid,
         uri: p.profileUri,
+        labels: p.profileLabels,
         profile: {
           name: p.name,
           license: p.license,
@@ -264,4 +266,105 @@ test("the view exposes availability, state and open reviews", async () => {
   assert.deepEqual(off.reviews, []);
   const unavailable = await watchView(undefined);
   assert.equal(unavailable.available, false);
+});
+
+// Route both requests into a fixture and retain only an in-memory watch.
+const listing = committed.packages[0];
+const withdrawn = {
+  ...listing.profileLabels[0],
+  val: "listing-withdrawn",
+  cts: "2026-11-07T14:00:00.000Z",
+};
+const restored = { ...withdrawn, neg: true, cts: "2026-11-07T15:00:00.000Z" };
+function withListing(labels) {
+  const source = discoveryFor(committed);
+  return workerDiscovery(async (input) => {
+    const url = new URL(input);
+    const params = Object.fromEntries(url.searchParams);
+    if (url.pathname.endsWith(".getPackage")) {
+      const pkg = await source.getPackage(params);
+      if (pkg.slug === listing.slug) pkg.labels = labels;
+      return Response.json(pkg);
+    }
+    assert.ok(url.pathname.endsWith(".getLatestRelease"));
+    return Response.json(await source.getLatestRelease(params));
+  });
+}
+
+test("a listing-only withdrawal reaches the watch once, a newer reversal wins in either order", async () => {
+  const { db } = database();
+  const now = new Date("2026-11-08T00:00:00Z");
+  await setWatchEnabled(db, true, now);
+  const run = (labels) =>
+    runPluginTrustWatch(db, {
+      committed,
+      now,
+      force: true,
+      discovery: withListing(labels),
+    });
+  const raised = await run([withdrawn, withdrawn]);
+  assert.deepEqual(raised, { state: "ok", reviews: 1 });
+  const [item] = await openReviews(db);
+  assert.equal(item.code, "PROFILE_WITHDRAWN");
+  assert.equal(item.severity, "block");
+  const check = async (active) => {
+    const { snapshot } = await readWatch(db);
+    const p = snapshot.packages[0];
+    assert.equal(p.releaseCid, listing.releaseCid);
+    assert.deepEqual(p.labels, listing.labels);
+    assert.deepEqual(p.inspection, listing.inspection);
+    assert.equal(
+      evaluatePlugin(p, snapshot, now).reasons.some(
+        (r) => r.code === "PROFILE_WITHDRAWN",
+      ),
+      active,
+    );
+  };
+  await check(true);
+  assert.equal((await run([withdrawn])).reviews, 0);
+  assert.equal((await run([restored, withdrawn])).reviews, 0);
+  await check(false);
+  assert.equal((await run([withdrawn, restored])).reviews, 0);
+  assert.equal((await openReviews(db)).length, 1);
+  await resolveReview(db, item.key, now);
+  assert.equal((await run([restored, withdrawn])).reviews, 0);
+  assert.equal(
+    (await run([{ ...withdrawn, cts: "2026-11-07T16:00:00.000Z" }])).reviews,
+    1,
+  );
+  assert.equal((await openReviews(db))[0].key, item.key);
+  await check(true);
+  assert.equal((await run([])).reviews, 0);
+  await check(false);
+});
+
+test("missing or unbound package labels cannot replace the last good watch snapshot", async () => {
+  const { db } = database();
+  const now = new Date("2026-11-08T00:00:00Z");
+  await setWatchEnabled(db, true, now);
+  const run = (labels) =>
+    runPluginTrustWatch(db, {
+      committed,
+      now,
+      force: true,
+      discovery: withListing(labels),
+    });
+  assert.equal((await run([withdrawn])).state, "ok");
+  const last = (await readWatch(db)).snapshot;
+  for (const invalid of [
+    undefined,
+    null,
+    "bad",
+    [{}],
+    Array(31).fill(withdrawn),
+    [{ ...withdrawn, uri: listing.releaseUri }],
+    [{ ...withdrawn, cid: listing.releaseCid }],
+    [{ ...withdrawn, src: "did:web:fictional.invalid" }],
+    [withdrawn, { ...withdrawn, neg: true }],
+  ]) {
+    await run(invalid);
+    const after = await readWatch(db);
+    assert.equal(after.error, "partial-observation");
+    assert.deepEqual(after.snapshot, last);
+  }
 });

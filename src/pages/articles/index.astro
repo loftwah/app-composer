@@ -25,8 +25,24 @@ interface ArticleSummary {
   cover: string;
 }
 
+import { advocate } from "../../lib/developer-advocate.mjs";
+
+import { interview } from "../../lib/raz-interview.mjs";
+import { bodyboarding } from "../../lib/bodyboarding.mjs";
+import { tekz } from "../../lib/tekz.mjs";
+import { pottery, greeting, offlinePaper, postcard } from "../../lib/build-articles";
+import { portStudy } from "../../lib/port-study";
 const articles = [
   { frontmatter: voiceAgent as ArticleSummary, href: "/articles/i-gave-my-ai-voice-a-job" },
+  { frontmatter: pottery, href: "/articles/first-build-brief" },
+  { frontmatter: greeting, href: "/articles/agent-and-app" },
+  { frontmatter: offlinePaper, href: "/articles/paperwork-offline" },
+  { frontmatter: postcard, href: "/articles/one-postcard-two-apps" },
+  { frontmatter: portStudy, href: "/articles/port-fleet" },
+  { frontmatter: tekz, href: tekz.path },
+  { frontmatter: bodyboarding, href: bodyboarding.path },
+  { frontmatter: interview, href: interview.path },
+  { frontmatter: advocate, href: advocate.path },
   {
     frontmatter: {
       title: "Your CI pipeline is part of your production infrastructure",
@@ -118,6 +134,7 @@ const articles = [
       input.value = query;
       render(query);
     };
+    input.addEventListener("input", () => render(input.value));
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       search(input.value);

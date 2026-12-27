@@ -1,0 +1,12 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { readCfOutput } from "./cf-output.mjs";
+
+const mode = process.env.CLOUDFLARE_ENV || "production";
+if (!["production", "preview"].includes(mode))
+  throw Error("Unsupported build mode");
+const cfg = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
+const env = { ...process.env };
+delete env.CLOUDFLARE_ENV;
+execFileSync("cf", ["build", "--mode", mode], { stdio: "inherit", env });
+readCfOutput(process.cwd(), cfg, mode);

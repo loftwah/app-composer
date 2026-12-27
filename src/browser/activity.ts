@@ -1,3 +1,4 @@
+import { playActivity } from "./activity-audio";
 // Progressive enhancement only. The native GET tabs, no-script forms and
 // daily-value tables remain the complete public report without this file.
 // One selected-day cursor powers mouse, tap and keyboard inspection.
@@ -105,7 +106,12 @@ if (root) {
     const next = panel.querySelector<HTMLButtonElement>('[data-step="1"]');
     if (!range || !date || !value || !state || !rows.length) continue;
 
-    const inspect = (candidate: number, syncUrl = true) => {
+    const mixDate = root.querySelector("[data-mix-date]");
+    const split = [...root.querySelectorAll<HTMLElement>("[data-mix-count]")].map(element => ({
+      element, values: JSON.parse(element.dataset.mixCount ?? "[]") as string[],
+    }));
+    const inspect = (candidate: number, playback = false) => {
+      if (!playback) stopAudio?.();
       const index = Math.max(0, Math.min(rows.length - 1, candidate));
       const point = points[index];
       if (!point) return;
@@ -124,10 +130,25 @@ if (root) {
         );
       if (previous) previous.disabled = index === 0;
       if (next) next.disabled = index === rows.length - 1;
-      if (syncUrl && !panel.hidden)
+      if (mixDate) mixDate.textContent = point.dataset.short ?? "";
+      for (const {element, values} of split) element.textContent = values[index];
+      if (!panel.hidden)
         url(panel.dataset.metric ?? "", point.dataset.dayDate);
     };
 
+    const listen = root.querySelector<HTMLButtonElement>("[data-listen]");
+    const stopAudio = listen && typeof AudioContext !== "undefined"
+      ? playActivity(listen, points.map(p => p.dataset.count ? Number(p.dataset.count) : null),
+        index => inspect(index, true))
+      : undefined;
+    root.querySelector<HTMLElement>("[data-peak]")?.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const peak = points.findIndex(p => p.dataset.dayDate === (event.currentTarget as HTMLElement).dataset.peak);
+      if (peak < 0) return;
+      event.preventDefault();
+      inspect(peak);
+      range.focus();
+    });
     range.addEventListener("input", () => inspect(range.valueAsNumber));
     previous?.addEventListener("click", () =>
       inspect(Number(range.value) - 1),

@@ -1,0 +1,52 @@
+{
+  "source": "a77c91430d4c37a0415c7af1d0a5fe65b7bf63d0",
+  "generatedAt": "2026-12-20T05:58:48.944Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 3,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 3
+  },
+  "suites": [
+    {
+      "id": "SCOUT-04",
+      "name": "Can Maestro check this page without sharing a screenshot?",
+      "status": "pass",
+      "durationMs": 1,
+      "checks": [
+        {
+          "id": "local",
+          "name": "Match the guide, tool revision and two local checks",
+          "status": "pass",
+          "detail": "The local run took 3.11 seconds. A separate warning concerned links in a closed menu.",
+          "module": "scout-04"
+        },
+        {
+          "id": "bindings",
+          "name": "Compare the five live connections with the recorded project configuration",
+          "status": "pass",
+          "detail": "All five connections served Guestbook or Showcase. None reached Scout.",
+          "module": "scout-04"
+        },
+        {
+          "id": "usage",
+          "name": "Distinguish the public health response from a hosted scan",
+          "status": "pass",
+          "detail": "No scan ran in Cloudflare. Browser usage and retained report bytes were both zero.",
+          "module": "scout-04"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "SCOUT-04",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "Waiting for the first replay of the deployment evidence."
+    }
+  }
+}

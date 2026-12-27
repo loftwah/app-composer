@@ -135,7 +135,7 @@ def launch(args):
                        GIT_COMMITTER_NAME="Benchmark", GIT_COMMITTER_EMAIL="benchmark@example.invalid",
                        GIT_AUTHOR_DATE="2026-12-05T00:00:00Z", GIT_COMMITTER_DATE="2026-12-05T00:00:00Z")
         for command in (["init", "-q"], ["add", "-f", "."], ["commit", "-qm", "Trial baseline"]):
-            run(["git", "-c", "core.hooksPath=/dev/null", *command], cwd=workspace, env=git_env)
+            run(["git", "-c", "core.hooksPath=/dev/null", "-c", "core.compression=1", *command], cwd=workspace, env=git_env)
         sources = set(git(args.repos / task["repo"], "ls-tree", "-rz", "--name-only", case["source"]).decode().strip("\0").split("\0"))
         tracked = set(git(workspace, "ls-files", "-z").decode().strip("\0").split("\0"))
         if (sources ^ tracked) - retained.keys():

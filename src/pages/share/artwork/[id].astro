@@ -23,7 +23,11 @@ const title = artwork?.title ?? (result.status === 404 ? 'Artwork unavailable' :
 const canonical = artwork ? publicPageCanonical(`/share/artwork/${artwork.assetId}`).href : undefined;
 const filters = artworkBrowseParams(Astro.url.searchParams);
 const fromDiscovery = filters.has('from');
-const browseHref = '/share' + (filters.size ? `?${filters}` : '') + (artwork ? `#artwork-${artwork.assetId}` : '');
+const browseParams = new URLSearchParams(filters);
+if (artwork) browseParams.set('locate', artwork.assetId);
+const browseHref = '/share' + (browseParams.size ? `?${browseParams}` : '') + (artwork ? `#artwork-${artwork.assetId}` : '');
+const returnToDiscovery = fromDiscovery && !filters.has('related');
+const returnHref = returnToDiscovery ? '/discover#from-share' : browseHref;
 const feedbackRevision = artwork && Astro.locals.user?.role === 50 ? await artworkRevision(artwork) : null;
 const questionsByTag: Record<string, MaestroBrandQuestion> = {
   avatars: 'avatar',
@@ -44,13 +48,13 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
   shareImage={artwork?.previewUrl} shareType={shareType} shareAlt={artwork?.alt}
   shareWidth={null} shareHeight={null}>
   <nav class="artwork-nav" aria-label="Share">
-    {fromDiscovery && !filters.has('related') ? (
-      <a href="/discover#from-share"><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>
-    ) : <a href={browseHref}><ArrowLeft size={16} aria-hidden="true" /> Browse artwork</a>}
+    {returnToDiscovery ? (
+      <a href={returnHref}><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>
+    ) : <a href={returnHref}><ArrowLeft size={16} aria-hidden="true" /> Browse artwork</a>}
   </nav>
   {artwork ? (
     <ShareArtworkDetail artwork={artwork} signedIn={Boolean(Astro.locals.user)} tags={tags}
-      browseQuery={filters.toString()} fromDiscovery={fromDiscovery}>
+      browseQuery={filters.toString()} fromDiscovery={fromDiscovery} returnHref={returnHref}>
       <Fragment slot="owner-feedback">
         {feedbackRevision && <OwnerFeedback client:load target={{type:"artwork",id:artwork.assetId,revision:feedbackRevision}}
           label="Give feedback on this artwork" openAt="owner-artwork-feedback" />}

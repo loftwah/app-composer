@@ -9,6 +9,7 @@ export const regions = {
 };
 export const categories = {
   adoption: 'Small business and adoption', consulting: 'Consulting and procurement',
+  challenge: 'Hackathons and challenges', community: 'Community programmes',
   funding: 'Funding and startup support', meetup: 'Meetups and events',
 };
 export const statuses = {
@@ -23,6 +24,7 @@ const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Australia/Melbourne'
 export function opportunityStatus(record: Opportunity, now: number): keyof typeof statuses {
   if (record.endsAt && Date.parse(record.endsAt) <= now) return 'past';
   if (record.closesAt && Date.parse(record.closesAt) <= now) return 'closed';
+  if (record.lastDay && today.format(now) > record.lastDay) return 'closed';
   return record.status as keyof typeof statuses;
 }
 
@@ -75,6 +77,12 @@ export function opportunityFeedScope(input: URLSearchParams) {
 }
 
 const actionable = new Set(['open', 'ongoing', 'upcoming']);
+export function participationGuide(record: Opportunity, now: number) {
+  if (!record.proof || staleOpportunity(record, now) || !actionable.has(opportunityStatus(record, now))) return null;
+  const { required, evidence, missing, experiment, next } = record.proof;
+  return { required, evidence, missing, experiment, next };
+}
+
 export function opportunityNextDate(record: Opportunity, now: number) {
   return opportunityCalendarDates(record, now).sort((a, b) => Date.parse(a.date) - Date.parse(b.date))[0] ?? null;
 }
@@ -88,15 +96,16 @@ export function filterOpportunities(params: URLSearchParams, now: number) {
   const sort = sortParam === 'date' || sortParam === 'verified' || sortParam === 'deadline' ? sortParam : 'local';
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const rank = Object.keys(regions);
+  const deadline = (item: Opportunity) => opportunityStatus(item, now) === 'open'
+    ? item.closesAt ?? item.lastDay ?? '9999' : '9999';
   const matches = entries.filter(record => {
     if (show === 'current' && region !== 'watch' && !actionable.has(opportunityStatus(record, now))) return false;
     if ((region && record.region !== region) || (category && record.category !== category)) return false;
-    const search = [record.title, record.organiser, record.location, record.summary, record.eligibility].join(' ').toLowerCase();
+    const search = [record.title, record.organiser, record.location, record.summary, record.eligibility, record.terms, ...Object.values(record.proof ?? {})].join(' ').toLowerCase();
     return words.every(word => search.includes(word));
   }).sort((a, b) => {
     const eventOrder = (a.startsAt ?? '9999').localeCompare(b.startsAt ?? '9999');
-    const deadlineOrder = (a.closesAt && opportunityStatus(a, now) === 'open' ? a.closesAt : '9999')
-      .localeCompare(b.closesAt && opportunityStatus(b, now) === 'open' ? b.closesAt : '9999');
+    const deadlineOrder = deadline(a).localeCompare(deadline(b));
     const verifiedOrder = b.verifiedOn.localeCompare(a.verifiedOn);
     return (sort === 'date' ? eventOrder : sort === 'verified' ? verifiedOrder : sort === 'deadline' ? deadlineOrder : 0) ||
       rank.indexOf(a.region) - rank.indexOf(b.region) || verifiedOrder || a.title.localeCompare(b.title);

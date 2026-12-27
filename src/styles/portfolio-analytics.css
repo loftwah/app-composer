@@ -305,3 +305,36 @@
 .studio-outcome-metrics { padding: 0; margin: 12px 0 0; list-style: none; }
 .studio-outcome-metrics > li { padding: 10px 0; border-top: 1px solid var(--pf-line); }
 .studio-outcome-metrics > li > p { margin: 4px 0 0; }
+
+.portfolio-focus, .portfolio-more {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-bottom: 16px;
+}
+.portfolio-focus p, .portfolio-more small {
+  font-size: .82rem;
+  line-height: 1.4;
+  margin: 0;
+  color: var(--pf-muted);
+}
+.portfolio-more { padding-left: 96px; }
+.portfolio-overview-list .portfolio-more a {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 9px;
+  padding: 10px 0;
+  min-height: 44px;
+  font-size: .85rem;
+  color: var(--color-foreground);
+  font-weight: 500;
+  border-bottom: 2px solid var(--pf-line);
+}
+.portfolio-more a:hover { border-color: var(--color-accent); }
+.portfolio-more strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+@media(max-width: 760px) {
+  .portfolio-more { padding-left: 0; display: grid; gap: 0; }
+  .portfolio-more strong { margin-left: auto; }
+}

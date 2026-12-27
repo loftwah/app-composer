@@ -1,0 +1,61 @@
+{
+  "source": "1f5dc7d287accd2275b8672fd87af97687337026",
+  "generatedAt": "2026-12-20T04:27:20.047Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 4,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 4
+  },
+  "suites": [
+    {
+      "id": "DELIVERY-CAPACITY-01",
+      "name": "Can the release check catch a lost draft?",
+      "status": "pass",
+      "durationMs": 0,
+      "checks": [
+        {
+          "id": "raw",
+          "name": "Adding every event counts retries twice",
+          "status": "pass",
+          "detail": "3/5 matched the expected totals. Observed 120, 120, 120, 0, 240.",
+          "module": "delivery-capacity-01"
+        },
+        {
+          "id": "global",
+          "name": "Using event IDs alone drops work from a second tenant",
+          "status": "pass",
+          "detail": "3/5 matched the expected totals. Observed 60, 120, 60, 0, 120.",
+          "module": "delivery-capacity-01"
+        },
+        {
+          "id": "scoped",
+          "name": "Each tenant keeps one copy of each event",
+          "status": "pass",
+          "detail": "5/5 matched the expected totals. Observed 60, 120, 120, 0, 180.",
+          "module": "delivery-capacity-01"
+        },
+        {
+          "id": "paired-review",
+          "name": "The recorded comparison distinguishes both historical builds",
+          "status": "pass",
+          "detail": "The original check accepted both builds. The added checks rejected the build with the lost draft and missing keyboard cue.",
+          "module": "delivery-capacity-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "DELIVERY-CAPACITY-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "recorded",
+      "file": "benchmarks/results/delivery-capacity-01.json",
+      "source": "1f5dc7d287accd2275b8672fd87af97687337026",
+      "recordedAt": "2026-12-20T04:27:03.156Z"
+    }
+  }
+}

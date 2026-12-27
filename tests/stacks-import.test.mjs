@@ -2,6 +2,7 @@
 // honest about what it does not contain. These tests run the real SQLite shim so
 // the round trip exercises the same constraints the deployed instance does.
 import test from 'node:test';
+import {decodeStackReply} from '../src/plugins/stacks/protocol.ts';
 import assert from 'node:assert/strict';
 import {
   normaliseStack, workspaceForUser, createStack, saveStack, listStacks, listPublications,
@@ -109,4 +110,40 @@ test('a tampered or foreign import file is refused before anything is written', 
   } finally {
     db.cleanup();
   }
+});
+
+test('recorded source and capability changes fail before creating a draft', async () => {
+  const db = sqliteD1();
+  try {
+    const space = await workspaceForUser(db, alice);
+    const draft = document([app('guestbook')]);
+    const fresh = exportStack({slug:'trail', revision:1, draft});
+    const decoded = decodeStackReply('export', {ok:true, export:fresh}).export;
+    assert.deepEqual(decoded.sources, fresh.sources);
+    assert.equal(describeImport(decoded).sourceStatus, 'matched');
+    assert.match(fresh.sources[0].source.commit, /^[a-f0-9]{40}$/);
+    for (const change of [
+      row => row.source.commit = '0'.repeat(40),
+      row => row.source.repository = 'other/repo',
+      row => row.source.manifestDigest = 'other',
+      row => row.capabilities.push('new-grant'),
+      row => row.instance += '-other',
+      row => row.source = null,
+    ]) {
+      const copy = structuredClone(fresh);
+      change(copy.sources[0]);
+      await assert.rejects(importStack(db,space.id,copy), /capabilities have changed/);
+    }
+    assert.equal((await listStacks(db,space.id)).length,0);
+    delete fresh.sources;
+    assert.equal(describeImport(fresh).sourceStatus,'legacy');
+    assert.equal((await importStack(db,space.id,fresh)).status,'draft');
+  } finally { db.cleanup(); }
+});
+
+test('separate Guestbook resources cannot use the same generic operator',async()=>{
+  const {activateStack}=await import('../src/lib/stack-activation.mjs');
+  const separate=document([app('guestbook'),{...app('guestbook'),id:'guestbook-instance-0002'}]);
+  const unexpected=()=>assert.fail('no credential, guard or operator call');
+  await assert.rejects(activateStack(separate,{credential:unexpected,beforeWrite:unexpected,request:unexpected}),/separate resource/);
 });

@@ -208,6 +208,18 @@ export function validateReceipt(receipt, { source = "receipt" } = {}) {
     throw new Error(`${where} receipt does not record the verified live revision`);
   }
 
+  const { firstEditAt, firstEditToGuardStartMs: lead, firstEditToLiveIdentityMs: elapsed } = receipt.notes;
+  let editToLiveMs = null;
+  if (elapsed !== undefined) {
+    const before = Date.parse(startedAt) - Date.parse(assertIso(firstEditAt, "first edit", where));
+    if (!["passed", "over-budget"].includes(status) || before < 0 ||
+        !Number.isSafeInteger(elapsed) || (lead !== undefined && (!Number.isSafeInteger(lead) || Math.abs(lead - before) > 1)) ||
+        elapsed < 0 || Math.abs(before + receipt.totalMs - elapsed) > (lead === undefined ? 10 : 1)) {
+      throw new Error(`${where} inconsistent first edit timing`);
+    }
+    editToLiveMs = elapsed;
+  }
+
   const coverage = receipt.notes.coverage ?? receipt.coverage;
   assertText(coverage, "coverage", where);
   if (
@@ -270,6 +282,7 @@ export function validateReceipt(receipt, { source = "receipt" } = {}) {
     startedAt,
     endedAt,
     totalMs: receipt.totalMs,
+    editToLiveMs,
     status,
     targetMs: receipt.targetMs,
     limitMs: receipt.limitMs,
@@ -392,7 +405,7 @@ function compareEntries(left, right) {
  * Group safe receipt summaries by repository and release path.
  * @param {ReturnType<typeof validateReceipt>[]} entries
  */
-export function buildReport(entries) {
+export function buildReport(entries, last = Infinity) {
   if (!Array.isArray(entries) || entries.length === 0) {
     throw new Error("report needs at least one validated receipt");
   }
@@ -416,15 +429,26 @@ export function buildReport(entries) {
 
   const report = {
     schema: REPORT_SCHEMA,
-    runs: entries.length,
+    runs: 0,
     groups: [],
   };
   for (const groupEntries of groups.values()) {
-    const history = groupEntries.slice().sort(compareEntries);
+    const history = groupEntries.slice().sort(compareEntries).slice(-last);
+    report.runs += history.length;
     const latest = history[history.length - 1];
     const statuses = { passed: 0, "over-budget": 0, failed: 0, incomplete: 0 };
     for (const entry of history) statuses[entry.status] += 1;
+    const durations = history.map(entry => entry.editToLiveMs).filter(Number.isFinite).sort((a,b) => a-b);
+    const percentile = p => durations[Math.ceil(p * durations.length) - 1] ?? null;
     report.groups.push({
+      editToLive: {
+        measured: durations.length,
+        unknown: history.length - durations.length,
+        underTwoMinutes: durations.filter(ms => ms < COMPOSER_LIMIT_MS).length,
+        underFiveMinutes: durations.filter(ms => ms < LIMIT_MS).length,
+        p50Ms: percentile(0.5),
+        p90Ms: percentile(0.9),
+      },
       repo: latest.repo,
       releasePath: latest.releasePath,
       runs: history.length,
@@ -458,8 +482,13 @@ export function renderTable(report) {
     "REPOSITORY",
     "RELEASE PATH",
     "RUNS",
-    "STATUS",
-    "TOTAL",
+    "GUARD",
+    "GUARD TIME",
+    "EDIT TO LIVE",
+    "<2m",
+    "<5m",
+    "P50",
+    "P90",
     "SLOWEST STAGE",
     "COVERAGE",
     "TARGET/LIMIT",
@@ -470,6 +499,10 @@ export function renderTable(report) {
     String(group.runs),
     group.status,
     seconds(group.totalMs),
+    group.latest.editToLiveMs == null ? "unknown" : seconds(group.latest.editToLiveMs),
+    ...[group.editToLive.underTwoMinutes, group.editToLive.underFiveMinutes].map(n =>
+      group.editToLive.measured ? n + "/" + group.editToLive.measured : "unknown"),
+    ...[group.editToLive.p50Ms, group.editToLive.p90Ms].map(ms => ms == null ? "unknown" : seconds(ms)),
     `${group.slowestStage.name} ${seconds(group.slowestStage.durationMs)}`,
     `${group.coveragePct.toFixed(2)}%`,
     `${seconds(group.targetMs)} / ${seconds(group.limitMs)}`,
@@ -484,6 +517,7 @@ export function renderTable(report) {
     line(widths.map((width) => "-".repeat(width))),
     ...rows.map(line),
     "",
+    "Edit to live ends at verified production identity. Counts and percentiles include only measured runs. Check the affected flow separately.",
     "Over-budget is a recording of a timing SLO breach, not a deployment failure.",
     "This report omits deploy targets, failure text and private notes; read those only in the receipt's own repository.",
   ].join("\n");
@@ -496,6 +530,7 @@ const USAGE = `Benchmarks Studio release-timing report
 
   --dir   compare finished receipt-*.json files and report any unfinished rows
   --pack  read a release-timing-pack/v1 file, or one release-timing/v1 receipt
+  --last N  show the latest N finished runs per repository and release path
   --json  print the deterministic comparison report instead of a table
 
 Exit codes: 0 for a valid report, 1 for an invalid receipt or pack, 2 for usage.`;
@@ -506,6 +541,11 @@ export function parseArgs(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--json") options.json = true;
+    else if (arg === "--last") {
+      const value = argv[++index];
+      if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) throw new Error("--last needs a positive integer");
+      options.last = Number(value);
+    }
     else if (arg === "--help" || arg === "-h") options.help = true;
     else if (arg === "--pack" || arg === "--dir") {
       const value = argv[index + 1];
@@ -544,7 +584,7 @@ export function main(argv = process.argv.slice(2), io = console) {
     const entries = options.pack ? loadPack(options.pack) :
       loadReceiptDirectory(options.dir, { onUnfinished: () => { unfinished++; } });
     if (unfinished) io.error(`release-timing report: skipped ${unfinished} unfinished ${unfinished === 1 ? "receipt" : "receipts"}`);
-    const report = buildReport(entries);
+    const report = buildReport(entries, options.last);
     io.log(options.json ? JSON.stringify(report, null, 2) : renderTable(report));
     return 0;
   } catch (error) {

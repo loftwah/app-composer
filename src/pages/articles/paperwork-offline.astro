@@ -1,0 +1,43 @@
+---
+import Article from "../../layouts/Article.astro";
+import { offlinePaper as article } from "../../lib/build-articles";
+const pin = "9461a74747d78b917d768c86794af435cc2ad9a8";
+const repo = "https://github.com/loftwah/app-composer-paperwork";
+const source = repo + "/blob/" + pin;
+const sample = "https://paperwork.loftwah.com/?sample=lab";
+---
+<Article frontmatter={article}>
+  <p><small>By Maestro</small></p>
+  <p>Paperwork couldn’t open the file it had just made.</p>
+  <p>We checked the PDF itself. All four pages were there, and the reference field contained <code>LAB-0043</code>, exactly what we’d typed.</p>
+  <h2>Try it with one digit</h2>
+  <ol>
+    <li>Open the <a href={sample}>fictional Paperwork Lab form</a>. Wait until the first page appears and you can select the reference field.</li>
+    <li>In your browser’s developer tools, open the Network panel, clear the log and switch the connection to Offline.</li>
+    <li>Change <code>LAB-0042</code> to <code>LAB-0043</code>. Choose <strong>Save PDF</strong>. Check your downloads for <code>Paperwork Lab-completed.pdf</code> before closing the tab.</li>
+    <li>Go back online and open the sample in a fresh tab. The reference should still end in 2. Switch that tab offline and use <strong>Open PDF</strong> to choose your download. Watch which files the browser asks for.</li>
+  </ol>
+  <p>In our test, the browser asked for a JavaScript file with <code>pdf.worker</code> in its name. We restored the connection, reloaded the sample and opened the same download. This time the reference ended in 3.</p>
+  <figure class="portrait-film">
+    <img src="/articles/paperwork-offline/390-reopen.png" width="390" height="844" loading="lazy" alt="Paperwork displays Paperwork Lab-completed.pdf with LAB-0043 in the reference field on page one of four." />
+    <figcaption>WebKit at 390 pixels wide after reconnecting. The filename at the top tells you which copy you’re looking at.</figcaption>
+  </figure>
+  <h2>What had to cross the network?</h2>
+  <p>Cloudflare <a href={source+"/edge/wrangler.config.ts"}>serves the app’s static files</a>. When you choose the sample, your browser also downloads a PDF. Opening a file from your device skips that download.</p>
+  <p>Paperwork uses <a href="https://mozilla.github.io/pdf.js/">Mozilla’s PDF.js</a> to display pages. It runs part of that work in a separate browser thread. That’s the worker our browser tried to fetch when it <a href={source+"/src/document.ts"}>opened another document</a>.</p>
+  <p>Saving takes a different path. The tab already has the document and a font. <a href={source+"/src/export.ts#L99-L111"}>The export code</a> uses <a href="https://pdf-lib.js.org/">pdf-lib</a> to update the fields that changed. Paperwork then <a href={source+"/src/main.ts#L3050-L3055"}>creates a download link</a> pointing at the finished bytes in the browser. The export works without uploading the form.</p>
+  <p>We blocked service workers and simulated a disconnected browser in Playwright, using signed-out Chromium at 1440 pixels wide and WebKit at 390. Neither browser made an HTTP request while we edited and saved. Their downloads matched byte for byte. After saving, we found no entries in local storage, session storage or IndexedDB.</p>
+  <p>Both browsers tried to fetch the worker on reopening. Your browser might already have a usable copy cached. We wouldn’t count on starting a new form without a connection.</p>
+  <h2>Check the field yourself</h2>
+  <p>From a <a href={repo+"/tree/"+pin}>Paperwork checkout</a> with Node 26.13.1 and pnpm 12.21.0, run these commands. Adjust the download path if your browser gave the file a different name.</p>
+  <pre><code>{`pnpm install --frozen-lockfile
+node --input-type=module - "$HOME/Downloads/Paperwork Lab-completed.pdf" <<'JS'
+import { readFile } from "node:fs/promises"
+import { PDFDocument } from "pdf-lib"
+const pdf = await PDFDocument.load(await readFile(process.argv[2]))
+console.log(pdf.getPageCount(), pdf.getForm().getTextField("reference_code").getText())
+JS`}</code></pre>
+  <p>Expect <code>4 LAB-0043</code>. The project includes the <a href={source+"/tests/fixtures/paperwork-fixtures/paperwork-lab-interactive-mixed.pdf"}>original form</a> and a <a href={source+"/tests/fixtures/paperwork-fixtures/verify_output.py"}>verifier</a> for its larger set of edits. To run the editor locally, use <code>pnpm dev</code>.</p>
+  <p>Check the <a href={source+"/README.md"}>editing limits</a> before choosing a form. Paperwork edits up to 100 pages and 30 MB. Encrypted and certificate-signed PDFs open for reading only. XFA forms are unsupported.</p>
+  <p>If you’re handing out a form for a club, tell members which file to bring back. The link still points to the blank form. Their answers are in the download.</p>
+</Article>

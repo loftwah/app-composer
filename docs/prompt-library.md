@@ -20,6 +20,21 @@ From a Composer checkout, prepare the same prompt body for your agent:
 node scripts/prepare-release-promotion.mjs < src/data/release-promotion-maestro.json
 ```
 
+## Check an existing app in Init
+
+Open [Keep your app working](https://composer.loftwah.com/init#maintenance-field).
+Choose app health, a live change, dependencies, accessibility or costs.
+For a live change, describe the behaviour you expect. For a cost review, name
+the charge and the periods to compare. Leave out invoices and credentials.
+
+Use **Copy just this task** and paste the request into the agent chat for your
+existing project. It asks for a single read-only check. **Draft fixes in chat**
+asks for a proposal you can review before authorising changes.
+
+The one-time request includes the draft title and your notes for that task.
+The saved spec and full handoff keep the task ID, revision and scope without
+the notes. Copying starts no work and creates no schedule.
+
 ## Maintenance tasks
 
 The library includes the project health pass and all 22 maintenance playbook

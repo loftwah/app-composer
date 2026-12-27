@@ -107,22 +107,29 @@ export function appSignalSelection(app: string, value: string | null) {
     : { metric: "app_opens" as SignalKey, unsupported: value ? requested : null };
 }
 export const count = (value: number) => value.toLocaleString("en-AU");
+const shortDate = { day: "numeric", month: "short", timeZone: "UTC" } as const;
+let shortFormat: Intl.DateTimeFormat | undefined;
+let yearFormat: Intl.DateTimeFormat | undefined;
+let longFormat: Intl.DateTimeFormat | undefined;
+
 export function dateLabel(value: string, year = false) {
-  return new Date(value + "T00:00:00Z").toLocaleDateString("en-AU", {
-    day: "numeric",
-    month: "short",
-    ...(year ? { year: "numeric" } : {}),
-    timeZone: "UTC",
-  });
+  const date = new Date(value + "T00:00:00Z");
+  // Intl.DateTimeFormat.format throws on invalid dates. Keep the existing label.
+  if (Number.isNaN(date.getTime())) return date.toString();
+  const format = year
+    ? (yearFormat ??= new Intl.DateTimeFormat("en-AU", { ...shortDate, year: "numeric" }))
+    : (shortFormat ??= new Intl.DateTimeFormat("en-AU", shortDate));
+  return format.format(date);
 }
 export function longDateLabel(value: string) {
-  return new Date(value + "T00:00:00Z").toLocaleDateString("en-AU", {
+  const date = new Date(value + "T00:00:00Z");
+  if (Number.isNaN(date.getTime())) return date.toString();
+  longFormat ??= new Intl.DateTimeFormat("en-AU", {
+    ...shortDate,
     weekday: "short",
-    day: "numeric",
-    month: "short",
     year: "numeric",
-    timeZone: "UTC",
   });
+  return longFormat.format(date);
 }
 
 const utcDay = (value: string) =>

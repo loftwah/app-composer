@@ -1,0 +1,41 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "MOTION-EDIT-01",
+  "name": "Did the edit change anything else?",
+  "description": "Review the measurements from two 22-second cuts of an event draft demo. Check the opening title, the delayed reveal, the original sound and the recovered files. The replay checks the record without loading the private films.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "motion-edit-01",
+      "id": "inputs"
+    },
+    {
+      "module": "motion-edit-01",
+      "id": "edit"
+    },
+    {
+      "module": "motion-edit-01",
+      "id": "restore"
+    },
+    {
+      "module": "motion-edit-01",
+      "id": "controls"
+    }
+  ],
+  "evidence": {
+    "status": "recorded",
+    "file": "benchmarks/results/motion-edit-01.json",
+    "source": "1062755a1a426eb2c8e4e0bc3d7677205e4be81d",
+    "recordedAt": "2026-12-26T02:04:39.075Z"
+  },
+  "limits": [
+    "One matched pair in HyperFrames 0.10.70. No hosted inference, human preference study or comparison between engines.",
+    "The local check uses measurements and digests. It cannot render the private sources or judge the film."
+  ]
+}

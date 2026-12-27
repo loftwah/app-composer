@@ -44,7 +44,10 @@
     }
   ],
   "source": "https://github.com/loftwah/app-composer/blob/main/scripts/recipes/event-trays.mjs",
-  "fixture": "https://maestro.loftwah.com/depot-academy/linkarooie#ci",
+  "fixture": "https://github.com/loftwah/depot-educator-lab/releases/download/academy-release-20261208/linkarooie-academy-20261208.html",
+  "fixtureFragment": "#ci",
+  "fixtureSha256": "a5240763562c67b929b659ee8b60d739b65aa415f14c17eefa452d486eab7a06",
+  "historicalFixture": "https://maestro.loftwah.com/depot-academy/linkarooie#ci",
   "replay": "Run node scripts/recipes/event-trays.mjs. Open a generated .excalidraw file in LDraw or run pnpm render from the reviewed independent LDraw checkout.",
   "modelReadback": "./clef-readback-v1.json",
   "review": "Provisional placement uses the trays to highlight scope. Owner choice and learner timing are pending.",

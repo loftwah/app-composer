@@ -6,7 +6,7 @@ import {basename,dirname,join,resolve,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const repository=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const runtime=['platform.mjs','platform.d.mts','project-write.mjs','project-files.mjs','site-skills.mjs','site-skills.d.mts','site-skills.json','project-report.mjs','project-report.d.mts','project.mjs','project.d.mts','project-skills.json','domain.mjs','domain-report.mjs','domain-report.d.mts','check.mjs','cli.mjs','engine.mjs','index.mjs','inspect.mjs','local-checks.mjs','local.mjs','ownership.mjs','preferences.d.mts','preferences.mjs','report.d.mts','report.mjs','state.mjs','workspace-tools.mjs'];
+const runtime=['platform.mjs','platform.d.mts','project-write.mjs','project-files.mjs','site-skills.mjs','site-skills.d.mts','site-skills.json','project-report.mjs','project-report.d.mts','project.mjs','project.d.mts','project-skills.json','domain.mjs','domain-report.mjs','domain-report.d.mts','check.mjs','cli.mjs','engine.mjs','index.mjs','inspect.mjs','provider.mjs','local-checks.mjs','local.mjs','ownership.mjs','preferences.d.mts','preferences.mjs','report.d.mts','report.mjs','state.mjs','workspace-tools.mjs'];
 const inputs=[...runtime,'README.md','package.json'];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const same=(a,b)=>a.dev===b.dev&&a.ino===b.ino&&a.size===b.size&&a.mtimeMs===b.mtimeMs&&a.ctimeMs===b.ctimeMs;
@@ -38,6 +38,24 @@ export function writePackageArtifact(path,bytes,{boundary=repository}={}){
  try{writeFileSync(temporary,bytes,{flag:'wx',mode:0o644});check();const after=current();if(before?!after||!same(before,after):after!==null)throw Error('Package output changed.');renameSync(temporary,canonical);}finally{try{unlinkSync(temporary);}catch(error){if(error.code!=='ENOENT')throw error;}}
 }
 // The explicit list prevents private receipts or unreviewed files entering a release.
+export function matchesBlobs(commit, paths, files) {
+ const names=Object.keys(paths);
+ const input=names.map(name=>commit+':'+paths[name]+'\n').join('');
+ try {
+  const blobs=execFileSync('git',['cat-file','--batch'],{cwd:repository,input,maxBuffer:8*1024*1024,stdio:['pipe','pipe','pipe']});
+  let offset=0;
+  for(const name of names){
+   const end=blobs.indexOf(10,offset);
+   if(end<0)return false;
+   const [,type,size]=blobs.toString('ascii',offset,end).split(' ');
+   if(type!=='blob'||Number(size)!==files[name].length)return false;
+   offset=end+1+files[name].length;
+   if(blobs[offset]!==10||!files[name].equals(blobs.subarray(end+1,offset)))return false;
+   offset++;
+  }
+  return offset===blobs.length;
+ }catch{return false;}
+}
 export function captureGetReady({directory=join(repository,'lib/get-ready'),sourceBoundary=repository}={}){
  const files={};for(const name of inputs)files[name]=readPackageInput(join(directory,name),sourceBoundary);
  const manifest=JSON.parse(files['package.json']),expected=[...runtime,'README.md','LICENSE','SOURCE.json'].sort();
@@ -47,7 +65,8 @@ export function captureGetReady({directory=join(repository,'lib/get-ready'),sour
  const git=(args,encoding='utf8')=>execFileSync('git',args,{cwd:repository,encoding,stdio:['ignore','pipe','pipe']});
  const commit=git(['rev-parse','HEAD']).trim();
  // Bind captured bytes to blobs even when status hides an input edit.
- const matchesCommit=Object.entries(hashes).every(([name,digest])=>{try{return hash(git(['show',commit+':'+(name==='LICENSE'?'LICENSE':'lib/get-ready/'+name)],null))===digest;}catch{return false;}});
+ const paths=Object.fromEntries(Object.keys(files).map(name=>[name,name==='LICENSE'?name:'lib/get-ready/'+name]));
+ const matchesCommit=matchesBlobs(commit,paths,files);
  const source={repository:'https://github.com/loftwah/app-composer',commit,developmentSnapshot:!!git(['status','--porcelain']).trim()||!matchesCommit,files:hashes};
  files['SOURCE.json']=Buffer.from(JSON.stringify(source,null,2)+'\n');
  return {files,source,manifest};

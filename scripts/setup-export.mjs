@@ -8,9 +8,10 @@
 // The local render must come from the committed source under review. The
 // captured files are fictional inputs stored in labs/fresh-agent/guides/ with a
 // hash receipt so a later run can prove which bytes an agent received.
+import { loadPlaywright } from './lib/playwright.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,34 +27,6 @@ const option = (name, fallback) => {
   return index === -1 ? fallback : args[index + 1];
 };
 const origin = option('--origin', 'http://127.0.0.1:4377').replace(/\/$/, '');
-
-async function loadPlaywright() {
-  if (process.env.PLAYWRIGHT_MODULE) return import(process.env.PLAYWRIGHT_MODULE);
-  const base = `${process.env.HOME}/.npm/_npx`;
-  const cache = process.env.PLAYWRIGHT_BROWSERS_PATH || `${process.env.HOME}/Library/Caches/ms-playwright`;
-  const candidates = [];
-  try {
-    for (const entry of readdirSync(base)) {
-      const path = `${base}/${entry}/node_modules/playwright/index.mjs`;
-      try { candidates.push([statSync(path).mtimeMs, path, chromiumInstalled(`${base}/${entry}/node_modules/playwright-core`, cache)]); } catch { /* not installed here */ }
-    }
-  } catch { /* no npx cache */ }
-  // A cached Playwright whose Chromium revision was never downloaded cannot
-  // capture anything; prefer one that can actually launch.
-  candidates.sort((a, b) => (Number(b[2]) - Number(a[2])) || (b[0] - a[0]));
-  for (const [, path] of candidates) {
-    try { return await import(path); } catch { /* try the next one */ }
-  }
-  return import('playwright');
-}
-
-function chromiumInstalled(coreDir, cache) {
-  try {
-    const browsers = JSON.parse(readFileSync(`${coreDir}/browsers.json`, 'utf8')).browsers;
-    const revision = browsers.find((browser) => browser.name === 'chromium')?.revision;
-    return Boolean(revision) && readdirSync(cache).includes(`chromium-${revision}`);
-  } catch { return false; }
-}
 
 function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');

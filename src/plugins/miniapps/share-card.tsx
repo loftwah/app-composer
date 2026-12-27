@@ -21,6 +21,12 @@ function currentImage(value: string) {
     ? "/showcase" + url.pathname + url.search
     : value;
 }
+async function imageHash(blob: Blob) {
+  const bytes = await blob.arrayBuffer();
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
+    .map((value) => value.toString(16).padStart(2, "0"))
+    .join("");
+}
 function download(value: unknown) {
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),
@@ -57,6 +63,9 @@ export function ShareCard({
   const [status, setStatus] = useState("");
   const [selected, setSelected] = useState(false);
   const [decoded, setDecoded] = useState(false);
+  const receiptInput = useRef<HTMLInputElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const cardPath = (path: string) => publicPath.replace(/\/$/, "") + path;
   const generation = useRef(0);
   const alive = useRef(true);
   const popup = useRef<Window | null>(null);
@@ -181,7 +190,7 @@ export function ShareCard({
         );
       setReceipt(parsed);
       setStatus(
-        "Proposed replacement loaded. Inspect the deployed asset beside the current image, then select it.",
+        "Receipt loaded. Choose the matching PNG to compare it with your current image.",
       );
     } catch (error) {
       if (version === generation.current)
@@ -189,6 +198,49 @@ export function ShareCard({
           error instanceof Error
             ? error.message
             : "This receipt could not be read. Choose it again.",
+        );
+    }
+  };
+  const preview = async (file: File | undefined) => {
+    if (!receipt || !file) return;
+    const version = ++generation.current;
+    setDecoded(false);
+    setSelected(false);
+    setStatus("Checking the PNG on this device…");
+    try {
+      if (file.size >= 5 * 1024 ** 2 || file.size < 24)
+        throw Error("Choose a PNG smaller than 5 MiB.");
+      const data = new DataView(await file.slice(0, 24).arrayBuffer());
+      if (
+        data.getUint32(0) !== 0x89504e47 ||
+        data.getUint32(4) !== 0x0d0a1a0a ||
+        data.getUint32(16) !== 1200 ||
+        data.getUint32(20) !== 630 ||
+        (await imageHash(file)) !== receipt.image.sha256
+      )
+        throw Error(
+          "This file does not match the receipt. Choose the original 1200 × 630 PNG.",
+        );
+      const bitmap = await createImageBitmap(file);
+      try {
+        if (version !== generation.current) return;
+        const context = canvas.current?.getContext("2d");
+        if (!context || bitmap.width !== 1200 || bitmap.height !== 630)
+          throw Error();
+        context.clearRect(0, 0, 1200, 630);
+        context.drawImage(bitmap, 0, 0);
+        setDecoded(true);
+        setStatus(
+          "The PNG matches the receipt. Check the image and description before selecting it.",
+        );
+      } finally {
+        bitmap.close();
+      }
+    } catch (error) {
+      if (version === generation.current)
+        setStatus(
+          (error instanceof Error && error.name === "Error" && error.message) ||
+            "This PNG could not be read. Export it again in Launch Kit.",
         );
     }
   };
@@ -207,6 +259,7 @@ export function ShareCard({
         ...(operation === "adopt" ? { receipt } : {}),
       });
       if (version !== generation.current) return;
+      if (receiptInput.current) receiptInput.current.value = "";
       setSaved(result);
       setReceipt(undefined);
       setSelected(false);
@@ -246,7 +299,7 @@ export function ShareCard({
         .querySelector('link[rel="canonical"]')
         ?.getAttribute("href");
       const expected = new URL(
-        "/showcase" + saved.approved.path,
+        cardPath(saved.approved.path),
         window.location.origin,
       ).href;
       if (
@@ -293,12 +346,7 @@ export function ShareCard({
       const blob = await asset.blob();
       if (blob.size > 5 * 1024 ** 2)
         throw Error("The served image exceeds 5 MiB.");
-      const bytes = await blob.arrayBuffer();
-      const hash = [
-        ...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-      ]
-        .map((value) => value.toString(16).padStart(2, "0"))
-        .join("");
+      const hash = await imageHash(blob);
       const bitmap = await createImageBitmap(blob);
       const dimensions = bitmap.width === 1200 && bitmap.height === 630;
       bitmap.close();
@@ -360,10 +408,9 @@ export function ShareCard({
             : "Apply and publish a prepared card"}
         </summary>
         <p>
-          The editor renders locally. Download its PNG and recipe, then ask your
-          agent to prepare the immutable asset in Linkarooie’s repository and
-          deploy it through the existing release route. Return with the adoption
-          receipt to{" "}
+          Download the PNG and recipe from Launch Kit. Ask your agent to prepare
+          and deploy the image in Linkarooie’s public repository. Only use
+          artwork you’re ready to share. Bring the receipt and PNG back here to{" "}
           {draftOnly
             ? "select it in your saved draft. Publish your profile separately to activate it for visitors."
             : "publish it here."}
@@ -384,70 +431,83 @@ export function ShareCard({
           Prepared adoption receipt
           <input
             type="file"
+            ref={receiptInput}
             accept="application/json,.json"
             disabled={busy}
             onChange={(event) => {
               void choose(event.currentTarget.files?.[0]);
-              event.currentTarget.value = "";
             }}
           />
         </label>
+        {receipt && (
+          <label>
+            Matching PNG
+            <input
+              type="file"
+              accept="image/png,.png"
+              disabled={busy}
+              onChange={(event) => {
+                void preview(event.currentTarget.files?.[0]);
+              }}
+            />
+          </label>
+        )}
         {saved && (
           <div className="ca-share-comparison">
             <figure>
               <figcaption>
                 {draftOnly ? "Current saved image" : "Current published image"}
               </figcaption>
-              <img
-                src={currentImage(saved.profile.shareImage)}
-                alt="Current profile shared-link image"
-                width="1200"
-                height="630"
-              />
-              <a
-                href={saved.profile.shareImage}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open current image ↗
-              </a>
+              {saved.approved && draftOnly && publicationPending ? (
+                <p>
+                  {saved.approved.alt} This saved card can be opened after
+                  publication.
+                </p>
+              ) : (
+                <>
+                  <img
+                    src={
+                      saved.approved
+                        ? cardPath(saved.approved.path)
+                        : currentImage(saved.profile.shareImage)
+                    }
+                    alt={
+                      saved.approved?.alt ?? "Current profile shared-link image"
+                    }
+                    width="1200"
+                    height="630"
+                  />
+                  <a
+                    href={
+                      saved.approved
+                        ? cardPath(saved.approved.path)
+                        : saved.profile.shareImage
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open current image ↗
+                  </a>
+                </>
+              )}
             </figure>
             {receipt && (
-              <figure>
+              <figure hidden={!decoded}>
                 <figcaption>Proposed replacement</figcaption>
-                <img
-                  src={"/showcase" + receipt.image.path}
-                  alt={receipt.image.alt}
-                  width="1200"
-                  height="630"
-                  key={receipt.image.sha256}
-                  onLoad={(event) => {
-                    const image = event.currentTarget;
-                    if (
-                      image.naturalWidth === 1200 &&
-                      image.naturalHeight === 630
-                    )
-                      setDecoded(true);
-                    else {
-                      setDecoded(false);
-                      setStatus(
-                        "The proposed image has incorrect dimensions. Ask your agent to prepare the PNG again.",
-                      );
-                    }
-                  }}
-                  onError={() => {
-                    setDecoded(false);
-                    setSelected(false);
-                    setStatus(
-                      "The proposed asset is not served yet. Have your agent deploy it, then choose the receipt again. The current image is retained.",
-                    );
-                  }}
+                <canvas
+                  ref={canvas}
+                  width={1200}
+                  height={630}
+                  style={{ width: "100%", height: "auto" }}
+                  role="img"
+                  aria-label={receipt.image.alt}
                 />
+                <p>{receipt.image.alt}</p>
               </figure>
             )}
           </div>
         )}
-        {receipt && (
+        {receipt && decoded && (
           <>
             <p>
               This replaces the current shared-link image only. Your portrait,
@@ -476,6 +536,7 @@ export function ShareCard({
               disabled={busy}
               onClick={() => {
                 generation.current++;
+                if (receiptInput.current) receiptInput.current.value = "";
                 setReceipt(undefined);
                 setSelected(false);
                 setStatus(

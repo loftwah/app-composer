@@ -186,7 +186,7 @@ async function readFilmExperiment(db: D1Database, owner: string, now: string) {
 function assessmentSourceStatus(
   state: "open" | "closed" | "published" | "unknown",
   matches: boolean | null,
-) {
+): "unavailable" | "closed" | "unassessed" | "matches" | "changed" {
   if (state === "unknown") return "unavailable";
   if (state === "closed") return "closed";
   if (matches === null) return "unassessed";

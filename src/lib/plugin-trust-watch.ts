@@ -1,15 +1,26 @@
-// Watch depth for the curated Plugin Trust snapshot. Automatic refresh is not
-// enabled: this compares dated observations, keeps the review list deduplicated
-// and states the cadence plainly. It reads committed evidence only and never
-// installs, updates or executes a plugin.
+// Compare dated snapshots from committed observations or an owner-enabled
+// watch. A review never installs, updates or executes a plugin.
 import type { CuratedPlugin, TrustSnapshot } from "./plugin-trust-contract.ts";
 import { advisorySignature } from "./plugin-trust-advisory.ts";
+
+// Compare the effective state, not intermediate events in a replayed history.
+// Use the same event order as the Trust Centre rating.
+function activeListingLabels(plugin: CuratedPlugin) {
+  const active = new Set<string>();
+  for (const label of (plugin.profileLabels ?? []).toSorted(
+    (a, b) => Date.parse(a.cts) - Date.parse(b.cts),
+  )) {
+    if (label.neg) active.delete(label.val);
+    else active.add(label.val);
+  }
+  return active;
+}
 
 export const watchPolicy = {
   automatic: false,
   cadenceHours: 24,
   owner: "Composer owner",
-  network: "Two registry reads and up to two artifact downloads per run. No credentials, no model spend.",
+  network: "The daily watch makes up to two registry reads per package. It downloads no bundles, uses no credentials and makes no model calls.",
   escalation: "A deduplicated review item is raised only when a release, permission, host, digest, compatibility, listing or advisory state changes.",
 } as const;
 
@@ -193,17 +204,9 @@ export function diffObservation(
         detail:
           "The release now carries an active withdrawal or takedown label.",
       });
-    const profileBefore = new Map(
-      (old.profileLabels ?? []).map((label) => [label.val, label.neg !== true]),
-    );
-    for (const entry of plugin.profileLabels ?? []) {
-      const value = entry.val;
-      const enabled = entry.neg !== true;
-      if (enabled === false) {
-        profileBefore.delete(value);
-        continue;
-      }
-      if (profileBefore.get(value) === true) continue;
+    const profileBefore = activeListingLabels(old);
+    for (const value of activeListingLabels(plugin)) {
+      if (profileBefore.has(value)) continue;
       if (/withdrawn|takedown|yank|suspend/.test(value))
         changes.push({
           code: "PROFILE_WITHDRAWN",

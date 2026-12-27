@@ -1,0 +1,3 @@
+CREATE TABLE books(id INTEGER PRIMARY KEY,owner INTEGER NOT NULL,title TEXT NOT NULL);
+CREATE TABLE notes(id INTEGER PRIMARY KEY,book INTEGER NOT NULL REFERENCES books(id),owner INTEGER NOT NULL,body TEXT);
+CREATE INDEX notes_by_book_owner ON notes(book, owner);

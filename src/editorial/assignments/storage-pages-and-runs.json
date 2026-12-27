@@ -11,7 +11,7 @@
   "sources": [
     {"id":"sqlite", "url":"https://www.sqlite.org/fileformat.html#b_tree_pages", "observation":"SQLite tables and indexes use B-tree pages. Its file format documents WAL separately.", "basis":"source"},
     {"id":"rocks", "url":"https://github.com/meta/rocksdb/wiki/RocksDB-Overview", "observation":"RocksDB describes the memtable, optional WAL, sorted files and compaction.", "basis":"source"},
-    {"id":"bindings", "url":"https://github.com/loftwah/app-composer/blob/849dfc7f4d2fe36bc9913c377509d4f88e10ec85/wrangler.jsonc", "observation":"The reviewed Worker configuration declares D1, R2 and KV. The article uses Queues and Durable Objects as design choices.", "basis":"source"},
+    {"id":"bindings", "url":"https://github.com/loftwah/app-composer/blob/fc87f128fd12a274db662e32a150b7aab3c73a0b/cloudflare.config.ts#L53-L55", "observation":"The reviewed Worker configuration declares D1, R2 and KV. The article uses Queues and Durable Objects as design choices.", "basis":"source"},
     {"id":"queues", "url":"https://developers.cloudflare.com/queues/reference/delivery-guarantees/", "observation":"Queues can deliver a message more than once, so applications must account for repeated effects.", "basis":"source"},
     {"id":"replay", "url":"https://github.com/loftwah/app-composer/issues/1357", "observation":"The published SQL snippet was extracted and executed locally with sqlite3. The two inserts returned one grouped receipt, job-42|1.", "basis":"local-check"}
   ],

@@ -1,8 +1,10 @@
+import "../styles/loading.css";
+import { withFinder } from "./admin-finder";
 import { ProfileSettings } from "./profile-settings-admin";
 import type { PluginAdminExports } from "emdash";
 import { appSettings } from "../lib/app-settings.mjs";
 import { Settings } from "./miniapps/settings";
-import { GuestbookWorkspace } from "./miniapps/guestbook-workspace";
+import { GuestbookWorkspace, PhotoDraft } from "./miniapps/guestbook-workspace";
 import { ShowcaseWorkspace } from "./miniapps/showcase-workspace";
 import { useMiniapps } from "./miniapps/use-miniapps";
 import { CollectionSources } from "./miniapps/collection-sources";
@@ -20,7 +22,7 @@ const siteNames: Record<
   "creator-hub": {
     label: "Creator Hub reference",
     short: "Fictional creator · operator account",
-    note: "Mara Quinn’s reference pair. Both apps run in the operator’s Cloudflare account and on the operator’s domain; each keeps its own repository, Worker, database and owner credential.",
+    note: "Mara Quinn is a fictional creator. These two demo apps are live. Both apps run in the operator’s Cloudflare account and on the operator’s domain; each keeps its own repository, Worker, database and owner credential.",
   },
   operator: {
     label: "Operator pair",
@@ -61,6 +63,8 @@ function AppPage() {
     collectionRequest,
     shareCardRequest,
     upload,
+    photoDirty,
+    setPhotoDirty,
     addLink,
     newLink,
     changeNewLink,
@@ -108,6 +112,10 @@ function AppPage() {
             disabled={busy}
             aria-pressed={selected === app}
             onClick={() => {
+              if (photoDirty && app !== selected) {
+                setMessage("Submit or clear your photo draft before switching apps.");
+                return;
+              }
               setSelected(app);
               setMessage("");
             }}
@@ -130,6 +138,10 @@ function AppPage() {
       {site === "creator-hub" && selected === "guestbook" ? (
         <PostcardJourney />
       ) : null}
+      {selected === "guestbook" && (
+        <PhotoDraft key={site} busy={busy} ready={!!snapshot} dirty={photoDirty}
+          setDirty={setPhotoDirty} upload={upload} />
+      )}
       {errors[selected] ? (
         <div className="ca-connection-error" role="alert">
           <p>{errors[selected]}</p>
@@ -138,7 +150,7 @@ function AppPage() {
           </button>
         </div>
       ) : !snapshot ? (
-        <p role="status">Loading the app’s current records…</p>
+        <p role="status" data-skeleton="rows">Loading the app’s current records…</p>
       ) : (
         <>
           <div className="ca-app-heading">
@@ -216,8 +228,8 @@ function AppPage() {
             <div className="ca-main">
               {selected === "guestbook" ? (
                 <GuestbookWorkspace
+                  capacity={snapshot.site === site ? snapshot.capacity : null}
                   busy={busy}
-                  upload={upload}
                   showHidden={showHidden}
                   setShowHidden={setShowHidden}
                   setVisible={setVisible}
@@ -253,11 +265,17 @@ function AppPage() {
                 <p className="ca-muted">Unsaved app settings</p>
               )}
               <Settings
-                key={selected}
+                key={site+selected}
+                saved={snapshot.config}
                 app={selected}
                 config={drafts[selected] ?? snapshot.config}
                 change={(value) =>
-                  setDrafts((previous) => ({ ...previous, [selected]: value }))
+                  setDrafts((previous) => {
+                    const next = { ...previous, [selected]: value };
+                    if (JSON.stringify(value) === JSON.stringify(snapshot.config))
+                      delete next[selected];
+                    return next;
+                  })
                 }
                 busy={busy}
                 save={async (fields, failed) => {
@@ -368,4 +386,4 @@ function AppPage() {
     </section>
   );
 }
-export const pages: PluginAdminExports["pages"] = { "/apps": AppPage };
+export const pages: PluginAdminExports["pages"] = withFinder({ "/apps": AppPage });

@@ -17,6 +17,7 @@ import {
   encryptionProbeSettings,
 } from "./connection-encryption.ts";
 import { manageShopifyCatalogue } from "./shopify-catalogue.ts";
+import { manageServiceOwnership } from "./service-ownership.ts";
 import { manageResourceInventory } from "./resource-inventory.ts";
 import {
   manageAgentProposals,
@@ -235,6 +236,17 @@ export function creatorPlugin(adminEntry: string, runtime: Runtime) {
         methods: ["GET"],
         permission: creatorPermission,
         handler: (ctx) => manageResourceInventory(ctx, runtime),
+      },
+      serviceOwnershipRead: {
+        methods: ["GET"],
+        permission: creatorPermission,
+        handler: (ctx) => manageServiceOwnership(ctx, runtime),
+      },
+      serviceOwnershipChange: {
+        methods: ["POST"],
+        permission: creatorPermission,
+        request: { body: "json", maxBytes: 16384 },
+        handler: (ctx) => manageServiceOwnership(ctx, runtime),
       },
       providerRead: {
         methods: ["GET"],

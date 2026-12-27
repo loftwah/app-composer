@@ -221,3 +221,19 @@ test('empty copy separates a wall with no publications from a filter that matche
   assert.match(noMatch.body, /all 4 published stacks/);
   assert.match(shareWallEmptyCopy(1, { ...none, theme: 'midnight' }).body, /all 1 published stack/);
 });
+
+test('publication and review dates share UTC labels but retain distinct invalid input handling', async () => {
+  const { publishedLabel } = await import('../src/lib/share-wall.ts');
+  const { reviewLabel } = await import('../src/lib/date-label.mjs');
+  for (const day of ['2024-02-29', '2024-10-06', '2024-12-31', '2025-01-01']) {
+    const expected = new Date(day + 'T00:00:00Z').toLocaleDateString('en-AU', {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+    });
+    assert.equal(publishedLabel(day + ' 00:00:00'), expected);
+    assert.equal(reviewLabel(day), expected);
+    assert.equal(publishedLabel(day + ' 23:59:59'), expected);
+  }
+  assert.equal(publishedLabel('invalid'), '');
+  assert.equal(reviewLabel('invalid'), null);
+  assert.equal(reviewLabel('2025-02-29'), null);
+});

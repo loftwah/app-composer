@@ -1311,3 +1311,29 @@ test("the approval state vocabulary never claims a post", () => {
     /posted successfully/i,
   );
 });
+
+test("Top Nine managed placement survives an offline approval package and a different target invalidates it", async () => {
+  const { campaignResponse } = await import("../src/lib/campaign-resolution.ts");
+  const read = () => campaignResponse(new URL(origin), "top-nine", "bluesky").then(r => r.json());
+  const record = await read();
+  const item = contentItem({link: record.managed});
+  const content = await createBlueskyContent(item, trailNotes, now);
+  assert.deepEqual(content.problems, []);
+  const approval = await createBlueskyApproval(content, account(), { now });
+  const status = blueskyApprovalStatus({ content, account: account(), approval, now });
+  const bluesky = buildBlueskyPackage(content, identity(), approval, status);
+  const value = approvalPackageForItem({
+    ok:true, workspace:{id:"fictional-trail",name:"Fictional Trail",role:"owner"},
+    sources:[trailNotes],items:[item],approvals:[approval],bluesky:{configuredHandle:handle},
+    now:now.toISOString(),changed:null,
+  }, item, bluesky);
+  const saved = JSON.parse(sharePackageJson(value));
+  assert.equal(saved.bluesky.approval.state, "approved");
+  assert.equal(saved.link,record.managed);
+  assert.equal(approval.link,saved.link);
+  const resolved = await campaignResponse(new URL(saved.link), record.campaign, record.placement, record.stamp);
+  assert.equal(resolved.headers.get("Location"),record.direct+"#");
+  assert.deepEqual(await read(), record);
+  const changed = await createBlueskyContent({...item,link:record.direct}, trailNotes, now);
+  assert(blueskyApprovalStatus({content:changed,account:account(),approval,now}).reasons.includes("link_changed"));
+});

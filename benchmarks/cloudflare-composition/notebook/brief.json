@@ -1,0 +1,42 @@
+{
+  "model": {
+    "schema": "app-composer.content-model",
+    "version": 1,
+    "collection": "notes",
+    "label": "Project notes",
+    "groups": ["Note"],
+    "fields": [
+      {
+        "key": "title",
+        "label": "Title",
+        "type": "string",
+        "required": true,
+        "group": "Note"
+      },
+      {
+        "key": "body",
+        "label": "Note",
+        "type": "text",
+        "required": true,
+        "group": "Note"
+      }
+    ]
+  },
+  "extra": {
+    "key": "place",
+    "label": "Place",
+    "type": "string",
+    "required": false,
+    "group": "Note"
+  },
+  "entries": [
+    {
+      "title": "Lantern",
+      "body": "Test the blue glass."
+    },
+    {
+      "title": "Bell",
+      "body": "Hang the bell indoors."
+    }
+  ]
+}

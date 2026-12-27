@@ -6,6 +6,7 @@ import { wikidataSource } from "./top-nine-wikidata.ts";
 
 export const approvedOpenGoldbergCover = {
   id: "open-goldberg-1126033418-678c1b99",
+  shortTitle: "The Open Goldberg Variations",
   appleAlbumId: "1162185845",
   defaultFit: "cover",
   src: "/top-nine/covers/open-goldberg-1126033418-678c1b99.jpg",
@@ -35,6 +36,8 @@ export interface ApprovedCover {
   id: string;
   src: string;
   bytes: number;
+  sha256: string;
+  shortTitle?: string;
   defaultFit: CoverFit;
   attribution: string;
   sourceUrl: string;

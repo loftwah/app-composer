@@ -1,0 +1,11 @@
+{
+  "name": "Maestro Academy",
+  "path": "/maestro-academy/",
+  "items": [],
+  "files": [
+    "academy.css",
+    "index.html",
+    "material.js",
+    "publication.json"
+  ]
+}

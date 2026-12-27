@@ -5,6 +5,7 @@ import { parseEnv } from "node:util";
 import {
   privateValues,
   scanPublication,
+  scanParallel,
   trackedPathFindings,
 } from "./lib/publication-secrets.mjs";
 
@@ -33,6 +34,9 @@ export function checkPublication({
     roots,
     values: publicationPrivateValues({ environment, directory }),
   });
+  return checkTracked(result, directory);
+}
+function checkTracked(result, directory) {
   if (existsSync(resolve(directory, ".git")))
     result.findings.push(...trackedPathFindings({ directory }));
   result.ok = result.findings.length === 0;
@@ -42,9 +46,10 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const result = checkPublication({
+  const result = checkTracked(await scanParallel({
+    values: publicationPrivateValues(),
     roots: process.argv.slice(2).length ? process.argv.slice(2) : ["dist"],
-  });
+  }), process.cwd());
   for (const finding of result.findings)
     console.error(
       "Publication refused: " + finding.label + " in " + finding.path,

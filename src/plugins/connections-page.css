@@ -8,9 +8,7 @@
   max-width: 1250px;
   margin: auto;
   padding: 28px;
-  font:
-    16px/1.6 system-ui,
-    sans-serif;
+  font: 1rem/1.6 var(--composer-text, system-ui);
 }
 .composer-connections h1 {
   font-size: 32px;
@@ -107,7 +105,7 @@
   background: var(--cn-surface);
   color: var(--cn-ink);
   cursor: pointer;
-  font: 600 14px/1.4 system-ui;
+  font: 600 .875rem/1.4 var(--composer-text, system-ui);
 }
 .composer-connections button:hover {
   background: color-mix(in srgb, var(--cn-ink) 7%, var(--cn-surface));

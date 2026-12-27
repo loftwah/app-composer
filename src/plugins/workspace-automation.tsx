@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { workflowRecipes, type WorkflowSnapshot } from "../lib/workflow-contract";
 import { workflowCall } from "./workflows/api";
@@ -92,7 +93,7 @@ export function WorkspaceAutomation() {
             : "No real run in the latest history."}</p>
         </>
       )}
-      {!snapshot && !error && <p role="status">Reading workspace automations…</p>}
+      {!snapshot && !error && <p role="status" data-skeleton="rows">Reading workspace automations…</p>}
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
       <div className="project-map-actions">

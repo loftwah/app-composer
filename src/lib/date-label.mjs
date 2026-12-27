@@ -16,10 +16,16 @@ export function reviewLabel(value) {
     date.getUTCDate() !== day
   )
     return null;
-  return date.toLocaleDateString('en-AU', {
+  return longUtcDate(date);
+}
+
+let formatter;
+export function longUtcDate(date) {
+  formatter ??= new Intl.DateTimeFormat('en-AU', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
   });
+  return formatter.format(date);
 }

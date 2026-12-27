@@ -1,0 +1,59 @@
+{
+  "source": "6e3946f5e1d7e71efe69805d93a06ed7db9da790",
+  "generatedAt": "2026-12-20T06:10:19.385Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 4,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 4
+  },
+  "suites": [
+    {
+      "id": "PERF-HILL-01",
+      "name": "Why did the notebooks take so long to open?",
+      "status": "pass",
+      "durationMs": 1,
+      "checks": [
+        {
+          "id": "slow",
+          "name": "PH-01 · Find a slow list behind a healthy response",
+          "status": "pass",
+          "detail": "All three lists returned 200. Each took over 200 ms while health and save stayed within budget.",
+          "module": "perf-hill-01"
+        },
+        {
+          "id": "unknown",
+          "name": "PH-03 · Refuse incomplete observations",
+          "status": "pass",
+          "detail": "Removing any one duration made the comparison inconclusive.",
+          "module": "perf-hill-01"
+        },
+        {
+          "id": "repair",
+          "name": "PH-04 · Compare grouping and a covering index",
+          "status": "pass",
+          "detail": "The index kept the existing query. Median list time fell from 229.068 ms to 0.575 ms. An independent repeat measured 0.584 ms.",
+          "module": "perf-hill-01"
+        },
+        {
+          "id": "control",
+          "name": "PH-05 · Leave healthy variation alone",
+          "status": "pass",
+          "detail": "Three noisy samples needed no change. Each faster result with a failed ownership check was rejected.",
+          "module": "perf-hill-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "PERF-HILL-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "Awaiting the isolated comparison."
+    }
+  }
+}

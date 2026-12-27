@@ -1,0 +1,41 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "RESPONSIBILITY-01",
+  "name": "Who catches a stray file before a release?",
+  "description": "Compare file copy, an explicit inventory and the noticeboard kit across 12 interrupted local releases. Check when an extra file reaches review and whether a wrong page can pass a status check.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "responsibility-01",
+      "id": "balance"
+    },
+    {
+      "module": "responsibility-01",
+      "id": "review"
+    },
+    {
+      "module": "responsibility-01",
+      "id": "recovery"
+    },
+    {
+      "module": "responsibility-01",
+      "id": "limits"
+    }
+  ],
+  "evidence": {
+    "status": "recorded",
+    "file": "benchmarks/results/responsibility-01.json",
+    "source": "bee39ef49fa4033b1088d801f0884ba5d997e740",
+    "recordedAt": "2026-12-20T04:42:13.688Z"
+  },
+  "limits": [
+    "These checks verify recorded loopback trials. See the source for a fresh browser run.",
+    "Human time savings remain unknown. Nobody reviewed a release during the scripted trials."
+  ]
+}

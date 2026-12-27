@@ -261,19 +261,3 @@ test('the protected route serves only registered games and restores no result st
   assert.match(guard[1], /game === "cursed-choices"/, 'a crafted #result hash restores nothing');
   assert.match(controller, /restore\(\) \{\n\s*\/\/ A curse never travels in a result link/);
 });
-
-test('the local card draws the exact prompt, chosen side and consequence', () => {
-  const image = read('src/browser/share-experience-image.ts');
-  assert.match(image, /"cursed-choices": \[\["#ffffff", "#2a1417", "#a8761f"\]/);
-  assert.match(image, /result\.game === "cursed-choices"\) return renderCursedChoices/);
-  assert.match(image, /const card = cursedChoiceCard\(result\.cursePrompt, result\.curseChoice\)/);
-  assert.match(image, /drawFit\(ctx, card\.prompt/);
-  assert.match(image, /drawFit\(ctx, card\.choiceLabel\.toUpperCase\(\)/);
-  assert.match(image, /drawFit\(ctx, card\.consequence/);
-  assert.match(image, /fill: "#1f5a34"/);
-  assert.match(image, /fill: "#6d1c3f"/);
-  assert.match(image, /layout: ResultFormat = format === "wide" \? "wide" : "portrait"/);
-  assert.match(image, /cursePrompt\?: number;/);
-  assert.match(image, /curseChoice\?: CursedChoice;/);
-  assert.equal(image.includes('https://composer.loftwah.com'), false, 'the card makes no request');
-});

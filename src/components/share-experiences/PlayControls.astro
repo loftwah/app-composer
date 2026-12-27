@@ -1,0 +1,23 @@
+---
+import WorkshopMaterial from "./WorkshopMaterial.astro";
+---
+<nav class="workshop-controls composer-control-material" aria-label="Activity controls">
+  <a href="/play">← Play</a>
+  <WorkshopMaterial />
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: .5rem;
+  }
+</style>

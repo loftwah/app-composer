@@ -9,7 +9,8 @@ import { verifyLive } from "./verify-live.mjs";
 import { maestroPublicOrigin } from "../src/lib/public-pages.mjs";
 import { auditPublication } from "./audit-publication.mjs";
 import { readFileSync } from "node:fs";
-import { resolve, dirname } from "node:path";
+import { readCfOutput } from "./cf-output.mjs";
+import { claimMount } from "./mount-promotion.mjs";
 import { query } from "./records.mjs";
 import {
   activateCompositionRelease,
@@ -33,8 +34,13 @@ import {
 } from "./deployment-target.mjs";
 assertProductionEnvironment(process.env);
 const extra = process.argv.slice(2);
+const installedConnections = extra.length === 2 && extra[0] === "--promote-mount" &&
+  extra[1] === "--installed-connections";
+const prepareMount = installedConnections || (extra.length === 1 && extra[0] === "--promote-mount");
+const resume = extra.length === 2 && extra[0] === "--resume-mount" &&
+  /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(extra[1]) ? extra[1] : undefined;
 if (
-  extra.some((arg) => !["--miniapp-secrets", "--emdash-key"].includes(arg)) ||
+  (!prepareMount && !resume && extra.some((arg) => !["--miniapp-secrets", "--emdash-key"].includes(arg))) ||
   new Set(extra).size !== extra.length
 )
   throw new Error("Unsupported deploy option");
@@ -139,6 +145,8 @@ const stage = async (name, work) => {
   );
   return result;
 };
+let promotion;
+let recoverMount;
 try {
 const credential = await stage("production D1 access", async () => {
   const token = productionCredential(cfg, process.cwd(), process.env);
@@ -153,9 +161,9 @@ const credential = await stage("production D1 access", async () => {
 const releaseEnv = wranglerEnvironment({
   ...process.env, CLOUDFLARE_API_TOKEN: credential, CLOUDFLARE_ACCOUNT_ID: cfg.account_id,
 });
-const runReleaseWrangler = (args, stdio = "inherit") => {
+const runReleaseCf = (args, stdio = "inherit") => {
   const [file, prefix] = pnpmCommand();
-  return execFileSync(file, [...prefix, "wrangler", ...args, "--env-file=/dev/null"], {
+  return execFileSync(file, [...prefix, "cf", ...args], {
     stdio, env: releaseEnv,
   });
 };
@@ -163,6 +171,60 @@ const releaseQuery = (sql, params) => query(sql, params, credential);
 const compositionRelease = await stage("exact composition release record", () =>
   readCompositionRelease(releaseQuery, lock),
 );
+promotion = await claimMount(releaseQuery,compositionRelease,sha,resume);
+if (prepareMount !== Boolean(promotion && !resume))
+  throw Error("For a staged mount change use pnpm compose:promote exactly once. For unchanged pins use pnpm deploy.");
+let checkBase, prepareServices, confirmMount, verifyRoot, releaseMount, observed;
+if (promotion) {
+  const {history} = await import("./mount-recovery.mjs");
+  const {servingStage} = await import("./mount-stage.mjs");
+  confirmMount = async () => {
+    observed = servingStage(await history(cfg,credential),sha,promotion.claim,observed);
+  };
+}
+if (prepareMount) {
+  const {deployment,history,verifyBase} = await import("./mount-recovery.mjs");
+  const read = () => history(cfg,credential);
+  const before = deployment((await read())[0]);
+  if (before.sha === sha) throw Error("The candidate must have a distinct root revision for the zero traffic rehearsal.");
+  const current = compositionRelease.current;
+  const {isDeepStrictEqual} = await import("node:util");
+  const installation = apps => apps.map(({commit,...app})=>app);
+  if (!isDeepStrictEqual(installation(JSON.parse(current.manifest_json).apps),installation(lock.apps)) ||
+      (JSON.parse(current.manifest_json).serviceNamespace ?? current.id.slice(0,16)) === (lock.serviceNamespace ?? lock.id.slice(0,16)))
+    throw Error("Automatic promotion requires unchanged installation settings and new service names.");
+  const verify = () => verifyBase(before,current,cfg.vars.PUBLIC_ORIGIN,maestroPublicOrigin);
+  await verify();
+  checkBase = async () => {
+    if (deployment((await read())[0]).id !== before.id) throw Error("Serving deployment changed during preparation.");
+  };
+  const {promoteComposition} = await import("./promotion-boundary.mjs");
+  const {rehearseRoot} = await import("./root-rehearsal.mjs");
+  prepareServices = () => promoteComposition({workspace:process.cwd(),installedConnections,
+    checkRoot:inputs=>{ verifyRoot = rehearseRoot({...inputs,source:sha}); },
+    env:{...process.env,CLOUDFLARE_API_TOKEN:credential}});
+  const {stageMount,versionList} = await import("./mount-stage.mjs");
+  releaseMount = async () => {
+    const result = await stageMount({
+      before, source:sha, claim:promotion.claim, worker:cfg.name, read, guard, verifyBase:verify,
+      list:()=>versionList(cfg,credential),
+      verifyClaim:()=>claimMount(releaseQuery,compositionRelease,sha,promotion.claim),
+      upload:message=>{
+        verifyRoot();
+        runReleaseCf(["workers","versions","create","--prebuilt","--message",message]);
+      },
+      deploy:body=>runReleaseCf(["workers","deployments","create","--worker",cfg.name,"--body",JSON.stringify(body)],"pipe"),
+      probe:fetcher=>verifyRelease(fetcher,(_name,work)=>work(),false),
+    });
+    observed = result.serving;
+    recoverMount = result.restore;
+  };
+}
+const inventory = await stage("Share inventory", async () => {
+  const { shareRelease } = await import("./share-registration.mjs");
+  return shareRelease(sha);
+});
+if (!resume) {
 await stage("dependency audit", () =>
   runPnpm(["run", "audit"]),
 );
@@ -177,25 +239,15 @@ assertMcpReleasePackage(
   readFileSync("public/downloads/get-ready-mcp.tgz"),
   sha,
 );
-const pointer = resolve(".wrangler/deploy/config.json");
-const generatedPath = resolve(
-  dirname(pointer),
-  JSON.parse(readFileSync(pointer, "utf8")).configPath,
-);
-if (generatedPath !== resolve("dist/server/wrangler.json"))
-  throw Error("Unexpected generated deployment configuration path.");
-assertProductionTarget(
-  cfg,
-  JSON.parse(readFileSync(generatedPath, "utf8")),
-  lock,
-);
+readCfOutput(process.cwd(), cfg);
+const upload = ["deploy", "--prebuilt", "--no-provision", "--message", "App Composer " + sha];
 // Another independent Composer release can advance main while local checks and build run.
 // origin/main is a cache; re-read the provider before migrations and upload.
 guard();
 // The workspace schema ships with the Worker. Applying recorded migrations here is
 // idempotent and prevents a release serving a page whose tables do not exist yet.
 await stage("remote D1 migrations", () =>
-  runReleaseWrangler(["d1", "migrations", "apply", "app-composer-emdash", "--remote"]),
+  runReleaseCf(["d1", "migrations", "apply", cfg.d1_databases[0].database_id, "--dir", "migrations"]),
 );
 const usageSchema = await releaseQuery(
   "SELECT sql FROM sqlite_schema WHERE type='table' AND name='composer_usage'",
@@ -211,6 +263,18 @@ if (replacingEmdashKey) {
   );
   guard();
 }
+if (promotion) {
+  await checkBase();
+  await stage("paired service preparation", prepareServices);
+  guard();
+  await checkBase();
+  verifyRoot();
+  await promotion.upload();
+  guard();
+  verifyRoot();
+}
+if (promotion) await stage("zero traffic rehearsal and promotion", releaseMount);
+else {
 const snapshot = validatedSecrets
   ? snapshotAdminSecrets(validatedSecrets, process.cwd())
   : null;
@@ -218,8 +282,8 @@ await stage("Worker upload", () => {
   try {
     if (snapshot) {
       try {
-        runReleaseWrangler(
-          ["deploy", "--message", "App Composer " + sha, "--secrets-file", snapshot.path],
+        runReleaseCf(
+          [...upload, "--secrets-file", snapshot.path],
           ["ignore", "pipe", "pipe"],
         );
       } catch {
@@ -228,19 +292,23 @@ await stage("Worker upload", () => {
         );
       }
     } else
-      runReleaseWrangler(["deploy", "--message", "App Composer " + sha]);
+      runReleaseCf(upload);
   } finally {
     snapshot?.remove();
   }
 });
-await stage("live source and pinned services", () =>
-  verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin),
+}
+}
+async function verifyRelease(fetcher, measure, live) {
+await measure("live source and pinned services", () =>
+  verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin, undefined, fetcher),
 );
-const publication = await stage("live publication privacy", () =>
+if (live && promotion) await measure("serving mount deployment", confirmMount);
+const publication = await measure("live publication privacy", () =>
   Promise.all([
-    auditPublication(maestroPublicOrigin),
+    auditPublication(maestroPublicOrigin, {fetcher}),
     auditPublication(cfg.vars.PUBLIC_ORIGIN, {
-      shellPath: "/ready",
+      fetcher, shellPath: "/ready",
       downloads: [
         "/downloads/get-ready-core.tgz",
         "/downloads/get-ready-mcp.tgz",
@@ -252,14 +320,14 @@ const publication = await stage("live publication privacy", () =>
 console.log(JSON.stringify(publication));
 if (publication.some((site) => !site.ok))
   throw Error("Live publication privacy verification failed.");
-await stage("anonymous administration boundary", async () => {
+await measure("anonymous administration boundary", async () => {
   for (const path of [
     "/_emdash/admin/setup",
     "/_emdash/api/users",
     "/_emdash/api/setup/status",
     "/_emdash/api/plugins/composer-miniapps/read?app=guestbook&action=snapshot",
   ]) {
-    const res = await fetch("https://composer.loftwah.com" + path, {
+    const res = await fetcher("https://composer.loftwah.com" + path, {
       redirect: "manual",
       headers: { "User-Agent": "Mozilla/5.0 (AppComposer verification)" },
     });
@@ -277,20 +345,47 @@ await stage("anonymous administration boundary", async () => {
       );
   }
 });
+// An edge can still serve the previous revision after the first successful read.
+await measure("confirm live identity after publication checks", () =>
+  verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin, undefined, fetcher),
+);
+}
+try {
+  await verifyRelease(fetch, stage, true);
+} catch (failure) {
+  if (recoverMount) {
+    try {
+      await recoverMount();
+      console.error("Previous Worker and both mounted revisions restored and verified. Reconcile the held claim before retrying.");
+    } catch {
+      console.error("Recovery unconfirmed. Hold the promotion and reconcile Cloudflare traffic and D1 before retrying.");
+    }
+  }
+  throw failure;
+}
 await stage("release record", async () => {
-  await activateCompositionRelease(releaseQuery, compositionRelease);
+  if (promotion) {
+    await confirmMount();
+    guard();
+  }
+  await activateCompositionRelease(releaseQuery, compositionRelease, promotion);
   await verifyActiveCompositionRecord(cfg.vars.PUBLIC_ORIGIN, compositionRelease.target);
+  if (promotion) await promotion.finish();
 });
 console.log("Verified active composition " + lock.id + " with manifest " +
   compositionManifestDigest(compositionRelease.target.manifest_json));
 console.log("Verified exact live Composer source " + sha);
+await stage("private Share registration", async () => {
+  const { registerShare } = await import("./share-registration.mjs");
+  console.log("Private Share inventory saved to " + registerShare(inventory, sha));
+});
 const receipt = await releaseRun.finish({
   status: "passed",
   target: "https://composer.loftwah.com",
   liveRevision: sha,
 });
 console.log(
-  "Release " +
+  "Release guard " +
     receipt.status +
     ": " +
     (receipt.totalMs / 1000).toFixed(1) +
@@ -300,6 +395,17 @@ console.log(
     (receipt.limitMs / 1000).toFixed(0) +
     "s)",
 );
+const editMs = receipt.notes.firstEditToLiveIdentityMs;
+if (Number.isFinite(editMs)) {
+  console.log(
+    "First edit to verified production " + (editMs / 1000).toFixed(3) + "s (" +
+    (receipt.notes.firstEditToGuardStartMs / 1000).toFixed(3) + "s before checks). " +
+    (editMs >= receipt.limitMs ? "Release time limit reached." :
+      ((receipt.limitMs - editMs) / 1000).toFixed(1) + "s left for the live workflow."),
+  );
+} else {
+  console.log("First edit time unknown. Set COMPOSER_FIRST_EDIT_AT for the next release.");
+}
 if (receipt.status === "over-budget") {
   const slowest = receipt.stages.reduce((a, b) =>
     b.durationMs > a.durationMs ? b : a,
@@ -316,6 +422,10 @@ if (receipt.status === "over-budget") {
   );
 }
 } catch (error) {
+  if (promotion) {
+    try { await promotion.abandon(); }
+    catch { console.error("Mount cleanup unconfirmed. Inspect composer_mount_promotion before retrying."); }
+  }
   await releaseRun.fail(error);
   throw error;
 }

@@ -16,6 +16,7 @@ import { manageDeliveryRuns } from "../src/lib/delivery-runs.ts";
 import { deliveryRunList, deliveryRunRecord } from "../src/lib/delivery-runs-contract.ts";
 import { parseApiResponse } from "emdash/plugin-utils";
 import { creatorPlugin } from "../src/lib/creator-plugin.ts";
+import { expectedOutput } from "../scripts/cf-output.mjs";
 import { runDeliveryJourney } from "../scripts/delivery-journey.mjs";
 
 // Follow the packaged test entry to the unmodified EmDash policy dispatcher.
@@ -88,23 +89,6 @@ function context({
   return { user: { ...admin, role }, request, input: body ?? undefined };
 }
 
-function generatedPreview() {
-  const preview = config.env.preview;
-  return {
-    name: preview.name,
-    account_id: config.account_id,
-    vars: { ...preview.vars },
-    d1_databases: preview.d1_databases.map(
-      ({ migrations_dir, ...binding }) => binding,
-    ),
-    r2_buckets: preview.r2_buckets.map((binding) => ({ ...binding })),
-    kv_namespaces: preview.kv_namespaces.map((binding) => ({ ...binding })),
-    services: [],
-    routes: [],
-    triggers: { crons: [] },
-  };
-}
-
 function workspaceFixture(t) {
   const directory = mkdtempSync(join(tmpdir(), "composer-delivery-runs-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
@@ -113,18 +97,13 @@ function workspaceFixture(t) {
     join(root, "composition.lock.json"),
     join(directory, "composition.lock.json"),
   );
-  mkdirSync(join(directory, ".wrangler", "deploy"), { recursive: true });
-  mkdirSync(join(directory, "dist", "server"), { recursive: true });
-  mkdirSync(join(directory, "dist", "client"), { recursive: true });
-  writeFileSync(
-    join(directory, ".wrangler", "deploy", "config.json"),
-    JSON.stringify({ configPath: "../../dist/server/wrangler.json" }),
-  );
-  writeFileSync(
-    join(directory, "dist", "server", "wrangler.json"),
-    JSON.stringify(generatedPreview()),
-  );
-  writeFileSync(join(directory, "dist", "client", "app.js"), "console.log(1)\n");
+  const output = expectedOutput(config, "preview");
+  const build = join(directory, ".cloudflare/output/v1");
+  const worker = join(build, "workers/default");
+  mkdirSync(join(worker, "assets"), { recursive: true });
+  writeFileSync(join(build, "config.json"), JSON.stringify(output.config));
+  writeFileSync(join(worker, "worker.config.json"), JSON.stringify(output.worker));
+  writeFileSync(join(worker, "assets/app.js"), "console.log(1)\n");
   return directory;
 }
 

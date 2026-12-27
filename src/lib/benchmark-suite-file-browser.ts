@@ -46,7 +46,7 @@ export function mountBenchmarkSuiteFile(useInProject: (definition: unknown) => v
       const definition: unknown = JSON.parse(raw);
       const { ok, issues, summary } = validateBenchmarkSuite(definition);
       const list = element('ul');
-      if (!ok || !summary) {
+      if (!ok) {
         for (const issue of issues.slice(0, MAX_DETAILS)) list.append(element('li', issue.detail.slice(0, 200)));
         view.append(list);
         status.textContent = `Suite definition has ${issues.length} ${issues.length === 1 ? 'issue' : 'issues'}.`;

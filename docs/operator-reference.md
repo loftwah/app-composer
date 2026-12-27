@@ -24,14 +24,14 @@ MP directs; agents implement, verify and recover. Reviewed 18 October 2026. MIT.
 
 ## Supported implementation
 
-Astro 7.4.2, EmDash 1.3.1, Cloudflare adapter 14.4.2, Wrangler 4.158.0. The lockfile pins the tested Cloudflare Vite integration and Workers runtime. EmDash manages the published catalogue through isolated D1/R2. It is a real query-backed CMS boundary; customer mini-apps are independent Workers, not forced into CMS plugins.
+Maestro uses Astro 7.5.1, EmDash 1.7.0, the Cloudflare adapter 15.0.0 and Cloudflare CLI 1.1.0. The lockfile pins the tested Cloudflare Vite integration and Workers runtime. EmDash manages the published catalogue through isolated D1/R2. It is a real query-backed CMS boundary; customer mini-apps are independent Workers, not forced into CMS plugins.
 
 - [Photo Guestbook](https://github.com/loftwah/app-composer-guestbook), standalone at https://guestbook.loftwah.com.
 - [Linkarooie](https://github.com/loftwah/app-composer-showcase), standalone at https://showcase.loftwah.com.
 - [Hello World reference](https://github.com/loftwah/app-composer-hello), https://ready.loftwah.com.
 - [Carry / forward](https://github.com/loftwah/app-composer-state), https://ai.loftwah.com. Fictional portable assistant state; synthetic-only pending full security gates.
 
-The first pair mounts through declared, separately pinned integrated Worker services. `pnpm compose:promote` compiles the exact reviewed pins, deploys those services and leaves standalone upstream version changes outside the composition code. Approved items become featured cards through a generic provider API. Current privacy is resolved on every public request. Code rollback does not restore old data or permissions.
+The first pair mounts through declared, separately pinned integrated Worker services. `pnpm compose:promote` compiles the exact reviewed pins, deploys those services and the guarded root release together, and leaves standalone upstream version changes outside the composition code. Approved items become featured cards through a generic provider API. Current privacy is resolved on every public request. Code rollback does not restore old data or permissions.
 
 ## Follow along
 
@@ -195,11 +195,23 @@ The independent Node example also supports pre-idea setup without invented cloud
 
 To inspect a downloaded demo blueprint first, run `pnpm run compose:plan --spec path/to/spec.json`. It checks the current pinned composition's manifests and mounted build identities using public reads, then prints the proposed app settings and complete deployment intent as JSON. In a checkout without `compose:plan`, inspect the blueprint as JSON. For a standalone app, follow its own guide.
 
-Production uses `pnpm deploy` from clean, pushed `main`. It checks read
+Use `pnpm dev` for local work. It runs the source checks and starts `cf dev`.
+The Worker configuration in `cloudflare.config.ts` reads the resource inventory
+in `wrangler.jsonc`. The mounted app promotion scripts still write their
+reviewed service names there. Get Ready, the Hello reference and the isolated
+mounted Worker compiler retain their pinned Wrangler toolchain.
+
+Production uses `pnpm run deploy` from clean, pushed `main`. It checks read
 access to the production D1 database before the dependency audit and build.
 Use the existing authorised deployment token or the existing Wrangler
 OAuth sign-in for the configured Composer account. The release uses the
-same credential for D1 checks, migrations and the Worker upload. Restore
+same credential for D1 checks, migrations and the Worker upload.
+The build compares the compiled account, mode, domains, triggers, limits and
+bindings with the inventory. The release applies recorded migrations from
+`migrations/` to the selected D1 UUID. It uploads the scanned build with
+`cf deploy --prebuilt --no-provision`. Keep this command inside the release
+script so the source and privacy checks run. Rollback uses the reviewed
+version UUID via `cf workers deployments create` and preserves current data. Restore
 the Wrangler sign-in in the operator’s browser if the credential check
 fails. The publication scan and exact live-host source verification are
 part of the guarded release. There are no GitHub Actions. Preview is a separate named environment with separate D1/R2 and no production app service bindings; missing app services fail explicitly rather than sharing production data.
@@ -209,7 +221,7 @@ sign-in and compatibility checks for the intended public hostname.
 
 ## Secrets and human gates
 
-`OWNER_API_TOKEN` and `EMDASH_ENCRYPTION_KEY` are runtime secrets, generated in private operator storage and passed to Wrangler over stdin. They never enter specs, source or browser output. EmDash admin/API paths are protected by the exact-owner Cloudflare Access policy and a Worker-level JWT issuer/audience check. Native EmDash Access authentication validates the signed identity and provisions its first protected owner as Admin; production passkeys, self-signup and invites are replaced by Access. Preview has no audience and remains closed. The policy was activated in the authenticated browser with MP approval; preserve the exact owner allowlist. Never make admin public to work around that gate.
+`OWNER_API_TOKEN` and `EMDASH_ENCRYPTION_KEY` are runtime secrets, generated in private operator storage. The guarded release uses a temporary private secrets file when supplying secrets to `cf`. They never enter specs, source or browser output. EmDash admin/API paths are protected by the exact-owner Cloudflare Access policy and a Worker-level JWT issuer/audience check. Native EmDash Access authentication validates the signed identity and provisions its first protected owner as Admin; production passkeys, self-signup and invites are replaced by Access. Preview has no audience and remains closed. The policy was activated in the authenticated browser with MP approval; preserve the exact owner allowlist. Never make admin public to work around that gate.
 
 The optional unpacked Chrome extension has explicit-click activeTab injection, Get Ready/Init handoffs and local decision exploration. No Cloudflare dashboard credential scraping, native-product/partnership claim or public build API. Installed dashboard acceptance and Web Store publishing are distinct.
 
@@ -227,7 +239,7 @@ Original editable marks and functional diagrams are in `public/brand/`. Presenta
 
 Default dark and saved light themes use Tailwind 4.3.3 semantic tokens and native Astro controls. Read [UNSLOP.md](../UNSLOP.md) for the writing/interface standard. Native controls handle the present forms without an extra shadcn client runtime.
 
-Preview: select `CLOUDFLARE_ENV=preview pnpm build` before `pnpm wrangler deploy`. Verify the generated config names only the preview D1/R2/KV and has no app services, then apply preview migrations and deploy. Passing `--env` only at deploy time does not select the Vite build environment. Restore a production build before any production command.
+For a local preview, run `CLOUDFLARE_ENV=preview pnpm build`, then `pnpm cf deploy --mode preview --prebuilt --dry-run --no-provision`. Check the preview Worker name, isolated D1, R2 and KV, and absence of production services, routes and cron triggers. The guarded production release rebuilds in production mode.
 
 Cost controls: the operator keeps public builds/signups closed, owner uploads capped and mutation rates bounded. Composer has a 1,000ms CPU limit per invocation and bounded deployment verification retries. These limits do not enforce a dollar budget. The existing account usage alert is US$5 and excludes fixed subscription fees; no new paid plan was introduced by Composer. A traffic surge can still incur usage charges on the existing paid Workers/R2 account.
 
@@ -342,7 +354,7 @@ Protocol implementation uses pinned official `@modelcontextprotocol/server`/`cli
 
 [Init’s content-model editor](https://composer.loftwah.com/init/content) turns an agent’s structured field design into an editable, testable form and compatible EmDash seed. Describe the form and copy a design request, import the model JSON, edit labels/types/groups and optional conditions, then test fictional sample values. The portable `app-composer.content-model` version 1 is separate from pinned app configuration/source and readiness. It never grants CMS or deployment authority.
 
-The independent MIT implementation is in `lib/content-model`. It supports text, calendar dates, HTTPS URLs, whole numbers, booleans, choices and bounded non-nested repeaters. Earlier always-visible Boolean/Choice fields can control optional display. Required conditional fields and nested repeaters are refused. Grouping/conditions belong to the generated app form; native EmDash admin is not claimed to hide them. `emdashSeed` emits compatible fields only, while `validateModelValues` excludes inactive values and validates typed entries. The actual installed EmDash 1.2.0 seed/value validators and isolated native SQLite creation are exercised by `pnpm test:models`.
+The independent MIT implementation is in `lib/content-model`. It supports text, calendar dates, HTTPS URLs, whole numbers, booleans, choices and bounded non-nested repeaters. Earlier always-visible Boolean/Choice fields can control optional display. Required conditional fields and nested repeaters are refused. Grouping/conditions belong to the generated app form; native EmDash admin is not claimed to hide them. `emdashSeed` emits compatible fields only, while `validateModelValues` excludes inactive values and validates typed entries. The actual installed EmDash 1.2.0 seed/value validators and isolated native SQLite creation are exercised by `node --test tests/content-model.test.mjs`.
 
 Calendar dates store a day as `YYYY-MM-DD` (years 0001–9999). The same Gregorian rule validates defaults, preview values and native EmDash string fields, including century leap years. The generated site bundles a native date picker and renders a semantic date with a written month, without timezone conversion. Cleared optional dates stay null. The portable seed uses its host’s string control with the same validation and no widget dependency. Repeating-row dates and automatic scheduling are not supported. Existing saved models without dates remain unchanged.
 
@@ -354,7 +366,7 @@ Reviewed 14 October 2026. [Download the same core and CLI](https://composer.loft
 
 ### Reusable content patterns
 
-Reviewed 14 October 2026. [Init content/forms](https://composer.loftwah.com/init/content) includes workshop listings, project case studies, a community directory and project enquiries. Each pattern has a validated fictional example and the same portable model/native EmDash seed export. Project credits include optional websites; generated collections and entry pages render HTTPS links in repeating rows with the same safety rules as top-level links. Clearing an optional row link in native EmDash saves null without changing required links or other row values. This extends the new-project recipe; existing generated sites are not migrated automatically. Opening a pattern preserves the explicit saved draft; Restore saved draft brings it back. Example entry values are never persisted or sent. Model changes or failed checks clear stale validated sample output. These are implementation starting points for the authorised agent, not already deployed customer forms or an enquiry inbox. `pnpm test:models` covers model and pattern/native-compatibility tests.
+Reviewed 14 October 2026. [Init content/forms](https://composer.loftwah.com/init/content) includes workshop listings, project case studies, a community directory and project enquiries. Each pattern has a validated fictional example and the same portable model/native EmDash seed export. Project credits include optional websites; generated collections and entry pages render HTTPS links in repeating rows with the same safety rules as top-level links. Clearing an optional row link in native EmDash saves null without changing required links or other row values. This extends the new-project recipe; existing generated sites are not migrated automatically. Opening a pattern preserves the explicit saved draft; Restore saved draft brings it back. Example entry values are never persisted or sent. Model changes or failed checks clear stale validated sample output. These are implementation starting points for the authorised agent, not already deployed customer forms or an enquiry inbox. `node --test tests/content-model.test.mjs` covers model and pattern/native-compatibility tests.
 
 ### Diagnose a domain without changing it
 
@@ -431,3 +443,15 @@ The supported operator path is local: `node scripts/provider-inventory.mjs plan`
 The allowlist covers Worker scripts, Worker custom domains, Worker `tags`/`deployments`/`settings`/`schedules`/`versions`, D1 databases and details, R2 buckets and KV namespaces. Requests are GET only, with per-request and overall read deadlines, page/request bounds, a response-size limit and redacted error text. Identity evidence (deployments and tags) is read before optional settings, using a small fixed concurrency (`DETAIL_CONCURRENCY`) so the declared Worker set fits the wall-clock bound; a read still skipped at a bound is recorded as unread. A non-GET method, an unlisted path, an oversized response or unparsable JSON is refused. Known observed limitations are recorded rather than guessed: `/user/tokens/verify` rejects an account-scoped token with 401; `/accounts/{id}/tags` returned 403 and `/accounts/{id}/resource-tags` has no route; the Worker script metadata path returns script content rather than JSON and is not used; D1's list `num_tables` disagreed with the per-database read (0 versus the real count) and is not treated as fact; account-level tags, D1/R2/KV native tags, Worker Previews and script content remain unverified.
 
 Every row carries `cost: unknown`, which is never rendered as zero. A tag comparison is display evidence only: `cf:service=…` or a matching name does not prove ownership, permission, billing allocation or the right to change a resource. No credential, tag, resource or deployment was created or changed by this work; the exact least-privilege token permissions, storage path, test read and rotation/revocation procedure are in [the read-only inventory reference](../docs/provider-inventory.md). Focused checks: `node --test tests/provider-inventory.test.mjs`.
+
+### Check a visitor journey
+
+In [Init](https://maestro.loftwah.com/init#maintenance-field), choose **Check app health** and a visitor check. Save the draft or download its spec to keep that choice. The one-time request can include your description of the task. The description stays out of the saved file. Check authority and the selected workspace, owner, target, environment and revision before acting. A saved task runs nothing.
+
+For the Creator Hub reference only, open [Manage mini-apps](https://composer.loftwah.com/_emdash/admin/plugins/composer-miniapps/apps) as an administrator. Choose **Creator Hub reference**, Guestbook and **Check the public postcard form**. Run the check. The service owner brief and the downloadable record describe one public GET. A successful response must include the form action, guest code, message, consent field and button. The SHA-256 identifies the observed HTML bytes. A change in those bytes alone cannot establish a release. The previous result stays visible in this tab when you check again. A result expires after 15 minutes. A blocked request or a pass without the page fingerprint leaves the current result unknown. No visitor traffic, delivery rate, uptime or error budget can be inferred from a synthetic sample.
+
+For an enquiry, open the selected project’s Inbox. Check the saved record and the owner’s ability to retrieve it. Follow **Delivery** separately. Provider acceptance leaves actual delivery unknown. If sending failed, review the reason and offered retry. If the result is uncertain, reconcile before considering a resend. Never trigger a live enquiry or send mail to measure health.
+
+For a dated review outside Composer, copy [the consumer](../scripts/review-postcard-check.mjs) and [the contract](../src/lib/postcard-observation.ts) keeping the same relative paths. With Node 24 or later, run `node scripts/review-postcard-check.mjs FILE REVIEWED_SHA256`. Obtain the digest of the downloaded file from a separate trusted receipt. The command rejects altered files, foreign definitions, mismatched results and extra fields. It makes no network requests. A digest supplied alongside an untrusted file proves no provenance. Review the source before publication and keep the historical result separate from current health.
+
+Replay the isolated enquiry comparison with `node tests/guestbook-replies.integration.mjs` and a trusted Guestbook checkout at `GUESTBOOK_ROOT`. The same fictional visitor task runs before a simulated cutover, during a provider refusal and after an edit. In each case the page responds successfully. A failed notification leaves the enquiry available in the owner Inbox. The fixture tests retry with one message identity and blocks a further send after acceptance. It uses SQLite and a fake mail transport. It neither migrates a live WordPress site nor proves delivery to an actual recipient.

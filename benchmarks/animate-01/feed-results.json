@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-20",
+  "environment": {
+    "host": "macOS arm64",
+    "node": "26.14.0",
+    "browser": "Chrome 159.0.8154.108",
+    "playwright": "1.65.1",
+    "ffmpeg": "9.1",
+    "encoder": "libx264 fast CRF 16, 2 threads, yuv420p, AAC mono 48 kHz",
+    "paidCalls": 0,
+    "modelTokens": null,
+    "gpuTime": null,
+    "agentCost": null
+  },
+  "sourceScoreSha256": "4b85712730e8e9b7eb5094951b450ee71359a35321dc5e0d001098d89260d9aa",
+  "stemsSumMismatches": 0,
+  "frames": 450,
+  "rate": 30,
+  "seconds": 15,
+  "unchangedFirstFrames": 300,
+  "changedLastFrames": 150,
+  "standaloneSampleFrames": [
+    0,
+    151,
+    300,
+    337,
+    449
+  ],
+  "decodedAudioMD5": "609dbfb74ab9c765b16d3d1474934e5b",
+  "feedAlignedLufs": -16.1,
+  "feedAlignedPeakDbfs": -2.8,
+  "clock": "milliseconds per cut from page creation through encoder and hash write, excluding source preparation and browser launch",
+  "runs": [
+    {
+      "transport": "manual backpressure",
+      "ms": {
+        "square-original": 6696,
+        "square-aligned": 7001,
+        "feed-original": 7635,
+        "feed-aligned": 8163
+      },
+      "realSeconds": 30.5,
+      "userSeconds": 44.18,
+      "systemSeconds": 5.47,
+      "maxRssBytes": 434421760
+    },
+    {
+      "transport": "manual backpressure",
+      "ms": {
+        "square-original": 7303,
+        "square-aligned": 6311,
+        "feed-original": 6947,
+        "feed-aligned": 7149
+      },
+      "realSeconds": 28.66,
+      "userSeconds": 42.36,
+      "systemSeconds": 5.03,
+      "maxRssBytes": 434339840
+    },
+    {
+      "transport": "stream.pipeline",
+      "ms": {
+        "square-original": 6208,
+        "square-aligned": 5693,
+        "feed-original": 6531,
+        "feed-aligned": 6813
+      },
+      "realSeconds": 26.03,
+      "userSeconds": 41.19,
+      "systemSeconds": 4.44,
+      "maxRssBytes": 434946048
+    }
+  ],
+  "exports": [
+    {
+      "file": "feed-aligned.mp4",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 672257,
+      "sha256": "f7d8f75492c93b6103e0bca74218ee1beb512a8ae8171c8247c98e525b86d7eb",
+      "pngHashListSha256": "2b0023a20fcaad09b8d3225563f3a40c2f63a486b21bd26260b0e5de224bf3d0",
+      "uniquePngFrames": 450,
+      "identicalBuilds": 3
+    },
+    {
+      "file": "feed-original.mp4",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 671235,
+      "sha256": "81c0d64f1ba6459832ea2281b8f30392e7440031a0dacfb42ca5ba4586592da0",
+      "pngHashListSha256": "6c8c26a55f26f0cc3200a8a4e5a4012ab54d46549191ae24551e7b804bcd1a2b",
+      "uniquePngFrames": 450,
+      "identicalBuilds": 3
+    },
+    {
+      "file": "square-aligned.mp4",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 632955,
+      "sha256": "8c25ad40460a3d85d60f40809a07eb0970288535d181c8acccb89bf52c641298",
+      "pngHashListSha256": "baa21e2b3d0de16d0e9d2caf776860be445076e893b465388d4c071eff88dd12",
+      "uniquePngFrames": 450,
+      "identicalBuilds": 3
+    },
+    {
+      "file": "square-original.mp4",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 631544,
+      "sha256": "666853594b8ed97f1a1a8c3847130da2f741f53b165f5ceae548392039b13b03",
+      "pngHashListSha256": "7da86be0a70e7327885e600d5d258b3e6ce78b84fe185c35fddf5a8ccf75895d",
+      "uniquePngFrames": 450,
+      "identicalBuilds": 3
+    }
+  ],
+  "stockDemos": [
+    {
+      "style": "isometric",
+      "frames": 144,
+      "rate": 24,
+      "uniquePngFrames": 143,
+      "ms": 3140,
+      "sha256": "60836b7a23c03a61c6498019874d46c336644dee3757ae10e4a47f268916aa04"
+    },
+    {
+      "style": "riso",
+      "frames": 144,
+      "rate": 24,
+      "uniquePngFrames": 72,
+      "ms": 40258,
+      "sha256": "44e31f035ba59bc597b801dbb6e3085c34bc8fb2d11d01f421198e04f16b5c9d"
+    }
+  ],
+  "playback": {
+    "notes": "Muted Chrome playback with screenshots at 2, 7 and 12 s. Original and alternate article players had captions enabled. The two stock demos played separately. Sound inspected separately in mono.",
+    "droppedFrames": {
+      "remotion": 8,
+      "dispatch": 8,
+      "portrait": 0,
+      "signal": 0,
+      "square-original": 0,
+      "square-aligned": 0,
+      "feed-aligned": 0,
+      "feed-original": 0
+    },
+    "stockDroppedFrames": [
+      0,
+      0
+    ]
+  }
+}

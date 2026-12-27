@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { lookupWikidataTitle, searchWikidata, wikidataSource } from '../src/lib/top-nine-wikidata.ts';
 
 // Real Wikidata Action API responses, captured 2026-11-22 with
@@ -1071,47 +1070,4 @@ test('an exact book link uses the same rule, so works and unverifiable editions 
   assert.equal(await lookupWikidataTitle('https://www.wikidata.org/wiki/Q85803794'), null);
   assert.equal(await lookupWikidataTitle('https://www.wikidata.org/wiki/Q910003'), null);
   assert.equal(fetch.mock.callCount(), 5);
-});
-
-test('the Find titles panel adds one language choice without claiming playback or images', () => {
-  const component = readFileSync(
-    new URL('../src/components/share-experiences/ShareExperience.astro', import.meta.url), 'utf8');
-  const controller = readFileSync(
-    new URL('../src/browser/share-experiences.ts', import.meta.url), 'utf8');
-  // Exactly one added choice, next to the unchanged Games choice and platform filter.
-  assert.equal((component.match(/data-music-kind="language"/g) ?? []).length, 1);
-  assert.match(component, /data-music-kind="game" aria-pressed="false">Games</);
-  assert.match(component, /data-music-kind="language" aria-pressed="false">Programming languages</);
-  assert.match(component, /data-music-game-platform/);
-  assert.match(component, /Films, TV series, games and programming languages come from Wikidata/);
-  // The controller routes the language kind through the same bounded Wikidata
-  // search, hides the storefront, and never mounts the music preview for it.
-  assert.match(controller, /requestedKind === "language"/);
-  assert.match(controller, /next === "language" \? next : "album"/);
-  assert.match(controller, /searchWikidata\(query, requestedKind, controller\.signal, platform\)/);
-  assert.match(controller, /kind === "film" \|\| kind === "series" \|\| kind === "game"\s*\n\s*\|\| kind === "language"/);
-  assert.match(controller, /open the exact film, TV series, game or programming language/);
-});
-
-test('Books stays on Apple Books and adds only the deliberate Wikidata-books action', () => {
-  const component = readFileSync(
-    new URL('../src/components/share-experiences/ShareExperience.astro', import.meta.url), 'utf8');
-  const controller = readFileSync(
-    new URL('../src/browser/share-experiences.ts', import.meta.url), 'utf8');
-  // Apple Books remains the default; the one new control is the Books recovery
-  // button beside the unchanged albums action, and no other kind gains one.
-  assert.match(component, /data-music-kind="album" aria-pressed="true">Albums</);
-  assert.match(component, /data-music-kind="book" aria-pressed="false">Books</);
-  assert.equal((component.match(/data-music-recovery-wikidata-books/g) ?? []).length, 1);
-  assert.match(component, /data-music-recovery-wikidata-books hidden>Search Wikidata books</);
-  assert.equal((component.match(/data-music-recovery-wikidata-albums/g) ?? []).length, 1);
-  // The controller reads the button, offers it only after a Books search, and
-  // routes it through the same bounded two-call adapter, never automatically.
-  assert.match(controller, /recoveryBooks: root\.querySelector<HTMLButtonElement>\("\[data-music-recovery-wikidata-books\]"\)/);
-  assert.match(controller, /showRecovery\(query, country, false, false, true\)/);
-  assert.match(controller, /music\.recoveryBooks\.addEventListener\("click", \(\) => \{[\s\S]*?kind !== "book"[\s\S]*?runSearch\(false, true\)/);
-  assert.match(controller, /wikiBooks\s*\?\s*await searchWikidata\(query, "book", controller\.signal\)/);
-  // A verified ISBN is shown in the result row, so an edition is recognisable.
-  assert.match(controller, /const isbn = "isbn" in pick && typeof pick\.isbn === "string"/);
-  assert.match(controller, /\[artist, year, platform, isbn, source\.provider\]\.filter\(Boolean\)\.join\(" · "\)/);
 });

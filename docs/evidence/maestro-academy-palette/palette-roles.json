@@ -1,0 +1,19 @@
+{
+  "source": "fd78e6f376e786e78c0dbe6ca83c97bb97f8d880",
+  "variants": {
+    "oxblood-red": {
+      "title": "Oxblood red",
+      "light": {"accent":"#a32d43","hover":"#8b2338","pressed":"#742032","onAction":"#ffffff","selected":"#f7ecee"},
+      "dark": {"accent":"#ff8999","hover":"#ffa0ad","pressed":"#f5788d","onAction":"#17181b","selected":"#3f272f"}
+    },
+    "ink-blue": {
+      "title": "Ink blue",
+      "light": {"accent":"#22527a","hover":"#194469","pressed":"#15364f","onAction":"#ffffff","selected":"#e8f0f7"},
+      "dark": {"accent":"#85b9e2","hover":"#9ac8ee","pressed":"#75aad5","onAction":"#17181b","selected":"#233644"}
+    }
+  },
+  "neutral": {
+    "light": {"paper":"#ffffff","surface":"#f2f2f2","ink":"#17181b"},
+    "dark": {"paper":"#17181b","surface":"#25272d","ink":"#ffffff"}
+  }
+}

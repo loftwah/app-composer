@@ -363,6 +363,24 @@ test("one fingerprint identifies one repo, release path and bottleneck", () => {
   assert.notEqual(stableFingerprint(base), stableFingerprint({ ...base, repo: "loftwah/other" }));
 });
 
+test("newer unrelated issues cannot hide an open delivery alert", async () => {
+  const backlog = [
+    ...Array.from({ length: 200 }, (_, index) => ({ number: index + 3, body: "" })),
+    { number: 2, label: "delivery-sla", body: "<!-- delivery-sla:upload -->" },
+    { number: 1, label: "delivery-sla", body: "<!-- delivery-sla:lead-in -->" },
+  ];
+  const github = createGitHubAdapter({
+    repo: "loftwah/example",
+    exec: (_, args) => {
+      const label = args.includes("--label") && args[args.indexOf("--label") + 1];
+      const limit = Number(args[args.indexOf("--limit") + 1]);
+      return JSON.stringify(backlog.filter(issue => !label || issue.label === label).slice(0, limit));
+    },
+  });
+  assert.equal((await github.findOpen("lead-in"))?.number, 1);
+  assert.equal(await github.findOpen("other"), null);
+});
+
 test("the GitHub adapter allows a bounded multi-megabyte issue list", async () => {
   let options = null;
   const github = createGitHubAdapter({

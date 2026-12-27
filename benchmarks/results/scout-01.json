@@ -1,0 +1,52 @@
+{
+  "source": "2f3b86adc672992ca2b95544b626527ff1d88a3f",
+  "generatedAt": "2026-12-20T05:52:10.926Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 3,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 3
+  },
+  "suites": [
+    {
+      "id": "SCOUT-01",
+      "name": "Can a browser check tell which copy worked?",
+      "status": "pass",
+      "durationMs": 1,
+      "checks": [
+        {
+          "id": "compare",
+          "name": "Separate the clean guide from the two visible faults",
+          "status": "pass",
+          "detail": "The button lost its name and shrank. The page ran 250 px past the phone screen.",
+          "module": "scout-01"
+        },
+        {
+          "id": "repeat",
+          "name": "Replay the same missing name twice and verify the repair",
+          "status": "pass",
+          "detail": "Two failures reproduced. The same check cleared after the label returned.",
+          "module": "scout-01"
+        },
+        {
+          "id": "order",
+          "name": "Check which copy result the reader sees when the first request fails last",
+          "status": "pass",
+          "detail": "Only the keyboard test caught the old error replacing a successful copy.",
+          "module": "scout-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "SCOUT-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "Waiting for the recorded comparison."
+    }
+  }
+}

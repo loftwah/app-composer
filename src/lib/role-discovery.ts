@@ -313,7 +313,7 @@ export const discoveryJobs: DiscoveryJob[] = [
     action: { label: 'Try the fictional sample', href: 'https://paperwork.loftwah.com/?sample=garden' },
     relatedRoles: ['small-business', 'designer'],
     roleNote: 'Useful for small business and client paperwork.',
-    support: 'Documents and signatures stay in the browser, with no account, upload, document analytics or cloud storage. Ordinary PDFs up to 30 MB and 100 pages. Password-protected, XFA and already certificate-signed documents are refused. ' + appDetails.paperwork.connection,
+    support: 'Documents and signatures stay in the browser, with no account, upload, document analytics or cloud storage. Edit ordinary PDFs up to 100 pages. The live editor can also open longer, signed or encrypted PDFs for reading and search up to 500 pages. Both modes have a 30 MB limit. XFA forms are unsupported. ' + appDetails.paperwork.connection,
     share: app('paperwork').share,
     shareAlt: app('paperwork').shareAlt,
   },

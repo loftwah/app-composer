@@ -102,8 +102,13 @@ test('a generated site and its agent request declare the same supported toolchai
  const manifest=JSON.parse(files['package.json']);
  const node=files['.node-version'].toString('utf8').trim();
  const pnpm=manifest.packageManager.slice('pnpm@'.length);
- assert.equal(manifest.engines.node,`>=${node} <${Number(node)+1}`);
+ assert.equal(manifest.engines.node,`>=${node} <${Number(node.split('.')[0])+1}`);
  assert.equal(manifest.engines.pnpm,pnpm);
+ assert.equal(manifest.devDependencies.cf,'1.1.0');
+ assert.ok(files['cloudflare.config.ts']);
+ assert.equal(files['wrangler.jsonc'],undefined);
+ assert.match(manifest.scripts.build,/cf build$/);
+ assert.match(manifest.scripts.dev,/cf dev -- --host localhost$/);
  const handoff=contentProjectHandoff(starterModel);
  assert.ok(handoff.includes(`Node ${node} from its .node-version and pnpm ${pnpm}`));
 });
@@ -133,8 +138,8 @@ test('optional row links clear without mutating submitted rows, required links o
 
 // Real generated consumer source must own the reviewed menu and every byte it uses.
 test('new projects capture a local checked command menu and external app destinations without changing existing projects', () => {
- const result=contentProjectFiles(starterModel), paths=['public/brand/apps/ldraw-mark-03fbc34fa9f7.svg','public/brand/apps/launch-kit-20261023-32.png','public/brand/apps/paperwork-icon-20261024.svg','public/brand/apps/media-studio-launcher-20261118.webp','public/brand/launcher.js','public/brand/launcher.css','public/brand/space-latin-20261018.woff2','public/brand/OFL-Space-Grotesk.txt','public/brand/composer-icon-20261022b-32.png','public/brand/composer-icon-20261022b-96.png','public/brand/composer-icon-20261022b-180.png','public/brand/composer-icon-20261022b-512.png','src/browser/launcher.ts','scripts/launcher-assets.mjs','tsconfig.launcher.json',...['linkarooie','herethere','linkcheck','hello','carryforward'].map(id=>'public/brand/apps/'+id+'-small-20261018.webp')];
- for(const path of paths){assert.equal(hash(result.files[path]),hash(fs.readFileSync(path)));assert.equal(result.provenance.sourceFiles[path],hash(result.files[path]));}
+ const result=contentProjectFiles(starterModel), paths=['public/brand/apps/ldraw-mark-03fbc34fa9f7.svg','public/brand/apps/launch-kit-20261023-32.png','public/brand/apps/paperwork-icon-20261024.svg','public/brand/apps/media-studio-launcher-20261118.webp','public/brand/launcher.js','public/brand/launcher.css','public/brand/maestro-ink.svg','public/brand/space-latin-20261018.woff2','public/brand/OFL-Space-Grotesk.txt','public/brand/composer-icon-20261022b-32.png','public/brand/composer-icon-20261022b-96.png','public/brand/composer-icon-20261022b-180.png','public/brand/composer-icon-20261022b-512.png','src/browser/launcher.ts','scripts/launcher-assets.mjs','tsconfig.launcher.json',...['linkarooie','herethere','linkcheck','hello','carryforward'].map(id=>'public/brand/apps/'+id+'-small-20261018.webp')];
+ for(const path of paths){assert.ok(result.files[path], path);assert.equal(hash(result.files[path]),hash(fs.readFileSync(path)));assert.equal(result.provenance.sourceFiles[path],hash(result.files[path]));}
  const component=result.files['src/components/AppLauncher.astro'].toString();
  for(const host of ['showcase','guestbook','share','ready','ai'])assert.match(component,new RegExp('https://'+host+'\\.loftwah\\.com/'));
  assert.match(component,/data-composer-home="https:\/\/composer\.loftwah\.com\/"/);assert.match(component,/src="\/brand\/launcher\.js"/);assert.doesNotMatch(component,/href="\/(?:guestbook|showcase)/);

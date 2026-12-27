@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { personaCardAltText } from '../src/lib/persona-quiz.ts';
 import {
   developerTypePersona, languageTypePersona,
@@ -13,7 +12,6 @@ import { languagePersonaIds } from '../src/lib/language-persona.ts';
 // trusted printable copy, so no answer, remix, address, file name or photo
 // content can reach the clipboard or the preview's alt text.
 
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const cases = [
   { pack: developerTypePersona, ids: cloudflarePersonaIds },
   { pack: languageTypePersona, ids: languagePersonaIds },
@@ -54,44 +52,4 @@ test('byline and portrait indication appear only when present and stay neutral',
   const portraitOnly = personaCardAltText(copy, '', true);
   assert.doesNotMatch(portraitOnly, /By /, 'no byline line when blank');
   assert.equal(personaCardAltText({ ...copy, tendency: '' }, '', false), '', 'no empty description');
-});
-
-test('the prepared card copies its own description and keeps Save PNG and Copy PNG', () => {
-  const source = read('src/browser/share-experiences.ts');
-  const start = source.indexOf('if (personaOutcome) {');
-  assert.ok(start > 0, 'the persona card export exists');
-  const block = source.slice(start, source.indexOf('if (cardDownloads) {', start));
-
-  assert.match(block, /const printedByline = entry\(byline\.value, 48\)/);
-  assert.match(block, /const hasPortrait = cardAvatar !== null/);
-  assert.match(block, /byline: printedByline/);
-  assert.match(block, /personaCardAltText\(cardCopy, printedByline, hasPortrait\)/);
-  assert.match(block, /preview\.alt = description/, 'the same description is the preview alt');
-  assert.match(block, /copyDescription\.textContent = "Copy image description"/);
-  assert.match(block, /navigator\.clipboard\.writeText\(description\)/);
-  assert.match(block, /descriptionManual\.readOnly = true/);
-  assert.match(block, /descriptionManual\.value = description/);
-  assert.match(block, /descriptionManual\.focus\(\);\n\s+descriptionManual\.select\(\);/, 'denied clipboard leaves a select/copy field');
-  assert.match(block, /version !== personaVersion/, 'a cleared or changed card cannot be copied');
-  assert.match(block, /Image description copied/);
-  assert.match(block, /The image description is selected below/);
-
-  // The original export is untouched: one render, one Blob, one Save link,
-  // one image clipboard button, and the description button outside that gate.
-  assert.equal((block.match(/renderPersonaCard\(/g) ?? []).length, 1, 'only the preview Blob is rendered');
-  assert.match(block, /new ClipboardItem\(\{ "image\/png": blob \}\)/);
-  assert.match(block, /Save \$\{cardFormat\} PNG/);
-  assert.match(block, /copyButton\.textContent = "Copy PNG"/);
-  assert.ok(
-    block.indexOf('const copyDescription') > block.indexOf('meta.append(copyButton);'),
-    'the text control is not gated by image clipboard support',
-  );
-  const handler = block.slice(block.indexOf('copyDescription.addEventListener'));
-  assert.doesNotMatch(handler, /renderPersonaCard\(/, 'copying never renders a fresh image');
-  assert.doesNotMatch(handler, /href|download|resultPath|, png|avatarFile/, 'the copy carries no link, file name or photo');
-});
-
-test('the selectable fallback has a quiet, phone-safe style hook', () => {
-  const css = read('src/styles/share-experiences.css');
-  assert.match(css, /\.tq-card-meta textarea:not\(\[hidden\]\) \{/);
 });

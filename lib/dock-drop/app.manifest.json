@@ -1,0 +1,112 @@
+{
+  "contract": 1,
+  "id": "dock-drop",
+  "name": "Dock Drop",
+  "description": "Stack freight or ice and share your own harbour challenge.",
+  "version": "1.0.0",
+  "runtime": "static-assets",
+  "dataVersion": 1,
+  "entry": "index.html",
+  "repository": "https://github.com/loftwah/app-composer-dock-drop",
+  "capabilities": [],
+  "routes": [
+    "/dock-drop"
+  ],
+  "deviceSupport": {
+    "version": 1,
+    "target": "both",
+    "activities": {}
+  },
+  "configuration": {
+    "title": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "Dock Drop"
+    },
+    "intro": {
+      "type": "string",
+      "maxLength": 120,
+      "default": "Land the cargo on the barge. Keep the widest stack you can."
+    },
+    "theme": {
+      "type": "select",
+      "options": [
+        "sunset",
+        "polar"
+      ],
+      "default": "sunset"
+    },
+    "layout": {
+      "type": "select",
+      "options": [
+        "freight",
+        "ice"
+      ],
+      "default": "freight"
+    },
+    "pace": {
+      "type": "select",
+      "options": [
+        "steady",
+        "swell",
+        "rush"
+      ],
+      "default": "steady"
+    },
+    "rescue": {
+      "type": "select",
+      "options": [
+        "three",
+        "two",
+        "off"
+      ],
+      "default": "three"
+    },
+    "sound": {
+      "type": "select",
+      "options": [
+        "bells",
+        "chimes",
+        "silent"
+      ],
+      "default": "bells"
+    },
+    "score": {
+      "type": "select",
+      "options": [
+        "points",
+        "height"
+      ],
+      "default": "points"
+    },
+    "credit": {
+      "type": "string",
+      "maxLength": 28,
+      "default": "Maestro"
+    }
+  },
+  "presets": {
+    "sunset": {
+      "title": "Dock Drop",
+      "intro": "Land the cargo on the barge. Keep the widest stack you can.",
+      "theme": "sunset",
+      "layout": "freight",
+      "pace": "steady",
+      "rescue": "three",
+      "sound": "bells",
+      "score": "points",
+      "credit": "Maestro"
+    },
+    "polar": {
+      "title": "Ice Run",
+      "intro": "Catch the drifting ice. Tap when the edges line up.",
+      "theme": "polar",
+      "layout": "ice",
+      "pace": "swell",
+      "rescue": "two",
+      "sound": "chimes",
+      "score": "height",
+      "credit": "Maestro"
+    }
+  }
+}

@@ -1,12 +1,12 @@
 {
   "schema": "composer.enquiry-assets/1",
   "repository": "https://github.com/loftwah/app-composer-guestbook",
-  "commit": "e751e448d4caa5288a4e78a53d528c7aeb6aa1f9",
+  "commit": "ae97066f7a7d5ff34f7b1b509b6579196c6bb5bc",
   "license": "MIT",
   "copies": [
     {
       "source": "src/enquiry-model.ts",
-      "sha256": "9ba0b16eaa1f20ce986630bcc75cfae222b783180605d280fa224126a96a9928",
+      "sha256": "ff7933a64e36831f48b67e03c5cc568dc99108bb8ec7fdee818674548f8aa1ab",
       "local": "src/enquiries/enquiry-model.ts"
     },
     {
@@ -21,7 +21,7 @@
     },
     {
       "source": "src/browser/enquiry-form.ts",
-      "sha256": "2a61578bf4019ad7a66473f74062a94f0fb564f1962c2c79d7d981e3ab3e36f2",
+      "sha256": "3aa587061805c465ce32192266cf07ee904df06001a9d2b1668e074d09e44d50",
       "local": "src/enquiries/browser/enquiry-form.ts"
     },
     {
@@ -32,11 +32,12 @@
   ],
   "renderer": {
     "source": "src/resource-enquiries.ts#enquiryForm",
-    "sourceFileSHA256": "b05fb37d8f18d7e4627b3d28b7913e3dcf2a1cc5aaf99fe1c99dc96177a77cfa",
+    "sourceFileSHA256": "8f68925a01051e1838e2bf499ce9cbd559ea512f2968a5c0a4a6ab82434be214",
     "local": "src/lib/enquiry-form.ts",
     "adaptations": [
-      "Local app-owned asset prefix",
-      "Immutable publication key data attribute; no credential or private body"
+      "Local asset prefix and shared field limits",
+      "Immutable publication key data attribute",
+      "Reply purpose from the same revision of src/enquiry-contract.ts"
     ]
   },
   "updates": "Explicit reviewed source capture only; no cross-origin asset fetch, runtime app import or automatic update."

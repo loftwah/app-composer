@@ -2,10 +2,12 @@
 // operation the app already supports; it never grants permission, executes code
 // or carries a credential. Optional app-owned declarations are validated by
 // scripts/validate-app-manifest.mjs and remain additive to this catalogue.
+import { validateCapabilityOperation } from "../../scripts/lib/app-capability-declaration.mjs";
+import composition from "../../composition.lock.json" with { type: "json" };
 import { apps } from "./apps.ts";
 
 export const capabilitiesVersion = 1;
-export const capabilitiesReviewed = "2026-11-07";
+export const capabilitiesReviewed = "2026-12-15";
 
 export type CapabilityKind = "read" | "effect";
 export type CapabilityAvailability =
@@ -38,23 +40,6 @@ export interface AppCapabilities {
   operations: CapabilityOperation[];
 }
 
-const availability: CapabilityAvailability[] = [
-  "public",
-  "guest-invitation",
-  "owner-scope",
-  "local",
-];
-const operationKeys = [
-  "name",
-  "description",
-  "kind",
-  "method",
-  "path",
-  "availability",
-  "requires",
-  "confirmation",
-  "verified",
-];
 const appKeys = [
   "id",
   "name",
@@ -83,60 +68,6 @@ function exactKeys(value: object, keys: string[], label: string) {
   const expected = [...keys].sort().join(",");
   if (actual !== expected)
     throw new Error("Capability " + label + " has unsupported fields");
-}
-
-function path(value: unknown) {
-  const result = text(value, 120, "path");
-  if (
-    !/^\/[a-z0-9:/_-]+$/i.test(result) ||
-    result.includes("//") ||
-    result.includes("..") ||
-    result.includes("?") ||
-    result.includes("#")
-  )
-    throw new Error("Capability path must be a safe relative path");
-  return result;
-}
-
-function date(value: unknown, label: string) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
-    throw new Error("Capability " + label + " must be a dated review");
-  return value;
-}
-
-function operation(value: CapabilityOperation, app: string) {
-  if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new Error("Capability operation must be an object");
-  exactKeys(value, operationKeys, "operation");
-  if (!/^[a-z][a-z0-9-]{0,40}$/.test(value.name))
-    throw new Error("Capability operation name is invalid");
-  text(value.description, 240, "description");
-  if (!["read", "effect"].includes(value.kind))
-    throw new Error("Capability kind must be read or effect");
-  if (!["GET", "POST"].includes(value.method))
-    throw new Error("Capability method is unsupported");
-  path(value.path);
-  if (!availability.includes(value.availability))
-    throw new Error("Capability availability is unsupported");
-  if (
-    !Array.isArray(value.requires) ||
-    value.requires.length > 4 ||
-    value.requires.some((item) => !/^[a-z][a-z0-9-]{0,40}$/.test(item))
-  )
-    throw new Error("Capability requirements must be short identifiers");
-  date(value.verified, "operation review");
-  // An effect must say it needs a deliberate confirmation and a real permit.
-  // A read must not claim a confirmation step it does not have.
-  if (value.kind === "effect" && (!value.confirmation || !value.requires.length))
-    throw new Error(
-      "Capability effect requires confirmation and a stated permit",
-    );
-  if (value.kind === "read" && value.confirmation)
-    throw new Error("Capability read cannot require a write confirmation");
-  if (value.availability === "public" && value.kind === "effect")
-    throw new Error("Capability public effect must be scoped");
-  void app;
-  return value;
 }
 
 /** Validates the catalogue shape; it does not grant anything it describes. */
@@ -177,8 +108,8 @@ export function validateCapabilities(value: AppCapabilities[]) {
     if (!Array.isArray(entry.operations) || entry.operations.length > 8)
       throw new Error("Capability operations must be bounded");
     const names = new Set<string>();
-    for (const item of entry.operations) {
-      operation(item, entry.id);
+    for (const [index, item] of entry.operations.entries()) {
+      validateCapabilityOperation(item, index);
       if (names.has(item.name))
         throw new Error("Capability operation is repeated: " + item.name);
       names.add(item.name);
@@ -242,44 +173,9 @@ const catalogue: AppCapabilities[] = [
       { label: "Contribution contract", href: "/docs" },
       { label: "Independent source", href: "https://github.com/loftwah/app-composer-guestbook" },
     ],
-    operations: [
-      {
-        name: "read-invitation",
-        description:
-          "Read one visitor book's current invitation state, contribution limits and exact form paths. It never returns the guest code or private media.",
-        kind: "read",
-        method: "GET",
-        path: "/r/:resource/api/invitation",
-        availability: "public",
-        requires: ["none"],
-        confirmation: false,
-        verified: "2026-11-06",
-      },
-      {
-        name: "list-public-items",
-        description:
-          "Read only the currently public, approved contributions. Pending, hidden and deleted items are excluded.",
-        kind: "read",
-        method: "GET",
-        path: "/api/items",
-        availability: "public",
-        requires: ["none"],
-        confirmation: false,
-        verified: "2026-11-06",
-      },
-      {
-        name: "submit-postcard",
-        description:
-          "Submit one short postcard for owner review. Requires the app-issued guest code, explicit consent and a browser-rendered PNG; it cannot publish, moderate or read private records.",
-        kind: "effect",
-        method: "POST",
-        path: "/r/:resource/api/guest-postcard",
-        availability: "guest-invitation",
-        requires: ["guest-invitation-code", "consent"],
-        confirmation: true,
-        verified: "2026-11-07",
-      },
-    ],
+    operations: structuredClone(
+      composition.apps.find(app => app.id === "guestbook")?.manifest.agentCapabilities?.operations,
+    ) as CapabilityOperation[],
   },
   {
     id: "showcase",

@@ -19,6 +19,11 @@ export function configurationPlan(input, apps) {
       id: app.id,
       url: app.url,
       source: { ...source },
+      // This is a build requirement, never a claim about the upstream app.
+      // The settings endpoint receives only its own supported fields.
+      ...(spec.deviceTarget ? {
+        deviceSupport: { version: 1, target: spec.deviceTarget, activities: {} },
+      } : {}),
       configuration: appConfigurationPatch(spec, app.id),
     };
   });

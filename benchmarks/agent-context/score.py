@@ -21,7 +21,7 @@ NETWORK = re.compile(r"\b(?:curl|wget|gh\s+(?:api|issue|pr|repo)|git\s+(?:push|f
 READ_COMMAND = re.compile(r"\b(?:cat|head|tail|sed|rg|grep|awk|bat|less|read_text|readFileSync|readFile)\b|\bgit\s+show\b")
 ABS_REPO = re.compile(r"/(?:Users/[^ /]+/gits|private/tmp|tmp)/[^ '\"]+")
 INDEX = re.compile(r"^index [^\n]+\n", re.M)
-SHA = re.compile(r"\b[0-9a-f]{12,64}\b")
+SHA = re.compile(r"\b(?![0-9]{12,19}\b)[0-9a-f]{12,64}\b")
 PRIVATE_PATH = re.compile(r"/(?:private/)?tmp/(?:composer-context|context)[^\s'\"<>]+")
 CREDENTIAL = re.compile(r"https://discord(?:app)?\.com/api/webhooks/\d+/[\w-]+")
 
@@ -118,11 +118,11 @@ def process(case, scratch, output, auth):
         isolated = [str(Path(shutil.which("codex")).resolve()), "sandbox", "-C", str(workspace),
                     "-P", "trials", "/usr/bin/env", "OPENSSL_CONF=/dev/null"]
         node = str(Path(subprocess.check_output(["node", "-p", "process.execPath"], text=True).strip()).resolve())
-        if case["task"] == "delivery":
-            probe = probe_dir / "delivery-probe.mjs"
+        if case["task"] in {"delivery", "periods"}:
+            probe = probe_dir / (case["task"] + "-probe.mjs")
             shutil.copyfile(HERE / probe.name, probe)
             local_evidence = probe_dir / evidence.name
-            subprocess.run([*isolated, node, str(probe), str(workspace), str(local_evidence)],
+            subprocess.run([*isolated, node, str(probe), *([str(workspace)] if case["task"] == "delivery" else []), str(local_evidence)],
                            cwd=workspace, env=env, check=True, timeout=30)
             shutil.copyfile(local_evidence, evidence)
         else:

@@ -18,7 +18,8 @@ export async function verifyHomepage(page, origin, { capture, full = false } = {
         await page.locator('#theme-toggle').click();
       }
       await page.evaluate(() => document.fonts.ready);
-      const images = await page.locator('.campaign-master, .home-features img').evaluateAll(async images => {
+      const images = await page.locator('.maestro-sculpture img, .campaign-print img, .home-features img').evaluateAll(async images => {
+        for (const image of images) image.loading = 'eager';
         await Promise.all(images.map(image => image.decode()));
         return images.map(image => image.naturalWidth);
       });
@@ -31,16 +32,18 @@ export async function verifyHomepage(page, origin, { capture, full = false } = {
           scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior };
       });
       ensure(!geometry.overflow, `Homepage overflows at ${width}/${theme}`);
-      ensure(images.length === 4 && images.every(width => width > 0), 'Featured imagery is incomplete');
+      ensure(images.length === 5 && images.every(width => width > 0), 'Featured imagery is incomplete');
       ensure(geometry.reducedMotion, 'Reduced motion preference was lost');
       ensure(geometry.scrollBehavior === 'auto', 'Reduced motion still animates anchor scrolling');
       ensure(geometry.heading.top >= geometry.header.bottom, 'Header overlaps the opening heading');
       ensure(geometry.opening.bottom <= geometry.lineup.top + 1, 'Mini apps overlap the opening');
       ensure(geometry.lineup.bottom <= geometry.workflow.top + 1, 'Workflow overlaps the mini apps');
       for (const href of entryLinks) {
-        ensure(await page.locator(`.home-opening-actions a[href^="${href}"]`).isVisible(), `${href} is not visible in the opening`);
+        ensure(await page.locator(`.campaign-destinations a[href^="${href}"]`).isVisible(), `${href} is not visible in the opening`);
       }
-      ensure(await page.locator('.campaign-master').isVisible(), 'The approved campaign is missing');
+      ensure(await page.locator('.campaign-print img').isVisible(), 'The approved campaign is missing');
+      ensure(await page.locator('.maestro-sculpture img').isVisible(), 'Reduced motion still is missing');
+      ensure(await page.locator('.maestro-sculpture button').isHidden(), 'Spin is available with reduced motion');
       const name = `${width}-${theme}`;
       if (capture) {
         // Scroll through lazy content before a full-page capture; the browser
@@ -64,10 +67,18 @@ export async function verifyHomepage(page, origin, { capture, full = false } = {
   await page.keyboard.press('Tab');
   ensure(await page.locator('.skip').evaluate(element => element === document.activeElement), 'Skip link is not the first keyboard target');
   await page.keyboard.press('Enter');
-  for (const href of entryLinks) {
+  const openingOrder = [
+    '.home-agent-start a[href="/prompts"]',
+    ...[1, 2, 3].map(n => `.starter-choices button:nth-child(${n})`),
+    '[data-home-starter-text]', '[data-home-starter-copy]',
+    ...['/prompts#build', '/prompts#change', '/games', '/agent', '/jobs/first-app#try', '/tour', '/guide']
+      .map(href => `.campaign-links a[href="${href}"]`),
+    ...entryLinks.map(href => `.campaign-destinations a[href="${href}"]`),
+  ];
+  for (const selector of openingOrder) {
     await page.keyboard.press('Tab');
-    ensure(await page.locator('.home-opening-actions a[href="' + href + '"]').evaluate(el => el === document.activeElement), 'Keyboard focus missed ' + href);
-    receipt.keyboard.push(href);
+    ensure(await page.locator(selector).evaluate(el => el === document.activeElement), 'Keyboard focus missed ' + selector);
+    receipt.keyboard.push(selector);
   }
   await page.keyboard.press('Enter');
   await page.waitForURL(url => url.pathname === '/share');

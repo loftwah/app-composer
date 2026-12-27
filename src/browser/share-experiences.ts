@@ -1,20 +1,23 @@
+import { bingoLines, bingoFileLimit, readBingo, shuffleBingo, validPhrases, writeBingo, type BingoBoard } from "../lib/bingo-board.ts";
+import { questionFiles } from "./question-run.ts";
+import { runSchema, selectedAnswers } from "../lib/twenty-one-questions.ts";
 import { currentClipboard } from "../lib/current-clipboard.ts";
 import {
-  agentBingo, developerBingo, doorEndings, experiencePath, experiences, internetBingo, mossWorkshopBingo, mossWorkshopDoorEndings,
+  agentBingo, developerBingo, doorEndings, experiencePath, experiences, exhibitionPrompts, internetBingo, mossWorkshopBingo, mossWorkshopDoorEndings,
   thisOrThatPacks, twentyOnePacks, twentyOneQuestions, twentyOneResultTitle,
   type ExperienceId, type ThisOrThatPack, type TwentyOnePack,
 } from "../lib/share-experiences.ts";
 import {
   pickThisOrThat, restoreThisOrThatLength, restoreThisOrThatPack, restoreThisOrThatPicks,
-  checkThisOrThatPhoto, cleanThisOrThatAlt, customThisOrThatOptionLimit, customThisOrThatPromptLimit,
+  quizMessage, readQuizMessage, parseQuestionList, checkThisOrThatPhoto, cleanThisOrThatAlt, customThisOrThatOptionLimit, customThisOrThatPromptLimit,
   customThisOrThatTitle, freezeThisOrThatPhotos,
   moveThisOrThatCustom, readThisOrThatCustom, readThisOrThatComparisonOffer,
-  readThisOrThatDraftFile, writeThisOrThatDraftFile,
+  readThisOrThatDraftFile, writeThisOrThatDraftFile, writeThisOrThatQuiz,
   compareThisOrThatChoices,
   thisOrThatBlankLink, thisOrThatComplete, thisOrThatCount, thisOrThatDraftFileLimit,
   thisOrThatDraftFileName, thisOrThatDraftRowCount, thisOrThatPackFromQuery,
   thisOrThatProgress, thisOrThatStart, thisOrThatSummary, undoThisOrThat,
-  type ThisOrThatComparison, type ThisOrThatDraftFileRead, type ThisOrThatLength,
+  type ThisOrThatComparison, type ThisOrThatDraftRow, type ThisOrThatDraftFileRead, type ThisOrThatLength,
   type ThisOrThatPromptPhoto, type ThisOrThatSide,
 } from "../lib/this-or-that.ts";
 import {
@@ -42,6 +45,7 @@ import {
   type DraftStorage, type NineDraft, type NineDraftFileRead,
 } from "../lib/share-experience-draft.ts";
 import { readDeviceDraft, writeDeviceDraft, type DeviceCover } from "./top-nine-device-draft.ts";
+import { cardWebsite } from "../lib/persona-website.ts";
 import { profileUrl } from "../lib/top-nine-profile.ts";
 import { topNineDate, topNineDateLabel } from "../lib/top-nine-date.ts";
 import { nineListApplied, nineListSummary, planNineList, planNineListUndo } from "../lib/top-nine-list.ts";
@@ -71,10 +75,11 @@ import {
   tierListEntryLimit, tierListEntryTotal, tierListExampleTitle, tierListHasRoom,
   tierListMossWorkshopStarter, tierListMossWorkshopTitle,
   tierListRowEntryLimit, tierListSnapshot, tierListTiers,
-  type TierListBoard,
+  pasteTierEntries, readTierFile, tierFileLimit, writeTierFile,
+  type TierDraft, type TierListBoard,
 } from "../lib/tier-list.ts";
 import {
-  oneMustGoBuiltinRounds, oneMustGoOutcome, oneMustGoRemainingLine,
+  compareEliminations, oneMustGoBuiltinIds, oneMustGoBuiltinRounds, oneMustGoOutcome, oneMustGoRemainingLine,
   oneMustGoRoundFromQuery, oneMustGoRoundNote, oneMustGoRoundPath, oneMustGoStarter,
   oneMustGoTitle, readOneMustGoChoices,
   type OneMustGoBuiltinId, type OneMustGoRound,
@@ -184,6 +189,7 @@ interface CoverSlot {
   artworkId: number;
   kind: "png" | "jpeg" | "webp";
   fit: CoverFit;
+  focus?: number;
   approved?: ApprovedCover;
 }
 
@@ -214,14 +220,6 @@ const blockedStorage: DraftStorage = {
   setItem() { throw new Error("Local storage is blocked"); },
   removeItem() { throw new Error("Local storage is blocked"); },
 };
-const positions = Array.from({ length: 5 }, (_, index) => index);
-const bingoLines = [
-  ...positions.map((row) => positions.map((col) => row * 5 + col)),
-  ...positions.map((col) => positions.map((row) => row * 5 + col)),
-  positions.map((index) => index * 6),
-  positions.map((index) => 4 + index * 4),
-];
-
 function elements<T extends Element>(root: HTMLElement, selector: string) {
   return Array.from(root.querySelectorAll<T>(selector));
 }
@@ -447,6 +445,11 @@ function mountNine(
   let pageTitles: string[] = objects.map(() => "");
   let covers: (CoverSlot | null)[] = objects.map(() => null);
   const pendingCovers = new Map<number, AbortController>();
+  const addPhotos = root.querySelector<HTMLButtonElement>("[data-add-photos]")!;
+  const photoFiles = root.querySelector<HTMLInputElement>("[data-photo-files]")!;
+  const undoPhotos = root.querySelector<HTMLButtonElement>("[data-undo-photos]")!;
+  const photoNote = root.querySelector<HTMLElement>("[data-photo-note]")!;
+  const lastPhotos = new Map<string, string | null>();
   let target = 0;
   let returnAfterPick = false;
   let coverTarget = 0;
@@ -612,6 +615,27 @@ function mountNine(
         music.panel.querySelector("summary")?.focus({ preventScroll: true });
       });
       row.append(label, open, remove);
+      if (approvedCoverForSource(source.href)) {
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "secondary";
+        add.dataset.reviewedArt = String(index);
+        add.textContent = "Add reviewed artwork";
+        add.setAttribute("aria-label", `Add reviewed artwork to exhibit ${index + 1}`);
+        add.hidden = Boolean(covers[index]);
+        add.disabled = pendingCovers.has(index);
+        add.addEventListener("click", async () => {
+          if (covers[index] || pendingCovers.has(index) || hrefs[index] !== source.href) return;
+          const returnFocus = document.activeElement === add;
+          await hangApprovedCover(index, source.href);
+          if (!row.isConnected) return;
+          const added = Boolean((covers[index] as CoverSlot | null)?.approved);
+          note(added ? `Artwork added to exhibit ${index + 1}. See Custom artwork for credits.`
+            : "Artwork unavailable. Keep the title, try again or add your own image.");
+          if (returnFocus && document.activeElement === document.body) (added ? open : add).focus();
+        });
+        row.append(add);
+      }
       music.linked.append(row);
     });
     music.linked.hidden = !music.linked.childElementCount;
@@ -654,6 +678,7 @@ function mountNine(
   function cancelCoverLoad(index: number) {
     pendingCovers.get(index)?.abort();
     pendingCovers.delete(index);
+    refreshArtActions();
   }
 
   /** Stop a pending pasted-link lookup for one exhibit, or every exhibit. */
@@ -684,7 +709,16 @@ function mountNine(
     });
   }
 
+  function refreshArtActions() {
+    music.linked.querySelectorAll<HTMLButtonElement>("[data-reviewed-art]").forEach(button => {
+      const index = Number(button.dataset.reviewedArt);
+      button.hidden = Boolean(covers[index]);
+      button.disabled = pendingCovers.has(index);
+    });
+  }
+
   function renderCovers() {
+    refreshArtActions();
     covers.forEach((slot, index) => {
       const state = root.querySelector<HTMLElement>(`[data-cover-slot-state="${index}"]`);
       if (!state) return;
@@ -730,6 +764,7 @@ function mountNine(
         // never writes a fit onto a slot that no longer exists.
         if (!current) return;
         current.fit = fitChoice.value === "contain" ? "contain" : "cover";
+        frame.hidden = current.fit !== "cover";
         renderPreview();
         update();
         coverNote(`Exhibit ${index + 1} ${current.fit === "contain"
@@ -752,6 +787,46 @@ function mountNine(
         cover.panel.querySelector("summary")?.focus({ preventScroll: true });
       });
       row.append(label, fitField, remove);
+      const frame = document.createElement("div");
+      if (!slot.approved && slot.art.width !== slot.art.height) {
+        frame.className = "photo-frame";
+        frame.hidden = slot.fit !== "cover";
+        const sample = document.createElement("img");
+        sample.src = slot.url;
+        sample.alt = "";
+        const vertical = slot.art.height > slot.art.width;
+        const move = document.createElement("input");
+        move.type = "range";
+        move.setAttribute("aria-label", `Crop position for photo ${index + 1}`);
+        move.value = String(slot.focus ?? 50);
+        const control = document.createElement("label");
+        control.append(vertical ? "Crop from top to bottom" : "Crop from left to right", move);
+        const centre = document.createElement("button");
+        centre.type = "button";
+        centre.className = "secondary";
+        centre.textContent = "Centre";
+        centre.setAttribute("aria-label", `Centre photo ${index + 1}`);
+        const paint = () => {
+          sample.style.objectPosition = `${move.value}% ${move.value}%`;
+          move.setAttribute("aria-valuetext", move.value === "50" ? "Centred"
+            : `${move.value}% from the ${vertical ? "top" : "left"}`);
+        };
+        const shift = () => {
+          if (covers[index] !== slot) return;
+          slot.focus = move.valueAsNumber;
+          paint();
+          renderPreview();
+          update();
+        };
+        move.addEventListener("input", shift);
+        centre.addEventListener("click", () => {
+          move.value = "50";
+          shift();
+        });
+        paint();
+        frame.append(sample, control, centre);
+        row.append(frame);
+      }
       cover.linked.append(row);
     });
     cover.linked.hidden = !cover.linked.childElementCount;
@@ -876,6 +951,11 @@ function mountNine(
    * title on top, in the exhibition's own cell colours. An explicitly ranked
    * board also numbers every occupied slot here, exactly as the export does. */
   function renderPreview() {
+    root.querySelector<HTMLElement>("[data-photo-sharing]")!.hidden = !covers.some(slot => slot && !slot.approved);
+    root.querySelector<HTMLElement>("[data-photo-frame]")!.hidden = !covers.some(slot => slot && !slot.approved && slot.art.width !== slot.art.height);
+    addPhotos.hidden = covers.every(Boolean);
+    root.querySelector<HTMLElement>("#photo-help")!.hidden = addPhotos.hidden;
+    undoPhotos.hidden = !covers.some(slot => slot && lastPhotos.has(slot.url));
     if (previewTitle) previewTitle.textContent = entry(title.value, 72) || "Untitled board";
     const ranked = rankedBox.checked;
     const line = entry(subtitle.value, nineSubtitleLimit);
@@ -941,6 +1021,8 @@ function mountNine(
         return;
       }
       if (image.getAttribute("src") !== slot.url) image.src = slot.url;
+      const focus = slot.fit === "cover" ? slot.focus ?? 50 : 50;
+      image.style.objectPosition = `${focus}% ${focus}%`;
       image.hidden = false;
     });
     renderProfile();
@@ -955,7 +1037,7 @@ function mountNine(
     bytes: Blob,
     index: number,
     applies: () => boolean,
-    options: { approved?: ApprovedCover; fit?: CoverFit; fromDraft?: boolean } = {},
+    options: { approved?: ApprovedCover; fit?: CoverFit; focus?: number; fromDraft?: boolean } = {},
   ) {
     const { approved, fit = "cover", fromDraft = false } = options;
     const fail = (text: string) => { if (applies()) coverNote(approved ? "Artwork couldn’t load. You can add custom art." : text); };
@@ -1013,7 +1095,7 @@ function mountNine(
     disposeCover(index);
     // A fresh cover starts at the current cropped default; any fit chosen for
     // the art it replaced went with that slot.
-    covers[index] = { url, art, artworkId: artworkId(bytes), kind: sniffed.kind, fit, ...(approved ? { approved } : {}) };
+    covers[index] = { url, art, artworkId: artworkId(bytes), kind: sniffed.kind, fit, focus: options.focus ?? 50, ...(approved ? { approved } : {}) };
     renderCovers();
     renderPreview();
     if (!fromDraft) {
@@ -1026,6 +1108,7 @@ function mountNine(
   function finishCoverLoad(index: number, request: AbortController) {
     if (pendingCovers.get(index) !== request) return;
     pendingCovers.delete(index);
+    refreshArtActions();
     update();
   }
 
@@ -1035,6 +1118,7 @@ function mountNine(
     const run = ++coverRun;
     const request = new AbortController();
     pendingCovers.set(index, request);
+    refreshArtActions();
     update();
     try {
       await hangCoverImage(file, index, () => run === coverRun && pendingCovers.get(index) === request);
@@ -1045,12 +1129,83 @@ function mountNine(
     }
   }
 
+  addPhotos.addEventListener("click", () => photoFiles.click());
+  photoFiles.addEventListener("change", async () => {
+    const files = photoFiles.files;
+    if (!files?.length || addPhotos.disabled) return;
+    const total = files.length;
+    const jobs = objects.flatMap((input, index) => {
+      if (covers[index] || pendingCovers.has(index) || pendingLookups.has(index)) return [];
+      return [{ index, title: input.value, request: new AbortController() }];
+    }).slice(0, total).map((job, i) => ({ ...job, file: files[i] }));
+    photoFiles.value = "";
+    if (!jobs.length) {
+      photoNote.textContent = "No tiles available. Edit a tile to replace its artwork.";
+      return;
+    }
+    for (const job of jobs) pendingCovers.set(job.index, job.request);
+    refreshArtActions();
+    addPhotos.disabled = undoPhotos.disabled = true;
+    photoNote.textContent = "Preparing photos…";
+    update();
+    const added = new Map<string, string | null>();
+    try {
+      for (const { index, title, request, file } of jobs) {
+        const applies = () => pendingCovers.get(index) === request && objects[index].value === title && !covers[index];
+        if (!applies()) continue;
+        try {
+          await hangCoverImage(file, index, applies);
+          const slot = covers[index];
+          if (!slot || pendingCovers.get(index) !== request) continue;
+          const label = title.trim() ? null : `Photo ${index + 1}`;
+          if (label) objects[index].value = label;
+          added.set(slot.url, label);
+        } catch {
+          continue;
+        }
+      }
+    } finally {
+      for (const { index, request } of jobs) {
+        if (pendingCovers.get(index) === request) pendingCovers.delete(index);
+      }
+      if (added.size) {
+        lastPhotos.clear();
+        for (const [url, label] of added) lastPhotos.set(url, label);
+      }
+      const count = covers.filter(slot => slot && added.has(slot.url)).length;
+      const skipped = total - count;
+      photoNote.textContent = [
+        count ? `Added ${count} ${count === 1 ? "photo" : "photos"}. Tap a tile to edit its title.` : "No photos added.",
+        skipped ? `${skipped} skipped. Check available tiles and use PNG, JPEG or WebP up to 20 MB each.` : "",
+      ].join(" ").trim();
+      addPhotos.disabled = undoPhotos.disabled = false;
+      renderCovers();
+      renderPreview();
+      update();
+    }
+  });
+  undoPhotos.addEventListener("click", () => {
+    for (const [index, slot] of covers.entries()) {
+      if (!slot || !lastPhotos.has(slot.url)) continue;
+      const label = lastPhotos.get(slot.url);
+      disposeCover(index);
+      if (label && objects[index].value === label && !hasExhibitAttachment(index)) objects[index].value = "";
+    }
+    lastPhotos.clear();
+    photoNote.textContent = "Last photo import undone.";
+    renderCovers();
+    renderPreview();
+    update();
+    addPhotos.focus({preventScroll: true});
+  });
+
   async function restoreDeviceCover(index: number, cover: DeviceCover) {
     const request = new AbortController();
     pendingCovers.set(index, request);
+    refreshArtActions();
     const applies = () => pendingCovers.get(index) === request;
     try {
-      await hangCoverImage(cover.blob, index, applies, { fit: cover.fit, fromDraft: true });
+      await hangCoverImage(cover.blob, index, applies, { fit: cover.fit, focus: cover.focus, fromDraft: true });
     } catch {
       if (applies()) coverNote("A saved cover couldn’t be restored. You can add it again from this device.");
     } finally {
@@ -1065,6 +1220,7 @@ function mountNine(
     if (!approved) return;
     const request = new AbortController();
     pendingCovers.set(index, request);
+    refreshArtActions();
     const applies = () => pendingCovers.get(index) === request && hrefs[index] === href && !covers[index];
     try {
       const response = await fetch(approved.src, {
@@ -1076,6 +1232,10 @@ function mountNine(
       const bytes = await response.blob();
       if (!applies()) return;
       if (bytes.size !== approved.bytes) throw new Error("Artwork size changed.");
+      const digest = await crypto.subtle.digest("SHA-256", await bytes.arrayBuffer());
+      if (!applies()) return;
+      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      if (hash !== approved.sha256) throw new Error("Artwork changed.");
       await hangCoverImage(bytes, index, applies, { approved, fit: fit ?? approved.defaultFit });
     } catch {
       if (applies()) coverNote("Artwork couldn’t load. You can add custom art.");
@@ -1355,6 +1515,17 @@ function mountNine(
     }
   }
 
+  function catalogueLabel(title: string, creator: string) {
+    const full = creator ? `${title} · ${creator}` : title;
+    if (full.length <= 54) return full;
+    // Keep the creator visible when a long release name includes a subtitle.
+    const suffix = creator && creator.length <= 28 ? ` · ${creator}` : "";
+    const room = 54 - suffix.length;
+    if (title.length <= room) return title + suffix;
+    const head = title.slice(0, room - 1).replace(/[\uD800-\uDBFF]$/, "").trimEnd();
+    return head + "…" + suffix;
+  }
+
   function fillFromPick(pick: SearchPick, button: HTMLButtonElement | null = null) {
     const source = sourceLink(pick.href);
     const name = entry(pick.title, 54);
@@ -1371,7 +1542,7 @@ function mountNine(
     // a real Apple Music or Spotify link, never an inferred provider ID.
     const label = entry(source.provider === "Wikidata"
       ? year ? `${name} (${year})` : name
-      : artist ? `${name} · ${artist}` : name, 54);
+      : catalogueLabel(approvedCoverForSource(source.href)?.shortTitle ?? entry(pick.title, 120), artist), 54);
     // An occupied exhibit, or one already carrying a source link, page or local
     // cover, is never overwritten by one tap. The panel names both titles and
     // waits for an explicit choice; an empty, unattached slot keeps its fill.
@@ -1435,7 +1606,7 @@ function mountNine(
       }
       const label = typeof found === "string"
         ? entry(found, 54)
-        : entry(found.artist ? `${found.title} · ${found.artist}` : found.title, 54);
+        : catalogueLabel(approvedCoverForSource(href)?.shortTitle ?? entry(found.title, 120), entry(found.artist, 48));
       if (!objects[slot].isConnected || !label || !untouched()) return;
       if (replaceOffer?.slot === slot) clearReplace();
       objects[slot].value = label;
@@ -1577,6 +1748,8 @@ function mountNine(
     const restoredItems = objects.map((_, index) => draft.items[index] ?? "");
     const restoredHrefs = normaliseSourceLinks(draft.hrefs);
     const restoredCovers = normaliseApprovedCovers(draft.approvedCovers, restoredHrefs);
+    lastPhotos.clear();
+    photoNote.textContent = "";
     // A decode still running for the previous board must not land on this one.
     coverRun += 1;
     let cleared = 0;
@@ -1628,7 +1801,10 @@ function mountNine(
     update();
   }
 
-  root.addEventListener("input", () => {
+  root.addEventListener("input", (event) => {
+    // Search and pasted text have their own feedback. Only applying a pick
+    // or filling slots changes the board and retires its prepared export.
+    if (event.target === music.query || event.target === list.text) return;
     renderPreview();
     update();
   });
@@ -1886,8 +2062,25 @@ function mountNine(
     markTarget();
     const input = objects[index];
     input.focus({ preventScroll: true });
+    const image = covers[index];
+    if (image && lastPhotos.get(image.url) === input.value) input.select();
     (fieldActions ?? input).scrollIntoView({ behavior: "instant", block: "nearest" });
   }
+  root.querySelector("[data-photo-frame]")!.addEventListener("click", () => {
+    cover.panel.open = true;
+    const field = cover.linked.querySelector<HTMLElement>(".photo-frame:not([hidden]) input, li:has(.photo-frame[hidden]) select");
+    if (!field) return;
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  root.querySelector("[data-photo-names]")!.addEventListener("click", () => {
+    const pending = covers.findIndex((image, index) => image && lastPhotos.get(image.url) === objects[index].value);
+    const start = pending >= 0 ? pending : covers.findIndex(image => image && !image.approved);
+    if (start < 0) return;
+    showAllTitles(true);
+    editTitle(start);
+    objects[start].scrollIntoView({ block: "center", behavior: "instant" });
+  });
   root.querySelector("[data-nine-back-to-board]")?.addEventListener("click", () => returnToBoard(currentSlot()));
   root.querySelector("[data-nine-find-first]")?.addEventListener("click", () => {
     const next = firstEmpty();
@@ -1908,6 +2101,16 @@ function mountNine(
   });
   objects.forEach((input, index) => {
     input.addEventListener("focus", () => selectSlot(index));
+    input.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.isComposing || event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (index === objects.length - 1) returnToBoard(index);
+      else {
+        editTitle(index + 1);
+        objects[index + 1].scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
+    });
   });
   tiles.forEach((button, index) => {
     button.addEventListener("click", () => {
@@ -1934,7 +2137,7 @@ function mountNine(
     const open = listSlots();
     const plan = planNineList(list.text.value, open);
     if (!plan.lines.length && !plan.invalid.length) {
-      list.status.textContent = "Paste at least one exhibit title, one per line. A second column can hold a public HTTPS page; a third can hold an exact Apple Music or Spotify album or track link.";
+      list.status.textContent = "Paste at least one exhibit title, one per line. A second column can hold a public HTTPS page; a third can hold an Apple Music, Spotify, Apple Books, App Store or Wikidata link.";
       list.text.focus();
       return;
     }
@@ -1951,7 +2154,7 @@ function mountNine(
       pageLinks[index] = url;
       pageTitles[index] = plan.titles[line];
     });
-    // Only the third column becomes a music source. Store its canonical href
+    // Only the third column becomes a catalogue source. Store its canonical href
     // directly: a list fill never looks up a title, mounts a player or fetches.
     plan.sources.forEach((source, line) => {
       if (source) hrefs[plan.indexes[line]] = source;
@@ -2007,7 +2210,7 @@ function mountNine(
     ).join("\n");
     discardFill();
     const cleared = plan.clear.length;
-    list.status.textContent = `Fill undone · ${cleared} exhibit${cleared === 1 ? "" : "s"} cleared${plan.pages ? ` · ${plan.pages} page${plan.pages === 1 ? "" : "s"} removed` : ""}${plan.sources ? ` · ${plan.sources} music link${plan.sources === 1 ? "" : "s"} removed` : ""} · ${staying} empty slot${staying === 1 ? "" : "s"}${plan.kept ? ` · ${plan.kept} kept your later edit` : ""}.`;
+    list.status.textContent = `Fill undone · ${cleared} exhibit${cleared === 1 ? "" : "s"} cleared${plan.pages ? ` · ${plan.pages} page${plan.pages === 1 ? "" : "s"} removed` : ""}${plan.sources ? ` · ${plan.sources} source link${plan.sources === 1 ? "" : "s"} removed` : ""} · ${staying} empty slot${staying === 1 ? "" : "s"}${plan.kept ? ` · ${plan.kept} kept your later edit` : ""}.`;
     list.fill.disabled = planNineList(list.text.value, listSlots()).indexes.length === 0;
     list.text.focus({ preventScroll: true });
   });
@@ -2273,7 +2476,7 @@ function mountNine(
 
   function currentFingerprint(file: string | null, slots: readonly (CoverSlot | null)[]): string {
     return JSON.stringify([file, slots.map((slot) => slot
-      ? [slot.approved?.id ?? slot.artworkId, slot.fit]
+      ? [slot.approved?.id ?? slot.artworkId, slot.fit, slot.focus ?? 50]
       : null)]);
   }
 
@@ -2283,9 +2486,9 @@ function mountNine(
     const approved = saved.board.approvedCovers ?? [];
     const slots = Array.from({ length: objects.length }, (_, index) => {
       const reference = approved[index];
-      if (reference) return [reference.id, reference.fit];
+      if (reference) return [reference.id, reference.fit, 50];
       const cover = saved.covers?.[index];
-      return cover ? [artworkId(cover.blob), cover.fit] : null;
+      return cover ? [artworkId(cover.blob), cover.fit, cover.focus ?? 50] : null;
     });
     return JSON.stringify([writeNineDraftFile(saved.board), slots]);
   }
@@ -2337,13 +2540,20 @@ function mountNine(
     return board ? { board } : null;
   }
 
+  // Reuse encoded pixels only while the canvas is still held by this editor.
+  // Each new image gets a new canvas. Fit and focus can change independently.
+  const encodedCovers = new WeakMap<HTMLCanvasElement, Blob>();
+
   function coverForDevice(cover: CoverSlot | null): Promise<DeviceCover | null> {
     if (!cover || cover.approved) return Promise.resolve(null);
+    const { art, fit, focus } = cover;
+    const saved = encodedCovers.get(art);
+    if (saved) return Promise.resolve({ blob: saved, fit, focus });
     return new Promise((resolve, reject) => {
-      const fit = cover.fit;
-      cover.art.toBlob((blob) => {
-        if (blob) resolve({ blob, fit });
-        else reject(new Error("Could not encode custom artwork"));
+      art.toBlob((blob) => {
+        if (!blob) return reject(new Error("Could not encode custom artwork"));
+        encodedCovers.set(art, blob);
+        resolve({ blob, fit, focus });
       }, "image/png");
     });
   }
@@ -2449,8 +2659,77 @@ function mountNine(
   const boardSignature = () => JSON.stringify({
     draft: boardDraft(),
     coverRun,
-    covers: covers.map((cover) => cover ? [cover.url, cover.fit] : null),
+    covers: covers.map((cover) => cover ? [cover.url, cover.fit, cover.focus] : null),
   });
+  const backupButton = root.querySelector<HTMLButtonElement>("[data-backup-nine]")!;
+  const backupInput = root.querySelector<HTMLInputElement>("[data-backup-open]")!;
+  const backupReplace = root.querySelector<HTMLButtonElement>("[data-backup-replace]")!;
+  const backupNote = root.querySelector<HTMLElement>("[data-backup-note]")!;
+  root.querySelector("[data-photo-backup-jump]")!.addEventListener("click", () => {
+    root.querySelector<HTMLDetailsElement>(".nine-drafts")!.open = true;
+    backupButton.focus({ preventScroll: true });
+    backupButton.scrollIntoView({ block: "center" });
+  });
+  let backupAttempt = 0;
+  backupButton.addEventListener("click", async () => {
+    if (pendingCovers.size) {
+      backupNote.textContent = "Wait for the photos to finish loading and try again.";
+      return;
+    }
+    const file = writeNineDraftFile(boardDraft());
+    if (!file || !readNineDraftFile(file).draft || covers.some((slot, i) => slot && !objects[i].value.trim())) {
+      backupNote.textContent = "Give each photo a title and check the board before downloading.";
+      return;
+    }
+    backupButton.disabled = true;
+    try {
+      const images = await Promise.all(covers.map(coverForDevice));
+      const { makeBackup } = await import("./top-nine-backup.ts");
+      const href = URL.createObjectURL(await makeBackup(file, images));
+      const link = document.createElement("a");
+      link.href = href;
+      link.download = "my-top-nine-backup.zip";
+      setTimeout(() => URL.revokeObjectURL(href), 30000);
+      link.click();
+      backupNote.textContent = "Backup ready. Keep this ZIP private. It includes your pictures and links.";
+    } catch {
+      backupNote.textContent = "Couldn’t make the backup. The ZIP must fit within 8 MiB. Save a draft here or try smaller pictures.";
+    } finally {
+      backupButton.disabled = false;
+    }
+  });
+  backupInput.addEventListener("change", async () => {
+    const file = backupInput.files?.[0];
+    if (!file) return;
+    backupInput.value = "";
+    const attempt = ++backupAttempt;
+    const before = boardSignature();
+    backupReplace.hidden = true;
+    backupReplace.onclick = null;
+    backupNote.textContent = "Checking the board and pictures…";
+    try {
+      const { openBackup } = await import("./top-nine-backup.ts");
+      const backup = await openBackup(file);
+      if (attempt !== backupAttempt) return;
+      const count = backup.covers.filter(Boolean).length;
+      backupNote.textContent = `“${backup.draft.title || "Untitled"}” includes ${count} local ${count === 1 ? "picture" : "pictures"}. Replacing the open board discards unsaved edits.`;
+      backupReplace.hidden = false;
+      backupReplace.onclick = () => {
+        backupReplace.hidden = true;
+        backupReplace.onclick = null;
+        if (before !== boardSignature() || pendingCovers.size || draftBusy) {
+          backupNote.textContent = "Your board changed. Choose the ZIP again to replace it.";
+          return;
+        }
+        applyDraft(backup.draft, backup.covers);
+        backupNote.textContent = "Backup opened. Save a draft to keep it on this device.";
+        returnToBoard(0);
+      };
+    } catch {
+      if (attempt === backupAttempt) backupNote.textContent = "Choose a valid Top Nine backup ZIP up to 8 MiB. Your board is unchanged.";
+    }
+  });
+
   const draftFileSize = `${Math.round(draftFileLimit / 1024)} KB`;
   /** One honest message for the first reason a file cannot fill the board. */
   function draftFileProblem(read: NineDraftFileRead): string {
@@ -2538,6 +2817,15 @@ function mountNine(
     }
   });
 
+  // Themed entry links select an existing catalogue without sending a search.
+  const starter = new Map([
+    ["#game", exhibitionPrompts[0]], ["#album", exhibitionPrompts[2]],
+    ["#film", exhibitionPrompts[5]], ["#book", exhibitionPrompts[7]],
+  ]).get(location.hash);
+  if (starter && title.value === title.defaultValue && !objects.some(input => input.value)) {
+    title.value = starter;
+    music.kind.find(button => button.dataset.musicKind === location.hash.slice(1))?.click();
+  }
   markTarget();
   refreshLinks();
   markCoverTarget();
@@ -2574,7 +2862,7 @@ function mountNine(
     },
     exportAllowed: () => pendingCovers.size === 0,
     exportCovers: () => (covers.some(Boolean)
-      ? covers.map((slot) => slot ? { art: slot.art, fit: slot.fit } : null)
+      ? covers.map((slot) => slot ? { art: slot.art, fit: slot.fit, focus: slot.focus } : null)
       : null),
     restore(snapshot) {
       const items = snapshot.items;
@@ -2665,10 +2953,12 @@ function mountThisOrThat(
   const compareResult = result.querySelector<HTMLElement>("[data-tot-compare-result]");
   const compareSummary = result.querySelector<HTMLElement>("[data-tot-compare-summary]");
   const compareRows = result.querySelector<HTMLElement>("[data-tot-compare-rows]");
-  /** The validated prior choices of one shared built-in result, held only in
+  const passPanel = result.querySelector<HTMLElement>("[data-tot-pass-panel]")!;
+  const pass = result.querySelector<HTMLButtonElement>("[data-tot-pass]")!;
+  /** One finished run, either passed in person or opened from a shared result. Held only in
    * this tab. Any starter change, custom play, restart or restore clears it,
    * so a count can never describe two different runs. */
-  let comparison: { pack: ThisOrThatPack; picks: ThisOrThatSide[] } | null = null;
+  let comparison: { pack: ThisOrThatPack; picks: ThisOrThatSide[]; local?: boolean } | null = null;
   /** True only during the replay started by the explicit compare action. */
   let comparing = false;
   const blank = root.querySelector<HTMLElement>("[data-tot-blank]")!;
@@ -2680,6 +2970,16 @@ function mountThisOrThat(
   const customPanel = root.querySelector<HTMLDetailsElement>("[data-tot-custom]")!;
   const customForm = root.querySelector<HTMLFormElement>("[data-tot-custom-form]")!;
   const customStatus = root.querySelector<HTMLElement>("[data-custom-status]")!;
+  const saveQuiz = result.querySelector<HTMLButtonElement>("[data-tot-save-quiz]")!;
+  const exportQuiz = customForm.querySelector<HTMLButtonElement>("[data-tot-export-quiz]")!;
+  const quizNote = result.querySelector<HTMLElement>("[data-tot-quiz-note]")!;
+  const openQuiz = root.querySelector<HTMLDetailsElement>("[data-tot-open]")!;
+  const invite = openQuiz.querySelector<HTMLTextAreaElement>("[data-tot-invite]")!;
+  const copyInvite = customForm.querySelector<HTMLButtonElement>("[data-tot-copy-invite]")!;
+  const copyPlayed = result.querySelector<HTMLButtonElement>("[data-tot-message]")!;
+  const quizFile = openQuiz.querySelector<HTMLInputElement>("[data-tot-quiz-file]")!;
+  const quizPreview = openQuiz.querySelector<HTMLElement>("[data-tot-quiz-preview]")!;
+  const quizActions = openQuiz.querySelector<HTMLElement>("[data-tot-quiz-actions]")!;
   const draftFileSave = root.querySelector<HTMLButtonElement>("[data-tot-draft-file-save]")!;
   const draftFileInput = root.querySelector<HTMLInputElement>("[data-tot-draft-file]")!;
   const draftFileStatus = root.querySelector<HTMLElement>("[data-tot-draft-file-status]")!;
@@ -2699,7 +2999,9 @@ function mountThisOrThat(
   let heading: string = thisOrThatPacks.maker.title;
   /** The written set now on stage — five, nine or eleven — or null while a
    * built-in starter plays. Built-in starters are always the authored five. */
-  let custom: readonly (readonly [string, string, string])[] | null = null;
+  let custom: readonly ThisOrThatDraftRow[] | null = null;
+  let stagedQuiz: readonly ThisOrThatDraftRow[] | null = null;
+  let quizAttempt = 0;
   /** The length the editor is writing for. Five is the default; nine and
    * eleven are optional private authored lengths. Switching edits only the editor. */
   let customLength: ThisOrThatLength = thisOrThatCount;
@@ -2793,7 +3095,7 @@ function mountThisOrThat(
   /** Show the concrete counts and the small per-question breakdown. Every row
    * is one actual shared position of the same built-in starter; nothing is
    * scored and no preference is implied. */
-  function renderComparison(summary: ThisOrThatComparison) {
+  function renderComparison(summary: ThisOrThatComparison, local: boolean) {
     if (!compareResult || !compareSummary || !compareRows) return;
     if (comparePanel) comparePanel.hidden = true;
     compareSummary.textContent = summary.total === 1
@@ -2806,7 +3108,9 @@ function mountThisOrThat(
       prompt.className = "tot-compare-question";
       prompt.textContent = row.prompt;
       const answer = document.createElement("strong");
-      answer.textContent = row.same
+      answer.textContent = local
+        ? row.same ? `Both picked ${row.own}` : `Player one picked ${row.shared}. Player two picked ${row.own}.`
+        : row.same
         ? `Same choice: ${row.own}`
         : `Different choices: your run picked ${row.own}; the shared result picked ${row.shared}`;
       item.append(prompt, answer);
@@ -2823,10 +3127,10 @@ function mountThisOrThat(
     const prior = comparison;
     comparing = false;
     comparison = null;
-    if (!prior || custom || pack !== prior.pack) return;
+    if (!prior || (custom && !prior.local) || pack !== prior.pack) return;
     if (picks.length !== prior.picks.length) return;
-    const summary = compareThisOrThatChoices(prior.picks, picks, thisOrThatPacks[prior.pack].questions);
-    if (summary) renderComparison(summary);
+    const summary = compareThisOrThatChoices(prior.picks, picks, activeQuestions());
+    if (summary) renderComparison(summary, !!prior.local);
   }
 
   /** Swapping starters only retexts the panels it will ask: one controller, the
@@ -2974,10 +3278,12 @@ function mountThisOrThat(
   const answered = () => picks.filter((pick) => pick !== null).length;
 
   function syncProgress() {
+    resetQuizPreview();
+    remix.hidden = Boolean(custom);
     const state = thisOrThatProgress(picks);
     progress.textContent = thisOrThatComplete(picks, activeQuestions().length)
       ? `All ${state.total} chosen`
-      : `Question ${state.question} of ${state.total}`;
+      : `${comparison?.local ? "Player two · " : ""}Question ${state.question} of ${state.total}`;
   }
 
   /** The reveal lists every exact selection next to its question. */
@@ -3021,11 +3327,14 @@ function mountThisOrThat(
   function showReveal(focus: boolean) {
     panels.forEach((panel) => { panel.hidden = true; });
     result.hidden = false;
+    passPanel.hidden = !!comparison;
     restart.hidden = false;
     blank.hidden = custom !== null;
     syncProgress();
     undo.disabled = false;
     renderReveal();
+    copyPlayed.hidden = saveQuiz.hidden = quizNote.hidden = !custom;
+    quizNote.textContent = custom ? `The blank quiz includes the ${custom.length} questions you played and both options. Your picks, photos and unused drafts stay out.` : "";
     // The written set has no link to hand over; the note points at the text-only
     // download instead, and says plainly that photos stay in the tab.
     if (revealNote) revealNote.textContent = custom
@@ -3182,6 +3491,21 @@ function mountThisOrThat(
     }
   });
 
+  // Keep the applied questions and photo URLs intact. Editing a draft cannot
+  // change this run, and applying a different set clears the comparison.
+  pass.addEventListener("click", () => {
+    if (result.hidden || comparison || !thisOrThatComplete(picks, activeQuestions().length)) return;
+    const first = picks.filter((pick): pick is ThisOrThatSide => pick !== null);
+    comparison = { pack, picks: first, local: true };
+    comparing = true;
+    picks = thisOrThatStart(first.length);
+    revealPicks.replaceChildren();
+    dropSharedByline();
+    showQuestion(0, false);
+    update();
+    panels[0].querySelector<HTMLButtonElement>("[data-choice]")?.focus();
+  });
+
   // The comparison is an explicit, local replay of the exact shared built-in
   // starter. It holds the validated prior choices only in this tab, clears any
   // untouched byline that belonged to the shared result, and never reads the
@@ -3230,12 +3554,8 @@ function mountThisOrThat(
     return freezeThisOrThatPhotos(raw, count);
   }
 
-  /** A written set plays only through this action, which freezes the editor's
-   * current question text and photos for the run. */
-  function playCustom(): boolean {
-    const rows = customPrompts.map((prompt, index) =>
-      [prompt.value, customLefts[index]?.value, customRights[index]?.value] as const);
-    const read = readThisOrThatCustom(rows, customLength);
+  function editorQuestions() {
+    const read = readThisOrThatCustom(draftRows(), customLength);
     if (!read.questions) {
       const row = read.gap + 1;
       customStatus.textContent = read.reason === "same"
@@ -3244,29 +3564,163 @@ function mountThisOrThat(
       customPanel.open = true;
       const focusRow = [customPrompts[read.gap], customLefts[read.gap], customRights[read.gap]];
       (focusRow.find((input) => input && !input.value.trim()) ?? customLefts[read.gap])?.focus();
-      return false;
+      return null;
     }
+    return read.questions;
+  }
+
+  function playCustom(): boolean {
+    const questions = editorQuestions();
+    if (!questions) return false;
     const photos = makeAppliedPhotos(customLength);
     if (!photos) {
       customStatus.textContent = "This browser couldn’t prepare those photos. Try again, or play without them.";
       return false;
     }
+    startWrittenQuiz(questions, photos);
+    return true;
+  }
+
+  function startWrittenQuiz(questions: readonly ThisOrThatDraftRow[], photos: (ThisOrThatPromptPhoto | null)[]) {
     releaseAppliedPhotos();
     appliedPhotos = photos;
     clearComparison();
-    custom = read.questions;
-    picks = thisOrThatStart(customLength);
+    custom = questions;
+    picks = thisOrThatStart(questions.length);
     heading = customThisOrThatTitle;
     packSelect.value = "custom";
-    if (description) description.textContent = "You’re playing your own questions and photos. They stay in this tab.";
+    if (description) description.textContent = photos.length
+      ? "You’re playing your own questions and photos. They stay in this tab."
+      : "You’re playing a shared quiz. Your picks stay in this tab.";
     retextPanels(custom, appliedPhotos);
     showQuestion(0, false);
     panels[0].querySelector<HTMLButtonElement>("[data-choice]")?.focus();
     customPanel.open = false;
     customStatus.textContent = "";
     update();
-    return true;
   }
+
+  saveQuiz.addEventListener("click", () => {
+    if (custom && !result.hidden) downloadQuiz(custom, quizNote);
+  });
+  exportQuiz.addEventListener("click", () => {
+    const questions = editorQuestions();
+    if (questions) downloadQuiz(questions, customStatus);
+  });
+
+  async function copyQuiz(questions: readonly ThisOrThatDraftRow[], status: HTMLElement) {
+    const message = quizMessage(questions, location.origin);
+    const note = document.createTextNode("Copying the blank quiz…");
+    status.replaceChildren(note);
+    try {
+      await navigator.clipboard.writeText(message);
+      if (note.parentNode === status) status.textContent = "Paste the whole message in your chat. Your friend can open the link and paste the message to play.";
+    } catch {
+      if (note.parentNode !== status) return;
+      status.textContent = "Select and copy the message below, or download the blank quiz.";
+      const field = document.createElement("textarea");
+      field.readOnly = true;
+      field.setAttribute("aria-label", "Blank quiz message");
+      field.value = message;
+      status.append(field);
+      field.focus();
+      field.select();
+    }
+  }
+  copyInvite.onclick = () => {
+    const questions = editorQuestions();
+    if (questions) void copyQuiz(questions, customStatus);
+  };
+  copyPlayed.onclick = () => {
+    if (custom && !result.hidden) void copyQuiz(custom, quizNote);
+  };
+
+  function downloadQuiz(questions: readonly ThisOrThatDraftRow[], status: HTMLElement) {
+    const text = writeThisOrThatQuiz(questions);
+    if (!text) {
+      status.textContent = "This quiz is too large to download. Shorten the questions and try again.";
+      return;
+    }
+    let url: string | undefined;
+    try {
+      url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "this-or-that-quiz.json";
+      link.click();
+      status.textContent = "Give your friend this file. On This or That, choose Open a quiz file to play or edit a copy.";
+    } catch {
+      status.textContent = "Download failed. Your questions and picks are unchanged.";
+    } finally {
+      if (url) setTimeout(() => URL.revokeObjectURL(url!), 1000);
+    }
+  }
+
+  function previewQuiz(rows: readonly ThisOrThatDraftRow[]) {
+    stagedQuiz = rows;
+    const [prompt, left, right] = rows[0];
+    quizPreview.textContent = `${rows.length} questions. Playing replaces this round and keeps your editor intact.\n\n${prompt}\n${left} or ${right}`;
+    quizActions.hidden = false;
+  }
+  function resetQuizPreview(keep?: "file" | "message") {
+    if (keep !== "message") invite.value = "";
+    if (keep !== "file") quizFile.value = "";
+    quizAttempt++;
+    stagedQuiz = null;
+    quizActions.hidden = true;
+    quizPreview.textContent = "";
+  }
+  openQuiz.addEventListener("toggle", () => {
+    if (!openQuiz.open) resetQuizPreview();
+  });
+  invite.oninput = () => {
+    const value = invite.value;
+    resetQuizPreview("message");
+    if (!value.trim()) return;
+    const rows = readQuizMessage(value);
+    if (rows) previewQuiz(rows);
+    else quizPreview.textContent = "Paste the full message from Copy quiz for chat, including the This or That heading.";
+  };
+  if (location.hash === "#open-quiz") {
+    openQuiz.open = true;
+    openQuiz.scrollIntoView({ block: "start" });
+  }
+  quizFile.addEventListener("change", async () => {
+    const file = quizFile.files?.[0];
+    if (!file) return;
+    resetQuizPreview("file");
+    const attempt = quizAttempt;
+    quizPreview.textContent = "Checking your file…";
+    try {
+      const draft = file.size <= thisOrThatDraftFileLimit ? readThisOrThatDraftFile(await file.text()).draft : null;
+      if (attempt !== quizAttempt) return;
+      const rows = draft && readThisOrThatCustom(draft.rows, draft.length).questions;
+      if (!rows) {
+        quizFile.value = "";
+        quizPreview.textContent = "Choose a complete This or That quiz up to 8 KB. Open unfinished drafts under Write your own questions.";
+        return;
+      }
+      previewQuiz(rows);
+    } catch {
+      if (attempt === quizAttempt) quizPreview.textContent = "Couldn’t read the quiz. Try opening the file again.";
+    }
+  });
+  openQuiz.querySelector("[data-tot-quiz-cancel]")!.addEventListener("click", () => {
+    resetQuizPreview();
+    quizFile.focus();
+  });
+  openQuiz.querySelector("[data-tot-quiz-edit]")!.addEventListener("click", () => {
+    if (stagedQuiz && fillQuestions(stagedQuiz)) openQuiz.open = false;
+  });
+  openQuiz.querySelector("[data-tot-quiz-start]")!.addEventListener("click", () => {
+    if (!stagedQuiz) return;
+    dropSharedByline();
+    openQuiz.open = false;
+    if (location.hash === "#open-quiz") {
+      try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* A blocked history still plays. */ }
+    }
+    startWrittenQuiz(stagedQuiz, []);
+  });
 
   customForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -3276,6 +3730,41 @@ function mountThisOrThat(
   /** The file always carries all eleven rows, not only the visible length. */
   const draftRows = () => customPrompts.map((prompt, index) =>
     [prompt.value, customLefts[index]?.value, customRights[index]?.value] as const);
+
+  const list = root.querySelector<HTMLTextAreaElement>("[data-tot-list]")!;
+  const fillNote = root.querySelector<HTMLElement>("[data-tot-fill-note]")!;
+  const remix = root.querySelector<HTMLButtonElement>("[data-tot-remix]")!;
+  list.addEventListener("input", () => { fillNote.textContent = ""; });
+  function fillQuestions(rows: readonly (readonly [string, string, string])[]) {
+    customPanel.open = true;
+    fillNote.textContent = "";
+    const size = rows.length <= 5 ? 5 : rows.length <= 9 ? 9 : 11;
+    const occupied = draftRows().slice(0, rows.length).some(row => row.some(Boolean));
+    if (photoRows.slice(0, rows.length).some(row => row.photo || row.pending)) {
+      fillNote.textContent = "Remove the photos from the rows you want to replace first. Your draft is unchanged.";
+      fillNote.scrollIntoView({ block: "center" });
+      return;
+    }
+    if (occupied && !window.confirm(`Replace the first ${rows.length} rows in your question draft? Later rows and the current game stay as they are.`)) return;
+    draftRevision++;
+    rows.forEach(([prompt, left, right], index) => {
+      customPrompts[index].value = prompt;
+      customLefts[index].value = left;
+      customRights[index].value = right;
+    });
+    lengthSelect.value = String(size);
+    applyLength(size);
+    customStatus.textContent = "";
+    fillNote.textContent = `Filled ${rows.length} of ${size} rows. Review your set before you play.`;
+    customPrompts[rows.length < size ? rows.length : 0].focus();
+    return true;
+  }
+  remix.addEventListener("click", () => fillQuestions(thisOrThatPacks[pack].questions));
+  root.querySelector("[data-tot-fill]")!.addEventListener("click", () => {
+    const parsed = parseQuestionList(list.value);
+    if (parsed.rows) fillQuestions(parsed.rows);
+    else fillNote.textContent = parsed.error ?? "";
+  });
 
   function hasEditorContent(): boolean {
     return [...customPrompts, ...customLefts, ...customRights, ...customPhotoAlts]
@@ -3463,6 +3952,7 @@ function mountThisOrThat(
       // independent disabled logic.
       packSelect.disabled = false;
       customForm.querySelector<HTMLButtonElement>("[type=submit]")!.disabled = false;
+      copyInvite.disabled = invite.disabled = exportQuiz.disabled = quizFile.disabled = false;
       draftFileSave.disabled = false;
       draftFileInput.disabled = false;
       for (const button of elements<HTMLButtonElement>(root, "[data-choice]")) {
@@ -3514,6 +4004,11 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   let copyAnswersAttempt = 0;
   let copyingAnswers = false;
   // One invite action for the built-in game, wherever the summary is shown.
+  const friend = root.querySelector<HTMLElement>("[data-tq-friend]")!;
+  const friendCopy = friend.querySelector<HTMLButtonElement>("[data-tq-friend-copy]")!;
+  const friendManual = friend.querySelector<HTMLTextAreaElement>("[data-tq-friend-manual]")!;
+  const inviteHeader = "Your turn! Paste this whole message into “Edit the 21 prompts” at " +
+    new URL(twentyOneBlankLink(null), location.origin).href;
   const blankCopy = root.querySelector<HTMLButtonElement>("[data-tq-blank-copy]")!;
   const blankManual = root.querySelector<HTMLInputElement>("[data-tq-blank-manual]")!;
   const blankNote = root.querySelector<HTMLElement>("[data-tq-blank-note]")!;
@@ -3552,11 +4047,72 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
    * never replace newer text or disturb the active run. */
   let promptFileAttempt = 0;
   let promptRevision = 0;
+  let included = answers.map(() => true);
+  const exportAnswers = () => selectedAnswers(answers, included);
+  const selection = root.querySelector<HTMLElement>("[data-tq-selection]")!;
+  const toggle = root.querySelector<HTMLButtonElement>("[data-tq-toggle]")!;
+  const count = root.querySelector<HTMLElement>("[data-tq-count]")!;
+  const jump = root.querySelector<HTMLDetailsElement>("[data-tq-jump]")!;
+  const numbers = root.querySelector<HTMLElement>("[data-tq-numbers]")!;
+  const gap = root.querySelector<HTMLButtonElement>("[data-tq-gap]")!;
+  const files = questionFiles(root,
+    () => ({schema: runSchema, questions: activeQuestions, answers, current, included}),
+    run => {
+      promptFileAttempt++;
+      promptFileInput.value = "";
+      promptFileStatus.textContent = "";
+      applyPrompts(run.questions);
+      answers = [...run.answers];
+      included = [...run.included];
+      root.querySelector<HTMLDetailsElement>("[data-tq-draft]")!.open = false;
+      jumpTo(run.current);
+    });
+  function jumpTo(index: number) {
+    jump.open = false;
+    showQuestion(index, true);
+    update();
+  }
+  const buttons = answers.map((_, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary";
+    button.onclick = () => jumpTo(index);
+    numbers.append(button);
+    return button;
+  });
+  gap.onclick = () => {
+    for (let step = 1; step <= answers.length; step++) {
+      const index = (current + step) % answers.length;
+      if (!answers[index]) return jumpTo(index);
+    }
+  };
+  function syncSelection() {
+    const total = twentyOneAnswered(answers);
+    const chosen = twentyOneAnswered(exportAnswers());
+    count.textContent = chosen + " of " + total + " selected";
+    toggle.textContent = chosen ? "Clear selection" : "Select all";
+    copyAnswers.disabled = saveAnswers.disabled = chosen === 0;
+  }
+  function changeSelection() {
+    files.retire();
+    clearCopyAnswers();
+    syncSelection();
+    update();
+  }
+  toggle.onclick = () => {
+    const select = !twentyOneAnswered(exportAnswers());
+    for (const box of list.querySelectorAll<HTMLInputElement>("input")) {
+      included[Number(box.value)] = box.checked = select;
+    }
+    changeSelection();
+  };
 
   /** An invite belongs to one summary view. Leaving it, replaying or applying
    * a set retires any visible fallback field and an in-flight clipboard write. */
   function clearBlankOffer() {
     blankCopyAttempt += 1;
+    friendManual.hidden = true;
+    friendManual.value = "";
     blankManual.hidden = true;
     blankManual.value = "";
     blankStatus.textContent = "";
@@ -3592,14 +4148,24 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   }
 
   function syncBlankNote() {
+    friend.hidden = activePack !== null;
     blankNote.textContent = activePack === null
-      ? "Copies the default built-in starter. Your edited questions and answers stay in this tab."
+      ? "Copies the default built-in starter. The link leaves out your edits and answers."
       : activePack === twentyOneDefaultPack
       ? "Copies the built-in 21 Questions starter with no answers."
       : `Copies the ${twentyOnePacks[activePack].name} starter with no answers.`;
   }
 
   function syncProgress() {
+    files.retire();
+    gap.disabled = answers.every(Boolean);
+    buttons.forEach((button, index) => {
+      const label = String(index + 1) + (answers[index] ? " ✓" : "");
+      if (button.textContent !== label) button.textContent = label;
+      button.setAttribute("aria-label", [index + 1, activeQuestions[index], answers[index] ? "Answered" : "Unanswered"].join(". "));
+      if (index === current && view === "questions") button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
     const answered = twentyOneAnswered(answers);
     const source = authored
       ? " · your prompts"
@@ -3609,7 +4175,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     progress.textContent = view === "questions"
       ? `Question ${current + 1} of ${twentyOneCount} · ${answered} answered${source}`
       : view === "done"
-      ? `All ${twentyOneCount} asked · ${answered} answered${source}`
+      ? `${answered} of ${twentyOneCount} answered${source}`
       : `${answered} of ${twentyOneCount} answered${source}`;
   }
 
@@ -3622,6 +4188,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     stage.hidden = false;
     done.hidden = true;
     summary.hidden = true;
+    list.replaceChildren();
     clearBlankOffer();
     clearCopyAnswers();
     copyAnswers.disabled = true;
@@ -3640,14 +4207,15 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     stage.hidden = true;
     done.hidden = false;
     summary.hidden = true;
+    list.replaceChildren();
     clearBlankOffer();
     clearCopyAnswers();
     copyAnswers.disabled = true;
     saveAnswers.disabled = true;
     const answered = twentyOneAnswered(answers);
     doneNote.textContent = answered === 0
-      ? "You skipped every question. You can still go back and answer any of them."
-      : `${answered} answered · ${twentyOneCount - answered} skipped.`;
+      ? "No answers yet. Jump to any question below."
+      : `${answered} answered · ${twentyOneCount - answered} unanswered.`;
     syncProgress();
     if (focus) doneHeading.focus();
   }
@@ -3666,8 +4234,8 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     list.replaceChildren();
     const pairs = twentyOnePairs(answers, activeQuestions);
     // The copy and the file save exist only when this summary has a response.
-    copyAnswers.disabled = pairs.length === 0;
-    saveAnswers.disabled = pairs.length === 0;
+    selection.hidden = pairs.length === 0;
+    syncSelection();
     empty.hidden = pairs.length > 0;
     for (const pair of pairs) {
       const item = document.createElement("li");
@@ -3685,7 +4253,19 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
         showQuestion(pair.index, true);
         update();
       });
-      item.append(ask, said, edit);
+      const label = document.createElement("label");
+      label.className = "tq-include";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = included[pair.index];
+      box.value = String(pair.index);
+      box.setAttribute("aria-label", "Include answer " + (pair.index + 1) + " in cards and text");
+      box.onchange = () => {
+        included[pair.index] = box.checked;
+        changeSelection();
+      };
+      label.append(box, "Include");
+      item.append(ask, said, edit, label);
       list.append(item);
     }
     syncProgress();
@@ -3698,8 +4278,6 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     update();
   }
 
-  // The input is the live answer: every keystroke stays in this screen's
-  // memory only, and no draft, hash or request ever carries it away.
   answer.addEventListener("input", () => {
     const recorded = setTwentyOneAnswer(answers, current, answer.value);
     if (!recorded) return;
@@ -3741,6 +4319,25 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     update();
   });
 
+  friendCopy.addEventListener("click", async () => {
+    if (view !== "summary" || activePack !== null) return;
+    clearBlankOffer();
+    clearCopyAnswers();
+    const attempt = blankCopyAttempt;
+    const text = [inviteHeader, "", ...activeQuestions].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      if (attempt === blankCopyAttempt) blankStatus.textContent = "Invitation copied. Paste the message into your chat.";
+    } catch {
+      if (attempt !== blankCopyAttempt) return;
+      friendManual.value = text;
+      friendManual.hidden = false;
+      friendManual.focus();
+      friendManual.select();
+      blankStatus.textContent = "Copy the selected message to invite a friend.";
+    }
+  });
+
   // The invite names only the built-in starter on stage. The default and any
   // custom run keep the bare route; Creative life adds only its exact pack
   // fragment. No answer, result, byline, authored prompt or saved state travels.
@@ -3748,13 +4345,14 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     if (view !== "summary") return;
     const pack = activePack;
     const href = new URL(twentyOneBlankLink(pack), location.origin).href;
+    clearCopyAnswers();
     clearBlankOffer();
     const attempt = blankCopyAttempt;
     try {
       await navigator.clipboard.writeText(href);
       if (attempt !== blankCopyAttempt) return;
       blankStatus.textContent = pack === null
-        ? "Default built-in starter link copied. Your edited questions and answers stay in this tab."
+        ? "Default built-in starter link copied. The link leaves out your edits and answers."
         : pack === twentyOneDefaultPack
         ? "Built-in starter link copied. It opens the built-in 21 questions with no answers."
         : `${twentyOnePacks[pack].name} starter link copied. It opens ${twentyOnePacks[pack].name} with no answers.`;
@@ -3773,9 +4371,10 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   // attempt, a prompt draft or a result cannot change what is written.
   copyAnswers.addEventListener("click", async () => {
     if (view !== "summary" || copyAnswers.disabled || copyingAnswers) return;
-    const pairs = twentyOnePairs(answers, activeQuestions);
+    const pairs = twentyOnePairs(exportAnswers(), activeQuestions);
     if (pairs.length === 0) return;
     const text = twentyOneAnswersText(pairs);
+    clearBlankOffer();
     clearCopyAnswers();
     const attempt = copyAnswersAttempt;
     copyingAnswers = true;
@@ -3799,6 +4398,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     // A replay asks the run’s active prompts again — written or built-in —
     // with fresh answers, until Reset returns to the built-in starter.
     answers = twentyOneStart();
+    included = answers.map(() => true);
     showQuestion(0, true);
     update();
   }));
@@ -3809,7 +4409,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   // clipboard denial and fallback above stay exactly as they were.
   saveAnswers.addEventListener("click", () => {
     if (view !== "summary" || saveAnswers.disabled) return;
-    const pairs = twentyOnePairs(answers, activeQuestions);
+    const pairs = twentyOnePairs(exportAnswers(), activeQuestions);
     if (pairs.length === 0) return;
     const text = twentyOneAnswersText(pairs);
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
@@ -3872,6 +4472,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     syncDescription();
     customPrompts.value = activeQuestions.join("\n");
     answers = twentyOneStart();
+    included = answers.map(() => true);
     customPanel.open = false;
     customStatus.textContent = "";
     showQuestion(0, true);
@@ -3896,6 +4497,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   // Selection only replaces the editor draft. The active prompts, title and
   // answers stay untouched until the separately labelled clear-answers action.
   packSelect.addEventListener("change", () => {
+    files.retire();
     const selected = restoreTwentyOnePack(packSelect.value);
     const name = twentyOnePacks[selected].name;
     customPrompts.value = twentyOnePacks[selected].questions.join("\n");
@@ -3965,6 +4567,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   /** Opening a file fills the textarea only. It never starts a run, rewrites
    * the address or touches the current answers, cards or built-in invite. */
   promptFileInput.addEventListener("change", async () => {
+    files.retire();
     const file = promptFileInput.files?.[0];
     if (!file) return;
     const attempt = ++promptFileAttempt;
@@ -4000,7 +4603,15 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   });
 
   // Any typed edit after a file was chosen outranks a slower read.
-  customPrompts.addEventListener("input", () => { promptRevision += 1; });
+  customPrompts.addEventListener("input", () => {
+    files.retire();
+    promptRevision += 1;
+    const lines = customPrompts.value.split("\n");
+    if (lines[0] === inviteHeader && lines[1] === "") {
+      customPrompts.value = lines.slice(2).join("\n");
+      customStatus.textContent = "Check the questions, then choose Apply and start fresh. Your current answers are unchanged.";
+    } else customStatus.textContent = "";
+  });
   promptFileSave.addEventListener("click", savePromptFile);
 
   packSelect.value = initialPack;
@@ -4012,9 +4623,9 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   return {
     // The card snapshot freezes the answers and the exact ordered prompts the
     // run asked. Preview and both formats draw from this one copy.
-    result: () => view !== "summary" || twentyOneAnswered(answers) === 0
+    result: () => view !== "summary" || twentyOneAnswered(exportAnswers()) === 0
       ? null
-      : { title: activeTitle(), items: [...answers], questions: [...activeQuestions] },
+      : { title: activeTitle(), items: exportAnswers(), questions: [...activeQuestions] },
     // Private answers never become a public link: URL sharing stays off for
     // the whole run, with the downloaded cards as the way out.
     linksAllowed: () => false,
@@ -4024,6 +4635,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
       // that this mount would then discard. This is the one ordinary entry
       // that releases them, after the handlers and initial state are ready.
       // Back keeps its own rule in showQuestion(), so question 1 stays backless.
+      files.activate();
       answer.disabled = false;
       next.disabled = false;
       skip.disabled = false;
@@ -4073,6 +4685,7 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
   const fresh = root.querySelector<HTMLAnchorElement>("[data-persona-fresh]")!;
   const linkWrap = root.querySelector<HTMLElement>("[data-persona-link-panel]")!;
   const link = root.querySelector<HTMLInputElement>("[data-persona-link]")!;
+  const guide = root.querySelector<HTMLAnchorElement>("[data-persona-type-page]")!;
   const copy = root.querySelector<HTMLButtonElement>("[data-persona-copy]")!;
   const copyStatus = root.querySelector<HTMLElement>("[data-persona-status]")!;
   const captionCopy = root.querySelector<HTMLButtonElement>("[data-persona-caption-copy]")!;
@@ -4176,6 +4789,8 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
     // A draft result is local: no result address is written or shown, and the
     // published card never stands in for a remixed quiz.
     linkWrap.hidden = remixActive;
+    if (remixActive) guide.removeAttribute("href");
+    else guide.href = pack.path + "/types/" + id;
     draftNote.hidden = !remixActive;
     link.value = remixActive ? "" : new URL(pack.resultPath(id), location.origin).href;
     clearResultCopy();
@@ -4236,6 +4851,64 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
     label: input.value,
   }));
 
+  const route = root.querySelector<HTMLDetailsElement>("[data-quiz-route]")!;
+  const target = route.querySelector<HTMLSelectElement>("[data-route-result]")!;
+  const list = route.querySelector<HTMLOListElement>("[data-route-list]")!;
+  const mappings = elements<HTMLElement>(root, ".persona-remix-map");
+  const routeBack = elements<HTMLButtonElement>(root, "[data-route-back]");
+  function updateNames() {
+    const names = new Map(draftOutcomeInputs.map((input,index) => {
+      const name = input.value.trim() || input.placeholder;
+      target.options[index]!.textContent = name;
+      return [draftOutcomeIds[index], name] as const;
+    }));
+    pack.questions.forEach((question,i) => question.options.forEach((option,j) => {
+      mappings[i*4+j]!.textContent = `Direct: ${names.get(option.primary.id)} · paired with ${names.get(option.secondary.id)}`;
+    }));
+  }
+  function drawRoute() {
+    if (!route.open) return;
+    // Prefer a direct match, then a pairing. Verify the whole example with
+    // the same resolver that scores a run, including the tie-break.
+    const path = pack.questions.map(({options},i) => {
+      const direct = options.findIndex(option => option.primary.id === target.value);
+      const pair = options.findIndex(option => option.secondary.id === target.value);
+      return direct >= 0 ? direct : pair >= 0 ? pair : i % options.length;
+    });
+    list.replaceChildren();
+    if (pack.resolve(path) !== target.value) {
+      list.textContent = "No verified example for this result.";
+      return;
+    }
+    path.forEach((choice,i) => {
+      const item = document.createElement("li");
+      item.textContent = draftPrompts[i]!.value.trim() || "Add a prompt";
+      const input = draftOptions[i*4+choice]!;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "secondary";
+      button.dataset.routeChoice = String(choice);
+      button.textContent = `Edit choice ${choice+1} · ${input.value.trim() || "Add an answer"}`;
+      button.onclick = () => {
+        routeBack.forEach((link,n) => link.hidden = n !== i);
+        input.focus();
+        input.scrollIntoView({block:"center"});
+      };
+      item.append(button);
+      list.append(item);
+    });
+  }
+  routeBack.forEach((link,i) => link.onclick = () => {
+    link.hidden = true;
+    route.open = true;
+    drawRoute();
+    const button = list.querySelectorAll("button")[i];
+    (button ?? target).focus();
+  });
+  target.onchange = drawRoute;
+  route.ontoggle = drawRoute;
+  updateNames();
+
   /** Put exactly the validated, cleaned draft text back in the editor. */
   function fillDraftEditor(next: PersonaDraft) {
     draftTitle.value = next.title;
@@ -4251,6 +4924,8 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
         if (optionInput) optionInput.value = label;
       });
     });
+    updateNames();
+    drawRoute();
   }
 
   /** Validate the editor text and put exactly that cleaned text on stage. The
@@ -4424,7 +5099,10 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
   });
 
   // Any typed change after a file was chosen outranks a slower read.
-  remixForm.addEventListener("input", () => {
+  remixForm.addEventListener("input", (event) => {
+    if (event.target === target) return;
+    if (draftOutcomeInputs.includes(event.target as HTMLInputElement)) updateNames();
+    drawRoute();
     editorRevision += 1;
   });
 
@@ -4518,6 +5196,10 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
       replaceAddress(pack.path);
     }
     showQuestion(0, false);
+    if (location.hash === "#remix") {
+      remix.open = true;
+      draftTitle.focus();
+    }
   }
 
   ready = true;
@@ -4550,7 +5232,7 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
 /** The four-row personal board. Entries are edited and reordered in place,
  * moved between rows with a labelled native select, and removed one at a time.
  * The board starts empty; the optional starter is original copy and never
- * overwrites typed work. Nothing here is saved, published or serialised into a link. */
+ * overwrites typed work. An editable file stays local. No board is published or serialised into a link. */
 function mountTierList(root: HTMLElement, update: () => void): Controller {
   const title = root.querySelector<HTMLInputElement>("[data-tier-title]")!;
   const starters = elements<HTMLButtonElement>(root, "[data-tier-starter]");
@@ -4562,8 +5244,166 @@ function mountTierList(root: HTMLElement, update: () => void): Controller {
   const empties = elements<HTMLElement>(root, "[data-tier-empty]");
   const counts = elements<HTMLElement>(root, "[data-tier-count]");
   let board: TierListBoard = emptyTierListBoard();
+  const paste = root.querySelector<HTMLButtonElement>("[data-tier-paste]")!;
+  const pastePanel = root.querySelector<HTMLElement>("#tier-paste-panel")!;
+  const lines = root.querySelector<HTMLTextAreaElement>("[data-tier-lines]")!;
+  const preview = root.querySelector<HTMLButtonElement>("[data-tier-preview]")!;
+  const save = root.querySelector<HTMLButtonElement>("[data-tier-save]")!;
+  const open = root.querySelector<HTMLButtonElement>("[data-tier-open]")!;
+  const file = root.querySelector<HTMLInputElement>("[data-tier-file]")!;
+  const review = root.querySelector<HTMLElement>("[data-tier-review]")!;
+  const reviewTitle = review.querySelector("h2")!;
+  const apply = root.querySelector<HTMLButtonElement>("[data-tier-apply]")!;
+  const undo = root.querySelector<HTMLButtonElement>("[data-tier-undo]")!;
+  let revision = 0;
+  let pending: { draft: TierDraft; replace: boolean } | null = null;
+  let previous: TierDraft | null = null;
+
+  function cancelReview() {
+    revision++;
+    pending = null;
+    review.hidden = true;
+    review.querySelector("dl")!.replaceChildren();
+    reviewTitle.textContent = "";
+    status.textContent = "";
+  }
+
+  // Any newer board edit wins over an in-flight read or an old preview.
+  function changed() {
+    cancelReview();
+    previous = null;
+    undo.hidden = true;
+  }
+
+  function showPaste(visible: boolean) {
+    pastePanel.hidden = !visible;
+    paste.setAttribute("aria-expanded", String(visible));
+  }
+
+  function showReview(draft: TierDraft, replace: boolean) {
+    pending = { draft, replace };
+    review.hidden = false;
+    reviewTitle.textContent = replace ? "Open “" + (draft.title.trim() || "Untitled list") + "”" : "Review your additions";
+    status.textContent = replace
+      ? "Opening this file replaces the title and all four rows. You can undo before your next edit."
+      : "These entries will follow the items already in each row.";
+    const list = review.querySelector("dl")!;
+    draft.rows.forEach((entries, index) => {
+      const items = replace ? entries : entries.slice(board[index].length);
+      if (!replace && !items.length) return;
+      const term = document.createElement("dt");
+      const value = document.createElement("dd");
+      term.textContent = tierListTiers[index].label;
+      value.textContent = items.length ? items.map(item => item.trim() || "(blank)").join(" · ") : "Empty";
+      list.append(term, value);
+    });
+    const count = tierListCount(draft.rows) - tierListCount(board);
+    apply.textContent = replace ? "Replace board" : "Add " + count + (count === 1 ? " item" : " items");
+    reviewTitle.focus();
+  }
+
+  function previewEntries() {
+    cancelReview();
+    const result = pasteTierEntries(lines.value, board);
+    if ("error" in result) {
+      status.textContent = result.error;
+      lines.focus();
+    } else showReview({ title: title.value, rows: result.rows }, false);
+  }
+
+  paste.onclick = () => {
+    cancelReview();
+    showPaste(Boolean(pastePanel.hidden));
+    if (!pastePanel.hidden) lines.focus();
+  };
+  lines.oninput = cancelReview;
+  preview.onclick = previewEntries;
+  addText.addEventListener("paste", event => {
+    const text = event.clipboardData?.getData("text/plain");
+    if (!text || !/[\n\r\t]/.test(text)) return;
+    event.preventDefault();
+    showPaste(true);
+    if (lines.value && lines.value !== text) {
+      cancelReview();
+      status.textContent = "Your earlier list is still here. Paste into the list box to replace it.";
+      lines.focus();
+      return;
+    }
+    lines.value = text;
+    previewEntries();
+  });
+  save.onclick = () => {
+    const text = writeTierFile({ title: title.value, rows: board });
+    if (!text) {
+      status.textContent = "Check your title and entries for unsupported characters.";
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "tier-list.json";
+      link.click();
+      status.textContent = "Open tier-list.json here to keep editing the title and four rows. Unadded text and image settings stay in this tab.";
+    } catch {
+      status.textContent = "The download couldn’t start. Keep this tab open and try again.";
+    }
+  };
+  open.onclick = () => file.click();
+  file.onchange = async () => {
+    const selected = file.files?.[0];
+    if (!selected) return;
+    file.value = "";
+    cancelReview();
+    const attempt = revision;
+    status.textContent = "Checking your list…";
+    try {
+      const draft = selected.size <= tierFileLimit ? readTierFile(await selected.text()) : null;
+      if (revision !== attempt) return;
+      if (!draft) {
+        status.textContent = "Choose a Tier List file up to 8 KB. Your board is unchanged.";
+        return;
+      }
+      showReview(draft, true);
+    } catch {
+      if (revision === attempt) status.textContent = "Couldn’t read this file. Your board is unchanged.";
+    }
+  };
+  review.querySelector("button[data-tier-cancel]")!.addEventListener("click", () => {
+    const focus = pending?.replace ? open : lines;
+    cancelReview();
+    focus.focus();
+  });
+  apply.onclick = () => {
+    if (!pending) return;
+    const backup = { title: title.value, rows: board };
+    const { draft, replace } = pending;
+    if (!replace) {
+      lines.value = "";
+      showPaste(false);
+    }
+    board = draft.rows;
+    title.value = draft.title;
+    render();
+    update();
+    previous = backup;
+    undo.hidden = false;
+    status.textContent = replace ? "Board opened. Undo is available until your next edit." : "Items added. Undo is available until your next edit.";
+    undo.focus();
+  };
+  undo.onclick = () => {
+    if (!previous) return;
+    board = previous.rows;
+    title.value = previous.title;
+    render();
+    update();
+    status.textContent = "Previous board restored.";
+    save.focus();
+  };
 
   function sync() {
+    changed();
     board.forEach((row, index) => {
       counts[index].textContent = `${row.length} of ${tierListRowEntryLimit}`;
       empties[index].hidden = row.length > 0;
@@ -4580,14 +5420,14 @@ function mountTierList(root: HTMLElement, update: () => void): Controller {
   function focusEntry(row: number, index: number) {
     root.querySelector<HTMLInputElement>(
       `[data-tier-entry][data-row="${row}"][data-index="${index}"]`,
-    )?.focus({ preventScroll: true });
+    )?.focus();
   }
 
   function focusOrder(row: number, index: number, direction: "earlier" | "later") {
     const action = root.querySelector<HTMLButtonElement>(
       `[data-tier-order="${direction}"][data-row="${row}"][data-index="${index}"]`,
     );
-    if (action && !action.disabled) action.focus({ preventScroll: true });
+    if (action && !action.disabled) action.focus();
     else focusEntry(row, index);
   }
 
@@ -4763,9 +5603,9 @@ function mountTierList(root: HTMLElement, update: () => void): Controller {
     });
   }
 
-  title.addEventListener("input", update);
+  title.addEventListener("input", () => { changed(); update(); });
   render();
-  for (const control of [title, addText, addRow]) control.disabled = false;
+  for (const control of [title, addText, addRow, paste, save, open]) control.disabled = false;
 
   return {
     result() {
@@ -4784,7 +5624,7 @@ function mountTierList(root: HTMLElement, update: () => void): Controller {
 
 /** One elimination round on the noir stage. Four choices; choosing one marks
  * it gone and leaves the other three. "Choose again" restores all four. The
- * owned poster round is the default; two authored built-ins are addressable by
+ * owned poster round is the default; nine authored built-ins are addressable by
  * an answer-free link; a private authored round is exactly four typed choices
  * and never becomes a link, draft or stored value. */
 function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: OneMustGoRound): Controller {
@@ -4811,6 +5651,94 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
   let gone: number | null = null;
   const clipboard = currentClipboard();
 
+  const group = root.querySelector<HTMLElement>(".omg-choices")!;
+  const rounds = root.querySelector<HTMLElement>(".omg-rounds")!;
+  const custom = root.querySelector<HTMLDetailsElement>(".omg-custom")!;
+  const more = root.querySelector<HTMLSelectElement>("[data-omg-more]")!;
+  const pair = root.querySelector<HTMLButtonElement>("[data-omg-pair]")!;
+  const rule = root.querySelector<HTMLElement>("[data-omg-rule]")!;
+  const handoff = root.querySelector<HTMLElement>("[data-omg-handoff]")!;
+  const cue = handoff.querySelector("h3")!;
+  const proceed = root.querySelector<HTMLButtonElement>("[data-omg-continue]")!;
+  const nextRound = root.querySelector<HTMLButtonElement>("[data-omg-next]")!;
+  const picks = root.querySelector<HTMLElement>("[data-omg-picks]")!;
+  const [one, two] = elements<HTMLElement>(picks, "dd");
+  const invitation = rule.textContent;
+  let together = false;
+  // Until the joint reveal both picks live in this closure only. Never mark
+  // the chosen tile or write either choice into a hidden result or status.
+  let first: number | null = null;
+  let second: number | null = null;
+
+  function startTurn() {
+    first = second = null;
+    picks.hidden = true;
+    one.textContent = two.textContent = "";
+    cue.textContent = "";
+    handoff.hidden = true;
+    group.hidden = rounds.hidden = custom.hidden = false;
+    pair.textContent = together ? "Back to solo" : "Pass the phone";
+    rule.textContent = together ? "Player 1, pick one to drop. The next player won’t see your pick until the reveal." : invitation;
+    status.textContent = "";
+    again.textContent = together ? "Replay this round" : "Choose again";
+  }
+
+  function conceal() {
+    group.hidden = rounds.hidden = custom.hidden = true;
+    handoff.hidden = false;
+    status.textContent = "";
+    cue.textContent = second === null ? "Pass the phone to Player 2" : "Both picks are in";
+    proceed.textContent = second === null ? "Start Player 2’s turn" : "Reveal both picks";
+    rule.textContent = "Both picks stay in this tab. Going back to solo clears them.";
+    cue.focus();
+  }
+
+  function showKeepers(entries: string[]) {
+    survivors.replaceChildren(...entries.map(choice => {
+      const item = document.createElement("li");
+      item.textContent = choice;
+      return item;
+    }));
+  }
+
+  proceed.onclick = () => {
+    if (first === null || handoff.hidden) return;
+    handoff.hidden = true;
+    if (second === null) {
+      group.hidden = false;
+      rule.textContent = "Player 2, drop one. Then look at the result together.";
+      buttons[0].focus();
+      return;
+    }
+    const comparison = compareEliminations(round, first, second);
+    if (!comparison) return;
+    resultTitle.textContent = comparison.same ? "Same pick." : "Different picks.";
+    one.textContent = comparison.first;
+    two.textContent = comparison.second;
+    picks.hidden = false;
+    resultCopy.textContent = comparison.same ? "You both kept these three." : "You both kept these two.";
+    showKeepers(comparison.kept);
+    rounds.hidden = custom.hidden = result.hidden = false;
+    rule.textContent = "";
+    resultTitle.focus();
+  };
+
+  pair.onclick = () => {
+    together = !together;
+    showRound(round);
+    buttons[0].focus();
+  };
+  more.onchange = () => {
+    if (!Object.hasOwn(oneMustGoBuiltinRounds, more.value)) return;
+    showRound(oneMustGoBuiltinRounds[more.value as OneMustGoBuiltinId]);
+    buttons[0].focus();
+  };
+  nextRound.onclick = () => {
+    const next = round.source === "builtin" ? oneMustGoBuiltinIds.indexOf(round.id) + 1 : 0;
+    showRound(oneMustGoBuiltinRounds[oneMustGoBuiltinIds[next]] ?? oneMustGoStarter);
+    buttons[0].focus();
+  };
+
   function paintChoices() {
     labels.forEach((label, index) => { label.textContent = round.choices[index]; });
     buttons.forEach((button, index) => {
@@ -4836,6 +5764,7 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
     copyManual.hidden = true;
     copyManual.value = "";
     clearResult();
+    startTurn();
     starter.hidden = round.source !== "custom";
     formStatus.textContent = "";
     paintRound();
@@ -4848,6 +5777,7 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
     const active = round.source === "builtin"
       ? round.id
       : round.source === "starter" ? "poster" : "";
+    more.value = Array.from(more.options).some(option => option.value === active) ? active : "";
     roundButtons.forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.omgRound === active));
     });
@@ -4876,16 +5806,18 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
       return;
     }
     const button = target.closest<HTMLButtonElement>("[data-omg-choice]");
-    if (!button || gone !== null) return;
+    if (!button || gone !== null || group.hidden) return;
     const outcome = oneMustGoOutcome(round, Number(button.dataset.omgChoice));
     if (!outcome) return;
+    if (together) {
+      if (first === null) first = Number(button.dataset.omgChoice);
+      else second = Number(button.dataset.omgChoice);
+      conceal();
+      return;
+    }
     gone = Number(button.dataset.omgChoice);
     paintChoices();
-    survivors.replaceChildren(...outcome.remaining.map((choice) => {
-      const item = document.createElement("li");
-      item.textContent = choice;
-      return item;
-    }));
+    showKeepers(outcome.remaining);
     resultTitle.textContent = `${outcome.gone} is gone.`;
     resultCopy.textContent = `${outcome.remaining.length} stay on the stage.`;
     result.hidden = false;
@@ -4896,6 +5828,7 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
 
   again.addEventListener("click", () => {
     clearResult();
+    startTurn();
     paintChoices();
     update();
     buttons[0].focus();
@@ -4944,9 +5877,10 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
     });
   });
 
+  startTurn();
   paintRound();
   paintChoices();
-  for (const control of [...roundButtons, ...buttons, ...inputs, again, starter, submit]) control.disabled = false;
+  for (const control of [more, pair, proceed, nextRound, ...roundButtons, ...buttons, ...inputs, again, starter, submit]) control.disabled = false;
 
   return {
     result() {
@@ -4955,6 +5889,7 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
       // the shared PNG renderer crosses out for this game.
       return { title: oneMustGoTitle, items: [...round.choices], marked: [gone] };
     },
+    exportAllowed: () => !together,
     linksAllowed: () => false,
     restore() {
       // A round never travels in a result link; a crafted fragment cannot
@@ -5589,6 +6524,14 @@ function mountTechTournament(root: HTMLElement, update: () => void): Controller 
   const copy = root.querySelector<HTMLButtonElement>("[data-tt-copy]")!;
   const copyManual = root.querySelector<HTMLInputElement>("[data-tt-copy-manual]")!;
   const copyStatus = root.querySelector<HTMLElement>("[data-tt-copy-status]")!;
+  const pass = root.querySelector<HTMLButtonElement>("[data-tt-pass]")!;
+  const hint = root.querySelector<HTMLElement>("[data-tt-hint]")!;
+  const compare = root.querySelector<HTMLElement>("[data-tt-compare]")!;
+  const historyList = root.querySelector<HTMLOListElement>("[data-tt-history]")!;
+  const verdict = root.querySelector<HTMLElement>("[data-tt-verdict]")!;
+  const localNote = root.querySelector<HTMLElement>("#tt-local-note")!;
+  const soloNote = localNote.textContent;
+  let first: (TechTournamentPick | null)[] | null = null;
   let picks: (TechTournamentPick | null)[] = techTournamentStart();
   let ready = false;
   const clipboard = currentClipboard();
@@ -5626,6 +6569,41 @@ function mountTechTournament(root: HTMLElement, update: () => void): Controller 
     }
     const outcome = techTournamentOutcome(picks);
     result.hidden = outcome === null;
+    pass.hidden = hint.hidden = first !== null;
+    localNote.textContent = first
+      ? "Player two · Pick your winners. Both brackets appear after the final."
+      : soloNote;
+    reset.textContent = first ? "Clear both brackets" : "Reset bracket";
+    compare.hidden = !first || !outcome;
+    historyList.replaceChildren();
+    verdict.textContent = "";
+    if (first && outcome) {
+      let same = 0;
+      for (const match of techTournamentMatches) {
+        const one = techTournamentWinner(first, match.id)!;
+        const two = techTournamentWinner(picks, match.id)!;
+        const row = document.createElement("li");
+        const label = document.createElement("span");
+        label.textContent = techTournamentMatchLabel(match.id);
+        const winners = document.createElement("strong");
+        if (one.id === two.id) {
+          same++;
+          winners.textContent = "Both picked " + one.name;
+        } else {
+          winners.textContent = "P1 · " + one.name + " / P2 · " + two.name;
+        }
+        row.append(label, winners);
+        historyList.append(row);
+      }
+      const champion = techTournamentOutcome(first)!.winner;
+      verdict.textContent = (champion.id === outcome.winner.id
+        ? "You both crowned " + champion.name + "."
+        : "Player one crowned " + champion.name + ". Player two crowned " + outcome.winner.name + ".")
+        + " Same winner in " + same + " of 7 slots.";
+    }
+    if (!outcome) {
+      winnerName.textContent = winnerPair.textContent = runnerName.textContent = runnerPair.textContent = "";
+    }
     if (outcome) {
       winnerName.textContent = outcome.winner.name;
       winnerPair.textContent = `${outcome.winner.pair}.`;
@@ -5636,7 +6614,7 @@ function mountTechTournament(root: HTMLElement, update: () => void): Controller 
       progress.textContent = `${techTournamentMatchLabel(current)} · ${made} of ${techTournamentPickCount} picks`;
     }
     undo.disabled = made === 0;
-    reset.disabled = made === 0;
+    reset.disabled = made === 0 && !first;
     again.disabled = outcome === null;
     if (focus === "result" && outcome) winnerName.focus();
     else if (focus === "current" && current !== null) buttons[current * 2]?.focus();
@@ -5685,8 +6663,17 @@ function mountTechTournament(root: HTMLElement, update: () => void): Controller 
       return;
     }
     if (target.closest("[data-tt-reset]") || target.closest("[data-tt-again]")) {
+      first = null;
       restart("Bracket reset. First quarter-final: Terminal versus GUI.");
     }
+  });
+
+  pass.addEventListener("click", () => {
+    if (first || !techTournamentComplete(picks)) return;
+    first = picks.slice();
+    const byline = root.querySelector<HTMLInputElement>("[data-byline]")!;
+    byline.value = "";
+    restart("Player two starts with Terminal versus GUI.");
   });
 
   copy.addEventListener("click", async () => {
@@ -5724,7 +6711,7 @@ function mountTechTournament(root: HTMLElement, update: () => void): Controller 
   };
 }
 
-function mountBingo(root: HTMLElement): Controller {
+function mountBingo(root: HTMLElement, update: () => void): Controller {
   const tiles = elements<HTMLButtonElement>(root, "[data-tile]");
   const grid = root.querySelector<HTMLElement>("[data-bingo-grid]")!;
   const score = root.querySelector<HTMLElement>("[data-score]")!;
@@ -5746,24 +6733,179 @@ function mountBingo(root: HTMLElement): Controller {
     score.textContent = lines === 0 ? "0 lines" : lines === 1 ? "Bingo! 1 line" : `Bingo! ${lines} lines`;
   }
 
-  function setBoard(entries: readonly string[]) {
+  function setBoard(entries: readonly string[], marks: readonly number[] = [], draft = entries.join("\n")) {
     items = [...entries.slice(0, 12), "Free space", ...entries.slice(12)];
-    marked = new Set([12]);
-    editor.value = entries.join("\n");
+    marked = new Set([12, ...marks]);
+    editor.value = draft;
     sync();
   }
 
+  const status = root.querySelector<HTMLElement>("[data-bingo-status]")!;
+  const files = root.querySelector<HTMLDetailsElement>("[data-bingo-files]")!;
+  const feedback = root.querySelector<HTMLElement>("[data-bingo-feedback]")!;
+  const review = root.querySelector<HTMLElement>("[data-bingo-review]")!;
+  const heading = review.querySelector("h2")!;
+  const list = review.querySelector("ol")!;
+  const file = root.querySelector<HTMLInputElement>("[data-bingo-file]")!;
+  const control = (key: string) => root.querySelector<HTMLButtonElement>("[data-bingo-" + key + "]")!;
+  const undo = control("undo");
+  const open = control("open");
+  let previous: { board: BingoBoard; draft: string; pack: string } | null = null;
+  let currentPack = "dev";
+  let revision = 0;
+  let pending: BingoBoard | null = null;
+
+  function snapshot(): BingoBoard {
+    return { phrases: items.filter((_, i) => i !== 12), marks: [...marked].filter(i => i !== 12) };
+  }
+
+  function cancelPreview() {
+    revision++;
+    pending = null;
+    review.hidden = true;
+    heading.textContent = "";
+    list.replaceChildren();
+    feedback.textContent = "";
+  }
+
+  function changed() {
+    cancelPreview();
+    undo.hidden = true;
+    previous = null;
+    status.textContent = "";
+    note.textContent = "";
+  }
+
+  function replace(board: BingoBoard, selected = "", draft = board.phrases.join("\n")) {
+    const backup = { board: snapshot(), draft: editor.value, pack: currentPack };
+    changed();
+    previous = backup;
+    setBoard(board.phrases, board.marks, draft);
+    currentPack = pack.value = selected;
+    update();
+    undo.hidden = false;
+    status.textContent = "Board updated. Undo restores the last board and editor until your next edit.";
+  }
+
   setBoard(developerBingo);
+  const listView = control("list");
+  listView.onclick = () => {
+    listView.setAttribute("aria-pressed", String(grid.classList.toggle("bingo-list")));
+  };
+  for (const key of ["list", "shuffle", "open", "template", "save"]) control(key).disabled = false;
+  editor.addEventListener("input", changed);
   pack.addEventListener("change", () => {
-    if (Object.hasOwn(pool, pack.value)) setBoard(pool[pack.value as keyof typeof pool]);
+    if (Object.hasOwn(pool, pack.value)) replace({ phrases: [...pool[pack.value as keyof typeof pool]] }, pack.value);
   });
   root.querySelector("[data-clear]")?.addEventListener("click", () => {
-    marked = new Set([12]);
-    sync();
+    if (marked.size > 1) replace({ phrases: snapshot().phrases }, currentPack, editor.value);
   });
+  control("shuffle").onclick = () => {
+    const board = snapshot();
+    const draft = editor.value === board.phrases.join("\n") ? undefined : editor.value;
+    replace({ phrases: shuffleBingo(board.phrases) }, "", draft);
+    status.textContent = "Same phrases, new layout. Marks cleared. Undo restores your last board.";
+  };
+  undo.onclick = () => {
+    if (!previous) return;
+    replace(previous.board, previous.pack, previous.draft);
+    changed();
+    status.textContent = "Board, marks and phrase editor restored.";
+    tiles[0].focus();
+  };
+
+  const group = control("group");
+  const quantity = root.querySelector<HTMLSelectElement>("[data-bingo-count]")!;
+  group.disabled = false;
+  group.onclick = async () => {
+    const board = snapshot();
+    const size = Number(quantity.value);
+    const request = revision;
+    group.disabled = true;
+    try {
+      const { bingoPack } = await import("../lib/bingo-pack.ts");
+      if (revision !== request || size !== Number(quantity.value)) {
+        feedback.textContent = "The board or player count changed. Download again for the current choices.";
+        return;
+      }
+      const file = new Blob([bingoPack(board.phrases, size)], {type:"application/zip"});
+      const anchor = document.createElement("a");
+      anchor.href = URL.createObjectURL(file);
+      anchor.download = "bingo-" + size + "-players.zip";
+      setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
+      anchor.click();
+      feedback.textContent = "Unzip the pack. Print boards.html or send one numbered file to each player.";
+    } catch {
+      feedback.textContent = "Couldn’t make a pack. Check the 24 phrases are different and try again.";
+    } finally { group.disabled = false; }
+  };
+
+  for (const key of ["template", "save"]) {
+    control(key).onclick = () => {
+      const board = snapshot();
+      const blank = key === "template";
+      const text = writeBingo(blank ? { phrases: board.phrases } : board);
+      if (!text) {
+        feedback.textContent = "Check the board has 24 distinct phrases of up to 42 characters each.";
+        return;
+      }
+      try {
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        link.href = url;
+        link.download = blank ? "bingo-template.json" : "bingo-game.json";
+        link.click();
+        feedback.textContent = blank ? "The template includes the 24 phrases without marks." : "Open bingo-game.json here to resume with your marks.";
+      } catch {
+        feedback.textContent = "The download couldn’t start. Keep this tab open and try again.";
+      }
+    };
+  }
+
+  open.onclick = () => file.click();
+  file.onchange = async () => {
+    const selected = file.files?.[0];
+    if (!selected) return;
+    file.value = "";
+    cancelPreview();
+    const attempt = revision;
+    try {
+      const board = selected.size <= bingoFileLimit ? readBingo(await selected.text()) : null;
+      if (revision !== attempt || !files.open) return;
+      if (!board) {
+        feedback.textContent = "Choose a Bingo template or game up to 8 KB. Your board is unchanged.";
+        return;
+      }
+      pending = board;
+      const marks = board.marks;
+      heading.textContent = marks ? "Saved game · " + marks.length + (marks.length === 1 ? " mark" : " marks") : "Blank template";
+      board.phrases.forEach((phrase, index) => {
+        const row = document.createElement("li");
+        row.textContent = phrase + (marks?.includes(index < 12 ? index : index + 1) ? " (marked)" : "");
+        list.append(row);
+      });
+      review.hidden = false;
+      heading.focus();
+    } catch {
+      if (revision === attempt) feedback.textContent = "Couldn’t open this file. Your board is unchanged.";
+    }
+  };
+  files.addEventListener("toggle", () => { if (!files.open) cancelPreview(); });
+  control("cancel").onclick = () => {
+    cancelPreview();
+    open.focus();
+  };
+  control("apply").onclick = () => {
+    if (!pending) return;
+    replace(pending);
+    undo.focus();
+  };
   const centre = 12;
   const reachable = (from: number, step: number) => {
-    const horizontal = step === 1 || step === -1;
+    const linear = grid.classList.contains("bingo-list");
+    if (linear) step = Math.sign(step);
+    const horizontal = !linear && Math.abs(step) === 1;
     const row = Math.floor(from / 5);
     for (let next = from + step; next >= 0 && next < tiles.length; next += step) {
       if (horizontal && Math.floor(next / 5) !== row) return null;
@@ -5774,9 +6916,11 @@ function mountBingo(root: HTMLElement): Controller {
   tiles.forEach((tile, index) => {
     tile.addEventListener("click", () => {
       if (index === centre) return;
+      changed();
       if (marked.has(index)) marked.delete(index);
       else marked.add(index);
       sync();
+      update();
     });
   });
   grid.addEventListener("keydown", (event) => {
@@ -5795,14 +6939,14 @@ function mountBingo(root: HTMLElement): Controller {
   });
   editor.form?.addEventListener("submit", (event) => {
     event.preventDefault();
-    const entries = editor.value.split(/\r?\n/).map((line) => entry(line, 42)).filter(Boolean);
-    if (entries.length !== 24 || new Set(entries).size !== 24) {
-      note.textContent = "Enter 24 distinct phrases.";
+    const entries = editor.value.split(/\r?\n/).map(line => line.trim().replace(/\s+/g, " ")).filter(Boolean);
+    if (!validPhrases(entries)) {
+      note.textContent = "Enter 24 different phrases of up to 42 characters each.";
       return;
     }
-    setBoard(entries);
-    pack.value = "";
+    replace({ phrases: entries });
     note.textContent = "Your custom board is ready.";
+    undo.focus();
   });
 
   return {
@@ -5811,11 +6955,9 @@ function mountBingo(root: HTMLElement): Controller {
       if (!Array.isArray(snapshot.items) || snapshot.items.length !== 25 || !Array.isArray(snapshot.marked)) return;
       const entries = snapshot.items.filter((_, index) => index !== 12).map((item) => entry(item, 42));
       if (entries.some((line) => !line)) return;
-      setBoard(entries);
-      pack.value = "";
+      currentPack = pack.value = "";
       const marks = snapshot.marked.filter((index) => Number.isInteger(index) && index >= 0 && index < 25);
-      marked = new Set([12, ...marks]);
-      sync();
+      setBoard(entries, marks);
     },
   };
 }
@@ -6025,6 +7167,81 @@ export function mountShareExperience(root: HTMLElement) {
    * decode from an earlier file can never land on a later card. */
   let avatarAttempt = 0;
   let avatarPending = false;
+  let bannerPending = false;
+  let bannerAttempt = 0;
+  let bannerSource: HTMLCanvasElement | null = null;
+  const siteInput = root.querySelector<HTMLInputElement>("[data-card-website]");
+  const siteNote = root.querySelector<HTMLElement>("#website-note");
+  siteInput?.addEventListener("input", () => {
+    const address = cardWebsite(siteInput.value);
+    const invalid = Boolean(siteInput.value.trim() && !address);
+    siteInput.setAttribute("aria-invalid", String(invalid));
+    if (siteNote) siteNote.textContent = invalid
+      ? "Use a short public HTTPS address without a login, query or fragment. Clear this field to omit it."
+      : address ? "Your PNG will show " + address.label + ". Only this preview links to the full address." : "";
+    update();
+  });
+  const banner = root.querySelector<HTMLElement>("[data-card-banner]");
+  const crop = banner?.querySelector<HTMLElement>(".persona-crop");
+  const strip = crop?.querySelector("canvas");
+  const bannerMessage = banner?.querySelector<HTMLElement>("[data-banner-status]");
+  function clearBanner(){
+    bannerAttempt++;
+    bannerPending=false;
+    bannerSource=null;
+    if(!banner || !crop || !strip) return;
+    strip.width=936;
+    crop.hidden=true;
+    banner.querySelector<HTMLElement>("[data-banner-remove]")!.hidden=true;
+    banner.querySelector<HTMLElement>("[data-banner-pick]")!.textContent="Add a banner";
+    if(bannerMessage)bannerMessage.textContent="";
+  }
+  if(banner && crop && strip && bannerMessage){
+    const input=banner.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const pick=banner.querySelector<HTMLButtonElement>("[data-banner-pick]")!;
+    const remove=banner.querySelector<HTMLButtonElement>("[data-banner-remove]")!;
+    const sliders=elements<HTMLInputElement>(crop,"input[type=range]");
+    const fit=crop.querySelector<HTMLInputElement>("[data-banner-fit]")!;
+    const draw=()=>{
+      const image=bannerSource;
+      const ctx=strip.getContext("2d");
+      if(!image||!ctx)return;
+      const [x,y,zoom]=sliders.map(s=>s.valueAsNumber/100);
+      const scale=fit.checked
+        ? Math.min(strip.width/image.width,strip.height/image.height)
+        : Math.max(strip.width/image.width,strip.height/image.height)*zoom;
+      sliders[2].disabled=fit.checked;
+      const w=image.width*scale,h=image.height*scale;
+      ctx.clearRect(0,0,strip.width,strip.height);
+      ctx.drawImage(image,(strip.width-w)*x,(strip.height-h)*y,w,h);
+      update();
+    };
+    pick.onclick=()=>input.click();
+    remove.onclick=()=>{ clearBanner(); update(); pick.focus(); };
+    fit.oninput=draw;
+    for(const slider of sliders)slider.oninput=draw;
+    input.onchange=async()=>{
+      const file=input.files?.[0];
+      input.value="";
+      if(!file)return;
+      const attempt=++bannerAttempt;
+      bannerPending=true;
+      update();
+      bannerMessage.textContent="Preparing banner…";
+      const read=await readCardPhoto(file).catch(():CardPhotoRead=>({ok:false,message:"Choose another image."}));
+      if(read.ok)URL.revokeObjectURL(read.url);
+      if(attempt!==bannerAttempt)return;
+      bannerPending=false;
+      if(!read.ok){bannerMessage.textContent=read.message;update();return}
+      bannerSource=read.art;
+      fit.checked=false;
+      for(const slider of sliders)slider.value=slider.defaultValue;
+      remove.hidden=crop.hidden=false;
+      pick.textContent="Replace banner";
+      draw();
+      bannerMessage.textContent="Adjust the crop, then prepare your card.";
+    };
+  }
   /** The trusted outcome the current photo was chosen under. */
   let avatarResult = "";
   function showAvatar() {
@@ -6149,6 +7366,7 @@ export function mountShareExperience(root: HTMLElement) {
     if (persona) {
       const identity = controller.personaOutcome?.() ?? "";
       if (identity !== avatarResult) {
+        if (bannerPending) { bannerAttempt++; bannerPending=false; if(bannerMessage)bannerMessage.textContent=""; }
         avatarResult = identity;
         avatarAttempt += 1;
         avatarPending = false;
@@ -6173,12 +7391,12 @@ export function mountShareExperience(root: HTMLElement) {
       nineResultActions.hidden = !canShare || !exportable;
       if (nineFindFirst) nineFindFirst.hidden = canShare;
     }
-    download.disabled = busy || avatarPending || !canShare || !exportable;
+    download.disabled = busy || avatarPending || bannerPending || !canShare || !exportable;
     if (revealDownload) revealDownload.disabled = download.disabled;
     // The reveal note is visual only: the shared status below stays the one
     // live region, and every state change clears a stale local message.
     if (revealDownloadNote) revealDownloadNote.textContent = "";
-    if (copyPng) copyPng.disabled = busy || avatarPending || !canShare || !exportable;
+    if (copyPng) copyPng.disabled = busy || avatarPending || bannerPending || !canShare || !exportable;
     copy.disabled = !links || !canShare || !exportable;
     if (alt) alt.disabled = !canShare || !exportable;
     nativeShare.disabled = !links || !canShare || !exportable || sharing;
@@ -6191,7 +7409,9 @@ export function mountShareExperience(root: HTMLElement) {
       ? shareNoteBuiltin
       : "Links and sharing are off for your own questions. Download the text-only image to keep the choices — photos stay in this tab.";
     if (!exportable) status.textContent = game === "top-nine" ? "Loading cover art…" : "";
-    else if (!canShare && game === "top-nine") status.textContent = "Add a board title and nine favourites to download.";
+    else if (!canShare && game === "top-nine") status.textContent = root.querySelector<HTMLInputElement>("[data-exhibition-title]")?.value.trim()
+      ? "Fill nine tiles to save a PNG."
+      : "Name your board to save a PNG.";
     else if (!canShare && game === "this-or-that") status.textContent = links
       ? "Answer every question to share your result."
       : "Answer every question to download your result.";
@@ -6219,7 +7439,7 @@ export function mountShareExperience(root: HTMLElement) {
   function refreshPngShareControls() {
     if (!preparePngShare || !sharePng) return;
     const available = nativePngShare;
-    const ready = Boolean(controller.result()) && (controller.exportAllowed?.() ?? true) && !avatarPending;
+    const ready = Boolean(controller.result()) && (controller.exportAllowed?.() ?? true) && !avatarPending && !bannerPending;
     preparePngShare.hidden = !available;
     preparePngShare.disabled = !available || busy || preparingPngShare || sharingPngShare || !ready;
     preparePngShare.textContent = preparingPngShare ? "Preparing PNG…" : "Prepare PNG to share";
@@ -6242,7 +7462,7 @@ export function mountShareExperience(root: HTMLElement) {
     : game === "tech-tournament" ? mountTechTournament(root, update)
     : game === "cursed-choices" ? mountCursedChoices(root, update, cursedChoiceFromQuery(location.search))
     : persona ? mountPersona(root, update, persona)
-    : mountBingo(root);
+    : mountBingo(root, update);
   chooseSkin.addEventListener("change", () => {
     pickSkin();
     if (cardDownloads || personaPreview || preparePngShare) update();
@@ -6267,6 +7487,7 @@ export function mountShareExperience(root: HTMLElement) {
       avatarAttempt += 1;
       avatarPending = false;
       releaseAvatar();
+      clearBanner();
     });
   }
 
@@ -6293,6 +7514,30 @@ export function mountShareExperience(root: HTMLElement) {
     const makeOwn = root.querySelector<HTMLAnchorElement>("[data-nine-make-own]");
     const editBoard = root.querySelector<HTMLButtonElement>("[data-nine-edit-result]");
     root.setAttribute("data-nine-recipient", "");
+    // First-party illustrations are confined to these two shared previews.
+    // Editing, personal covers, backups and exported files remain independent.
+    const received = shared.snapshot;
+    if (received.byline === "Protektahz Live") {
+      void import("../lib/tekz-nine.mjs").then(({ tekzPreviewArt }) => {
+        const artwork = tekzPreviewArt(received);
+        if (!artwork || !root.hasAttribute("data-nine-recipient")) return;
+        const grid = root.querySelector<HTMLElement>("[data-nine-preview]")!;
+        grid.setAttribute("data-tekz-board", "");
+        const play = root.querySelector<HTMLAnchorElement>("[data-nine-preview-profile-link]");
+        if (play) {
+          const label = play.getAttribute("aria-label")!;
+          play.textContent = "Play Protektahz Live on Spawn ↗";
+          play.setAttribute("aria-label", "Play Protektahz Live on Spawn in a new tab");
+          editBoard?.addEventListener("click", () => {
+            play.textContent = play.href;
+            play.setAttribute("aria-label", label);
+          }, { once: true });
+        }
+        elements<HTMLElement>(grid, "[data-nine-preview-cell]").forEach((cell, i) => {
+          cell.style.setProperty("--tekz-sleeve", `url("${artwork[i]}")`);
+        });
+      }).catch(() => { /* The standard text board stays available offline. */ });
+    }
     if (makeOwn) makeOwn.hidden = false;
     if (editBoard) {
       editBoard.hidden = false;
@@ -6327,7 +7572,14 @@ export function mountShareExperience(root: HTMLElement) {
       if (fromReveal && revealDownloadNote) revealDownloadNote.textContent = message;
     };
     const snapshot = result();
+    if (bannerPending) return;
     if (!snapshot || busy || avatarPending || controller.exportAllowed?.() === false) return;
+    const website = cardWebsite(siteInput?.value ?? "");
+    if (siteInput?.value.trim() && !website) {
+      siteInput.focus();
+      siteInput.dispatchEvent(new Event("input"));
+      return;
+    }
     const personaOutcome = controller.personaOutcome;
     busy = true;
     update();
@@ -6369,6 +7621,8 @@ export function mountShareExperience(root: HTMLElement) {
           label: persona.cardLabel,
           credit: persona.cardCredit,
           avatar: cardAvatar?.art ?? null,
+          banner: bannerSource ? strip : null,
+          website: website?.label,
         });
         const current = personaAttempt === personaVersion;
         busy = false;
@@ -6380,7 +7634,8 @@ export function mountShareExperience(root: HTMLElement) {
         // clears the figure on a changed format, style, byline, revise or
         // retake, so neither its image nor its description can go stale.
         const version = personaVersion;
-        const description = personaCardAltText(cardCopy, printedByline, hasPortrait);
+        const description = personaCardAltText(cardCopy, printedByline, hasPortrait) + (bannerSource ? " A wide image sits above the title." : "")
+          + (website ? " Website: " + website.label + "." : "");
         const figure = document.createElement("figure");
         figure.className = "tq-card";
         const preview = document.createElement("img");
@@ -6397,6 +7652,15 @@ export function mountShareExperience(root: HTMLElement) {
         link.download = filename;
         link.textContent = `Save ${cardFormat} PNG`;
         meta.append(link);
+        if (website) {
+          const visit = document.createElement("a");
+          visit.href = website.href;
+          visit.target = "_blank";
+          visit.rel = "noopener noreferrer nofollow";
+          visit.textContent = website.label;
+          visit.style.overflowWrap = "anywhere";
+          meta.append(visit);
+        }
         if (fromReveal && personaQuickSave) {
           // The result shortcut downloads the exact preview Blob and filename.
           // It is a native anchor only: no second render, Blob or export write.
@@ -6715,8 +7979,10 @@ export function mountShareExperience(root: HTMLElement) {
       }
     } catch {
       const current = packageAttempt === pngShareVersion;
+      const staleCards = cardDownloads && attempt !== cardVersion;
       busy = false;
       update();
+      if (staleCards) return;
       if (previewTopNine) {
         if (current && ninePreviewStatus) {
           ninePreviewStatus.textContent = "Couldn’t show the PNG preview. Try again or use Download PNG.";

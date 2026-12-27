@@ -20,6 +20,7 @@ export type PortfolioMetric = {
 };
 export type ProjectReport = {
   metrics: PortfolioMetric[];
+  gallery?: { video: number; image: number; audio: number };
   comparableFrom: string | null;
   limitations: string[];
   revision: string | null;
@@ -113,9 +114,14 @@ export function parseProjectReport(raw: unknown, project: PortfolioProject, peri
     });
     metrics.push({ key, label: item.label, value: item.value, unit: item.unit, definition: item.definition, quality: item.quality, days });
   }
+  const gallery = raw.gallery;
+  const catalogue = project.id === "media-studio" && object(gallery) && count(gallery.video) &&
+    count(gallery.image) && count(gallery.audio)
+    ? { video: gallery.video, image: gallery.image, audio: gallery.audio } : null;
   const comparable = raw.coverage.comparableFrom;
   const revision = object(raw.source) ? raw.source.revision : undefined;
   return {
+    ...(catalogue ? { gallery: catalogue } : {}),
     metrics, comparableFrom: typeof comparable === "string" && Number.isFinite(Date.parse(comparable)) ? comparable : null,
     limitations: Array.isArray(raw.coverage.limitations) ? raw.coverage.limitations.slice(0, 16).filter((item) => text(item, 600)) : [],
     revision: typeof revision === "string" && /^[a-f\d]{7,64}$/.test(revision) ? revision : null,

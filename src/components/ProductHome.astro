@@ -1,12 +1,14 @@
 ---
+import MaestroSculpture from "./MaestroSculpture.astro";
 import Base from "../layouts/Base.astro";
 import MaestroReviewPrompt from "./MaestroReviewPrompt.astro";
 import { portfolioProjects } from "../lib/portfolio-projects";
-import { ArrowRight, ArrowUpRight } from "@lucide/astro";
+import { Clapperboard, LayoutGrid, Link2, Images, ArrowRight, ArrowUpRight, Copy, RotateCcw, ChevronDown, PencilLine, Gamepad2, BookOpen, Plus, Wrench, ChevronRight } from "@lucide/astro";
 import { apps } from "../lib/apps";
 import { maestroPublicOrigin, publicPageCanonical } from "../lib/public-pages.mjs";
 import instance from "../../config/instance.json";
 import "../styles/product-home.css";
+import "../styles/overdrive.css";
 
 const miniApps = apps.filter(app => app.id !== "media-studio" && app.id !== "showcase");
 const projects = portfolioProjects.filter(project => project.site && project.id !== "app-composer" && project.id !== "media-studio");
@@ -22,6 +24,21 @@ const questions = [
     href: "/init", link: "Write an app brief",
   },
   {
+    area: "Engineering", question: "How full stack is it?",
+    answer: "Take Guestbook. A guest sends a postcard, the owner approves it and it appears on the site. A Worker serves the page and API, D1 keeps the records and R2 stores the photos.",
+    href: "/creator-hub#journey", link: "See how the guestbook works",
+  },
+  {
+    area: "Integration", question: "Can I keep my own frontend?",
+    answer: "Yes. If you use TanStack or Effect UI, keep building there. For example, your agent can connect an existing site to Guestbook’s API to show approved postcards. That connection is custom work.",
+    href: "/creator-hub#prompt-add", link: "Add a guestbook to an existing app",
+  },
+  {
+    area: "Ownership", question: "What if I stop using Maestro?",
+    answer: "When you deploy an independent app in your own account, you can edit its code and deploy it directly. Guestbook has its own repository, database, photo bucket and moderation screen. Moving it off Cloudflare also means moving those services.",
+    href: "/creator-hub#own", link: "See what you keep",
+  },
+  {
     area: "Product", question: "Does anyone actually want this?",
     answer: "Give someone the link and watch where they go first. If the app stays up, check whether anyone comes back.",
     href: "/activity", link: "See recorded usage",
@@ -33,7 +50,7 @@ const questions = [
   },
   {
     area: "Economics", question: "What does it cost to build and operate?",
-    answer: "The free-first guide shows what you can try with an agent you already have and Cloudflare’s free tier. Check Workers AI costs if the app will call a model.",
+    answer: "Try the noticeboard in your browser for free. Some apps also fit Cloudflare’s free tier. Workers Paid starts at US$5 a month per account. Usage above the included amounts and services such as AI can cost extra.",
     href: "/ready/start-for-free", link: "Read the free-first cheat sheet",
   },
   {
@@ -43,6 +60,11 @@ const questions = [
   },
 ];
 const starterPrompt = `I want to use ${maestroPublicOrigin}/ for this project. Read the agent guide and tell me where to start.`;
+const starters = [
+  ["Starter", starterPrompt],
+  ["Noticeboard", `Use ${maestroPublicOrigin}/jobs/first-app to plan a club noticeboard. Show me how to post a meeting date and check it on my phone.`],
+  ["Reading list", `Use ${maestroPublicOrigin}/prompts#change to help me add an author filter to my reading list. Show how to clear it and see every book again.`],
+];
 const siteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -54,8 +76,8 @@ const siteSchema = {
 
 <Base
   homePage
-  title="Maestro — create, ship and run projects with AI"
-  description="Make and run apps, websites and creative projects with your AI agent and your own Cloudflare account."
+  title="Maestro by Loftwah — Build apps on your own Cloudflare account"
+  description="Use Maestro’s editor, database and storage together or connect your own frontend to one service. Deploy to your own Cloudflare account."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(siteSchema)} />
   <div class="composer-home">
@@ -63,29 +85,40 @@ const siteSchema = {
       <div class="campaign-frame home-container">
         <div class="campaign-copy">
           <h1 id="home-heading">Make an app<br />
-            you own<span>.</span></h1>
-          <p>Bring your own agent. Build with Maestro’s examples and run the app on your own Cloudflare account.</p>
+            <span>you own.</span></h1>
+          <p>Use the whole stack or connect one service to your own site. Build with your AI agent and run it on your Cloudflare account.</p>
           <div class="home-agent-start" data-home-agent-start>
-            <a class="home-button" href="/prompts">TLDR just give me the prompts <ArrowRight size={17} aria-hidden="true" /></a>
-            <div class="home-starter">
-              <p tabindex="-1" data-home-starter-text>{starterPrompt}</p>
-              <button class="secondary" type="button" data-home-starter-copy hidden>Copy starter prompt</button>
-            </div>
-            <p class="home-starter-status" role="status"></p>
+            <a class="home-button" href="/prompts">TLDR just give me the prompts <ChevronRight size={16} aria-hidden="true" /></a>
+            <a class="home-text-link" href="/ready">Set up my first app <ArrowRight size={17} aria-hidden="true" /></a>
           </div>
         </div>
-        <figure class="campaign-print">
-          <img src="/brand/campaign/build-it-keep-it-running-864-maestro.webp"
-            srcset="/brand/campaign/build-it-keep-it-running-864-maestro.webp 864w, /campaign/maestro-brand-20261203/card-campaign-corrected.webp 1728w"
-            sizes="(max-width: 760px) 94vw, (max-width: 1440px) 56vw, 770px" width="1728" height="910"
-            fetchpriority="high" alt="Maestro. Build it. Keep it running. An illuminated workshop press feeds out an app sketch. maestro.loftwah.com." />
-        </figure>
+        <MaestroSculpture />
+        <div class="starter-desk">
+          <div class="home-starter">
+              <p id="starter-status" class="home-starter-status" role="status"></p>
+              <label for="starter-prompt"><PencilLine size={17} aria-hidden="true" /> Or edit this starter</label>
+              <div class="starter-choices" role="group" aria-label="Example prompts" hidden>
+                {starters.map(([label, text], index) =>
+                  <button type="button" class="secondary" data-example-prompt={text} aria-pressed={index === 0 ? "true" : "false"}>{label}</button>
+                )}
+              </div>
+              <textarea id="starter-prompt" data-home-starter-text rows="4" autocomplete="off" spellcheck="false" aria-describedby="starter-status">{starterPrompt}</textarea>
+              <label class="starter-retention" hidden>
+                <input type="checkbox" autocomplete="off" data-keep-starters />
+                Keep my edits in this tab
+              </label>
+              <div class="starter-tools">
+                <button class="secondary" type="button" data-home-starter-copy hidden><Copy size={16} aria-hidden="true" /> Copy starter prompt</button>
+                <button class="secondary" type="button" data-home-starter-reset hidden><RotateCcw size={16} aria-hidden="true" /> <span>Reset</span></button>
+              </div>
+            </div>
+        </div>
         <div class="campaign-links">
           <nav class="home-prompt-jobs" aria-label="Starter prompts and guide">
-            <a class="home-text-link" href="/prompts#build">Build an app</a>
-            <a class="home-text-link" href="/prompts#change">Change an app</a>
-            <a class="home-text-link" href="/games">Make a game</a>
-            <a class="home-text-link" href="/agent">Agent guide</a>
+            <a class="home-text-link" href="/prompts#build"><Plus size={17} aria-hidden="true" /> Build an app</a>
+            <a class="home-text-link" href="/prompts#change"><Wrench size={17} aria-hidden="true" /> Change an app</a>
+            <a class="home-text-link" href="/games"><Gamepad2 size={17} aria-hidden="true" /> Make a game</a>
+            <a class="home-text-link" href="/agent"><BookOpen size={17} aria-hidden="true" /> Agent guide</a>
           </nav>
           <nav class="home-opening-actions" aria-label="Start exploring">
             <a class="home-text-link" href="/jobs/first-app#try">Try the noticeboard <ArrowRight size={17} aria-hidden="true" /></a>
@@ -96,14 +129,15 @@ const siteSchema = {
       </div>
       {Astro.locals.user?.role === 50 && <div class="home-container"><MaestroReviewPrompt question="layout" seeStudies /></div>}
       <nav class="campaign-destinations home-container" aria-label="Open Maestro tools">
-        <a href="/media-studio/studio">Media Studio <ArrowUpRight size={16} aria-hidden="true" /></a>
-        <a href="/apps">App library <ArrowRight size={16} aria-hidden="true" /></a>
-        <a href="/showcase/">Linkarooie <ArrowRight size={16} aria-hidden="true" /></a>
-        <a href="/share">Share <ArrowRight size={16} aria-hidden="true" /></a>
+        <a href="/media-studio/studio"><Clapperboard size={24} aria-hidden="true" />Media Studio <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <a href="/apps"><LayoutGrid size={24} aria-hidden="true" />App library <ArrowRight size={16} aria-hidden="true" /></a>
+        <a href="/showcase/"><Link2 size={24} aria-hidden="true" />Linkarooie <ArrowRight size={16} aria-hidden="true" /></a>
+        <a href="/share"><Images size={24} aria-hidden="true" />Share <ArrowRight size={16} aria-hidden="true" /></a>
       </nav>
       <nav class="campaign-apps home-container" aria-label="Try a working app">
         <a href="https://paperwork.loftwah.com/"><span><strong>Paperwork</strong>Fill and sign a PDF</span><ArrowUpRight size={20} aria-hidden="true" /></a>
         <a href="https://spin.loftwah.com/"><span><strong>Spin</strong>Put a decision on the wheel</span><ArrowUpRight size={20} aria-hidden="true" /></a>
+        <a href="https://share.loftwah.com/"><span><strong>Link Check</strong>Preview a link before you post</span><ArrowUpRight size={20} aria-hidden="true" /></a>
         <a href="/tinnitus-lab/"><span><strong>Tinnitus Lab</strong>Try a fictional care handoff</span><ArrowRight size={20} aria-hidden="true" /></a>
       </nav>
     </section>
@@ -111,9 +145,9 @@ const siteSchema = {
     <section class="home-miniapps home-container" aria-labelledby="work-heading">
       <div class="home-section-head"><h2 id="work-heading">Apps &amp; creative tools</h2><a class="home-text-link" href="/apps">Browse the library <ArrowRight size={18} aria-hidden="true" /></a></div>
       <div class="home-features">
-        <article><a href="/media-studio/films#studio-teaser"><img src="/media-studio/low-tide-teaser-art-20261128.webp" width="442" height="252" alt="Low Tide by LoftwahFM, in white lettering over a violet and pink coastline." loading="lazy" /><h3>Watch the Media Studio teaser</h3></a><p>See Low Tide and other finished work in the Studio reel.</p><a href="/media-studio">Explore Media Studio →</a></article>
-        <article><a href="/showcase/"><img src="/brand/apps/linkarooie-share-20261018-v2.jpg" width="1200" height="630" alt="Linkarooie’s workshop curator" loading="lazy" /><h3>Linkarooie</h3></a><p>Open Loftwah’s published profile for music, games, writing and the projects behind them.</p><a href="/showcase/">Explore the profile →</a></article>
-        <article><a href="/share/artwork/atlas-04-composer-family/palette"><img src="/brand/campaign/composer-family-atlas.webp" width="640" height="429" alt="The Maestro family artwork shows a workshop opening onto an orange mountain landscape." loading="lazy" /><h3>Take a colour from the artwork</h3></a><p>Sample the Maestro family illustration and export the colours you pick.</p><a href="/share">Browse Share →</a></article>
+        <article><a href="/media-studio/films#studio-teaser"><img src="/brand/cards-v1/media-studio.webp" width="442" height="252" alt="Low Tide by LoftwahFM, in white lettering over a violet and pink coastline." loading="lazy" /><h3>Watch the Media Studio teaser</h3></a><p>See Low Tide and other finished work in the Studio reel.</p><a href="/media-studio">Explore Media Studio →</a></article>
+        <article><a href="/showcase/"><img src="/brand/apps/linkarooie-share-20261018-v2.jpg" srcset="/brand/cards-v1/showcase.webp 720w, /brand/apps/linkarooie-share-20261018-v2.jpg 1200w" sizes="(max-width: 760px) 95vw, 440px" width="1200" height="630" alt="Linkarooie’s workshop curator" loading="lazy" /><h3>Linkarooie</h3></a><p>Open Loftwah’s published profile for music, games, writing and the projects behind them.</p><a href="/showcase/">Explore the profile →</a></article>
+        <article><a href="/share/artwork/atlas-04-composer-family/palette"><img src="/brand/cards-v1/composer-share.webp" width="640" height="429" alt="The Maestro family artwork shows a workshop opening onto an orange mountain landscape." loading="lazy" /><h3>Take a colour from the artwork</h3></a><p>Sample the Maestro family illustration and export the colours you pick.</p><a href="/share">Browse Share →</a></article>
       </div>
       <ul class="home-tools">{miniApps.map(app => <li><a href={app.href}><img src={app.thumbnail} alt="" width="32" height="32" loading="lazy" />{app.name}<ArrowUpRight size={15} aria-hidden="true" /></a></li>)}</ul>
       <div class="home-widget-trail">
@@ -145,9 +179,15 @@ const siteSchema = {
             ))}
           </ul>
           <aside class="home-examples" id="example" aria-label="Examples you can try">
+        <figure class="campaign-print">
+          <img src="/brand/campaign/build-it-keep-it-running-864-maestro.webp"
+            srcset="/brand/campaign/build-it-keep-it-running-864-maestro.webp 864w, /campaign/maestro-brand-20261203/card-campaign-corrected.webp 1728w"
+            sizes="(max-width: 760px) 94vw, (max-width: 1440px) 56vw, 770px" width="1728" height="910"
+            loading="lazy" alt="Maestro. Build it. Keep it running. An illuminated workshop press feeds out an app sketch. maestro.loftwah.com." />
+        </figure>
             <figure>
               <a href="/articles/picking-release-art">
-                <img src="/articles/prints-creator-workflow-050.jpg" width="1280" height="800" alt="Prints Desktop compares an album cover and release poster side by side" loading="lazy" />
+                <img src="/articles/prints-creator-workflow-050.jpg" srcset="/brand/cards-v1/workflow.webp 720w, /articles/prints-creator-workflow-050.jpg 1280w" sizes="(max-width: 760px) 95vw, 440px" width="1280" height="800" alt="Prints Desktop compares an album cover and release poster side by side" loading="lazy" />
                 <span>Follow the Prints Desktop workflow <ArrowUpRight size={16} aria-hidden="true" /></span>
               </a>
               <figcaption>Prints Desktop · a working artwork tool</figcaption>
@@ -165,7 +205,10 @@ const siteSchema = {
     </section>
 
     <nav class="home-resource-index home-container" aria-label="Maestro guides and tools">
-      {resources.map(group => <section><h2>{group.title}</h2>{group.links.map(([label, href]) => <a href={href}>{label}</a>)}</section>)}
+      {resources.map(group => <details open>
+        <summary>{group.title}<ChevronDown size={19} aria-hidden="true" /></summary>
+        {group.links.map(([label, href]) => <a href={href}>{label}</a>)}
+      </details>)}
     </nav>
     <section class="home-other home-container" aria-label="Portfolio projects"><h2><a href="/projects">Other projects →</a></h2>
       <nav aria-label="Open a portfolio project">{projects.map(project => <a href={project.site}>{project.name}</a>)}<a href="/projects">Full project directory</a></nav>
@@ -185,26 +228,125 @@ const siteSchema = {
 <script>
   import { copyTutorialPrompt } from "../lib/tutorial-copy";
 
-  const starter = document.querySelector("[data-home-agent-start]");
-  const prompt = starter?.querySelector<HTMLElement>("[data-home-starter-text]");
+  if (matchMedia("(max-width: 760px)").matches) {
+    document.querySelectorAll<HTMLDetailsElement>(".home-resource-index details").forEach(group => {
+      group.open = false;
+    });
+  }
+
+  const starter = document.querySelector(".starter-desk");
+  const prompt = starter?.querySelector<HTMLTextAreaElement>("[data-home-starter-text]");
   const copy = starter?.querySelector<HTMLButtonElement>("[data-home-starter-copy]");
+  const reset = starter?.querySelector<HTMLButtonElement>("[data-home-starter-reset]");
   const status = starter?.querySelector('[role="status"]');
-  if (prompt && copy && status) {
+  if (starter && prompt && copy && reset && status) {
+    let revision = 0;
+    let previous: string | undefined;
+    const resetLabel = reset.querySelector("span")!;
+    const refresh = () => {
+      revision++;
+      status.textContent = "";
+      reset.hidden = previous === undefined && prompt.value === prompt.defaultValue;
+      resetLabel.textContent = previous === undefined ? "Reset" : "Undo";
+      copy.disabled = !prompt.value.trim();
+    };
+    const choices = starter.querySelector<HTMLElement>(".starter-choices")!;
+    const buttons = choices.querySelectorAll<HTMLButtonElement>("[data-example-prompt]");
+    const drafts = new Map<HTMLButtonElement, { text: string; undo?: string }>();
+    let active = buttons[0];
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        if (button === active) return;
+        drafts.set(active, { text: prompt.value, undo: previous });
+        active.setAttribute("aria-pressed", "false");
+        active = button;
+        active.setAttribute("aria-pressed", "true");
+        const draft = drafts.get(active);
+        prompt.defaultValue = active.dataset.examplePrompt!;
+        prompt.value = draft?.text ?? prompt.defaultValue;
+        prompt.scrollTop = 0;
+        previous = draft?.undo;
+        refresh();
+        save();
+      });
+    }
+    // Keep drafts off disk by default. Only restore against the same examples.
+    const keep = starter.querySelector<HTMLInputElement>("[data-keep-starters]")!;
+    const key = "maestro:home-starters:v1";
+    const examples = Array.from(buttons);
+    const defaults = examples.map(button => button.dataset.examplePrompt);
+    const save = () => {
+      if (!keep.checked) return;
+      drafts.set(active, { text: prompt.value, undo: previous });
+      try {
+        sessionStorage.setItem(key, JSON.stringify({
+          defaults, selected: examples.indexOf(active), edits: examples.map(button => drafts.get(button)),
+        }));
+      } catch {
+        status.textContent = "Couldn’t save these edits. Copy your prompt before leaving.";
+      }
+    };
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) ?? "null");
+      if (saved && JSON.stringify(saved.defaults) === JSON.stringify(defaults) &&
+          Number.isInteger(saved.selected) && examples[saved.selected] &&
+          Array.isArray(saved.edits) && saved.edits.length === examples.length &&
+          saved.edits.every((edit: {text?: unknown; undo?: unknown} | null) =>
+            edit === null || (typeof edit.text === "string" && (edit.undo === undefined || typeof edit.undo === "string")))) {
+        examples.forEach((button, index) => {
+          if (saved.edits[index]) drafts.set(button, saved.edits[index]);
+          button.setAttribute("aria-pressed", String(index === saved.selected));
+        });
+        active = examples[saved.selected];
+        prompt.defaultValue = active.dataset.examplePrompt!;
+        prompt.value = drafts.get(active)?.text ?? prompt.defaultValue;
+        previous = drafts.get(active)?.undo;
+        keep.checked = true;
+      }
+    } catch { /* Storage may be disabled. The in-memory editor still works. */ }
+    keep.addEventListener("change", () => {
+      refresh();
+      if (keep.checked) return save();
+      try {
+        sessionStorage.removeItem(key);
+        status.textContent = "Saved edits cleared. You can still copy this prompt.";
+      } catch {
+        keep.checked = true;
+        status.textContent = "Couldn’t clear saved edits. Close this tab to discard them.";
+      }
+    });
+    keep.closest("label")!.hidden = false;
+    choices.hidden = false;
     copy.hidden = false;
+    refresh();
+    prompt.addEventListener("input", () => {
+      previous = undefined;
+      refresh();
+      save();
+    });
+    reset.addEventListener("click", () => {
+      if (previous === undefined) {
+        previous = prompt.value;
+        prompt.value = prompt.defaultValue;
+      } else {
+        prompt.value = previous;
+        previous = undefined;
+      }
+      refresh();
+      save();
+      prompt.focus();
+    });
     copy.addEventListener("click", async () => {
-      const result = await copyTutorialPrompt(prompt.textContent ?? "", navigator.clipboard?.writeText.bind(navigator.clipboard));
+      const requested = ++revision;
+      const result = await copyTutorialPrompt(prompt.value, navigator.clipboard?.writeText?.bind(navigator.clipboard));
+      if (requested !== revision) return;
       if (result === "copied") {
         status.textContent = "Copied. Paste it into your agent.";
         return;
       }
-
       prompt.focus();
-      const range = document.createRange();
-      range.selectNodeContents(prompt);
-      const selection = window.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-      status.textContent = "Select and copy the prompt text.";
+      prompt.select();
+      status.textContent = "Prompt selected. Use Copy on your device.";
     });
   }
 

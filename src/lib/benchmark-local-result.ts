@@ -6,6 +6,7 @@ const name = z.string().min(1).max(300);
 const check = z.object({
   id,
   name,
+  module: id.optional(),
   status: z.enum(['pass', 'fail', 'blocked']),
   detail: z.string().max(8000),
 });
@@ -15,6 +16,7 @@ const nativeResult = z.object({
   suites: z.array(z.object({
     id,
     name,
+    durationMs: z.number().finite().nonnegative().optional(),
     checks: z.array(check).min(1).max(MAX_CHECKS),
   })).min(1).max(100),
   pack: z.object({ id }).optional(),

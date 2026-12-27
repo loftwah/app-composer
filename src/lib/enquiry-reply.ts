@@ -333,6 +333,7 @@ export async function replyJourney(
   scope: ReplyScope,
   item: EnquiryItem,
   role: "owner" | "editor" | "viewer",
+  unavailableReason?: string,
 ): Promise<ReplyView> {
   const consent = await replyConsentFor(item);
   const job = await jobFor(db, scope, item.id);
@@ -429,7 +430,7 @@ export async function replyJourney(
   if (!consent)
     return replyView.parse(
       none(
-        "This form did not ask for consent to send a reply. The no-contact enquiry offers review and owner notice only; no reply action is available.",
+        unavailableReason ?? "This form did not ask for consent to send a reply. The no-contact enquiry offers review and owner notice only; no reply action is available.",
       ),
     );
   if (!consent.ok && !(job?.state === "exported"))

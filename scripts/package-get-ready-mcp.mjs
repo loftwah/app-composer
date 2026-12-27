@@ -1,5 +1,5 @@
 // Package the existing transport and the same captured core; never crawl a workspace.
-import {captureGetReady,readPackageInput,writePackageArtifact} from './package-get-ready.mjs';
+import {matchesBlobs,captureGetReady,readPackageInput,writePackageArtifact} from './package-get-ready.mjs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {chmodSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
@@ -22,7 +22,7 @@ export function packageGetReadyMcp({directory=join(repository,'lib/get-ready-mcp
   files['scripts/get-ready-mcp.mjs']=readPackageInput(join(repository,'scripts/get-ready-mcp.mjs'));
   files.LICENSE=core.files.LICENSE;
   const transportPaths={'package.json':'lib/get-ready-mcp/package.json','README.md':'lib/get-ready-mcp/README.md','lib/get-ready-mcp/server.mjs':'lib/get-ready-mcp/server.mjs','scripts/get-ready-mcp.mjs':'scripts/get-ready-mcp.mjs'};
-  const matches=Object.entries(transportPaths).every(([name,path])=>{try{return hash(execFileSync('git',['show',core.source.commit+':'+path],{cwd:repository,stdio:['ignore','pipe','pipe']}))===hash(files[name]);}catch{return false;}});
+  const matches=matchesBlobs(core.source.commit,transportPaths,files);
   const source={repository:core.source.repository,commit:core.source.commit,developmentSnapshot:core.source.developmentSnapshot||!matches,coreSource:core.source.commit,files:Object.fromEntries(Object.entries(files).map(([name,bytes])=>[name,hash(bytes)]))};
   files['SOURCE.json']=Buffer.from(JSON.stringify(source,null,2)+'\n');
   const stage=join(root,'package'),packed=join(root,'packed');mkdirSync(stage);mkdirSync(packed);

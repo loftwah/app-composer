@@ -1,16 +1,18 @@
+import { skin, skins } from './spin-skins.mjs';
+import { rotations } from '../lib/spin-rotation.mjs';
 import { spinChoiceIcon } from './spin-art.mjs';
 
 export const turn = 2 * Math.PI;
-export const winnerAngle = (winner, count) => -winner * turn / count;
+export const winnerAngle = (winner, count) => (-winner * turn) / count;
 export const spinDuration = 1510;
 
-const ink = '#1d1c25';
+const ink = '#190f34';
 const paper = '#fff';
 const orange = '#fc5b05';
-export const spinSectorColours = ['#ffca00', '#00d7a7', '#a982ff', '#4bb9ff', '#ff78b5', '#ff8b46'];
+export const spinSectorColours = skins.arcade.wheel;
 
-const wrap = angle => ((angle % turn) + turn) % turn;
-const teeth = count => Math.max(18, count);
+const wrap = (angle) => ((angle % turn) + turn) % turn;
+const teeth = (count) => Math.max(18, count);
 
 export function spinDistance(start, target, direction = 1) {
   return direction * (4 * turn + wrap((target - start) * direction));
@@ -21,7 +23,7 @@ export function spinAngleAt(start, distance, progress) {
 }
 
 export function spinDetent(angle, count) {
-  return Math.floor(angle / turn * teeth(count));
+  return Math.floor((angle / turn) * teeth(count));
 }
 
 function disc(context, x, y, radius, fill, stroke, width = 1) {
@@ -38,16 +40,114 @@ function disc(context, x, y, radius, fill, stroke, width = 1) {
   }
 }
 
+const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
 function shortLabel(context, label, width) {
   if (context.measureText(label).width <= width) return label;
-  const glyphs = Array.from(label);
-  while (glyphs.length > 1 && context.measureText(glyphs.join('') + '…').width > width) glyphs.pop();
-  return glyphs.join('') + '…';
+  let text = '';
+  for (const { segment } of segmenter.segment(label)) {
+    if (context.measureText(text + segment + '…').width > width) break;
+    text += segment;
+  }
+  return text.trimEnd() + '…';
+}
+
+// Split by measured width, keeping complete words on each line when possible.
+function fitLabel(context, label, width, size, tolerance = 1) {
+  context.font = `800 ${size}px system-ui, sans-serif`;
+  const measure = (text) => context.measureText(text).width;
+  let lines = [label],
+    widest = measure(label);
+  if (widest > width) {
+    const words = label.split(/\s+/);
+    for (let i = 1; i < words.length; i++) {
+      const pair = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+      const w = Math.max(...pair.map(measure));
+      if (w < widest) {
+        lines = pair;
+        widest = w;
+      }
+    }
+  }
+  size = Math.max(17, Math.floor(size * Math.min(1, width / widest)));
+  context.font = `800 ${size}px system-ui, sans-serif`;
+  return { size, lines: lines.map((line) => shortLabel(context, line, width * tolerance)) };
+}
+
+// The rim always has one sector per entry. The inner dial has room for twelve
+// names. Anchor the final view to the actual result, even between sample points.
+export function dialIndices(count, winner = -1) {
+  const n = count > 16 ? 12 : count;
+  return Array.from({ length: n }, (_, i) => (Math.max(0, winner) + Math.round((i * count) / n)) % count);
+}
+
+const songs = new Set(rotations.flatMap(([, , rows]) => rows).find(([id]) => id === 'aux-cord')[3]);
+
+// Keep credits in the full list and result. Don't shorten arbitrary custom
+// entries or make two different recordings look like the same choice.
+export function dialTitle(label, choices) {
+  if (!songs.has(label) || !label.includes(' · ')) return label;
+  const title = label.split(' · ')[0];
+  return choices.some(other => other !== label && other.split(' · ')[0] === title) ? label : title;
+}
+
+function paintDial(context, choices, angle, winner) {
+  const dense = choices.length > 16;
+  if (dense) disc(context, 0, 0, 192, '#251347', ink, 4);
+  const indices = dialIndices(choices.length, winner);
+  const anchor = angle - Math.PI / 2 + (Math.max(0, winner) * turn) / choices.length;
+  for (const [position, index] of indices.entries()) {
+    // Even spacing keeps two-line names apart when the slice count isn't a
+    // multiple of twelve. Each leader still points at its own exact sector.
+    const bearing = anchor + (position * turn) / indices.length;
+    const selected = index === winner;
+    context.save();
+    context.rotate(bearing);
+    if (dense) {
+      const colour = skin.wheel[index % skin.wheel.length];
+      const offset = angle - Math.PI / 2 + (index * turn) / choices.length - bearing;
+      const x = 202 * Math.cos(offset),
+        y = 202 * Math.sin(offset);
+      context.beginPath();
+      context.moveTo(178, 0);
+      context.lineTo(x, y);
+      context.lineWidth = 3;
+      context.strokeStyle = colour;
+      context.stroke();
+      disc(context, x, y, Math.min(5, 480 / choices.length), colour, ink, 2);
+    }
+    context.translate(dense ? 127 : 150, 0);
+    if (Math.cos(bearing) < 0) context.rotate(Math.PI);
+    const width = dense ? 94 : choices.length > 13 ? 100 : 108;
+    const { size, lines } = fitLabel(
+      context,
+      dialTitle(choices[index], choices),
+      width,
+      dense ? 19 : choices.length > 12 ? 18 : 21,
+      1.25,
+    );
+    const w = Math.min(width, Math.max(...lines.map((line) => context.measureText(line).width))) + 12;
+    const h = size * lines.length + 4;
+    if (!dense || selected) {
+      context.beginPath();
+      context.roundRect(-w / 2, -h / 2, w, h, 7);
+      context.fillStyle = selected ? '#e1ff49' : paper;
+      context.fill();
+      context.strokeStyle = ink;
+      context.lineWidth = 2;
+      context.stroke();
+    }
+    context.fillStyle = dense && !selected ? paper : ink;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    lines.forEach((line, i) => context.fillText(line, 0, (i - (lines.length - 1) / 2) * size, width));
+    context.restore();
+  }
 }
 
 function paintPointer(context, bend) {
   context.save();
-  context.translate(0, -266);
+  context.translate(0, -270);
   context.rotate(bend);
   context.lineJoin = 'round';
   context.beginPath();
@@ -62,48 +162,91 @@ function paintPointer(context, bend) {
   context.strokeStyle = ink;
   context.lineWidth = 6;
   context.stroke();
-  disc(context, 0, 10, 5, ink);
+  disc(context, 0, 12, 8, paper, ink, 3);
+  disc(context, 0, 12, 3, ink);
   context.restore();
 }
 
-export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend = 0, shade = true } = {}) {
-  if (!context) return;
-  const choices = labels.length > 1 ? labels : ['Add choices', 'Make a wheel'];
+// Dense wheels keep all text and leaders on the live dial. Only the coloured
+// sectors depend solely on count, palette and scale. Drop the layer at rest.
+const sectorLayers = new WeakMap();
+
+function releaseSectors(context) {
+  const cached = sectorLayers.get(context);
+  if (!cached) return;
+  sectorLayers.delete(context);
+  // Retire the scratch bitmap even if the browser delays garbage collection.
+  cached.canvas.width = 0;
+}
+
+function movingSectors(context, choices, scale) {
+  const cached = sectorLayers.get(context);
+  if (cached?.count === choices.length && cached.palette === skin.wheel && cached.scale === scale && !cached.layer.isContextLost?.()) {
+    return cached.canvas;
+  }
+  releaseSectors(context);
+  const canvas = context.canvas.ownerDocument?.createElement('canvas');
+  if (!canvas) return null;
+  canvas.width = canvas.height = Math.ceil(456 * scale);
+  const layer = canvas.getContext('2d');
+  if (!layer || layer.isContextLost?.()) return null;
+  canvas.addEventListener?.('contextlost', () => {
+    if (sectorLayers.get(context)?.canvas === canvas) releaseSectors(context);
+  }, { once: true });
+  layer.translate(canvas.width / 2, canvas.height / 2);
+  layer.scale(canvas.width / 456, canvas.height / 456);
+  paintSectors(layer, choices, 0, -1, false, true);
+  sectorLayers.set(context, { count: choices.length, palette: skin.wheel, scale, canvas, layer });
+  return canvas;
+}
+
+function paintSectors(context, choices, angle, winner, shade, dial) {
   const count = choices.length;
   const spacing = turn / count;
   const radius = 222;
-  const pegs = teeth(count);
-  const scale = context.canvas.width / 560;
-  context.clearRect(0, 0, context.canvas.width, context.canvas.height);
-  context.save();
-  context.scale(scale, scale);
-  context.translate(280, 280);
+  const sheen = context.createRadialGradient(0, 0, 60, 0, 0, radius);
+  sheen.addColorStop(0, '#23004744');
+  sheen.addColorStop(0.4, '#ffffff00');
+  sheen.addColorStop(0.86, '#ffffff16');
+  sheen.addColorStop(1, '#27064636');
+  const stickers = count === 8 && !dial;
 
-  disc(context, 0, 7, 247, '#171620');
-  disc(context, 0, 0, 247, ink);
-  disc(context, 0, 0, 239, null, '#41404f', 2);
-  for (let index = 0; index < pegs; index++) {
-    const bearing = angle - Math.PI / 2 + index * turn / pegs;
-    const major = index % 3 === 0;
-    disc(context, Math.cos(bearing) * 234, Math.sin(bearing) * 234, major ? 4.4 : 2.6, major ? paper : '#868492');
-  }
-
-  const labelSize = count < 5 ? 31 : count < 13 ? 23 : count < 29 ? 18 : 13;
   for (const [index, label] of choices.entries()) {
     const bearing = angle - Math.PI / 2 + index * spacing;
     const first = bearing - spacing / 2;
     const last = bearing + spacing / 2;
-    const surface = spinSectorColours[index % spinSectorColours.length];
+    const surface = skin.wheel[index % skin.wheel.length];
     context.beginPath();
     context.moveTo(0, 0);
     context.arc(0, 0, radius, first, last);
     context.closePath();
     context.fillStyle = surface;
     context.fill();
+    context.fillStyle = sheen;
+    context.fill();
+    context.save();
+    context.clip();
+    disc(context, 0, 0, radius, null, '#ffffff65', 19);
+    disc(context, 0, 0, 87, '#17063915');
+    context.save();
+    context.rotate(bearing);
+    context.fillStyle = '#ffffff26';
+    context.beginPath();
+    context.moveTo(61, 0);
+    context.lineTo(radius, -29);
+    context.lineTo(radius, -14);
+    context.closePath();
+    context.fill();
+    context.restore();
+    context.restore();
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.arc(0, 0, radius, first, last);
+    context.closePath();
     const icon = count <= 6 ? spinChoiceIcon(label) : null;
     if (icon) {
-      const artSize = count <= 3 ? 86 : 52;
-      const artRadius = count <= 3 ? 152 : 157;
+      const artSize = count <= 3 ? 78 : 52;
+      const artRadius = count <= 3 ? 144 : 151;
       const x = Math.cos(bearing) * artRadius;
       const y = Math.sin(bearing) * artRadius;
       context.save();
@@ -111,7 +254,7 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
       context.drawImage(icon, x - artSize / 2, y - artSize / 2 - 8, artSize, artSize);
       context.restore();
     }
-    context.lineWidth = 2.8;
+    context.lineWidth = count > 60 ? 1 : 2.8;
     context.strokeStyle = ink;
     context.stroke();
 
@@ -121,7 +264,7 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
     }
     if (index === winner) {
       context.beginPath();
-      context.arc(0, 0, radius - 8, first + spacing * .07, last - spacing * .07);
+      context.arc(0, 0, radius - 8, first + spacing * 0.07, last - spacing * 0.07);
       context.strokeStyle = paper;
       context.lineWidth = 7;
       context.lineCap = 'round';
@@ -129,60 +272,102 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
       context.lineCap = 'butt';
     }
 
-    // Paint labels after the dividers and avoid crowded body text on large wheels.
-    const labelRadius = count < 5 ? 145 : count > 12 ? 184 : 161;
+    if (dial) continue;
+    const labelRadius = count < 5 ? 145 : 161;
     context.save();
     context.translate(Math.cos(bearing) * labelRadius, Math.sin(bearing) * labelRadius);
-    if (count > 6 && count <= 12) context.rotate(Math.cos(bearing) < 0 ? bearing + Math.PI : bearing);
-    context.fillStyle = ink;
-    context.font = `750 ${labelSize}px system-ui, sans-serif`;
+    const sticker = stickers && spinChoiceIcon(label);
+    if (sticker) {
+      context.drawImage(sticker, -18, -40, 36, 36);
+      context.translate(0, 20);
+    } else if (icon) context.translate(0, count <= 3 ? 43 : 37);
+    const width = sticker ? 92 : icon ? (count < 5 ? 174 : 106) : count < 5 ? 158 : 126;
+    const { size, lines } = fitLabel(context, label, width, sticker ? 18 : icon ? 21 : count < 5 ? 31 : 23);
+    if (sticker || icon) {
+      const w = sticker ? 98 : Math.max(...lines.map((text) => context.measureText(text).width)) + 18;
+      const h = sticker ? 41 : size * lines.length + 10;
+      context.beginPath();
+      context.roundRect(-w / 2, -h / 2, w, h, 7);
+      context.fillStyle = paper;
+      context.fill();
+      context.lineWidth = 2;
+      context.strokeStyle = ink;
+      context.stroke();
+    }
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    if (icon) {
-      context.translate(0, count <= 3 ? 43 : 37);
-      const maxWidth = count < 5 ? 174 : 106;
-      context.font = `800 ${count < 5 ? 22 : 18}px system-ui, sans-serif`;
-      const short = shortLabel(context, label, maxWidth);
-      const pill = context.measureText(short).width + 20;
-      context.fillStyle = paper;
-      context.beginPath();
-      if (context.roundRect) context.roundRect(-pill / 2, -16, pill, 32, 7);
-      else context.rect(-pill / 2, -16, pill, 32);
-      context.fill();
-      context.fillStyle = ink;
-      context.fillText(short, 0, 0);
-      context.restore();
-      continue;
-    }
-    if (count > 12) {
-      context.fillText(String(index + 1), 0, 0);
-    } else {
-      const maxWidth = count < 5 ? 158 : count <= 6 ? 126 : 111;
-      const breakAt = label.lastIndexOf(' ');
-      if (count < 5 && breakAt > 0 && context.measureText(label).width > maxWidth) {
-        context.fillText(shortLabel(context, label.slice(0, breakAt), maxWidth), 0, -labelSize * .52);
-        context.fillText(shortLabel(context, label.slice(breakAt + 1), maxWidth), 0, labelSize * .52);
-      } else {
-        context.fillText(shortLabel(context, label, maxWidth), 0, 0);
-      }
-    }
+    context.fillStyle = ink;
+    lines.forEach((line, i) => context.fillText(line, 0, (i - (lines.length - 1) / 2) * size * 1.05));
     context.restore();
   }
+}
 
-  disc(context, 0, 5, 56, '#272634');
-  disc(context, 0, 0, 53, paper, ink, 4);
+export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend = 0, shade = true, moving = false } = {}) {
+  if (!context) return;
+  const choices = labels.length > 1 ? labels : ['Add choices', 'Make a wheel'];
+  const count = choices.length;
+  const pegs = teeth(count);
+  const scale = context.canvas.width / 560;
+  context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+  context.save();
+  context.scale(scale, scale);
+  context.translate(280, 280);
+
+  disc(context, 0, 9, 254, '#100827');
+  disc(context, 0, 0, 253, '#653de0', ink, 5);
+  disc(context, 0, 0, 249, ink, '#d6caff', 3);
+  disc(context, 0, 0, 225, paper);
+  for (let index = 0; index < pegs; index++) {
+    const bearing = angle - Math.PI / 2 + (index * turn) / pegs;
+    const x = Math.cos(bearing) * 236;
+    const y = Math.sin(bearing) * 236;
+    const light = Math.cos(bearing * 3 + angle) > -0.25;
+    const size = Math.min(7, 590 / pegs);
+    disc(context, x, y, size + 2, light ? '#ff993c' : '#583fa0');
+    disc(context, x, y, size, light ? paper : '#ad87ff');
+    if (pegs < 45) {
+      context.save();
+      context.rotate(bearing + Math.PI / pegs);
+      context.fillStyle = '#7761b9';
+      context.fillRect(234, -6, 4, 12);
+      context.restore();
+    }
+  }
+
+  const dial = count >= 7 && !(count === 8 && choices.every((label) => spinChoiceIcon(label)));
+  const layer = moving && winner < 0 && count >= 24 && scale > 0 && scale <= 2
+    ? movingSectors(context, choices, scale)
+    : null;
+  if (layer) {
+    context.save();
+    context.rotate(angle);
+    context.drawImage(layer, -228, -228, 456, 456);
+    context.restore();
+  } else {
+    releaseSectors(context);
+    paintSectors(context, choices, angle, winner, shade, dial);
+  }
+  if (dial) paintDial(context, choices, angle, winner);
+
+  disc(context, 0, 6, 60, ink);
+  disc(context, 0, 0, 59, winner >= 0 ? '#ffdc10' : paper, ink, 5);
+  disc(context, 0, 0, 48, '#be3600', ink, 4);
+  disc(context, 0, -5, 44, orange);
   context.save();
   context.rotate(angle);
-  context.fillStyle = ink;
   context.beginPath();
-  context.moveTo(-24, -8);
-  context.lineTo(4, -8);
-  context.lineTo(4, -18);
-  context.lineTo(25, 0);
-  context.lineTo(4, 18);
-  context.lineTo(4, 8);
-  context.lineTo(-24, 8);
+  context.moveTo(10, -35);
+  context.lineTo(-24, 4);
+  context.lineTo(-4, 4);
+  context.lineTo(-12, 30);
+  context.lineTo(25, -12);
+  context.lineTo(5, -12);
   context.closePath();
+  context.lineJoin = 'round';
+  context.strokeStyle = ink;
+  context.lineWidth = 6;
+  context.stroke();
+  context.fillStyle = paper;
   context.fill();
   context.restore();
   paintPointer(context, bend);

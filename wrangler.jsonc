@@ -6,7 +6,8 @@
   "compatibility_date": "2026-10-13",
   "compatibility_flags": [
     "nodejs_compat",
-    "global_fetch_strictly_public"
+    "global_fetch_strictly_public",
+    "temporal"
   ],
   "workers_dev": true,
   "routes": [
@@ -54,15 +55,15 @@
   "services": [
     {
       "binding": "GUESTBOOK",
-      "service": "composer-guestbook-6bc2b5556381cdd1"
+      "service": "composer-guestbook-8827f2986b8dbc05"
     },
     {
       "binding": "SHOWCASE",
-      "service": "composer-showcase-6bc2b5556381cdd1"
+      "service": "composer-showcase-8827f2986b8dbc05"
     },
     {
       "binding": "GUESTBOOK_MEMBERS",
-      "service": "composer-guestbook-6bc2b5556381cdd1",
+      "service": "composer-guestbook-8827f2986b8dbc05",
       "entrypoint": "GuestbookMemberService"
     },
     {
@@ -138,6 +139,13 @@
   "assets": {
     "binding": "ASSETS",
     "run_worker_first": [
+      "/creator-hub/workshop-film-20261117.mp4",
+      "/creator-hub/workshop-portrait-20261117.mp4",
+      "/campaign/spin/wheel-demo-20261127e.mp4",
+      "/creation/broadcast-kit/01-womp-womp.wav",
+      "/creation/broadcast-kit/02-radio-squelch.wav",
+      "/creation/broadcast-kit/03-relay-click.wav",
+      "/creation/broadcast-kit/06-scratch-stop.wav",
       "/prints-desktop/devrel-20261125/prints-devrel-field-kit.zip",
       "/prints-desktop/devrel-20261125/prints-workshop-kit.zip",
       "/prints-desktop/workshop-kit-20261125/prints-workshop-kit.zip",
@@ -152,6 +160,8 @@
       "/campaign/who-keeps-the-map/keep-a-copy.mp4",
       "/campaign/who-keeps-the-map/keep-a-copy-paper-v1.mp4",
       "/campaign/who-keeps-the-map/feedback-to-paper-v1.mp4",
+      "/creation/broadcast-kit/Edit-Splice-Preview.mp4",
+      "/articles/raz/reading-us-20261215.mp3",
       "/articles/agent-search-discovery-replay-20261127.mp4",
       "/articles/agent-search-live-20261127.mp4",
       "/articles/paperwork-rehearsal-20261127.mp4",

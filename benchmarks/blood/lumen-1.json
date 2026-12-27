@@ -1,0 +1,6570 @@
+{
+  "tool": "blood 0.0.19 (#54f5e63e, store vintage #c0ae8ad1)",
+  "builds": {
+    "bun": "1.4.3",
+    "lumenSHA256": "9e38d10097db392ac1831242d7f1423a1eb031b58f067073c2c02cf87bdb7d38",
+    "bundleSHA256": "5ad502a86ee7806a036d61f96865b4db3ec1ff350589ee22bed0e39d1d6f3672",
+    "stock": {
+      "sha256": "f0bbb08c3084d9e2089d1fc3e84dae3c78ae2c1c6770cf6a7273fb3f8ba68a3e",
+      "differences": [
+        {
+          "row": 9433,
+          "expected": "{\"rounds\":[1],\"totals\":[0,1],\"winner\":1}",
+          "actual": "{\"error\":\"config\"}"
+        }
+      ],
+      "workloadParity": true
+    }
+  },
+  "passes": 12,
+  "names": [
+    "interp",
+    "bytecode",
+    "jit",
+    "node",
+    "bun",
+    "blood"
+  ],
+  "validationInputSHA256": "11a7f23b42c391c57cc213c5b73fd53fc5cc8a5341a38c1bfb8dfb18905b22ff",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "seed": 20903,
+  "buildMs": 595.959458,
+  "buildRSS": 538542080,
+  "executableBytes": 515809,
+  "validationRows": 9445,
+  "validationSHA256": "35cb6a3344c6cc016ae82027801ca2602a2d43ce64357828d80d72fbc33c641d",
+  "workloads": [
+    {
+      "id": "single",
+      "rows": 1,
+      "draws": 4,
+      "bytes": 84,
+      "inputSHA256": "ccbc7c6892e388335eb1a108a438f6851d50810d84ca7b8e917c3c18c2f9bbcd",
+      "outputSHA256": "fda35d6a1c29e2740b16e5ef5725925496128e01dd56450f381e0059936f3885"
+    },
+    {
+      "id": "repeat",
+      "rows": 10000,
+      "draws": 40000,
+      "bytes": 840000,
+      "inputSHA256": "9ab78240663533afa1827d60d709f19c973bbe2599112c6ddea0fb1eb39ee94d",
+      "outputSHA256": "a1800066c48403c03726aaeeb9d369388509d09b7d3d3b59ec57786c97db8d21"
+    },
+    {
+      "id": "varied",
+      "rows": 2000,
+      "draws": 15753,
+      "bytes": 363597,
+      "inputSHA256": "6945b9f5ce2b2ac3533c4a4f893b39b1dde3d786b62e20e8f99fbcc55386943a",
+      "outputSHA256": "1581e4fd50412c27b6dc0b45defbcdea6e2749636482bfb0460004ed4fc5c872"
+    },
+    {
+      "id": "international",
+      "rows": 1000,
+      "draws": 5352,
+      "bytes": 210611,
+      "inputSHA256": "220ad704752a521c792624c50aaf55e01f94a6bdc8105f324fbd10d7540d1ba6",
+      "outputSHA256": "3731b679081a511d2b0cfa6a019b65e86de66c9a4ef613bb2c7721d61088aca8"
+    },
+    {
+      "id": "wide",
+      "rows": 100,
+      "draws": 2166,
+      "bytes": 272545,
+      "inputSHA256": "dd31d09af582cbd229d6723031e5a7c64f47091049983901eebe4edf603bf1e7",
+      "outputSHA256": "2a998b4788041cb88a5146243342e458bb2d8f5d93bda870a6fc2cb5cc958390"
+    },
+    {
+      "id": "long",
+      "rows": 12,
+      "draws": 120000,
+      "bytes": 242148,
+      "inputSHA256": "5998a37570015bb9e710e6404b9b54927ec6b51daeaba013be8ec46f0655f405",
+      "outputSHA256": "088a6bc869d2a65b95ef13b2fc83ddc06a5b4fee705bb89df3165dab14b5c976"
+    }
+  ],
+  "samples": [
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 0,
+      "name": "interp",
+      "ms": 12.328917,
+      "rssBytes": 18071552
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 19.1945,
+      "rssBytes": 25001984
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 0,
+      "name": "jit",
+      "ms": 20.750583,
+      "rssBytes": 26574848
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 0,
+      "name": "node",
+      "ms": 30.660958,
+      "rssBytes": 56393728
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 0,
+      "name": "bun",
+      "ms": 15.04875,
+      "rssBytes": 19202048
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 0,
+      "name": "blood",
+      "ms": 3.396666,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 369.121208,
+      "rssBytes": 43352064
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 0,
+      "name": "jit",
+      "ms": 302.632875,
+      "rssBytes": 45809664
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 0,
+      "name": "node",
+      "ms": 53.013917,
+      "rssBytes": 66289664
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 0,
+      "name": "bun",
+      "ms": 32.230958,
+      "rssBytes": 39747584
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 0,
+      "name": "blood",
+      "ms": 13.221416,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 0,
+      "name": "interp",
+      "ms": 521.93325,
+      "rssBytes": 59965440
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 0,
+      "name": "jit",
+      "ms": 91.036,
+      "rssBytes": 31850496
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 0,
+      "name": "node",
+      "ms": 38.301708,
+      "rssBytes": 61882368
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 0,
+      "name": "bun",
+      "ms": 21.742667,
+      "rssBytes": 31703040
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 0,
+      "name": "blood",
+      "ms": 7.898333,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 0,
+      "name": "interp",
+      "ms": 127.9205,
+      "rssBytes": 39026688
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 95.525208,
+      "rssBytes": 37076992
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 0,
+      "name": "node",
+      "ms": 40.75875,
+      "rssBytes": 61865984
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 0,
+      "name": "bun",
+      "ms": 22.067667,
+      "rssBytes": 32473088
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 0,
+      "name": "blood",
+      "ms": 11.396708,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 0,
+      "name": "interp",
+      "ms": 81.516541,
+      "rssBytes": 31145984
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 72.166625,
+      "rssBytes": 31637504
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 0,
+      "name": "jit",
+      "ms": 69.672791,
+      "rssBytes": 32686080
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 0,
+      "name": "bun",
+      "ms": 19.24475,
+      "rssBytes": 28672000
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 0,
+      "name": "blood",
+      "ms": 5.833792,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 0,
+      "name": "interp",
+      "ms": 49.69725,
+      "rssBytes": 42106880
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 46.498292,
+      "rssBytes": 38158336
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 0,
+      "name": "jit",
+      "ms": 33.172333,
+      "rssBytes": 29392896
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 0,
+      "name": "node",
+      "ms": 31.947083,
+      "rssBytes": 61046784
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 0,
+      "name": "blood",
+      "ms": 5.914792,
+      "rssBytes": 2392064
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 0,
+      "name": "interp",
+      "ms": 113.974709,
+      "rssBytes": 22118400
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 60.653875,
+      "rssBytes": 28704768
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 0,
+      "name": "jit",
+      "ms": 39.109667,
+      "rssBytes": 29310976
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 0,
+      "name": "node",
+      "ms": 30.223875,
+      "rssBytes": 63668224
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 0,
+      "name": "bun",
+      "ms": 17.2385,
+      "rssBytes": 25624576
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 334.510334,
+      "rssBytes": 42729472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 1,
+      "name": "jit",
+      "ms": 294.515875,
+      "rssBytes": 44269568
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 1,
+      "name": "node",
+      "ms": 51.351042,
+      "rssBytes": 66453504
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 1,
+      "name": "bun",
+      "ms": 28.432792,
+      "rssBytes": 39108608
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 1,
+      "name": "blood",
+      "ms": 12.269584,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 1,
+      "name": "interp",
+      "ms": 496.076875,
+      "rssBytes": 58703872
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 1,
+      "name": "jit",
+      "ms": 82.755542,
+      "rssBytes": 31670272
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 1,
+      "name": "node",
+      "ms": 37.617083,
+      "rssBytes": 61882368
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 1,
+      "name": "bun",
+      "ms": 21.47525,
+      "rssBytes": 31539200
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 1,
+      "name": "blood",
+      "ms": 7.237042,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 1,
+      "name": "interp",
+      "ms": 127.456416,
+      "rssBytes": 39026688
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 97.208666,
+      "rssBytes": 37289984
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 1,
+      "name": "node",
+      "ms": 41.251875,
+      "rssBytes": 61980672
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 1,
+      "name": "bun",
+      "ms": 25.066042,
+      "rssBytes": 32473088
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 1,
+      "name": "blood",
+      "ms": 13.262292,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 1,
+      "name": "interp",
+      "ms": 86.451292,
+      "rssBytes": 31145984
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 76.918583,
+      "rssBytes": 32145408
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 1,
+      "name": "jit",
+      "ms": 97.221,
+      "rssBytes": 33587200
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 1,
+      "name": "bun",
+      "ms": 20.022625,
+      "rssBytes": 28688384
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 1,
+      "name": "blood",
+      "ms": 6.636875,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 1,
+      "name": "interp",
+      "ms": 52.149584,
+      "rssBytes": 41877504
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 43.043,
+      "rssBytes": 37830656
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 1,
+      "name": "jit",
+      "ms": 33.779042,
+      "rssBytes": 29786112
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 1,
+      "name": "node",
+      "ms": 32.2265,
+      "rssBytes": 61063168
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 1,
+      "name": "blood",
+      "ms": 6.187,
+      "rssBytes": 2375680
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 1,
+      "name": "interp",
+      "ms": 112.253625,
+      "rssBytes": 20840448
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 61.194792,
+      "rssBytes": 28377088
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 1,
+      "name": "jit",
+      "ms": 39.888583,
+      "rssBytes": 29917184
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 1,
+      "name": "node",
+      "ms": 30.640416,
+      "rssBytes": 63668224
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 1,
+      "name": "bun",
+      "ms": 17.909625,
+      "rssBytes": 25624576
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 1,
+      "name": "interp",
+      "ms": 11.548583,
+      "rssBytes": 18268160
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 20.032833,
+      "rssBytes": 24985600
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 1,
+      "name": "jit",
+      "ms": 21.099292,
+      "rssBytes": 26705920
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 1,
+      "name": "node",
+      "ms": 25.781916,
+      "rssBytes": 56066048
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 1,
+      "name": "bun",
+      "ms": 15.101625,
+      "rssBytes": 19202048
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 1,
+      "name": "blood",
+      "ms": 3.721042,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 2,
+      "name": "jit",
+      "ms": 81.614416,
+      "rssBytes": 31784960
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 2,
+      "name": "node",
+      "ms": 38.405375,
+      "rssBytes": 61702144
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 2,
+      "name": "bun",
+      "ms": 21.24525,
+      "rssBytes": 31293440
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 2,
+      "name": "blood",
+      "ms": 7.265667,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 2,
+      "name": "interp",
+      "ms": 127.268958,
+      "rssBytes": 39223296
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 107.565833,
+      "rssBytes": 37617664
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 2,
+      "name": "node",
+      "ms": 42.178,
+      "rssBytes": 61980672
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 2,
+      "name": "bun",
+      "ms": 21.777208,
+      "rssBytes": 32309248
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 2,
+      "name": "blood",
+      "ms": 10.336208,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 2,
+      "name": "interp",
+      "ms": 82.060417,
+      "rssBytes": 30932992
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 72.457875,
+      "rssBytes": 32030720
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 2,
+      "name": "jit",
+      "ms": 69.411125,
+      "rssBytes": 32964608
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 2,
+      "name": "bun",
+      "ms": 18.225584,
+      "rssBytes": 28688384
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 2,
+      "name": "blood",
+      "ms": 6.055125,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 2,
+      "name": "interp",
+      "ms": 47.392166,
+      "rssBytes": 41992192
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 40.650583,
+      "rssBytes": 37519360
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 2,
+      "name": "jit",
+      "ms": 32.158583,
+      "rssBytes": 29376512
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 2,
+      "name": "node",
+      "ms": 32.452708,
+      "rssBytes": 60948480
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 2,
+      "name": "blood",
+      "ms": 5.735625,
+      "rssBytes": 2392064
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 2,
+      "name": "interp",
+      "ms": 105.238458,
+      "rssBytes": 20774912
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 59.329583,
+      "rssBytes": 27443200
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 2,
+      "name": "jit",
+      "ms": 39.297625,
+      "rssBytes": 28753920
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 2,
+      "name": "node",
+      "ms": 30.848042,
+      "rssBytes": 63471616
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 2,
+      "name": "bun",
+      "ms": 17.255625,
+      "rssBytes": 25542656
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 2,
+      "name": "interp",
+      "ms": 11.238125,
+      "rssBytes": 17924096
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 18.76675,
+      "rssBytes": 25034752
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 2,
+      "name": "jit",
+      "ms": 19.955875,
+      "rssBytes": 26591232
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 2,
+      "name": "node",
+      "ms": 27.273667,
+      "rssBytes": 56246272
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 2,
+      "name": "bun",
+      "ms": 18.1085,
+      "rssBytes": 19202048
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 2,
+      "name": "blood",
+      "ms": 4.141833,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 356.047083,
+      "rssBytes": 43155456
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 2,
+      "name": "jit",
+      "ms": 293.021458,
+      "rssBytes": 45219840
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 2,
+      "name": "node",
+      "ms": 49.212417,
+      "rssBytes": 66404352
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 2,
+      "name": "bun",
+      "ms": 30.369708,
+      "rssBytes": 39256064
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 2,
+      "name": "blood",
+      "ms": 11.673041,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 2,
+      "name": "interp",
+      "ms": 495.215625,
+      "rssBytes": 58802176
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 3,
+      "name": "node",
+      "ms": 43.654042,
+      "rssBytes": 61980672
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 3,
+      "name": "bun",
+      "ms": 22.043625,
+      "rssBytes": 32620544
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 3,
+      "name": "blood",
+      "ms": 10.975083,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 3,
+      "name": "interp",
+      "ms": 82.582209,
+      "rssBytes": 31129600
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 73.099708,
+      "rssBytes": 31621120
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 3,
+      "name": "jit",
+      "ms": 69.316958,
+      "rssBytes": 32882688
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 3,
+      "name": "bun",
+      "ms": 18.12625,
+      "rssBytes": 28655616
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 3,
+      "name": "blood",
+      "ms": 6.500792,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 3,
+      "name": "interp",
+      "ms": 50.458959,
+      "rssBytes": 41975808
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 42.249208,
+      "rssBytes": 37437440
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 3,
+      "name": "jit",
+      "ms": 32.440959,
+      "rssBytes": 29294592
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 3,
+      "name": "node",
+      "ms": 31.926125,
+      "rssBytes": 60997632
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 3,
+      "name": "blood",
+      "ms": 6.064542,
+      "rssBytes": 2375680
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 3,
+      "name": "interp",
+      "ms": 105.900292,
+      "rssBytes": 20774912
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 60.848792,
+      "rssBytes": 27459584
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 3,
+      "name": "jit",
+      "ms": 40.507917,
+      "rssBytes": 28786688
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 3,
+      "name": "node",
+      "ms": 34.060583,
+      "rssBytes": 63832064
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 3,
+      "name": "bun",
+      "ms": 19.819625,
+      "rssBytes": 25575424
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 3,
+      "name": "interp",
+      "ms": 11.40375,
+      "rssBytes": 18087936
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 25.24375,
+      "rssBytes": 25509888
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 3,
+      "name": "jit",
+      "ms": 22.551917,
+      "rssBytes": 27131904
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 3,
+      "name": "node",
+      "ms": 29.119834,
+      "rssBytes": 56459264
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 3,
+      "name": "bun",
+      "ms": 14.778791,
+      "rssBytes": 19185664
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 3,
+      "name": "blood",
+      "ms": 4.017833,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 360.964125,
+      "rssBytes": 43581440
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 3,
+      "name": "jit",
+      "ms": 289.710125,
+      "rssBytes": 47480832
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 3,
+      "name": "node",
+      "ms": 54.131916,
+      "rssBytes": 66256896
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 3,
+      "name": "bun",
+      "ms": 34.577958,
+      "rssBytes": 39796736
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 3,
+      "name": "blood",
+      "ms": 14.169834,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 3,
+      "name": "interp",
+      "ms": 523.781417,
+      "rssBytes": 57458688
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 3,
+      "name": "jit",
+      "ms": 100.922833,
+      "rssBytes": 31932416
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 3,
+      "name": "node",
+      "ms": 38.852917,
+      "rssBytes": 61784064
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 3,
+      "name": "bun",
+      "ms": 21.706041,
+      "rssBytes": 31424512
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 3,
+      "name": "blood",
+      "ms": 8.349416,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 3,
+      "name": "interp",
+      "ms": 134.538167,
+      "rssBytes": 39190528
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 97.416917,
+      "rssBytes": 37093376
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 4,
+      "name": "bun",
+      "ms": 18.8175,
+      "rssBytes": 28737536
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 4,
+      "name": "blood",
+      "ms": 5.862333,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 4,
+      "name": "interp",
+      "ms": 51.172417,
+      "rssBytes": 41811968
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 41.811833,
+      "rssBytes": 37437440
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 4,
+      "name": "jit",
+      "ms": 33.25475,
+      "rssBytes": 29245440
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 4,
+      "name": "node",
+      "ms": 35.094292,
+      "rssBytes": 60997632
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 4,
+      "name": "blood",
+      "ms": 6.762375,
+      "rssBytes": 2719744
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 4,
+      "name": "interp",
+      "ms": 110.456792,
+      "rssBytes": 21954560
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 60.673125,
+      "rssBytes": 28508160
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 4,
+      "name": "jit",
+      "ms": 38.827,
+      "rssBytes": 29835264
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 4,
+      "name": "node",
+      "ms": 31.56925,
+      "rssBytes": 63668224
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 4,
+      "name": "bun",
+      "ms": 17.360916,
+      "rssBytes": 25591808
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 4,
+      "name": "interp",
+      "ms": 11.291959,
+      "rssBytes": 18038784
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 28.917667,
+      "rssBytes": 25460736
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 4,
+      "name": "jit",
+      "ms": 27.511542,
+      "rssBytes": 27148288
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 4,
+      "name": "node",
+      "ms": 26.202417,
+      "rssBytes": 55984128
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 4,
+      "name": "bun",
+      "ms": 14.605,
+      "rssBytes": 19251200
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 4,
+      "name": "blood",
+      "ms": 3.461125,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 340.177709,
+      "rssBytes": 43450368
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 4,
+      "name": "jit",
+      "ms": 297.499541,
+      "rssBytes": 46104576
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 4,
+      "name": "node",
+      "ms": 51.073959,
+      "rssBytes": 66404352
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 4,
+      "name": "bun",
+      "ms": 31.3065,
+      "rssBytes": 39206912
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 4,
+      "name": "blood",
+      "ms": 14.880208,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 4,
+      "name": "interp",
+      "ms": 492.466125,
+      "rssBytes": 58540032
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 4,
+      "name": "jit",
+      "ms": 84.468292,
+      "rssBytes": 31850496
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 4,
+      "name": "node",
+      "ms": 38.91075,
+      "rssBytes": 61734912
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 4,
+      "name": "bun",
+      "ms": 20.635667,
+      "rssBytes": 31293440
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 4,
+      "name": "blood",
+      "ms": 7.512708,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 4,
+      "name": "interp",
+      "ms": 129.549125,
+      "rssBytes": 38961152
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 96.812875,
+      "rssBytes": 37126144
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 4,
+      "name": "node",
+      "ms": 41.614792,
+      "rssBytes": 61718528
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 4,
+      "name": "bun",
+      "ms": 20.865625,
+      "rssBytes": 32538624
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 4,
+      "name": "blood",
+      "ms": 10.431709,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 4,
+      "name": "interp",
+      "ms": 98.095708,
+      "rssBytes": 30834688
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 74.993459,
+      "rssBytes": 31948800
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 4,
+      "name": "jit",
+      "ms": 71.30475,
+      "rssBytes": 33226752
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 5,
+      "name": "blood",
+      "ms": 6.056917,
+      "rssBytes": 2375680
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 5,
+      "name": "interp",
+      "ms": 113.933584,
+      "rssBytes": 22315008
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 60.70625,
+      "rssBytes": 27787264
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 5,
+      "name": "jit",
+      "ms": 39.913666,
+      "rssBytes": 29212672
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 5,
+      "name": "node",
+      "ms": 30.41,
+      "rssBytes": 63569920
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 5,
+      "name": "bun",
+      "ms": 16.9035,
+      "rssBytes": 25608192
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 5,
+      "name": "interp",
+      "ms": 11.158458,
+      "rssBytes": 17891328
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 20.252708,
+      "rssBytes": 24952832
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 5,
+      "name": "jit",
+      "ms": 21.220583,
+      "rssBytes": 27099136
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 5,
+      "name": "node",
+      "ms": 26.606709,
+      "rssBytes": 56098816
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 5,
+      "name": "bun",
+      "ms": 14.220041,
+      "rssBytes": 19185664
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 5,
+      "name": "blood",
+      "ms": 3.963584,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 335.551417,
+      "rssBytes": 42909696
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 5,
+      "name": "jit",
+      "ms": 289.923458,
+      "rssBytes": 44335104
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 5,
+      "name": "node",
+      "ms": 48.781958,
+      "rssBytes": 66453504
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 5,
+      "name": "bun",
+      "ms": 30.150042,
+      "rssBytes": 38731776
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 5,
+      "name": "blood",
+      "ms": 12.283458,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 5,
+      "name": "interp",
+      "ms": 522.500084,
+      "rssBytes": 59015168
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 5,
+      "name": "jit",
+      "ms": 90.283291,
+      "rssBytes": 32047104
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 5,
+      "name": "node",
+      "ms": 41.48375,
+      "rssBytes": 61554688
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 5,
+      "name": "bun",
+      "ms": 24.405792,
+      "rssBytes": 31424512
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 5,
+      "name": "blood",
+      "ms": 9.25225,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 5,
+      "name": "interp",
+      "ms": 158.7595,
+      "rssBytes": 40124416
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 100.04125,
+      "rssBytes": 37175296
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 5,
+      "name": "node",
+      "ms": 64.687208,
+      "rssBytes": 62128128
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 5,
+      "name": "bun",
+      "ms": 27.902,
+      "rssBytes": 32555008
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 5,
+      "name": "blood",
+      "ms": 10.838375,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 5,
+      "name": "interp",
+      "ms": 88.654792,
+      "rssBytes": 31047680
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 73.613625,
+      "rssBytes": 32014336
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 5,
+      "name": "jit",
+      "ms": 71.739666,
+      "rssBytes": 33226752
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 5,
+      "name": "bun",
+      "ms": 18.906709,
+      "rssBytes": 28803072
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 5,
+      "name": "blood",
+      "ms": 6.255417,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 5,
+      "name": "interp",
+      "ms": 48.842709,
+      "rssBytes": 42106880
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 43.774625,
+      "rssBytes": 37552128
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 5,
+      "name": "jit",
+      "ms": 35.277666,
+      "rssBytes": 29409280
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 5,
+      "name": "node",
+      "ms": 32.042541,
+      "rssBytes": 60948480
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 6,
+      "name": "interp",
+      "ms": 11.82875,
+      "rssBytes": 17924096
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 6,
+      "name": "blood",
+      "ms": 3.551541,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 6,
+      "name": "bun",
+      "ms": 14.304333,
+      "rssBytes": 19202048
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 6,
+      "name": "node",
+      "ms": 26.297167,
+      "rssBytes": 56000512
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 6,
+      "name": "jit",
+      "ms": 20.446291,
+      "rssBytes": 26738688
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 19.242041,
+      "rssBytes": 25067520
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 341.012125,
+      "rssBytes": 42729472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 6,
+      "name": "interp",
+      "ms": 511.948791,
+      "rssBytes": 58621952
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 6,
+      "name": "blood",
+      "ms": 12.025416,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 6,
+      "name": "bun",
+      "ms": 29.965125,
+      "rssBytes": 38764544
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 6,
+      "name": "node",
+      "ms": 51.468167,
+      "rssBytes": 66715648
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 6,
+      "name": "jit",
+      "ms": 307.091875,
+      "rssBytes": 45776896
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 6,
+      "name": "jit",
+      "ms": 80.904208,
+      "rssBytes": 32079872
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 98.269667,
+      "rssBytes": 36864000
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 6,
+      "name": "interp",
+      "ms": 166.304084,
+      "rssBytes": 39829504
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 6,
+      "name": "blood",
+      "ms": 8.150167,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 6,
+      "name": "bun",
+      "ms": 22.028875,
+      "rssBytes": 31277056
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 6,
+      "name": "node",
+      "ms": 38.889875,
+      "rssBytes": 61702144
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 6,
+      "name": "node",
+      "ms": 43.465916,
+      "rssBytes": 62472192
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 6,
+      "name": "jit",
+      "ms": 74.193,
+      "rssBytes": 33357824
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 78.088292,
+      "rssBytes": 32178176
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 6,
+      "name": "interp",
+      "ms": 85.495333,
+      "rssBytes": 31195136
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 6,
+      "name": "blood",
+      "ms": 10.165459,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 6,
+      "name": "bun",
+      "ms": 22.039416,
+      "rssBytes": 31621120
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 6,
+      "name": "bun",
+      "ms": 18.473208,
+      "rssBytes": 28770304
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 6,
+      "name": "node",
+      "ms": 33.264334,
+      "rssBytes": 60719104
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 6,
+      "name": "jit",
+      "ms": 35.197292,
+      "rssBytes": 29900800
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 43.784584,
+      "rssBytes": 37978112
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 6,
+      "name": "interp",
+      "ms": 54.763792,
+      "rssBytes": 41959424
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 6,
+      "name": "blood",
+      "ms": 7.016333,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 6,
+      "name": "blood",
+      "ms": 6.976084,
+      "rssBytes": 2375680
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 6,
+      "name": "bun",
+      "ms": 19.949542,
+      "rssBytes": 25624576
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 6,
+      "name": "node",
+      "ms": 32.797833,
+      "rssBytes": 63569920
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 6,
+      "name": "jit",
+      "ms": 40.915167,
+      "rssBytes": 30097408
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 62.969708,
+      "rssBytes": 28753920
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 6,
+      "name": "interp",
+      "ms": 112.692792,
+      "rssBytes": 21610496
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 361.079292,
+      "rssBytes": 44285952
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 7,
+      "name": "interp",
+      "ms": 534.982709,
+      "rssBytes": 59834368
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 7,
+      "name": "blood",
+      "ms": 15.819417,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 7,
+      "name": "bun",
+      "ms": 32.965917,
+      "rssBytes": 39059456
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 7,
+      "name": "node",
+      "ms": 57.389166,
+      "rssBytes": 66387968
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 7,
+      "name": "jit",
+      "ms": 332.617291,
+      "rssBytes": 45613056
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 7,
+      "name": "jit",
+      "ms": 79.154291,
+      "rssBytes": 31719424
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 91.583084,
+      "rssBytes": 37093376
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 7,
+      "name": "interp",
+      "ms": 118.400875,
+      "rssBytes": 39124992
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 7,
+      "name": "blood",
+      "ms": 6.97225,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 7,
+      "name": "bun",
+      "ms": 19.415209,
+      "rssBytes": 31555584
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 7,
+      "name": "node",
+      "ms": 35.325875,
+      "rssBytes": 61718528
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 7,
+      "name": "node",
+      "ms": 41.058375,
+      "rssBytes": 61898752
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 7,
+      "name": "jit",
+      "ms": 65.876042,
+      "rssBytes": 32718848
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 68.653708,
+      "rssBytes": 31588352
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 7,
+      "name": "interp",
+      "ms": 77.8475,
+      "rssBytes": 30605312
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 7,
+      "name": "blood",
+      "ms": 9.871667,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 7,
+      "name": "bun",
+      "ms": 20.67125,
+      "rssBytes": 32456704
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 7,
+      "name": "bun",
+      "ms": 18.235292,
+      "rssBytes": 28737536
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 7,
+      "name": "node",
+      "ms": 29.473333,
+      "rssBytes": 60981248
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 7,
+      "name": "jit",
+      "ms": 31.120875,
+      "rssBytes": 29671424
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 38.454125,
+      "rssBytes": 37617664
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 7,
+      "name": "interp",
+      "ms": 46.972417,
+      "rssBytes": 41844736
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 7,
+      "name": "blood",
+      "ms": 5.642209,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 7,
+      "name": "blood",
+      "ms": 4.965084,
+      "rssBytes": 2375680
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 7,
+      "name": "bun",
+      "ms": 16.236333,
+      "rssBytes": 25575424
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 7,
+      "name": "node",
+      "ms": 28.926167,
+      "rssBytes": 63635456
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 7,
+      "name": "jit",
+      "ms": 39.03325,
+      "rssBytes": 29736960
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 58.4755,
+      "rssBytes": 27721728
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 7,
+      "name": "interp",
+      "ms": 103.92325,
+      "rssBytes": 20742144
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 7,
+      "name": "interp",
+      "ms": 10.632583,
+      "rssBytes": 18006016
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 7,
+      "name": "blood",
+      "ms": 3.264834,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 7,
+      "name": "bun",
+      "ms": 13.115375,
+      "rssBytes": 19202048
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 7,
+      "name": "node",
+      "ms": 25.562667,
+      "rssBytes": 56131584
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 7,
+      "name": "jit",
+      "ms": 20.785666,
+      "rssBytes": 26574848
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 18.533459,
+      "rssBytes": 24985600
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 8,
+      "name": "jit",
+      "ms": 78.975375,
+      "rssBytes": 31752192
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 95.041,
+      "rssBytes": 37093376
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 8,
+      "name": "interp",
+      "ms": 129.592625,
+      "rssBytes": 40173568
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 8,
+      "name": "blood",
+      "ms": 7.7805,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 8,
+      "name": "bun",
+      "ms": 20.8795,
+      "rssBytes": 31277056
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 8,
+      "name": "node",
+      "ms": 40.991292,
+      "rssBytes": 61849600
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 8,
+      "name": "node",
+      "ms": 41.746792,
+      "rssBytes": 61980672
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 8,
+      "name": "jit",
+      "ms": 68.155042,
+      "rssBytes": 33112064
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 70.828917,
+      "rssBytes": 32030720
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 8,
+      "name": "interp",
+      "ms": 105.341125,
+      "rssBytes": 31031296
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 8,
+      "name": "blood",
+      "ms": 10.0575,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 8,
+      "name": "bun",
+      "ms": 21.516792,
+      "rssBytes": 32407552
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 8,
+      "name": "bun",
+      "ms": 18.726916,
+      "rssBytes": 28704768
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 8,
+      "name": "node",
+      "ms": 31.660416,
+      "rssBytes": 61095936
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 8,
+      "name": "jit",
+      "ms": 35.081209,
+      "rssBytes": 29573120
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 41.998917,
+      "rssBytes": 37634048
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 8,
+      "name": "interp",
+      "ms": 53.268416,
+      "rssBytes": 41959424
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 8,
+      "name": "blood",
+      "ms": 6.291917,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 8,
+      "name": "blood",
+      "ms": 6.064584,
+      "rssBytes": 2375680
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 8,
+      "name": "bun",
+      "ms": 17.304042,
+      "rssBytes": 25575424
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 8,
+      "name": "node",
+      "ms": 31.014166,
+      "rssBytes": 63586304
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 8,
+      "name": "jit",
+      "ms": 48.05975,
+      "rssBytes": 30539776
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 61.545375,
+      "rssBytes": 28721152
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 8,
+      "name": "interp",
+      "ms": 106.029417,
+      "rssBytes": 21282816
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 8,
+      "name": "interp",
+      "ms": 11.007917,
+      "rssBytes": 18137088
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 8,
+      "name": "blood",
+      "ms": 3.667542,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 8,
+      "name": "bun",
+      "ms": 14.016916,
+      "rssBytes": 19202048
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 8,
+      "name": "node",
+      "ms": 26.031416,
+      "rssBytes": 56131584
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 8,
+      "name": "jit",
+      "ms": 21.514709,
+      "rssBytes": 27148288
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 19.826209,
+      "rssBytes": 24952832
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 331.513791,
+      "rssBytes": 43024384
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 8,
+      "name": "interp",
+      "ms": 490.834708,
+      "rssBytes": 59195392
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 8,
+      "name": "blood",
+      "ms": 11.714792,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 8,
+      "name": "bun",
+      "ms": 29.518834,
+      "rssBytes": 39534592
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 8,
+      "name": "node",
+      "ms": 52.855292,
+      "rssBytes": 66715648
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 8,
+      "name": "jit",
+      "ms": 304.116416,
+      "rssBytes": 44810240
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 9,
+      "name": "node",
+      "ms": 43.817583,
+      "rssBytes": 62029824
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 9,
+      "name": "jit",
+      "ms": 66.980875,
+      "rssBytes": 33456128
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 70.4195,
+      "rssBytes": 31719424
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 9,
+      "name": "interp",
+      "ms": 102.992708,
+      "rssBytes": 31113216
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 9,
+      "name": "blood",
+      "ms": 10.229959,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 9,
+      "name": "bun",
+      "ms": 21.191334,
+      "rssBytes": 32473088
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 9,
+      "name": "bun",
+      "ms": 18.669417,
+      "rssBytes": 28639232
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 9,
+      "name": "node",
+      "ms": 32.022125,
+      "rssBytes": 60997632
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 9,
+      "name": "jit",
+      "ms": 30.782042,
+      "rssBytes": 29343744
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 39.406625,
+      "rssBytes": 37470208
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 9,
+      "name": "interp",
+      "ms": 47.888209,
+      "rssBytes": 41844736
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 9,
+      "name": "blood",
+      "ms": 6.202417,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 9,
+      "name": "blood",
+      "ms": 5.434125,
+      "rssBytes": 2375680
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 9,
+      "name": "bun",
+      "ms": 16.51425,
+      "rssBytes": 25575424
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 9,
+      "name": "node",
+      "ms": 28.907667,
+      "rssBytes": 63619072
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 9,
+      "name": "jit",
+      "ms": 38.565167,
+      "rssBytes": 28901376
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 58.666917,
+      "rssBytes": 27361280
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 9,
+      "name": "interp",
+      "ms": 103.233708,
+      "rssBytes": 20758528
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 9,
+      "name": "interp",
+      "ms": 12.195459,
+      "rssBytes": 18038784
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 9,
+      "name": "blood",
+      "ms": 3.97925,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 9,
+      "name": "bun",
+      "ms": 14.723167,
+      "rssBytes": 19251200
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 9,
+      "name": "node",
+      "ms": 27.066083,
+      "rssBytes": 56147968
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 9,
+      "name": "jit",
+      "ms": 21.064291,
+      "rssBytes": 26738688
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 18.414041,
+      "rssBytes": 25034752
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 324.199417,
+      "rssBytes": 42647552
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 9,
+      "name": "interp",
+      "ms": 484.715667,
+      "rssBytes": 61014016
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 9,
+      "name": "blood",
+      "ms": 11.658667,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 9,
+      "name": "bun",
+      "ms": 29.348333,
+      "rssBytes": 38600704
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 9,
+      "name": "node",
+      "ms": 50.18075,
+      "rssBytes": 66682880
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 9,
+      "name": "jit",
+      "ms": 311.083917,
+      "rssBytes": 43827200
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 9,
+      "name": "jit",
+      "ms": 79.502792,
+      "rssBytes": 32276480
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 100.153333,
+      "rssBytes": 37093376
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 9,
+      "name": "interp",
+      "ms": 143.038541,
+      "rssBytes": 40091648
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 9,
+      "name": "blood",
+      "ms": 6.996291,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 9,
+      "name": "bun",
+      "ms": 20.222625,
+      "rssBytes": 31621120
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 9,
+      "name": "node",
+      "ms": 35.571125,
+      "rssBytes": 61652992
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 10,
+      "name": "bun",
+      "ms": 17.784834,
+      "rssBytes": 28753920
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 10,
+      "name": "node",
+      "ms": 30.603416,
+      "rssBytes": 61030400
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 10,
+      "name": "jit",
+      "ms": 31.510417,
+      "rssBytes": 29294592
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 40.327416,
+      "rssBytes": 38387712
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 10,
+      "name": "interp",
+      "ms": 47.991625,
+      "rssBytes": 41893888
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 10,
+      "name": "blood",
+      "ms": 5.644084,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 10,
+      "name": "blood",
+      "ms": 4.805875,
+      "rssBytes": 2375680
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 10,
+      "name": "bun",
+      "ms": 15.096375,
+      "rssBytes": 25575424
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 10,
+      "name": "node",
+      "ms": 28.720917,
+      "rssBytes": 63700992
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 10,
+      "name": "jit",
+      "ms": 37.622458,
+      "rssBytes": 28884992
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 58.934166,
+      "rssBytes": 27410432
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 10,
+      "name": "interp",
+      "ms": 105.350584,
+      "rssBytes": 20709376
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 10,
+      "name": "interp",
+      "ms": 11.215916,
+      "rssBytes": 18071552
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 10,
+      "name": "blood",
+      "ms": 3.520584,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 10,
+      "name": "bun",
+      "ms": 12.743166,
+      "rssBytes": 19202048
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 10,
+      "name": "node",
+      "ms": 24.587334,
+      "rssBytes": 56000512
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 10,
+      "name": "jit",
+      "ms": 19.12825,
+      "rssBytes": 26673152
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 18.2705,
+      "rssBytes": 24920064
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 324.436416,
+      "rssBytes": 42663936
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 10,
+      "name": "interp",
+      "ms": 466.874209,
+      "rssBytes": 58671104
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 10,
+      "name": "blood",
+      "ms": 11.76225,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 10,
+      "name": "bun",
+      "ms": 29.987834,
+      "rssBytes": 39649280
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 10,
+      "name": "node",
+      "ms": 48.562916,
+      "rssBytes": 66781184
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 10,
+      "name": "jit",
+      "ms": 300.840208,
+      "rssBytes": 44843008
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 10,
+      "name": "jit",
+      "ms": 78.5655,
+      "rssBytes": 31850496
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 122.31175,
+      "rssBytes": 36585472
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 10,
+      "name": "interp",
+      "ms": 125.445167,
+      "rssBytes": 39878656
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 10,
+      "name": "blood",
+      "ms": 7.312,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 10,
+      "name": "bun",
+      "ms": 20.181208,
+      "rssBytes": 31277056
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 10,
+      "name": "node",
+      "ms": 37.295791,
+      "rssBytes": 61898752
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 10,
+      "name": "node",
+      "ms": 41.791709,
+      "rssBytes": 62046208
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 10,
+      "name": "jit",
+      "ms": 66.929958,
+      "rssBytes": 32866304
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 70.810292,
+      "rssBytes": 31621120
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 10,
+      "name": "interp",
+      "ms": 82.770334,
+      "rssBytes": 31096832
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 10,
+      "name": "blood",
+      "ms": 10.2335,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 10,
+      "name": "bun",
+      "ms": 21.420084,
+      "rssBytes": 32489472
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 11,
+      "name": "blood",
+      "ms": 5.638958,
+      "rssBytes": 2392064
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 11,
+      "name": "bun",
+      "ms": 16.506916,
+      "rssBytes": 25608192
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 11,
+      "name": "node",
+      "ms": 30.453875,
+      "rssBytes": 63635456
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 11,
+      "name": "jit",
+      "ms": 38.851,
+      "rssBytes": 28868608
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 58.9485,
+      "rssBytes": 27443200
+    },
+    {
+      "mode": "fresh",
+      "job": "long",
+      "pass": 11,
+      "name": "interp",
+      "ms": 106.660792,
+      "rssBytes": 20774912
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 11,
+      "name": "interp",
+      "ms": 10.843708,
+      "rssBytes": 18120704
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 11,
+      "name": "blood",
+      "ms": 3.218291,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 11,
+      "name": "bun",
+      "ms": 13.387792,
+      "rssBytes": 19234816
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 11,
+      "name": "node",
+      "ms": 24.639375,
+      "rssBytes": 55967744
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 11,
+      "name": "jit",
+      "ms": 20.655125,
+      "rssBytes": 26689536
+    },
+    {
+      "mode": "fresh",
+      "job": "single",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 18.51175,
+      "rssBytes": 24985600
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 328.222958,
+      "rssBytes": 45924352
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 11,
+      "name": "interp",
+      "ms": 473.295875,
+      "rssBytes": 58605568
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 11,
+      "name": "blood",
+      "ms": 11.766291,
+      "rssBytes": 1769472
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 11,
+      "name": "bun",
+      "ms": 28.413583,
+      "rssBytes": 38928384
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 11,
+      "name": "node",
+      "ms": 54.051083,
+      "rssBytes": 67371008
+    },
+    {
+      "mode": "fresh",
+      "job": "repeat",
+      "pass": 11,
+      "name": "jit",
+      "ms": 316.195167,
+      "rssBytes": 44761088
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 11,
+      "name": "jit",
+      "ms": 80.182625,
+      "rssBytes": 31834112
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 93.24,
+      "rssBytes": 36978688
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 11,
+      "name": "interp",
+      "ms": 120.41475,
+      "rssBytes": 39059456
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 11,
+      "name": "blood",
+      "ms": 6.908125,
+      "rssBytes": 1802240
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 11,
+      "name": "bun",
+      "ms": 19.291041,
+      "rssBytes": 31555584
+    },
+    {
+      "mode": "fresh",
+      "job": "varied",
+      "pass": 11,
+      "name": "node",
+      "ms": 34.6235,
+      "rssBytes": 61702144
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 11,
+      "name": "node",
+      "ms": 40.777375,
+      "rssBytes": 62046208
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 11,
+      "name": "jit",
+      "ms": 66.818666,
+      "rssBytes": 32980992
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 68.426708,
+      "rssBytes": 31850496
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 11,
+      "name": "interp",
+      "ms": 77.660083,
+      "rssBytes": 30801920
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 11,
+      "name": "blood",
+      "ms": 10.031958,
+      "rssBytes": 1867776
+    },
+    {
+      "mode": "fresh",
+      "job": "international",
+      "pass": 11,
+      "name": "bun",
+      "ms": 20.368666,
+      "rssBytes": 32473088
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 11,
+      "name": "bun",
+      "ms": 18.075792,
+      "rssBytes": 28770304
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 11,
+      "name": "node",
+      "ms": 31.773333,
+      "rssBytes": 60964864
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 11,
+      "name": "jit",
+      "ms": 30.83675,
+      "rssBytes": 29310976
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 38.515083,
+      "rssBytes": 37552128
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 11,
+      "name": "interp",
+      "ms": 46.775,
+      "rssBytes": 41992192
+    },
+    {
+      "mode": "fresh",
+      "job": "wide",
+      "pass": 11,
+      "name": "blood",
+      "ms": 5.931167,
+      "rssBytes": 1933312
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 0,
+      "name": "interp",
+      "ms": 0.25
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 0.172042
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 0,
+      "name": "jit",
+      "ms": 0.172709
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 0,
+      "name": "node",
+      "ms": 0.106375
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 0,
+      "name": "bun",
+      "ms": 0.162667
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 0,
+      "name": "blood",
+      "ms": 0.018917
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 304.165375
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 0,
+      "name": "jit",
+      "ms": 262.365
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 0,
+      "name": "node",
+      "ms": 16.0425
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 0,
+      "name": "bun",
+      "ms": 10.627875
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 0,
+      "name": "blood",
+      "ms": 7.212458
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 0,
+      "name": "interp",
+      "ms": 531.452375
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 0,
+      "name": "jit",
+      "ms": 60.49475
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 0,
+      "name": "node",
+      "ms": 9.581334
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 0,
+      "name": "bun",
+      "ms": 6.123125
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 0,
+      "name": "blood",
+      "ms": 4.28075
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 0,
+      "name": "interp",
+      "ms": 120.427417
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 98.60375
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 0,
+      "name": "node",
+      "ms": 10.445583
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 0,
+      "name": "bun",
+      "ms": 5.106375
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 0,
+      "name": "blood",
+      "ms": 6.082334
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 0,
+      "name": "interp",
+      "ms": 78.724083
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 49.44175
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 0,
+      "name": "jit",
+      "ms": 43.71925
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 0,
+      "name": "bun",
+      "ms": 3.077375
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 0,
+      "name": "blood",
+      "ms": 2.238375
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 0,
+      "name": "interp",
+      "ms": 55.615208
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 19.661
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 0,
+      "name": "jit",
+      "ms": 11.482916
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 0,
+      "name": "node",
+      "ms": 3.457542
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 0,
+      "name": "blood",
+      "ms": 2.153875
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 0,
+      "name": "interp",
+      "ms": 95.689208
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 0,
+      "name": "bytecode",
+      "ms": 40.800916
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 0,
+      "name": "jit",
+      "ms": 18.058083
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 0,
+      "name": "node",
+      "ms": 1.510875
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 0,
+      "name": "bun",
+      "ms": 1.352834
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 328.091041
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 1,
+      "name": "jit",
+      "ms": 289.536333
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 1,
+      "name": "node",
+      "ms": 15.669916
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 1,
+      "name": "bun",
+      "ms": 11.884167
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 1,
+      "name": "blood",
+      "ms": 6.934917
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 1,
+      "name": "interp",
+      "ms": 515.867166
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 1,
+      "name": "jit",
+      "ms": 58.336125
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 1,
+      "name": "node",
+      "ms": 6.614333
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 1,
+      "name": "bun",
+      "ms": 3.956417
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 1,
+      "name": "blood",
+      "ms": 3.114083
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 1,
+      "name": "interp",
+      "ms": 132.6275
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 73.068
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 1,
+      "name": "node",
+      "ms": 10.703042
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 1,
+      "name": "bun",
+      "ms": 4.842625
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 1,
+      "name": "blood",
+      "ms": 5.930625
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 1,
+      "name": "interp",
+      "ms": 113.814792
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 54.36925
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 1,
+      "name": "jit",
+      "ms": 45.450625
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 1,
+      "name": "bun",
+      "ms": 3.282083
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 1,
+      "name": "blood",
+      "ms": 2.222125
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 1,
+      "name": "interp",
+      "ms": 34.616833
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 20.827542
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 1,
+      "name": "jit",
+      "ms": 11.148958
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 1,
+      "name": "node",
+      "ms": 3.7325
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 1,
+      "name": "blood",
+      "ms": 2.17225
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 1,
+      "name": "interp",
+      "ms": 96.974
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 42.475625
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 1,
+      "name": "jit",
+      "ms": 18.374416
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 1,
+      "name": "node",
+      "ms": 1.445791
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 1,
+      "name": "bun",
+      "ms": 1.2965
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 1,
+      "name": "interp",
+      "ms": 0.253
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 1,
+      "name": "bytecode",
+      "ms": 0.171625
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 1,
+      "name": "jit",
+      "ms": 0.109334
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 1,
+      "name": "node",
+      "ms": 0.037875
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 1,
+      "name": "bun",
+      "ms": 0.066
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 1,
+      "name": "blood",
+      "ms": 0.034583
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 2,
+      "name": "jit",
+      "ms": 58.701625
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 2,
+      "name": "node",
+      "ms": 5.369541
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 2,
+      "name": "bun",
+      "ms": 4.362541
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 2,
+      "name": "blood",
+      "ms": 3.162916
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 2,
+      "name": "interp",
+      "ms": 120.552333
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 73.496708
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 2,
+      "name": "node",
+      "ms": 10.919375
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 2,
+      "name": "bun",
+      "ms": 4.692417
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 2,
+      "name": "blood",
+      "ms": 5.727292
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 2,
+      "name": "interp",
+      "ms": 76.289959
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 54.211334
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 2,
+      "name": "jit",
+      "ms": 46.212042
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 2,
+      "name": "bun",
+      "ms": 3.277917
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 2,
+      "name": "blood",
+      "ms": 2.13325
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 2,
+      "name": "interp",
+      "ms": 52.473375
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 19.949375
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 2,
+      "name": "jit",
+      "ms": 10.585125
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 2,
+      "name": "node",
+      "ms": 3.422667
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 2,
+      "name": "blood",
+      "ms": 2.12775
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 2,
+      "name": "interp",
+      "ms": 94.530667
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 40.961875
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 2,
+      "name": "jit",
+      "ms": 18.1115
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 2,
+      "name": "node",
+      "ms": 1.528083
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 2,
+      "name": "bun",
+      "ms": 1.403
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 2,
+      "name": "interp",
+      "ms": 0.18775
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 0.149834
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 2,
+      "name": "jit",
+      "ms": 0.121125
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 2,
+      "name": "node",
+      "ms": 0.055667
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 2,
+      "name": "bun",
+      "ms": 0.042167
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 2,
+      "name": "blood",
+      "ms": 0.035334
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 2,
+      "name": "bytecode",
+      "ms": 310.626667
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 2,
+      "name": "jit",
+      "ms": 262.974125
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 2,
+      "name": "node",
+      "ms": 15.170792
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 2,
+      "name": "bun",
+      "ms": 11.098
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 2,
+      "name": "blood",
+      "ms": 7.11925
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 2,
+      "name": "interp",
+      "ms": 548.771333
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 3,
+      "name": "node",
+      "ms": 11.590458
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 3,
+      "name": "bun",
+      "ms": 4.794584
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 3,
+      "name": "blood",
+      "ms": 6.092833
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 3,
+      "name": "interp",
+      "ms": 76.436667
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 52.334334
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 3,
+      "name": "jit",
+      "ms": 43.804375
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 3,
+      "name": "bun",
+      "ms": 2.750583
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 3,
+      "name": "blood",
+      "ms": 2.522166
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 3,
+      "name": "interp",
+      "ms": 55.977125
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 20.803333
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 3,
+      "name": "jit",
+      "ms": 10.9915
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 3,
+      "name": "node",
+      "ms": 3.811292
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 3,
+      "name": "blood",
+      "ms": 2.159083
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 3,
+      "name": "interp",
+      "ms": 95.714917
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 40.865458
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 3,
+      "name": "jit",
+      "ms": 17.897
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 3,
+      "name": "node",
+      "ms": 1.365
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 3,
+      "name": "bun",
+      "ms": 1.352125
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 3,
+      "name": "interp",
+      "ms": 0.16
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 0.141833
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 3,
+      "name": "jit",
+      "ms": 0.099041
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 3,
+      "name": "node",
+      "ms": 0.0615
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 3,
+      "name": "bun",
+      "ms": 0.038166
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 3,
+      "name": "blood",
+      "ms": 0.032625
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 308.808833
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 3,
+      "name": "jit",
+      "ms": 264.762542
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 3,
+      "name": "node",
+      "ms": 20.10675
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 3,
+      "name": "bun",
+      "ms": 13.301792
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 3,
+      "name": "blood",
+      "ms": 7.239583
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 3,
+      "name": "interp",
+      "ms": 563.315833
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 3,
+      "name": "jit",
+      "ms": 64.207333
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 3,
+      "name": "node",
+      "ms": 6.28575
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 3,
+      "name": "bun",
+      "ms": 4.357542
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 3,
+      "name": "blood",
+      "ms": 3.561792
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 3,
+      "name": "interp",
+      "ms": 155.838166
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 3,
+      "name": "bytecode",
+      "ms": 106.129792
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 4,
+      "name": "bun",
+      "ms": 3.33525
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 4,
+      "name": "blood",
+      "ms": 2.116125
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 4,
+      "name": "interp",
+      "ms": 37.007666
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 21.357584
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 4,
+      "name": "jit",
+      "ms": 12.480042
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 4,
+      "name": "node",
+      "ms": 3.978208
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 4,
+      "name": "blood",
+      "ms": 2.415125
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 4,
+      "name": "interp",
+      "ms": 97.600792
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 42.559667
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 4,
+      "name": "jit",
+      "ms": 19.374041
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 4,
+      "name": "node",
+      "ms": 1.394708
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 4,
+      "name": "bun",
+      "ms": 1.660208
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 4,
+      "name": "interp",
+      "ms": 0.236959
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 0.157584
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 4,
+      "name": "jit",
+      "ms": 0.175
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 4,
+      "name": "node",
+      "ms": 0.092458
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 4,
+      "name": "bun",
+      "ms": 0.056375
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 4,
+      "name": "blood",
+      "ms": 0.038666
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 312.621417
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 4,
+      "name": "jit",
+      "ms": 291.300291
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 4,
+      "name": "node",
+      "ms": 17.902916
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 4,
+      "name": "bun",
+      "ms": 12.366958
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 4,
+      "name": "blood",
+      "ms": 7.285167
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 4,
+      "name": "interp",
+      "ms": 560.097459
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 4,
+      "name": "jit",
+      "ms": 59.332542
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 4,
+      "name": "node",
+      "ms": 5.413375
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 4,
+      "name": "bun",
+      "ms": 4.017125
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 4,
+      "name": "blood",
+      "ms": 3.868083
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 4,
+      "name": "interp",
+      "ms": 132.498041
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 74.835875
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 4,
+      "name": "node",
+      "ms": 10.496709
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 4,
+      "name": "bun",
+      "ms": 5.171167
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 4,
+      "name": "blood",
+      "ms": 6.276959
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 4,
+      "name": "interp",
+      "ms": 78.637958
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 4,
+      "name": "bytecode",
+      "ms": 84.127958
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 4,
+      "name": "jit",
+      "ms": 49.687042
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 5,
+      "name": "blood",
+      "ms": 2.27175
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 5,
+      "name": "interp",
+      "ms": 97.938167
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 42.230875
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 5,
+      "name": "jit",
+      "ms": 19.062
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 5,
+      "name": "node",
+      "ms": 1.377042
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 5,
+      "name": "bun",
+      "ms": 1.4985
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 5,
+      "name": "interp",
+      "ms": 0.304042
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 0.167125
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 5,
+      "name": "jit",
+      "ms": 0.153166
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 5,
+      "name": "node",
+      "ms": 0.066167
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 5,
+      "name": "bun",
+      "ms": 0.065166
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 5,
+      "name": "blood",
+      "ms": 0.02925
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 310.406084
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 5,
+      "name": "jit",
+      "ms": 260.906083
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 5,
+      "name": "node",
+      "ms": 14.681417
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 5,
+      "name": "bun",
+      "ms": 10.104291
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 5,
+      "name": "blood",
+      "ms": 7.067875
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 5,
+      "name": "interp",
+      "ms": 510.895375
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 5,
+      "name": "jit",
+      "ms": 59.915834
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 5,
+      "name": "node",
+      "ms": 5.116875
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 5,
+      "name": "bun",
+      "ms": 3.927625
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 5,
+      "name": "blood",
+      "ms": 3.277958
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 5,
+      "name": "interp",
+      "ms": 142.123833
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 74.826625
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 5,
+      "name": "node",
+      "ms": 11.023
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 5,
+      "name": "bun",
+      "ms": 5.127208
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 5,
+      "name": "blood",
+      "ms": 5.706625
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 5,
+      "name": "interp",
+      "ms": 87.126083
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 49.454542
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 5,
+      "name": "jit",
+      "ms": 44.480458
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 5,
+      "name": "bun",
+      "ms": 2.539042
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 5,
+      "name": "blood",
+      "ms": 2.263125
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 5,
+      "name": "interp",
+      "ms": 33.9505
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 5,
+      "name": "bytecode",
+      "ms": 20.133541
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 5,
+      "name": "jit",
+      "ms": 11.636292
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 5,
+      "name": "node",
+      "ms": 3.40175
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 6,
+      "name": "interp",
+      "ms": 0.189542
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 6,
+      "name": "blood",
+      "ms": 0.034291
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 6,
+      "name": "bun",
+      "ms": 0.130667
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 6,
+      "name": "node",
+      "ms": 0.047208
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 6,
+      "name": "jit",
+      "ms": 0.105917
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 0.152417
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 376.283834
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 6,
+      "name": "interp",
+      "ms": 576.970458
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 6,
+      "name": "blood",
+      "ms": 7.39
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 6,
+      "name": "bun",
+      "ms": 12.064583
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 6,
+      "name": "node",
+      "ms": 17.652416
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 6,
+      "name": "jit",
+      "ms": 299.460125
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 6,
+      "name": "jit",
+      "ms": 58.55425
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 75.125667
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 6,
+      "name": "interp",
+      "ms": 142.575584
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 6,
+      "name": "blood",
+      "ms": 3.194333
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 6,
+      "name": "bun",
+      "ms": 4.347042
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 6,
+      "name": "node",
+      "ms": 5.647833
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 6,
+      "name": "node",
+      "ms": 9.78175
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 6,
+      "name": "jit",
+      "ms": 45.589958
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 49.860708
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 6,
+      "name": "interp",
+      "ms": 76.545916
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 6,
+      "name": "blood",
+      "ms": 5.6655
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 6,
+      "name": "bun",
+      "ms": 5.594166
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 6,
+      "name": "bun",
+      "ms": 4.7765
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 6,
+      "name": "node",
+      "ms": 4.187125
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 6,
+      "name": "jit",
+      "ms": 11.53925
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 21.753125
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 6,
+      "name": "interp",
+      "ms": 43.332958
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 6,
+      "name": "blood",
+      "ms": 2.185291
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 6,
+      "name": "blood",
+      "ms": 2.075708
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 6,
+      "name": "bun",
+      "ms": 1.401875
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 6,
+      "name": "node",
+      "ms": 1.463917
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 6,
+      "name": "jit",
+      "ms": 18.568166
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 6,
+      "name": "bytecode",
+      "ms": 41.923833
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 6,
+      "name": "interp",
+      "ms": 96.229584
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 334.343916
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 7,
+      "name": "interp",
+      "ms": 513.67925
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 7,
+      "name": "blood",
+      "ms": 7.175417
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 7,
+      "name": "bun",
+      "ms": 10.301583
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 7,
+      "name": "node",
+      "ms": 15.056208
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 7,
+      "name": "jit",
+      "ms": 255.437041
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 7,
+      "name": "jit",
+      "ms": 58.530792
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 76.658875
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 7,
+      "name": "interp",
+      "ms": 141.894125
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 7,
+      "name": "blood",
+      "ms": 3.2275
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 7,
+      "name": "bun",
+      "ms": 4.118
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 7,
+      "name": "node",
+      "ms": 5.470791
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 7,
+      "name": "node",
+      "ms": 9.919083
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 7,
+      "name": "jit",
+      "ms": 45.727333
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 51.847958
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 7,
+      "name": "interp",
+      "ms": 75.244
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 7,
+      "name": "blood",
+      "ms": 5.681083
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 7,
+      "name": "bun",
+      "ms": 4.950208
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 7,
+      "name": "bun",
+      "ms": 3.037833
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 7,
+      "name": "node",
+      "ms": 3.089083
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 7,
+      "name": "jit",
+      "ms": 10.950917
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 20.575542
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 7,
+      "name": "interp",
+      "ms": 35.777416
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 7,
+      "name": "blood",
+      "ms": 2.282542
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 7,
+      "name": "blood",
+      "ms": 2.057041
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 7,
+      "name": "bun",
+      "ms": 1.485208
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 7,
+      "name": "node",
+      "ms": 1.325292
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 7,
+      "name": "jit",
+      "ms": 19.106916
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 40.694291
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 7,
+      "name": "interp",
+      "ms": 102.059583
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 7,
+      "name": "interp",
+      "ms": 0.2425
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 7,
+      "name": "blood",
+      "ms": 0.037709
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 7,
+      "name": "bun",
+      "ms": 0.1285
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 7,
+      "name": "node",
+      "ms": 0.196042
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 7,
+      "name": "jit",
+      "ms": 0.213041
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 7,
+      "name": "bytecode",
+      "ms": 0.23575
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 8,
+      "name": "jit",
+      "ms": 64.405292
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 79.039791
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 8,
+      "name": "interp",
+      "ms": 150.961583
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 8,
+      "name": "blood",
+      "ms": 3.232208
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 8,
+      "name": "bun",
+      "ms": 4.195291
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 8,
+      "name": "node",
+      "ms": 5.04575
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 8,
+      "name": "node",
+      "ms": 12.703541
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 8,
+      "name": "jit",
+      "ms": 67.142709
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 51.651416
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 8,
+      "name": "interp",
+      "ms": 76.575917
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 8,
+      "name": "blood",
+      "ms": 6.567167
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 8,
+      "name": "bun",
+      "ms": 5.722875
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 8,
+      "name": "bun",
+      "ms": 2.854042
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 8,
+      "name": "node",
+      "ms": 3.529833
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 8,
+      "name": "jit",
+      "ms": 12.129083
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 21.614583
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 8,
+      "name": "interp",
+      "ms": 37.225375
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 8,
+      "name": "blood",
+      "ms": 2.225292
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 8,
+      "name": "blood",
+      "ms": 2.214625
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 8,
+      "name": "bun",
+      "ms": 1.388584
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 8,
+      "name": "node",
+      "ms": 1.393416
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 8,
+      "name": "jit",
+      "ms": 22.833916
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 42.320292
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 8,
+      "name": "interp",
+      "ms": 95.314292
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 8,
+      "name": "interp",
+      "ms": 0.164125
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 8,
+      "name": "blood",
+      "ms": 0.045333
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 8,
+      "name": "bun",
+      "ms": 0.140209
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 8,
+      "name": "node",
+      "ms": 0.094583
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 8,
+      "name": "jit",
+      "ms": 0.175792
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 0.16375
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 8,
+      "name": "bytecode",
+      "ms": 336.798334
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 8,
+      "name": "interp",
+      "ms": 529.084208
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 8,
+      "name": "blood",
+      "ms": 9.21625
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 8,
+      "name": "bun",
+      "ms": 11.892375
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 8,
+      "name": "node",
+      "ms": 17.422875
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 8,
+      "name": "jit",
+      "ms": 307.392458
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 9,
+      "name": "node",
+      "ms": 13.019083
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 9,
+      "name": "jit",
+      "ms": 58.223291
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 55.576916
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 9,
+      "name": "interp",
+      "ms": 102.92675
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 9,
+      "name": "blood",
+      "ms": 5.8445
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 9,
+      "name": "bun",
+      "ms": 5.194
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 9,
+      "name": "bun",
+      "ms": 2.458625
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 9,
+      "name": "node",
+      "ms": 3.326875
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 9,
+      "name": "jit",
+      "ms": 11.606916
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 20.339709
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 9,
+      "name": "interp",
+      "ms": 34.189542
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 9,
+      "name": "blood",
+      "ms": 2.170166
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 9,
+      "name": "blood",
+      "ms": 2.126666
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 9,
+      "name": "bun",
+      "ms": 1.301833
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 9,
+      "name": "node",
+      "ms": 1.379375
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 9,
+      "name": "jit",
+      "ms": 18.509042
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 51.018833
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 9,
+      "name": "interp",
+      "ms": 98.333083
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 9,
+      "name": "interp",
+      "ms": 0.209417
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 9,
+      "name": "blood",
+      "ms": 0.041292
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 9,
+      "name": "bun",
+      "ms": 0.37925
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 9,
+      "name": "node",
+      "ms": 0.0965
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 9,
+      "name": "jit",
+      "ms": 0.207042
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 0.175083
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 307.290167
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 9,
+      "name": "interp",
+      "ms": 545.819292
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 9,
+      "name": "blood",
+      "ms": 8.302625
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 9,
+      "name": "bun",
+      "ms": 13.079458
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 9,
+      "name": "node",
+      "ms": 17.255583
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 9,
+      "name": "jit",
+      "ms": 281.905542
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 9,
+      "name": "jit",
+      "ms": 62.345917
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 9,
+      "name": "bytecode",
+      "ms": 79.731292
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 9,
+      "name": "interp",
+      "ms": 150.712167
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 9,
+      "name": "blood",
+      "ms": 3.328125
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 9,
+      "name": "bun",
+      "ms": 4.124292
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 9,
+      "name": "node",
+      "ms": 5.94775
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 10,
+      "name": "bun",
+      "ms": 3.075958
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 10,
+      "name": "node",
+      "ms": 3.190416
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 10,
+      "name": "jit",
+      "ms": 11.919
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 19.956125
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 10,
+      "name": "interp",
+      "ms": 41.1695
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 10,
+      "name": "blood",
+      "ms": 3.630458
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 10,
+      "name": "blood",
+      "ms": 2.571041
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 10,
+      "name": "bun",
+      "ms": 1.389333
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 10,
+      "name": "node",
+      "ms": 1.506125
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 10,
+      "name": "jit",
+      "ms": 19.091125
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 41.821167
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 10,
+      "name": "interp",
+      "ms": 96.150167
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 10,
+      "name": "interp",
+      "ms": 0.154708
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 10,
+      "name": "blood",
+      "ms": 0.042375
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 10,
+      "name": "bun",
+      "ms": 0.12625
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 10,
+      "name": "node",
+      "ms": 0.099541
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 10,
+      "name": "jit",
+      "ms": 0.179167
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 0.163625
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 345.265042
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 10,
+      "name": "interp",
+      "ms": 524.358292
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 10,
+      "name": "blood",
+      "ms": 7.093417
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 10,
+      "name": "bun",
+      "ms": 11.2775
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 10,
+      "name": "node",
+      "ms": 15.350958
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 10,
+      "name": "jit",
+      "ms": 270.783166
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 10,
+      "name": "jit",
+      "ms": 60.679
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 109.130416
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 10,
+      "name": "interp",
+      "ms": 131.929291
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 10,
+      "name": "blood",
+      "ms": 3.3675
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 10,
+      "name": "bun",
+      "ms": 4.52625
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 10,
+      "name": "node",
+      "ms": 6.141875
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 10,
+      "name": "node",
+      "ms": 11.044584
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 10,
+      "name": "jit",
+      "ms": 51.938167
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 10,
+      "name": "bytecode",
+      "ms": 55.409667
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 10,
+      "name": "interp",
+      "ms": 108.685
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 10,
+      "name": "blood",
+      "ms": 5.987542
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 10,
+      "name": "bun",
+      "ms": 5.685292
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 11,
+      "name": "blood",
+      "ms": 2.162042
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 11,
+      "name": "bun",
+      "ms": 1.353709
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 11,
+      "name": "node",
+      "ms": 1.644292
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 11,
+      "name": "jit",
+      "ms": 19.723416
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 43.3965
+    },
+    {
+      "mode": "warm",
+      "job": "long",
+      "pass": 11,
+      "name": "interp",
+      "ms": 103.917084
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 11,
+      "name": "interp",
+      "ms": 0.246375
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 11,
+      "name": "blood",
+      "ms": 0.04975
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 11,
+      "name": "bun",
+      "ms": 0.148125
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 11,
+      "name": "node",
+      "ms": 0.114916
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 11,
+      "name": "jit",
+      "ms": 0.2085
+    },
+    {
+      "mode": "warm",
+      "job": "single",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 0.209958
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 347.938958
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 11,
+      "name": "interp",
+      "ms": 534.930584
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 11,
+      "name": "blood",
+      "ms": 6.783708
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 11,
+      "name": "bun",
+      "ms": 10.660125
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 11,
+      "name": "node",
+      "ms": 15.584667
+    },
+    {
+      "mode": "warm",
+      "job": "repeat",
+      "pass": 11,
+      "name": "jit",
+      "ms": 285.719458
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 11,
+      "name": "jit",
+      "ms": 60.589333
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 77.546959
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 11,
+      "name": "interp",
+      "ms": 121.271125
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 11,
+      "name": "blood",
+      "ms": 3.31
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 11,
+      "name": "bun",
+      "ms": 3.845125
+    },
+    {
+      "mode": "warm",
+      "job": "varied",
+      "pass": 11,
+      "name": "node",
+      "ms": 5.267416
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 11,
+      "name": "node",
+      "ms": 10.196417
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 11,
+      "name": "jit",
+      "ms": 47.238875
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 50.518083
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 11,
+      "name": "interp",
+      "ms": 76.6255
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 11,
+      "name": "blood",
+      "ms": 6.27825
+    },
+    {
+      "mode": "warm",
+      "job": "international",
+      "pass": 11,
+      "name": "bun",
+      "ms": 4.763125
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 11,
+      "name": "bun",
+      "ms": 3.7145
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 11,
+      "name": "node",
+      "ms": 3.68175
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 11,
+      "name": "jit",
+      "ms": 11.766625
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 11,
+      "name": "bytecode",
+      "ms": 21.495625
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 11,
+      "name": "interp",
+      "ms": 65.171583
+    },
+    {
+      "mode": "warm",
+      "job": "wide",
+      "pass": 11,
+      "name": "blood",
+      "ms": 2.386292
+    }
+  ]
+}

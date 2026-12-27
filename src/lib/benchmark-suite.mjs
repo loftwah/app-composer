@@ -89,7 +89,8 @@ export function findBenchmarkCheck(results, check, packId) {
 /**
  * @param {any} spec
  * @param {{results?: any, now?: number}} [options]
- * @returns {{ok: boolean, issues: BenchmarkSuiteIssue[], summary: BenchmarkSuiteSummary | null}}
+ * @returns {{ok: true, issues: [], summary: ValidBenchmarkSuiteSummary}
+ *   | {ok: false, issues: BenchmarkSuiteIssue[], summary: BenchmarkSuiteSummary | null}}
  */
 export function validateBenchmarkSuite(spec, options = {}) {
   /** @type {{code: string, detail: string}[]} */
@@ -192,7 +193,7 @@ export function validateBenchmarkSuite(spec, options = {}) {
     if (evidenceState === "recorded") {
       const sourceDiffers =
         /^[0-9a-f]{40}$/i.test(text(evidence?.source)) &&
-        text(results.source) !== text(evidence.source);
+        text(results.source) !== text(evidence?.source);
       const timeDiffers = instant(evidence?.recordedAt) !== instant(results.generatedAt);
       if (sourceDiffers || timeDiffers) {
         evidenceState = "stale";
@@ -207,26 +208,24 @@ export function validateBenchmarkSuite(spec, options = {}) {
     evidenceNote = "The committed results file was not supplied, so this pack is not proven.";
   }
 
-  return {
-    ok: issues.length === 0,
-    issues,
-    summary: {
-      id: text(spec.id) || "unknown",
-      name: text(spec.name) || "Untitled suite",
-      description: text(spec.description),
-      kind: text(spec.kind) || "unknown",
-      providerFree: spec.providerFree === true,
-      requirements: requirements ?? null,
-      checks: checks.map((check) => ({
-        module: text(check?.module),
-        id: text(check?.id),
-      })),
-      evidence: evidence ?? null,
-      evidenceState,
-      evidenceNote,
-      limits: Array.isArray(limits) ? limits : [],
-    },
+  const summary = {
+    id: text(spec.id) || "unknown",
+    name: text(spec.name) || "Untitled suite",
+    description: text(spec.description),
+    kind: text(spec.kind) || "unknown",
+    providerFree: spec.providerFree === true,
+    requirements: requirements ?? null,
+    checks: checks.map((check) => ({
+      module: text(check?.module),
+      id: text(check?.id),
+    })),
+    evidence: evidence ?? null,
+    evidenceState,
+    evidenceNote,
+    limits: Array.isArray(limits) ? limits : [],
   };
+  if (issues.length) return { ok: false, issues, summary };
+  return { ok: true, issues: [], summary };
 }
 
 /**
@@ -240,7 +239,5 @@ export function assertBenchmarkSuite(spec, options = {}) {
     const detail = result.issues.map((issue) => `${issue.code}: ${issue.detail}`).join("\n- ");
     throw new Error(`Refusing to publish a benchmark suite pack:\n- ${detail}`);
   }
-  if (!result.summary) throw new Error("Refusing to publish a benchmark suite pack: no summary");
-  // An accepted suite has a readable string at every limit position.
-  return /** @type {ValidBenchmarkSuiteSummary} */ (result.summary);
+  return result.summary;
 }

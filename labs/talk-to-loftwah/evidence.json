@@ -1,4 +1,5 @@
 {
+  "scope": "Historical 11 December 2026 snapshot. The status, open checks and blockers describe that run. See issue #2304 for subsequent delivery.",
   "status": "HOSTED_PROTOTYPE_CONFIGURED_BEHAVIOUR_VERIFIED_FIRST_PARTY_RELEASE_BLOCKED",
   "agent_id": "agent_4201m9hm28yceca8e51fp0z4me0b",
   "version_id": "agtvrsn_7301m9hmk9mxe14atg418rv0cskd",

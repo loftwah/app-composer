@@ -1,0 +1,119 @@
+{
+  "source": "https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request%5Bbrowse%5D=popular&request%5Bper_page%5D=20",
+  "checked": "2026-12-20T04:56:12.968727+00:00",
+  "top": [
+    {
+      "slug": "elementor",
+      "version": "4.4.3",
+      "active_installs": 10000000
+    },
+    {
+      "slug": "wordpress-seo",
+      "version": "29.1",
+      "active_installs": 10000000
+    },
+    {
+      "slug": "contact-form-7",
+      "version": "6.2.6",
+      "active_installs": 10000000
+    },
+    {
+      "slug": "classic-editor",
+      "version": "1.7.0",
+      "active_installs": 8000000
+    },
+    {
+      "slug": "litespeed-cache",
+      "version": "7.9.5",
+      "active_installs": 7000000
+    },
+    {
+      "slug": "woocommerce",
+      "version": "11.4.1",
+      "active_installs": 7000000
+    },
+    {
+      "slug": "google-site-kit",
+      "version": "1.194.0",
+      "active_installs": 5000000
+    },
+    {
+      "slug": "akismet",
+      "version": "5.7.2",
+      "active_installs": 5000000
+    },
+    {
+      "slug": "wpforms-lite",
+      "version": "2.0.6",
+      "active_installs": 5000000
+    },
+    {
+      "slug": "wordfence",
+      "version": "9.2.1",
+      "active_installs": 5000000
+    }
+  ],
+  "next": {
+    "slug": "all-in-one-wp-migration",
+    "version": "7.114",
+    "active_installs": 5000000
+  },
+  "candidates": {
+    "@moorage.dev/seo": {
+      "url": "https://plugins.emdashcms.com/plugins/@moorage.dev/seo",
+      "checked": "2026-12-20T04:56:16.885691+00:00",
+      "version": "0.3.2",
+      "licence": "MIT",
+      "permissions": [
+        "Read content",
+        "Read content structure",
+        "Read bylines",
+        "Read redirects",
+        "Manage redirects"
+      ]
+    },
+    "@masonjames.com/contact-forms": {
+      "url": "https://plugins.emdashcms.com/plugins/@masonjames.com/contact-forms",
+      "checked": "2026-12-20T04:56:21.357183+00:00",
+      "version": "0.2.0",
+      "licence": "MIT",
+      "permissions": [
+        "Send email"
+      ]
+    },
+    "@solspace.com/freeform": {
+      "url": "https://plugins.emdashcms.com/plugins/@solspace.com/freeform",
+      "checked": "2026-12-20T04:56:24.443688+00:00",
+      "version": "1.4.10",
+      "licence": "MIT",
+      "permissions": [
+        "Make unrestricted network requests",
+        "Send email"
+      ]
+    },
+    "@ecommerceave.com/emdash-stripe-checkout": {
+      "url": "https://plugins.emdashcms.com/plugins/@ecommerceave.com/emdash-stripe-checkout",
+      "checked": "2026-12-20T04:56:28.459754+00:00",
+      "version": "0.10.6",
+      "licence": "MIT",
+      "permissions": [
+        "Read content",
+        "Manage content",
+        "Read content structure",
+        "Read media",
+        "Make network requests"
+      ]
+    },
+    "@eisbachcode.de/analytics": {
+      "url": "https://plugins.emdashcms.com/plugins/@eisbachcode.de/analytics",
+      "checked": "2026-12-20T04:56:33.487320+00:00",
+      "version": "0.4.0",
+      "licence": "MIT",
+      "permissions": [
+        "Read content",
+        "Read content structure",
+        "Make network requests"
+      ]
+    }
+  }
+}
