@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  assumptions as ownershipFields,
+  exampleInputs,
+  ownershipRange,
+  ownershipNote,
   auditSummary,
   checked,
   creditRule,
@@ -83,7 +87,18 @@ export default function CloudflareRecipe({
       pick(requested as Recipe);
   }, []);
   const [, summary, ids] = recipes[key] as [string, string, Part[]];
-  const plan = forecast(key, Number(base), used === "" ? NaN : Number(used));
+  const [edits, setEdits] = useState<
+    Partial<Record<Recipe, Record<string, string>>>
+  >({});
+  const fields: Record<string, string> = edits[key] ?? {
+    ...exampleInputs,
+    providers: ids.includes("ai") ? exampleInputs.providers : "0",
+    resources: key === "static" ? "0" : exampleInputs.resources,
+    migration: key === "static" ? "0" : exampleInputs.migration,
+  };
+  const others = used === "" ? NaN : Number(used);
+  const plan = forecast(key, Number(base), others);
+  const projection = ownershipRange(key, Number(base), others, fields);
   const assumptions =
     key === "existing" || key === "static"
       ? ""
@@ -95,7 +110,14 @@ export default function CloudflareRecipe({
   const result =
     plan ??
     "Estimate unknown. Check the inputs, service requirements and current prices.";
-  const handoff = [recipeAdvice(key), assumptions, result]
+  const handoff = [
+    recipeAdvice(key),
+    assumptions,
+    result,
+    ownershipNote,
+    projection.inputs,
+    projection.summary,
+  ]
     .filter(Boolean)
     .join("\n");
   function changed() {
@@ -168,6 +190,48 @@ export default function CloudflareRecipe({
       <p role="status" className="cf-estimate">
         {result}
       </p>
+      <details>
+        <summary>Estimate what it costs to own for a year</summary>
+        <p>{ownershipNote}</p>
+        <p>
+          Include on-call time, storage, vendor support and the cost of moving
+          your data. Exclude Worker compute from these fields. Your agent copy
+          includes these numbers.
+        </p>
+        <div className="cf-volume">
+          {Object.entries(ownershipFields).map(([id, [label]]) => (
+            <label key={id}>
+              {label}
+              <input
+                type="number"
+                min="0"
+                max="1000000"
+                step="0.01"
+                value={fields[id]}
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  setEdits((previous) => ({
+                    ...previous,
+                    [key]: { ...fields, [id]: value },
+                  }));
+                }}
+              />
+            </label>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            changed();
+            setEdits((previous) => ({ ...previous, [key]: undefined }));
+          }}
+        >
+          Restore illustrative costs
+        </button>
+        <p className="cf-ownership" role="status">
+          {projection.summary}
+        </p>
+      </details>
       <details>
         <summary>Credits, other charges and responsibilities</summary>
         <p>{creditRule}</p>

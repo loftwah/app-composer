@@ -55,7 +55,10 @@
   background: Canvas;
   color: CanvasText;
 }
-.cf-recipe button {
+#recipe.cf-recipe button {
+  background: var(--color-action, #154b78);
+  color: var(--color-on-action, white);
+  border: 1px solid transparent;
   width: auto;
   font-weight: bold;
 }
@@ -68,4 +71,9 @@
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+}
+.cf-recipe .cf-ownership {
+  white-space: pre-line;
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
 }

@@ -7,6 +7,8 @@ import {
   forecast,
   checked,
   monthlyUsage,
+  ownershipRange,
+  exampleInputs,
   recipeAdvice,
   auditSummary,
 } from "../src/lib/cloudflare-recipe.mjs";
@@ -103,4 +105,72 @@ test("conflicting price, missing authority, stale and partial reports fail close
   }
   assert.match(auditSummary(report, now + 86400000), /headroom unknown/);
   assert.match(auditSummary(report, now), /Owner-provided snapshot/);
+});
+test("first-month labour, specialist costs and exit are charged once while support and ongoing costs repeat", () => {
+  const edited = {
+    ...exampleInputs,
+    plans: "5",
+    licences: "8",
+    specialist: "120",
+    exit: "50",
+  };
+  const { ranges, summary, inputs } = ownershipRange(
+    "studio",
+    2,
+    10,
+    edited,
+    now,
+  );
+  assert.match(inputs, /Monthly support and updates \(hours\) · 1/);
+  assert.match(summary, /Setup once \$720.00/);
+  for (const [index, scale] of [0.5, 1, 2].entries()) {
+    const monthly = 60 + 8 + (30 + 5 + 2) * scale + 0.8 * scale;
+    const row = ranges[index];
+    assert.equal(row.first, 720 + monthly);
+    assert.equal(row.annual, 720 + 12 * monthly + 50);
+    assert.equal(row.total, row.annual + 60);
+  }
+});
+test("the shared allowance still applies once in annual totals, without pricing unknowns as zero", () => {
+  const zero = Object.fromEntries(
+    Object.keys(exampleInputs).map((key) => [key, "0"]),
+  );
+  assert.equal(
+    ownershipRange("static", NaN, NaN, zero, now).ranges[1].annual,
+    0,
+  );
+  assert.match(
+    ownershipRange("guestbook", 2, 8, zero, now).summary,
+    /Base · \$0.20 \/ \$2.40/,
+  );
+  assert.match(ownershipRange("existing", 2, 8, zero, now).summary, /unknown/);
+  assert.match(
+    ownershipRange("ai", 2, 8, zero, now + 31 * 86400000).summary,
+    /unknown/,
+  );
+  for (const migration of [
+    "",
+    "0.001",
+    "  ",
+    "NaN",
+    "-1",
+    "invalid",
+    null,
+    undefined,
+    "1000001",
+  ]) {
+    const result = ownershipRange(
+      "queue",
+      2,
+      8,
+      { ...exampleInputs, migration },
+      now,
+    );
+    assert.match(result.summary, /unknown.*Migration/);
+    assert.deepEqual(result.ranges, []);
+  }
+  assert.equal(
+    ownershipRange("queue", 2, 8, exampleInputs, now).ranges.length,
+    3,
+  );
 });
