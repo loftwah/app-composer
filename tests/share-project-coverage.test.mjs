@@ -119,3 +119,72 @@ test("removed paths find local copies without reviving old credits, links or mis
     );
   }
 });
+
+test("same path, new bytes finds the earlier file only in the same scan", () => {
+  const earlier = "e".repeat(64);
+  const scan = {
+    ...project,
+    previous: revision,
+    entries: [
+      { ...entry, previousSha: earlier, previousState: "listed" },
+      { path: "/saved.jpg", sha: earlier },
+    ],
+  };
+  const data = {
+    ...report,
+    projects: [
+      scan,
+      { ...scan, project: "other", entries: [scan.entries[0]] },
+      { project: "offline", status: "inaccessible", lastSeen: scan },
+    ],
+  };
+  const result = compareInventory(data, {
+    revision,
+    rows: [
+      row,
+      { ...row, path: "/private.jpg", sha: earlier, state: "withdrawn" },
+    ],
+  });
+  assert.equal(result.files.length, 3);
+  assert.equal(result.copies.get(earlier), 1);
+  assert.equal(result.files[0].state, "listed");
+  assert.deepEqual(result.files[0].previous, {
+    sha: earlier,
+    source: revision,
+    state: "withdrawn",
+    currentPaths: ["/saved.jpg"],
+  });
+  assert.equal(result.files[1].previous, undefined);
+  assert.deepEqual(result.files[2].previous.currentPaths, []);
+  assert.deepEqual(result.unavailable, ["offline"]);
+  assert.ok(!JSON.stringify(result).includes("/private.jpg"));
+  assert.equal(
+    compareInventory(data, { revision, rows: [] }).files[0].previous.state,
+    "unmatched",
+  );
+});
+
+test("ignore legacy replacement labels and reject ambiguous previous identities", () => {
+  const scan = {
+    ...project,
+    previous: revision,
+    entries: [{ ...entry, change: "replaced" }],
+  };
+  const check = (p) =>
+    compareInventory({ ...report, projects: [p] }, { revision, rows: [] });
+  assert.equal(check(scan).files[0].previous, undefined);
+  for (const previousSha of [sha, "wrong", null, [sha]]) {
+    assert.throws(() =>
+      check({ ...scan, entries: [{ ...entry, previousSha }] }),
+    );
+  }
+  for (const previous of [undefined, "HEAD", project.source]) {
+    assert.throws(() =>
+      check({
+        ...scan,
+        previous,
+        entries: [{ ...entry, previousSha: "a".repeat(64) }],
+      }),
+    );
+  }
+});

@@ -158,6 +158,7 @@ export async function report(release, project, cwd, previous, ref) {
           : previous
             ? "added"
             : "baseline";
+    if (row.change === "replaced") row.previousSha = prior.get(row.path);
     row.previousPaths = priorPaths;
     row.copies = current
       .get(row.sha)

@@ -44,3 +44,7 @@ The browser reads the report locally and checks its hashes against the current o
 After a verified Composer deployment, the releasing checkout keeps a private copy of the release list at `.release/share/<commit>.json`. You can supply that file instead of downloading the same revision. Keep it out of the public tree.
 
 Choose **Removed from source** in **Match** to check paths missing since an earlier scan. Open **Check for matching files** to find the same bytes under another name in the same project. The list includes paths still missing from older comparisons. A missing path does not tell you whether a public copy was withdrawn. Use **Hidden from gallery** to check the current Share listing separately.
+
+If you replaced a poster without changing its name, choose **Replaced at same path**. Open **Source and matches** to compare the current and earlier Git revisions and SHA-256 values. Search by either digest. The report shows where the earlier bytes still appear in that project and checks their status against today’s release. A hidden gallery entry and a missing local copy are separate findings.
+
+Use `--previous` with the last successful scan you want to compare. Keep that baseline to repeat the comparison. Reports made before this feature can serve as baselines, but you need a fresh comparison to see earlier digests.

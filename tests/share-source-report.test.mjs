@@ -83,11 +83,14 @@ test("inventory follows committed bytes across moves, copies, replacement, withd
   commit();
   const changed = await read(moved);
   assert.equal(changed.entries[0].change, "replaced");
+  assert.equal(changed.entries[0].previousSha, shared.sha);
+  assert.equal(changed.previous, moved.source);
   assert.equal(changed.entries[0].matches.length, 0);
   writeFileSync(path("original.png"), "art");
   commit();
   const restored = await read(changed);
   assert.equal(restored.entries.at(-1).change, "returned");
+  assert.ok(!restored.entries.some((entry) => entry.previousSha));
   assert.deepEqual(
     restored.removed.map((r) => r.path),
     ["/copy.png"],
@@ -152,6 +155,8 @@ test("private project reports retain boundaries, last known identities and pinne
   commit("two");
   const now = await compareProjects(release, [first, second], lost);
   assert.equal(now.projects[0].entries[0].change, "unchanged");
+  assert.equal(now.projects[1].previous, revision);
+  assert.equal(now.projects[1].entries[0].previousSha, release.rows[0].sha);
   assert.equal(now.projects[1].entries[0].change, "replaced");
   assert.equal(now.totals.unmatched, 1);
   assert.equal(now.distinct, 2);

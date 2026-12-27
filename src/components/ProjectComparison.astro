@@ -28,7 +28,7 @@ const count = root.querySelector<HTMLElement>("#comparison-count")!;
 const list = root.querySelector<HTMLElement>("#comparison-files")!;
 const more = root.querySelector<HTMLButtonElement>("#comparison-more")!;
 const clear = root.querySelector<HTMLButtonElement>("#comparison-clear")!;
-const labels:Record<string,string> = {removed:"Removed from source",listed:"In Share",changed:"Digest changed",unlisted:"Outside Share",withdrawn:"Hidden from gallery",unmatched:"No match",duplicates:"Identical files",description:"Missing description"};
+const labels:Record<string,string> = {replaced:"Replaced at same path",removed:"Removed from source",listed:"In Share",changed:"Digest changed",unlisted:"Outside Share",withdrawn:"Hidden from gallery",unmatched:"No match",duplicates:"Identical files",description:"Missing description"};
 let data:ReturnType<typeof compareInventory>|undefined;
 let limit = 12;
 const node = (tag:string,text:string) => {
@@ -44,9 +44,10 @@ function render(){
   let scope=0;
   for(const f of data.files){
     if(project.value && f.project!==project.value)continue;
-    if(q && !f.path.toLowerCase().includes(q) && !f.sha.includes(q) && !f.matches.some(m=>m.uses.some(u=>!u.hidden&&u.title.toLowerCase().includes(q))))continue;
+    if(q && !f.path.toLowerCase().includes(q) && !f.sha.includes(q) && !f.previous?.sha.includes(q) && !f.matches.some(m=>m.uses.some(u=>!u.hidden&&u.title.toLowerCase().includes(q))))continue;
     scope++;
-    const keys=[f.state];
+    const keys:string[]=[f.state];
+    if(f.previous)keys.push("replaced");
     if(f.missingDescription)keys.push("description");
     if(data.copies.get(f.sha)!>1)keys.push("duplicates");
     for(const key of keys)totals.set(key,(totals.get(key)??0)+1);
@@ -80,14 +81,30 @@ function render(){
     more.hidden=history.length<=limit;
     return;
   }
-  count.textContent=matches.length ? "Showing "+Math.min(limit,matches.length)+" of "+matches.length+" files." : "No files match these filters.";
+  count.textContent=matches.length
+    ? "Showing "+Math.min(limit,matches.length)+" of "+matches.length+(matches.length===1?" file.":" files.")
+    : filter.value==="replaced"&&!data.files.some(f=>f.previous)
+      ? "No replacements recorded. Compare two Git scans with --previous to check for changes."
+      : "No files match these filters.";
   list.replaceChildren();
   for(const f of matches.slice(0,limit)){
     const card=document.createElement("article");
     const copies=data.copies.get(f.sha)!;
     card.append(node("strong",labels[f.state]+" · "+f.project),node("p",f.path));
+    if(f.previous)card.append(node("p","Replaced at same path"));
     const detail=document.createElement("details");
-    detail.append(node("summary","Source and matches"+(copies>1?" · "+copies+" identical files":"")),node("p","Revision "+data.projects.get(f.project)),node("code",f.sha));
+    detail.append(node("summary","Source and matches"+(copies>1?" · "+copies+" identical files":"")),node("p","Scanned revision "+data.projects.get(f.project)),node("code","SHA-256 "+f.sha));
+    if(f.previous){
+      const old=f.previous;
+      detail.append(node("p","Earlier revision "+old.source),node("code","SHA-256 "+old.sha),node("p","Earlier file · "+labels[old.state]));
+      if(!old.currentPaths.length)detail.append(node("p","No copy of the earlier file in this project’s scan."));
+      else{
+        detail.append(node("p","Earlier file found in this project"));
+        for(const path of old.currentPaths.slice(0,5))detail.append(node("p",path));
+        if(old.currentPaths.length>5)detail.append(node("p","Search all current files by the earlier digest for more copies."));
+      }
+      if(f.matches.length)detail.append(node("strong","Current file matches"));
+    }
     for(const m of f.matches){
       detail.append(node("p",m.project+" · "+m.path));
       for(const u of m.uses){
@@ -142,6 +159,7 @@ picker.onchange=async()=>{
     for(const [key,label] of Object.entries(labels))filter.add(new Option(label,key));
     status.textContent=(data.stale?"This report is from another release. Matches use this page’s release. ":"")+
       data.files.length+(data.files.length===1?" source file across ":" source files across ")+data.projects.size+(data.projects.size===1?" project. ":" projects. ")+
+      (data.files.some(f=>f.previous)?"Choose Replaced at same path to compare revisions. ":"")+
       (data.removed.length?data.removed.length+(data.removed.length===1?" earlier path":" earlier paths")+" missing. Choose Removed from source to check them. ":"")+
       (data.unavailable.length?"Couldn’t check "+data.unavailable.join(", ")+". ":"")+
       "Matching bytes don’t grant reuse rights.";
