@@ -148,3 +148,16 @@ test('Academy bookmarks go to the empty Academy canonical path', () => {
     }
   }
 });
+
+test('only the reviewed drum demos pass through to same-origin byte range delivery', async () => {
+  const route = (name, method = 'GET') => maestroHostnameRequest(
+    new Request('https://maestro.loftwah.com/drum-machines/' + name, {method, headers: {Range: 'bytes=100-300'}}),
+    'https://composer.loftwah.com',
+  );
+  for (const film of ['mp16.mp4', 'sp16.mp4']) {
+    assert.equal(await route(film), null);
+    assert.equal(await route(film, 'HEAD'), null);
+    assert.equal((await route(film, 'POST')).status, 405);
+  }
+  assert.equal((await route('other.mp4')).status, 302);
+});
