@@ -1,0 +1,47 @@
+---
+import type { Opportunity } from "../../lib/opportunities";
+import { opportunityCard } from "../../lib/opportunity-card";
+import { portfolioCardFormats } from "../../lib/portfolio-card-formats";
+interface Props { item: Opportunity; now: number }
+const { item, now } = Astro.props;
+const card = opportunityCard(item,now);
+const path = "/opportunities/"+item.id+"/card.png";
+---
+<details class="opportunity-share">
+  <summary>Share this listing</summary>
+  <img loading="lazy" width="1200" height="630" src={path} alt={card.caption} />
+  <p>Download a PNG</p>
+  <div class="formats">
+    {Object.entries(portfolioCardFormats).map(([format, size]) => <a href={path+"?format="+format} download={item.id+"-"+format+".png"}>{size.label} · {size.width} × {size.height}</a>)}
+  </div>
+  <label>Caption<textarea readonly rows="6">{card.caption}</textarea></label>
+  <button class="button" type="button" hidden>Copy caption</button>
+  <span role="status"></span>
+</details>
+<script>
+  for(const panel of document.querySelectorAll(".opportunity-share")){
+    const button = panel.querySelector("button")!;
+    const text = panel.querySelector("textarea")!;
+    const status = panel.querySelector("[role=status]")!;
+    button.hidden=false;
+    button.addEventListener("click",async()=>{
+      try{
+        await navigator.clipboard.writeText(text.value);
+        status.textContent="Caption copied.";
+      }catch{
+        text.focus();
+        text.select();
+        status.textContent="Caption selected. Use Copy on your device.";
+      }
+    });
+  }
+</script>
+<style>
+  details{margin-block:1.5rem}
+  summary{cursor:pointer;padding-block:.8rem;font-weight:700}
+  img{display:block;max-width:100%;height:auto;width:34rem;border-radius:.65rem;margin-block:.7rem}
+  .formats{display:flex;gap:.25rem 1.5rem;flex-wrap:wrap;margin-block:.2rem 1rem}
+  .formats a{display:inline-flex;align-items:center;min-height:44px}
+  textarea{display:block;box-sizing:border-box;inline-size:100%;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;padding:.75rem;border-radius:.4rem;margin-block:.4rem 1rem}
+  span{display:block;margin-block:.6rem}
+</style>
