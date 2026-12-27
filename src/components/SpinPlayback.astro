@@ -1,5 +1,5 @@
 ---
-import { kits } from '../lib/spin-kits.mjs';
+import { grooveNames } from '../lib/spin-kits.mjs';
 interface Props { banks: string[] }
 const { banks } = Astro.props;
 import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/astro';
@@ -20,9 +20,8 @@ import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/as
 </div>
 <div class="recorder" data-recorder hidden>
   <div class="preset">
-
     <select data-pattern aria-label="Groove pattern">
-      {Object.keys(kits).map(name => <option value={name}>{name} groove</option>)}
+      {Object.entries(grooveNames).map(([name, alias]) => <option value={name}>{alias} · {name}</option>)}
     </select>
     <label>Swing <input type="range" data-swing min="50" max="75" step="1"/><span data-swing-value></span></label>
   </div>
@@ -152,9 +151,9 @@ import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/as
     :global([data-kit]) .playback .bank-picker {padding:0}
     :global([data-kit]) .playback button[data-mode] {padding:4px 8px}
     .recorder {padding:5px;margin:5px 0}
-    .recorder .preset {display:flex;flex-wrap:nowrap;gap:6px;margin-bottom:4px}
-    .recorder .preset label {width:48%;flex:none;gap:2px;font-size:11px}
-    .recorder .preset select[data-pattern] {font-size:14px}
+    .recorder .preset {gap:2px;margin-bottom:4px}
+    .recorder .preset label {gap:6px;font-size:12px}
+    .recorder .preset select[data-pattern] {font-size:clamp(12px,3.5vw,15px);padding-inline:5px}
     .recorder .options,.recorder .meter {margin:5px 0}
     .recorder .meter i {height:7px}
     .recorder .meter i:nth-child(4n+1) {margin-left:1px}

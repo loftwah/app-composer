@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { kits } from '../src/lib/spin-kits.mjs';
+import { kits, grooveNames } from '../src/lib/spin-kits.mjs';
 import { banks, findSounds } from '../src/lib/spin-sounds.mjs';
 
 test('every bank fills its shortcuts and has unique share links', () => {
@@ -64,4 +64,10 @@ test('swing delays odd sixteenths without moving the downbeat or changing loop l
   const samples = renderBeat(context, { hits: [[0, 1, 2]], bpm: 120, swing: 0.3 }, [clip]).getChannelData(0);
   assert.equal(samples.length, 32000);
   assert.ok(samples[0] && !samples[1000] && samples[1300] && samples[2000]);
+});
+
+test('each groove has its own parody name without changing the kit key', () => {
+  assert.deepEqual(Object.keys(grooveNames), Object.keys(kits));
+  assert.equal(new Set(Object.values(grooveNames)).size, Object.keys(kits).length);
+  for (const [name, alias] of Object.entries(grooveNames)) assert.notEqual(alias, name);
 });

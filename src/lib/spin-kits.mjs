@@ -19,6 +19,28 @@ export const kits = {
   'Neon Disco': [69, 1.06, 1.85, 1.3, 118, 0.07],
   Hardcore: [52, 1.1, 9, 1.08, 178, 0],
 };
+// Display names only. Session keys and sample credits stay independent.
+export const grooveNames = {
+  'Night Bus': 'Central Heating',
+  'Block Party': 'Grandmaster Flash Drive',
+  'Jazz Club': 'Miles Mayonnaise',
+  'Tape Room': 'J Dilla Pickle',
+  Carnival: 'Bad Bunnings',
+  Stomp: 'The Black Eyed Knees',
+  'Boom Bap': 'Wu-Tang Clam',
+  Trap: 'A$AP Rocky Road',
+  'Acid House': 'Fatboy Slim Dusty',
+  Warehouse: 'Carl Crocs',
+  Jungle: 'Roni Supersize',
+  'Dusty Vinyl': 'MF BROOM',
+  'Miami Bass': '2 Live Croutons',
+  'UK Garage': 'Craig David Attenborough',
+  'Bit Crush': 'Aphex Twin Pack',
+  'Dub Space': 'Lee Scratch ’n’ Sniff',
+  'Neon Disco': 'The Brie Gees',
+  Hardcore: 'Gabber Streisand',
+};
+
 const names = [
   'Kick',
   'Snare',
