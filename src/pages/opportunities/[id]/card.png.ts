@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { initWasm } from "@resvg/resvg-wasm";
 import wasm from "@resvg/resvg-wasm/index_bg.wasm?module";
 import fontBuffer from "../../../assets/fonts/SpaceGrotesk.ttf.bin";
+import { opportunityRoundup } from "../../../lib/opportunity-roundup";
 import { opportunities } from "../../../lib/opportunities";
 import {
   opportunityCard,
@@ -21,7 +22,12 @@ export const GET: APIRoute = async ({ params, url, request }) => {
     "X-Content-Type-Options": "nosniff",
   });
   const item = opportunities().find((entry) => entry.id === params.id);
-  if (!item) return new Response(null, { status: 404, headers });
+  const now = Date.now();
+  const card =
+    params.id === "roundup"
+      ? opportunityRoundup(url.searchParams, now)?.card
+      : item && opportunityCard(item, now);
+  if (!card) return new Response(null, { status: 404, headers });
   const format = portfolioCardFormat(url.searchParams.get("format"));
   if (!format || url.searchParams.getAll("format").length > 1)
     return new Response(null, { status: 400, headers });
@@ -31,11 +37,7 @@ export const GET: APIRoute = async ({ params, url, request }) => {
     });
   try {
     await shareImageReady(() => initWasm(wasm));
-    const svg = opportunityCardSvg(
-      opportunityCard(item, Date.now()),
-      format,
-      insightTextMeasure(font),
-    );
+    const svg = opportunityCardSvg(card, format, insightTextMeasure(font));
     const bytes = renderInsightCard(svg, font);
     headers.set("Content-Type", "image/png");
     return new Response(bytes, { headers });

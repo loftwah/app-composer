@@ -163,6 +163,7 @@ const upcoming = result.matches.flatMap(item => {
         </article>
       ))}
       <nav class="quick-links" aria-label="Changes only">
+        {updates.length > 0 && <a href={'/opportunities/roundup' + scopeQuery}>Read and share this roundup</a>}
         <a href={'/opportunities/feed.xml?' + changesQuery}>Subscribe to changes</a>
         <a href={'/opportunities/data.json?' + changesQuery + '&show=all'}>Changes as JSON</a>
       </nav>

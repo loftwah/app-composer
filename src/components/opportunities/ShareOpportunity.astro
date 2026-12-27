@@ -2,17 +2,19 @@
 import type { Opportunity } from "../../lib/opportunities";
 import { opportunityCard } from "../../lib/opportunity-card";
 import { portfolioCardFormats } from "../../lib/portfolio-card-formats";
-interface Props { item: Opportunity; now: number }
-const { item, now } = Astro.props;
-const card = opportunityCard(item,now);
-const path = "/opportunities/"+item.id+"/card.png";
+type Props = {item:Opportunity;now:number} | {roundup:{card:ReturnType<typeof opportunityCard>;path:string}};
+const props=Astro.props;
+const roundup="roundup" in props;
+const card=roundup?props.roundup.card:opportunityCard(props.item,props.now);
+const id=roundup?"roundup":props.item.id;
+const path=roundup?props.roundup.path:"/opportunities/"+id+"/card.png";
 ---
 <details class="opportunity-share">
-  <summary>Share this listing</summary>
+  <summary>{roundup?"Share this roundup":"Share this listing"}</summary>
   <img loading="lazy" width="1200" height="630" src={path} alt={card.caption} />
   <p>Download a PNG</p>
   <div class="formats">
-    {Object.entries(portfolioCardFormats).map(([format, size]) => <a href={path+"?format="+format} download={item.id+"-"+format+".png"}>{size.label} · {size.width} × {size.height}</a>)}
+    {Object.entries(portfolioCardFormats).map(([format, size]) => <a href={path+(path.includes("?")?"&format=":"?format=")+format} download={id+"-"+format+".png"}>{size.label} · {size.width} × {size.height}</a>)}
   </div>
   <label>Caption<textarea readonly rows="6">{card.caption}</textarea></label>
   <button class="button" type="button" hidden>Copy caption</button>

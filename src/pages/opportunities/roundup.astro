@@ -1,0 +1,39 @@
+---
+import Base from "../../layouts/Base.astro";
+import ShareOpportunity from "../../components/opportunities/ShareOpportunity.astro";
+import { opportunityRoundup } from "../../lib/opportunity-roundup";
+import { opportunityPath,opportunityDate,opportunityStatus,statuses,staleOpportunity } from "../../lib/opportunities";
+import {resourceTrafficExcluded} from "../../lib/resource-action-contract";
+const now=Date.now();
+const roundup=opportunityRoundup(Astro.url.searchParams,now);
+if(!roundup)return new Response("No updates for this selection.",{status:404,headers:{"Cache-Control":"no-store"}});
+const {card,items,path,query}=roundup;
+const feed='/opportunities/feed.xml'+query+(query?'&':'?')+'changes=1';
+const off=resourceTrafficExcluded(Astro.url.searchParams);
+Astro.response.headers.set('Cache-Control','no-store');
+---
+<Base title={card.title} description={card.location} canonical={card.url} shareImage={path} shareAlt={card.caption} shareType="image/png" shareWidth={1200} shareHeight={630}>
+ <link slot="head" rel="alternate" type="application/rss+xml" title={card.title} href={feed} />
+ <article class="roundup">
+  <a href={'/opportunities'+query+(off?(query?'&':'?')+'analytics=off':'')+'#changes'}>Back to the directory</a>
+  <h1>{card.title}</h1>
+  <p>{card.organiser} · {items.length===1?'One change':items.length+' changes'}</p>
+  <p>A new deadline won’t move an event you already saved. Check the organiser’s date, then replace the old calendar entry. For a funding change, check which costs you’ll still need to cover.</p>
+  {items.map(item=>(
+   <section>
+    <h2><a href={opportunityPath(item.id)+(off?'?analytics=off':'')}>{item.title}</a></h2>
+    <p><time datetime={item.updatedOn}>{opportunityDate(item.updatedOn)}</time> · {statuses[opportunityStatus(item,now)]}{staleOpportunity(item,now)&&' · Needs recheck'}</p>
+    <p>{item.change}</p>
+    <a href={item.source} rel="noreferrer">Source checked {opportunityDate(item.verifiedOn)}</a>
+   </section>
+  ))}
+  <ShareOpportunity roundup={roundup} />
+  <a href={feed}>Subscribe to these changes</a>
+ </article>
+</Base>
+<style>
+.roundup{max-width:44rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere}
+.roundup section{border-block-start:1px solid currentColor;padding-block:1.25rem;margin-top:1rem}
+.roundup a{display:inline-flex;align-items:center;min-height:44px}
+.roundup p{line-height:1.6}
+</style>
