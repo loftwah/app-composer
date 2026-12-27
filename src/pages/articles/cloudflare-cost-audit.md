@@ -1,7 +1,7 @@
 ---
 layout: "../../layouts/Article.astro"
 title: "I moved the gallery and took the bots with me"
-description: "The old gallery got over a million requests in a day. I’d already moved it to Maestro."
+description: "The old gallery got nearly four times as many requests in the second 45 minutes. Across the account, Workers CPU fell 92.7%."
 cover: "/campaign/cloudflare-cost-audit/cover.jpg"
 coverAlt: "Cloudflare Cost Audit. A raccoon in a pinstripe suit grabs a receipt streaming from a cloud."
 coverCaption: "The old link still worked. So did every crawler that followed it."
@@ -34,11 +34,23 @@ readerStart:
 
 I wanted to know why my Cloudflare bill kept going up. I had a fair bit of stuff in storage, including music, artwork and video. So I had a look at what it was costing me to keep it all there.
 
-Turns out I could have deleted the lot and still had pretty much the same problem.
+Here’s how the first prompt started.
+
+> Can we please figure out our cloudflare billing and usage?
+
+My 9 December invoice came to US$27.52. R2 cost me 84 cents. Workers CPU cost me US$20.78. The other US$5.90 covered the plan and requests. I could have deleted the lot and still had pretty much the same problem.
+
+Then I put a number on it.
+
+> Yes we need to ensure this is under $50 each month please figure that out across our projects
+
+In the cycle that started on 9 December, CPU alone had already clocked up US$38.26 through 25 December UTC. I wanted to know which project was doing all that work.
 
 ## The page I’d stopped using
 
 Share is where you can [browse the artwork on Maestro](/share). Before that I had a gallery on Woodhouse. I’d moved on. Apparently I was the only one.
+
+From 9 to 26 December, Woodhouse accounted for about 93% of the Workers CPU time I measured. On 26 December the old gallery got about 1.1 million requests.
 
 The old page still worked. Each time something asked for it, the Worker went off to the database and put the page together again. One request I checked made 13 database queries. The response told the browser to keep none of it.
 
@@ -54,11 +66,31 @@ If I’d been watching the old Worker on its own, I’d have called that a win. 
 
 We gave the old links a marker so Cloudflare could check those arrivals before Maestro built the page. We also restricted bulk AI crawlers on the expensive routes. You can still go straight to Share. In Chrome the old link went through the browser check and landed in the new gallery. Both videos still loaded.
 
-Across two six-minute samples, the estimated cost of Worker requests and CPU across the account fell by about 93%. Six minutes is enough to see if the work has shifted again. I wouldn’t use it to tell you what next month’s bill will be.
+## Two 45-minute samples
+
+I compared two 45-minute stretches on 27 December, from 01:13 to 01:58 and 02:03 to 02:48 UTC. The number I’d expected to go down went up.
+
+- Requests to the old gallery went from **27,130 to 107,749**. Every one in the second sample got a redirect.
+- Across the account, Worker requests fell from **45,398 to 7,444**.
+- Workers CPU time fell from **4,184 seconds to 306 seconds**, down **92.7%**.
+
+How did one page get 107,749 requests when all the Workers put together only saw 7,444 requests? Cloudflare can send the redirect from the edge. A Worker never has to wake up to do it.
+
+At [Workers Standard rates](https://developers.cloudflare.com/workers/platform/pricing/), the requests and CPU together came to an estimated **9.73 US cents in the first sample and 0.83 cents in the second**. That’s a 91.4% drop before included usage. You can [check the figures in two rows of CSV](https://github.com/loftwah/cloudflare-cost-audit/blob/main/docs/gallery.csv).
+
+That works out to a difference of just under nine cents. Other projects were running too, so I can’t tell you how much of the difference came from each change. I’ll need a full billing cycle to know whether I’ve got the account under US$50 a month.
+
+## What else was doing unnecessary work?
+
+> cool can you hunt our other projects too?
+
+On LoftwahFM I checked a listening stats query for 40 recordings. With the index in place, changing the order the database joined the tables cut the number of rows it read from 29,766 to 558. I checked all 239 rows it returned. Same results.
+
+> Good let's turn this audit into a skill file the way a skill file should be made too
 
 ## Try it on something you’ve moved
 
-I put [Cloudflare Cost Audit on GitHub](https://github.com/loftwah/cloudflare-cost-audit). You can run it with Python or give the prompt above to your coding agent. It reads the account and leaves the settings alone.
+I put [Cloudflare Cost Audit on GitHub](https://github.com/loftwah/cloudflare-cost-audit). You can run it with Python or give the copyable prompt at the top of this page to your coding agent. It reads the account and leaves the settings alone.
 
 Pick a link you sent someone a year ago. Open it. Then check which Worker did the work, how much CPU it used and how far the billing data has caught up. If you change anything, compare the same length of time on both sides of the change.
 

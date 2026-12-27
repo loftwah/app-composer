@@ -152,7 +152,7 @@ const sites = new Map([
       'Watch the crew from the boat, ride three waves in a heat and save your own magazine cover.'],
     ['I moved the gallery and took the bots with me', '/articles/cloudflare-cost-audit',
       'cloudflare cost audit billing CPU workers gallery redirects crawlers spend',
-      'Trace a Cloudflare bill to an old gallery and check what the redirect costs at the other end.'],
+      'Compare two 45-minute samples of gallery traffic and Workers CPU, read the original prompts and run the Cloudflare cost audit.'],
     ['Why I’d make a great developer advocate in 2027', '/articles/developer-advocate-2027',
       'dean lofts loftwah devrel developer relations education advocate workshops pangram eddiehub depot',
       'Watch Dean Lofts test a claim, try a project prompt and compare two builds with parallel tests.'],

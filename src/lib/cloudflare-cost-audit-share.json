@@ -8,8 +8,8 @@
     "credit": "Loftwah",
     "kind": "project artwork",
     "alt": "Cloudflare Cost Audit. A raccoon in a pinstripe suit grabs a receipt streaming from a cloud.",
-    "description": "Comic cover for the read-only Cloudflare Cost Audit skill and Python CLI. The old gallery still had an audience. The crawlers followed the redirect.",
-    "caption": "The old gallery still had an audience. The crawlers followed the redirect.",
+    "description": "Comic cover for the read-only Cloudflare Cost Audit skill and Python CLI. The old gallery got nearly four times as many requests in the second 45 minutes. Across the account, Workers CPU fell 92.7%.",
+    "caption": "The old gallery got nearly four times as many requests in the second 45 minutes. Across the account, Workers CPU fell 92.7%.",
     "tags": [
       "cloudflare-cost-audit",
       "cloudflare",
