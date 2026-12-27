@@ -112,3 +112,38 @@ export function filterOpportunities(params: URLSearchParams, now: number) {
   });
   return { matches, q, region, category, sort, show };
 }
+
+// Use the same freshness and eligibility window as the on-page guide.
+export function preparationPack(item: Opportunity, now: number) {
+  const guide = participationGuide(item, now);
+  if (!guide) return null;
+  const phone = item.id === 'twilio-voice-ai';
+  const lesson = item.id === 'elevenlabs-ambassador';
+  const example = phone || lesson;
+  const effort = phone ? 'Allow 30 minutes to map the call and list the recordings you still need.'
+    : lesson ? 'Allow 30 minutes to outline a lesson and write the first exercise.'
+    : 'Allow 15 minutes to draft your first example and list what you still need.';
+  const outline = [
+    item.title,
+    'Source checked ' + item.verifiedOn + ' · ' + item.source,
+    'Check eligibility and dates again before applying.',
+    item.eligibility, item.terms,
+    'What the organiser asks for', guide.required,
+    'Build brief', guide.experiment,
+    'Starting point', guide.evidence,
+    ...(example ? [
+      'Published example · https://maestro.loftwah.com/talk-to-loftwah',
+      'Test notes · https://maestro.loftwah.com/articles/i-gave-my-ai-voice-a-job',
+      phone ? 'The example runs in a browser. A recorded phone call is still missing.'
+        : 'The example includes text simulations. A learner still needs to try the lesson.',
+    ] : []),
+    'Evidence to gather', guide.missing,
+    'Preparation estimate', effort,
+    'Application outline',
+    'Who needs this and what are they trying to do?',
+    'What can the reviewer try? Include a link and one step to repeat.',
+    'What did you observe? List any limits and unfinished work.',
+    'Next step', guide.next,
+  ];
+  return { example, effort, text: outline.join('\n\n') };
+}

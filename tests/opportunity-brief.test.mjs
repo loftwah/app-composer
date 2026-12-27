@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { filterOpportunities, opportunityStatus, opportunityCalendarDates, participationGuide } from "../src/lib/opportunities.ts";
+import { preparationPack, filterOpportunities, opportunityStatus, opportunityCalendarDates, participationGuide } from "../src/lib/opportunities.ts";
 import { opportunityBrief, opportunitySources } from "../src/lib/opportunity-brief.ts";
 import { writingBrief, writingDraftLinks } from "../src/lib/writing-desk.ts";
 
@@ -43,4 +43,21 @@ test("a date without an hour sorts among timed deadlines but never creates a cal
   assert.equal(opportunityStatus(voucher, Date.parse("2027-01-31T12:59Z")), "open");
   assert.equal(opportunityStatus(voucher, Date.parse("2027-01-31T13:00Z")), "closed");
   assert.deepEqual(opportunityCalendarDates(voucher, now), []);
+});
+
+test("public preparation packs use checked proof and expire with the guide", () => {
+  const ready = find("").filter(item => participationGuide(item, now));
+  assert.ok(ready.length > 2);
+  for (const item of ready) {
+    const pack = preparationPack(item, now);
+    for (const text of [item.source, item.verifiedOn, item.proof.required, item.proof.missing, item.proof.next, pack.effort]) {
+      assert.ok(pack.text.includes(text));
+    }
+    assert.equal(pack.example, ["twilio-voice-ai", "elevenlabs-ambassador"].includes(item.id));
+    assert.equal(pack.text.includes("/talk-to-loftwah"), pack.example);
+    assert.equal(preparationPack({ ...item, verifiedOn: "2020-01-01" }, now), null);
+    assert.equal(preparationPack({ ...item, status: "watch" }, now), null);
+  }
+  assert.match(preparationPack(twilio, now).text, /recorded phone call is still missing/);
+  assert.equal(preparationPack(twilio, Date.parse(twilio.closesAt)), null);
 });

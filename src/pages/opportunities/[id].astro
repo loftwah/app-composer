@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SaveOpportunity from '../../components/opportunities/SaveOpportunity.astro';
-import { categories, opportunities, opportunityCalendarDates, opportunityDate, opportunityDateTime, opportunityStatus, participationGuide, staleOpportunity, statuses } from '../../lib/opportunities';
+import { categories, opportunities, opportunityCalendarDates, opportunityDate, opportunityDateTime, opportunityStatus, participationGuide, preparationPack, staleOpportunity, statuses } from '../../lib/opportunities';
 
 const item = opportunities().find(record => record.id === Astro.params.id);
 if (!item) return new Response('Opportunity not found', { status: 404 });
@@ -12,6 +12,7 @@ const type = categories[item.category as keyof typeof categories];
 const deadline = item.closesAt && opportunityDateTime(item.closesAt);
 const calendarDates = opportunityCalendarDates(item, now);
 const guide = participationGuide(item, now);
+const pack = preparationPack(item, now);
 const watch = status === 'watch' || status === 'past' || status === 'paused' || status === 'closed';
 ---
 <Base title={item.title} description={item.summary}>
@@ -41,6 +42,16 @@ const watch = status === 'watch' || status === 'past' || status === 'paused' || 
         <dt>Try this</dt><dd>{guide.experiment}</dd>
         <dt>Next step</dt><dd>{guide.next}</dd>
       </dl>
+      {pack && <details>
+        <summary>Take a build brief and application outline</summary>
+        <p><strong>Preparation estimate.</strong> {pack.effort}</p>
+        {pack.example && <p>Try <a href="/talk-to-loftwah">Talk to Loftwah</a> and <a href="/articles/i-gave-my-ai-voice-a-job">read the test notes</a>. The browser demo shows what you can try before recording a call or teaching a lesson.</p>}
+        <label for="plan">Your starting draft</label>
+        <textarea id="plan" rows="10" spellcheck="false">{pack.text}</textarea>
+        <p>Edits stay here until you leave. Copy your draft to keep it.</p>
+        <button class="button" id="copy-plan" type="button" hidden>Copy draft</button>
+        <p role="status" id="plan-status"></p>
+      </details>}
     </section>}
     <div class="actions">
       <a class="button" href={item.action}>{watch ? 'Read the organiser’s current status' : 'Continue to the organiser'}</a>
@@ -56,7 +67,31 @@ const watch = status === 'watch' || status === 'past' || status === 'paused' || 
   </article>
 </Base>
 
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#copy-plan');
+  const draft = document.querySelector<HTMLTextAreaElement>('#plan');
+  const note = document.querySelector<HTMLElement>('#plan-status');
+  if (button && draft && note) {
+    button.hidden = false;
+    draft.oninput = () => { note.textContent = ''; };
+    button.onclick = async () => {
+      const text = draft.value;
+      try {
+        await navigator.clipboard.writeText(text);
+        note.textContent = text === draft.value ? 'Draft copied.' : 'You edited the draft. Copy again to keep your changes.';
+      } catch {
+        draft.focus();
+        draft.select();
+        note.textContent = 'Draft selected. Choose Copy on your device.';
+      }
+    };
+  }
+</script>
 <style>
+  details { margin-bottom: 1.5rem; }
+  summary { font-weight: 650; cursor: pointer; padding-block: .8rem; }
+  textarea { display: block; width: 100%; box-sizing: border-box; padding: .8rem; font: inherit; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: .5rem; }
+  #copy-plan[hidden] { display: none; }
   .opportunity { max-width: 720px; margin: 12px auto 50px; }
   .back { display: inline-flex; min-height: 44px; align-items: center; }
   h1 { font-size: clamp(2rem, 6vw, 3.7rem); letter-spacing: -.035em; line-height: 1.07; margin: 10px 0; }
