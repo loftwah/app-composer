@@ -9,13 +9,14 @@ main{max-width:1390px;margin:0 auto;padding:0 clamp(14px,3.5vw,52px) 34px}header
 @media(max-width:850px){.workspace{grid-template-columns:1fr}.top{flex-wrap:wrap}.reader-stage{min-height:260px}.work-side{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rundown{margin-top:0}}
 @media(max-width:580px){header{padding:14px 0}.top{margin-top:18px}.work-side{display:block}.rundown{margin-top:13px}.workspace{gap:8px}.reader-stage{min-height:245px}.reader-head{padding:11px 15px}.opts{gap:10px}.transport{gap:6px}.transport button{padding:7px 10px}.top select{width:100%}header p{display:none}.panel{padding:14px}.brand{gap:7px}.compact{padding:7px}.clean .reader-stage{min-height:60vh}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
-</style></head><body><main>
+.workspace>*,.top>*,.work-side,.panel,.brand{min-width:0}main{overflow-wrap:anywhere}.soundtools{flex-wrap:wrap}.io input{max-width:100%}header{flex-wrap:wrap}</style></head><body><main>
 <header><div class="brand"><span class="knobs" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Build Desk</b><p>Teleprompter & soundboard</p></div><div class="actions" style="margin:0"><span class="live"><i></i><span id="mode">Ready</span></span><button id="clean" class="compact" aria-pressed="false">Clean view</button></div></header>
 <div class="top"><div><p class="ey">Prompt monitor</p><h1 id="title"></h1></div><select id="show" aria-label="Choose a rundown"></select></div>
 <div class="workspace"><section aria-label="Teleprompter">
 <div class="reader"><div class="reader-head"><span class="ey" id="lineNumber"></span><span class="ey" id="timing"></span></div><div class="reader-stage"><p id="spoken" class="spoken"></p><div class="nextRead" id="nextRead"></div></div><div class="progress"><i id="progress"></i></div></div>
 <div id="cue" class="cue"></div><div class="transport"><button id="go" class="play">▶ Play</button><button id="back">‹ Previous</button><button id="forward">Next ›</button><button id="newTake">New take</button></div>
 <div class="opts"><label>Pace <input id="speed" type="range" min="70" max="240" step="5" value="150"><output id="paceOut">150 wpm</output></label><label>Type <input id="fontSize" type="range" min="24" max="80" value="42"><output id="fontOut">42 px</output></label><button id="mirror" aria-pressed="false" class="compact">Mirror text</button><button id="cues" aria-pressed="true" class="compact">Stage cues</button></div>
+<div class="io"><button id="saveTake">Save take</button><button id="openTake">Reopen take</button><input type="file" id="takeFile" accept=".json,application/json"></div>
 <div class="io"><button id="export">Export rundown</button><button id="import">Import rundown</button><input id="importer" type="file" accept=".json,application/json"><button id="plain">Download spoken text</button></div>
 </section><aside class="work-side"><section class="panel"><div class="panel-head"><div><p class="ey">Local one-shot effects</p><h2>Soundboard</h2></div></div><div class="pads" id="pads"></div>
 <div class="soundtools"><button id="arm" aria-pressed="false">Enable sound</button><button id="stop" class="stop">Stop all</button></div><div class="soundtools"><button id="loadCart">Load cart WAVs</button><input id="cartFiles" type="file" multiple accept=".wav,audio/wav" hidden></div><div class="status" id="status" role="status">Sound off. Pads enable audio on first tap.</div></section>
@@ -24,8 +25,15 @@ main{max-width:1390px;margin:0 auto;padding:0 clamp(14px,3.5vw,52px) 34px}header
 <script>
 "use strict";
 const effects={"womp-womp":"Womp womp","radio-squelch":"Radio squelch","relay-click":"Relay click","key-taps":"Key taps","station-ident":"Station ident","scratch-stop":"Scratch stop"};
-function preset(id,title,words,notes,cues){return {version:1,id,title,lines:words.map((text,i)=>({id:id+"-"+String(i+1).padStart(2,"0"),text,note:notes[i]||"",after:cues[i]||"",hold:(id==="dispatch"&&i===5)||(id==="cache"&&i===6)}))};}
-const stock=[preset("dispatch","Did the job reach a runner?",[
+function preset(id,title,words,notes,cues){return {version:1,id,title,lines:words.map((text,i)=>({id:id+"-"+String(i+1).padStart(2,"0"),text,note:notes[i]||"",after:cues[i]||"",hold:(id==="preview"&&i===2)||(id==="dispatch"&&i===5)||(id==="cache"&&i===6)}))};}
+const stock=[preset("preview","Which drawing did you save?",[
+"Open LDraw and choose Export SVG. Leave the preview open.",
+"Now move the rectangle fifty pixels to the right through the agent interface.",
+"Save the editable drawing from the preview. Where should that rectangle be?",
+"The preview still shows the original. The working drawing has moved.",
+"Open the downloaded file. The rectangle starts at eighty. Back in the editor, it starts at a hundred and thirty.",
+"That gives you two versions. Keep the first one and carry on drawing."
+],{0:"Show the starter drawing.",1:"Run the move against the current scene revision.",2:"Hold for a prediction.",4:"Compare the editable download and current scene side by side."},{1:"relay-click"}),preset("dispatch","Did the job reach a runner?",[
 "A job never starts.","Someone says, “Give it a faster runner.”","Faster at what, exactly?","With Depot’s GitHub Actions runners, GitHub still dispatches the work.","So before I swap anything, I want one answer.","Did the job ever reach a runner?","Show me the handoff.","If all we’ve got is a missing log, we’ve still got a question."
 ],{0:"Bring up the labelled dispatch replay.",2:"Give the question a beat.",5:"Hold on the handoff evidence and ask for a prediction.",7:"Leave room for the result."},{2:"womp-womp"}),preset("cache","Why’s Bundler running again?",[
 "One line in a Rails controller.","Why’s Bundler back on the clock?","Look at the Dockerfile.","Copy the whole app before bundle install, and a controller change can invalidate that install step.","Copy the Gemfile and lockfile first. Run bundle install. Then copy the app.","Now try two builds. Change the controller in one and the lockfile in the other.","Which run executes bundle install again?","Call it before the log does."
@@ -122,14 +130,53 @@ function setToggle(kind,value){
  if(kind==="mirror"){mirror=on;document.body.classList.toggle("mirrored",on);el("mirror").setAttribute("aria-pressed",String(on));}
  if(kind==="cues"){showCues=on;el("cues").setAttribute("aria-pressed",String(on));el("cue").hidden=!on;}
 }
+function checkpoint(){
+ return {format:"build-desk.take/1",script:validate(current()),lineId:line().id,take,wpm,fired:[...fired],holding,completed};
+}
+function restore(saved){
+ if(saved?.format!=="build-desk.take/1")throw Error("Choose a saved Build Desk take.");
+ const script=validate(saved.script);
+ const target=projects.findIndex(p=>p.id===script.id);
+ if(target<0||JSON.stringify(validate(projects[target]))!==JSON.stringify(script))
+   throw Error("Open the matching rundown first. This take uses a different script.");
+ const index=script.lines.findIndex(l=>l.id===saved.lineId);
+ const cues=new Set(script.lines.filter(l=>l.after).map(l=>l.id));
+ if(index<0||!Number.isSafeInteger(saved.take)||saved.take<1||saved.take>1000000||
+    !Number.isFinite(saved.wpm)||saved.wpm<70||saved.wpm>240||
+    typeof saved.holding!=="boolean"||typeof saved.completed!=="boolean"||
+    (saved.holding&&(!script.lines[index].hold||saved.completed))||
+    (saved.completed&&index!==script.lines.length-1)||
+    !Array.isArray(saved.fired)||saved.fired.length>cues.size||
+    new Set(saved.fired).size!==saved.fired.length||saved.fired.some(id=>!cues.has(id)))
+   throw Error("Invalid take. Your current position has not changed.");
+ stopClock();stopSound();armed=false;selected=target;idx=index;take=saved.take;
+ holding=saved.holding;completed=saved.completed;elapsed=0;setWpm(saved.wpm);
+ fired.clear();for(const id of saved.fired)fired.add(id);
+ if(holding||completed)elapsed=duration();
+ event("restore",{id:line().id});paint();
+ notice("Take reopened at the start of this line. Cues muted. Reload any custom WAVs before enabling sound.");
+}
+hookup("saveTake",()=>download("take-"+take+"-"+Date.now()+".json",JSON.stringify(checkpoint(),null,2),"application/json"));
+hookup("openTake",()=>el("takeFile").click());
+el("takeFile").onchange=async e=>{
+ try{
+  const file=e.target.files[0];if(!file)return;
+  if(file.size>8000000)throw Error("Choose a take under 8 MB.");
+  const data=await file.text();
+  if(running)throw Error("Pause before opening a take.");
+  restore(JSON.parse(data));
+ }catch(err){notice(err instanceof SyntaxError?"Choose a saved Build Desk take.":err.message);}
+ finally{e.target.value="";}
+};
 const commands={
+ restore,
  play,pause,next:()=>advance(),previous:()=>goLine(Math.max(0,idx-1)),seek:v=>{const index=current().lines.findIndex(l=>l.id===v);goLine(index);},newTake:reset,stopAll,
  select:choose,load:importRundown,rate:setWpm,mirror:v=>setToggle("mirror",v),clean:v=>setToggle("clean",v),stageCues:v=>setToggle("cues",v),
  soundOn:enable,mute:()=>{stopSound();armed=false;paintSound();},pad:v=>sound(v,"agent"),
  font:v=>{const n=Number(v);if(!Number.isFinite(n)||n<24||n>80)throw Error("Font size must be 24–80 px.");document.documentElement.style.setProperty("--size",n+"px");el("fontSize").value=n;el("fontOut").textContent=n+" px";}
 };
 window.buildDesk=Object.freeze({
- state,loadWavs,commands:Object.freeze(Object.keys(commands)),rundown:()=>clone(current()),spokenText:plain,events:(after=0)=>clone(ledger.filter(x=>x.seq>after)),
+ state,checkpoint,loadWavs,commands:Object.freeze(Object.keys(commands)),rundown:()=>clone(current()),spokenText:plain,events:(after=0)=>clone(ledger.filter(x=>x.seq>after)),
  async command(name,value,requestId){if(!Object.hasOwn(commands,name))throw Error("Unknown command.");const key=requestId===undefined?null:String(requestId);const signature=JSON.stringify([name,value]);if(key!==null&&requests.has(key)){const prev=requests.get(key);if(prev.signature!==signature)throw Error("Request ID already used for a different command.");return clone(await prev.result);}
  const result=Promise.resolve().then(()=>commands[name](value)).then(state);if(key!==null){requests.set(key,{signature,result});if(requests.size>1000)requests.delete(requests.keys().next().value);}try{return clone(await result);}catch(e){if(key!==null)requests.delete(key);throw e;}}
 });
