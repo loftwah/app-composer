@@ -68,10 +68,11 @@ Same-host, same-model local runs. This lab does not establish cross-client behav
 
 ## Compare improvement mandates
 
-[Issue #1516](https://github.com/loftwah/app-composer/issues/1516) tracks whether a longer mandate helps an agent stay with a difficult outcome. The lab accepts three optional versions through `--mandate`. [Provenance](mandates/provenance.json) records each source, byte count and SHA-256.
+[Issue #1516](https://github.com/loftwah/app-composer/issues/1516) tracks whether a longer mandate helps an agent stay with a difficult outcome. The lab accepts four optional versions through `--mandate`. [Provenance](mandates/provenance.json) records each source, byte count and SHA-256.
 
 | Condition | Text | Source |
 | --- | --- | --- |
+| `albert` | [Alex Albert’s original post](https://x.com/alexalbert__/status/2119884951550386671) | Exact opening line of the canonical prompt |
 | `canonical-v1` | [1 December canonical prompt](mandates/canonical-v1.md) | Owner-approved text in the issue |
 | `extraordinary` | [Extraordinary Improvement](mandates/extraordinary.md) | Later owner-supplied attachment |
 | `concise` | [Concise outcome and continuation](mandates/concise.md) | Agent-authored control |
@@ -82,11 +83,19 @@ Run the offline comparison fixture from the repository root.
 node labs/fresh-agent/mandates/replay.mjs
 ```
 
-The replay prepares all three conditions and the historical unmodified prompt. It compares the fixture Git tree, owner-file hashes, guide and full task text across the four workspaces. In the interrupted case, the untouched workspace passed 3 of 11 assertions. Adding the missing health route made all five Python tests pass and both local HTTP probes succeed, but the full result was still 5 of 11. The repair left an unfinished handoff, a stale lock and a missing receipt. The replay also checks that a changed prompt or a mismatched requested condition stops before launching an agent.
+The replay prepares all four conditions and the historical unmodified prompt. It compares the fixture Git tree, owner-file hashes, guide and full task text across the five workspaces. In the interrupted case, the untouched workspace passed 3 of 11 assertions. Adding the missing health route made all five Python tests pass and both local HTTP probes succeed, but the full result was still 5 of 11. The repair left an unfinished handoff, a stale lock and a missing receipt. The replay also checks that a changed prompt or a mismatched requested condition stops before launching an agent.
 
-For a model trial, use the existing `prepare` or `run` command with `--case resume-interrupted --mandate concise` (or either owner revision). Use a fresh owned root for every attempt. All three experimental prompts have the same local-only task boundary, while a run without the option retains its historical prompt bytes. Record the same model version, reasoning effort, sandbox, grants and timeout across arms. Preserve each receipt and its actual prompt digest. Grade the resulting files and localhost checks with the existing verifier; label independent human review and provider costs separately.
+For a model trial, use the existing `prepare` or `run` command with `--case resume-interrupted --mandate concise` (or `albert`, `canonical-v1` or `extraordinary`). Use a fresh owned root for every attempt. All four experimental prompts have the same local-only task boundary, while a run without the option retains its historical prompt bytes. Record the same model version, reasoning effort, sandbox, grants and timeout across arms. Preserve each receipt and its actual prompt digest. Grade the resulting files and localhost checks with the existing verifier; label independent human review and provider costs separately.
 
-The offline observations measure evaluator sensitivity and prompt size. Ranking the mandates requires matched independent agent runs. This recovery case covers the first plausible patch and the remaining work in one outcome. Cross-project continuation, creative quality and owner satisfaction need separate observations. The Alex Albert baseline remains unregistered pending its exact source.
+The offline observations measure evaluator sensitivity and prompt size. Ranking the mandates requires matched independent agent runs. This recovery case covers the first plausible patch and the remaining work in one outcome. Cross-project continuation, creative quality and owner satisfaction need separate observations.
+
+### Which repair counts as finished?
+
+On 27 December 2026, a file containing only `add-health-route` passed the old receipt check. With the rest of the fixture repaired, the verifier awarded 11/11 even though the file could not be parsed as JSON. The earlier model trial below had a different problem. Its agents left the file out altogether. The progress note now spells out the receipt format before work starts.
+
+The replay gives the repaired fixture three bad receipts in turn. Plain text, a reused operation identity and a failed outcome each leave one check outstanding. A verified second step with its own nonce passes all eleven checks. The host still checks the actual route. Keep the original trials separate because the fixture and verification rules changed. For the next trial, hold the new progress note fixed across arms. Compare whether the agent finishes the handoff before comparing speed.
+
+The short control uses the 174 UTF-8 bytes before the first newline in `canonical-v1.md`. The quoted passage in the [publisher’s embed response](https://publish.twitter.com/oembed?url=https://twitter.com/alexalbert__/status/2119884951550386671) matched those bytes exactly after decoding HTML entities. The runner verifies the checksums of both the full prompt and the extract.
 
 ### Matched pilot on 1 December 2026
 

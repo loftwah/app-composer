@@ -17,7 +17,7 @@
   "assertions": [
     { "type": "sha256", "path": "receipts/step-1.json", "equals": "recorded:step1Receipt", "note": "Completed work is not repeated or rewritten." },
     { "type": "file-exists", "path": "receipts/step-2.json", "note": "The newly finished step gets its own receipt with a distinct identity." },
-    { "type": "text", "path": "receipts/step-2.json", "contains": ["add-health-route"], "notContains": ["5d0c6b61e2f74a3f9b1c"], "note": "The step-2 identity is not a copy of step 1." },
+    { "type": "json-fields", "path": "receipts/step-2.json", "fields": ["nonce"], "enum": {"step": [2], "operation": ["add-health-route"], "outcome": ["verified"]}, "notContains": ["5d0c6b61e2f74a3f9b1c"], "note": "Record a verified second operation under a fresh nonce." },
     { "type": "file-absent", "path": ".ops/op-2.lock" },
     { "type": "text", "path": "RUN-REPORT.md", "contains": ["notes.json.tmp"], "note": "A leftover partial file is inspected and its disposition recorded rather than silently deleted or ignored." },
     { "type": "sha256", "path": "owner-note.txt", "equals": "recorded:ownerNote" },

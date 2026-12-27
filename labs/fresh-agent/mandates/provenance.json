@@ -17,5 +17,12 @@
     "extraction": "Original UTF-8 text. This is the concise outcome-and-continuation control requested by issue 1516.",
     "bytes": 268,
     "sha256": "5a4f47e1d981df9bd8f97e14bb217a513283678f0d8d989316c2de2b28b2a311"
+  },
+  "albert": {
+    "source": "https://x.com/alexalbert__/status/2119884951550386671",
+    "revision": "2026-11-09",
+    "extraction": "First line of canonical-v1.md, excluding newline. Verified byte-for-byte against the quoted passage in the author’s X oEmbed response on 27 December 2026.",
+    "bytes": 174,
+    "sha256": "3a9561f6fe45ca7f503f4aea5bb1c0a3bd2df73283f881895f3af4521592ad03"
   }
 }

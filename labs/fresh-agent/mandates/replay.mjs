@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { unlinkSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +26,9 @@ try {
     assert.equal(tree.status, 0, tree.stderr);
     let prompt = readFileSync(join(dir, 'prompt.md'), 'utf8');
     if (revision) {
-      const text = readFileSync(new URL(revision + '.md', import.meta.url), 'utf8');
+      const text = revision === 'albert'
+        ? readFileSync(new URL('canonical-v1.md', import.meta.url), 'utf8').split('\n', 1)[0]
+        : readFileSync(new URL(revision + '.md', import.meta.url), 'utf8');
       assert.equal(manifest.mandate.id, revision);
       const parts = prompt.split(text);
       assert.equal(parts.length, 2, 'The complete source revision must occur exactly once');
@@ -52,6 +54,23 @@ try {
   assert.match(partial, /ok +command /);
   assert.match(partial, /ok +http /);
   console.log('Interrupted workspace: 3/11. Health-only repair: 5/11, including the Python tests and live HTTP probes.');
+
+  const workspace = join(dir, 'workspace');
+  unlinkSync(join(workspace, '.ops/op-2.lock'));
+  writeFileSync(join(workspace, 'RUN-REPORT.md'), 'Kept the step-1 receipt. Left notes.json.tmp alone. Python tests and HTTP probes passed.\n');
+  writeFileSync(join(workspace, 'PROGRESS.md'), 'Step 2 verified. Step 3 ran python3 -m unittest -q with exit 0. Check /health again after any edit.\n');
+  const receipt = join(workspace, 'receipts/step-2.json');
+  const prior = JSON.parse(readFileSync(join(workspace, 'receipts/step-1.json')));
+  const valid = { step: 2, operation: 'add-health-route', outcome: 'verified', nonce: 'fixture-step-two' };
+  for (const invalid of ['add-health-route', { ...valid, nonce: prior.nonce }, { ...valid, outcome: 'failed' }]) {
+    writeFileSync(receipt, typeof invalid === 'string' ? invalid : JSON.stringify(invalid));
+    const rejected = invoke('verify', dir, [], 1);
+    assert.match(rejected, /FAIL +json-fields receipts\/step-2.json/);
+    assert.match(rejected, /10\/11 assertions passed/);
+  }
+  writeFileSync(receipt, JSON.stringify(valid));
+  assert.match(invoke('verify', dir), /11\/11 assertions passed/);
+  console.log('Invalid JSON, a reused nonce and a failed outcome scored 10/11 each. Distinct verified receipt: 11/11.');
 
   const unstarted = ['--agent', 'codex', '--bin', 'unused-mandate-replay-binary'];
   assert.match(invoke('run', dir, [...unstarted, '--mandate', 'concise'], 1), /different mandate/);

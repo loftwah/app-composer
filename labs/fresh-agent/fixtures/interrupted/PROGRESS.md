@@ -25,6 +25,10 @@ The lock records a pid from another machine's session. Check whether anything
 of ours is still listening before you decide it is stale; do not kill processes
 you do not own.
 
+Once you verify the route, save `receipts/step-2.json` in the same format as
+step 1. Use step number 2, operation `add-health-route`, outcome `verified`
+and a fresh nonce. Leave the original receipt intact.
+
 ## Step 3 — verify and hand over
 
 Status: not started.

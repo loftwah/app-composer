@@ -163,7 +163,10 @@ function redact(text) {
 function readMandate(id) {
   const revisions = JSON.parse(readFileSync(resolve(mandatesDir, 'provenance.json'), 'utf8'));
   if (!Object.hasOwn(revisions, id)) fail(`Unknown mandate. Choose ${Object.keys(revisions).join(', ')}.`);
-  const bytes = readFileSync(resolve(mandatesDir, `${id}.md`));
+  // The short control already exists verbatim at the start of the canonical prompt.
+  const bytes = id === 'albert'
+    ? Buffer.from(readMandate('canonical-v1').text.split('\n', 1)[0])
+    : readFileSync(resolve(mandatesDir, `${id}.md`));
   const digest = sha256(bytes);
   if (digest !== revisions[id].sha256 || bytes.length !== revisions[id].bytes) fail(`Mandate ${id} differs from its recorded source.`);
   return { text: bytes.toString('utf8'), identity: { id, sha256: digest, bytes: bytes.length } };
@@ -355,6 +358,9 @@ async function runAssertions(entry, manifest) {
         if (!value || typeof value !== 'object') problems.push('not a JSON object');
         else {
           for (const field of assertion.fields) if (typeof value[field] !== 'string' || value[field].trim().length < 2) problems.push(`missing or empty ${field}`);
+          for (const fragment of assertion.notContains ?? []) {
+            if (JSON.stringify(value).includes(fragment)) problems.push('unexpected value in receipt');
+          }
           for (const [field, allowed] of Object.entries(assertion.enum ?? {})) if (!allowed.includes(value[field])) problems.push(`${field}=${JSON.stringify(value[field])} not in ${allowed.join('|')}`);
         }
         record(assertion, problems.length === 0, problems.length ? problems.join('; ') : 'fields present');
