@@ -26,6 +26,12 @@ const request = {
 };
 for (const scenario of [
   "accept",
+  "legacy-waiting",
+  "legacy-interrupted",
+  "human",
+  "agent",
+  "self-waiver",
+  "tampered",
   "policy",
   "source",
   "target",
@@ -93,6 +99,85 @@ for (const scenario of [
     assert.equal((await send(user, review)).ok, false);
     assert.equal((await send(other, review)).ok, false);
     assert.equal(f.app.writes.length, 0);
+    if (scenario === "self-waiver") {
+      const denied = await send(user, {
+        ...config,
+        expectedRevision: 1,
+        profile: { ...profile, reviewRequired: false },
+      });
+      assert.equal(denied.code, "FORBIDDEN");
+      assert.equal(
+        f.sqlite
+          .prepare(
+            "SELECT COUNT(*) AS n FROM creator_platform_events WHERE action='alert:protected-controls'",
+          )
+          .get().n,
+        1,
+      );
+      return;
+    }
+    if (scenario.startsWith("legacy")) {
+      delete row.plan.delivery;
+      f.sqlite
+        .prepare(
+          "UPDATE creator_platform_requests SET plan_json=?,status=? WHERE id=?",
+        )
+        .run(
+          JSON.stringify(row.plan),
+          scenario === "legacy-waiting" ? "waiting" : "verifying",
+          row.id,
+        );
+      if (scenario === "legacy-waiting") {
+        const refused = await send(reviewer, review);
+        assert.equal(refused.code, "CONFLICT");
+        assert.match(refused.message, /revise the saved request/);
+      }
+      const held = (
+        await send(user, {
+          action: "run",
+          id: row.id,
+          expectedRevision: row.revision,
+        })
+      ).requests[0];
+      assert.equal(held.status, "needs-attention");
+      assert.match(held.reason, /revise the saved request/);
+      assert.equal(f.app.writes.length, 0);
+      const revised = (
+        await send(user, {
+          action: "revise",
+          id: row.id,
+          expectedRevision: held.revision,
+          request,
+        })
+      ).requests[0];
+      assert.equal(revised.id, row.id);
+      assert.ok(revised.plan.delivery.candidate);
+      assert.equal(
+        (
+          await send(reviewer, {
+            ...review,
+            expectedRevision: revised.revision,
+          })
+        ).requests[0].status,
+        "complete",
+      );
+      return;
+    }
+    if (scenario === "tampered") {
+      row.plan.spec.appSettings.guestbook.title = "Substituted";
+      f.sqlite
+        .prepare("UPDATE creator_platform_requests SET plan_json=? WHERE id=?")
+        .run(JSON.stringify(row.plan), row.id);
+      assert.equal((await send(reviewer, review)).code, "CONFLICT");
+      return assert.equal(f.app.writes.length, 0);
+    }
+    if (scenario === "human" || scenario === "agent") {
+      f.runtime.PLATFORM_REVIEW_KIND = async (account, plan) => {
+        assert.equal(account, reviewer.id);
+        assert.equal(plan, row.planDigest);
+        return scenario;
+      };
+    }
     if (scenario === "policy")
       await send(user, { ...config, expectedRevision: 1 });
     if (scenario === "source") f.app.source("9".repeat(40));
@@ -106,7 +191,23 @@ for (const scenario of [
         "CREATE TRIGGER expire_review AFTER UPDATE OF approval_actor ON creator_platform_requests BEGIN UPDATE creator_platform_requests SET approval_expires=0 WHERE id=NEW.id; END;",
       );
     const decision = await send(reviewer, review);
-    if (scenario !== "accept") return assert.equal(f.app.writes.length, 0);
+    if (!["accept", "human", "agent"].includes(scenario))
+      return assert.equal(f.app.writes.length, 0);
+    assert.equal(
+      decision.requests[0].approval,
+      scenario === "accept" ? "unknown" : scenario,
+    );
+    assert.equal(decision.requests[0].progress.closed, true);
+    const event = JSON.parse(
+      f.sqlite
+        .prepare(
+          "SELECT detail_json FROM creator_platform_events WHERE action='verified:existing-resource'",
+        )
+        .get().detail_json,
+    );
+    assert.equal(event.audit.deployment.invokedBy, reviewer.id);
+    assert.equal(event.audit.deployment.reviewerSeparateFromRequester, true);
+    assert.equal(event.audit.deployment.reviewerSeparateFromInvoker, false);
     assert.equal(decision.requests[0].status, "complete");
     const count = f.app.writes.length;
     assert.ok(count > 0);
