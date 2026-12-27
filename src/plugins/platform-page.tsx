@@ -295,7 +295,11 @@ export function PlatformWorkspace({ search }: { search: string }) {
         <a href="/platform">Read the platform guide</a>
       </header>
       <div className="ca-platform-context">
-        <p role="status" aria-live="polite" data-skeleton={busy && !snapshot ? "detail" : undefined}>
+        <p
+          role="status"
+          aria-live="polite"
+          data-skeleton={busy && !snapshot ? "detail" : undefined}
+        >
           {snapshot ? (
             <>
               <strong>{snapshot.workspace.name}</strong> ·{" "}
@@ -324,6 +328,16 @@ export function PlatformWorkspace({ search }: { search: string }) {
           </a>
         </div>
       </div>
+      {snapshot?.controlAlert && (
+        <div className="ca-platform-notice" role="alert">
+          <strong>Last blocked change to delivery controls</strong>
+          <p>
+            At {snapshot.controlAlert.at} UTC, the server rejected an attempt to
+            override a protected setting. Check the event history for request{" "}
+            <code>{snapshot.controlAlert.id}</code>.
+          </p>
+        </div>
+      )}
       {error && (
         <div className="ca-platform-notice" role="alert">
           <p>{error}</p>
@@ -788,9 +802,10 @@ export function PlatformWorkspace({ search }: { search: string }) {
                   }
                   onRun={() =>
                     void mutate(
-                      entry.resources.some(
-                        (resource) => resource.state === "unknown",
-                      )
+                      entry.status === "needs-attention" &&
+                        entry.resources.some(
+                          (resource) => resource.state === "unknown",
+                        )
                         ? "reconcile"
                         : "run",
                       { id: entry.id, expectedRevision: entry.revision },
@@ -885,9 +900,13 @@ function RequestRow({
           <h3>{entry.name}</h3>
           <p>
             <strong>{statusLabels[entry.status]}</strong> ·{" "}
-            {outcomeLabels[entry.decision.outcome]}
+            {entry.status === "complete" &&
+            entry.decision.outcome === "requires-approval"
+              ? "Independent account approved"
+              : outcomeLabels[entry.decision.outcome]}
           </p>
         </header>
+        <ReleaseDetails entry={entry} />
         {entry.sourceObservation && (
           <p>
             Stored plan source: {entry.sourceObservation.kind} ·{" "}
@@ -904,9 +923,17 @@ function RequestRow({
           </p>
         )}
         <ul>
-          {entry.decision.reasons.map((text, index) => (
-            <li key={index}>{text}</li>
-          ))}
+          {entry.status === "complete" &&
+          entry.decision.outcome === "requires-approval" ? (
+            <li>
+              A separate owner account accepted this configuration before
+              release.
+            </li>
+          ) : (
+            entry.decision.reasons.map((text, index) => (
+              <li key={index}>{text}</li>
+            ))
+          )}
         </ul>
         {entry.reason && (
           <p>
@@ -947,7 +974,8 @@ function RequestRow({
           )}
           {canRequest && entry.resumable && (
             <button type="button" disabled={!ready} onClick={onRun}>
-              {entry.resources.some((resource) => resource.state === "unknown")
+              {entry.status === "needs-attention" &&
+              entry.resources.some((resource) => resource.state === "unknown")
                 ? "Check previous operation"
                 : "Recheck & resume"}
             </button>
@@ -969,6 +997,7 @@ function RequestRow({
         {owner &&
           !entry.actorIsRequester &&
           entry.status === "waiting" &&
+          entry.plan.delivery &&
           entry.decision.outcome === "requires-approval" && (
             <fieldset className="ca-platform-review">
               <legend>Operator decision</legend>
@@ -1078,5 +1107,122 @@ function RequestRow({
         </details>
       </article>
     </li>
+  );
+}
+
+const reviewLabels = {
+  human: "Human reviewed",
+  agent: "Agent reviewed",
+  policy: "Auto-policy approved",
+  unknown: "Approval provenance unknown",
+  rejected: "Rejected",
+};
+
+function ReleaseDetails({ entry }: { entry: PlatformRequest }) {
+  const {
+    approval = "unknown",
+    progress,
+    plan: { delivery },
+  } = entry;
+  return (
+    <details>
+      <summary>{reviewLabels[approval]} · Release details</summary>
+      <p>
+        {approval === "policy"
+          ? "Standing policy covers this synthetic configuration. No individual review was required."
+          : approval === "rejected"
+            ? "This version cannot run. Check the reason before revising it."
+            : approval === "unknown"
+              ? "An account name alone cannot establish who reviewed the plan."
+              : "The host verified the reviewer for this configuration."}{" "}
+        This record covers the Guestbook settings. It does not establish who
+        wrote, merged or reviewed the Worker code.
+      </p>
+      {entry.approvalExpires && (
+        <p>Review expiry {new Date(entry.approvalExpires).toISOString()}.</p>
+      )}
+      {delivery ? (
+        <>
+          <dl className="ca-platform-facts">
+            <div>
+              <dt>Configuration and title checks</dt>
+              <dd>{delivery.passed ? "Passed" : "Failed"}</dd>
+            </div>
+            <div>
+              <dt>Provider result</dt>
+              <dd>
+                {progress?.provider
+                  ? {
+                      applied: "Applied",
+                      unchanged: "Unchanged",
+                      unknown: "Unknown",
+                      partial: "Partly applied",
+                      refused: "Refused",
+                    }[progress.provider]
+                  : "Unconfirmed"}
+              </dd>
+            </div>
+            <div>
+              <dt>Stack publication</dt>
+              <dd>
+                {progress?.publication
+                  ? "Revision " + progress.publication
+                  : "Unconfirmed"}
+              </dd>
+            </div>
+            <div>
+              <dt>Public checks</dt>
+              <dd>
+                Guestbook {progress?.application ? "passed" : "unconfirmed"} ·
+                Stack {progress?.page ? "passed" : "unconfirmed"}
+              </dd>
+            </div>
+            <div>
+              <dt>Release</dt>
+              <dd>
+                {progress?.closed
+                  ? "Verified and closed"
+                  : "No verified closure"}
+              </dd>
+            </div>
+            <div>
+              <dt>Candidate</dt>
+              <dd>
+                <code>{delivery.candidate}</code>
+              </dd>
+            </div>
+          </dl>
+          <details>
+            <summary>Compare SHA-256 digests</summary>
+            <dl className="ca-platform-facts">
+              {Object.entries({
+                Configuration: delivery.artifact,
+                "Policy and job": delivery.policy,
+                "Configuration tests": delivery.tests,
+                "Title scan": delivery.inspection,
+                "Guestbook check": progress?.application,
+                "Stack check": progress?.page,
+              }).map(
+                ([label, digest]) =>
+                  digest && (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>
+                        <code>{digest}</code>
+                      </dd>
+                    </div>
+                  ),
+              )}
+            </dl>
+          </details>
+        </>
+      ) : (
+        <p>
+          This saved plan predates release receipts. Revise it before running
+          again.
+        </p>
+      )}
+      <a href="/platform#delivery">How delivery checks work</a>
+    </details>
   );
 }

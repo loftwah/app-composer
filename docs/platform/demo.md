@@ -50,3 +50,29 @@ This proves a useful local scoped-resource journey. It does not prove fresh-pers
 The invited-member release selects Guestbook `9515b359bf268e6c79efbf6ad3497da132973c3e`. Its `src/worker.ts` imports `cloudflare:workers`, exports the named member service and exactly re-exports the default from `./app.ts`. A Node lab cannot load that Workers entrypoint unchanged. The source selector parses the actual reviewed entrypoint, follows only its exact default re-export, and executes the unmodified `src/app.ts` default handler. Comments, renamed exports, a different target or an additional default declaration cannot authorize that selection.
 
 This is default-fetch-module qualification with actual SQLite and media, not a Node port of the new Worker entrypoint or named service binding. The receipt explicitly records those unexercised boundaries and rechecks both module hashes after the journey. Invited-member service isolation requires its separate workerd/production proof. Select a fresh clean checkout at the actual composition pin when rerunning; an older receipt or a changed local module cannot satisfy the new release.
+
+## Replay a release decision
+
+A Guestbook can show the new title before the team page does. To see why that matters, use the same clean pinned Guestbook checkout as above and run this from App Composer with Node 26.
+
+```sh
+node scripts/platform-demo.mjs --policy > /tmp/guestbook-release.json
+jq '.delivery | {timeout, recovery, partial, boundaries, controlAlert}' /tmp/guestbook-release.json
+```
+
+The local exercise uses two fictional teams, the existing resource adapter, the pinned Guestbook fetch handler and temporary databases. It does not contact a ticketing system or require a new account. The report contains synthetic audit details. Keep reports from real workspaces private.
+
+1. Compare `delivery.partial` with the final request named **Fictional policy desk** in `delivery.snapshot.requests`. The provider applied the configuration. The app passed. We returned a different team page to simulate a stale response. Only the second check against the right publication completes the release. The earlier failure remains in `delivery.events`.
+2. Inspect `delivery.timeout`. The lab throws a timeout after a successful activation. The trusted adapter reads the operation journal and finishes without another app write. `delivery.recovery` measures the return to the original Atlas title. A separate HTTP read finds the old title and the approved postcard. A configuration change cannot restore deleted data. Preserve the app’s backup, retention and restore process separately.
+3. Inspect `delivery.boundaries` for changes to the saved artefact, plan, source, test evidence, expiry, reviewer account, membership, environment and policy. Each attempt stops before an app write. The lab also submits a title containing markup, tries to override protected controls, sends a plan back and cancels a waiting release by denying it. A duplicate decision with the old revision fails. There is no external callback endpoint in this exercise.
+4. Open **Internal platform** in EmDash and expand **Release details** on a governed request to inspect the same fields. The last blocked control change appears to current workspace owners. An old waiting or interrupted plan needs a new candidate. Check any uncertain operation, revise the same request and seek a fresh decision where required. Previous publications and operation IDs stay attached.
+
+### Read the evidence
+
+The deployable artefact here is an immutable settings document for an existing app. The server validates the title, access and local preview recipe and scans the title for markup and hidden controls. It hashes the settings using the app’s own configuration contract. It binds the test and scan results, requester, workspace, application, target, source pin, policy, job version and fresh candidate identity into the plan. A separate owner's approval binds that plan, account and one-hour expiry. Each effect rechecks the exact saved bytes and current authority. A changed candidate needs a new decision. The title scan says nothing about vulnerabilities in Worker code.
+
+The private event includes the reviewer account, whether it differs from the requester and invoking account, the executing adapter, the verification method and the release outcome. An account can invoke the adapter immediately upon approval. An account name alone cannot establish human involvement. The human and agent labels require a separate trusted host attestation for that review. Without one the origin remains unknown. An automatic policy decision covers only the permitted configuration.
+
+For the inspected [Guestbook source change](https://github.com/loftwah/app-composer-guestbook/pull/65), GitHub showed the same submitting and merging account, no logged reviews and [merge commit 16871d2](https://github.com/loftwah/app-composer-guestbook/commit/16871d2bdeddeccafb879a4028a97544ab809d2e). The recorded diff digest uses `git diff --binary 16871d2^ 16871d2 | shasum -a 256` in Guestbook. Account records do not establish authorship, protection at merge or independent code review. Another source revision gets no inherited review. This lab changes no source branch or Worker deployment.
+
+For urgent recovery, a human operator can request restoration of the previously verified settings through the same controls. Keep the reason with the exact plan, limit approval to that request and window, then compare both public pages and review the operation journal. There is no emergency bypass. For infrastructure or data changes, stop at the responsible operator. The [integration contracts](integrations.md) and [field guide](field-guide.md#8-change-management-and-servicenow) describe the separate Jenkins, Terraform, ServiceNow and Argo CD paths. No installed vendor workflow was qualified by this run.

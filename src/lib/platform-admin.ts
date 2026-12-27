@@ -32,6 +32,15 @@ import {
   type PolicyDecision,
 } from "./platform-contract.ts";
 
+import {
+  deliveryPlan,
+  checkCandidate,
+  reviewDigest,
+  type ReviewKind,
+  type ReleaseProgress,
+  sourceProvenance,
+} from "./platform-delivery.ts";
+
 const origin = "https://composer.loftwah.com";
 const id = z.string().regex(/^[a-z0-9-]{6,64}$/);
 const revision = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
@@ -117,7 +126,12 @@ type User = { id: string; role: number; name?: string | null };
 export type PlatformRuntime = ResourceRuntime & {
   DB?: D1Database;
   PLATFORM_PUBLIC_FETCH?: typeof fetch;
+  // Only a trusted host can attest who operated this specific session.
+  // Login through a shared account alone carries no human attestation.
+  PLATFORM_REVIEW_KIND?: (account: string, plan: string) => Promise<ReviewKind>;
 };
+const upgradeMessage =
+  "This plan predates release checks. Check any previous operation first, then ask the requester to revise the saved request. The same service and its history will be retained.";
 const conflict = () =>
   new StackError(
     "CONFLICT",
@@ -220,7 +234,38 @@ async function audit(
       actor,
       action,
       row.plan_digest,
-      row.plan_json,
+      JSON.stringify({
+        ...JSON.parse(row.plan_json),
+        audit: {
+          revision: row.revision,
+          status: row.status,
+          requester: row.actor_id,
+          reviewer: row.approval_actor,
+          grant: row.approval_digest,
+          expires: row.approval_expires,
+          actor,
+          reason: row.reason,
+          decision: JSON.parse(row.decision_json),
+          deployment:
+            action === "verified:existing-resource" ||
+            action === "needs-attention"
+              ? {
+                  executor: "existing-resource-adapter",
+                  invokedBy: actor,
+                  verifier: "public-html/1",
+                  reviewerSeparateFromInvoker: row.approval_actor
+                    ? row.approval_actor !== actor
+                    : null,
+                  reviewerSeparateFromRequester: row.approval_actor
+                    ? row.approval_actor !== row.actor_id
+                    : null,
+                }
+              : null,
+          sourceReview: sourceProvenance(
+            JSON.parse(row.plan_json).source.commit,
+          ),
+        },
+      }),
     )
     .run();
 }
@@ -241,21 +286,64 @@ async function requestView(db: D1Database, row: RequestRow, actor: User) {
   const unavailable =
     row.status === "complete" &&
     (!stack || stack.status !== "published" || !resources.length);
+  const decision = JSON.parse(row.decision_json);
+  const plan = JSON.parse(row.plan_json);
+  const progress = decision.progress as ReleaseProgress | undefined;
+  const matches =
+    progress &&
+    progress.plan === row.plan_digest &&
+    progress.candidate === plan.delivery?.candidate &&
+    (!progress.closed ||
+      (row.status === "complete" &&
+        !unavailable &&
+        progress.publication === stack?.publishedRevision &&
+        resources[0]?.configuration?.digest === plan.delivery?.artifact));
+  const approval = ["denied", "sent-back"].includes(row.status)
+    ? "rejected"
+    : !plan.delivery
+      ? "unknown"
+      : decision.outcome === "allowed"
+        ? "policy"
+        : row.approval_digest &&
+            row.approval_actor &&
+            row.approval_expires &&
+            row.approval_actor !== row.actor_id &&
+            row.approval_digest ===
+              (await reviewDigest(
+                row.plan_digest,
+                row.approval_actor,
+                row.approval_expires,
+                decision.reviewKind,
+              ))
+          ? (decision.reviewKind ?? "unknown")
+          : "unknown";
   return {
+    approval,
+    approvalExpires: row.approval_expires,
+    progress: matches ? progress : undefined,
     id: row.id,
     name: request.name,
-    status: unavailable ? "needs-attention" : row.status,
+    status:
+      unavailable || (progress && !matches) ? "needs-attention" : row.status,
     revision: row.revision,
-    decision: JSON.parse(row.decision_json) as PolicyDecision,
+    decision: {
+      outcome: decision.outcome,
+      reasons: decision.reasons,
+    } as PolicyDecision,
     request,
-    plan: JSON.parse(row.plan_json) as ReturnType<typeof platformPlan>,
+    plan: plan as ReturnType<typeof platformPlan>,
     planDigest: row.plan_digest,
     stackId: row.stack_id,
     url: stack?.status === "published" ? "/s/" + stack.slug : null,
     resources,
-    reason: unavailable
-      ? "The previously completed service is no longer published or its retained stack is missing. Inspect its ownership and history before changing anything."
-      : row.reason,
+    reason:
+      !plan.delivery && ["waiting", "running", "verifying"].includes(row.status)
+        ? upgradeMessage
+        : progress && !matches
+          ? "The release receipt no longer matches this publication. Check the current resource and plan before continuing."
+          : unavailable
+            ? "The previously completed service is no longer published or its retained stack is missing. Inspect its ownership and history before changing anything."
+            : row.reason,
     updatedAt: row.updated_at,
     actorIsRequester: row.actor_id === actor.id,
     resumable:
@@ -287,10 +375,22 @@ export async function platformSnapshot(
     .prepare("SELECT COUNT(*) AS n FROM creator_stacks WHERE workspace_id=?")
     .bind(workspace.id)
     .first<{ n: number }>();
+  const alert =
+    workspace.role === "owner"
+      ? await db
+          .prepare(
+            "SELECT request_id,created_at FROM creator_platform_events WHERE workspace_id=? AND action='alert:protected-controls' ORDER BY rowid DESC LIMIT 1",
+          )
+          .bind(workspace.id)
+          .first<{ request_id: string; created_at: string }>()
+      : null;
   const currentRole = await membership(db, workspace.id, user.id);
   requireCapability(currentRole, "read");
   return {
     ok: true as const,
+    ...(alert && currentRole === "owner"
+      ? { controlAlert: { id: alert.request_id, at: alert.created_at } }
+      : {}),
     workspace,
     profile,
     recipes,
@@ -316,6 +416,23 @@ async function configure(
       "Only a current workspace owner can establish standing policy.",
       403,
     );
+  const previous = await readPlatformProfile(db, command.workspace);
+  if (previous?.reviewRequired && !command.profile.reviewRequired) {
+    const own = await db
+      .prepare(
+        "SELECT * FROM creator_platform_requests WHERE workspace_id=? AND actor_id=? LIMIT 1",
+      )
+      .bind(command.workspace, user.id)
+      .first<RequestRow>();
+    if (own) {
+      await audit(db, own, user.id, "alert:protected-controls");
+      throw new StackError(
+        "FORBIDDEN",
+        "A requester cannot remove independent review from their workspace. Ask a separate workspace owner to review the policy.",
+        403,
+      );
+    }
+  }
   const json = JSON.stringify(command.profile);
   const emptyWorkspace =
     "NOT EXISTS(SELECT 1 FROM creator_stacks WHERE workspace_id=?)";
@@ -392,14 +509,25 @@ async function submit(
     return existing;
   }
   const profile = await readPlatformProfile(db, workspace);
-  const decision = evaluatePlatformRequest(
+  const requestId = crypto.randomUUID();
+  const plan = await deliveryPlan(
     command.request,
     profile,
-    await allocated(db, workspace),
+    target(runtime),
+    workspace,
+    user.id,
+    requestId,
+    crypto.randomUUID(),
   );
-  const plan = platformPlan(command.request, profile, target(runtime));
-  const digest = await platformDigest(plan),
-    requestId = crypto.randomUUID();
+  const decision = checkCandidate(
+    evaluatePlatformRequest(
+      command.request,
+      profile,
+      await allocated(db, workspace),
+    ),
+    plan,
+  );
+  const digest = await platformDigest(plan);
   const status = ["denied", "unsupported"].includes(decision.outcome)
     ? "denied"
     : "waiting";
@@ -473,12 +601,23 @@ async function revise(
       409,
     );
   const profile = await readPlatformProfile(db, command.workspace);
-  const decision = evaluatePlatformRequest(
+  const plan = await deliveryPlan(
     command.request,
     profile,
-    await allocated(db, command.workspace, row.id),
+    target(runtime),
+    command.workspace,
+    user.id,
+    row.id,
+    crypto.randomUUID(),
   );
-  const plan = platformPlan(command.request, profile, target(runtime));
+  const decision = checkCandidate(
+    evaluatePlatformRequest(
+      command.request,
+      profile,
+      await allocated(db, command.workspace, row.id),
+    ),
+    plan,
+  );
   const result = await db
     .prepare(
       `UPDATE creator_platform_requests SET request_json=?,plan_json=?,plan_digest=?,policy_revision=?,decision_json=?,status=?,approval_digest=NULL,approval_actor=NULL,approval_expires=NULL,reason=NULL,revision=revision+1,updated_at=CURRENT_TIMESTAMP
@@ -520,6 +659,7 @@ async function review(
   user: User,
   command: Extract<z.infer<typeof commands>, { action: "review" }>,
   now: number,
+  runtime: PlatformRuntime,
 ) {
   const row = await rowFor(db, command.workspace, command.id);
   if (
@@ -544,19 +684,51 @@ async function review(
     decision.outcome !== "requires-approval"
   )
     throw conflict();
+  if (command.decision === "accept") {
+    const candidate = JSON.parse(row.plan_json).delivery?.candidate;
+    if (!candidate) throw new StackError("CONFLICT", upgradeMessage, 409);
+    const expected = await deliveryPlan(
+      request,
+      profile,
+      target(runtime),
+      command.workspace,
+      row.actor_id,
+      row.id,
+      candidate,
+    );
+    if (
+      !expected.delivery.passed ||
+      JSON.stringify(expected) !== row.plan_json ||
+      (await platformDigest(expected)) !== row.plan_digest
+    )
+      throw new StackError(
+        "CONFLICT",
+        "The release inputs changed. Ask the requester to revise the plan before approving it.",
+        409,
+      );
+  }
+  const expires = now + 3600000;
+  const accepting = command.decision === "accept";
+  const reviewKind = accepting
+    ? ((await runtime.PLATFORM_REVIEW_KIND?.(user.id, row.plan_digest)) ??
+      "unknown")
+    : "unknown";
   const result = await db
     .prepare(
-      `UPDATE creator_platform_requests SET status=?,approval_digest=?,approval_actor=?,approval_expires=?,reason=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND revision=? AND status='waiting' AND policy_revision=(SELECT revision FROM creator_platform_profiles WHERE workspace_id=?) AND EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role='owner') RETURNING *`,
+      `UPDATE creator_platform_requests SET decision_json=?,status=?,approval_digest=?,approval_actor=?,approval_expires=?,reason=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND revision=? AND status='waiting' AND policy_revision=(SELECT revision FROM creator_platform_profiles WHERE workspace_id=?) AND EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role='owner') RETURNING *`,
     )
     .bind(
-      command.decision === "accept"
+      JSON.stringify({ ...decision, reviewKind }),
+      accepting
         ? "waiting"
         : command.decision === "deny"
           ? "denied"
           : "sent-back",
-      command.decision === "accept" ? row.plan_digest : null,
+      accepting
+        ? await reviewDigest(row.plan_digest, user.id, expires, reviewKind)
+        : null,
       user.id,
-      command.decision === "accept" ? now + 3600000 : null,
+      accepting ? expires : null,
       command.reason,
       row.id,
       command.workspace,
@@ -590,6 +762,18 @@ export async function runPlatformRequest(
     row.revision !== expectedRevision
   )
     throw conflict();
+  if (!JSON.parse(row.plan_json).delivery?.candidate) {
+    // Old operations can be observed, but must never silently inherit a grant.
+    const retired = await db
+      .prepare(
+        "UPDATE creator_platform_requests SET status='needs-attention',reason=?,lease_token=NULL,lease_until=NULL,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND revision=? AND (lease_until IS NULL OR lease_until<=?) RETURNING *",
+      )
+      .bind(upgradeMessage, row.id, workspace, expectedRevision, now)
+      .first<RequestRow>();
+    if (!retired) throw conflict();
+    await audit(db, retired, user.id, "legacy:replan");
+    return retired;
+  }
   if (!runner(runtime, workspace).available) return row;
   const token = crypto.randomUUID();
   const claimed = await db
@@ -609,6 +793,8 @@ export async function runPlatformRequest(
     .first<RequestRow>();
   if (!claimed) throw conflict();
   row = claimed;
+  const candidate = JSON.parse(row.plan_json).delivery?.candidate;
+  const progress: ReleaseProgress = { plan: row.plan_digest, candidate };
   const guard = async () => {
     requireCapability(await membership(db, workspace, user.id), "save");
     requireCapability(await membership(db, workspace, row.actor_id), "create");
@@ -620,8 +806,24 @@ export async function runPlatformRequest(
       throw conflict();
     const profile = await readPlatformProfile(db, workspace);
     const request = platformRequest.parse(JSON.parse(current.request_json));
-    const plan = platformPlan(request, profile, target(runtime));
+    const plan = await deliveryPlan(
+      request,
+      profile,
+      target(runtime),
+      workspace,
+      current.actor_id,
+      current.id,
+      candidate,
+    );
     if (
+      !candidate ||
+      !plan.delivery.passed ||
+      current.actor_id !== row.actor_id ||
+      current.approval_actor !== row.approval_actor ||
+      current.approval_digest !== row.approval_digest ||
+      current.approval_expires !== row.approval_expires ||
+      current.plan_json !== JSON.stringify(plan) ||
+      row.plan_json !== current.plan_json ||
       (await platformDigest(plan)) !== current.plan_digest ||
       current.plan_digest !== row.plan_digest ||
       current.policy_revision !== profile?.revision
@@ -634,9 +836,16 @@ export async function runPlatformRequest(
     );
     if (decision.outcome === "requires-approval") {
       if (
-        current.approval_digest !== current.plan_digest ||
-        (current.approval_expires ?? 0) <= Date.now() ||
         !current.approval_actor ||
+        !current.approval_expires ||
+        current.approval_digest !==
+          (await reviewDigest(
+            current.plan_digest,
+            current.approval_actor,
+            current.approval_expires,
+            JSON.parse(current.decision_json).reviewKind,
+          )) ||
+        (current.approval_expires ?? 0) <= Date.now() ||
         current.approval_actor === current.actor_id ||
         (await membership(db, workspace, current.approval_actor)) !== "owner"
       )
@@ -876,7 +1085,8 @@ export async function runPlatformRequest(
       )
       .bind(applied.stack.revision, "verifying", row.id, token)
       .run();
-    if (!["applied", "unchanged"].includes(applied.outcome))
+    progress.provider = applied.outcome;
+    if (applied.outcome !== "applied" && applied.outcome !== "unchanged")
       throw new StackError(
         "UNAVAILABLE",
         "The app operation is " +
@@ -908,6 +1118,12 @@ export async function runPlatformRequest(
       .run();
     await guard();
     const resources = await listStackResources(db, workspace, published.id);
+    progress.publication = published.publishedRevision ?? undefined;
+    if (
+      resources[0]?.configuration?.digest !==
+      JSON.parse(row.plan_json).delivery.artifact
+    )
+      throw conflict();
     const publicPath = resources[0]?.configuration?.path;
     if (!publicPath) throw Error("No confirmed public application path.");
     // Independent unauthenticated user-facing read, with no owner credential.
@@ -981,14 +1197,15 @@ export async function runPlatformRequest(
       if (oversized) throw failure("exceeded the response size limit");
       if (!markers.every((marker) => html.includes(marker)))
         throw failure("did not match the expected identity");
+      return platformDigest({ stage, path, html });
     }
-    await publicHTML("application", publicPath, [
+    progress.application = await publicHTML("application", publicPath, [
       'data-app="guestbook"',
       '<h1 id="collection-title">' + escape(published.name) + "</h1>",
       'rel="canonical" href="' + origin + publicPath + '"',
     ]);
     await guard();
-    await publicHTML("publication", "/s/" + published.slug, [
+    progress.page = await publicHTML("publication", "/s/" + published.slug, [
       "<title>" + escape(composerPageTitle(published.name)) + "</title>",
       'href="' + publicPath + '"',
       'data-outcome-publication="' + published.publishedRevision + '"',
@@ -996,9 +1213,20 @@ export async function runPlatformRequest(
     await guard();
     const result = await db
       .prepare(
-        "UPDATE creator_platform_requests SET status='complete',reason=NULL,lease_token=NULL,lease_until=NULL,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND lease_token=? RETURNING *",
+        "UPDATE creator_platform_requests SET decision_json=?,status='complete',reason=NULL,lease_token=NULL,lease_until=NULL,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND lease_token=? AND status='verifying' AND plan_digest=? AND plan_json=? AND revision=? RETURNING *",
       )
-      .bind(row.id, workspace, token)
+      .bind(
+        JSON.stringify({
+          ...JSON.parse(row.decision_json),
+          progress: { ...progress, closed: true },
+        }),
+        row.id,
+        workspace,
+        token,
+        row.plan_digest,
+        row.plan_json,
+        row.revision,
+      )
       .first<RequestRow>();
     if (!result) throw conflict();
     await audit(db, result, user.id, "verified:existing-resource");
@@ -1014,9 +1242,16 @@ export async function runPlatformRequest(
         : "The operation needs attention. Inspect its retained resource journal and public verification before resuming.";
     await db
       .prepare(
-        "UPDATE creator_platform_requests SET status='needs-attention',reason=?,expected_stack_revision=?,lease_token=NULL,lease_until=NULL,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND lease_token=?",
+        "UPDATE creator_platform_requests SET decision_json=?,status='needs-attention',reason=?,expected_stack_revision=?,lease_token=NULL,lease_until=NULL,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND lease_token=?",
       )
-      .bind(reason, stack?.revision ?? null, row.id, workspace, token)
+      .bind(
+        JSON.stringify({ ...JSON.parse(row.decision_json), progress }),
+        reason,
+        stack?.revision ?? null,
+        row.id,
+        workspace,
+        token,
+      )
       .run();
     const result = await rowFor(db, workspace, row.id);
     await audit(db, result, user.id, "needs-attention");
@@ -1290,7 +1525,30 @@ async function handlePlatform(
     }
     if (ctx.request.method !== "POST")
       return fail("INVALID", "Choose a supported platform action.");
-    const command = commands.parse(ctx.input);
+    const parsed = commands.safeParse(ctx.input);
+    if (!parsed.success) {
+      // Do not retain rejected client payloads. Alert only on attempts by
+      // current writers against a request in their authorised workspace.
+      const attempted = z.object({ workspace: id, id }).safeParse(ctx.input);
+      if (
+        attempted.success &&
+        parsed.error.issues.some((issue) => issue.code === "unrecognized_keys")
+      ) {
+        const scope = attempted.data;
+        requireCapability(
+          await membership(db, scope.workspace, ctx.user.id),
+          "save",
+        );
+        await audit(
+          db,
+          await rowFor(db, scope.workspace, scope.id),
+          ctx.user.id,
+          "alert:protected-controls",
+        );
+      }
+      throw parsed.error;
+    }
+    const command = parsed.data;
     await resolveWorkspace(db, ctx.user, command.workspace);
     let row: RequestRow | undefined;
     if (command.action === "configure")
@@ -1300,7 +1558,7 @@ async function handlePlatform(
     if (command.action === "revise" || command.action === "update")
       row = await revise(db, ctx.user, command, runtime);
     if (command.action === "review")
-      row = await review(db, ctx.user, command, Date.now());
+      row = await review(db, ctx.user, command, Date.now(), runtime);
     if (command.action === "reconcile")
       await reconcilePlatformRequest(
         db,

@@ -394,6 +394,18 @@ const integrations = [
         work proceed. A real exception gets a consequential decision.
       </p>
       <PolicyExplorer />
+      <h3 id="guestbook-receipt">Did the release reach both pages?</h3>
+      <p>
+        Open a Guestbook request in <a href="/_emdash/admin/plugins/composer-stacks/platform">Internal platform</a>
+        {" "}and expand <strong>Release details</strong>. The app can accept a new title
+        while the team page still shows the previous one. In that case the request stays
+        open. Check the saved operation before retrying.
+      </p>
+      <p>
+        Try the <a href={`${repository}/blob/main/docs/platform/demo.md#replay-a-release-decision`}>local two-team exercise</a>
+        {" "}to see a stale page, recover the release and restore the original title.
+        It uses fictional teams and the pinned Guestbook application.
+      </p>
       <div class="reading-split">
         <div>
           <h3>Approve a candidate, then recheck it.</h3>

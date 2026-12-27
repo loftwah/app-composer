@@ -11,6 +11,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { composerPageTitle } from '../src/lib/site-share-artwork.mjs';
 import { managePlatform } from '../src/lib/platform-admin.ts';
 import { workspaceForUser, publicStack } from '../src/lib/stacks.mjs';
 import { resourceConnection } from '../src/lib/resource-client.ts';
@@ -87,7 +88,7 @@ function sqliteD1(path) {
   return { sqlite, db };
 }
 
-export async function runPlatformDemo({ serve = false, compare = false, onReady } = {}) {
+export async function runPlatformDemo({ serve = false, compare = false, policy = false, onReady } = {}) {
   assert.equal(git('rev-parse', 'HEAD'), pin, 'Select the exact reviewed Guestbook source.');
   assert.equal(git('status', '--porcelain', '--untracked-files=no'), '', 'Preserve and separately review Guestbook changes before running.');
   assert.match(pin, /^[a-f0-9]{40}$/, 'The selected composition requires an exact Guestbook source pin.');
@@ -122,7 +123,7 @@ export async function runPlatformDemo({ serve = false, compare = false, onReady 
     await writeFile(rendererFile, `import React from ${JSON.stringify(pathToFileURL(requireExisting.resolve('react')).href)};\n` + compiled);
     const { StackView } = await import(pathToFileURL(rendererFile).href);
     report.rendererSourceHash = hash(source);
-    report.authoredSourceHashes = Object.fromEntries(await Promise.all(['src/lib/platform-admin.ts', 'src/lib/platform-contract.ts', 'src/lib/platform-guard.ts', 'src/lib/stack-resources.ts', 'src/lib/resource-client.ts', 'scripts/platform-demo.mjs'].map(async path => [path, hash(await readFile(join(workspace, path)))])));
+    report.authoredSourceHashes = Object.fromEntries(await Promise.all(['src/lib/platform-admin.ts', 'src/lib/platform-contract.ts', 'src/lib/platform-delivery.ts', 'scripts/platform-policy-proof.mjs', 'src/lib/platform-guard.ts', 'src/lib/stack-resources.ts', 'src/lib/resource-client.ts', 'scripts/platform-demo.mjs'].map(async path => [path, hash(await readFile(join(workspace, path)))])));
     globalThis.BUILD_SHA = pin;
     globalThis.MANIFEST = JSON.parse(await readFile(join(guestbook, 'app.manifest.json'), 'utf8'));
     const entrySource = await readFile(join(guestbook, 'src/worker.ts'), 'utf8');
@@ -153,7 +154,7 @@ export async function runPlatformDemo({ serve = false, compare = false, onReady 
         let response;
         if (url.pathname.startsWith('/s/')) {
           const stack = await publicStack(cms.db, url.pathname.slice(3));
-          response = stack ? new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:24px auto;padding:0 20px;max-width:1100px;background:#17201b;color:#f4f0e7;font:17px/1.55 system-ui}a{color:inherit}'+stackCSS+'</style><title>' + escaped(stack.document.name) + ' · App Composer</title><p>Local fictional programme: actual StackView SSR; admission and Astro wrapper are simulated.</p>' + renderToStaticMarkup(React.createElement(StackView, { document: stack.document, link: true, titleAs: 'h1', outcomes: { slug: stack.slug, publication: stack.revision, key: 'local-fixture' } })), { headers: { 'Content-Type': 'text/html; charset=utf-8' } }) : new Response(null, { status: 404 });
+          response = stack ? new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:24px auto;padding:0 20px;max-width:1100px;background:#17201b;color:#f4f0e7;font:17px/1.55 system-ui}a{color:inherit}'+stackCSS+'</style><title>' + escaped(composerPageTitle(stack.document.name)) + '</title><p>Local fictional programme: actual StackView SSR; admission and Astro wrapper are simulated.</p>' + renderToStaticMarkup(React.createElement(StackView, { document: stack.document, link: true, titleAs: 'h1', outcomes: { slug: stack.slug, publication: stack.revision, key: 'local-fixture' } })), { headers: { 'Content-Type': 'text/html; charset=utf-8' } }) : new Response(null, { status: 404 });
         } else if (url.pathname.startsWith('/brand/')) response = await asset(new Request(url), workspace);
         else response = await worker.fetch(new Request(url, { method, headers, ...(body ? { body } : {}) }), env, { waitUntil() {} });
         const command = body ? JSON.parse(body) : null;
@@ -268,6 +269,15 @@ export async function runPlatformDemo({ serve = false, compare = false, onReady 
       assert.deepEqual(cms.sqlite.prepare('PRAGMA foreign_key_check').all(), []);
       assert.deepEqual(app.sqlite.prepare('PRAGMA foreign_key_check').all(), []);
     }
+    if (policy) {
+      const { proveDelivery } = await import('./platform-policy-proof.mjs');
+      report.delivery = await proveDelivery({ cms, app, call, runtime, workspace: teams[0].id,
+        owner: actors[0], initial: refused.requests[0], requested, profile, forward,
+        media: '/guestbook/r/' + resourceA + '/media/' + item });
+      report.services[0].localApp = localOrigin + report.delivery.snapshot.requests.find(row => row.id === created[0].id).resources[0].configuration.path;
+      assert.deepEqual(cms.sqlite.prepare('PRAGMA foreign_key_check').all(), []);
+      assert.deepEqual(app.sqlite.prepare('PRAGMA foreign_key_check').all(), []);
+    }
     if (onReady) await onReady(report);
     if (serve) {
       process.stdout.write(JSON.stringify({ ...report, phase: 'serving-local-fixture', ownedTemporaryRootRemoved: false }, null, 2) + '\n');
@@ -291,6 +301,6 @@ export async function runPlatformDemo({ serve = false, compare = false, onReady 
   return report;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  assert.ok(process.argv.slice(2).every(value => ['--serve', '--compare'].includes(value)), 'Usage: node --experimental-transform-types scripts/platform-demo.mjs [--serve] [--compare]');
-  process.stdout.write(JSON.stringify(await runPlatformDemo({ serve: process.argv.includes('--serve'), compare: process.argv.includes('--compare') }), null, 2) + '\n');
+  assert.ok(process.argv.slice(2).every(value => ['--serve', '--compare', '--policy'].includes(value)), 'Usage: node scripts/platform-demo.mjs [--serve] [--compare] [--policy]');
+  process.stdout.write(JSON.stringify(await runPlatformDemo({ serve: process.argv.includes('--serve'), compare: process.argv.includes('--compare'), policy: process.argv.includes('--policy') }), null, 2) + '\n');
 }
