@@ -4,6 +4,7 @@
 // Reviewed 2026-12-26. This is not a deployment engine and grants no authority;
 // it is the ordered work an authorised agent must actually perform, written for
 // someone who does not know what a D1 database or a service binding is.
+import { recipeAdvice } from "./cloudflare-recipe.mjs";
 export const recipeReviewed = "2026-12-26";
 import linkarooieStandalone from "../../config/linkarooie-standalone.json" with { type: "json" };
 
@@ -285,6 +286,7 @@ export function recipeText(spec) {
   const steps = buildRecipe(spec);
   if (!steps.length) return "";
   return (
+    recipeAdvice(spec.preset) + "\n\n" +
     "Build and deployment plan for the selected apps:\n" +
     steps
       .map((step, index) => `${index + 1}. [${step.actor}] ${step.title}. ${step.detail}`)

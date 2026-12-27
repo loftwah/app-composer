@@ -1,3 +1,4 @@
+import CloudflareRecipe from "../components/CloudflareRecipe";
 import "../styles/loading.css";
 import { withFinder } from "./admin-finder";
 import {
@@ -145,6 +146,7 @@ function Overview({ report }: { report: AnalyticsOverview }) {
           </dd>
         </div>
       </dl>
+      <details className="pa-panel"><summary>Cloudflare costs and shared allowances</summary><CloudflareRecipe privateView /></details>
       <section aria-labelledby="pa-projects">
         <div className="pa-section-head">
           <h2 id="pa-projects">Projects</h2>

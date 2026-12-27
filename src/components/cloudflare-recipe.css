@@ -1,0 +1,71 @@
+.cf-recipe {
+  margin: 2rem 0;
+  min-width: 0;
+  max-width: 50rem;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: inherit;
+}
+.cf-recipe h2 {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  line-height: 1.2;
+  font-weight: 700;
+}
+.cf-recipe h3,
+.cf-recipe label,
+.cf-recipe summary {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.cf-recipe p {
+  margin: 0.7rem 0 1rem;
+  max-width: 70ch;
+}
+.cf-recipe article,
+.cf-recipe details {
+  padding: 1rem 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+.cf-recipe summary,
+.cf-recipe button {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.cf-recipe a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cf-recipe :is(input, select, textarea, button) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  margin: 0.45rem 0;
+  display: block;
+  font: inherit;
+  font-size: 1rem;
+  background: transparent;
+  color: inherit;
+}
+.cf-recipe option {
+  background: Canvas;
+  color: CanvasText;
+}
+.cf-recipe button {
+  width: auto;
+  font-weight: bold;
+}
+.cf-recipe .cf-estimate {
+  border-inline-start: 4px solid #ec682c;
+  padding-inline-start: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.cf-volume {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+}
