@@ -24,7 +24,13 @@ try {
       };
     }
   });
-  await p.goto(host);
+  let allowLogo;
+  const logoReady = new Promise(resolve => { allowLogo = resolve; });
+  await p.route('**/spin-brand/loftwahfm.webp', async route => {
+    await logoReady;
+    await route.continue();
+  }, { times: 1 });
+  await p.goto(host, { waitUntil: 'domcontentloaded' });
   await p.locator('[data-pad]:visible').first().waitFor();
   await p.evaluate(() => document.fonts.ready);
   for (const [width, columns] of [
@@ -54,6 +60,10 @@ try {
   await board.locator('[data-bank-step="1"]').click();
   assert.equal(await quickPad.getAttribute('aria-label'), 'Play Crowd roar');
   const height = await p.locator('[data-console]').evaluate((el) => el.offsetHeight);
+  const position = await quickPad.evaluate(n => n.offsetTop);
+  allowLogo();
+  await board.locator('[data-drum-logo]').evaluate(img => img.decode());
+  assert.equal(await quickPad.evaluate(n => n.offsetTop),position,'Logo loading moved the pads');
   await quickPad.hover();
   await p.mouse.down();
   await p.waitForFunction(() => window.played.length === 1);

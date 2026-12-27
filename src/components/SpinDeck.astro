@@ -144,7 +144,8 @@ const defaultPads = [...library.Reacts, ...library['Boom Bap'].slice(0,8)];
   :is(.keys,.pads) button {touch-action:none;user-select:none}
   .machine-name {display:flex;align-items:center;gap:9px}
   [data-kit] .machine-name {font:800 14px/1.1 system-ui;letter-spacing:.06em;text-transform:uppercase}
-  .machine-name img {width:126px;height:auto}
+  /* WebKit otherwise reserves a square until the lazy logo arrives. */
+  .machine-name img {width:126px;height:33px;object-fit:contain}
   .console[data-kit],.deck[data-kit] {
     color:#f5f6fb;border:1px solid #70747d;border-radius:20px;
     background:linear-gradient(125deg,#35373d 0,#1e2026 43%,#141519);
@@ -214,7 +215,7 @@ const defaultPads = [...library.Reacts, ...library['Boom Bap'].slice(0,8)];
     .deck[data-kit] details {order:9}
     .deck[data-kit],.console[data-kit] {padding:10px;max-width:540px;margin-inline:auto}
     [data-kit] .machine-name {font-size:11px;letter-spacing:0;gap:6px}
-    [data-kit] .machine-name img {width:92px}
+    [data-kit] .machine-name img {width:92px;height:24px}
     [data-kit] :is(.keys,.pads) {padding:6px;gap:8px}
     [data-kit] :is(.keys,.pads) strong {font-size:clamp(10px,3vw,14px)}
     [data-kit] :is(.keys,.pads) kbd {font-size:12px}
@@ -225,7 +226,7 @@ const defaultPads = [...library.Reacts, ...library['Boom Bap'].slice(0,8)];
   }
   @media(max-width:420px) {
     [data-kit] .machine-name {font-size:0;gap:0}
-    [data-kit] .machine-name img {width:84px}
+    [data-kit] .machine-name img {width:84px;height:22px}
     .console[data-console] [data-open-deck] :global(svg) {display:none}
   }
 
