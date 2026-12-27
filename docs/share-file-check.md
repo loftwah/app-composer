@@ -42,3 +42,5 @@ Open [Release files](https://maestro.loftwah.com/share/library/coverage) and cho
 The browser reads the report locally and checks its hashes against the current owner release list. An older report can still identify a file. Its saved links and visibility are ignored. Hidden-only matches have no release links. If a scan was unavailable, repeat it when the checkout is accessible. A missing match says nothing about unscanned originals.
 
 After a verified Composer deployment, the releasing checkout keeps a private copy of the release list at `.release/share/<commit>.json`. You can supply that file instead of downloading the same revision. Keep it out of the public tree.
+
+Choose **Removed from source** in **Match** to check paths missing since an earlier scan. Open **Check for matching files** to find the same bytes under another name in the same project. The list includes paths still missing from older comparisons. A missing path does not tell you whether a public copy was withdrawn. Use **Hidden from gallery** to check the current Share listing separately.

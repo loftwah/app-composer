@@ -6,6 +6,7 @@ type Project = {
   source: string;
   status: string;
   entries: Entry[];
+  removed?: Entry[];
 };
 type Report = { format: string; release: string; projects: Project[] };
 const revision = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
@@ -43,6 +44,7 @@ export function compareInventory(
     unavailable: string[] = [];
   const copies = new Map<string, number>();
   const files = [];
+  const removed = [];
   let total = 0;
   for (const p of report.projects) {
     if (
@@ -61,12 +63,14 @@ export function compareInventory(
       typeof p.source !== "string" ||
       !revision.test(p.source) ||
       !Array.isArray(p.entries) ||
-      (total += p.entries.length) > 50000
+      (p.removed !== undefined && !Array.isArray(p.removed)) ||
+      (total += p.entries.length + (p.removed?.length ?? 0)) > 50000
     )
       invalid();
     projects.set(p.project, p.source);
     const seen = new Set<string>();
-    for (const entry of p.entries) {
+    const currentPaths = new Map<string, string[]>();
+    function validate(entry: Entry) {
       if (
         typeof entry?.path !== "string" ||
         !entry.path.startsWith("/") ||
@@ -77,8 +81,14 @@ export function compareInventory(
         !/^[a-f0-9]{64}$/.test(entry.sha)
       )
         invalid();
+      seen.add(entry.path);
+    }
+    for (const entry of p.entries) {
+      validate(entry);
       const { path, sha } = entry;
-      seen.add(path);
+      const paths = currentPaths.get(sha) ?? [];
+      paths.push(path);
+      currentPaths.set(sha, paths);
       copies.set(sha, (copies.get(sha) ?? 0) + 1);
       const matches = visible.get(sha) ?? [];
       const state = matches.some((m) => m.state === "listed")
@@ -101,8 +111,20 @@ export function compareInventory(
         ),
       });
     }
+    // Only compare local identities in the same scanned project. Never
+    // restore a former release link or add old paths to current copy counts.
+    for (const entry of p.removed ?? []) {
+      validate(entry);
+      removed.push({
+        project: p.project,
+        path: entry.path,
+        sha: entry.sha,
+        currentPaths: currentPaths.get(entry.sha) ?? [],
+      });
+    }
   }
   return {
+    removed,
     projects,
     unavailable,
     files,

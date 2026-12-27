@@ -28,7 +28,7 @@ const count = root.querySelector<HTMLElement>("#comparison-count")!;
 const list = root.querySelector<HTMLElement>("#comparison-files")!;
 const more = root.querySelector<HTMLButtonElement>("#comparison-more")!;
 const clear = root.querySelector<HTMLButtonElement>("#comparison-clear")!;
-const labels:Record<string,string> = {listed:"In Share",changed:"Digest changed",unlisted:"Outside Share",withdrawn:"Hidden from gallery",unmatched:"No match",duplicates:"Identical files",description:"Missing description"};
+const labels:Record<string,string> = {removed:"Removed from source",listed:"In Share",changed:"Digest changed",unlisted:"Outside Share",withdrawn:"Hidden from gallery",unmatched:"No match",duplicates:"Identical files",description:"Missing description"};
 let data:ReturnType<typeof compareInventory>|undefined;
 let limit = 12;
 const node = (tag:string,text:string) => {
@@ -52,7 +52,34 @@ function render(){
     for(const key of keys)totals.set(key,(totals.get(key)??0)+1);
     if(!filter.value||keys.includes(filter.value))matches.push(f);
   }
-  for(const option of filter.options)option.textContent=(labels[option.value]??"All files")+" ("+(option.value?(totals.get(option.value)??0):scope)+")";
+  const history=data.removed.filter(f=>
+    (!project.value||project.value===f.project)&&
+    (!q||f.path.toLowerCase().includes(q)||f.sha.includes(q))
+  );
+  totals.set("removed",history.length);
+  for(const option of filter.options)option.textContent=(labels[option.value]??"All current files")+" ("+(option.value?(totals.get(option.value)??0):scope)+")";
+  if(filter.value==="removed"){
+    count.textContent=history.length
+      ? "Showing "+Math.min(limit,history.length)+" of "+history.length+(history.length===1?" earlier path":" earlier paths")+" missing from the scanned source. A file may still be public."
+      : "No removed paths match. Use a report made with an earlier scan to compare changes.";
+    list.replaceChildren();
+    for(const f of history.slice(0,limit)){
+      const card=document.createElement("article");
+      card.append(node("strong","Removed from source · "+f.project),node("p",f.path));
+      const detail=document.createElement("details");
+      detail.append(node("summary","Check for matching files"),node("p","Scanned revision "+data.projects.get(f.project)),node("code",f.sha));
+      if(!f.currentPaths.length)detail.append(node("p","No identical file in this project’s scan."));
+      else {
+        detail.append(node("p","Same bytes in this project"));
+        for(const path of f.currentPaths.slice(0,5))detail.append(node("p",path));
+        if(f.currentPaths.length>5)detail.append(node("p","Search all current files by digest for the other copies."));
+      }
+      card.append(detail);
+      list.append(card);
+    }
+    more.hidden=history.length<=limit;
+    return;
+  }
   count.textContent=matches.length ? "Showing "+Math.min(limit,matches.length)+" of "+matches.length+" files." : "No files match these filters.";
   list.replaceChildren();
   for(const f of matches.slice(0,limit)){
@@ -111,10 +138,11 @@ picker.onchange=async()=>{
     data=next;
     project.add(new Option("All scanned projects",""));
     for(const name of data.projects.keys())project.add(new Option(name,name));
-    filter.add(new Option("All files",""));
+    filter.add(new Option("All current files",""));
     for(const [key,label] of Object.entries(labels))filter.add(new Option(label,key));
     status.textContent=(data.stale?"This report is from another release. Matches use this page’s release. ":"")+
-      data.files.length+" source files across "+data.projects.size+" projects. "+
+      data.files.length+(data.files.length===1?" source file across ":" source files across ")+data.projects.size+(data.projects.size===1?" project. ":" projects. ")+
+      (data.removed.length?data.removed.length+(data.removed.length===1?" earlier path":" earlier paths")+" missing. Choose Removed from source to check them. ":"")+
       (data.unavailable.length?"Couldn’t check "+data.unavailable.join(", ")+". ":"")+
       "Matching bytes don’t grant reuse rights.";
     results.hidden=false;

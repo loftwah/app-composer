@@ -78,3 +78,44 @@ test("reject ambiguous or incomplete reports", () => {
     );
   }
 });
+test("removed paths find local copies without reviving old credits, links or missing checkouts", () => {
+  const removed = [{ ...entry, path: "/earlier.jpg" }];
+  const data = {
+    ...report,
+    projects: [
+      { ...project, removed },
+      {
+        project: "offline",
+        status: "inaccessible",
+        lastSeen: { ...project, removed },
+      },
+      { ...project, project: "other", entries: [], removed },
+    ],
+  };
+  const result = compareInventory(data, { revision, rows: [row] });
+  assert.equal(result.files.length, 1);
+  assert.equal(result.copies.get(sha), 1);
+  assert.deepEqual(result.removed, [
+    {
+      project: project.project,
+      path: "/earlier.jpg",
+      sha,
+      currentPaths: ["/local.jpg"],
+    },
+    { project: "other", path: "/earlier.jpg", sha, currentPaths: [] },
+  ]);
+  for (const invalid of [
+    null,
+    {},
+    [entry],
+    [...removed, ...removed],
+    [{ path: "/x", sha: "broken" }],
+  ]) {
+    assert.throws(() =>
+      compareInventory(
+        { ...report, projects: [{ ...project, removed: invalid }] },
+        { revision, rows: [] },
+      ),
+    );
+  }
+});
