@@ -241,9 +241,13 @@ async function startSite(run, root, data) {
     stdio: ["ignore", "ignore", "pipe", "ipc"],
   });
   child.stderr.on("data", (chunk) => process.stderr.write(chunk));
-  const { port } = (
-    await once(child, "message", { signal: AbortSignal.timeout(45000) })
-  )[0];
+  const signal = AbortSignal.timeout(45000);
+  const [{ port }] = await Promise.race([
+    once(child, "message", { signal }),
+    once(child, "exit", { signal }).then(([code]) => {
+      throw new Error("Publisher stopped before reporting its port (" + code + ")");
+    }),
+  ]);
   const origin = "http://localhost:" + port;
   return { origin, child };
 }
