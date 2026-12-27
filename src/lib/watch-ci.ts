@@ -147,7 +147,7 @@ function selectAssertion(raw: string) {
     const match = pattern.exec(line);
     if (match) return match[1];
   }
-  return "No recognised assertion in the selected step.";
+  return "No recognised assertion in the available log.";
 }
 
 export async function pollWatchCi(

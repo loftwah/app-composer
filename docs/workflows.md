@@ -228,3 +228,49 @@ RSS subscriptions use the reader's own schedule. Rendering a card uses the
 existing Worker and bundled font. These operations use no model calls or
 email service. Hosting and request limits still apply. An organiser click
 does not establish that someone applied.
+
+## Check a public GitHub job from this computer
+
+Choose one public repository, branch, workflow filename and required job.
+Use the spelling on GitHub. The following example checks the formatting job
+in Rustlings. Run it in a prepared Composer checkout with Node 26.
+
+```sh
+node scripts/watch-ci.mjs desk rust-lang/rustlings main rust.yml fmt
+```
+
+Type `run` for the first check. The desk checks again every five minutes
+while open. Type `pause`, close the desk with `quit`, then reopen it and
+type `inspect`. The watch stays paused across restarts. Use `resume` to
+enable the next check. Only one desk needs to be open. Missed intervals
+are skipped. A check older than ten minutes is flagged.
+
+For a single JSON response replace `desk` with `run`, `inspect`, `pause` or
+`resume`. For an existing local agent, use the same command with `mcp`.
+The stdio tool `watch_ci` takes one action from that list. The launch
+arguments fix its scope. Ask the agent to inspect the latest inbox entry,
+state who was affected and suggest a test that could disprove its diagnosis.
+Confirm the run and revision before deciding whether to change anything.
+
+The reader checks the branch tip twice and requires a matching push run
+and exactly one named job. A normal pass takes four public requests.
+Missing jobs, incomplete pages, inaccessible data and a changed head
+leave the result unconfirmed. A failure stays on hold until a passing
+descendant is verified. Repeating the same failure cannot add another
+copy of the same investigation. After a rate limit the desk waits at
+least five minutes and honours a later reset.
+
+By default a failed job stays on hold without a log read. To allow a log
+read with an existing GitHub CLI login, append `--gh-logs` at launch.
+Only use this on a repository you can inspect. The reader examines up
+to the first 8 KiB of the failed job log. Only a recognised Fern and Moss
+assertion can enter the inbox. Other logs produce a metadata-only request.
+This reader cannot attribute a matching line to a particular step.
+
+The local SQLite file `~/.composer/watch-ci/local.sqlite` keeps each
+watch, its last 200 checks and the inbox used to prevent repeats. Inspect
+returns the most recent twelve of each. Keep that file private. An inbox
+entry records a request for review. The reader spends no model tokens,
+sends no messages, and has no hosted timer, release controls or connection
+to EmDash workspaces. The [Academy exercise](https://github.com/loftwah/depot-educator-lab/tree/efac0d63d93ec37edf8488b09cbe6aca2d274370/examples/linkarooie-academy/on-call)
+lets you practise the decision with a recorded failure.
