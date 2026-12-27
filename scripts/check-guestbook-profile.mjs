@@ -35,6 +35,24 @@ for (const [engine, width, colorScheme] of [[chromium, 1440, "light"], [webkit, 
     assert.deepEqual(unreadable, []);
     await bench.getByRole("button", { name: "See how it works" }).click();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (width <= 800) {
+      const crossings = await bench.evaluate(node => {
+        const wire = node.querySelector('[data-wire="0"]');
+        const svg = wire.ownerSVGElement.getBoundingClientRect();
+        const obstacles = [...node.querySelectorAll(".bench-review, .bench-destination .bench-app-name, .bench-collection-title, .bench-app-intro")]
+          .map(el => el.getBoundingClientRect());
+        const length = wire.getTotalLength();
+        if (!length) return ["missing wire"];
+        for (let i = 0; i <= length; i += 2) {
+          const point = wire.getPointAtLength(i);
+          const x = point.x + svg.left, y = point.y + svg.top;
+          if (obstacles.some(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom))
+            return [x, y];
+        }
+        return [];
+      });
+      assert.deepEqual(crossings, []);
+    }
     if (process.env.CAPTURE_DIR) await page.screenshot({ path: process.env.CAPTURE_DIR + "/profile-" + width + ".png", fullPage: true });
     const button = name => bench.getByRole("button", {name,exact:true});
     await button("Save demo version").click();

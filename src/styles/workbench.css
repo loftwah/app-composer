@@ -416,6 +416,9 @@
 .bench-studies {
   margin-top: 18px;
 }
+.bench-study-inline .bench-route-spacer {
+  height: 32px;
+}
 .bench-study-inline .bench-apparatus {
   grid-template-columns: 1fr;
   max-width: 700px;
