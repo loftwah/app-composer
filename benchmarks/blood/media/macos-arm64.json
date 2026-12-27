@@ -1,0 +1,1027 @@
+{
+  "os": "26.6.2",
+  "architecture": "arm64",
+  "missing": [],
+  "versions": {
+    "bfd": {
+      "version": [
+        "bfd 0.1.5"
+      ],
+      "binarySha256": "00f70d1707f4bbf34a7ee80fe0b8a3587bc1cb733223b87884521c711ce976f7"
+    },
+    "fd": {
+      "version": [
+        "fd 10.5.2"
+      ],
+      "binarySha256": "e913dd665759feeb4572896c87b8052e6d55989e35a412c1dd9ce60e1e0e5791"
+    },
+    "bgrep": {
+      "version": [
+        "bgrep 0.1.9"
+      ],
+      "binarySha256": "5b760d5ac4cc73aa8d176ab85e5c82a8a570cecf48782b3d5857e17a8462e878"
+    },
+    "rg": {
+      "version": [
+        "ripgrep 15.2.0",
+        "",
+        "features:+pcre2",
+        "simd(compile):+NEON",
+        "simd(runtime):+NEON",
+        "",
+        "PCRE2 10.45 is available (JIT is available)"
+      ],
+      "binarySha256": "bd9f4c328a191f387c84f5d867a0a3e539560002489a0a97d3fc16de8190bd67"
+    },
+    "bjq": {
+      "version": [
+        "bjq 0.1.2"
+      ],
+      "binarySha256": "55b3b334f03fd4f7abcb6df3cec2f4d7cdf39445a139f6e54161d3e1ac604bb2"
+    },
+    "jq": {
+      "version": [
+        "jq-1.7.1-apple"
+      ],
+      "binarySha256": "b16bc93b2f3c69ce3134f20b796bb72aa3410b10166566ac2ca1bee5e4153ed5"
+    },
+    "bawk": {
+      "version": [
+        "bawk 0.2.0"
+      ],
+      "binarySha256": "7a8004541c527204c0cb601259e92bb6f630e42058c4fbdaa2f9d31ee158216d"
+    },
+    "awk": {
+      "version": [
+        "awk version 20200816"
+      ],
+      "binarySha256": "74eca1b2aa59d4af94ad0ba8294ddb544f7db9f1a68d4b0ade2a70ea6c533940"
+    },
+    "bdu": {
+      "version": [
+        "bdu 0.1.3"
+      ],
+      "binarySha256": "a67a4bb58fdf96cf17c5c3e2f867f8ca0d756c063696b6a220d9ecb32db02b04"
+    },
+    "du": {
+      "version": "26.6.2",
+      "binarySha256": "6f1228dd2faee7aac7342ee15f770b8d87ce602be347c477fb7e35f86c6ed14f"
+    }
+  },
+  "cases": {
+    "rg-failed": {
+      "argv": [
+        "rg",
+        "-F",
+        "\"status\":\"failed\"",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 8.673,
+        "toolWallS": 0.0,
+        "rssBytes": 5586944
+      },
+      "first": {
+        "elapsedMs": 8.141,
+        "toolWallS": 0.0,
+        "rssBytes": 5505024
+      },
+      "warm": [
+        {
+          "elapsedMs": 9.887,
+          "toolWallS": 0.0,
+          "rssBytes": 5570560
+        },
+        {
+          "elapsedMs": 9.68,
+          "toolWallS": 0.0,
+          "rssBytes": 5521408
+        },
+        {
+          "elapsedMs": 8.793,
+          "toolWallS": 0.0,
+          "rssBytes": 5636096
+        },
+        {
+          "elapsedMs": 8.576,
+          "toolWallS": 0.0,
+          "rssBytes": 5554176
+        },
+        {
+          "elapsedMs": 26.608,
+          "toolWallS": 0.01,
+          "rssBytes": 5570560
+        },
+        {
+          "elapsedMs": 13.601,
+          "toolWallS": 0.01,
+          "rssBytes": 5570560
+        },
+        {
+          "elapsedMs": 16.061,
+          "toolWallS": 0.01,
+          "rssBytes": 5619712
+        }
+      ],
+      "warmMedianMs": 9.887,
+      "warmSpreadMs": [
+        8.576,
+        26.608
+      ]
+    },
+    "rg-empty": {
+      "argv": [
+        "rg",
+        "-F",
+        "\"status\":\"absent\"",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 1,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 8.247,
+        "toolWallS": 0.0,
+        "rssBytes": 5505024
+      }
+    },
+    "rg-literal-malformed": {
+      "argv": [
+        "rg",
+        "-F",
+        "\"status\":\"failed\"",
+        "malformed.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 8.989,
+        "toolWallS": 0.0,
+        "rssBytes": 5488640
+      }
+    },
+    "bgrep-failed": {
+      "argv": [
+        "bgrep",
+        "-F",
+        "\"status\":\"failed\"",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 7.965,
+        "toolWallS": 0.0,
+        "rssBytes": 5832704
+      },
+      "first": {
+        "elapsedMs": 7.055,
+        "toolWallS": 0.0,
+        "rssBytes": 5832704
+      },
+      "warm": [
+        {
+          "elapsedMs": 8.374,
+          "toolWallS": 0.0,
+          "rssBytes": 5832704
+        },
+        {
+          "elapsedMs": 9.14,
+          "toolWallS": 0.0,
+          "rssBytes": 5947392
+        },
+        {
+          "elapsedMs": 7.48,
+          "toolWallS": 0.0,
+          "rssBytes": 5832704
+        },
+        {
+          "elapsedMs": 6.974,
+          "toolWallS": 0.0,
+          "rssBytes": 5832704
+        },
+        {
+          "elapsedMs": 42.805,
+          "toolWallS": 0.02,
+          "rssBytes": 5832704
+        },
+        {
+          "elapsedMs": 7.26,
+          "toolWallS": 0.0,
+          "rssBytes": 5832704
+        },
+        {
+          "elapsedMs": 13.61,
+          "toolWallS": 0.0,
+          "rssBytes": 5849088
+        }
+      ],
+      "warmMedianMs": 8.374,
+      "warmSpreadMs": [
+        6.974,
+        42.805
+      ]
+    },
+    "bgrep-empty": {
+      "argv": [
+        "bgrep",
+        "-F",
+        "\"status\":\"absent\"",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 1,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 5.491,
+        "toolWallS": 0.0,
+        "rssBytes": 5750784
+      }
+    },
+    "bgrep-literal-malformed": {
+      "argv": [
+        "bgrep",
+        "-F",
+        "\"status\":\"failed\"",
+        "malformed.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 5.795,
+        "toolWallS": 0.0,
+        "rssBytes": 3801088
+      }
+    },
+    "jq-failed": {
+      "argv": [
+        "jq",
+        "-r",
+        "select(.status==\"failed\")|.id",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 34.962,
+        "toolWallS": 0.03,
+        "rssBytes": 2424832
+      },
+      "first": {
+        "elapsedMs": 35.908,
+        "toolWallS": 0.03,
+        "rssBytes": 2375680
+      },
+      "warm": [
+        {
+          "elapsedMs": 37.163,
+          "toolWallS": 0.03,
+          "rssBytes": 2408448
+        },
+        {
+          "elapsedMs": 44.182,
+          "toolWallS": 0.04,
+          "rssBytes": 2424832
+        },
+        {
+          "elapsedMs": 35.63,
+          "toolWallS": 0.03,
+          "rssBytes": 2392064
+        },
+        {
+          "elapsedMs": 36.181,
+          "toolWallS": 0.03,
+          "rssBytes": 2375680
+        },
+        {
+          "elapsedMs": 56.347,
+          "toolWallS": 0.04,
+          "rssBytes": 2392064
+        },
+        {
+          "elapsedMs": 38.37,
+          "toolWallS": 0.03,
+          "rssBytes": 2375680
+        },
+        {
+          "elapsedMs": 59.902,
+          "toolWallS": 0.05,
+          "rssBytes": 2392064
+        }
+      ],
+      "warmMedianMs": 38.37,
+      "warmSpreadMs": [
+        35.63,
+        59.902
+      ]
+    },
+    "jq-empty": {
+      "argv": [
+        "jq",
+        "-r",
+        "select(.status==\"absent\")|.id",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 35.809,
+        "toolWallS": 0.03,
+        "rssBytes": 2359296
+      }
+    },
+    "jq-malformed": {
+      "argv": [
+        "jq",
+        "-r",
+        "select(.status==\"failed\")|.id",
+        "malformed.ndjson"
+      ],
+      "expectedExit": 5,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 5.039,
+        "toolWallS": 0.0,
+        "rssBytes": 2342912
+      }
+    },
+    "bjq-failed": {
+      "argv": [
+        "bjq",
+        "-r",
+        "select(.status==\"failed\")|.id",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 7.874,
+        "toolWallS": 0.0,
+        "rssBytes": 5029888
+      },
+      "first": {
+        "elapsedMs": 7.798,
+        "toolWallS": 0.0,
+        "rssBytes": 5029888
+      },
+      "warm": [
+        {
+          "elapsedMs": 10.832,
+          "toolWallS": 0.0,
+          "rssBytes": 5029888
+        },
+        {
+          "elapsedMs": 9.461,
+          "toolWallS": 0.0,
+          "rssBytes": 5029888
+        },
+        {
+          "elapsedMs": 8.298,
+          "toolWallS": 0.0,
+          "rssBytes": 5029888
+        },
+        {
+          "elapsedMs": 7.912,
+          "toolWallS": 0.0,
+          "rssBytes": 5046272
+        },
+        {
+          "elapsedMs": 11.015,
+          "toolWallS": 0.0,
+          "rssBytes": 5029888
+        },
+        {
+          "elapsedMs": 13.726,
+          "toolWallS": 0.0,
+          "rssBytes": 5046272
+        },
+        {
+          "elapsedMs": 14.337,
+          "toolWallS": 0.0,
+          "rssBytes": 5029888
+        }
+      ],
+      "warmMedianMs": 10.832,
+      "warmSpreadMs": [
+        7.912,
+        14.337
+      ]
+    },
+    "bjq-empty": {
+      "argv": [
+        "bjq",
+        "-r",
+        "select(.status==\"absent\")|.id",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 7.336,
+        "toolWallS": 0.0,
+        "rssBytes": 4980736
+      }
+    },
+    "bjq-malformed": {
+      "argv": [
+        "bjq",
+        "-r",
+        "select(.status==\"failed\")|.id",
+        "malformed.ndjson"
+      ],
+      "expectedExit": 5,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 4.987,
+        "toolWallS": 0.0,
+        "rssBytes": 3178496
+      }
+    },
+    "awk-failed": {
+      "argv": [
+        "awk",
+        "-F",
+        "\"",
+        "$8==\"failed\" {print $4}",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 35.73,
+        "toolWallS": 0.03,
+        "rssBytes": 1409024
+      },
+      "first": {
+        "elapsedMs": 37.137,
+        "toolWallS": 0.03,
+        "rssBytes": 1409024
+      },
+      "warm": [
+        {
+          "elapsedMs": 37.366,
+          "toolWallS": 0.03,
+          "rssBytes": 1409024
+        },
+        {
+          "elapsedMs": 38.961,
+          "toolWallS": 0.03,
+          "rssBytes": 1409024
+        },
+        {
+          "elapsedMs": 35.911,
+          "toolWallS": 0.03,
+          "rssBytes": 1409024
+        },
+        {
+          "elapsedMs": 36.86,
+          "toolWallS": 0.03,
+          "rssBytes": 1409024
+        },
+        {
+          "elapsedMs": 59.595,
+          "toolWallS": 0.04,
+          "rssBytes": 1425408
+        },
+        {
+          "elapsedMs": 42.451,
+          "toolWallS": 0.03,
+          "rssBytes": 1441792
+        },
+        {
+          "elapsedMs": 60.179,
+          "toolWallS": 0.05,
+          "rssBytes": 1409024
+        }
+      ],
+      "warmMedianMs": 38.961,
+      "warmSpreadMs": [
+        35.911,
+        60.179
+      ]
+    },
+    "awk-empty": {
+      "argv": [
+        "awk",
+        "-F",
+        "\"",
+        "$8==\"absent\" {print $4}",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 36.672,
+        "toolWallS": 0.03,
+        "rssBytes": 1392640
+      }
+    },
+    "awk-literal-malformed": {
+      "argv": [
+        "awk",
+        "-F",
+        "\"",
+        "$8==\"failed\" {print $4}",
+        "malformed.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 4.616,
+        "toolWallS": 0.0,
+        "rssBytes": 1409024
+      }
+    },
+    "bawk-failed": {
+      "argv": [
+        "bawk",
+        "-F",
+        "\"",
+        "$8==\"failed\" {print $4}",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 5.845,
+        "toolWallS": 0.0,
+        "rssBytes": 3801088
+      },
+      "first": {
+        "elapsedMs": 6.706,
+        "toolWallS": 0.0,
+        "rssBytes": 3801088
+      },
+      "warm": [
+        {
+          "elapsedMs": 6.22,
+          "toolWallS": 0.0,
+          "rssBytes": 3801088
+        },
+        {
+          "elapsedMs": 23.866,
+          "toolWallS": 0.0,
+          "rssBytes": 3817472
+        },
+        {
+          "elapsedMs": 6.533,
+          "toolWallS": 0.0,
+          "rssBytes": 3801088
+        },
+        {
+          "elapsedMs": 6.673,
+          "toolWallS": 0.0,
+          "rssBytes": 3801088
+        },
+        {
+          "elapsedMs": 54.667,
+          "toolWallS": 0.02,
+          "rssBytes": 3801088
+        },
+        {
+          "elapsedMs": 7.068,
+          "toolWallS": 0.0,
+          "rssBytes": 3817472
+        },
+        {
+          "elapsedMs": 9.733,
+          "toolWallS": 0.0,
+          "rssBytes": 3801088
+        }
+      ],
+      "warmMedianMs": 7.068,
+      "warmSpreadMs": [
+        6.22,
+        54.667
+      ]
+    },
+    "bawk-empty": {
+      "argv": [
+        "bawk",
+        "-F",
+        "\"",
+        "$8==\"absent\" {print $4}",
+        "jobs.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 6.261,
+        "toolWallS": 0.0,
+        "rssBytes": 3506176
+      }
+    },
+    "bawk-literal-malformed": {
+      "argv": [
+        "bawk",
+        "-F",
+        "\"",
+        "$8==\"failed\" {print $4}",
+        "malformed.ndjson"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 4.982,
+        "toolWallS": 0.0,
+        "rssBytes": 3440640
+      }
+    },
+    "fd-tree": {
+      "argv": [
+        "fd",
+        "-t",
+        "f",
+        "-e",
+        "wav",
+        ".",
+        "media"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 11.287,
+        "toolWallS": 0.0,
+        "rssBytes": 10059776
+      },
+      "first": {
+        "elapsedMs": 11.426,
+        "toolWallS": 0.0,
+        "rssBytes": 10043392
+      },
+      "warm": [
+        {
+          "elapsedMs": 11.396,
+          "toolWallS": 0.0,
+          "rssBytes": 10010624
+        },
+        {
+          "elapsedMs": 11.962,
+          "toolWallS": 0.0,
+          "rssBytes": 9895936
+        },
+        {
+          "elapsedMs": 12.349,
+          "toolWallS": 0.0,
+          "rssBytes": 10027008
+        },
+        {
+          "elapsedMs": 12.273,
+          "toolWallS": 0.0,
+          "rssBytes": 10027008
+        },
+        {
+          "elapsedMs": 124.216,
+          "toolWallS": 0.09,
+          "rssBytes": 10125312
+        },
+        {
+          "elapsedMs": 11.305,
+          "toolWallS": 0.0,
+          "rssBytes": 9945088
+        },
+        {
+          "elapsedMs": 21.989,
+          "toolWallS": 0.01,
+          "rssBytes": 9912320
+        }
+      ],
+      "warmMedianMs": 12.273,
+      "warmSpreadMs": [
+        11.305,
+        124.216
+      ]
+    },
+    "bfd-tree": {
+      "argv": [
+        "bfd",
+        "-t",
+        "f",
+        "-e",
+        "wav",
+        ".",
+        "media"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 6.149,
+        "toolWallS": 0.0,
+        "rssBytes": 3735552
+      },
+      "first": {
+        "elapsedMs": 5.186,
+        "toolWallS": 0.0,
+        "rssBytes": 3719168
+      },
+      "warm": [
+        {
+          "elapsedMs": 5.683,
+          "toolWallS": 0.0,
+          "rssBytes": 3719168
+        },
+        {
+          "elapsedMs": 4.981,
+          "toolWallS": 0.0,
+          "rssBytes": 3719168
+        },
+        {
+          "elapsedMs": 6.222,
+          "toolWallS": 0.0,
+          "rssBytes": 3751936
+        },
+        {
+          "elapsedMs": 6.61,
+          "toolWallS": 0.0,
+          "rssBytes": 3751936
+        },
+        {
+          "elapsedMs": 146.101,
+          "toolWallS": 0.04,
+          "rssBytes": 3751936
+        },
+        {
+          "elapsedMs": 5.536,
+          "toolWallS": 0.0,
+          "rssBytes": 3719168
+        },
+        {
+          "elapsedMs": 6.435,
+          "toolWallS": 0.0,
+          "rssBytes": 3719168
+        }
+      ],
+      "warmMedianMs": 6.222,
+      "warmSpreadMs": [
+        4.981,
+        146.101
+      ]
+    },
+    "rg-tree": {
+      "argv": [
+        "rg",
+        "--files",
+        "-g",
+        "*.wav",
+        "media"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 10.601,
+        "toolWallS": 0.0,
+        "rssBytes": 6193152
+      },
+      "first": {
+        "elapsedMs": 10.489,
+        "toolWallS": 0.0,
+        "rssBytes": 6160384
+      },
+      "warm": [
+        {
+          "elapsedMs": 11.179,
+          "toolWallS": 0.0,
+          "rssBytes": 6324224
+        },
+        {
+          "elapsedMs": 10.893,
+          "toolWallS": 0.0,
+          "rssBytes": 6225920
+        },
+        {
+          "elapsedMs": 11.715,
+          "toolWallS": 0.0,
+          "rssBytes": 6225920
+        },
+        {
+          "elapsedMs": 12.965,
+          "toolWallS": 0.0,
+          "rssBytes": 6193152
+        },
+        {
+          "elapsedMs": 175.153,
+          "toolWallS": 0.15,
+          "rssBytes": 6422528
+        },
+        {
+          "elapsedMs": 13.333,
+          "toolWallS": 0.01,
+          "rssBytes": 6176768
+        },
+        {
+          "elapsedMs": 15.964,
+          "toolWallS": 0.01,
+          "rssBytes": 6144000
+        }
+      ],
+      "warmMedianMs": 12.965,
+      "warmSpreadMs": [
+        10.893,
+        175.153
+      ]
+    },
+    "du-allocated": {
+      "argv": [
+        "du",
+        "-sk",
+        "media"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 4.498,
+        "toolWallS": 0.0,
+        "rssBytes": 1310720
+      },
+      "first": {
+        "elapsedMs": 5.185,
+        "toolWallS": 0.0,
+        "rssBytes": 1327104
+      },
+      "warm": [
+        {
+          "elapsedMs": 4.514,
+          "toolWallS": 0.0,
+          "rssBytes": 1310720
+        },
+        {
+          "elapsedMs": 4.388,
+          "toolWallS": 0.0,
+          "rssBytes": 1310720
+        },
+        {
+          "elapsedMs": 6.27,
+          "toolWallS": 0.0,
+          "rssBytes": 1310720
+        },
+        {
+          "elapsedMs": 5.918,
+          "toolWallS": 0.0,
+          "rssBytes": 1310720
+        },
+        {
+          "elapsedMs": 32.052,
+          "toolWallS": 0.0,
+          "rssBytes": 1310720
+        },
+        {
+          "elapsedMs": 4.454,
+          "toolWallS": 0.0,
+          "rssBytes": 1310720
+        },
+        {
+          "elapsedMs": 5.913,
+          "toolWallS": 0.0,
+          "rssBytes": 1310720
+        }
+      ],
+      "warmMedianMs": 5.913,
+      "warmSpreadMs": [
+        4.388,
+        32.052
+      ]
+    },
+    "du-apparent": {
+      "argv": [
+        "du",
+        "-Ask",
+        "media"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 3.712,
+        "toolWallS": 0.0,
+        "rssBytes": 1310720
+      }
+    },
+    "bdu-allocated": {
+      "argv": [
+        "bdu",
+        "-sk",
+        "media"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 5.644,
+        "toolWallS": 0.0,
+        "rssBytes": 4177920
+      },
+      "first": {
+        "elapsedMs": 5.692,
+        "toolWallS": 0.0,
+        "rssBytes": 4210688
+      },
+      "warm": [
+        {
+          "elapsedMs": 5.169,
+          "toolWallS": 0.0,
+          "rssBytes": 4194304
+        },
+        {
+          "elapsedMs": 5.885,
+          "toolWallS": 0.0,
+          "rssBytes": 4210688
+        },
+        {
+          "elapsedMs": 5.859,
+          "toolWallS": 0.0,
+          "rssBytes": 4210688
+        },
+        {
+          "elapsedMs": 6.022,
+          "toolWallS": 0.0,
+          "rssBytes": 4161536
+        },
+        {
+          "elapsedMs": 152.371,
+          "toolWallS": 0.14,
+          "rssBytes": 3637248
+        },
+        {
+          "elapsedMs": 4.808,
+          "toolWallS": 0.0,
+          "rssBytes": 4177920
+        },
+        {
+          "elapsedMs": 4.656,
+          "toolWallS": 0.0,
+          "rssBytes": 4194304
+        }
+      ],
+      "warmMedianMs": 5.859,
+      "warmSpreadMs": [
+        4.656,
+        152.371
+      ]
+    },
+    "bdu-file-bytes": {
+      "argv": [
+        "bdu",
+        "-sb",
+        "media"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 5.069,
+        "toolWallS": 0.0,
+        "rssBytes": 4112384
+      }
+    },
+    "bdu-file-KiB": {
+      "argv": [
+        "bdu",
+        "-ask",
+        "media"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 5.02,
+        "toolWallS": 0.0,
+        "rssBytes": 4161536
+      }
+    },
+    "bdu-tiny": {
+      "argv": [
+        "bdu",
+        "-ask",
+        "tiny"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 4.712,
+        "toolWallS": 0.0,
+        "rssBytes": 3031040
+      }
+    },
+    "du-tiny": {
+      "argv": [
+        "du",
+        "-Ask",
+        "tiny"
+      ],
+      "expectedExit": 0,
+      "correct": true,
+      "validationProcess": {
+        "elapsedMs": 4.164,
+        "toolWallS": 0.0,
+        "rssBytes": 1294336
+      }
+    }
+  },
+  "scope": "Local tool process only. No model or Oyster invocation. First timed run follows correctness checks. OS caches retained.",
+  "fixture": {
+    "jobs": 32768,
+    "failed": 886,
+    "files": 144,
+    "physicalKiB": 1176,
+    "darwinApparentKiB": 660,
+    "sha256": "0aa15c6991b966a6c9e320118bb5bc69511d4d27e6d5e8dc6dd071a2975d0f82",
+    "fileBytes": 593375,
+    "inodeBytes": 599007
+  }
+}

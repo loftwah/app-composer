@@ -152,3 +152,7 @@ node benchmarks/blood/summarize.mjs benchmarks/blood/lumen-{1,2}.json my-lumen.j
 Set `LUMEN_STOCK` to the original unpatched executable to repeat the optional diagnostic before timing. The recorded binary was `lumen-cli-aarch64-apple-darwin` with SHA-256 `f0bbb08c3084d9e2089d1fc3e84dae3c78ae2c1c6770cf6a7273fb3f8ba68a3e`. The JSON records the stock differences separately. A disagreement from any timed program stops the run.
 
 Bun bundles the running checker once. Lumen, Node and Bun all read that file. The reader uses typed array operations because the chunks from Lumen lacked Buffer.copy. Blood runs its own native release build. The [first run](lumen-1.json) and [repeat](lumen-2.json) each contain 12 samples per cell across six programs, six batches and two startup modes. These runs have their own baselines. The [previous comparison](https://github.com/loftwah/app-composer/tree/f826fe9c05d22d093ae2791404ab25e42bedf9c9/benchmarks/blood) used the earlier reader.
+
+## Media inventory and failed jobs
+
+[Run the five local CLI comparisons](media/README.md) on a generated media tree and job log. The report separates process measurements from the pending Oyster trial.
