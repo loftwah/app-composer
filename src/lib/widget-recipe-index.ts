@@ -1,4 +1,4 @@
-// Compact public index of the four released widget sections and their real
+// Compact public index of the released widget sections and their real
 // actions. Data only: nothing here fetches, executes or writes anything.
 import {
   builderUrl,
@@ -15,6 +15,8 @@ import {
   recipeV2Path,
   starterPath as filmStarterPath,
 } from './studio-film-starter.ts';
+import { regions } from './opportunities.ts';
+import { regionalWidgetPath } from './opportunity-widget.ts';
 const composerOrigin = new URL(recipeUrl).origin;
 export const widgetIndexPath = '/widgets/recipes.json';
 
@@ -90,6 +92,16 @@ export const widgetRecipeIndex = {
         { kind: 'tsx', label: 'Download React + TS component', url: `${composerOrigin}${reactComponentPath}` },
         { kind: 'install-kit', label: 'Download install kit (ZIP)', url: `${composerOrigin}${filmInstallKitPath}` },
       ],
+    },
+    {
+      id: 'regional-opportunities',
+      title: 'Regional AI opportunities',
+      section: composerOrigin + '/widgets#regional-opportunities',
+      actions: Object.entries(regions).map(([region, label]) => ({
+        kind: 'recipe',
+        label,
+        url: composerOrigin + regionalWidgetPath + '?region=' + region,
+      })),
     },
   ],
 } as const;
