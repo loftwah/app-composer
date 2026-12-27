@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { currentObservation } from "../src/lib/plugin-trust-baseline.ts";
 import { refreshPluginTrust } from "../src/lib/plugin-trust-refresh.ts";
 
 const aggregator = "https://registry.emdashcms.com";
@@ -81,12 +82,7 @@ if (
     const { dependencies } = JSON.parse(
       readFileSync(new URL("../package.json", import.meta.url), "utf8"),
     );
-    const input = JSON.parse(
-      readFileSync(
-        new URL("../src/data/plugin-trust-20261107.json", import.meta.url),
-        "utf8",
-      ),
-    );
+    const input = structuredClone(currentObservation);
     input.host = {
       emdash: dependencies.emdash,
       cloudflare: dependencies["@emdash-cms/cloudflare"],
