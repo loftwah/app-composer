@@ -1,0 +1,51 @@
+---
+import inventory from "../../docs/portfolio/woodhouse-inventory-20261116.json";
+import { SHARE_CATALOGUE_QUERY_MAX } from "../lib/share-catalogue-asset.ts";
+const ids = inventory.projects.map(project => project.id);
+---
+
+<details hidden data-woodhouse-search data-ids={ids.join(" ")} data-limit={SHARE_CATALOGUE_QUERY_MAX}>
+  <summary>Restore a Woodhouse search</summary>
+  <p>The old link brought you here without its filters. Paste your original bookmark to check the search and project before opening them.</p>
+  <label>Woodhouse Share link
+    <input type="text" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="url" />
+  </label>
+  <p role="status"></p>
+  <button class="button" type="button" disabled>Open filtered artwork</button>
+</details>
+
+<script>
+  import { woodhouseSearch } from "../lib/woodhouse-search.ts";
+  const box = document.querySelector<HTMLDetailsElement>("[data-woodhouse-search]");
+  if (box) {
+    const input = box.querySelector("input")!;
+    const result = box.querySelector("p[role=status]")!;
+    const open = box.querySelector("button")!;
+    const projects = box.dataset.ids!.split(" ");
+    const read = () => woodhouseSearch(input.value, projects, Number(box.dataset.limit));
+    function preview() {
+      const match = read();
+      open.disabled = !match;
+      result.textContent = match
+        ? [match.query && "“" + match.query + "”", match.project].filter(Boolean).join(" · ")
+        : input.value ? "Use a woodhouse.loftwah.com/share/ link with one search or a listed project." : "";
+    }
+    input.addEventListener("input", preview);
+    open.addEventListener("click", () => {
+      const match = read();
+      if (!match) return preview();
+      input.value = "";
+      preview();
+      location.assign(match.href);
+    });
+    box.hidden = false;
+  }
+</script>
+
+<style>
+  details { max-width: 38rem; margin-block: .5rem; overflow-wrap: anywhere; }
+  summary { cursor: pointer; text-decoration: underline; padding-block: .75rem; }
+  label, input { display: block; margin-block: .5rem; }
+  input { width: 100%; min-height: 44px; padding: .5rem; font-size: 1rem; }
+  button { margin-block: .5rem; white-space: normal; }
+</style>
