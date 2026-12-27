@@ -1,13 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SaveOpportunity from '../../components/opportunities/SaveOpportunity.astro';
-import { categories, filterOpportunities, opportunities, opportunityDate, opportunityDateTime, opportunityFeedScope, opportunityNextDate, opportunityPath, opportunityShortDate, opportunityStatus, regions, staleOpportunity, statuses } from '../../lib/opportunities';
+import { categories, filterOpportunities, opportunities, opportunityDate, opportunityDateTime, opportunityFeedScope, opportunityNextDate, opportunityPath, opportunityShortDate, opportunityStatus, opportunityUpdates, regions, staleOpportunity, statuses } from '../../lib/opportunities';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 const now = Date.now();
 const result = filterOpportunities(Astro.url.searchParams, now);
 const scope = opportunityFeedScope(Astro.url.searchParams);
 const scopeQuery = scope.size ? `?${scope}` : '';
+const updates = opportunityUpdates(scope, now);
+const changesQuery = new URLSearchParams(scope);
+changesQuery.set('changes', '1');
 const feedHref = '/opportunities/feed.xml' + scopeQuery;
 const dataHref = '/opportunities/data.json' + scopeQuery;
 const hasFilters = Boolean(result.q || result.region || result.category || result.sort !== 'local' || result.show === 'all');
@@ -30,6 +33,7 @@ const upcoming = result.matches.flatMap(item => {
         <a class="button" href="#directory">Browse listings</a>
         <a href="#shortlist" data-shortlist-link hidden>Shortlist</a>
         <a href="#participate">How to take part</a>
+        <a href="#changes">What changed</a>
         <a href="#follow">Follow this directory</a>
       </div>
     </header>
@@ -143,10 +147,29 @@ const upcoming = result.matches.flatMap(item => {
       <p>The exercises are suggestions. A source check tells you when we read the listing. It can’t tell you whether there’s still a place. Check dates, costs and requirements with the organiser before you apply.</p>
       <a href="#directory">Back to listings</a>
     </article>
+    <section id="changes" class="follow" aria-labelledby="changes-title">
+      <h2 id="changes-title">What changed</h2>
+      <p class="dates">Corrections and updates for {scope.size ? 'the region or type you selected' : 'all listings'}. Search terms and shortlist choices stay out of the feed.</p>
+      {updates.length === 0 && <p>No changes recorded for this selection.</p>}
+      {updates.map(item => (
+        <article>
+          <h3><a href={opportunityPath(item.id)}>{item.title}</a></h3>
+          <p><time datetime={item.updatedOn}>{opportunityDate(item.updatedOn)}</time> · {statuses[opportunityStatus(item, now)]}{staleOpportunity(item, now) && ' · Needs recheck'}</p>
+          <p>{item.change}</p>
+          <a href={item.source} rel="noreferrer">Source checked {opportunityDate(item.verifiedOn)}</a>
+        </article>
+      ))}
+      <nav class="quick-links" aria-label="Changes only">
+        <a href={'/opportunities/feed.xml?' + changesQuery}>Subscribe to changes</a>
+        <a href={'/opportunities/data.json?' + changesQuery + '&show=all'}>Changes as JSON</a>
+      </nav>
+    </section>
     <section id="follow" class="follow" aria-labelledby="follow-title">
       <h2 id="follow-title">Follow the directory</h2>
       <p class="dates">{scope.size ? 'The feeds below follow your selected region and type.' : 'Choose a region or type above for a more focused feed.'} Confirm dates, eligibility and terms with the organiser before applying.</p>
+      <p>To search from your agent, open an App Composer checkout and connect <a href="https://github.com/loftwah/app-composer/blob/main/scripts/opportunities-mcp.mjs">the read-only directory tool</a> with <code>node scripts/opportunities-mcp.mjs</code>. Use public search terms only.</p>
       <nav class="quick-links" aria-label="Directory feeds">
+        <a href={'/widgets?region=' + (scope.get('region') ?? 'melbourne') + '#regional-opportunities'}>Get a regional widget</a>
         <a href={feedHref}>Subscribe by RSS</a>
         <a href={dataHref}>Current listings as JSON</a>
         <a href={dataHref + (scope.size ? '&' : '?') + 'show=all'}>Include closed and past listings as JSON</a>

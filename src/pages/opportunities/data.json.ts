@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { filterOpportunities, opportunityPath, opportunityStatus, participationGuide, staleOpportunity } from '../../lib/opportunities';
+import { opportunityResults, opportunityPath, opportunityStatus, participationGuide, staleOpportunity } from '../../lib/opportunities';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 function boundedNumber(value: string | null, fallback: number, maximum: number) {
@@ -8,7 +8,7 @@ function boundedNumber(value: string | null, fallback: number, maximum: number) 
 
 export const GET: APIRoute = ({ url }) => {
   const now = Date.now();
-  const { matches } = filterOpportunities(url.searchParams, now);
+  const matches = opportunityResults(url.searchParams, now);
   const offset = boundedNumber(url.searchParams.get('offset'), 0, 100_000);
   const limit = Math.max(1, boundedNumber(url.searchParams.get('limit'), 20, 50));
   // Publish only the same editorial fields readers can find in the directory.

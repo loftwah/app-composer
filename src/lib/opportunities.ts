@@ -14,7 +14,7 @@ export const categories = {
 };
 export const statuses = {
   open: 'Open', ongoing: 'Ongoing', upcoming: 'Upcoming', watch: 'Watch',
-  paused: 'Paused', past: 'Past event', closed: 'Closed',
+  withdrawn: 'Withdrawn', paused: 'Paused', past: 'Past event', closed: 'Closed',
 };
 export type Opportunity = (typeof entries)[number];
 const day = 86_400_000;
@@ -22,6 +22,7 @@ const freshnessDays = 30;
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Australia/Melbourne', year: 'numeric', month: '2-digit', day: '2-digit' });
 
 export function opportunityStatus(record: Opportunity, now: number): keyof typeof statuses {
+  if (record.status === 'withdrawn') return 'withdrawn';
   if (record.endsAt && Date.parse(record.endsAt) <= now) return 'past';
   if (record.closesAt && Date.parse(record.closesAt) <= now) return 'closed';
   if (record.lastDay && today.format(now) > record.lastDay) return 'closed';
@@ -146,4 +147,19 @@ export function preparationPack(item: Opportunity, now: number) {
     'Next step', guide.next,
   ];
   return { example, effort, text: outline.join('\n\n') };
+}
+
+// A subscription follows the region and category, never a reader's search or draft.
+export function opportunityUpdates(input: URLSearchParams, now: number) {
+  const scope = opportunityFeedScope(input);
+  scope.set('show', 'all');
+  return filterOpportunities(scope, now).matches.filter(item => item.change?.trim())
+    .sort((a, b) => b.updatedOn.localeCompare(a.updatedOn) || a.id.localeCompare(b.id));
+}
+
+export function opportunityResults(input: URLSearchParams, now: number) {
+  const records = filterOpportunities(input, now).matches;
+  const id = input.get('id');
+  const changes = input.get('changes') === '1';
+  return records.filter(item => (id === null || item.id === id) && (!changes || item.change?.trim()));
 }
