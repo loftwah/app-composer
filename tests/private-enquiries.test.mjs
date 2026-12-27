@@ -754,3 +754,77 @@ test("the checked enquiry transport refuses a write without the current-authorit
     f.close();
   }
 });
+
+test("inbox options read the current workspace's latest 50 published stacks once", async (t) => {
+  const f = await prepared();
+  t.after(() => f.close());
+  const list = () => f.route({ action: "list", workspace: f.space.id }, true);
+  const original = await list();
+  assert.equal(original.ok, true, original.message);
+  assert.equal(original.stacks.length, 1);
+  assert.equal(original.stacks[0].instances[0].resource, f.resource);
+  f.sqlite.exec(
+    "UPDATE creator_stacks SET name='Private draft',updated_at='2030-01-01'; INSERT INTO creator_workspaces(id,name) VALUES('foreign-inbox','Other')",
+  );
+  const add = f.sqlite.prepare(`INSERT INTO creator_stacks
+    (id,workspace_id,slug,name,status,draft_json,published_json,published_revision,updated_at)
+    VALUES(?,?,?,'Private draft',?,'{}','{}',2,'2029-01-01')`);
+  const publish = f.sqlite.prepare(
+    "INSERT INTO creator_stack_publications(stack_id,revision,document_json) VALUES(?,?,?)",
+  );
+  const doc = JSON.stringify({
+    version: 1,
+    name: "Published title",
+    description: "Example",
+    theme: "daylight",
+    instances: [{ id: "instance-1", app: "hello", label: "Hello" }],
+  });
+  for (let i = 0; i < 52; i++) {
+    const id = "inbox-stack-" + String(i).padStart(2, "0");
+    const slug = i === 4 ? "Unsafe/Slug" : i === 5 ? "x".repeat(61) : id;
+    add.run(
+      id,
+      i === 0 ? "foreign-inbox" : f.space.id,
+      slug,
+      i === 1 ? "archived" : "published",
+    );
+    publish.run(id, 1, doc);
+    if (i !== 2) publish.run(id, 2, i === 3 ? "{" : doc);
+  }
+  const prepare = f.db.prepare;
+  let publicationReads = 0;
+  let revoke = false;
+  f.db.prepare = (sql) => {
+    if (sql.includes("creator_stack_publications")) {
+      publicationReads++;
+      if (revoke)
+        f.sqlite
+          .prepare(
+            "DELETE FROM creator_members WHERE workspace_id=? AND user_id=?",
+          )
+          .run(f.space.id, user.id);
+    }
+    return prepare(sql);
+  };
+  const result = await list();
+  assert.equal(result.ok, true, result.message);
+  assert.equal(publicationReads, 1);
+  assert.deepEqual(result.stacks[0], original.stacks[0]);
+  // Missing and damaged revisions and two invalid slugs still occupy four slots.
+  assert.deepEqual(
+    result.stacks.slice(1).map((stack) => stack.id),
+    Array.from(
+      { length: 45 },
+      (_, i) => "inbox-stack-" + String(i + 6).padStart(2, "0"),
+    ),
+  );
+  assert.ok(
+    result.stacks
+      .slice(1)
+      .every(
+        (item) => item.name === "Published title" && item.publication === 2,
+      ),
+  );
+  revoke = true;
+  assert.equal((await list()).ok, false);
+});

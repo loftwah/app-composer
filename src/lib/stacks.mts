@@ -1735,6 +1735,30 @@ export async function publicStack(db: D1Database, slug: unknown) {
   return publishedView(row);
 }
 
+// Keep missing publications inside the inbox's 50-stack window. The same
+// decoder as publicStack rejects invalid slugs and damaged documents.
+export async function workspacePublications(db: D1Database, workspace: string) {
+  const rows = await db
+    .prepare(
+      `SELECT s.id,s.slug,s.published_revision,p.revision,p.published_at,p.document_json
+       FROM creator_stacks s LEFT JOIN creator_stack_publications p
+         ON p.stack_id=s.id AND p.revision=s.published_revision
+       WHERE s.workspace_id=? AND s.status='published' AND s.published_json IS NOT NULL
+       ORDER BY s.updated_at DESC,s.id LIMIT 50`,
+    )
+    .bind(workspace)
+    .all<Row>();
+  if ("success" in rows && !rows.success)
+    throw new StackError(
+      "UNAVAILABLE",
+      "The published stacks could not be read.",
+    );
+  return rows.results
+    .filter((row) => row.published_revision === row.revision)
+    .map(publishedView)
+    .filter((stack): stack is PublicStack => stack !== null);
+}
+
 // The public wall lists the stacks a visitor can actually open. It repeats the
 // active-publication join from publicStack, so a draft, an archive, an
 // unpublished stack or a damaged snapshot never appears as a card. Newest
