@@ -16,7 +16,7 @@ import type { Measure } from "./insight-card-render.ts";
 
 export function opportunityCard(item: Opportunity, now: number) {
   const status = opportunityStatus(item, now);
-  const archived = ["closed", "paused", "past"].includes(status);
+  const archived = ["closed", "paused", "past", "withdrawn"].includes(status);
   const label =
     !archived && staleOpportunity(item, now)
       ? "Needs recheck"

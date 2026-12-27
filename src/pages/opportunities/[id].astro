@@ -16,7 +16,7 @@ const guide = participationGuide(item, now);
 const pack = preparationPack(item, now);
 const watch = staleOpportunity(item, now) || status === 'withdrawn' || status === 'watch' || status === 'past' || status === 'paused' || status === 'closed';
 ---
-<Base title={item.title} description={item.summary} shareImage={`/opportunities/${item.id}/card.png`} shareAlt={item.title} shareType="image/png">
+<Base title={item.title} description={item.summary} shareImage={`/opportunities/${item.id}/card.png`} shareAlt={item.title} shareType="image/png" shareWidth={1200} shareHeight={630}>
   <article class="opportunity">
     <a class="back" href="/opportunities">All Australian AI opportunities</a>
     <h1>{item.title}</h1>
