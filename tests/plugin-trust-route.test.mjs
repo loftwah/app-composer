@@ -2,6 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import {
+  currentObservation,
+  previousObservation,
+} from "../src/lib/plugin-trust-baseline.ts";
 import { managePluginTrust } from "../src/lib/plugin-trust.ts";
 
 const origin = "https://composer.loftwah.com";
@@ -70,6 +74,16 @@ test("the read view exposes the disabled watch and no invented reviews", async (
   assert.equal(view.watchState.state, "never");
   assert.equal(view.watch.automatic, false);
   assert.deepEqual(view.watchState.reviews, []);
+  assert.equal(view.watch.previousAt, previousObservation.observedAt);
+  assert.equal(view.watch.latestAt, currentObservation.observedAt);
+  assert.ok(Date.parse(view.watch.previousAt) < Date.parse(view.watch.latestAt));
+  for (const item of currentObservation.packages) {
+    const checked = view.snapshot.packages.find(
+      (p) => p.did === item.did && p.slug === item.slug,
+    );
+    assert.equal(checked?.inspection?.version, item.version);
+    assert.equal(checked.inspection.sha256, item.inspection.sha256);
+  }
 });
 
 test("enabling the watch persists and is reflected in the view", async () => {
@@ -170,9 +184,14 @@ test("resolving an unknown review reports not found", async () => {
   );
 });
 
-test("the last complete watched pair drives the report even after a failed refresh", async () => {
+test("the last complete watched pair drives the report even after a failed refresh", async (t) => {
   const { db, sqlite } = database();
   const original = await managePluginTrust(context(), runtime(db));
+  // Keep the watched record newer even immediately after a baseline refresh.
+  t.mock.timers.enable({
+    apis: ["Date"],
+    now: Date.parse(original.snapshot.observedAt) + 2 * 3600_000,
+  });
   const snapshot = structuredClone(original.snapshot);
   snapshot.observedAt = new Date(Date.now() - 3600_000).toISOString();
   snapshot.packages[0].name = "Fictional watched release";

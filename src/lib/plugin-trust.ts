@@ -1,7 +1,9 @@
 import { PluginRouteError } from "emdash";
 import type { D1Database } from "@cloudflare/workers-types";
-import snapshotData from "../data/plugin-trust-20261107.json" with { type: "json" };
-import previousSnapshotData from "../data/plugin-trust-20261025.json" with { type: "json" };
+import {
+  currentObservation,
+  previousObservation,
+} from "./plugin-trust-baseline.ts";
 import {
   evaluatePlugin,
   pluginTrustSnapshot,
@@ -118,8 +120,8 @@ export async function managePluginTrust(ctx: Context, runtime: Runtime) {
       400,
     );
   try {
-    const baseline = pluginTrustSnapshot.parse(snapshotData);
-    const older = pluginTrustSnapshot.parse(previousSnapshotData);
+    const baseline = pluginTrustSnapshot.parse(currentObservation);
+    const older = pluginTrustSnapshot.parse(previousObservation);
     const checkedAt = new Date();
     let inventory: {
       available: boolean;
