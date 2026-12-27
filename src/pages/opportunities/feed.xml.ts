@@ -1,12 +1,15 @@
 import { calendarEngine, melbournePublication } from '../../lib/calendar-day.ts';
 import type { APIRoute } from 'astro';
-import { categories, filterOpportunities, opportunityUpdates, opportunityFeedScope, opportunityPath, opportunityStatus, regions, staleOpportunity, statuses } from '../../lib/opportunities.ts';
+import { categories, filterOpportunities, opportunityUpdates, opportunityFeedScope, opportunityPath, opportunityStatus, regions, staleOpportunity, statuses, validOpportunityScope, selectionError } from '../../lib/opportunities.ts';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
 const xml = (text: string) => text.replace(/[&<>"']/g, match => entities[match]);
 
 export const GET: APIRoute = ({ url }) => {
+  if (!validOpportunityScope(url.searchParams)) {
+    return new Response(selectionError, { status: 400, headers: { 'Cache-Control': 'no-store' } });
+  }
   const now = Date.now();
   const scope = opportunityFeedScope(url.searchParams);
   const home = publicPageCanonical('/opportunities');

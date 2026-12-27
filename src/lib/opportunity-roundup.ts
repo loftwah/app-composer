@@ -2,6 +2,7 @@ import {
   categories,
   regions,
   opportunityFeedScope,
+  validOpportunityScope,
   opportunityUpdates,
   opportunityDate,
   staleOpportunity,
@@ -9,11 +10,8 @@ import {
 import { publicPageCanonical } from "./public-pages.mjs";
 
 export function opportunityRoundup(params: URLSearchParams, now: number) {
+  if (!validOpportunityScope(params)) return null;
   const scope = opportunityFeedScope(params);
-  for (const key of ["region", "category"]) {
-    if (params.has(key) && (!scope.has(key) || params.getAll(key).length !== 1))
-      return null;
-  }
   const items = opportunityUpdates(scope, now);
   if (!items.length) return null;
   const query = scope.size ? "?" + scope.toString() : "";

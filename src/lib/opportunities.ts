@@ -77,6 +77,20 @@ export function opportunityFeedScope(input: URLSearchParams) {
   return scope;
 }
 
+// A blank selection is normal in the directory's GET form. Published links
+// omit it. Never turn a mistyped or repeated selection into a wider feed.
+export function validOpportunityScope(input: URLSearchParams, form = false) {
+  for (const [key, choices] of [['region', regions], ['category', categories]] as const) {
+    const values = input.getAll(key);
+    if (values.length > 1) return false;
+    if (values.length && !(form && values[0] === '') && !Object.hasOwn(choices, values[0])) return false;
+  }
+  const flags = input.getAll('changes');
+  return !flags.length || (flags.length === 1 && ['0', '1'].includes(flags[0]));
+}
+
+export const selectionError = 'Choose a single listed region and type, or omit either filter. Use changes=1 for updates only.';
+
 const actionable = new Set(['open', 'ongoing', 'upcoming']);
 export function participationGuide(record: Opportunity, now: number) {
   if (!record.proof || staleOpportunity(record, now) || !actionable.has(opportunityStatus(record, now))) return null;

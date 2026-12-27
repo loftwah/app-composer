@@ -38,3 +38,23 @@ test('a correction replaces the previous notice, withdrawal retires the action',
   record.verifiedOn='2026-11-01';
   assert.equal((await read()).item.action,null);
 });
+
+test('subscriptions never guess a region, category or digest when a link is malformed', async () => {
+  for (const query of ['region=typo', 'category=unknown', 'region=constructor', 'category=',
+    'region=melbourne&region=victoria', 'category=funding&category=funding',
+    'changes=0&changes=1', 'changes=maybe']) {
+    const url = new URL('https://example.test/?q=private-fixture&' + query);
+    for (const read of [rss, data]) {
+      const response = read({url});
+      assert.equal(response.status, 400, query);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.doesNotMatch(await response.text(), /private-fixture|<item>|"items"/);
+    }
+  }
+  const url = new URL('https://example.test/?region=melbourne&category=funding&changes=1&show=all');
+  const xml = await rss({url}).text();
+  const {items} = await data({url}).json();
+  assert.deepEqual(items.map(row => row.id), ['acmd-pitch-2027']);
+  assert.match(xml, /acmd-pitch-2027/);
+  assert.equal(xml.split('<item>').length, 2);
+});

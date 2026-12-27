@@ -3,11 +3,12 @@ import ReaderActivity from '../../components/opportunities/ReaderActivity.astro'
 import { resourceTrafficExcluded } from '../../lib/resource-action-contract';
 import Base from '../../layouts/Base.astro';
 import SaveOpportunity from '../../components/opportunities/SaveOpportunity.astro';
-import { categories, filterOpportunities, opportunities, opportunityDate, opportunityDateTime, opportunityFeedScope, opportunityNextDate, opportunityPath, opportunityShortDate, opportunityStatus, opportunityUpdates, regions, staleOpportunity, statuses } from '../../lib/opportunities';
+import { categories, filterOpportunities, opportunities, opportunityDate, opportunityDateTime, opportunityFeedScope, opportunityNextDate, opportunityPath, opportunityShortDate, opportunityStatus, opportunityUpdates, regions, staleOpportunity, statuses, validOpportunityScope } from '../../lib/opportunities';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 const now = Date.now();
 const result = filterOpportunities(Astro.url.searchParams, now);
+const canSubscribe = validOpportunityScope(Astro.url.searchParams, true);
 const scope = opportunityFeedScope(Astro.url.searchParams);
 const scopeQuery = scope.size ? `?${scope}` : '';
 const updates = opportunityUpdates(scope, now);
@@ -24,8 +25,10 @@ const upcoming = result.matches.flatMap(item => {
 }).sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 4);
 ---
 <Base title="Australian AI opportunities" description="Find AI training, meetup dates, startup funding and procurement pathways in Melbourne, Victoria and across Australia.">
-  <link slot="head" rel="alternate" type="application/rss+xml" title="Australian AI opportunities" href={feedHref} />
-  <link slot="head" rel="alternate" type="application/json" title="Australian AI opportunities data" href={dataHref} />
+  <Fragment slot="head">
+    {canSubscribe && <link rel="alternate" type="application/rss+xml" title="Australian AI opportunities" href={feedHref} />}
+    {canSubscribe && <link rel="alternate" type="application/json" title="Australian AI opportunities data" href={dataHref} />}
+  </Fragment>
   <section class="opportunities" aria-labelledby="opportunities-title">
     <header>
       <h1 id="opportunities-title">Australian AI opportunities</h1>
@@ -150,7 +153,8 @@ const upcoming = result.matches.flatMap(item => {
       <p>The exercises are suggestions. A source check tells you when we read the listing. It can’t tell you whether there’s still a place. Check dates, costs and requirements with the organiser before you apply.</p>
       <a href="#directory">Back to listings</a>
     </article>
-    <section id="changes" class="follow" aria-labelledby="changes-title">
+    {!canSubscribe && <p id="changes" role="alert"><span id="follow">This link has an unknown or repeated filter. <a href="#directory">Choose your filters again</a> to see updates and subscription links.</span></p>}
+    {canSubscribe && <section id="changes" class="follow" aria-labelledby="changes-title">
       <h2 id="changes-title">What changed</h2>
       <p class="dates">Corrections and updates for {scope.size ? 'the region or type you selected' : 'all listings'}. Search terms and shortlist choices stay out of the feed.</p>
       {updates.length === 0 && <p>No changes recorded for this selection.</p>}
@@ -167,8 +171,8 @@ const upcoming = result.matches.flatMap(item => {
         <a href={'/opportunities/feed.xml?' + changesQuery}>Subscribe to changes</a>
         <a href={'/opportunities/data.json?' + changesQuery + '&show=all'}>Changes as JSON</a>
       </nav>
-    </section>
-    <section id="follow" class="follow" aria-labelledby="follow-title">
+    </section>}
+    {canSubscribe && <section id="follow" class="follow" aria-labelledby="follow-title">
       <h2 id="follow-title">Follow the directory</h2>
       <p class="dates">{scope.size ? 'The feeds below follow your selected region and type.' : 'Choose a region or type above for a more focused feed.'} Confirm dates, eligibility and terms with the organiser before applying.</p>
       <p>To search from your agent, open an App Composer checkout and connect <a href="https://github.com/loftwah/app-composer/blob/main/scripts/opportunities-mcp.mjs">the read-only directory tool</a> with <code>node scripts/opportunities-mcp.mjs</code>. Use public search terms only.</p>
@@ -178,7 +182,7 @@ const upcoming = result.matches.flatMap(item => {
         <a href={dataHref}>Current listings as JSON</a>
         <a href={dataHref + (scope.size ? '&' : '?') + 'show=all'}>Include closed and past listings as JSON</a>
       </nav>
-    </section>
+    </section>}
     <ReaderActivity />
   </section>
 </Base>
