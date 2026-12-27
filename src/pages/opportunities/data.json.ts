@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { opportunityResults, opportunityPath, opportunityStatus, participationGuide, staleOpportunity } from '../../lib/opportunities';
+import { opportunityAction, opportunityResults, opportunityPath, opportunityStatus, participationGuide, staleOpportunity } from '../../lib/opportunities.ts';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 function boundedNumber(value: string | null, fallback: number, maximum: number) {
@@ -25,7 +25,7 @@ export const GET: APIRoute = ({ url }) => {
     eligibility: item.eligibility,
     terms: item.terms,
     source: item.source,
-    action: item.action,
+    action: opportunityAction(item, now),
     startsAt: item.startsAt,
     endsAt: item.endsAt,
     closesAt: item.closesAt ?? null,

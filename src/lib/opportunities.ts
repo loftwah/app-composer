@@ -163,3 +163,8 @@ export function opportunityResults(input: URLSearchParams, now: number) {
   const changes = input.get('changes') === '1';
   return records.filter(item => (id === null || item.id === id) && (!changes || item.change?.trim()));
 }
+
+export function opportunityAction(item: Opportunity, now: number) {
+  return actionable.has(opportunityStatus(item, now)) && !staleOpportunity(item, now)
+    ? item.action ?? null : null;
+}

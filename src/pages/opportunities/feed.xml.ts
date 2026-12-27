@@ -1,6 +1,6 @@
 import { calendarEngine, melbournePublication } from '../../lib/calendar-day.ts';
 import type { APIRoute } from 'astro';
-import { categories, filterOpportunities, opportunityUpdates, opportunityFeedScope, opportunityPath, opportunityStatus, regions, staleOpportunity, statuses } from '../../lib/opportunities';
+import { categories, filterOpportunities, opportunityUpdates, opportunityFeedScope, opportunityPath, opportunityStatus, regions, staleOpportunity, statuses } from '../../lib/opportunities.ts';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
