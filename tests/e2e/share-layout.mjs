@@ -18,6 +18,13 @@ try {
     }
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 844 });
+      if (!loadMore) {
+        const toggle = page.locator('.gallery-more summary');
+        await toggle.click();
+        const menu = await page.locator('.gallery-more .gallery-related').boundingBox();
+        assert.ok(menu && menu.x >= 0 && menu.x + menu.width <= width, `More from Share clips at ${width}px`);
+        await toggle.click();
+      }
       await page.waitForFunction(() => {
         const grid = document.querySelector('[data-artwork-grid]');
         const style = getComputedStyle(grid);
