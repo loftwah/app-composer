@@ -1,7 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 export const prerender = false;
-export async function GET({ locals }) {
+export async function GET({
+  locals,
+}: {
+  locals: { user?: { id: string; role: number } };
+}) {
   const db = new DatabaseSync(process.env.EXIT_DATA + "/state.sqlite", {
     readOnly: true,
   });

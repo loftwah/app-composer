@@ -1,0 +1,59 @@
+{
+  "schema": "composer.exit-proof/1",
+  "code": "d0c129c7ebad18801061a21fce91bee850e9d5d7",
+  "node": "v26.14.0",
+  "started": "2026-12-27T14:51:21.758Z",
+  "bundle": {
+    "sourceHash": "6c39a66dbd1293d888961cd319906b89ca73a4303f4a2ca4ccc6bee3c5e572a6",
+    "digest": "24405164c047215b74790d0c8c6c20316d1d2fc1187578ec96a4903b753ac834",
+    "bytes": 1216,
+    "objects": {
+      "sheet": {
+        "bytes": 56,
+        "hash": "f2e65fd9a44dc23c5d348e1e46e4752a08bb6ae5744d109d674bbe8b33364464",
+        "type": "text/plain"
+      },
+      "mark": {
+        "bytes": 49791,
+        "hash": "fd7bf21dd6a747e6d6d36dd1a08a634db8d9d881efd85875ef4c96a333cd9555",
+        "type": "image/png"
+      }
+    },
+    "counts": [
+      2,
+      3,
+      1
+    ]
+  },
+  "original": {
+    "id": 1,
+    "title": "Sunday creek walk",
+    "excerpt": "Meet under the railway bridge at nine.",
+    "revision": 2,
+    "removed": 0,
+    "frozen": 1
+  },
+  "admin": {
+    "status": 200,
+    "virtualPasskey": true
+  },
+  "recoveryMs": 5732,
+  "downtimeMs": 5811,
+  "revised": "Sunday creek walk moves to gate three",
+  "region": {
+    "lostMs": 321.3974589999998,
+    "readMs": 2.5431250000001455,
+    "readBytes": 61,
+    "replayBytes": 96,
+    "effects": 1
+  },
+  "backupRecoveryMs": 4800,
+  "totalMs": 11552,
+  "retained": {
+    "acknowledgedRevision": 2,
+    "lostWrites": 0,
+    "deleted": 1,
+    "revoked": 1
+  },
+  "cleanup": "complete"
+}
