@@ -287,7 +287,7 @@ function practice(page, { read, root, audio, changed, msg, halt }) {
     </div>
     <p id="sp-best"></p>
     <p>Practice takes over the drum loop and adds a click. Your backing keeps playing. Use [ and ] to change tempo. Timing uses the browser clock and includes any delay you hear.</p>
-    <p>If two keys won’t sound together, try Home or Custom under Timing. Some keyboards miss particular combinations.</p>`;
+    <p>If two keys won’t sound together, open Keys and try Split or Home. Some keyboards miss particular combinations.</p>`;
   const find = (s) => page.querySelector(s);
   const lesson = find("select"),
     run = find("button"),

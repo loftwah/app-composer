@@ -159,13 +159,13 @@ export function mountRecorder(root, prepare, hit, stopBeat, canPlay, flash) {
       if (!timer) run(context);
       show();
     },
-    select(name, groove, redraw) {
+    select(name, groove, redraw, pattern = name) {
       stop();
       if (groove && !sessions.has(name))
         sessions.set(name, {
           bpm: groove.bpm,
           swing: groove.swing,
-          pattern: name,
+          pattern,
           takes: [],
         });
       session = sessions.get(name);

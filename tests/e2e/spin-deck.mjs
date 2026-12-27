@@ -27,13 +27,21 @@ try {
   await p.goto(host);
   await p.locator('[data-pad]:visible').first().waitFor();
   await p.evaluate(() => document.fonts.ready);
-  for (const [width, columns] of [[1280, 8], [844, 4], [390, 4], [320, 4]]) {
+  for (const [width, columns] of [
+    [1280, 4],
+    [844, 4],
+    [390, 4],
+    [320, 4],
+  ]) {
     await p.setViewportSize({ width, height: 844 });
-    const pads = await p.locator('[data-pad]:visible').evaluateAll((nodes) =>
-      nodes.map((el) => [el.offsetLeft, el.offsetTop, el.scrollWidth - el.clientWidth]));
-    assert.equal(pads.length, 8);
+    const pads = await p
+      .locator('[data-pad]:visible')
+      .evaluateAll((nodes) =>
+        nodes.map((el) => [el.offsetLeft, el.offsetTop, el.scrollWidth - el.clientWidth]),
+      );
+    assert.equal(pads.length, 16);
     assert.equal(new Set(pads.map(([x]) => x)).size, columns, 'columns at ' + width);
-    assert.equal(new Set(pads.map(([, y]) => y)).size, 8 / columns);
+    assert.equal(new Set(pads.map(([, y]) => y)).size, 16 / columns);
     assert.ok(pads.every(([, , overflow]) => overflow <= 1));
   }
   await p.setViewportSize({ width: 390, height: 844 });
@@ -74,15 +82,19 @@ try {
   await board.locator('[data-pad="1"][data-playing]').waitFor();
   assert.equal(await board.locator('[data-playing]').count(), 1);
   const shortcuts = 'asdfjkl;qweruiop';
-  for (const bank of await board.locator('[data-switch]').all()) {
-    await choose(board, await bank.getAttribute('data-switch'));
-    for (const [index, shortcut] of [...shortcuts.slice(0,8)].entries()) {
+  for (const bank of await board.locator('[data-bank-picker] option').allTextContents()) {
+    await choose(board, bank);
+    assert.equal(await board.evaluate((el) => el.offsetHeight), height, bank);
+    for (const [index, shortcut] of [...shortcuts.slice(0, 8)].entries()) {
       const pad = board.locator('[data-pad="' + index + '"]');
       assert.equal(await pad.locator('kbd').textContent(), shortcut.toUpperCase());
       const count = await p.evaluate(() => window.played.length);
       await p.keyboard.press(shortcut);
       await p.waitForFunction((before) => window.played.length > before, count);
-      assert.equal(await board.locator('[data-pad-status]').textContent(), await pad.locator('strong').textContent());
+      assert.equal(
+        await board.locator('[data-pad-status]').textContent(),
+        await pad.locator('strong').textContent(),
+      );
     }
   }
   await p.keyboard.press('0');
@@ -100,18 +112,41 @@ try {
   await dialog.locator('[data-mode="layer"]').click();
   assert.equal(await mode('layer').getAttribute('aria-pressed'), 'true');
   await p.setViewportSize({ width: 320, height: 640 });
-  assert.ok(await dialog.evaluate(el => el.scrollHeight <= el.clientHeight + 1));
-  assert.equal(await dialog.locator('[data-key]:visible').evaluateAll(keys => new Set(keys.map(k => k.offsetTop)).size), 2);
+  assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  assert.equal(
+    await dialog
+      .locator('[data-key]:visible')
+      .evaluateAll((keys) => new Set(keys.map((k) => k.offsetTop)).size),
+    4,
+  );
   await p.setViewportSize({ width: 390, height: 844 });
   const bounds = await p.locator('.deck .keys').boundingBox();
+  const geometry = () =>
+    dialog.evaluate((d) =>
+      [...d.querySelectorAll('[data-key],[data-bank-picker],[data-record]')].map((el) => [
+        el.offsetLeft,
+        el.offsetTop,
+        el.offsetWidth,
+        el.offsetHeight,
+      ]),
+    );
+  const initial = await geometry();
   const names = new Set();
   for (const name of await dialog.locator('[data-bank-picker] option').allTextContents()) {
     await choose(dialog, name);
-    if (await dialog.locator('[data-key]:visible').count() === 8) assert.deepEqual(await p.locator('.deck .keys').boundingBox(), bounds);
+    assert.equal(await dialog.locator('[data-key]:visible').count(), 16);
+    assert.equal(await dialog.locator('[data-recorder]:visible').count(), 1);
+    const box = await p.locator('.deck .keys').boundingBox();
+    assert.equal(box.width, bounds.width);
+    assert.equal(box.height, bounds.height);
+    assert.deepEqual(await geometry(), initial, name);
     for (const key of await dialog.locator('[data-key]:visible').all()) {
       const index = Number(await key.getAttribute('data-key'));
       const shortcut = shortcuts[index];
-      assert.equal(await key.getAttribute('aria-keyshortcuts'), (index < 8 ? (index + 1) + ' ' : '') + shortcut.toUpperCase());
+      assert.equal(
+        await key.getAttribute('aria-keyshortcuts'),
+        (index < 8 ? index + 1 + ' ' : '') + shortcut.toUpperCase(),
+      );
       const label = await key.getAttribute('aria-label');
       names.add(label);
       const count = await p.evaluate(() => window.played.length);
@@ -122,19 +157,22 @@ try {
       await p.waitForFunction((before) => window.played.length > before, beforeKey);
       assert.equal(await item('deck-status').textContent(), await key.locator('strong').textContent());
       const active = await p.locator('[data-key][data-playing]').count();
-      assert.ok(active <= (await dialog.locator('[data-kit], [data-recorder]:visible').count() ? 16 : 4));
-      assert.ok(await p.evaluate(() => {
-        const inline = [...document.querySelectorAll('[data-pad]')];
-        return [...document.querySelectorAll('[data-key]')].every((key, i) =>
-          key.hasAttribute('data-playing') === inline[i].hasAttribute('data-playing'));
-      }));
+      assert.ok(active <= ((await dialog.locator('[data-kit], [data-recorder]:visible').count()) ? 16 : 4));
+      assert.ok(
+        await p.evaluate(() => {
+          const inline = [...document.querySelectorAll('[data-pad]')];
+          return [...document.querySelectorAll('[data-key]')].every(
+            (key, i) => key.hasAttribute('data-playing') === inline[i].hasAttribute('data-playing'),
+          );
+        }),
+      );
     }
   }
   assert.equal(names.size, 376);
   assert.equal(clips.size, 192);
   await p.keyboard.press('0');
   assert.equal(await item('playing').count(), 0);
-  for (const kit of ['Boom Bap', 'Trap']) {
+  for (const kit of ['Boom Bap', 'Trap', 'Arcade', 'Reacts']) {
     await choose(dialog, kit);
     await dialog.locator('[data-beat]').click();
     await dialog.locator('[data-beat][aria-pressed=true]').waitFor();
@@ -146,6 +184,24 @@ try {
     await click('cut');
     assert.equal(await dialog.locator('[data-beat]').getAttribute('aria-pressed'), 'false');
   }
+  // FX clips record as played. Only pads 9–16 light for the stock beat.
+  await choose(dialog, 'Reacts');
+  await dialog.locator('[data-beat]').click();
+  await dialog.locator('[data-key="8"][data-strike]').waitFor();
+  assert.equal(await dialog.locator('[data-key="0"][data-strike]').count(), 0);
+  await click('cut');
+  await dialog.locator('[data-record]').click();
+  await p.keyboard.press('a');
+  await dialog.locator('[data-key="0"][data-playing]').waitFor();
+  await dialog.locator('[data-record]').click();
+  await click('cut');
+  await choose(dialog, 'Hype');
+  assert.equal(await dialog.locator('[data-loop]').isDisabled(), true);
+  await choose(dialog, 'Reacts');
+  const previous = await p.evaluate(() => window.played.length);
+  await dialog.locator('[data-loop]').click();
+  await p.waitForFunction((n) => window.played.length > n, previous);
+  await click('cut');
   await click('deck-mute');
   await click('key="2"');
   assert.equal(await item('playing').count(), 0);
@@ -154,9 +210,9 @@ try {
   await p.keyboard.press('2');
   await item('playing').first().waitFor();
   await click('win-pad');
-  await p.getByRole('button', { name: 'Close soundboard' }).click();
+  await p.getByRole('button', { name: 'Close quick pads' }).click();
   await p.goto(host + '?preset=trip-japan');
-  await p.locator('.stage-nav [data-open-deck]').click();
+  await board.locator('[data-open-deck]').click();
   assert.equal(await dialog.locator('[data-win-choice]').inputValue(), 'horn');
   await p.keyboard.press('Escape');
   if (['127.0.0.1', 'localhost'].includes(new URL(host).hostname)) {
@@ -165,15 +221,15 @@ try {
   }
   await item('change-question').click();
   const submit = p.locator('[data-write-question] button');
-  assert.equal(await submit.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(91, 255, 241)');
+  assert.equal(await submit.evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(91, 255, 241)');
   await p.locator('#new-question').fill('Who goes first?');
   await submit.click();
-  await item('spin-heading').filter({hasText:'Who goes first?'}).waitFor();
+  await item('spin-heading').filter({ hasText: 'Who goes first?' }).waitFor();
   await board.locator('[data-win-choice]').focus();
   await board.locator('[data-win-choice]').selectOption('boo');
   assert.equal(await p.evaluate(() => localStorage.getItem('spin-deck-win')), 'boo');
   await p.reload();
-  await p.locator('.stage-nav [data-open-deck]').click();
+  await board.locator('[data-open-deck]').click();
   assert.equal(await dialog.locator('[data-win-choice]').inputValue(), 'boo');
   await dialog.locator('[data-win-choice]').selectOption('fx-ding');
   assert.equal(await board.locator('[data-win-choice]').inputValue(), 'fx-ding');
@@ -183,9 +239,48 @@ try {
   assert.equal(await board.locator('[data-win-choice]').inputValue(), '');
   assert.equal(await board.locator('[data-reset-pad]').isDisabled(), true);
   await p.setViewportSize({ width: 1280, height: 844 });
-  await board.locator('[data-switch="Trap"]').click();
+  await choose(board, 'Trap');
   assert.equal(await board.locator('[data-bank-picker]').inputValue(), 'Trap');
   assert.equal(await quickPad.getAttribute('aria-label'), 'Play Trap Kick');
+  const map = 'ZXCV;,./QWER1230';
+  await p.evaluate((value) => {
+    localStorage.setItem('spin-deck-pad-map', value);
+    window.dispatchEvent(new CustomEvent('sp16-keys', { detail: value }));
+  }, map);
+  assert.equal(await board.locator('[data-layout]').textContent(), 'Keys · SP-16');
+  assert.equal(await quickPad.getAttribute('aria-keyshortcuts'), 'Z');
+  for (const i of [0, 4, 5, 6, 7, 15]) {
+    const before = await p.evaluate(() => window.played.length);
+    await p.keyboard.press(map[i]);
+    await p.waitForFunction((n) => window.played.length > n, before);
+    const title = await board.locator('[data-pad="' + i + '"] strong').textContent();
+    assert.equal(await board.locator('[data-pad-status]').textContent(), title);
+  }
+  const before = await p.evaluate(() => window.played.length);
+  await p.keyboard.press('8');
+  assert.equal(await p.evaluate(() => window.played.length), before);
+  for (const label of ['Home', '4×4', 'SP-16']) {
+    await board.locator('[data-layout]').click();
+    assert.equal(await board.locator('[data-layout]').textContent(), 'Keys · ' + label);
+  }
+  await p.reload();
+  await board.locator('[data-open-deck]').click();
+  assert.equal(await dialog.locator('[data-layout]').textContent(), 'Keys · SP-16');
+  await dialog.locator('[data-layout]').click();
+  await p.reload();
+  await board.locator('[data-open-deck]').click();
+  assert.equal(await dialog.locator('[data-layout]').textContent(), 'Keys · Home');
+  await dialog.locator('[data-layout]').click();
+  assert.equal(
+    await dialog
+      .locator('[data-key] kbd')
+      .allTextContents()
+      .then((keys) => keys.join('')),
+    'ZXCVASDFQWER1234',
+  );
+  await p.keyboard.press('Escape');
+  await p.locator('.stage-nav [data-open-deck]').click();
+  await p.locator('#sp16[open]').waitFor();
   assert.deepEqual(errors, []);
   console.log('376 pads, bank dimensions, mute, shortcuts, stop, deep link and win preference passed');
 } finally {

@@ -11,7 +11,7 @@ try {
     stop() {},
   });
   status.textContent =
-    "This standalone player uses your local beats. Open Sounds inside Spin for the wheel and soundboard.";
+    "This standalone player uses your local beats. Open SP-16 in Spin for the wheel and quick pads.";
   document.querySelector('#sp16 [data-do="board"]').hidden = true;
   document.querySelector('#sp16 [data-do="wheel"]').parentElement.hidden = true;
   document.querySelector('#sp16 [data-do="hide"]').textContent = "Minimise";

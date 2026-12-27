@@ -12,7 +12,7 @@ const fader = (key, name) =>
   `<div><button data-mix="${key}" aria-label="Mute ${name}" title="Mute or restore ${name}">${name}</button><output></output><input aria-label="${name} volume" type="range" data-var="${key}" min="0" max="1" step=".01"></div>`;
 export const panel = `
 <div class="sp-head"><b>LOFTWAH <i>FM</i> /// SP-16 <small>Portable Rhythm Machine</small></b>
-${btn("board", "Soundboard")}${tab("jam", "Play along")}${tab("beats", "My beats")}${tab("library", "Sound library")}${btn("expand", "Expand")}${btn("hide", "Wheel ↗")}</div>
+${btn("board", "Quick pads")}${tab("jam", "Play along")}${tab("beats", "My beats")}${tab("library", "Sound library")}${btn("expand", "Expand")}${btn("hide", "Wheel ↗")}</div>
 <div class="sp-top"><div id="sp-lcd"><strong></strong><div></div><span></span> <canvas id="sp-meter" width="144" height="8" aria-label="Instrument peak · −48 to 0 dBFS"></canvas><em></em></div>
 ${dial("bpm", "BPM", 240, 40, 0.1)}${dial("volume", "Master", 1, 0, 0.01)}${btn("panic", "STOP ALL")}</div>
 <div class="sp-mix">${fader("drumVolume", "Drums")}${fader("clickVolume", "Click")}${fader("bandVolume", "Backing")}</div>
@@ -22,7 +22,7 @@ ${row(select("kit", "Kit"), select("preset", "Groove"))}
 <div id="sp-pads">${Array.from({ length: 16 }, (_, j) => `<button data-hit="${j ^ 12}"><span>${String((j ^ 12) + 1).padStart(2, 0)} <kbd></kbd></span><b></b><small></small></button>`).join("")}</div>
 ${row(btn("mute"), btn("solo"), btn("levels", "16 levels"), btn("bank", "Bank B"), btn("surprise", "Surprise me"))}
 </section><section>
-${row(tab("pads", "Steps"), tab("edit", "Sample"), tab("feel", "Timing"), tab("fx", "FX"), tab("spin", "Spin"), tab("live", "Live"), tab("midi", "MIDI"), btn("agent"))}
+${row(tab("pads", "Steps"), tab("edit", "Sample"), tab("feel", "Timing"), tab("keys", "Keys"), tab("fx", "FX"), tab("spin", "Spin"), tab("live", "Live"), tab("midi", "MIDI"), btn("agent"))}
 <div class="sp-page" data-page="pads">
 ${row(...[..."ABCD"].map((a, i) => btn("p" + i, a)), select("when", "Switch"), select("length", "Bars"))}
 ${row(select("track", "Pad"), select("bar", "Bar"), btn("fill"), btn("clear"))}
@@ -41,10 +41,18 @@ ${row(btn("reverse"), btn("normalise"), btn("trim"), btn("zero", "Zero crossing"
 <div class="sp-page" data-page="feel" hidden>
 ${row(range("swing", "Swing · 0 straight", 50, 0, 1), range("quantise", "Rec quantise"), range("human", "Timing ms", 50, 0, 1), range("variation", "Velocity"), range("pad.groove", "Pad groove"))}
 ${row(select("feel", "Feel"), select("division", "Swing grid"), select("sub", "Repeat"), btn("half", "½ BPM"), btn("twice", "2× BPM"), btn("count", "Count in"), select("lead", "Count bars"), btn("correct", "Quantise hits"), btn("loopMute", "Mute loop"), btn("loopSolo", "Solo loop"))}
-${row(select("keys", "Keys"), '<label>Bottom row first<input id="sp-map" maxlength="16"></label>', btn("map", "Map keys"))}
 ${row(select("takeBars", "Take length in bars"), btn("take", "Replace pattern and record"))}
 <p>During playback, a take starts on the next bar. Recording ends after the selected length. Use Overdub to add hits.</p>
 <p>Hold Shift for soft hits. Some keyboards miss simultaneous keys. Use [ and ] for tempo. Backquote opens or hides the machine.</p>
+</div>
+<div class="sp-page" data-page="keys" hidden>
+<div class="sp-row"><label>Keyboard layout<select id="sp-keys"></select></label><button id="sp-key-undo">Undo key change</button></div>
+<p id="sp-key-help" role="status">Choose a pad below, then press a key. If another pad uses it, they swap.</p>
+<div id="sp-key-grid" role="group" aria-label="Assign pad keys"></div>
+<div class="sp-row"><label>Personal slot<select id="sp-key-slot"><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option></select></label><button id="sp-key-save">Save layout</button></div>
+<details><summary>Type all 16 keys</summary>
+<div class="sp-row"><label>From pad 01 to 16, bottom row first<input id="sp-map" maxlength="16" autocomplete="off" spellcheck="false"></label><button id="sp-key-apply">Apply</button></div></details>
+<p>Use letters, numbers, semicolon, comma, full stop or slash. Hold Shift for soft hits. Personal slots stay in this browser.</p>
 </div>
 <div class="sp-page" data-page="fx" hidden>
 ${row(select("bus", "Output"), btn("latch"), btn("clean"))}

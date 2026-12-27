@@ -28,16 +28,24 @@ export function mountDeck(root, connect, audioRunning) {
   const quick = get('console');
   const quickVolume = get('quick-volume');
   const pads = [...quick.querySelectorAll('[data-pad]')];
-  const switches = [...quick.querySelectorAll('[data-switch]')];
   const modes = [...root.querySelectorAll('[data-mode="layer"], [data-mode="cut"]')];
   const beats = [...root.querySelectorAll('[data-beat]')];
+  let groove, beat, bankName, drumOffset;
   let mode = read('mode') === 'cut' ? 'cut' : 'layer';
-  let groove, beat;
   let drumMode = read('drum-mode') === 'cut' ? 'cut' : 'layer';
   let grid = read('layout') === 'grid',
     repeat = false,
     liveGeneration = 0;
-  const gridKeys = 'ZXCVASDF1234QWER';
+  const gridKeys = 'ZXCVASDFQWER1234';
+  const validMap = (value) =>
+    typeof value === 'string' && /^[A-Z0-9;,./]{16}$/.test(value) && new Set(value).size === 16;
+  let custom = read('pad-map');
+  let mapped = validMap(custom) && read('layout-override') !== custom;
+  const mapping = () => (mapped ? custom : grid ? gridKeys : padKeys);
+  const punctuation = { Semicolon: ';', Comma: ',', Period: '.', Slash: '/' };
+  // Eight-effect banks share eight drums. Longer groove scores wrap onto
+  // those same eight voices for both audio and the step lights.
+  const backingPad = (i) => (drumOffset ? 8 + (i % 8) : i);
   const held = new Map();
   const strikes = new WeakMap();
   function flash(index) {
@@ -51,19 +59,16 @@ export function mountDeck(root, connect, audioRunning) {
     }
   }
   function layout() {
-    const mapping = groove && grid ? gridKeys : padKeys;
+    const map = mapping();
     for (const button of root.querySelectorAll('[data-layout]')) {
-      button.setAttribute('aria-pressed', String(grid));
-      button.textContent = grid ? 'Keys · 4×4' : 'Keys · Home';
+      button.setAttribute('aria-pressed', String(mapped || grid));
+      button.textContent = mapped ? 'Keys · SP-16' : grid ? 'Keys · 4×4' : 'Keys · Home';
     }
     keys.forEach((key, i) => {
       for (const button of [key, pads[i]]) {
-        button.querySelector('kbd').textContent = mapping[i];
-        button.setAttribute(
-          'aria-keyshortcuts',
-          (i < 8 && mapping === padKeys ? i + 1 + ' ' : '') + mapping[i],
-        );
-        button.style.order = mapping === gridKeys ? String([3, 2, 0, 1][Math.floor(i / 4)]) : '';
+        button.querySelector('kbd').textContent = map[i];
+        button.setAttribute('aria-keyshortcuts', (i < 8 && !mapped && !grid ? i + 1 + ' ' : '') + map[i]);
+        button.style.order = mapped || grid ? String(3 - Math.floor(i / 4)) : '';
       }
     });
   }
@@ -78,11 +83,26 @@ export function mountDeck(root, connect, audioRunning) {
   window.addEventListener('keyup', (e) => releaseKey(e.code));
   for (const type of ['pointerup', 'pointercancel'])
     window.addEventListener(type, (e) => releaseKey(e.pointerId));
+  function syncMap(value) {
+    if (custom === value) return;
+    save('layout-override', '');
+    releaseKeys();
+    custom = value;
+    mapped = validMap(value);
+    layout();
+  }
+  window.addEventListener('sp16-keys', (event) => syncMap(event.detail));
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'spin-deck-pad-map') syncMap(event.newValue);
+  });
   for (const button of root.querySelectorAll('[data-layout]'))
     button.onclick = () => {
       releaseKeys();
-      grid = !grid;
+      if (mapped) mapped = grid = false;
+      else if (grid && validMap(custom)) mapped = true;
+      else grid = !grid;
       save('layout', grid ? 'grid' : 'home');
+      save('layout-override', !mapped && validMap(custom) ? custom : '');
       layout();
     };
   for (const button of root.querySelectorAll('[data-repeat]'))
@@ -110,7 +130,7 @@ export function mountDeck(root, connect, audioRunning) {
     (index, level, when) => play(current[index], { level, when }),
     stopBeat,
     () => canPlay(deck.open ? status : get('pad-status')),
-    flash,
+    (index) => flash(backingPad(index)),
   );
   // Two full kits are enough for a quick switch back. Playing voices hold
   // their own buffers, so eviction never cuts a sound short.
@@ -149,13 +169,11 @@ export function mountDeck(root, connect, audioRunning) {
   }
   function showPlayback() {
     for (const button of modes)
-      button.setAttribute('aria-pressed', String(button.dataset.mode === (groove ? drumMode : mode)));
+      button.setAttribute('aria-pressed', String(button.dataset.mode === (drumOffset ? mode : drumMode)));
     for (const button of beats) {
-      button.hidden = !groove;
       button.setAttribute('aria-pressed', String(!!beat));
-      if (groove)
-        button.querySelector('span').textContent =
-          (beat ? 'Stop beat' : 'Play beat') + ' · ' + groove.bpm + ' BPM';
+      button.querySelector('span').textContent =
+        (beat ? 'Stop beat' : 'Play beat') + ' · ' + groove.bpm + ' BPM';
     }
   }
   function fillChoices(picker) {
@@ -173,7 +191,8 @@ export function mountDeck(root, connect, audioRunning) {
     picker.value = win?.id ?? '';
   }
   for (const picker of winChoices) {
-    for (const event of ['focus', 'pointerdown']) picker.addEventListener(event, () => fillChoices(picker), { once: true });
+    for (const event of ['focus', 'pointerdown'])
+      picker.addEventListener(event, () => fillChoices(picker), { once: true });
   }
   const help = get('sound-help');
   help.addEventListener('toggle', () => {
@@ -240,56 +259,33 @@ export function mountDeck(root, connect, audioRunning) {
     shareField.hidden = true;
     status.textContent = pad.title;
   }
+  function warmBank() {
+    for (const logo of root.querySelectorAll('[data-drum-logo]:not([src])'))
+      logo.src = '/spin-brand/loftwahfm.webp';
+    warm(current);
+  }
   function bank(name, pad = banks[name][0]) {
-    const changed = current !== banks[name];
-    if (changed && current) silence();
-    current = banks[name];
-    if (changed) {
-      groove = grooves[name] && { ...grooves[name] };
-      recorder.select(name, groove, redrawBeat);
-    }
-    deck.toggleAttribute('data-kit', !!groove);
-    quick.toggleAttribute('data-kit', !!groove);
-    if (groove) {
-      for (const logo of root.querySelectorAll('[data-drum-logo]:not([src])')) logo.src = '/spin-brand/loftwahfm.webp';
+    if (bankName !== name) {
+      if (current) silence();
+      bankName = name;
+      const group = banks[name];
+      drumOffset = group.length === 8 ? 8 : 0;
+      const pattern = drumOffset ? 'Boom Bap' : name;
+      current = drumOffset ? [...group, ...banks[pattern].slice(0, 8)] : group;
+      groove = { ...grooves[pattern] };
+      recorder.select(name, groove, redrawBeat, pattern);
     }
     layout();
     for (const picker of pickers) picker.value = name;
     showPlayback();
-    switches.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.switch === name)));
-    if (deck.open || visible || groove) warm(current);
+    if (deck.open || visible) warmBank();
     [...keys, ...pads].forEach((button, i) => {
-      const s = current[i % pads.length];
-      button.hidden = !s;
-      if (!s) {
-        button.removeAttribute('data-playing');
-        return;
-      }
-      button.style.setProperty('--duration', s.ms + 'ms');
-      button.querySelector('strong').textContent = s.title;
-      button.querySelector('small').textContent = (s.ms / 1000).toFixed(1) + 's';
-      button.setAttribute('aria-label', 'Play ' + (groove ? name + ' ' : '') + s.title);
-      if (groove) return;
-      const icon = get('icons').content.querySelector('[data-symbol="' + s.id + '"]');
-      button
-        .querySelector('i')
-        .replaceChildren(
-          (icon ?? get('icons').content.querySelector('[data-symbol="bap-kick"]')).cloneNode(true),
-        );
-      const path = button.querySelector('.wave path');
-      if (s.peaks) {
-        path.setAttribute(
-          'd',
-          [...s.peaks]
-            .map((char, j) => {
-              const y = Math.max(1, parseInt(char, 16) - 1);
-              return 'M' + (j * 4 + 2) + ' ' + (16 - y) + 'v' + 2 * y;
-            })
-            .join(' '),
-        );
-      } else path.setAttribute('d', 'M1 21h12v-7h14v-6h14v12h14v-6h14v-7h14v12h12');
+      const index = i % pads.length;
+      const sound = current[index];
+      const kit = !drumOffset ? name + ' ' : index >= 8 ? 'Boom Bap ' : '';
+      button.querySelector('strong').textContent = sound.title;
+      button.setAttribute('aria-label', 'Play ' + kit + sound.title);
     });
-
     get('pad-status').textContent = '';
     keys.forEach((_, i) => markSelected(i, current[i] === pad));
     select(pad);
@@ -325,6 +321,10 @@ export function mountDeck(root, connect, audioRunning) {
     recorder.stop();
     stopBeat();
     for (const id of voices.keys()) discard(id);
+    for (const button of [...pads, ...keys]) {
+      clearTimeout(strikes.get(button));
+      button.removeAttribute('data-strike');
+    }
   }
   function stop() {
     silence();
@@ -340,7 +340,7 @@ export function mountDeck(root, connect, audioRunning) {
   };
   function canPlay(feedback) {
     if (muted) feedback.textContent = 'Sound off · tap the speaker to unmute';
-    else if (!Number(volume.value)) feedback.textContent = 'Soundboard volume is at zero.';
+    else if (!Number(volume.value)) feedback.textContent = 'Pad volume is at zero.';
     else return true;
     return false;
   }
@@ -360,7 +360,7 @@ export function mountDeck(root, connect, audioRunning) {
   }
   for (const button of modes)
     button.onclick = () => {
-      if (groove) {
+      if (!drumOffset) {
         drumMode = button.dataset.mode;
         save('drum-mode', drumMode);
         showPlayback();
@@ -368,7 +368,7 @@ export function mountDeck(root, connect, audioRunning) {
       }
       if (button.dataset.mode === mode) return;
       mode = button.dataset.mode;
-      if (mode === 'cut') stop();
+      if (mode === 'cut') for (const [id, voice] of voices) if (voice.live) discard(id);
       save('mode', mode);
       showPlayback();
     };
@@ -389,12 +389,15 @@ export function mountDeck(root, connect, audioRunning) {
     button.onclick = async () => {
       if (beat) return stopBeat();
       const feedback = deck.open ? status : get('pad-status');
-      if (!groove || !canPlay(feedback)) return;
+      if (!canPlay(feedback)) return;
       const request = {};
       beat = request;
       showPlayback();
       try {
-        const [audio, clips] = await Promise.all([prepare(), Promise.all(current.map(load))]);
+        const [audio, clips] = await Promise.all([
+          prepare(),
+          Promise.all(current.map((_, i) => load(current[backingPad(i)]))),
+        ]);
         if (beat !== request) return;
         request.audio = audio;
         request.clips = clips;
@@ -421,11 +424,10 @@ export function mountDeck(root, connect, audioRunning) {
     const feedback = preview ?? (deck.open ? status : get('pad-status'));
     if (!canPlay(feedback)) return;
     // Invalidate previous work before awaiting audio unlock or a download.
-    if (!groove && mode === 'cut') silence();
     const ticket = epoch;
-    const drums = groove && current.includes(pad) && !preview && !fallback;
+    const drums = current.includes(pad) && !preview && !fallback;
     const live = drums && index !== undefined;
-    if (live && drumMode === 'cut') {
+    if (live && (drumOffset ? mode : drumMode) === 'cut') {
       liveGeneration++;
       for (const [key, voice] of voices) if (voice.live) discard(key);
     }
@@ -437,11 +439,15 @@ export function mountDeck(root, connect, audioRunning) {
         return;
       if (index !== undefined && drums) recorder.note(audio, index, level);
       if (!drums) discard(id);
-      if (drums && /hat/i.test(current[3].title) && (pad === current[2] || pad === current[3])) {
+      if (
+        drums &&
+        /hat/i.test(current[drumOffset + 3].title) &&
+        (pad === current[drumOffset + 2] || pad === current[drumOffset + 3])
+      ) {
         for (const [key, voice] of voices) {
           if (
             voice.live === live &&
-            (voice.pad === current[2] || voice.pad === current[3]) &&
+            (voice.pad === current[drumOffset + 2] || voice.pad === current[drumOffset + 3]) &&
             (voice.when ?? 0) <= (when ?? audio.currentTime)
           )
             discard(key, when);
@@ -455,19 +461,11 @@ export function mountDeck(root, connect, audioRunning) {
       const started = () => {
         voice.started = true;
         updatePlaying(pad);
-        const index = current.indexOf(pad);
-        if (drums) {
-          if (!live || when !== undefined)
-            voice.timer = setTimeout(
-              () => flash(index),
-              Math.max(0, ((when ?? 0) - audio.currentTime) * 1000),
-            );
-          return;
-        }
-        for (const button of [pads[index], keys[index]]) {
-          for (const animation of button?.getAnimations?.({ subtree: true }) ?? []) {
-            if (animation.animationName?.includes('elapsed')) animation.currentTime = 0;
-          }
+        if (drums && (!live || when !== undefined)) {
+          const i = current.indexOf(pad);
+          if (when > audio.currentTime)
+            voice.timer = setTimeout(() => flash(i), (when - audio.currentTime) * 1000);
+          else flash(i);
         }
       };
       const finish = () => {
@@ -477,9 +475,13 @@ export function mountDeck(root, connect, audioRunning) {
         updatePlaying(pad);
       };
       if ('index' in pad) {
-        playPad(audio, voice.out, pad.index);
-        started();
-        voice.timer = setTimeout(finish, pad.ms + 80);
+        const fire = () => {
+          playPad(audio, voice.out, pad.index);
+          started();
+          voice.timer = setTimeout(finish, pad.ms + 80);
+        };
+        if (when > audio.currentTime) voice.timer = setTimeout(fire, (when - audio.currentTime) * 1000);
+        else fire();
       } else {
         try {
           const buffer = await load(pad);
@@ -496,7 +498,7 @@ export function mountDeck(root, connect, audioRunning) {
           throw error;
         }
       }
-      if (preview) feedback.textContent = pad.title + ' · Soundboard volume ' + volume.value + '%';
+      if (preview) feedback.textContent = pad.title + ' · Pad volume ' + volume.value + '%';
       else if (!deck.open && !fallback && when === undefined) feedback.textContent = pad.title;
     } catch {
       if ((live && generation !== liveGeneration) || ticket !== epoch || muted || (preview && pad !== win))
@@ -507,11 +509,11 @@ export function mountDeck(root, connect, audioRunning) {
   }
   function trigger(i, soft = false, key) {
     const pad = current[i];
-    const level = soft && groove ? 0.45 : 1;
-    if (groove) flash(i);
+    const level = soft ? 0.45 : 1;
+    flash(i);
     void play(pad, { index: i, level });
     select(pad);
-    if (!groove || !repeat || key === undefined) return;
+    if (!repeat || key === undefined) return;
     releaseKey(key);
     let next = 1,
       start = master?.context.currentTime;
@@ -531,41 +533,37 @@ export function mountDeck(root, connect, audioRunning) {
     );
   }
   function open() {
-    if (!groove) fillChoices(deck.querySelector('[data-win-choice]'));
+    fillChoices(deck.querySelector('[data-win-choice]'));
     deck.showModal();
     deck.scrollTop = 0;
-    bank(
-      Object.keys(banks).find((k) => banks[k].includes(selected)),
-      selected,
-    );
+    bank(bankName, selected);
   }
-  get('drums').onclick = () => {
-    bank('Boom Bap');
-    keys[0].focus({ preventScroll: true });
-  };
   let studio, loading;
   async function reveal(view = 'pads') {
     releaseKeys();
     stop();
     const entry = new URL(location.href);
     try {
-      loading ??= import(/* @vite-ignore */ new URL('/sp16/studio.js',location.origin).href).then(m => m.mount({
-        entry,
-        board: () => { save('studio', ''); open(); },
-        stop,
-        paint(canvas, choices, winner) {
-          paintSpinWheel(canvas.getContext('2d'), choices, winnerAngle(winner, choices.length), {winner});
-        },
-        wheel: () => {
-          const button = ['draw','spin-now','spin-again'].map(get).find(b => b?.getClientRects().length && !b.disabled);
-          if (!button) throw Error('Set up the wheel first');
-          button.click();
-        },
-      }));
+      loading ??= import(/* @vite-ignore */ new URL('/sp16/studio.js', location.origin).href).then((m) =>
+        m.mount({
+          entry,
+          board: open,
+          stop,
+          paint(canvas, choices, winner) {
+            paintSpinWheel(canvas.getContext('2d'), choices, winnerAngle(winner, choices.length), { winner });
+          },
+          wheel: () => {
+            const button = ['draw', 'spin-now', 'spin-again']
+              .map(get)
+              .find((b) => b?.getClientRects().length && !b.disabled);
+            if (!button) throw Error('Set up the wheel first');
+            button.click();
+          },
+        }),
+      );
       studio = await loading;
       deck.close();
       studio.show(view);
-      save('studio', view);
     } catch (error) {
       loading = null;
       open();
@@ -573,30 +571,33 @@ export function mountDeck(root, connect, audioRunning) {
       console.error(error);
     }
   }
-  for (const button of deck.querySelectorAll('[data-studio]')) button.onclick = () => reveal(button.dataset.studio);
-  for (const button of root.querySelectorAll('[data-open-deck]')) button.onclick = () => read('studio') ? reveal(read('studio')) : open();
-  document.addEventListener('keydown', e => {
-    if (e.code === 'Backquote' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest('input,textarea,select,[contenteditable]')) {
+  for (const button of root.querySelectorAll('[data-studio]'))
+    button.onclick = () => reveal(button.dataset.studio);
+  for (const button of root.querySelectorAll('[data-open-deck]'))
+    button.onclick = quick.contains(button) ? open : () => reveal();
+  document.addEventListener('keydown', (e) => {
+    if (
+      e.code === 'Backquote' &&
+      !e.repeat &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !e.target.closest('input,textarea,select,[contenteditable]')
+    ) {
       e.preventDefault();
       studio?.visible() ? studio.hide() : reveal();
     }
   });
-  if (new URLSearchParams(location.search).has('sp16') || location.hash.startsWith('#beat=')) void reveal();
   for (const picker of pickers)
     picker.onchange = () => {
       bank(picker.value);
-      if (groove) (deck.open ? keys : pads)[0].focus({ preventScroll: true });
+      (deck.open ? keys : pads)[0].focus({ preventScroll: true });
     };
   for (const button of root.querySelectorAll('[data-bank-step]'))
     button.onclick = () => {
       const names = Object.keys(banks);
       const next = names.indexOf(pickers[0].value) + Number(button.dataset.bankStep);
       bank(names[(next + names.length) % names.length]);
-    };
-  for (const button of switches)
-    button.onclick = () => {
-      bank(button.dataset.switch);
-      (groove ? pads[0] : button).focus({ preventScroll: true });
     };
   // Fire on contact, retaining click for keyboards and assistive technology.
   function bindPad(button, index) {
@@ -622,7 +623,7 @@ export function mountDeck(root, connect, audioRunning) {
   function describeWin() {
     if (muted) return;
     get('sound-status').textContent = win
-      ? 'Test ' + win.title + ' at ' + volume.value + '% soundboard volume.'
+      ? 'Test ' + win.title + ' at ' + volume.value + '% pad volume.'
       : 'Play the win chime without starting a draw.';
   }
   function setWin(pad) {
@@ -658,9 +659,8 @@ export function mountDeck(root, connect, audioRunning) {
   });
   document.addEventListener('keydown', (event) => {
     if (studio?.visible() || event.defaultPrevented) return;
-    if (!deck.open && !quick.contains(event.target) && !(armed && groove && event.target === document.body))
-      return;
-    if (groove && event.target.matches('[data-tempo]') && event.key === 'Enter') {
+    if (!deck.open && !quick.contains(event.target) && !(armed && event.target === document.body)) return;
+    if (event.target.matches('[data-tempo]') && event.key === 'Enter') {
       event.preventDefault();
       event.target.blur();
       (deck.open ? keys : pads)[0].focus({ preventScroll: true });
@@ -678,18 +678,22 @@ export function mountDeck(root, connect, audioRunning) {
       event.repeat
     )
       return;
+    if (event.target.matches('[data-quick-volume], [data-pad-volume]') && drumOffset && !mapped) return;
     const physical =
-      event.code === 'Semicolon' ? ';' : /^Key[A-Z]$/.test(event.code) ? event.code.slice(3) : '';
-    if (event.target.matches('[data-quick-volume], [data-pad-volume]') && !groove) return;
-    const mapping = groove && grid ? gridKeys : padKeys;
-    const index = mapping.indexOf(physical || (event.key.length === 1 ? event.key.toUpperCase() : '?'));
+      punctuation[event.code] ??
+      (/^(Key[A-Z]|Digit[0-9])$/.test(event.code)
+        ? event.code.at(-1)
+        : event.key.length === 1
+          ? event.key.toUpperCase()
+          : '');
+    const index = physical ? mapping().indexOf(physical) : -1;
     if (index >= 0 && index < current.length) {
       event.preventDefault();
       trigger(index, event.shiftKey, event.code);
       return;
     }
-    if (!(groove && grid) && /^[1-8]$/.test(event.key)) trigger(Number(event.key) - 1, false, event.code);
-    if (event.key === '0') stop();
+    if (!mapped && !grid && /^[1-8]$/.test(event.key)) trigger(Number(event.key) - 1, false, event.code);
+    if (!mapped && event.key === '0') stop();
   });
   deck.addEventListener('close', () => {
     stop();
@@ -705,19 +709,16 @@ export function mountDeck(root, connect, audioRunning) {
       visible = entry.isIntersecting;
       if (visible) {
         fillChoices(quick.querySelector('[data-win-choice]'));
-        warm(current);
+        warmBank();
       }
     },
     { rootMargin: '320px' },
   );
   observer.observe(quick);
-  if (win) warm([win]);
   syncChoices();
-  bank('Reacts');
-  if (linked) {
-    selected = linked;
-    open();
-  }
+  bank(linked ? Object.keys(banks).find((k) => banks[k].includes(linked)) : 'Reacts', selected);
+  if (linked) open();
+  if (new URLSearchParams(location.search).has('sp16') || location.hash.startsWith('#beat=')) void reveal();
   return {
     mute(value) {
       muted = value;
@@ -733,7 +734,9 @@ export function mountDeck(root, connect, audioRunning) {
       chime();
       feedback.textContent = 'No chime? Check media volume, silent mode and connected headphones.';
     },
-    landed(text) { studio?.landed(text); },
+    landed(text) {
+      studio?.landed(text);
+    },
     celebrate(fallback) {
       if (win) void play(win, { fallback });
       else fallback();

@@ -4,6 +4,23 @@ The [instrument library](../public/sp16/library.js) builds all 56 kits in the br
 
 The 112 original grooves include artist puns. The names imply no affiliation. In the score after each title, a hexadecimal digit is a sixteenth note, starting at zero. The first three tracks play kick, snare and closed hat. Each extra track starts with a pad index, then its hits. The longer variations add a turnaround at the end. Run `node --test tests/sp16-library.test.mjs` to check the scores and render every pad.
 
+## Set up your keyboard
+
+Open [SP-16](https://spin.loftwah.com/?sp16=1) and choose **Keys**. Pick a pad in the key grid and press the key you want. If another pad already uses it, the two swap. Escape cancels a pending change. **Undo key change** switches back. Shift plays a softer hit.
+
+| Layout | Physical rows, top to bottom | Try it for |
+| --- | --- | --- |
+| Grid | `1234` / `QWER` / `ASDF` / `ZXCV` | Matching the four pad rows with the left hand |
+| Split | `ASDF JKL;` / `ZXCV M,./` | Kick and snare under the left hand, toms under the right |
+| Home | `QWER UIOP` / `ASDF JKL;` | Keeping both hands near the typing position |
+| Centre | `3456` / `ERTY` / `DFGH` / `CVBN` | Leaving space on both sides |
+| Right | `7890` / `UIOP` / `JKL;` / `M,./` | Playing one-handed on the right |
+| Wide | `QWERTYUI` / `ASDFHJKL` | Reaching the top row without the number keys |
+
+These are physical US keyboard positions. On a different keyboard, choose a pad and press the physical key to learn its position. **Save layout** stores up to three personal layouts in this browser. Choose one from **Keyboard layout** to recall it. The current layout also travels with your project file. Beat links keep the listener’s own keys.
+
+Quick pads can use the same layout. Their Keys button opens the editor. The layout switch cycles through Home, 4×4 and your SP-16 mapping. On an effects bank, the eight extra pads play Boom Bap drums. Use the arrows to switch banks without moving the pads.
+
 ## Play along
 
 Open [Left on Bell Street](https://spin.loftwah.com/?sp16=jam&band=3) and choose **Play drumless**. Put the snare on two and four at 93 BPM. Set **Start bar** to 9 and **Loop bars** to 4 to practise the breakdown. Go back to bar 1 and set the loop to 16 for the whole song. Try the scratch on pad 15 in Keep the Receipt, then the honk on the same pad in Bin Night.

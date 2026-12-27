@@ -16,9 +16,9 @@ import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/as
     <button type="button" data-mode="layer" aria-pressed="true" title="Play sounds together"><Layers size={16}/>Layer</button>
     <button type="button" data-mode="cut" aria-pressed="false" title="Each hit stops the previous sound"><Scissors size={16}/>Cut</button>
   </div>
-  <button type="button" data-beat hidden aria-pressed="false"><Repeat2 size={16}/><span></span></button>
+  <button type="button" data-beat aria-pressed="false"><Repeat2 size={16}/><span></span></button>
 </div>
-<div class="recorder" data-recorder hidden>
+<div class="recorder" data-recorder>
   <div class="preset">
     <select data-pattern aria-label="Groove pattern">
       {Object.entries(grooveNames).map(([name, alias]) => <option value={name}>{alias} · {name}</option>)}
@@ -32,7 +32,7 @@ import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/as
     <label><input type="number" data-tempo min="60" max="200" aria-label="Tempo in beats per minute"/> BPM</label>
   </div>
   <div class="options">
-    <button type="button" data-layout aria-pressed="false" title="Switch between home row and a 4 by 4 keyboard grid">Keys · Home</button>
+    <button type="button" data-layout aria-pressed="false" title="Cycle through Home, 4×4 and your saved SP-16 layout">Keys · Home</button>
     <button type="button" data-repeat aria-pressed="false" title="Hold a pad to repeat sixteenth notes">Note repeat</button>
   </div>
   <div class="meter" aria-hidden="true">{Array.from({length:32},()=> <i/> )}</div>
@@ -145,7 +145,7 @@ import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/as
   .recorder .meter {margin:12px 0}
   .recorder .meter i {height:13px}
   .recorder .meter i:nth-child(4n+1) {margin-left:4px}
-  .recorder [data-loop-status] {font-size:12px}
+  .recorder [data-loop-status] {display:block;font-size:12px;min-height:1.5em}
   @media(max-width:800px) {
     :global([data-kit]) .playback {margin-top:5px;gap:4px}
     :global([data-kit]) .playback .bank-picker {padding:0}

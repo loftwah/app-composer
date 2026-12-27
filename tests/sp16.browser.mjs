@@ -49,7 +49,7 @@ for (const engine of [chromium, webkit]) {
       false,
     );
     await page.locator("[data-open-deck]").first().click();
-    await page.locator("[data-studio=pads]").click();
+    await page.locator("#sp16[open]").waitFor();
     await root.waitFor();
     await page.waitForFunction(() => document.querySelector("#sp16")?.open);
     await proof("machine");

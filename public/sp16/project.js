@@ -13,6 +13,10 @@ export const effects = [
 ];
 export const grid = "ZXCVASDFQWER1234",
   home = "ASDFJKL;QWERUIOP";
+export const validLayout = (value) =>
+  typeof value === "string" &&
+  /^[A-Z0-9;,./]{16}$/.test(value) &&
+  new Set(value).size === 16;
 export const blank = () => ({ length: 32, hits: [] });
 export const makePad = (source, i) => ({
   ...source,
@@ -219,11 +223,7 @@ export function validate(p) {
       check(d.start < d.end);
     }
   }
-  check(
-    typeof p.keys === "string" &&
-      /^[A-Z0-9;]{16}$/.test(p.keys) &&
-      new Set(p.keys).size === 16,
-  );
+  check(validLayout(p.keys));
   check(
     [8, 12, 16, 24, 32].includes(p.repeat) && [8, 16].includes(p.swingDivision),
   );

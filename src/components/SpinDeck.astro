@@ -1,162 +1,55 @@
 ---
-import { AudioLines, Maximize, X, Volume2, VolumeX, Square, Shuffle, Trophy, LinkHorizontal, ListMusic, PartyPopper, FaceGrinning, Clapperboard, MessageCircle, Gamepad2, Zap, Settings, MousePointer2, Flame, UserMinus, Send, Bone, FileText, Clock, Coins } from '@lucide/astro';
-import { AudioWaveform, Ban, Banknote, Bell, Binary, Bomb, Bug, Camera, CircleQuestionMark, CircleX, Disc3, Drama, Droplet, Drum, FaceSlightlyFrowning, Guitar, Hammer, Hand, Megaphone, Orbit, Pause, Radio, Rewind, Siren, Sparkles, Speaker, Star, ThumbsDown, TrendingDown, TrendingUp, UserPlus, WavesHorizontal, WifiOff, Wind, WineOff } from '@lucide/astro';
+import { Maximize, X, Volume2, VolumeX, Square, Shuffle, Trophy, LinkHorizontal, ListMusic } from '@lucide/astro';
 import SpinWinSound from "./SpinWinSound.astro";
 import { padKeys, sounds, banks as library } from '../lib/spin-sounds.mjs';
-import samples from '../lib/spin-samples.json';
 import SpinPlayback from './SpinPlayback.astro';
 const banks = Object.keys(library);
-const icons = [Zap,PartyPopper,FaceGrinning,Clapperboard,MessageCircle,Drum,AudioWaveform,Bell,Drama,FileText,Clapperboard,Bug,Gamepad2];
-const symbols = {
-  'fx-whoosh-1': Wind,
-  'fx-gear': Settings,
-  'fx-click': MousePointer2,
-  'fx-pop': Droplet,
-  'fx-cash-register': Banknote,
-  'fx-crowd-aww': Drama,
-  'fx-wrong-answer': CircleX,
-  'fx-fire-whoosh': Flame,
-  'fx-game-point': Gamepad2,
-  'fx-discord-join': UserPlus,
-  'fx-discord-leave': UserMinus,
-  'fx-iphone-send': Send,
-  'fx-iphone-receive': MessageCircle,
-  'fx-apple-alert': Bell,
-  'fx-anime-wow': Sparkles,
-  'fx-bone-crack': Bone,
-  'fx-slap': Hand,
-  'fx-camera-shutter': Camera,
-  'fx-whoosh-2': Wind,
-  'fx-paper': FileText,
-  'fx-kids-cheering': PartyPopper,
-  'fx-display-digits': Binary,
-  'fx-party-horn': Megaphone,
-  'fx-glitch-1': Bug,
-  'fx-anvil-double': Hammer,
-  'fx-cinematic-hit': Clapperboard,
-  'fx-in-and-out': WavesHorizontal,
-  'fx-suspense': Drama,
-  'fx-boom': Bomb,
-  'fx-glass-shatter': WineOff,
-  'fx-clock-ticking': Clock,
-  'fx-mario-coin': Coins,
-  'fx-paper-crush': FileText,
-  'fx-ding': Bell,
-  'fx-glitch-2': Bug,
-  'fx-anvil-hit': Hammer,
-  'fx-single-tick': Clock,
-  'fx-glitch-chirp': Radio,
-  'fx-static-burst': Radio,
-  'fx-impact': Zap,
-  'boom': Bomb,
-  'horn': Megaphone,
-  'laugh': FaceGrinning,
-  'scratch': Disc3,
-  'gasp': Drama,
-  'sad': AudioLines,
-  'cash': Banknote,
-  'joke': Drum,
-  'cheer': PartyPopper,
-  'roll': Drum,
-  'bass': AudioWaveform,
-  'ding': Bell,
-  'raid': Radio,
-  'fanfare': Speaker,
-  'impact': Zap,
-  'pixel': Gamepad2,
-  'boo': ThumbsDown,
-  'spring': WavesHorizontal,
-  'wrong': Siren,
-  'error': CircleX,
-  'bleep': VolumeX,
-  'smash': WineOff,
-  'crickets': Bug,
-  'deflate': Wind,
-  'zip': Wind,
-  'snap': Camera,
-  'glitch': Binary,
-  'rewind': Rewind,
-  'slap': Hand,
-  'warp': Orbit,
-  'rise': TrendingUp,
-  'stop': Pause,
-  'ping': UserPlus,
-  'huh': CircleQuestionMark,
-  'bubble': Droplet,
-  'ban': Ban,
-  'shiny': Sparkles,
-  'plink': Guitar,
-  'bonk': Hammer,
-  'lag': WifiOff,
-  'bap-kick': Drum, 'bap-snare': Drum, 'bap-hat': Zap, 'bap-open': WavesHorizontal,
-  'bap-clap': Hand, 'bap-rim': Hammer, 'bap-tom': Drum, 'bap-crash': Sparkles,
-  'trap-kick': Drum, 'trap-snare': Drum, 'trap-hat': Zap, 'trap-open': WavesHorizontal,
-  'trap-clap': Hand, 'trap-bell': Bell, 'trap-f': AudioWaveform, 'trap-c': AudioWaveform,
-  'arcade-0': TrendingUp,
-  'arcade-1': TrendingDown,
-  'arcade-2': Sparkles,
-  'arcade-3': FaceSlightlyFrowning,
-  'arcade-4': Star,
-  'arcade-5': AudioLines,
-  'arcade-6': Trophy,
-  'arcade-7': Drum,
-};
-
+const defaultPads = [...library.Reacts, ...library['Boom Bap'].slice(0,8)];
 ---
-<section class="console" data-console aria-labelledby="quick-title">
+<section class="console" data-console data-kit aria-labelledby="quick-title">
   <div class="console-head">
-    <h2 id="quick-title"><span class="fx-name"><AudioLines size={23}/> Soundboard</span><span class="machine-name"><img data-drum-logo alt="LoftwahFM" width="320" height="83"/> Drum machine</span></h2>
+    <h2 id="quick-title"><span class="machine-name"><img data-drum-logo alt="LoftwahFM" width="320" height="83"/> Quick pads</span></h2>
+    <button type="button" data-studio="keys">Keys</button>
     <button type="button" data-open-deck aria-haspopup="dialog">All {sounds.length} sounds <Maximize size={16}/></button>
   </div>
-  <SpinWinSound />
-  <div class="switches" role="group" aria-label="Sound banks">
-    {banks.map((name,i)=>{const Icon=name==="Arcade"?Gamepad2:icons[i]??Drum;return <button type="button" data-switch={name} aria-pressed={i===0}><Icon size={16}/>{name}</button>})}
-  </div>
-  <div class="panel-controls"><SpinPlayback banks={banks} /></div>
+  <div class="panel-controls"><SpinPlayback banks={banks} /><SpinWinSound /></div>
   <div class="pads">
-    {[...samples.Reacts,...samples.Reacts].map((s,i)=>{
-      const Icon=symbols[s.id as keyof typeof symbols];
-      return <button type="button" data-pad={i} hidden={i>=8} aria-keyshortcuts={(i<8?String(i+1)+' ':'')+padKeys[i]}>
-        <span><i><Icon size={18}/></i><b aria-hidden="true">{String(i+1).padStart(2,"0")}</b><kbd>{padKeys[i]}</kbd><small>{(s.ms/1000).toFixed(1)}s</small></span>
-        <svg class="wave" viewBox="0 0 96 32" aria-hidden="true" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
-        <strong>{s.title}</strong>
-      </button>
-    })}
+    {defaultPads.map((s,i)=><button type="button" data-pad={i} aria-keyshortcuts={(i<8?String(i+1)+' ':'')+padKeys[i]}>
+      <span><b aria-hidden="true">{String(i+1).padStart(2,"0")}</b><kbd>{padKeys[i]}</kbd></span>
+      <strong>{s.title}</strong>
+    </button>)}
   </div>
   <div class="console-bar">
     <button type="button" data-quick-cut><Square size={13} fill="currentColor"/> Stop</button>
     <button type="button" data-quick-random><Shuffle size={16}/> Random</button>
     <output data-pad-status aria-live="polite"></output>
     <button type="button" data-quick-mute aria-label="Sound" aria-pressed="true"><Volume2 size={18}/><VolumeX size={18}/></button>
-    <input type="range" data-quick-volume aria-label="Soundboard volume" min="0" max="100" value="75"/>
+    <input type="range" data-quick-volume aria-label="Pad volume" min="0" max="100" value="75"/>
   </div>
 </section>
-<dialog class="deck" data-deck aria-labelledby="deck-title">
+<dialog class="deck" data-deck data-kit aria-labelledby="deck-title">
   <header>
-    <h2 id="deck-title"><span class="fx-name"><AudioLines size={24}/> Soundboard</span><span class="machine-name"><img data-drum-logo alt="LoftwahFM" width="320" height="83"/> Drum machine</span></h2>
-    <button type="button" data-drums><Drum size={16}/> Drums</button>
+    <h2 id="deck-title"><span class="machine-name"><img data-drum-logo alt="LoftwahFM" width="320" height="83"/> Quick pads</span></h2>
     <button type="button" data-deck-mute aria-label="Sound" aria-pressed="true"><Volume2 size={19}/><VolumeX size={19}/></button>
-    <form method="dialog"><button aria-label="Close soundboard" autofocus><X size={21}/></button></form>
+    <form method="dialog"><button aria-label="Close quick pads" autofocus><X size={21}/></button></form>
   </header>
   <nav class="studio-links" aria-label="Rhythm machine">
     <button type="button" data-studio="pads">SP-16</button>
+    <button type="button" data-studio="keys">Keys</button>
     <button type="button" data-studio="beats">My beats</button>
     <button type="button" data-studio="library">Sound library</button>
   </nav>
-  <SpinWinSound />
-  <div class="panel-controls"><SpinPlayback banks={banks} /></div>
-  <template data-icons>{Object.entries(symbols).map(([id,Icon])=><Icon size={18} data-symbol={id} aria-hidden="true"/>)}</template>
+  <div class="panel-controls"><SpinPlayback banks={banks} /><SpinWinSound /></div>
   <div class="keys" role="group" aria-label="Sound pads">
-    {[...samples.Reacts,...samples.Reacts].map((s,i)=><button type="button" data-key={i} hidden={i>=8} aria-keyshortcuts={(i<8?String(i+1)+' ':'')+padKeys[i]}>
-      <span><i></i><b aria-hidden="true">{String(i+1).padStart(2,"0")}</b><kbd>{padKeys[i]}</kbd><small></small></span>
-      <svg class="wave" viewBox="0 0 96 32" aria-hidden="true" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    {defaultPads.map((s,i)=><button type="button" data-key={i} aria-keyshortcuts={(i<8?String(i+1)+' ':'')+padKeys[i]}>
+      <span><b aria-hidden="true">{String(i+1).padStart(2,"0")}</b><kbd>{padKeys[i]}</kbd></span>
       <strong>{s.title}</strong>
     </button>)}
   </div>
   <div class="transport">
     <button type="button" data-cut><Square size={14} fill="currentColor"/> Stop</button>
     <button type="button" data-random-pad><Shuffle size={16}/> Random</button>
-    <input type="range" data-pad-volume aria-label="Soundboard volume" min="0" max="100" value="75"/>
+    <input type="range" data-pad-volume aria-label="Pad volume" min="0" max="100" value="75"/>
   </div>
   <output aria-live="polite" data-deck-status></output>
   <div class="tools">
@@ -166,9 +59,11 @@ const symbols = {
   <input data-pad-share readonly hidden aria-label="Link to this sound"/>
   <details data-sound-help>
     <summary><ListMusic size={15}/> Sound credits &amp; shortcuts</summary>
-    <p><b>Play</b> with <kbd>ASDF</kbd> and <kbd>JKL&#59;</kbd> or 1–8. Drum kits add QWER and UIOP. A closed hi-hat cuts off the open hat. Press 0 to stop everything.</p>
+    <p>Each effects bank puts eight Boom Bap drums on pads 9–16. Play Beat uses those drums. Each bank keeps its own recording until you reload.</p>
+    <p><b>Keys · Home</b> uses ASDF, JKL&#59;, QWER and UIOP. You can also play the first eight pads with 1–8.</p>
+    <p><b>Keys · SP-16</b> follows your saved SP-16 layout. Use Stop to silence the pads. The Home and 4×4 layouts also stop on 0.</p>
     <p><b>Keys · 4×4</b> maps the rows to 1234, QWER, ASDF and ZXCV. Hold Shift for a softer hit. With Note repeat on, hold a pad for sixteenths.</p>
-    <p><b>Record</b> starts on your first hit. Dub adds a layer. Reloading clears your loops.</p>
+    <p><b>Record</b> starts on your first hit. Dub adds a layer.</p>
     <p><b>Layer</b> lets sounds overlap. <b>Cut</b> stops the last pad you played. Your beat and loops keep going.</p>
     <p><b>Set win sound</b> uses the selected pad for wheel and slot wins on this device.</p>
     <p>Night Bus and Block Party use one-shots from the <a href="https://phaseforge.com.co/free/#cc0Collection">PhaseForge CC0 collection</a>. Spin also includes original sounds and edited samples. Recordings were trimmed, levelled and converted to MP3. Some were layered, pitched or echoed.</p>
@@ -178,44 +73,19 @@ const symbols = {
   </details>
 </dialog>
 <style>
-  .console {
-    margin:20px 0 0; padding:clamp(12px,2vw,22px);border-radius:22px;
-    background:linear-gradient(120deg,#311562,#190e3a 66%);color:white;
-    box-shadow:inset 0 0 0 1px #b28aff52;
-  }
+  .console {margin:20px auto 0}
   .console-head,.console-head h2,.console-bar {display:flex;align-items:center;gap:10px}
   .console-head {justify-content:space-between}
-  .console-head h2 {font-size:clamp(1rem,3vw,1.4rem);letter-spacing:-.035em;margin:0;color:white}
-  .console-head h2 :global(svg),.console output {color:#6dfff2}
+  .console-head h2 {font-size:clamp(1rem,3vw,1.4rem);letter-spacing:-.035em;margin:0 auto 0 0;color:white}
+  .console output {color:#6dfff2}
   .console[data-console] button {
     display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:0;
     padding:6px 12px;border:0;border-radius:11px;background:#ffffff12;color:white;
     font:inherit;font-size:.9rem;font-weight:750;cursor:pointer;touch-action:manipulation;
   }
+  .console[data-console] .console-head button {font-size:clamp(12px,2.5vw,15px)}
   .console[data-console] button:hover {background:#ffffff25}
   .console button:focus-visible {outline:3px solid white;outline-offset:2px}
-  .switches,.pads {margin-top:14px}
-  .console[data-console] .switches button[aria-pressed=true] {background:#5effe8;color:#170832}
-  .pads {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 9px}
-  .console[data-console] button[data-pad] {
-    display:grid;grid-template-rows:20px 30px 2.25em;grid-template-columns:100%;gap:6px;
-    padding:10px;line-height:1.1;white-space:normal;position:relative;overflow:hidden;
-    color:#170832;background:linear-gradient(145deg,#ffffff55,transparent 65%),var(--pad);
-    box-shadow:0 5px color-mix(in srgb,var(--pad) 56%,#180332),0 8px 10px #08032980;
-  }
-  .pads kbd {margin-right:auto;margin-left:5px;background:#200b38;color:white;border-radius:4px;min-width:20px;font:700 .8rem/1.4 monospace}
-  .switches button {line-height:1.05}
-  .switches {display:flex;flex-wrap:wrap;gap:6px}
-  .switches button {flex:1 1 12%;min-width:0}
-  @media(max-width:1100px) {
-    .switches button {flex-basis:18%}
-  }
-  .pads span {display:flex;align-items:center;justify-content:space-between}
-  .pads i {display:grid}
-  .pads .wave {width:100%;height:100%}
-  .pads strong {font-weight:850;text-wrap:balance}
-  .console[data-console] button[data-pad]:is(:active,[data-playing]) {translate:0 3px;box-shadow:0 2px var(--pad);background:white}
-  .pads button:hover {filter:brightness(1.1)}
   .console-bar {margin-top:19px}
   .console[data-console] [data-quick-cut] {background:#ff7096;color:#20042b}
   .console[data-console] [data-quick-cut]:is(:hover,:focus-visible,:active) {background:#ffa3bb;color:#20042b}
@@ -234,20 +104,7 @@ const symbols = {
     .console output {order:1;flex-basis:100%;text-align:center}
     .console output {line-height:1.4;min-height:1.4em}
   }
-  @media(max-width:374px) {
-    .console-head h2 :global(svg) {display:none}
-    .console[data-console] button {font-size:.76rem;gap:4px}
-  }
-  .pads button[data-playing]::after,.keys button[data-playing]::after {
-    content:"";position:absolute;bottom:0;left:0;width:100%;height:5px;background:#441894;
-    transform-origin:left;animation:elapsed var(--duration) linear forwards;
-  }
-  .keys button {position:relative;overflow:hidden}
-  @keyframes elapsed {from {transform:scaleX(0)} to {transform:scaleX(1)}}
-  @media(prefers-reduced-motion:reduce) {
-    .pads button[data-playing]::after,.keys button[data-playing]::after {animation:none}
-  }
-  .deck {background:radial-gradient(ellipse at 10% 0,#52209d,transparent 57%),#130828;color:white;border:2px solid #a786ff;border-radius:24px;padding:20px;margin:auto;width:min(96vw,738px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 90px #12003699;color-scheme:dark}
+  .deck {color:white;margin:auto;overflow:auto;overscroll-behavior:contain;color-scheme:dark}
   .deck::backdrop {background:#080321d9}
   .deck :is(header,.tools,.transport,h2,summary) {display:flex;gap:8px;align-items:center}
   .deck .studio-links {display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;grid-column:1/-1}
@@ -258,21 +115,8 @@ const symbols = {
   .deck button:focus-visible {outline:3px solid white;outline-offset:2px}
   .deck button:hover {filter:brightness(1.12);border-color:white}
   .deck [data-deck-mute][aria-pressed=true] :global(svg:last-child),.deck [data-deck-mute][aria-pressed=false] :global(svg:first-child) {display:none}
-  .keys {margin:14px 0}
   .deck [data-win-pad][aria-pressed=true] {background:#5effe8;color:#160834}
-  .keys {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 8px}
-  .keys button {display:grid;grid-template-rows:20px 1fr 32px;gap:4px;background:linear-gradient(150deg,#ffffff59,transparent 62%),var(--pad);color:#170832;height:116px;padding:9px;border:1px solid #fff9;box-shadow:0 5px 0 color-mix(in srgb,var(--pad) 60%,#240945),0 9px 12px #080329;grid-template-columns:100%;white-space:normal}
-  :is(.pads,.keys) button:nth-child(4n+1) {--pad:#ff65b6}
-  :is(.pads,.keys) button:nth-child(4n+2) {--pad:#39ebff}
-  :is(.pads,.keys) button:nth-child(4n+3) {--pad:#c3ff44}
-  :is(.pads,.keys) button:nth-child(4n) {--pad:#ffbd34}
-  .keys button:nth-child(n+5) {background:linear-gradient(30deg,#ffffff4a,transparent 65%),var(--pad)}
-  .keys span {display:flex;justify-content:space-between;align-items:center}
-  .keys i {display:grid;place-items:center;margin-right:5px}
-  .keys kbd {margin-right:auto;background:#1b0c37;color:white;border-radius:5px;min-width:21px;font:700 .8rem/1.5 monospace}
-  .keys .wave {width:100%;height:30px}
   .keys button[data-selected] {outline:2px solid white;outline-offset:2px}
-  .keys button:is(:active,[data-playing]) {translate:0 4px;box-shadow:0 0 18px var(--pad);background:white}
   .deck [data-cut] {background:#ff7096;color:#20042b;padding-inline:14px}
   .deck [data-random-pad] {padding-inline:14px}
   .transport {padding-top:7px}
@@ -285,51 +129,22 @@ const symbols = {
   .deck details :global(a) {overflow-wrap:anywhere;color:#7dfff3}
   .deck :global(li) {overflow-wrap:anywhere}
   @media(max-width:680px) {
-    .switches {display:none}
-    .deck {padding:10px;width:calc(100vw - 12px);max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);border-radius:18px}
     .deck details {margin-top:6px}
     .deck button {font-size:.82rem;gap:4px}
     .deck :is([data-random-pad],[data-cut]) {padding:6px}
     .deck output {font-size:.85rem;min-height:30px;padding:5px 0}
-    .keys,.pads {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;margin:10px 0 6px}
-    .keys button,.console[data-console] button[data-pad] {
-      height:clamp(78px,11svh,96px);padding:6px 4px;grid-template-rows:18px minmax(0,1fr) 2.25em;
-      font-size:clamp(.74rem,3.3vw,.86rem);gap:3px;line-height:1.08;
-    }
-    .keys .wave {height:100%}
-    .keys kbd,.pads kbd {display:none}
-    .keys small,.pads small {font-size:.68rem}
-    .keys strong,.pads strong {font-size:inherit;line-height:inherit;font-weight:850;text-wrap:balance}
-    .console-bar {margin-top:14px}
-    .console[data-console] {padding:10px}
     .transport {gap:6px}
     .deck .transport input,.console input {min-height:44px;margin:0}
   }
   @media(max-width:359px) {
-    .keys button,.console[data-console] button[data-pad] {padding-inline:2px;font-size:.7rem}
-    .deck,.console[data-console] {padding:7px}
     .console[data-console] [data-open-deck] :global(svg) {display:none}
+    .console[data-console] button {padding-inline:4px;font-size:.75rem}
   }
-
-  .console[data-console] button[data-pad][hidden],.deck button[data-key][hidden] {display:none}
   :is(.keys,.pads) button:nth-child(n+9) {order:-1}
-  .deck[data-kit] .keys button {height:clamp(65px,9.4svh,98px);grid-template-rows:18px 1fr 1.3em;padding:5px;gap:2px}
-  .deck[data-kit] .keys .wave {height:100%;min-height:0}
   :is(.keys,.pads) button {touch-action:none;user-select:none}
-  @media(max-width:680px) {
-    .deck[data-kit] .keys button {height:65px;padding:3px}
-  }
-  .deck[data-kit] button[data-drums] {display:none}
-  .deck button[data-drums] {color:#160834;background:#c3ff44}
-  @media(max-width:420px) {
-    .deck button[data-drums] :global(svg) {display:none}
-    .deck button[data-drums] {font-size:.76rem}
-  }
-  .machine-name,.pads b,.keys b {display:none}
-  .fx-name,[data-kit] .machine-name {display:flex;align-items:center;gap:9px}
+  .machine-name {display:flex;align-items:center;gap:9px}
   [data-kit] .machine-name {font:800 14px/1.1 system-ui;letter-spacing:.06em;text-transform:uppercase}
   .machine-name img {width:126px;height:auto}
-  [data-kit] .fx-name,[data-kit] :global(.win-picker),[data-kit] .switches {display:none}
   .console[data-kit],.deck[data-kit] {
     color:#f5f6fb;border:1px solid #70747d;border-radius:20px;
     background:linear-gradient(125deg,#35373d 0,#1e2026 43%,#141519);
@@ -353,13 +168,12 @@ const symbols = {
     background:linear-gradient(145deg,#494b53,#2b2e35 75%);color:#fafafa;
     border:2px solid color-mix(in srgb,var(--led) 79%,#24252c);border-radius:10px;
     box-shadow:inset 0 2px 2px #ffffff24,inset 0 -4px #0003,0 3px 0 color-mix(in srgb,var(--led) 55%,#111218);
-    translate:none;outline:none;transition:none;cursor:pointer;overflow:hidden;
+    translate:none;transition:none;cursor:pointer;overflow:hidden;
   }
-  [data-kit] :is(.keys,.pads) :is(i,small,.wave),[data-kit] :is(.keys,.pads) button::after {display:none}
   [data-kit] :is(.keys,.pads) span {display:flex;align-items:center;justify-content:space-between;width:100%}
   [data-kit] :is(.keys,.pads) b {display:block;font:700 12px monospace;color:var(--led)}
   [data-kit] :is(.keys,.pads) kbd {display:block;margin:0;color:white;background:#191a20;padding:1px 5px;border-radius:5px;font:800 15px/1.3 monospace;text-align:center}
-  [data-kit] :is(.keys,.pads) strong {font:750 clamp(13px,1.25vw,17px)/1.1 system-ui;letter-spacing:-.025em;text-align:left}
+  [data-kit] :is(.keys,.pads) strong {font:750 clamp(13px,1.25vw,17px)/1.1 system-ui;letter-spacing:-.025em;text-align:left;overflow-wrap:anywhere;overflow:hidden;max-width:100%}
   [data-kit] :is(.keys,.pads) button:is(:active,[data-strike]) {
     background:var(--led)!important;box-shadow:0 0 20px color-mix(in srgb,var(--led) 55%,transparent)!important;
     translate:0 2px!important;color:#15171b!important;
@@ -369,8 +183,9 @@ const symbols = {
   [data-kit] :is(.console-bar,.transport) {margin:8px 0;gap:6px}
   [data-kit] :is(.console-bar,.transport) input {min-width:32px;flex:1;width:0;margin:0;padding:0;accent-color:#ff8350}
   [data-kit] :is(.console-bar,.transport) button:is([data-cut],[data-quick-cut]) {background:#ff795a;color:#131415}
-  [data-kit] :is(.console-bar,.transport) button:is([data-random-pad],[data-quick-random]) {display:none}
   @media(min-width:801px) {
+    .console[data-kit] .console-bar {flex-wrap:wrap}
+    .console[data-kit] .console-bar output {order:1;flex-basis:100%;min-height:1.5em}
     .deck[open][data-kit],.console[data-kit] {
       display:grid;grid-template-columns:minmax(300px, .83fr) minmax(0,1.17fr);column-gap:20px;
       grid-template-rows:auto auto auto auto 1fr auto;align-items:start;
@@ -380,11 +195,23 @@ const symbols = {
     [data-kit] .panel-controls {grid-column:1;grid-row:2}
     [data-kit] :is(.keys,.pads) {grid-column:2;grid-row:2/7;align-self:center}
     [data-kit] :is(.transport,.console-bar) {grid-column:1;grid-row:3}
+    .deck[data-kit] .studio-links {grid-column:1;grid-row:6}
     .deck[data-kit] output {grid-column:1;grid-row:4;color:#6df7ce}
     .deck[data-kit] .tools {grid-column:1;grid-row:5}
     .deck[data-kit] details,.deck[data-kit] input[data-pad-share] {grid-column:1/-1}
   }
   @media(max-width:800px) {
+    .deck[open][data-kit],.console[data-kit] {display:flex;flex-direction:column;gap:6px}
+    .deck[data-kit] > *,.console[data-kit] > * {flex:none}
+    [data-kit] .panel-controls {display:contents}
+    [data-kit] :is(.keys,.pads) {order:2}
+    [data-kit] :is(.transport,.console-bar) {order:3;margin:0;padding:0}
+    .deck[data-kit] output {order:4;min-height:24px;padding:2px 0}
+    [data-kit] :global(.recorder) {order:5}
+    [data-kit] :global(.win-picker) {order:6}
+    .deck[data-kit] .tools,.deck[data-kit] input[data-pad-share] {order:7}
+    .deck[data-kit] .studio-links {order:8}
+    .deck[data-kit] details {order:9}
     .deck[data-kit],.console[data-kit] {padding:10px;max-width:540px;margin-inline:auto}
     [data-kit] .machine-name {font-size:11px;letter-spacing:0;gap:6px}
     [data-kit] .machine-name img {width:92px}
@@ -393,8 +220,12 @@ const symbols = {
     [data-kit] :is(.keys,.pads) kbd {font-size:12px}
     .deck[data-kit] .keys button[data-key],.console[data-kit] .pads button[data-pad] {padding:5px;border-radius:7px}
   }
+  @media(max-width:340px) {
+    .deck[data-kit] .keys button[data-key],.console[data-kit] .pads button[data-pad] {padding:3px;min-height:66px}
+  }
   @media(max-width:420px) {
     [data-kit] .machine-name {font-size:0;gap:0}
-    [data-kit] .machine-name img {width:105px}
+    [data-kit] .machine-name img {width:84px}
+    .console[data-console] [data-open-deck] :global(svg) {display:none}
   }
 </style>

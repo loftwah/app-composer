@@ -340,13 +340,44 @@
   }
 }
 @media (min-width: 821px) and (min-height: 491px) {
-  #sp16:not(.compact, .stream, .maximised):has(
-      [data-page="grid"]:not([hidden])
-    ) {
-    width: min(1170px, 98vw);
+  /* The pad bank sets the case height. Pages scroll inside the editor. */
+  #sp16:not(.compact, .stream) .sp-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
   }
-  #sp16:not(.compact, .stream):has([data-page="grid"]:not([hidden])) .sp-body {
-    grid-template-columns: 40fr 60fr;
+  #sp16:not(.compact, .stream) .sp-body > section:nth-child(2) {
+    contain: size;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  #sp16:not(.compact, .stream) .sp-page {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #85898f #232529;
+  }
+  #sp16:not(.compact, .stream) #sp-msg {
+    min-height: 22px;
+    padding: 2px 6px;
+    font-size: 13px;
+    max-height: 22px;
+    overflow: auto;
+  }
+  #sp16:not(.compact, .stream) [data-page="grid"]:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  #sp16:not(.compact, .stream) .sp-matrix-scroll {
+    min-height: 120px;
+    overflow: auto;
+    scroll-padding-top: 28px;
+  }
+  #sp16 .sp-matrix b {
+    position: sticky;
+    top: -4px;
+    z-index: 2;
+    background: #111317;
   }
   #sp16 .sp-matrix {
     min-width: 420px;
@@ -439,4 +470,37 @@
 }
 #sp16 #sp-matrix button[data-cell]:hover {
   border-color: #eee;
+}
+
+#sp-key-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+#sp16 #sp-key-grid button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  padding: 5px 9px;
+  font: 700 12px monospace;
+}
+#sp-key-grid span {
+  opacity: 0.8;
+}
+#sp-key-grid kbd {
+  font: 800 18px monospace;
+  color: var(--led);
+}
+#sp-key-grid [aria-pressed="true"] kbd {
+  color: inherit;
+}
+#sp-key-help {
+  min-height: 3em;
+  line-height: 1.4;
+}
+#sp16 [data-page="keys"] summary {
+  cursor: pointer;
+  padding-block: 7px;
 }

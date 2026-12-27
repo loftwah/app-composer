@@ -1,4 +1,4 @@
-import { bindPads } from "./input.js";
+import { bindPads, mountKeys } from "./input.js";
 import { mountPlay } from "./play.js";
 import { liveMix } from "./live.js";
 import { backing } from "./backing.js";
@@ -11,8 +11,6 @@ import {
   makePad,
   pattern,
   fresh,
-  grid,
-  home,
   effects,
   validate,
   store,
@@ -216,7 +214,17 @@ export async function mount(host) {
   );
   const pads = indices(16).map((i) => q('[data-hit="' + i + '"]')),
     steps = all("[data-step]");
+  const layouts = mountKeys({
+    el,
+    read: () => p,
+    apply(keys) {
+      release();
+      p.keys = keys;
+      changed();
+    },
+  });
   const { release, press } = bindPads({
+    capture: layouts.capture,
     root,
     pads,
     read: () => p,
@@ -305,7 +313,7 @@ export async function mount(host) {
   );
   set("target", 1);
   choice("slice", ["Equal", "Transients", "Manual"]);
-  choice("keys", ["Grid", "Home", "Custom"]);
+
   choice("spin", [
     "Everything",
     "Kit",
@@ -382,6 +390,7 @@ export async function mount(host) {
     draw();
   }
   function hide() {
+    layouts.cancel();
     coach.stop();
     release();
     if (document.fullscreenElement === document.documentElement)
@@ -400,7 +409,9 @@ export async function mount(host) {
   dock.firstChild.onclick = () => show(page);
   dock.lastChild.onclick = () => execute({ action: "panic" });
   function viewPage(v) {
+    layouts.cancel();
     page = v;
+    if (v === "keys") layouts.open();
     on("agent", page === "agent");
     for (const item of all("[data-page]"))
       item.hidden = item.dataset.page !== page;
@@ -490,8 +501,7 @@ export async function mount(host) {
     set("song", p.chain.map((i) => letters[i]).join(""));
     set("sub", p.repeat);
     set("division", p.swingDivision);
-    set("keys", p.keys === grid ? "Grid" : p.keys === home ? "Home" : "Custom");
-    set("map", p.keys);
+    layouts.sync();
     const names = p.pads.map((d, i) => i + 1 + " " + d.name);
     options("track", names);
     set("track", sel);
@@ -1578,14 +1588,6 @@ export async function mount(host) {
     t.hits = t.hits.filter((h) => h.step < t.length);
     changed();
   });
-  bind("keys", () => {
-    if (val("keys") === "Custom") {
-      el("map").focus();
-      return;
-    }
-    p.keys = val("keys") === "Grid" ? grid : home;
-    changed();
-  });
   for (const [k, key] of Object.entries({
     division: "swingDivision",
     sub: "repeat",
@@ -1793,9 +1795,6 @@ export async function mount(host) {
           break;
         case "correct":
           for (const h of t.hits) h.offset *= 1 - p.quantise;
-          break;
-        case "map":
-          p.keys = validate({ ...p, keys: val("map").toUpperCase() }).keys;
           break;
         case "clone":
         case "swap":
@@ -2047,12 +2046,13 @@ export async function mount(host) {
       const linked = await decode(entry.hash.slice(6));
       if (last) protect();
       snapshot();
+      linked.keys = p.keys;
       p = linked;
       if (p.pads.some((d) => d.id === "silent"))
         msg("Local samples are silent in shared beats.");
     } else if (grooveId !== null) {
       snapshot();
-      p = fresh(grooveId);
+      p = { ...fresh(grooveId), keys: p.keys };
     }
     if (kitId !== null) {
       snapshot();
