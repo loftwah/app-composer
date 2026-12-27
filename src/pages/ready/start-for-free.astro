@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { Copy, Download } from '@lucide/astro';
-import { handoffAgentFromParams, readyTaskHref } from '../../lib/ready-handoff';
+import { handoffAgentFromParams, readyTaskHref, readyTasks, withHandoffAgent } from '../../lib/ready-handoff';
 import { Content, getHeadings } from '../../editorial/ready/start-for-free.md';
 import markdown from '../../editorial/ready/start-for-free.md?raw';
 
@@ -17,10 +17,16 @@ const referenceView = Astro.url.searchParams.get('view') === 'reference';
       {referenceView && <p>Switch back to your original Get Ready tab to continue from where you left off.</p>}
       <div class="free-first-actions">
         {!referenceView && <a class="button" href={readyTaskHref('setup', selectedAgent)}>Get the setup prompt</a>}
+        {!referenceView && <button type="button" class="button secondary" data-copy-setup hidden><Copy size={18} aria-hidden="true" /> Copy starter prompt</button>}
         <button type="button" class="button secondary" data-copy-guide hidden><Copy size={18} aria-hidden="true" /> Copy Markdown</button>
         <a class="button secondary" href="/ready/start-for-free.md" download="start-for-free.md"><Download size={18} aria-hidden="true" /> Download Markdown</a>
       </div>
       <p class="small" role="status" data-copy-guide-status></p>
+      {!referenceView && <details>
+        <summary>Read the starter prompt</summary>
+        <p class="small">This is the basic setup request. Open Get Ready to include your idea, address choice or help level.</p>
+        <pre data-setup-source tabindex="0">{withHandoffAgent(readyTasks.setup.prompt, selectedAgent)}</pre>
+      </details>}
     </header>
     <div class="free-first-content"><Content /></div>
     <details>
@@ -31,24 +37,26 @@ const referenceView = Astro.url.searchParams.get('view') === 'reference';
 </Base>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('[data-copy-guide]');
-  const source = document.querySelector<HTMLElement>('[data-guide-source]');
+  let attempt = 0;
   const status = document.querySelector<HTMLElement>('[data-copy-guide-status]');
-  if (button && source && status) {
+  for (const kind of ['guide', 'setup']) {
+    const button = document.querySelector<HTMLButtonElement>('[data-copy-' + kind + ']');
+    const source = document.querySelector<HTMLElement>('[data-' + kind + '-source]');
+    if (!button || !source || !status) continue;
+    const label = kind === 'guide' ? 'Markdown' : 'Starter prompt';
     button.hidden = false;
     // A clipboard result only speaks for the attempt that started it. A denied
     // write that settles late must not overwrite the status of a newer copy.
-    let attempt = 0;
     button.addEventListener('click', async () => {
       const attemptId = ++attempt;
       const text = source.textContent ?? '';
       try {
         await navigator.clipboard.writeText(text);
         if (attemptId !== attempt) return;
-        status.textContent = 'Markdown copied.';
+        status.textContent = label + ' copied.';
       } catch {
         if (attemptId !== attempt) return;
-        status.textContent = "Markdown selected. Use your device's copy command.";
+        status.textContent = label + " selected. Use your device's copy command.";
         const details = source.closest('details');
         if (details) details.open = true;
         source.focus();
