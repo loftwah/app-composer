@@ -1,17 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
 ---
-<Base title="Tide Pool · Three moving postcards" description="Light up a microscopic reef, tilt a planet’s rings or move the sun across a mountain lake. Take a still or keep the editable scene." shareImage="/share/tide-pool.png" shareAlt="Three glowing, translucent organisms in deep blue water.">
+<Base title="Tide Pool · Moving postcards" description="Light up a microscopic reef, tilt a planet’s rings or move the sun across a mountain lake. Take a still or keep the editable scene." shareImage="/share/tide-pool.png" shareAlt="Three glowing, translucent organisms in deep blue water.">
  <article id="pool">
   <a href="/share">← Share</a>
   <h1>Tide Pool</h1>
-  <p>Choose a scene. Drag the light, find a frame and save it as artwork.</p>
+  <p>Choose a scene. Drag the light, save a still or make a six-second loop.</p>
   <div class="choices">
    <button type="button" data-pool="reef" aria-pressed="true" title="Three luminous shells in dark water">Glass reef</button>
    <button type="button" data-pool="transit" aria-pressed="false" title="A moon circling a ringed planet">Transit</button>
    <button type="button" data-pool="ridge" aria-pressed="false" title="A pink sky reflected in a mountain lake">Afterglow</button>
+   <button type="button" data-pool="limpet" aria-pressed="false" title="A blue limpet with fine copper rings on dark stone">Copper shell</button>
+   <button type="button" data-pool="satin" aria-pressed="false" title="The same shell with broad copper rings and soft reflections">Satin shell</button>
   </div>
   <canvas width="1200" height="630" id="pool-view" role="img" aria-label="Three luminous shells in dark water" hidden></canvas>
+  <canvas id="pool-poster" width="1200" height="630" role="img" aria-label="Your chosen frame while the loop exports" hidden></canvas>
   <img width="1200" height="630" id="pool-still" src="/share/tide-pool.png" alt="Three translucent organisms outlined in light." />
   <div class="settings">
     <label>Time <span id="pool-frame">0.00 s</span><input id="pool-time" type="range" min="0" max="6" step=".001" value="0" /></label>
@@ -22,6 +25,7 @@ import Base from '../../layouts/Base.astro';
     <button id="pool-play" type="button">Play loop</button>
     <button id="pool-reset" type="button">Reset</button>
     <button id="pool-save" type="button">Save PNG</button>
+    <button id="pool-loop" type="button" hidden>Make animated PNG</button>
     <a href="/share/tide-pool.zip" download>Get editable scenes</a>
   </div>
   <p role="status" id="pool-status"></p>
@@ -30,7 +34,9 @@ import Base from '../../layouts/Base.astro';
    <p><strong>Glass reef.</strong> The small chambers repeat around a circle. Move the light and the highlights slide across them. The colours come from the angle between the surface and the light.</p>
    <p><strong>Transit.</strong> Tilt the rings by changing the light control. Watch the moon cross behind the planet. The far side of the ring disappears wherever the planet covers it.</p>
    <p><strong>Afterglow.</strong> Move the sun across the lake. The trees move faster than the distant peaks. Below the shoreline, a second view of the sky breaks into strips as the water ripples.</p>
-   <p>Every loop lasts six seconds. The seed changes the pattern. Unzip the download and open <code>index.html</code> to play offline. The three fragment shaders are plain text. The editor runs only the bundled code.</p>
+   <p><strong>Copper and Satin.</strong> Choose Copper shell, move the light and switch to Satin shell. The position stays fixed. Look at the narrow ribs near the peak. The smoother surface trades some of that detail for wider rings.</p>
+   <p>Save PNG gives you a 1200 × 630 still. In browsers that support compression you can also make a 480 × 252 animated PNG. The 72 frames start at your chosen time. Some viewers show only the first frame.</p>
+   <p>Every loop lasts six seconds. The seed changes the pattern. Unzip the download and open <code>index.html</code> to play offline. The fragment shaders are plain text. The editor runs only the bundled code.</p>
    <p>For a profile card, save a frame and open the PNG in <a href="/launch-kit">Launch Kit</a>. All edits here stay on your device.</p>
   </details>
  </article>
@@ -52,9 +58,12 @@ import Base from '../../layouts/Base.astro';
  @media(max-width:600px){.settings{grid-template-columns:1fr 1fr;gap:.25rem .9rem}label:first-child{grid-column:1/-1}.choices button{font-size:.94rem;padding-inline:.7rem}}
 </style>
 <script>
+ import {renderLoop} from '../../lib/tide-pool/loop.mjs';
+ import limpet from '../../lib/tide-pool/limpet.frag?raw';
+ import satin from '../../lib/tide-pool/satin.frag?raw';
  import {startPool} from '../../lib/tide-pool/player.mjs';
  import reef from '../../lib/tide-pool/reef.frag?raw';
  import transit from '../../lib/tide-pool/transit.frag?raw';
  import ridge from '../../lib/tide-pool/ridge.frag?raw';
- startPool(document.querySelector('#pool'),{reef,transit,ridge});
+ startPool(document.querySelector('#pool'),{reef,transit,ridge,limpet,satin},renderLoop);
 </script>
