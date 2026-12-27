@@ -3,6 +3,7 @@ body:has(.tinnitus-lab) > #main {
   padding: 0;
 }
 .tinnitus-lab {
+  overflow-wrap: anywhere;
   --lab-bg: #f5f2ea;
   --lab-sheet: #fffcf4;
   --lab-ink: #222b37;
@@ -438,6 +439,10 @@ tinnitus-workbench { display: block; }
 .lab-studio section { border-block-start: 1px solid var(--lab-rule); padding-top: .85rem; margin-top: 1rem; }
 .lab-studio dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; }
 .lab-studio dd { margin: 0; }
+@media (max-width: 600px) {
+  .lab-studio dl { grid-template-columns: minmax(0, 1fr); }
+  .lab-studio dd { margin-bottom: .75rem; }
+}
 .lab-studio fieldset { border: 0; border-block-start: 1px solid var(--lab-rule); padding-inline: 0; margin: 0; }
 .lab-studio legend { padding-inline-end: .5rem; font-weight: 650; }
 .lab-studio label:has(input):not([hidden]) { display: flex; align-items: center; gap: .65rem; min-height: 44px; }

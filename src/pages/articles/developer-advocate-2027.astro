@@ -274,7 +274,7 @@ const structured = {
   .calc #custom { inline-size:10em; text-align:left; justify-content:flex-start; }
   .calc .actions button { font-size:.86em; min-height:44px; padding:0; background:none; color:inherit; text-decoration:underline; text-underline-offset:.2em; }
   .calc :focus-visible { outline:3px solid currentColor; outline-offset:3px; }
-  #copy { min-inline-size: 9em; }
+  #copy { min-inline-size: min(9em, 100%); max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
   .printtable { width:100%; font-size:.88em; text-align:left; margin-bottom:1rem; }
   .printtable caption { text-align:left; font-weight:bold; }
   button, .contact a { cursor:pointer; background:#fc5b05; color:#090520; padding:.75rem 1rem; font:inherit; font-weight:750; line-height:1.25; border:0; border-radius:.65rem; text-decoration:none; }

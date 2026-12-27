@@ -100,10 +100,10 @@ import { loftwahAgent, loftwahStarters } from "../lib/talk-to-loftwah";
   .actions { margin-block: 1.5rem 1rem; }
   .actions a { min-height: 44px; display: inline-flex; align-items: center; gap: .65rem; font-weight: 650; }
   .provider-note, .snapshot { font-size: .86rem; color: var(--color-muted); line-height: 1.6; }
-  .conversation-card { background: var(--color-action); color: var(--color-on-action); border-radius: 4px; padding: clamp(1.5rem,4vw,2.5rem); }
+  .conversation-card { overflow-wrap: anywhere; background: var(--color-action); color: var(--color-on-action); border-radius: 4px; padding: clamp(1.5rem,4vw,2.5rem); }
   .conversation-card .eyebrow { color: inherit; }
   blockquote { margin: 2rem 0 3rem; font-size: clamp(1.6rem,3vw,2.6rem); line-height: 1.2; font-weight: 700; letter-spacing: -.03em; }
-  .conversation-footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid currentColor; padding-top: 1rem; font-size: .8rem; }
+  .conversation-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; border-top: 1px solid currentColor; padding-top: 1rem; font-size: .8rem; }
   .section { padding-block: 2.25rem; border-top: 1px solid var(--color-border); }
   .section-heading { max-width: 43rem; margin-bottom: 1.5rem; }
   h2 { font-size: clamp(1.7rem,3.5vw,2.6rem); line-height: 1.15; letter-spacing: -.035em; margin: .6rem 0; }

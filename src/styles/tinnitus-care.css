@@ -38,6 +38,8 @@ body:has(.care) > #main { max-width: none; padding: 0; }
 .care-toolbar label { margin: 0; font-weight: 710; }
 .care button, .care select, .care-tool { min-height: 44px; border: 1px solid var(--care-rule); border-radius: .45rem; padding: .52rem .8rem; color: var(--care-ink); background: var(--care-paper); font: inherit; }
 .care button, .care-tool { cursor: pointer; }
+.care-timeline, .care-workspace { overflow-wrap: anywhere; }
+.care .care-task-controls button { max-inline-size: 100%; white-space: normal; }
 .care button:disabled { cursor: default; opacity: .65; }
 .care :is(button, a, select):focus-visible, .care-tool:has(+ input:focus-visible) { outline: 3px solid var(--care-accent); outline-offset: 3px; }
 .care button:not(:disabled):hover, .care-tool:hover { border-color: var(--care-accent); }
