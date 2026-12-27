@@ -55,7 +55,7 @@ Session folders can include someone else’s work. Check the original source and
 
 Choose **Skins** to change the case and pads. Try [Protektahz](https://spin.loftwah.com/?sp16=1&skin=protektahz), [Loftwah The Beatsmiff](https://spin.loftwah.com/?sp16=1&skin=beatsmiff), [JR. 69 Records](https://spin.loftwah.com/?sp16=1&skin=jr-69), [OptiMystic](https://spin.loftwah.com/?sp16=1&skin=optimystic) or [Shake Down Records](https://spin.loftwah.com/?sp16=1&skin=shake-down). The artwork is an unofficial tribute.
 
-Press **Share** below the pads. **Copy beat link** includes the skin, kit, patterns, song order, groove, tempo, swing, mix, stored scenes, effects and active built-in backing. An untouched groove gets a short link. An edited beat carries the sequence after the hash. Keep that part of the link intact. The listener presses Play. Master and scene volume start at 55% or less.
+Press **Share** beside **My beats**. **Copy beat link** includes the skin, kit, patterns, song order, groove, tempo, swing, mix, stored scenes, effects and active built-in backing. An untouched groove gets a short link. An edited beat carries the sequence after the hash. Keep that part of the link intact. The listener presses Play. Master and scene volume start at 55% or less.
 
 **Copy caption** adds the groove name and tempo. **Share beat** opens the device share sheet where available. **Save PNG** makes a square post, vertical story or wide image from the selected pattern. **Share image** sends just the picture. Paste the link alongside it if you want people to play along. A link preview shows the skin. The social preview service cannot read the steps from the URL fragment.
 

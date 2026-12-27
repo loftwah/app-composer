@@ -83,7 +83,7 @@ for (const engine of [chromium, webkit]) {
     await act("full");
     await p.waitForFunction(() => document.fullscreenElement === null);
     await act("stop");
-    await tab("beats");
+    await tab("share");
     await act("share");
     await p.waitForFunction(() => window.beat);
     const link = await p.evaluate(() => window.beat);

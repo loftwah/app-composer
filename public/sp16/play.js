@@ -526,7 +526,7 @@ export function mountPlay(api) {
     const button = document.createElement("button");
     button.dataset.view = id;
     button.textContent = title;
-    root.querySelector('[data-view="beats"]').before(button);
+    root.querySelector('[data-view="library"]').before(button);
     const page = document.createElement("div");
     page.className = "sp-page";
     page.dataset.page = id;

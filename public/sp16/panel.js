@@ -12,7 +12,7 @@ const fader = (key, name) =>
   `<div><button data-mix="${key}" aria-label="Mute ${name}" title="Mute or restore ${name}">${name}</button><output></output><input aria-label="${name} volume" type="range" data-var="${key}" min="0" max="1" step=".01"></div>`;
 export const panel = `
 <div class="sp-head"><b>LOFTWAH <i>FM</i> /// SP-16 <small>Portable Rhythm Machine</small></b>
-${btn("board", "Quick pads")}${tab("jam", "Play along")}${tab("beats", "My beats")}${tab("library", "Sound library")}${btn("expand", "Expand")}${btn("hide", "Wheel ↗")}</div>
+${btn("board", "Quick pads")}${tab("jam", "Play along")}${tab("library", "Sound library")}${tab("beats", "My beats")}${tab("share", "Share")}${btn("expand", "Expand")}${btn("hide", "Wheel ↗")}</div>
 <div class="sp-top"><div id="sp-lcd"><strong></strong><div></div><span></span> <canvas id="sp-meter" width="144" height="8" aria-label="Instrument peak · −48 to 0 dBFS"></canvas><em></em></div>
 ${dial("bpm", "BPM", 240, 40, 0.1)}${dial("volume", "Master", 1, 0, 0.01)}${btn("panic", "STOP ALL")}</div>
 <div class="sp-mix">${fader("drumVolume", "Drums")}${fader("clickVolume", "Click")}${fader("bandVolume", "Backing")}</div>
@@ -20,9 +20,9 @@ ${row(btn("play", "▶ Play"), btn("stop", "■ Stop"), btn("record", "● Rec")
 <div class="sp-body"><section>
 ${row(select("kit", "Kit"), select("preset", "Groove"))}
 <div id="sp-pads">${Array.from({ length: 16 }, (_, j) => `<button data-hit="${j ^ 12}"><span>${String((j ^ 12) + 1).padStart(2, 0)} <kbd></kbd></span><b></b><small></small></button>`).join("")}</div>
-${row(btn("mute"), btn("solo"), btn("levels", "16 levels"), btn("bank", "Bank B"), btn("surprise", "Surprise me"), tab("share", "Share"))}
+${row(btn("mute"), btn("solo"), btn("levels", "16 levels"), btn("bank", "Bank B"), btn("surprise", "Surprise me"))}
 </section><section>
-${row(tab("pads", "Steps"), tab("edit", "Sample"), tab("feel", "Timing"), tab("keys", "Keys"), tab("skins", "Skins"), tab("fx", "FX"), tab("spin", "Spin"), tab("live", "Live"), tab("midi", "MIDI"), btn("agent"))}
+${row(tab("pads", "Steps"), tab("edit", "Sample"), tab("feel", "Timing"), tab("fx", "FX"), tab("spin", "Spin"), tab("live", "Live"), tab("midi", "MIDI"), btn("agent"), tab("keys", "Keys"), tab("skins", "Skins"))}
 <div class="sp-page" data-page="pads">
 ${row(...[..."ABCD"].map((a, i) => btn("p" + i, a)), select("when", "Switch"), select("length", "Bars"))}
 ${row(select("track", "Pad"), select("bar", "Bar"), btn("fill"), btn("clear"))}
@@ -66,28 +66,35 @@ ${row(...["kit", "tempo", "swing", "groove", "effect"].map((k) => `<label><input
 ${row(select("winner", "On a wheel win"), btn("wheel", "Run draw"))}</div>
 <div class="sp-page" data-page="jam" hidden></div>
 <div class="sp-page" data-page="share" hidden>
-${row(btn("copyBeat", "Copy beat link"), btn("native", "Share beat"), btn("caption", "Copy caption"))}
+<h3>Playable beat</h3>
 <p id="sp-link-info"></p>
-${row(select("format", "Artwork"), btn("poster", "Save PNG"), btn("sendCard", "Share image"))}
+${row(btn("share", "Copy beat link"), btn("native", "Share beat"), btn("caption", "Copy caption"))}
+<h3>Cover image <span id="sp-dimensions"></span></h3>
+${row(select("format", "Format"), btn("poster", "Save PNG"), btn("sendCard", "Share image"))}
 <img id="sp-cover" alt="Beat artwork preview" hidden>
-<p>Links open without autoplay. Master and scene levels start at 55% or lower. Samples, local tracks, MIDI, winner sounds and your keyboard layout stay here. Use With samples in My beats for private transfers.</p>
-${row('<button id="sp-return-beats">My beats</button>', '<button id="sp-pick-skin">Skins</button>')}</div>
+<p>Images use the groove name. Post the beat link with the image so people can play it.</p>
+<details><summary>What stays private?</summary>
+<p>Samples, local tracks, MIDI mappings, win sounds and your keyboard layout stay here. Use With samples in My beats for private transfers. Links open without autoplay. Master and scene levels start at 55% or lower.</p></details></div>
 <div class="sp-page" data-page="beats" hidden>
 ${row('<label>Beat name<input id="sp-name" maxlength="48" placeholder="Friday Night Chaos"></label>', btn("save", "Save copy"), select("saved", "Saved here"))}
-${row(btn("load"), btn("rename"), btn("delete"), btn("bookmark", "★ Beat"), btn("wav", "WAV"), btn("stem", "Pad WAV"), btn("mid", "MIDI"), btn("json", "Project"), btn("bundle", "With samples"), btn("share", "Copy link"), '<button id="sp-share-art">Share &amp; artwork</button>')}
-${row(btn("drums", "Drums WAV"), btn("bandOnly", "Backing WAV"), select("rate", "Hz"), select("bits", "Bits"), '<label><input type="checkbox" id="sp-tail">3s tail</label>')}
+${row(btn("load"), btn("rename"), btn("bookmark", "★ Beat"), btn("delete"))}
+<h3>Export</h3>
+${row(select("rate", "Hz"), select("bits", "Bits"), '<label><input type="checkbox" id="sp-tail">3s tail</label>')}
+${row(btn("wav", "WAV"), btn("drums", "Drums WAV"), btn("bandOnly", "Backing WAV"), btn("stem", "Pad WAV"))}
+${row(btn("mid", "MIDI"), btn("json", "Project"), btn("bundle", "With samples"))}
+<h3>Kits and projects</h3>
 ${row(select("personal", "My kits"), btn("storeKit", "Save kit"), btn("useKit", "Load kit"), btn("portable", "Kit file"))}
 <p id="sp-memory"></p><label>Import project<input id="sp-import" type="file" accept=".json"></label>
-<p>Save kit uses Beat name. Import a kit file to change sounds and keep your pattern. Links leave out local samples. Save a copy with samples to move your sounds.</p>
+<p>Save kit uses Beat name. Import a kit file to change sounds and keep your pattern. Save a copy with samples to move your sounds.</p>
 ${row(btn("offline", "Install offline"), btn("remove", "Remove offline copy"), btn("recover", "Recover previous beat"))}</div>
 <div class="sp-page" data-page="library" hidden>
 ${row('<label>Search<input type="search" id="sp-search"></label>', select("filter", "Show"), select("matches", "Presets"))}
 <p id="sp-info"></p>${row(btn("star", "★ Favourite"), btn("audition", "Try groove"), btn("restore", "Go back"))}
-${row('<button id="sp-change-skin">Change skin</button>')}</div>
+</div>
 <div class="sp-page" data-page="skins" hidden>
-${row(select("finish", "Skin"), '<button id="sp-share-skin">Share this setup</button>')}
+${row(select("finish", "Skin"))}
 <div id="sp-wraps" role="group" aria-label="Drum machine skins"></div>
-<p>Choose a finish for this browser. The artwork changes, your beat stays put. Fan designs are unofficial.</p></div>
+<p>Your skin is saved in this browser. Fan designs are unofficial.</p></div>
 <div class="sp-page" data-page="live" hidden>
 ${row(btn("compact"), btn("full", "Fullscreen"), btn("stream", "Stream"), btn("overlay", "Silent follower"), btn("fade", "Fade out · 8s"))}
 ${row(select("scene", "Mix scene"), btn("stash", "Store scene"), btn("recall", "Recall scene"))}

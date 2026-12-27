@@ -17,7 +17,10 @@ const server = createServer(async (req, res) => {
     return res.setHeader("Content-Type", "text/html").end("<p>Online</p>");
   if (path === "/favicon.ico") return res.writeHead(204).end();
   const file = path === "/sp16/" ? "index.html" : path.slice(6);
-  if (!path.startsWith("/sp16/") || !/^[a-z]+\.(js|css|html|webp)$/.test(file))
+  if (
+    !path.startsWith("/sp16/") ||
+    !/^(?:[a-z]+\.(?:js|css|html|webp)|skin-[0-7]\.webp)$/.test(file)
+  )
     return res.writeHead(404).end();
   if (unavailable && file === "library.js") return res.writeHead(503).end();
   try {
@@ -83,6 +86,25 @@ try {
   await player.locator("#sp16[open]").waitFor({ timeout: 5000 });
   assert.equal(await player.locator("#sp16 [data-hit]").count(), 16);
   assert.match(await player.locator("#sp-lcd").textContent(), /174 BPM/);
+  await player.locator("#sp16 [data-view=skins]").click();
+  const images = await player.evaluate(async () => {
+    const loaded = [];
+    for (let i = 0; i < 8; i++) {
+      const image = new Image();
+      image.src = "/sp16/skin-" + i + ".webp";
+      await image.decode();
+      loaded.push(image.naturalWidth);
+    }
+    return loaded;
+  });
+  assert.ok(images.every((width) => width >= 500));
+  await player.locator("#sp-finish").selectOption("Protektahz");
+  await player.locator("#sp16 [data-view=share]").click();
+  await player.waitForFunction(
+    () => document.querySelector("#sp-cover")?.naturalWidth === 1080,
+    null,
+    { timeout: 6000 },
+  );
   await player.locator("#sp16 [data-do=play]").click();
   await player.locator("#sp16 [data-do=stop]").click();
   const data = await player.evaluate(async () => {

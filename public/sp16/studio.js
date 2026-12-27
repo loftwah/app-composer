@@ -340,14 +340,6 @@ export async function mount(host) {
   ]);
   const skins = mountSkins(root, el, store, msg);
   const sharing = sharePanel({ el, read: () => p, skins, msg, download });
-  for (const [id, page] of Object.entries({
-    "change-skin": "skins",
-    "pick-skin": "skins",
-    "return-beats": "beats",
-    "share-skin": "share",
-    "share-art": "share",
-  }))
-    el(id).onclick = () => viewPage(page);
   // Keep a recovery slot separate from the volatile undo stack and named saves.
   function protect() {
     store("recovery", copy(p)).catch(msg);
@@ -1933,7 +1925,6 @@ export async function mount(host) {
           download(await (await import("./samples.js")).bundle(p), "json");
           return;
         case "share":
-        case "copyBeat":
         case "caption":
         case "poster":
         case "sendCard":

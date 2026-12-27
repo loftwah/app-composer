@@ -48,6 +48,21 @@ for (const engine of [chromium, webkit]) {
           },
         ),
       );
+    assert.equal(
+      await r.locator(".sp-head [data-view=beats] + [data-view=share]").count(),
+      1,
+    );
+    assert.equal(
+      await r
+        .locator("[data-page=skins]")
+        .getByRole("button", { name: /share|copy|export/i })
+        .count(),
+      0,
+    );
+    assert.equal(
+      await r.locator("[data-page=share] [data-do=share]").count(),
+      1,
+    );
     const thumbnails = await r
       .locator("#sp-wraps button")
       .evaluateAll((nodes) =>
@@ -74,7 +89,7 @@ for (const engine of [chromium, webkit]) {
       await photo(s.slug);
     }
     await r.locator("#sp-finish").selectOption("Protektahz");
-    await tab("beats");
+    await tab("share");
     await act("share");
     await p.waitForFunction(() => window.copied);
     const short = await p.evaluate(() => window.copied);

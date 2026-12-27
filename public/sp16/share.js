@@ -6,12 +6,8 @@ export function sharePanel({ el, read, skins, msg, download }) {
   const format = el("format"),
     preview = el("cover"),
     info = el("link-info");
-  for (const [value, label] of [
-    ["square", "Square · 1080 × 1080"],
-    ["story", "Story · 1080 × 1920"],
-    ["wide", "Wide · 1200 × 630"],
-  ])
-    format.add(new Option(label, value));
+  for (const value of ["Square", "Story", "Wide"])
+    format.add(new Option(value, value.toLowerCase()));
   let card,
     version = 0,
     cached;
@@ -71,10 +67,15 @@ export function sharePanel({ el, read, skins, msg, download }) {
   async function open() {
     clear();
     const id = version;
+    el("dimensions").textContent = {
+      square: "1080 × 1080",
+      story: "1080 × 1920",
+      wide: "1200 × 630",
+    }[format.value];
     const item = prepare();
     info.textContent = item.local
-      ? "Local pads will be silent for anyone opening the link."
-      : "Share the skin, kit, mix, patterns and song order.";
+      ? "The link includes your skin, kit, mix and sequence. Local sample pads will be silent."
+      : "The link opens your skin, kit, mix, patterns and song order.";
     beatCard(structuredClone(read()), skins.current(), format.value)
       .then((blob) => {
         if (version !== id) return;

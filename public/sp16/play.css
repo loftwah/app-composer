@@ -417,12 +417,17 @@
     padding: 5px;
   }
   #sp16:not(.compact, .stream)
-    .sp-head:has([data-do="board"][hidden])
-    [data-view="beats"],
-  #sp16:not(.compact, .stream)
-    .sp-head:has([data-do="board"][hidden])
-    [data-view="library"] {
-    grid-column: span 6;
+    .sp-head:has([data-do="board"]:not([hidden]))
+    :is(
+      [data-do="board"],
+      [data-view="jam"],
+      [data-view="grid"],
+      [data-view="practice"]
+    ) {
+    grid-column: span 3;
+    padding-inline: 1px;
+    white-space: normal;
+    line-height: 1.1;
   }
   #sp16:not(.compact, .stream) #sp-meter {
     width: 20%;
@@ -619,7 +624,8 @@
   box-shadow: inset 0 0 0 2px black;
 }
 #sp16 #sp-cover {
-  max-height: 270px;
+  height: clamp(140px, 22vh, 220px);
+  max-height: 220px;
   background: #0b0c10;
 }
 #sp16 #sp-cover[hidden] {
@@ -641,4 +647,46 @@
   #sp16 #sp-wraps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+#sp16 .sp-page h3 {
+  margin: 10px 0 7px;
+  color: inherit;
+  font-weight: 800;
+  line-height: 1.3;
+  font-size: 14px;
+  text-align: left;
+}
+#sp16 .sp-page h3:first-child {
+  margin-top: 0;
+}
+#sp16 [data-page="share"] [data-do="share"] {
+  background: var(--led);
+  color: #10151b;
+}
+#sp16 [data-page="share"] summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+#sp16 .sp-head [data-view="share"] {
+  border-color: var(--led);
+}
+@media (min-width: 821px) and (max-width: 1040px) {
+  #sp16 .sp-head button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  #sp16 .sp-head {
+    gap: 4px;
+  }
+}
+
+#sp16 #sp-dimensions {
+  font: 12px monospace;
+  opacity: 0.9;
+  margin-left: 8px;
+}
+#sp16 [data-page="share"] h3:not(:first-child) {
+  border-top: 1px solid #92959d69;
+  padding-top: 12px;
 }
