@@ -1,3 +1,4 @@
+import { backing } from "./backing.js";
 import { kits, presets } from "./library.js";
 export const effects = [
   "clean",
@@ -57,6 +58,10 @@ export function fresh(index = 0) {
     loopSolo: false,
     bankB: false,
     backing: -1,
+    bandStart: 0,
+    bandBars: 0,
+    talkLevel: 0.22,
+    talkFade: 0.35,
     bandVolume: 0.55,
     drumVolume: 1,
     clickVolume: 0.5,
@@ -135,7 +140,17 @@ export function validate(p) {
   p.drumVolume ??= 1;
   num(p.clickVolume, 0, 1);
   num(p.drumVolume, 0, 1);
-  num(p.backing, -1, 2, true);
+  num(p.backing, -1, backing.length - 1, true);
+  p.bandStart ??= 0;
+  p.bandBars ??= 0;
+  const bars = backing[p.backing]?.bars.length ?? 16;
+  num(p.bandStart, 0, bars - 1, true);
+  num(p.bandBars, 0, bars - p.bandStart, true);
+  check(!p.bandStart || !!p.bandBars);
+  p.talkLevel ??= 0.22;
+  p.talkFade ??= 0.35;
+  num(p.talkLevel, 0, 1);
+  num(p.talkFade, 0.05, 5);
   num(p.bandVolume, 0, 1);
   p.loopMute ??= false;
   p.loopSolo ??= false;

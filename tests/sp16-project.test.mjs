@@ -50,3 +50,22 @@ test("reject invalid or oversized project state before playback", async () => {
   assert.throws(() => validate(p));
   await assert.rejects(decode("a".repeat(17000)));
 });
+
+test("Previous beats acquire safe monitor and section defaults", () => {
+  const old = fresh();
+  for (const key of ["talkLevel", "talkFade", "bandStart", "bandBars"])
+    delete old[key];
+  assert.equal(validate(old).talkLevel, 0.22);
+  assert.equal(old.bandStart, 0);
+  const section = { ...old, backing: 3, bandStart: 12, bandBars: 4 };
+  validate(section);
+  for (const changes of [
+    { bandStart: -1 },
+    { bandBars: 5 },
+    { bandBars: 0 },
+    { talkFade: 9 },
+    { talkLevel: 1.1 },
+    { backing: 999 },
+  ])
+    assert.throws(() => validate({ ...section, ...changes }));
+});

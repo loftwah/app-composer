@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createHash } from "node:crypto";
+import { backing } from "../public/sp16/backing.js";
 import { kits, presets, synth } from "../public/sp16/library.js";
 
 test("all original scores have playable, non-overlapping events", () => {
@@ -39,7 +40,7 @@ test("all original scores have playable, non-overlapping events", () => {
   }
 });
 
-test("all 800 one-shots render distinct finite PCM at safe peaks with quiet boundaries", () => {
+test("all built-in one-shots render distinct finite PCM at safe peaks with quiet boundaries", () => {
   const ctx = {
     sampleRate: 44100,
     createBuffer(channels, length) {
@@ -64,6 +65,50 @@ test("all 800 one-shots render distinct finite PCM at safe peaks with quiet boun
           Math.abs(pcm.at(-1)) < 0.005,
         pad.id,
       );
+    }
+  }
+});
+
+test("all accompaniment parts stay inside their bars and keyboard range", () => {
+  assert.ok(backing.length >= 24);
+  assert.equal(new Set(backing.map((x) => x.title)).size, backing.length);
+  for (const song of backing) {
+    assert.ok(
+      song.tip && song.style && song.key && song.bpm >= 40 && song.bpm <= 240,
+      song.title,
+    );
+    assert.ok([8, 16].includes(song.bars.length), song.title);
+    for (const [
+      root,
+      keys,
+      lead,
+      bass = song.low,
+      comp = song.keys,
+    ] of song.bars) {
+      assert.ok(root >= 24 && root <= 48 && keys.length === 4, song.title);
+      for (const value of [
+        ...keys,
+        ...lead.map((x) => x[1]),
+        ...bass.map((x) => root + x[1]),
+      ])
+        assert.ok(
+          Number.isInteger(value) && value >= 21 && value <= 108,
+          song.title,
+        );
+      for (const track of [
+        lead,
+        bass,
+        comp,
+        song.answer ?? [],
+        song.tail ?? [],
+      ]) {
+        let next = 0;
+        for (const event of track) {
+          assert.ok(event[0] >= next && event.at(-1) > 0, song.title);
+          next = event[0] + event.at(-1);
+          assert.ok(next <= 16, song.title);
+        }
+      }
     }
   }
 });

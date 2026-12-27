@@ -171,10 +171,11 @@ function events(p, step, absolute) {
 function sequence(p, withBand = false) {
   let order = p.chain?.length ? p.chain : [p.pattern];
   if (withBand) {
-    // Reach a common downbeat between the song and the eight-bar accompaniment.
+    // Reach a common downbeat between the song and the selected accompaniment.
     const length = order.reduce((n, i) => n + p.patterns[i].length, 0);
     let repeats = 1;
-    while ((length * repeats) % 128) repeats++;
+    const cycle = 16 * (p.bandBars || backing[p.backing].bars.length);
+    while ((length * repeats) % cycle) repeats++;
     order = Array.from({ length: repeats }, () => order).flat();
   }
   const list = [];
@@ -227,7 +228,7 @@ class Mixer {
     this.clickBus.connect(this.master);
     this.band = new Band(ctx, this.master);
     this.meter = ctx.createAnalyser();
-    this.meter.fftSize = 256;
+    this.meter.fftSize = 2048;
     const guard = ctx.createWaveShaper();
     guard.curve = ceiling;
     this.master.connect(guard).connect(this.meter).connect(ctx.destination);
@@ -363,12 +364,35 @@ class Mixer {
       pan = ctx.createStereoPanner(),
       gate = ctx.createGain();
     pan.pan.value = clamp(pad.pan, -1, 1);
-    source
+    // Keep recordings and tonal pads at exact pitch. Light strikes on
+    // the stock snare and metal voices excite fewer high partials.
+    const played = /^sp\d+-(1|2|3|4|5|9|10|11)$/.test(pad.id);
+    let output = source;
+    if (played && velocity < 0.8) {
+      const filter = ctx.createBiquadFilter();
+      filter.frequency.value = Math.min(
+        ctx.sampleRate * 0.45,
+        2600 + velocity ** 2 * 21800,
+      );
+      filter.Q.value = -3;
+      output = source.connect(filter);
+    }
+    output
       .connect(gain)
       .connect(gate)
       .connect(pan)
       .connect(p.fxPad >= 0 && p.fxPad !== index ? this.drums : this.input);
-    const rate = 2 ** (clamp(pad.pitch, -36, 36) / 12);
+    // Cycle tiny live detunes per pad. Programmed events derive their
+    // articulation from saved velocity, so repeat exports stay identical.
+    let cents = 0;
+    if (played) {
+      cents = 12 * (velocity - 0.8);
+      if (live) {
+        this.strikes ??= new Uint8Array(16);
+        cents += [0, -8, 5, -3][this.strikes[index]++ % 4];
+      }
+    }
+    const rate = 2 ** ((clamp(pad.pitch, -36, 36) + cents / 100) / 12);
     source.playbackRate.value = rate;
     const start = clamp(pad.start),
       end = clamp(pad.end ?? 1);
@@ -447,6 +471,17 @@ class Mixer {
 
 export class Engine {
   playing = false;
+  duck = 1;
+  solo = "";
+  monitor() {
+    const p = this.read();
+    if (!this.solo && this.duck === 1) return p;
+    const mix = { ...p, volume: p.volume * this.duck };
+    if (this.solo)
+      for (const k of ["drumVolume", "bandVolume", "clickVolume"])
+        if (k !== this.solo) mix[k] = 0;
+    return mix;
+  }
   samples = new Samples();
   step = 0;
   absolute = 0;
@@ -472,7 +507,7 @@ export class Engine {
       };
     }
     if (!this.mixer)
-      this.mixer = new Mixer(this.ctx, this.samples, this.read());
+      this.mixer = new Mixer(this.ctx, this.samples, this.monitor());
     return this.ctx;
   }
   async unlock() {
@@ -489,9 +524,21 @@ export class Engine {
       throw Error("Use up to two minutes of mono or stereo audio.");
     return this.samples.add(id, buffer);
   }
-  peaks(id) {
+  peaks(id, left = 0, width = 1) {
     const buffer = this.samples.get(this.ensure(), id);
-    return buffer ? this.samples.info(buffer).peaks : [];
+    if (!buffer) return [];
+    if (width === 1) return this.samples.info(buffer).peaks;
+    const out = new Float32Array(256);
+    const start = Math.floor(left * buffer.length);
+    const size = Math.max(1, Math.floor(width * buffer.length));
+    for (let c = 0; c < buffer.numberOfChannels; c++) {
+      const pcm = buffer.getChannelData(c);
+      for (let i = 0; i < size; i++) {
+        const bin = Math.floor((256 * i) / size);
+        out[bin] = Math.max(out[bin], Math.abs(pcm[start + i]));
+      }
+    }
+    return out;
   }
   hit(index, velocity = 1, delay = 0) {
     this.unlock().catch(this.onError);
@@ -505,7 +552,7 @@ export class Engine {
       );
   }
   mix(seconds = 0) {
-    this.mixer?.mix(this.read(), seconds);
+    this.mixer?.mix(this.monitor(), seconds);
   }
   jump(index) {
     const p = this.read();
@@ -543,15 +590,16 @@ export class Engine {
       if ((this.step < 0 || p.metro) && this.step % 4 === 0)
         this.mixer.click(this.next, this.step % 16 === 0);
       if (this.step >= 0) {
-        this.mixer.band.play(this.next, this.absolute, dt);
-        for (const h of events(p, this.step, this.absolute)) {
-          this.mixer.hit(
-            p,
-            h.index,
-            h.velocity,
-            Math.max(now, this.next + h.delay * dt),
-          );
-        }
+        this.mixer.band.play(this.next, this.absolute, dt, p);
+        if (!this.practising)
+          for (const h of events(p, this.step, this.absolute)) {
+            this.mixer.hit(
+              p,
+              h.index,
+              h.velocity,
+              Math.max(now, this.next + h.delay * dt),
+            );
+          }
       }
       this.history.push({ step: this.step, time: this.next, dt });
       if (this.history.length > 12) this.history.shift();
@@ -612,28 +660,40 @@ export class Engine {
     this.mixer?.silence(true);
     this.mixer = null;
   }
-  async exportWav(stem) {
+  async exportWav(stem, rate = 44100, bits = 16, tail = false) {
+    if (![44100, 48000].includes(rate) || ![16, 24].includes(bits))
+      throw Error("Unsupported WAV format");
     if (this.rendering) throw Error("A render is already running.");
     this.rendering = true;
     try {
-      const p = this.read(),
-        withBand = !Number.isInteger(stem) && !!backing[p.backing],
-        { list, length } = sequence(p, withBand);
-      const rate = 44100,
-        dt = interval(p);
+      const p = structuredClone(this.read());
+      const withBand = !Number.isInteger(stem) && !!backing[p.backing];
+      if (stem === "band" && !withBand)
+        throw Error("Choose an in-app backing first.");
+      if (stem === "band") p.loopMute = true;
+      if (stem === "drums" || Number.isInteger(stem)) p.loopMute = false;
+      const { list, length } = sequence(p, withBand);
+      const dt = interval(p);
       const frames = Math.round(length * dt * rate);
-      if (frames > rate * 180)
-        throw Error("Export up to three minutes at once.");
+      // Bound PCM, stereo float render, and the Blob copy together.
+      if (frames * (8 + bits / 2) > 256 * MiB)
+        throw Error(
+          "This WAV exceeds the 256 MiB working budget. Shorten the chain or use 16-bit audio.",
+        );
       // Pre-roll the actual pattern tail, including delay feedback and chokes.
       // Cut on the next boundary rather than fading the last beat to silence.
       const warm = Math.min(rate * 8, frames);
-      const ctx = new OfflineAudioContext(2, warm + frames, rate);
+      const ctx = new OfflineAudioContext(
+        2,
+        warm + frames + (tail ? rate * 3 : 0),
+        rate,
+      );
       const mixer = new Mixer(ctx, this.samples, p);
       for (const origin of [warm - frames, warm]) {
-        if (withBand)
+        if (withBand && stem !== "drums")
           for (let step = 0; step < length; step++) {
             const time = origin / rate + step * dt;
-            if (time >= 0) mixer.band.play(time, step, dt);
+            if (time >= 0) mixer.band.play(time, step, dt, p);
           }
         for (const h of list) {
           if (Number.isInteger(stem) && h.index !== stem) continue;
@@ -645,7 +705,7 @@ export class Engine {
           mixer.hit(p, h.index, h.velocity, time);
         }
       }
-      return wav(await ctx.startRendering(), warm);
+      return wav(await ctx.startRendering(), warm, bits);
     } finally {
       this.rendering = false;
     }
@@ -711,9 +771,10 @@ export class Engine {
   }
 }
 
-function wav(buffer, start) {
+function wav(buffer, start, bits) {
+  const stride = bits / 4;
   const frames = buffer.length - start,
-    bytes = frames * 4;
+    bytes = frames * stride;
   const data = new DataView(new ArrayBuffer(bytes + 44));
   data.setUint32(0, 0x52494646);
   data.setUint32(4, 36 + bytes, true);
@@ -723,19 +784,21 @@ function wav(buffer, start) {
   data.setUint16(20, 1, true);
   data.setUint16(22, 2, true);
   data.setUint32(24, buffer.sampleRate, true);
-  data.setUint32(28, buffer.sampleRate * 4, true);
-  data.setUint16(32, 4, true);
-  data.setUint16(34, 16, true);
+  data.setUint32(28, buffer.sampleRate * stride, true);
+  data.setUint16(32, stride, true);
+  data.setUint16(34, bits, true);
   data.setUint32(36, 0x64617461);
   data.setUint32(40, bytes, true);
   for (let c = 0; c < 2; c++) {
     const channel = buffer.getChannelData(c);
-    for (let i = 0; i < frames; i++)
-      data.setInt16(
-        44 + i * 4 + c * 2,
-        Math.round(clamp(channel[i + start], -1, 1) * 32767),
-        true,
+    for (let i = 0; i < frames; i++) {
+      const value = Math.round(
+        clamp(channel[i + start], -1, 1) * ((1 << (bits - 1)) - 1),
       );
+      const offset = 44 + i * stride + (c * stride) / 2;
+      data.setInt16(offset, value, true);
+      if (bits === 24) data.setUint8(offset + 2, value >> 16);
+    }
   }
   return new Blob([data.buffer], { type: "audio/wav" });
 }
