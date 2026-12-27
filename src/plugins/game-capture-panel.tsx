@@ -6,6 +6,13 @@ import {
   type GameCapture,
 } from "../lib/game-capture";
 
+const names = {
+  fighter: "Fighter",
+  shoalshot: "SHOALSHOT",
+  bubbles: "Bubbles Classic",
+  "protocol-11": "Protocol 11",
+};
+
 export function GameCapturePanel({
   project,
 }: {
@@ -56,9 +63,8 @@ export function GameCapturePanel({
     <section className="cc-section cc-capture" aria-label="Developer">
       <h3>Developer</h3>
       <p>
-        Inspect one {project === "fighter" ? "Fighter" : "SHOALSHOT"} capture on
-        this device. Choose the summary JSON, up to 16 KiB. Keep saves and
-        replays in the game.
+        Inspect one {names[project]} capture on this device. Choose the summary
+        JSON, up to 16 KiB. Keep saves and replays in the game.
       </p>
       <label>
         Game summary
