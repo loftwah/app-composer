@@ -1,3 +1,4 @@
+import { releaseCompanions } from "./share-release-companions.ts";
 import {
   artworkFiles,
   shareCollectionName,
@@ -84,12 +85,14 @@ export function releaseCoverage(
   }
   for (const m of media) {
     if (m.href.startsWith("/share/artwork/")) continue;
+    const family = releaseCompanions(m);
     const base = {
+      version: family.version,
       project: m.project,
       id: m.href,
       title: m.title,
       href: m.href,
-      credit: m.credit ?? "",
+      credit: m.credit || family.credit || "",
       description: m.detail,
       hidden: false,
     };
@@ -113,7 +116,13 @@ export function releaseCoverage(
       });
       continue;
     }
-    include(m.file, { ...base, role: m.social ? "Social export" : "Master" });
+    for (const [path, role, expected] of family.files ?? [])
+      include(path, { ...base, role, expected });
+    include(m.file, {
+      ...base,
+      expected: family.expected,
+      role: family.role ?? (m.social ? "Social export" : "Master"),
+    });
     include(m.thumb, { ...base, role: "Poster" });
     include(m.captions, { ...base, role: "Captions" });
   }

@@ -173,3 +173,61 @@ test("the two public workshop cuts share one source and fail closed when a depen
   extras.pop();
   assert.deepEqual(check(), []);
 });
+
+test("a current release ties the short, captions and transcript to the reviewed feature only", async () => {
+  const { doomEdge } = await import("../src/lib/doom-edge.mjs");
+  const media = publishedMedia([], []).filter((m) => m.href === doomEdge.path);
+  const paths = [
+    doomEdge.feature,
+    doomEdge.short,
+    doomEdge.shortCaptions,
+    doomEdge.transcript,
+  ];
+  const index = {
+    digests: paths.map(() => hash("sha256", "substitute", "base64")),
+    extras: [],
+  };
+  const current = releaseCoverage(paths, index, [], [], media);
+  assert.equal(current[0].state, "changed");
+  assert.equal(current[1].uses[0].role, "Social export");
+  assert.equal(current[2].uses[0].role, "Social captions");
+  assert.equal(current[3].uses[0].role, "Transcript");
+  assert.ok(current.slice(0, 4).every((r) => r.uses[0].id === doomEdge.path));
+  assert.ok(
+    releaseCoverage(paths, index, [], [], []).every(
+      (r) => r.state === "unlisted" && !r.uses.length,
+    ),
+  );
+});
+
+test("a broadcast preview identifies both verified masters and flags a replacement or removal", async () => {
+  const { default: splice } = await import(
+    "../src/data/broadcast-kit-edit-splice.json",
+    { with: { type: "json" } }
+  );
+  const media = publishedMedia([], []).filter((m) => m.href === splice.share);
+  const paths = splice.masters.map((m) => m.path);
+  const digests = splice.masters.map((m) =>
+    Buffer.from(m.sha256, "hex").toString("base64"),
+  );
+  const report = () =>
+    releaseCoverage(paths, { digests, extras: [] }, [], [], media);
+  assert.ok(
+    report()
+      .slice(0, 2)
+      .every(
+        (r) =>
+          r.state === "listed" &&
+          r.uses[0].id === splice.share &&
+          r.uses[0].credit === splice.licence,
+      ),
+  );
+  digests[0] = digests[1];
+  paths.pop();
+  const changed = report();
+  assert.equal(changed[0].state, "changed");
+  assert.equal(
+    changed.find((r) => r.path === splice.masters[1].path).state,
+    "missing",
+  );
+});
