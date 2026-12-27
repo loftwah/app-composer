@@ -1,0 +1,135 @@
+---
+import Base from "../../layouts/Base.astro";
+import { questions, examples } from "../../lib/workload-placement";
+import run from "../../../docs/platform/creek-exit.json";
+const repo = "https://github.com/loftwah/app-composer/blob/";
+const notes = [
+  "Accountable owner, users and critical task",
+  "Data sensitivity, retention and permitted regions",
+  "Protocols, runtime, native libraries and private dependencies",
+  "Authoritative writer, transactions and consistency requirements",
+  "Availability, recovery time and acceptable loss",
+  "Identity, network, audit and access controls",
+  "Monthly cost including support, labour, security, backups and traffic",
+  "Migration, dual running, rollback and acceptance checks",
+];
+const seconds = (ms:number)=>(ms/1000).toFixed(2);
+---
+<Base title="Where should the app run?" description="Compare keeping a service with moving it. Inspect a local D1 and R2 recovery into EmDash on Node and take a placement worksheet with you.">
+  <div class="placement">
+    <a href="/platform#hosting">← Platform guide</a>
+    <h1>Where should the app run?</h1>
+    <p class="lede">We switched off a fictional walking club’s source site. Could the organiser still move Sunday’s meeting point and keep the volunteer sheet private?</p>
+    <nav aria-label="Choose a task">
+      <a class="button" href="#worksheet">Compare options</a>
+      <a href="#evidence">Inspect the recovery</a>
+    </nav>
+    <section id="evidence">
+      <h2>One site, two local runtimes</h2>
+      <ol aria-label="Route from the source to the recovered site">
+        <li><strong>1 · Freeze changes</strong>Local Worker<br/>D1 records and R2 files</li>
+        <li><strong>2 · Stop the source</strong>Check the source archive, data and file hashes</li>
+        <li><strong>3 · Publish again</strong>EmDash on Node<br/>SQLite and local files</li>
+      </ol>
+      <p class="lead-number">{seconds(run.downtimeMs)} seconds</p>
+      <p>From freezing writes to reading the restored public article in one lab run. The last accepted change from Saturday to Sunday survived. The source was offline before the import. No DNS change, cloud outage or automatic failover was tested.</p>
+      <p>The organiser signed in with a virtual passkey, drafted new directions and published them. A visitor saw the move to gate three and could open the packing list. The private field sheet still required the owner. A fresh process then recovered the revised article, the owner’s access and both files from a second backup in {seconds(run.backupRecoveryMs)} seconds.</p>
+      <details>
+        <summary>Check the delayed reply and the five ways this could fail</summary>
+        <p>A revoked credential, the wrong route, an untrusted certificate, a stale revision and an unavailable endpoint each stopped the regional counter. After reconnection the service counted the event, but its reply missed the 300 ms deadline.</p>
+        <p>A separate read took {run.region.readMs.toFixed(2)} ms and returned {run.region.readBytes} bytes. It confirmed one effect. A deliberate duplicate produced the same count. Keep the operation ID until the receiver can account for it.</p>
+        <p>The restore also refused a changed manifest, a truncated image and an incompatible migration. These checks ran before writing the target.</p>
+      </details>
+      <p><a href={repo+"main/docs/platform/creek-exit.md"}>Repeat the drill and inspect dependencies</a> · <a href={repo+"main/docs/platform/creek-exit.json"}>Measured results</a> · <a href={repo+run.code+"/labs/recovery/exit.mjs"}>Exact executable</a></p>
+    </section>
+    <section id="worksheet">
+      <h2>Compare your options</h2>
+      <p>Try a fictional workload or choose your own answers. Your notes stay on this page until you download them. Leave out passwords, access tokens and private records.</p>
+      <div class="grid-wrap">
+        <div>
+          <label>Starting example
+            <select id="example">
+              <option value="">Choose an example</option>
+              {Object.keys(examples).map(name=><option>{name}</option>)}
+            </select>
+          </label>
+          {questions.map(([key,text])=><label>{text}
+            <select data-question={key}>
+              <option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </label>)}
+        </div>
+        <aside>
+          <p class="eyebrow">Suggested next step</p>
+          <div role="status" aria-atomic="true"><h3 id="verdict">Gather evidence</h3><p id="reason">Resolve unknown requirements before committing to a change.</p></div>
+          <p>No deployment or permission change follows from this result.</p>
+        </aside>
+      </div>
+      <details>
+        <summary>Record the requirements behind this decision</summary>
+        {notes.map(note=><label>{note}<textarea rows="2" maxlength="1800" data-note={note}></textarea></label>)}
+      </details>
+      <button type="button" id="download-plan">Download worksheet</button>
+      <p class="small">The JSON file includes the questions, your answers and notes, and the suggested next step. Reloading clears unsaved notes.</p>
+    </section>
+    <section id="choices">
+      <h2>What changes hands?</h2>
+      <dl>
+        <dt>Keep the service</dt><dd>A team already running a Kubernetes operator can keep its <a href="https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html">EKS cluster</a>. Use its own tooling for cluster changes. Record ownership, service health and the recovery plan in Composer.</dd>
+        <dt>Simplify on AWS</dt><dd>For an ordinary container, evaluate <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html">ECS on Fargate</a> with RDS and S3. Remove node maintenance. Keep database recovery, network policy and the deployment pipeline with the team.</dd>
+        <dt>Integrate part of the app</dt><dd>Serve the public guide in Workers. Keep private bookings under their current writer. Confirm authentication, latency and what visitors see when the regional API goes down.</dd>
+        <dt>Move a compatible workload</dt><dd>Test Workers with D1 and R2 on a separate target. Budget for converting data, replacing native dependencies, rehearsal and a way back. A simpler diagram can still hide a worse recovery time.</dd>
+      </dl>
+      <p>These are options to test. No cloud bill or savings figure came from this local run. Full Composer portability and recovery across independent providers remain unproven.</p>
+    </section>
+  </div>
+</Base>
+<script>
+  import {examples,placement,questions} from "../../lib/workload-placement";
+  const fields=Array.from(document.querySelectorAll<HTMLSelectElement>("[data-question]"));
+  const picker=document.querySelector<HTMLSelectElement>("#example")!;
+  function refresh(){
+    const answers=fields.map(field=>field.value);
+    const [result,reason]=placement(answers);
+    document.getElementById("verdict")!.textContent=result;
+    document.getElementById("reason")!.textContent=reason;
+    return {version:1,questions:questions.map(([id,question],i)=>({id,question,answer:answers[i]})),result,reason};
+  }
+  picker.addEventListener("change",()=>{
+    const sample=examples[picker.value as keyof typeof examples];
+    fields.forEach((field,i)=>field.value=sample?.[i]??"unknown");
+    refresh();
+  });
+  fields.forEach(field=>field.addEventListener("change",()=>{picker.value="";refresh()}));
+  document.getElementById("download-plan")!.addEventListener("click",()=>{
+    const notes=Array.from(document.querySelectorAll<HTMLTextAreaElement>("[data-note]"),field=>({topic:field.dataset.note,notes:field.value}));
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({...refresh(),notes},null,2)],{type:"application/json"}));
+    link.download="workload-placement.json";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  });
+  refresh();
+</script>
+<style>
+  .placement{max-width:960px;margin:auto;overflow-wrap:anywhere}
+  .placement h1{font-size:clamp(2.4rem,6vw,4.8rem)}
+  .placement h2{font-size:clamp(1.8rem,4vw,2.7rem);max-width:32ch}
+  .placement a:not(.button){color:var(--color-accent);text-decoration:underline;text-underline-offset:.2em}
+  .placement nav{align-items:center;margin:28px 0}
+  .placement section{padding:36px 0}
+  .placement ol{max-width:none;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;list-style:none;padding:0}
+  .placement li,.placement aside,.placement details{background:var(--color-surface);padding:22px;border-radius:10px}
+  .placement strong{display:block;margin-bottom:12px;color:var(--color-success)}
+  .placement .lead-number{font:650 clamp(2.6rem,6vw,5rem)/1.1 var(--composer-display);letter-spacing:-.04em;margin-top:32px}
+  .placement .grid-wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:start}
+  .placement aside{position:sticky;top:24px;margin-top:18px}
+  .placement dt{font-weight:700}
+  .placement dd{margin:8px 0 24px;max-width:68ch}
+  .placement summary{min-height:44px}
+  @media(max-width:680px){
+    .placement .grid-wrap,.placement ol{grid-template-columns:1fr;gap:14px}
+    .placement li{margin:0}
+    .placement aside{position:static}
+  }
+</style>
