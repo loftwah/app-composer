@@ -1,5 +1,23 @@
 # Runtime source and command coverage
 
+## Decision Explorer and learning notes · 27 December 2026
+
+Astro now checks the implementations in `explorer-status.ts`,
+`tutorial-progress.ts` and `stack-theme.ts`. The first replaces a separate
+handwritten declaration. The tutorial accepts only known lesson and check
+identifiers. Stack previews and share cards use the same palette fallback.
+
+Run `node --test tests/explorer-save.test.mjs` and
+`node tests/explorer-save.browser.mjs` with Chrome available. The second
+check denies the first local write, restores storage and reopens the new
+choice. Opening the page alone must leave the saved file untouched.
+
+For a new project, use the [downloadable check](https://composer.loftwah.com/downloads/project-quality.mjs)
+on your own reviewed checkout. Check its revision again after editing.
+A recorded build cannot tell you whether a visitor can recover a lost save.
+
+## Earlier inventory
+
 Reviewed for #175 on 18 October 2026. This inventory reads each repository's
 exact `main` tree, package scripts, compiler configurations, emission maps and
 format lists. It does not promote a composition pin or establish a new app

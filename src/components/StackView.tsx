@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { STACK_APPS, declaredConfig } from "../lib/stacks.mjs";
-import { STACK_THEMES, themeTokens } from "../lib/stack-theme.mjs";
+import { STACK_THEMES, themeTokens } from "../lib/stack-theme.ts";
 import { builderHref } from "../lib/builder-context.mjs";
 import "../styles/stack-view.css";
 

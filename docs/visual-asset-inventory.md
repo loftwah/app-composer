@@ -162,7 +162,7 @@ the explicit maintenance boundary in `docs/source-maintenance.md`.
 | Hello | `public/style.css`, local `public/brand/navigation.js`; `hello:reader-theme` |
 | Carry / forward | `public/style.css`, `public/brand/reader-theme.js` bootstrap and `navigation.js` toggle; `state:reader-theme` |
 | Link Check | `public/style.css`, `public/app.js`; `linkcheck-theme` |
-| Published stack | `src/lib/stack-theme.mjs` tokens shared with `StackView.tsx` and the persisted image renderer |
+| Published stack | `src/lib/stack-theme.ts` tokens shared with `StackView.tsx` and the persisted image renderer |
 | Content-site template | `site-template/src/styles/site.css`, `ContentLayout.astro` toggle; `content-site-theme` |
 
 Preserve those separate storage keys and the mounted reader choice. New identity

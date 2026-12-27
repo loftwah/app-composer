@@ -1,5 +1,5 @@
 import {copyTutorialPrompt} from './tutorial-copy';
-import {readTutorialProgress, tutorialKey} from './tutorial-progress.mjs';
+import {readTutorialProgress, tutorialKey} from './tutorial-progress.ts';
 
 const root = document.querySelector<HTMLElement>('[data-tutorial]')!;
 const lessons = [...root.querySelectorAll<HTMLElement>('[data-lesson]')];

@@ -1,4 +1,4 @@
-/* Generated from src/lib/stack-theme.mjs by scripts/stack-share-assets.mjs. */
+/* Generated from src/lib/stack-theme.ts by scripts/stack-share-assets.mjs. */
 .stack-view[data-stack-theme="daylight"] {
   --stack-background: #ffffff;
   --stack-foreground: #22252b;

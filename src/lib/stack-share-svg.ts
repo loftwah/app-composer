@@ -1,4 +1,4 @@
-import { themeTokens } from './stack-theme.mjs';
+import { themeTokens } from './stack-theme.ts';
 import { qrMatrix } from './qr-code.ts';
 import { STACK_CARD_WIDTH, STACK_CARD_HEIGHT } from './stack-sharing.ts';
 import type { PublishedStackShare, StackShareDetails } from './stack-sharing.ts';
