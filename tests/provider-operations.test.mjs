@@ -220,3 +220,53 @@ test("successful D1/KV/R2 page reads never establish complete storage absence or
     );
   }
 });
+
+test("a D1 name matching the bound ID cannot inherit its dependencies", () => {
+  const current = snapshot([
+    worker("app-composer", [{ type: "d1", name: "DB", databaseId: "target" }]),
+    storage("target"),
+    { ...storage("another-id"), name: "target" },
+  ]);
+  const { resources } = providerOperations(expected, current);
+  assert.deepEqual(resources[1].dependents, [
+    { worker: "app-composer", binding: "DB" },
+  ]);
+  assert.deepEqual(resources[2].dependents, []);
+});
+
+test("D1 drift points to the declaration and requests another read if stale", () => {
+  const rule = {
+    field: "binding:DB",
+    expected: "db-a",
+    source: "wrangler.jsonc:d1_databases",
+  };
+  const intent = {
+    account,
+    resources: [
+      { ...expected.resources[0], identityRecorded: true, checks: [rule] },
+    ],
+  };
+  const current = snapshot([
+    worker("app-composer", [{ type: "d1", name: "DB", databaseId: "db-b" }]),
+  ]);
+  const row = current.resources[0];
+  row.observedAt = current.observedAt;
+  const reviews = (hours) =>
+    providerOperations(
+      intent,
+      current,
+      null,
+      Date.parse(row.observedAt) + hours * 3600000,
+    ).resources[0].bindingReviews;
+  assert.equal(reviews(0)[0].source, rule.source);
+  assert.equal(reviews(0)[0].expected, rule.expected);
+  assert.equal(reviews(0)[0].observed, "db-b");
+  assert.match(reviews(0)[0].next, /Confirm/);
+  assert.match(reviews(25)[0].next, /Refresh/);
+  assert.match(reviews(-1)[0].next, /Refresh/);
+  row.facts.settingsRead = false;
+  assert.deepEqual(reviews(0), []);
+  row.facts.settingsRead = true;
+  row.facts.bindings[0].databaseId = "db-a";
+  assert.deepEqual(reviews(0), []);
+});

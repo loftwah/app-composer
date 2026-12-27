@@ -117,7 +117,7 @@ function summaryMarkdown(check, snapshot, operations) {
   const lines = [
     "# App Composer Cloudflare check",
     "",
-    "Local operator snapshot with the existing deployment credential; not a Worker-side read, not a new grant, no writes.",
+    "Read-only comparison of a local snapshot. Verify its origin before acting. This report cannot change a binding.",
     "",
     "- Observed: " +
       (check.observation?.utc ?? "not observed") +
@@ -227,6 +227,29 @@ function summaryMarkdown(check, snapshot, operations) {
     if (!row.dependencies.length)
       lines.push(
         `| ${cell(row.name)} | ${cell(row.declaredOwner ?? "unassigned")} | ${cell(row.environment)} | — | No service/storage binding observed |`,
+      );
+  }
+  const reviews = operations.resources.flatMap((row) =>
+    row.bindingReviews.map((item) => ({ ...item, worker: row.name })),
+  );
+  if (reviews.length) {
+    lines.push("", "## D1 bindings to review", "");
+    const label = (value) =>
+      /^[A-Za-z0-9._:-]{1,160}$/.test(value) ? value : "(unrecognised)";
+    for (const item of reviews)
+      lines.push(
+        "- " +
+          label(item.worker) +
+          " · " +
+          label(item.binding) +
+          " points to " +
+          label(item.observed) +
+          ". " +
+          label(item.source) +
+          " declares " +
+          label(item.expected) +
+          ". " +
+          item.next,
       );
   }
   if (operations.baselineAt) {

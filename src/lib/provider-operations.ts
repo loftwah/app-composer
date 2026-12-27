@@ -6,7 +6,7 @@ import type {
   ProviderSnapshot,
   WorkerFacts,
 } from "./provider-inventory.mjs";
-import { COST_UNKNOWN } from "./provider-inventory.mjs";
+import { COST_UNKNOWN, STALE_AFTER_HOURS } from "./provider-inventory.mjs";
 
 function declaration(expected: ExpectedInventory, resource: ObservedResource) {
   return expected.resources.find(
@@ -70,6 +70,7 @@ export function providerOperations(
   expected: ExpectedInventory,
   current: ProviderSnapshot,
   previous: ProviderSnapshot | null = null,
+  now = Date.now(),
 ) {
   for (const snapshot of [current, ...(previous ? [previous] : [])]) {
     if (!Number.isFinite(Date.parse(snapshot.observedAt)))
@@ -99,9 +100,7 @@ export function providerOperations(
       (worker) =>
         references(worker)
           ?.filter(
-            (ref) =>
-              ref.kind === resource.kind &&
-              (ref.id === resource.id || ref.id === resource.name),
+            (ref) => ref.kind === resource.kind && ref.id === resource.id,
           )
           .map((ref) => ({ worker: worker.name, binding: ref.binding })) ?? [],
     );
@@ -120,6 +119,34 @@ export function providerOperations(
             ? "unread"
             : "read",
       dependencies: dependencies ?? [],
+      bindingReviews: (dependencies ?? []).flatMap((ref) => {
+        if (ref.kind !== "d1" || !declared?.identityRecorded) return [];
+        const rule = declared.checks.find(
+          (item) =>
+            item.field === "binding:" + ref.binding &&
+            item.source.endsWith(":d1_databases") &&
+            item.mode !== "prefix",
+        );
+        if (
+          !rule ||
+          typeof rule.expected !== "string" ||
+          rule.expected === ref.id
+        )
+          return [];
+        const age = now - Date.parse(resource.observedAt);
+        const fresh = age >= 0 && age <= STALE_AFTER_HOURS * 3600000;
+        return [
+          {
+            binding: ref.binding,
+            source: rule.source,
+            observed: ref.id,
+            expected: rule.expected,
+            next: fresh
+              ? "Confirm the intended database ID with the owner before preparing a binding correction. Recheck after release."
+              : "Refresh the settings observation before proposing a change.",
+          },
+        ];
+      }),
       dependents,
       retirement: "not-authorised" as const,
       cost: COST_UNKNOWN,

@@ -92,6 +92,30 @@ export function run(context = {}) {
     ...inheritedChecks(sandboxId, runSandbox(context)),
     ...inheritedChecks(blueprintId, runBlueprint(context)),
     check(
+      "provider-binding-review",
+      "Distinguish the D1 ID from a display name and show the source of drift",
+      () => {
+        const expected = expectedInventory();
+        Object.assign(expected.resources[0], {
+          identityRecorded: true,
+          checks: [{ field: "binding:DB", expected: "correct-id", source: "wrangler.jsonc:d1_databases" }],
+        });
+        const current = snapshot([
+          { ...worker("fixture-composer", [{ type: "d1", name: "DB", databaseId: "other-id" }]), observedAt: EARLIER },
+          { ...storage("d1", "correct-id"), name: "other-id" },
+          storage("d1", "other-id"),
+        ]);
+        const { resources } = providerOperations(expected, current, null, Date.parse(LATER));
+        assert.deepEqual(resources[1].dependents, []);
+        assert.equal(resources[2].dependents[0].binding, "DB");
+        const [review] = resources[0].bindingReviews;
+        assert.equal(review.source, "wrangler.jsonc:d1_databases");
+        assert.equal(review.observed, "other-id");
+        assert.equal(review.expected, "correct-id");
+        return "A matching display name did not redirect the dependency. The handoff named the observed ID and the declaration to review.";
+      },
+    ),
+    check(
       "provider-scope-mismatch-refused",
       "Account or observation-scope mismatches cannot form a comparison",
       () => {

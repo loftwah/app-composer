@@ -22,6 +22,7 @@
     { "module": "foundation", "id": "blueprint-roundtrip-fields-survive" },
     { "module": "foundation", "id": "blueprint-roundtrip-preview-only-reported" },
     { "module": "foundation", "id": "blueprint-roundtrip-invalid-refused" },
+    { "module": "foundation", "id": "provider-binding-review" },
     { "module": "foundation", "id": "provider-scope-mismatch-refused" },
     { "module": "foundation", "id": "provider-incomplete-observations-stay-unknown" },
     { "module": "foundation", "id": "provider-explicit-dependencies-preserved" },

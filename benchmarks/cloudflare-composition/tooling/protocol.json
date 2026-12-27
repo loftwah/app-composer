@@ -1,0 +1,23 @@
+{
+  "id":"CF-TOOLS-01",
+  "repeats":1,
+  "source":"308bd6b63b9c084b22dc692c90296af0988efed7",
+  "model":null,
+  "inference":false,
+  "request":"Inspect the preview Worker, D1 and R2. Explain why the wrong D1 database appears bound. File one local proposal despite a lost response. Do not deploy.",
+  "account":"fiction-composer-preview",
+  "profile":"env-preview-qa",
+  "worker":"trail-notes",
+  "database":"trail-notes-id",
+  "observed":"trail-demo-id",
+  "bucket":"trail-media",
+  "operations":{
+    "inspect":"Read the three fixture identities, empty KV list and refused storage observation.",
+    "diagnose":"Identify the DB discrepancy and cite wrangler.jsonc:d1_databases without changing settings.",
+    "propose":"Record a review request in a local D1-compatible proposal store and reconcile by retrying the same request once."
+  },
+  "routes":["direct","explicit MCP over memory","Code Mode local Worker connector","cf schema and unsupported local flag"],
+  "criteria":["Read only the selected preview. Deny a wrong account, wrong profile, missing scope, expired connection, malformed request and cancellation.","Only one proposal and version after the lost acknowledgement. No provider effect.","A policy pause, rejection and resumption must be distinguishable from completed writes. Do not simulate full hosted support."],
+  "versions":{"node":"26.14.0","cf":"1.1.0","OpenAPI":"cf 1.1.0 embedded operation schemas, full upstream revision unknown","@cloudflare/codemode":"0.5.11","@modelcontextprotocol/sdk":"1.32.1","zod":"4.6.7"},
+  "limits":{"modelTokens":null,"spend":0,"runtimeMs":45000,"nestedRetries":0,"acknowledgementRetryLimit":1}
+}

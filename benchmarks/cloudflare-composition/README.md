@@ -16,6 +16,7 @@ campaign and its local foundation.
   runner and Composer's actual save/reopen, moderation, restore, blueprint and
   provider-observation helpers. It uses fictional local fixtures, no model,
   credentials, network or provider spend.
+- [Cloudflare tooling comparison](tooling/README.md) for a Worker with the wrong D1 binding.
 - A protocol below for the first authorised browser and Cloudflare trials.
 
 The local pack establishes only the assertions it executes. All six complete
