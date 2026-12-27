@@ -1,0 +1,5 @@
+from,to,action,status,query,reason,evidence,locale
+https://fern.example/a,https://fern.example/about,move,301,drop,The team page moved,Event trays v1 delivery 1,en
+https://fern.example/a,https://fern.example/archives,move,301,drop,Conflicting retry from an old sitemap,Event trays v1 delivery 2,en
+https://fern.example/b,https://fern.example/book,move,301,drop,Booking moved,Event trays v1 delivery 3,en
+https://moss.example/a,https://moss.example/access,move,301,drop,Access guide moved,Event trays v1 delivery 4,en
