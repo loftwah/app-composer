@@ -1,0 +1,13 @@
+{
+  "kind": "fixture",
+  "sessions": [
+    { "id": 1, "completed": true, "sources": [true, false], "credits": 4,
+      "turns": [
+        { "interruption": false, "audibleMs": 900, "modelMs": 110 },
+        { "interruption": true, "audibleMs": 450, "modelMs": null },
+        { "interruption": false, "audibleMs": 600, "modelMs": 95 }
+      ] },
+    { "id": 2, "completed": false, "sources": [], "credits": 2,
+      "turns": [{ "interruption": false, "audibleMs": null, "modelMs": 100 }] }
+  ]
+}
