@@ -128,7 +128,7 @@ export async function mount(host) {
     groove: backing[p.backing]?.title ?? presets[p.preset].name,
     winner,
   }));
-  const stopJam = jam(
+  const { stop: stopJam, level: jamLevel } = jam(
     q("[data-page=jam]"),
     (bpm) => {
       if (bpm) snapshot();
@@ -338,7 +338,17 @@ export async function mount(host) {
   function display(node) {
     const [obj, key] = variable(node.dataset.var);
     node.value = obj[key];
-    const next = String(+Number(obj[key]).toFixed(3));
+    const mute = node.parentElement.querySelector("[data-mix]");
+    const next =
+      mute || (obj === p && key === "volume")
+        ? Math.round(obj[key] * 100) + "%"
+        : String(+Number(obj[key]).toFixed(3));
+    if (mute) {
+      mute.setAttribute("aria-pressed", String(!obj[key]));
+      node.setAttribute("aria-valuetext", next);
+    }
+    if (key === "bandVolume" || key === "volume")
+      jamLevel(p.volume * p.bandVolume);
     if (node.previousElementSibling.value !== next)
       node.previousElementSibling.value = next;
     node.parentElement.style.setProperty(
@@ -1019,6 +1029,18 @@ export async function mount(host) {
     const b = document.elementFromPoint(e.clientX, e.clientY);
     if (b?.hasAttribute("data-step")) paint(+b.dataset.step, false);
   };
+  const lastLevels = new Map();
+  for (const b of all("[data-mix]"))
+    b.onclick = () => {
+      const k = b.dataset.mix;
+      snapshot();
+      if (p[k]) {
+        lastLevels.set(k, p[k]);
+        p[k] = 0;
+      } else p[k] = lastLevels.get(k) ?? (k === "drumVolume" ? 1 : 0.5);
+      audio.mix();
+      changed();
+    };
   for (const node of all("[data-var]")) {
     node.onpointerdown = () => snapshot();
     node.oninput = () => {
@@ -1662,6 +1684,9 @@ export async function mount(host) {
           const { pattern, volume, effect, wet, tone, fxPad } = p;
           p.scenes[+val("scene")] = {
             pattern,
+            drumVolume: p.drumVolume,
+            clickVolume: p.clickVolume,
+            bandVolume: p.bandVolume,
             volume,
             effect,
             wet,
@@ -1681,6 +1706,8 @@ export async function mount(host) {
               snapshot();
               const { pattern, volume, effect, wet, tone, fxPad } = s;
               Object.assign(p, { volume, effect, wet, tone, fxPad, chain: [] });
+              for (const k of ["drumVolume", "clickVolume", "bandVolume"])
+                if (s[k] != null) p[k] = s[k];
               p.pads.forEach((d, i) => {
                 [d.volume, d.pan, d.mute, d.solo] = s.pads[i];
               });

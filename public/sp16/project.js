@@ -58,6 +58,8 @@ export function fresh(index = 0) {
     bankB: false,
     backing: -1,
     bandVolume: 0.55,
+    drumVolume: 1,
+    clickVolume: 0.5,
     human: 0,
     variation: 0,
     volume: 0.55,
@@ -101,6 +103,9 @@ export function validate(p) {
     check(
       keys(scene, {
         pattern: 0,
+        drumVolume: 0,
+        clickVolume: 0,
+        bandVolume: 0,
         volume: 0,
         effect: 0,
         wet: 0,
@@ -109,6 +114,8 @@ export function validate(p) {
         pads: 0,
       }),
     );
+    for (const k of ["drumVolume", "clickVolume", "bandVolume"])
+      if (Object.hasOwn(scene, k)) num(scene[k], 0, 1);
     id(scene.pattern, 3);
     num(scene.fxPad, -1, 15, true);
     check(effects.includes(scene.effect));
@@ -124,6 +131,10 @@ export function validate(p) {
   p.feel ??= 0;
   p.backing ??= -1;
   p.bandVolume ??= 0.55;
+  p.clickVolume ??= 0.5;
+  p.drumVolume ??= 1;
+  num(p.clickVolume, 0, 1);
+  num(p.drumVolume, 0, 1);
   num(p.backing, -1, 2, true);
   num(p.bandVolume, 0, 1);
   p.loopMute ??= false;

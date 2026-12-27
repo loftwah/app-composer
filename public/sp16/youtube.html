@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; frame-src https://www.youtube.com; base-uri 'none'"
+  />
+  <title>SP-16 · Backing player</title>
+  <link rel="stylesheet" href="/sp16/youtube.css" />
+  <body>
+    <header>
+      <strong>SP-16</strong><span role="status">Opening player…</span>
+    </header>
+    <iframe
+      title="YouTube backing track"
+      allow="encrypted-media; fullscreen; picture-in-picture"
+      allowfullscreen
+    ></iframe>
+    <script type="module" src="/sp16/youtube.js"></script>
+  </body>
+</html>

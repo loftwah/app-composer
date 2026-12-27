@@ -221,6 +221,10 @@ class Mixer {
     this.ctx = ctx;
     this.samples = samples;
     this.master = ctx.createGain();
+    this.drums = ctx.createGain();
+    this.clickBus = ctx.createGain();
+    this.drums.connect(this.master);
+    this.clickBus.connect(this.master);
     this.band = new Band(ctx, this.master);
     this.meter = ctx.createAnalyser();
     this.meter.fftSize = 256;
@@ -229,7 +233,7 @@ class Mixer {
     this.master.connect(guard).connect(this.meter).connect(ctx.destination);
     this.input = ctx.createGain();
     this.dry = ctx.createGain();
-    this.input.connect(this.dry).connect(this.master);
+    this.input.connect(this.dry).connect(this.drums);
     this.mix(p, 0, true);
   }
   newEffect(name) {
@@ -241,7 +245,7 @@ class Mixer {
     };
     const wet = node(ctx.createGain());
     wet.gain.value = 0;
-    wet.connect(this.master);
+    wet.connect(this.drums);
     let adjust = () => {};
     if (name === "drive" || name === "crush") {
       const shaper = node(ctx.createWaveShaper());
@@ -311,6 +315,8 @@ class Mixer {
     this.band.mix(p.backing, p.bandVolume ?? 0.55);
     const t = this.ctx.currentTime,
       d = initial ? 0 : 0.012;
+    ramp(this.drums.gain, p.drumVolume ?? 1, t, d);
+    ramp(this.clickBus.gain, p.clickVolume ?? 0.5, t, d);
     if (this.volume !== p.volume || initial || fade) {
       this.volume = p.volume;
       ramp(
@@ -361,7 +367,7 @@ class Mixer {
       .connect(gain)
       .connect(gate)
       .connect(pan)
-      .connect(p.fxPad >= 0 && p.fxPad !== index ? this.master : this.input);
+      .connect(p.fxPad >= 0 && p.fxPad !== index ? this.drums : this.input);
     const rate = 2 ** (clamp(pad.pitch, -36, 36) / 12);
     source.playbackRate.value = rate;
     const start = clamp(pad.start),
@@ -419,7 +425,7 @@ class Mixer {
     tone.frequency.value = downbeat ? 1300 : 800;
     gain.gain.setValueAtTime(0.12, time);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.032);
-    tone.connect(gain).connect(this.master);
+    tone.connect(gain).connect(this.clickBus);
     tone.start(time);
     tone.stop(time + 0.033);
   }

@@ -15,13 +15,13 @@ const tracks = [
 ];
 export function jam(container, tempo, notify) {
   container.innerHTML = `
- <div class="sp-row"><label>In sync · eight bars<select id="sp-band"></select></label><label>Backing level <output></output><input type="range" data-var="bandVolume" min="0" max="1" step=".01"></label></div>
+ <div class="sp-row"><label>In sync · eight bars<select id="sp-band"></select></label></div>
  <div class="sp-row"><button data-do="backing">Play drumless</button><button data-do="join">Add drum loop</button><button data-do="unplug">Drums only</button></div>
  <hr>
  <label>Drumless tracks on YouTube<select id="jam-video"></select></label>
  <p></p>
- <div class="sp-row"><button id="jam-match">Match BPM</button><button id="jam-open">Match & open YouTube ↗</button></div>
- <p>Start the video, then click back here to play. You choose the downbeat. Check the creator’s terms before streaming.</p>
+ <div class="sp-row"><button id="jam-link">Link player ↗</button><button id="jam-match">Match BPM</button><button id="jam-open">YouTube only ↗</button></div>
+ <p>Link the player to match BPM and use the Backing fader. Start the video in its window, then return here. YouTube only uses its own volume. Check streaming rights.</p>
  <details id="jam-local"><summary>Use your own backing track</summary>
  <label>Your own backing track<input type="file" accept="audio/*"></label>
  <audio controls preload="metadata"></audio>
@@ -31,7 +31,60 @@ export function jam(container, tempo, notify) {
   const player = el("audio"),
     list = el("#jam-video"),
     file = el("[type=file]");
-  player.volume = 0.4;
+  let volume, channel, popup;
+  function level(value) {
+    if (volume === value) return;
+    volume = value;
+    if (player.volume !== value) player.volume = value;
+    const percent = Math.round(100 * value);
+    if (channel && percent !== channel.last) {
+      channel.last = percent;
+      channel.postMessage({ volume: percent });
+    }
+  }
+  function unlink() {
+    channel?.close();
+    channel = null;
+    popup = null;
+    el("#jam-link").textContent = "Link player ↗";
+  }
+  function closePlayer() {
+    if (popup && !popup.closed) popup.close();
+    unlink();
+  }
+  window.addEventListener("pagehide", closePlayer);
+  el("#jam-link").onclick = () => {
+    if (popup && !popup.closed) {
+      closePlayer();
+      return;
+    }
+    unlink();
+    if (!window.BroadcastChannel || !crypto.randomUUID)
+      return notify("Try YouTube only in this browser.");
+    const id = crypto.randomUUID();
+    channel = new BroadcastChannel("jam-" + id);
+    channel.onmessage = ({ data }) => {
+      if (data === "ready")
+        channel.postMessage({
+          video: current()[2],
+          volume: Math.round(volume * 100),
+        });
+      if (data === "left") unlink();
+      if (data === "error") notify("Player unavailable. Try YouTube only.");
+    };
+    popup = window.open(
+      "/sp16/youtube.html#" + id,
+      "_blank",
+      "popup,width=740,height=480",
+    );
+    if (!popup) {
+      unlink();
+      return notify("Allow the player window and try again.");
+    }
+    player.pause();
+    tempo(current()[1]);
+    el("#jam-link").textContent = "Close player";
+  };
   backing.forEach((s, i) =>
     el("#sp-band").add(new Option(s.bpm + " BPM · " + s.title, i)),
   );
@@ -39,12 +92,15 @@ export function jam(container, tempo, notify) {
     list.add(new Option(genre + " · " + bpm + " BPM", i)),
   );
   const current = () => tracks[list.selectedIndex];
-  list.onchange = () =>
-    (el("p").textContent =
-      current()[3] || "Drumless Backing Tracks · Drum! Drum! Drum!");
+  list.onchange = () => {
+    closePlayer();
+    el("p").textContent =
+      current()[3] || "Drumless Backing Tracks · Drum! Drum! Drum!";
+  };
   list.onchange();
   el("#jam-match").onclick = () => tempo(current()[1]);
   el("#jam-open").onclick = () => {
+    closePlayer();
     player.pause();
     tempo(current()[1]);
     window.open(
@@ -82,6 +138,15 @@ export function jam(container, tempo, notify) {
     clear();
     file.value = "";
   };
-  player.onplay = () => tempo();
-  return () => player.pause();
+  player.onplay = () => {
+    closePlayer();
+    tempo();
+  };
+  return {
+    level,
+    stop() {
+      player.pause();
+      closePlayer();
+    },
+  };
 }

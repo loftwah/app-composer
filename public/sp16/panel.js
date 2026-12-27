@@ -8,12 +8,15 @@ const tab = (id, label) => `<button data-view="${id}">${label}</button>`;
 const row = (...items) => `<div class="sp-row">${items.join("")}</div>`;
 const dial = (k, label, max, min, step) =>
   `<div class="sp-dial">${range(k, label, max, min, step)}</div>`;
+const fader = (key, name) =>
+  `<div><button data-mix="${key}" aria-label="Mute ${name}" title="Mute or restore ${name}">${name}</button><output></output><input aria-label="${name} volume" type="range" data-var="${key}" min="0" max="1" step=".01"></div>`;
 export const panel = `
 <div class="sp-head"><b>LOFTWAH <i>FM</i> /// SP-16 <small>Portable Rhythm Machine</small></b>
 ${btn("board", "Soundboard")}${tab("jam", "Play along")}${tab("beats", "My beats")}${tab("library", "Sound library")}${btn("expand", "Expand")}${btn("hide", "Wheel ↗")}</div>
 <div class="sp-top"><div id="sp-lcd"><strong></strong><div></div><span></span> <em></em></div>
 ${dial("bpm", "BPM", 240, 40, 0.1)}${dial("volume", "Master", 1, 0, 0.01)}${btn("panic", "STOP ALL")}</div>
-${row(btn("play", "▶ Play"), btn("stop", "■ Stop"), btn("record", "● Rec"), btn("overdub"), btn("undo"), btn("redo"), btn("metro", "Click"), btn("tap", "Tap tempo"), btn("repeat"), btn("layer", "Layer"), btn("cut", "Cut"))}
+<div class="sp-mix">${fader("drumVolume", "Drums")}${fader("clickVolume", "Click")}${fader("bandVolume", "Backing")}</div>
+${row(btn("play", "▶ Play"), btn("stop", "■ Stop"), btn("record", "● Rec"), btn("overdub"), btn("undo"), btn("redo"), btn("metro", "Metronome"), btn("tap", "Tap tempo"), btn("repeat"), btn("layer", "Layer"), btn("cut", "Cut"))}
 <div class="sp-body"><section>
 ${row(select("kit", "Kit"), select("preset", "Groove"))}
 <div id="sp-pads">${Array.from({ length: 16 }, (_, j) => `<button data-hit="${j ^ 12}"><span>${String((j ^ 12) + 1).padStart(2, 0)} <kbd></kbd></span><b></b><small></small></button>`).join("")}</div>
