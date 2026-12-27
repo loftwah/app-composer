@@ -18,6 +18,7 @@ const files = [
   "bridge.css",
   "protocol.js",
   "audio.js",
+  "backing.js",
   "clock.js",
   "library.js",
   "panel.js",

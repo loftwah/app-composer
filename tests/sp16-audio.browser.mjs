@@ -7,7 +7,11 @@ import { launchLayoutBrowser } from "../scripts/lib/playwright.mjs";
 
 const server = createServer(async (req, res) => {
   if (req.url === "/") return res.end("<button>Unlock</button>");
-  if (!/^\/sp16\/(audio|library|clock|project|midi|samples)\.js$/.test(req.url))
+  if (
+    !/^\/sp16\/(audio|backing|library|clock|project|midi|samples)\.js$/.test(
+      req.url,
+    )
+  )
     return res.writeHead(404).end();
   const file = await readFile(new URL("../public" + req.url, import.meta.url));
   res.writeHead(200, { "Content-Type": "text/javascript" }).end(file);

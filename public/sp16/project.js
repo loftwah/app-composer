@@ -46,6 +46,7 @@ export function fresh(index = 0) {
   const g = presets[index];
   return {
     version: 1,
+    scenes: [null, null, null, null],
     kit: g.kit,
     preset: index,
     bpm: g.bpm,
@@ -55,6 +56,8 @@ export function fresh(index = 0) {
     loopMute: false,
     loopSolo: false,
     bankB: false,
+    backing: -1,
+    bandVolume: 0.55,
     human: 0,
     variation: 0,
     volume: 0.55,
@@ -91,7 +94,38 @@ export function validate(p) {
   const id = (v, b) => num(v, 0, b, true);
   check(p?.version === 1 && effects.includes(p.effect));
   check(keys(p, shape));
+  p.scenes ??= [null, null, null, null];
+  check(Array.isArray(p.scenes) && p.scenes.length === 4);
+  for (const scene of p.scenes) {
+    if (scene === null) continue;
+    check(
+      keys(scene, {
+        pattern: 0,
+        volume: 0,
+        effect: 0,
+        wet: 0,
+        tone: 0,
+        fxPad: 0,
+        pads: 0,
+      }),
+    );
+    id(scene.pattern, 3);
+    num(scene.fxPad, -1, 15, true);
+    check(effects.includes(scene.effect));
+    for (const k of ["volume", "wet", "tone"]) num(scene[k], 0, 1);
+    check(Array.isArray(scene.pads) && scene.pads.length === 16);
+    for (const v of scene.pads) {
+      check(Array.isArray(v) && v.length === 4);
+      num(v[0], 0, 1);
+      num(v[1], -1, 1);
+      check(typeof v[2] === "boolean" && typeof v[3] === "boolean");
+    }
+  }
   p.feel ??= 0;
+  p.backing ??= -1;
+  p.bandVolume ??= 0.55;
+  num(p.backing, -1, 2, true);
+  num(p.bandVolume, 0, 1);
   p.loopMute ??= false;
   p.loopSolo ??= false;
   p.bankB ??= false;
@@ -249,6 +283,8 @@ export async function decode(code) {
   if ([...p.pads, ...(p.bank || [])].some((d) => d.id.startsWith("user-")))
     throw Error("Local audio cannot be linked");
   p.volume = Math.min(0.55, p.volume);
+  for (const scene of p.scenes)
+    if (scene) scene.volume = Math.min(0.55, scene.volume);
   p.midi = {};
   p.winner = -1;
   p.keys = grid;

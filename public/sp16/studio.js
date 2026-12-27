@@ -1,3 +1,4 @@
+import { backing } from "./backing.js";
 import { jam } from "./jam.js";
 import { Engine, feels } from "./audio.js";
 import { kits, presets } from "./library.js";
@@ -117,26 +118,44 @@ export async function mount(host) {
     groove: presets[p.preset].name,
     effect: p.effect,
     recording: rec,
+    backing: backing[p.backing]?.title ?? null,
     queued: queue.map((v) => [v.label, v.at]),
   });
   const audio = new Engine(() => p, tick, msg);
   let winner = "";
-  const broadcast = follow(root, () => ({ ...state(), winner }));
+  const broadcast = follow(root, () => ({
+    ...state(),
+    groove: backing[p.backing]?.title ?? presets[p.preset].name,
+    winner,
+  }));
   const stopJam = jam(
     q("[data-page=jam]"),
     (bpm) => {
-      snapshot();
-      p.bpm = bpm;
+      if (bpm) snapshot();
+      if (p.backing >= 0) {
+        p.backing = -1;
+        audio.mix();
+      }
+      if (bpm) {
+        p.bpm = bpm;
+        msg("Tempo set to " + bpm + " BPM");
+      }
       changed();
-      msg("Tempo set to " + bpm + " BPM");
     },
     msg,
   );
+  let agentWinner = null;
   const disconnect = mountBridge(
     el("agent"),
     (cmd) => execute(cmd, true),
     () => {
       queue = queue.filter((v) => !v.agent);
+      if (agentWinner !== null) {
+        p.winner = agentWinner;
+        agentWinner = null;
+        set("winner", p.winner);
+        persist();
+      }
       lcd();
     },
   );
@@ -169,7 +188,11 @@ export async function mount(host) {
     "preset",
     presets.map((g) => g.name),
   );
-  options("when", ["Now", "Next beat", "Next bar"], ["now", "beat", "bar"]);
+  options(
+    "when",
+    ["Now", "Next beat", "Next bar", "Next pattern", "Wheel win"],
+    ["now", "beat", "bar", "next", "winner"],
+  );
   set("when", "bar");
   choice("length", [1, 2, 4, 8]);
   choice("division", [16, 8]);
@@ -223,7 +246,9 @@ export async function mount(host) {
   function flush() {
     clearTimeout(saveTimer);
     saveTimer = null;
-    store("current", copy(p)).catch(() =>
+    const data = copy(p);
+    if (agentWinner !== null) data.winner = agentWinner;
+    store("current", data).catch(() =>
       msg("Storage full or unavailable. Export your project before closing."),
     );
   }
@@ -243,8 +268,9 @@ export async function mount(host) {
   }
   function show(view = "pads") {
     dock.hidden = true;
+    if (root.classList.contains("compact") && root.open) root.close();
     if (!root.open) {
-      root.show();
+      root.showModal();
       root.scrollTop = 0;
       root.focus({ preventScroll: true });
     }
@@ -255,7 +281,7 @@ export async function mount(host) {
   }
   function hide() {
     release();
-    if (document.fullscreenElement === root)
+    if (document.fullscreenElement === document.documentElement)
       document.exitFullscreen().catch(msg);
     root.close();
     dock.hidden = false;
@@ -295,7 +321,7 @@ export async function mount(host) {
         ? "▶ " + p.bpm + " BPM · SP-16"
         : "SP-16";
     const [a, b, c] = el("lcd").children;
-    text(a, presets[p.preset].name);
+    text(a, backing[p.backing]?.title ?? presets[p.preset].name);
     text(b, kits[p.kit].name + " / " + p.bpm + " BPM / SW " + p.swing);
     c.textContent = [
       rec || (audio.playing ? "PLAY" : "STOP"),
@@ -323,6 +349,23 @@ export async function mount(host) {
   function draw() {
     lcd();
     broadcast(lastStep);
+    if (p.backing >= 0) set("band", p.backing);
+    on("backing", p.backing >= 0 && audio.playing);
+    button("join").disabled = p.backing < 0;
+    button("unplug").disabled = p.backing < 0;
+    button("join").textContent = p.loopMute
+      ? "Add drum loop"
+      : "Mute drum loop";
+    const slot = val("scene");
+    options(
+      "scene",
+      p.scenes.map((v, i) =>
+        v
+          ? i + 1 + " · " + letters[v.pattern] + " " + v.effect
+          : i + 1 + " · Empty",
+      ),
+    );
+    set("scene", slot || 0);
     set("feel", p.feel);
     set("seed", p.seed);
     set("kit", p.kit);
@@ -360,6 +403,14 @@ export async function mount(host) {
         rec ? "●" : "",
       ].join("");
       b.style.setProperty("--rubber", d.color);
+      const [r, g, blue] = d.color
+        .slice(1)
+        .match(/../g)
+        .map((v) => parseInt(v, 16));
+      b.style.setProperty(
+        "--letter",
+        0.299 * r + 0.587 * g + 0.114 * blue < 140 ? "white" : "#221513",
+      );
       b.setAttribute("aria-pressed", String(i === sel));
       b.setAttribute("aria-keyshortcuts", p.keys[i]);
     });
@@ -448,7 +499,7 @@ export async function mount(host) {
       step < 0
         ? "IN " + -step
         : [
-            1 + Math.floor(step / 16),
+            1 + Math.floor((p.backing >= 0 ? absolute % 128 : step) / 16),
             1 + Math.floor((step % 16) / 4),
             1 + (step % 4),
           ].join(".");
@@ -502,6 +553,7 @@ export async function mount(host) {
     rec = "";
     armed = false;
     if (!only) {
+      p.loopMute = false;
       kit(g.kit);
       p.bpm = g.bpm;
       p.swing = g.swing;
@@ -545,6 +597,7 @@ export async function mount(host) {
     snapshot();
     rec = mode;
     armed = !audio.playing && !count;
+    if (p.backing >= 0) p.loopMute = false;
     if (mode === "REC") {
       protect();
       track().hits = [];
@@ -646,6 +699,11 @@ export async function mount(host) {
   window.addEventListener(
     "keydown",
     (e) => {
+      if (e.code === "Escape" && e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        execute({ action: "panic" });
+        return;
+      }
       if (e.code === "Escape" && root.open && !e.shiftKey) {
         hide();
         return;
@@ -680,9 +738,6 @@ export async function mount(host) {
       ) {
         e.preventDefault();
         execute({ action: audio.playing ? "stop" : "play" });
-      } else if (e.code === "Escape" && e.shiftKey) {
-        e.preventDefault();
-        execute({ action: "panic" });
       }
     },
     true,
@@ -775,6 +830,8 @@ export async function mount(host) {
         halt();
         break;
       case "panic":
+        agentWinner = null;
+        p.winner = -1;
         stopJam();
         halt();
         audio.panic();
@@ -814,6 +871,7 @@ export async function mount(host) {
         fx(value);
         break;
       case "winner":
+        if (fromAgent) agentWinner ??= p.winner;
         p.winner = value;
         break;
       case "wheel":
@@ -1289,6 +1347,7 @@ export async function mount(host) {
     winner: "winner",
   }))
     bind(k, () => {
+      if (k === "winner") agentWinner = null;
       p[key] = +val(k);
       audio.mix();
       changed();
@@ -1349,6 +1408,27 @@ export async function mount(host) {
       const t = track(),
         dest = +val("target");
       switch (a) {
+        case "backing": {
+          const index = +val("band");
+          snapshot();
+          stopJam();
+          p.backing = index;
+          p.bpm = backing[index].bpm;
+          p.loopMute = true;
+          p.loopSolo = false;
+          audio.mix();
+          audio.play();
+          break;
+        }
+        case "join":
+          p.loopMute = !p.loopMute;
+          p.loopSolo = false;
+          break;
+        case "unplug":
+          p.backing = -1;
+          p.loopMute = false;
+          audio.mix();
+          break;
         case "agent":
           viewPage("agent");
           if (innerWidth <= 820)
@@ -1577,16 +1657,64 @@ export async function mount(host) {
         case "remove":
           msg(await (await import("./offline.js")).offline(a === "remove"));
           return;
+        case "stash": {
+          snapshot();
+          const { pattern, volume, effect, wet, tone, fxPad } = p;
+          p.scenes[+val("scene")] = {
+            pattern,
+            volume,
+            effect,
+            wet,
+            tone,
+            fxPad,
+            pads: p.pads.map((d) => [d.volume, d.pan, d.mute, d.solo]),
+          };
+          msg("Scene stored");
+          break;
+        }
+        case "recall": {
+          const s = p.scenes[+val("scene")];
+          if (!s) throw Error("Store this scene before recall");
+          schedule(
+            "Scene",
+            () => {
+              snapshot();
+              const { pattern, volume, effect, wet, tone, fxPad } = s;
+              Object.assign(p, { volume, effect, wet, tone, fxPad, chain: [] });
+              p.pads.forEach((d, i) => {
+                [d.volume, d.pan, d.mute, d.solo] = s.pads[i];
+              });
+              audio.jump(pattern);
+              audio.mix(0.08);
+              changed();
+            },
+            val("when"),
+          );
+          return;
+        }
         case "expand":
-          root.classList.remove("compact", "stream");
+          show("live");
           break;
         case "compact":
+          root.close();
+          root.classList.add(a);
+          root.show();
+          root.scrollTop = 0;
+          break;
         case "stream":
           root.classList.toggle(a);
+          root.scrollTop = 0;
           break;
         case "full":
           if (document.fullscreenElement) await document.exitFullscreen();
-          else await root.requestFullscreen();
+          else if (document.fullscreenEnabled) {
+            await document.documentElement.requestFullscreen();
+            // WebKit draws fullscreen above existing dialogs. Reopen on the new top layer.
+            if (root.open) {
+              root.close();
+              root.showModal();
+            }
+          } else root.classList.toggle("maximised");
           break;
         case "fade":
           return execute({ action: a, value: 0, seconds: 8 });
@@ -1596,7 +1724,22 @@ export async function mount(host) {
       changed();
     }),
   );
-  const params = new URLSearchParams(location.search);
+  const entry = host.entry || new URL(location.href);
+  const params = entry.searchParams;
+  const linkedPreset =
+    params.get("groove") ?? (params.has("sp16") ? params.get("preset") : null);
+  const grooveId =
+    linkedPreset !== null &&
+    /^\d+$/.test(linkedPreset) &&
+    presets[Number(linkedPreset)]
+      ? Number(linkedPreset)
+      : null;
+  const kitId =
+    params.has("kit") && kits[Number(params.get("kit"))]
+      ? Number(params.get("kit"))
+      : null;
+  if (params.has("band") && backing[Number(params.get("band"))])
+    set("band", Number(params.get("band")));
   try {
     const [last, stars, history, finish] = await Promise.all(
       ["current", "fav", "recent", "finish"].map((k) => store(k)),
@@ -1610,30 +1753,32 @@ export async function mount(host) {
     if (last) p = validate(last);
     if (sampleIds(p).size)
       await (await import("./samples.js")).hydrate(p, audio, loaded, msg);
-    if (location.hash.startsWith("#beat=")) {
-      const linked = await decode(location.hash.slice(6));
+    if (entry.hash.startsWith("#beat=")) {
+      const linked = await decode(entry.hash.slice(6));
       if (last) protect();
       snapshot();
       p = linked;
       if (p.pads.some((d) => d.id === "silent"))
         msg("Local samples are silent in shared beats.");
-    } else if (params.has("preset") && presets[Number(params.get("preset"))]) {
+    } else if (grooveId !== null) {
       snapshot();
-      p = fresh(Number(params.get("preset")));
+      p = fresh(grooveId);
     }
-    if (params.has("kit") && kits[Number(params.get("kit"))]) {
+    if (kitId !== null) {
       snapshot();
-      kit(Number(params.get("kit")));
+      kit(kitId);
     }
     if (
-      params.has("kit") ||
-      params.has("preset") ||
-      location.hash.startsWith("#beat=")
+      kitId !== null ||
+      grooveId !== null ||
+      entry.hash.startsWith("#beat=")
     ) {
       if (last) await store("recovery", last);
       const url = new URL(location.href);
       url.searchParams.delete("kit");
-      url.searchParams.delete("preset");
+      url.searchParams.delete("groove");
+      if (url.searchParams.get("preset") === linkedPreset)
+        url.searchParams.delete("preset");
       if (url.hash.startsWith("#beat=")) url.hash = "";
       window.history.replaceState(window.history.state, "", url);
       persist();

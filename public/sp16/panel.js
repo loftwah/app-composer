@@ -3,7 +3,7 @@ export const btn = (id, label = id) =>
 export const select = (id, label) =>
   `<label>${label}<select id="sp-${id}"></select></label>`;
 export const range = (k, label, max = 1, min = 0, step = 0.01) =>
-  `<label>${label} <output></output><input type="range" data-var="${k}" min="${min}" max="${max}" step="${step}"></label>`;
+  `<label>${label} <output></output><input aria-label="${label}" type="range" data-var="${k}" min="${min}" max="${max}" step="${step}"></label>`;
 const tab = (id, label) => `<button data-view="${id}">${label}</button>`;
 const row = (...items) => `<div class="sp-row">${items.join("")}</div>`;
 const dial = (k, label, max, min, step) =>
@@ -65,6 +65,8 @@ ${row('<label>Search<input type="search" id="sp-search"></label>', select("filte
 ${row(select("finish", "Finish"))}</div>
 <div class="sp-page" data-page="live" hidden>
 ${row(btn("compact"), btn("full", "Fullscreen"), btn("stream", "Stream"), btn("overlay", "Silent follower"), btn("fade", "Fade out · 8s"))}
+${row(select("scene", "Mix scene"), btn("stash", "Store scene"), btn("recall", "Recall scene"))}
+<p>Store the pattern, pad mix, effect and master level. Recall uses the switch timing in Steps.</p>
 <p>Capture the follower window in OBS. Keep audio on this tab. Press backquote to return from the wheel.</p></div>
 <div class="sp-page" data-page="midi" hidden>
 ${row(btn("connect", "Connect MIDI"), select("device", "Input"), btn("learn", "Learn pad"))}

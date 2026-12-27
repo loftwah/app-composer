@@ -1,3 +1,4 @@
+import { Band, backing } from "./backing.js";
 import { synth } from "./library.js";
 
 const clamp = (v, min = 0, max = 1) =>
@@ -167,8 +168,15 @@ function events(p, step, absolute) {
   return out.sort((a, b) => a.delay - b.delay);
 }
 
-function sequence(p) {
-  const order = p.chain?.length ? p.chain : [p.pattern];
+function sequence(p, withBand = false) {
+  let order = p.chain?.length ? p.chain : [p.pattern];
+  if (withBand) {
+    // Reach a common downbeat between the song and the eight-bar accompaniment.
+    const length = order.reduce((n, i) => n + p.patterns[i].length, 0);
+    let repeats = 1;
+    while ((length * repeats) % 128) repeats++;
+    order = Array.from({ length: repeats }, () => order).flat();
+  }
   const list = [];
   let length = 0;
   for (const pattern of order) {
@@ -213,6 +221,7 @@ class Mixer {
     this.ctx = ctx;
     this.samples = samples;
     this.master = ctx.createGain();
+    this.band = new Band(ctx, this.master);
     this.meter = ctx.createAnalyser();
     this.meter.fftSize = 256;
     const guard = ctx.createWaveShaper();
@@ -299,6 +308,7 @@ class Mixer {
     };
   }
   mix(p, fade = 0, initial = false) {
+    this.band.mix(p.backing, p.bandVolume ?? 0.55);
     const t = this.ctx.currentTime,
       d = initial ? 0 : 0.012;
     if (this.volume !== p.volume || initial || fade) {
@@ -414,6 +424,7 @@ class Mixer {
     tone.stop(time + 0.033);
   }
   silence(all) {
+    this.band.stop();
     const t = this.ctx.currentTime;
     for (const voice of this.voices) if (all || !voice.live) voice.cut(t);
     this.voices = this.voices.filter((v) => !all && v.live);
@@ -526,6 +537,7 @@ export class Engine {
       if ((this.step < 0 || p.metro) && this.step % 4 === 0)
         this.mixer.click(this.next, this.step % 16 === 0);
       if (this.step >= 0) {
+        this.mixer.band.play(this.next, this.absolute, dt);
         for (const h of events(p, this.step, this.absolute)) {
           this.mixer.hit(
             p,
@@ -599,7 +611,8 @@ export class Engine {
     this.rendering = true;
     try {
       const p = this.read(),
-        { list, length } = sequence(p);
+        withBand = !Number.isInteger(stem) && !!backing[p.backing],
+        { list, length } = sequence(p, withBand);
       const rate = 44100,
         dt = interval(p);
       const frames = Math.round(length * dt * rate);
@@ -611,6 +624,11 @@ export class Engine {
       const ctx = new OfflineAudioContext(2, warm + frames, rate);
       const mixer = new Mixer(ctx, this.samples, p);
       for (const origin of [warm - frames, warm]) {
+        if (withBand)
+          for (let step = 0; step < length; step++) {
+            const time = origin / rate + step * dt;
+            if (time >= 0) mixer.band.play(time, step, dt);
+          }
         for (const h of list) {
           if (Number.isInteger(stem) && h.index !== stem) continue;
           const time = origin / rate + h.time * dt;

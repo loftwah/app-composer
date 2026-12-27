@@ -1,3 +1,4 @@
+import { backing } from "./backing.js";
 // Artist-published tempos. Opening a link is the only external request.
 const tracks = [
   [
@@ -14,20 +15,26 @@ const tracks = [
 ];
 export function jam(container, tempo, notify) {
   container.innerHTML = `
- <label>Drumless practice tracks<select></select></label>
+ <div class="sp-row"><label>In sync · eight bars<select id="sp-band"></select></label><label>Backing level <output></output><input type="range" data-var="bandVolume" min="0" max="1" step=".01"></label></div>
+ <div class="sp-row"><button data-do="backing">Play drumless</button><button data-do="join">Add drum loop</button><button data-do="unplug">Drums only</button></div>
+ <hr>
+ <label>Drumless tracks on YouTube<select id="jam-video"></select></label>
  <p></p>
  <div class="sp-row"><button id="jam-match">Match BPM</button><button id="jam-open">Match & open YouTube ↗</button></div>
- <p>Start the video, then click back here to play. Matching tempo leaves the downbeat to you. Check the creator’s terms before streaming.</p>
- <hr>
+ <p>Start the video, then click back here to play. You choose the downbeat. Check the creator’s terms before streaming.</p>
+ <details id="jam-local"><summary>Use your own backing track</summary>
  <label>Your own backing track<input type="file" accept="audio/*"></label>
  <audio controls preload="metadata"></audio>
  <div class="sp-row"><label>Track BPM<input type="number" min="40" max="240" step="0.1"></label><button id="jam-set">Set BPM</button><label><input type="checkbox"> Loop</label><button id="jam-clear">Unload</button></div>
- <p>Local audio stays in this tab and out of exports. Stop All also stops local playback.</p>`;
+ <p>Local audio stays in this tab and out of exports. Stop All also stops local playback.</p></details>`;
   const el = (s) => container.querySelector(s);
   const player = el("audio"),
-    list = el("select"),
+    list = el("#jam-video"),
     file = el("[type=file]");
   player.volume = 0.4;
+  backing.forEach((s, i) =>
+    el("#sp-band").add(new Option(s.bpm + " BPM · " + s.title, i)),
+  );
   tracks.forEach(([genre, bpm], i) =>
     list.add(new Option(genre + " · " + bpm + " BPM", i)),
   );
@@ -75,5 +82,6 @@ export function jam(container, tempo, notify) {
     clear();
     file.value = "";
   };
+  player.onplay = () => tempo();
   return () => player.pause();
 }

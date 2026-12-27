@@ -275,7 +275,7 @@
 }
 #sp16 #sp-pads button {
   background: linear-gradient(#ffffff18, #0000000d), var(--rubber);
-  color: #271813;
+  color: var(--letter, #271813);
   border: 2px solid #0004;
   border-radius: 8px;
   box-shadow:
@@ -418,7 +418,7 @@
 #sp16.stream {
   width: min(740px, 98vw);
 }
-#sp16:fullscreen {
+:fullscreen #sp16:not(.compact) {
   width: 100%;
   height: 100%;
   max-height: none;
@@ -639,4 +639,215 @@
   #sp16 > .sp-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+#sp16::backdrop {
+  background: #06081475;
+}
+#sp16 button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+#sp16 [data-page="jam"] hr {
+  margin: 14px 0;
+  border: 0;
+  border-top: 1px solid #ffffff45;
+}
+#sp16 [data-page="jam"] label:has(#sp-band) {
+  flex: 2 1 220px;
+}
+#sp16 [data-page="jam"] summary {
+  cursor: pointer;
+  padding: 11px 0;
+  color: var(--ink);
+}
+#sp16 [data-page="jam"] p {
+  font-weight: 500;
+  font-size: 13px;
+  margin: 8px 0;
+}
+#sp16 #jam-local {
+  border-top: 1px solid #ffffff45;
+  margin-top: 10px;
+}
+#sp16 .sp-head button {
+  white-space: nowrap;
+}
+#sp16 #sp-pads button.hit {
+  color: #151718;
+  background: color-mix(
+    in srgb,
+    #adfff4 calc(60% + var(--strength) * 40%),
+    #fff
+  );
+}
+@media (max-width: 360px) {
+  #sp16 > .sp-row button[data-do="tap"] {
+    grid-column: auto;
+  }
+  #sp16 > .sp-row button[data-do="cut"] {
+    grid-column: span 2;
+  }
+}
+@media (max-height: 490px) and (min-width: 660px) {
+  #sp16[open]:not(.compact, .stream) {
+    padding: 6px 10px;
+    width: 99vw;
+    display: grid;
+    grid-template-columns: 1fr 1.22fr;
+    gap: 6px 12px;
+  }
+  #sp16:not(.compact, .stream) .sp-head {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  #sp16:not(.compact, .stream) .sp-head b {
+    font-size: 18px;
+  }
+  #sp16:not(.compact, .stream) .sp-head small {
+    display: none;
+  }
+  #sp16:not(.compact, .stream) .sp-top {
+    grid-column: 2;
+    grid-row: 2;
+    gap: 6px;
+    margin: 0;
+    align-self: start;
+  }
+  #sp16:not(.compact, .stream) .sp-dial {
+    width: 50px;
+  }
+  #sp16:not(.compact, .stream) .sp-dial label:after {
+    width: 32px;
+    height: 32px;
+    left: calc(50% - 16px);
+    background-size:
+      2px 9px,
+      auto;
+  }
+  #sp16:not(.compact, .stream) .sp-dial label {
+    white-space: normal;
+    font-size: 11px;
+  }
+  #sp16:not(.compact, .stream) .sp-dial input {
+    height: 40px;
+  }
+  #sp16:not(.compact, .stream) #sp-lcd {
+    font-size: 11px;
+    padding: 4px;
+  }
+  #sp16:not(.compact, .stream) #sp-lcd strong {
+    font-size: 13px;
+  }
+  #sp16:not(.compact, .stream) > .sp-row {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+    margin: 0;
+  }
+  #sp16:not(.compact, .stream) .sp-body {
+    display: contents;
+  }
+  #sp16:not(.compact, .stream) section:first-child {
+    grid-column: 1;
+    grid-row: 2/6;
+    align-self: start;
+  }
+  #sp16:not(.compact, .stream) section:nth-child(2) {
+    grid-column: 2;
+    grid-row: 4;
+  }
+  #sp16:not(.compact, .stream) #sp-pads {
+    gap: 5px;
+    padding: 5px;
+  }
+  #sp16:not(.compact, .stream) #sp-pads button {
+    height: clamp(48px, 14dvh, 64px);
+    padding: 3px;
+  }
+  #sp16:not(.compact, .stream) button {
+    padding: 4px;
+    font-size: 11px;
+  }
+  #sp16:not(.compact, .stream) #sp-msg {
+    grid-column: 1/-1;
+  }
+}
+#sp16.compact {
+  width: min(370px, 96vw);
+  max-height: 94dvh;
+  padding: 10px;
+}
+#sp16.compact .sp-head button:not([data-do="expand"], [data-do="hide"]),
+#sp16.compact .sp-head small,
+#sp16.compact .sp-body section:first-child > .sp-row:first-child {
+  display: none;
+}
+#sp16.compact .sp-head b {
+  width: auto;
+  font-size: 16px;
+}
+#sp16.compact .sp-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 5px;
+}
+#sp16.compact #sp-lcd {
+  grid-column: 1/-1;
+  padding: 5px;
+  font-size: 12px;
+}
+#sp16.compact #sp-lcd strong {
+  font-size: 15px;
+}
+#sp16.compact .sp-dial {
+  width: 100%;
+}
+#sp16.compact .sp-dial input {
+  height: 32px;
+}
+#sp16.compact .sp-dial label:after {
+  width: 28px;
+  height: 28px;
+  left: calc(50% - 14px);
+  background-size:
+    2px 8px,
+    auto;
+}
+#sp16.compact > .sp-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+#sp16.compact > .sp-row [data-do="cut"] {
+  grid-column: span 2;
+}
+#sp16.compact > .sp-row [data-do="tap"] {
+  grid-column: span 1;
+}
+#sp16.compact button {
+  font-size: 11px;
+  padding: 4px 3px;
+  min-height: 32px;
+}
+#sp16.compact #sp-pads {
+  gap: 5px;
+  padding: 5px;
+}
+#sp16.compact #sp-pads button {
+  height: 56px;
+  font-size: 11px;
+  padding: 3px;
+}
+#sp16.compact .sp-row {
+  gap: 5px;
+  margin: 0 0 7px;
+}
+#sp16.compact .sp-body {
+  padding-top: 6px;
+}
+#sp16.maximised {
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
 }

@@ -547,8 +547,10 @@ export function mountDeck(root, connect, audioRunning) {
   async function reveal(view = 'pads') {
     releaseKeys();
     stop();
+    const entry = new URL(location.href);
     try {
       loading ??= import(/* @vite-ignore */ new URL('/sp16/studio.js',location.origin).href).then(m => m.mount({
+        entry,
         board: () => { save('studio', ''); open(); },
         stop,
         paint(canvas, choices, winner) {

@@ -92,7 +92,7 @@ for (const engine of [chromium, webkit]) {
     await proof("spin");
     await act("reject");
     await tab("jam");
-    await page.locator("[data-page=jam] select").selectOption("2");
+    await page.locator("#jam-video").selectOption("2");
     await page.locator("#jam-match").click();
     assert.match(await page.locator("#sp-lcd").innerText(), /105 BPM/);
     await proof("along");
@@ -104,13 +104,11 @@ for (const engine of [chromium, webkit]) {
     assert.equal(wav.toString("ascii", 0, 4), "RIFF");
     assert.ok(wav.subarray(44).some((x) => x !== 0));
     await tab("jam");
-    await page
-      .locator("[data-page=jam] input[type=file]")
-      .setInputFiles({
-        name: "practice.wav",
-        mimeType: "audio/wav",
-        buffer: wav,
-      });
+    await page.locator("[data-page=jam] input[type=file]").setInputFiles({
+      name: "practice.wav",
+      mimeType: "audio/wav",
+      buffer: wav,
+    });
     await page
       .locator("audio[controls]")
       .last()
@@ -126,13 +124,11 @@ for (const engine of [chromium, webkit]) {
       await page.locator("[data-page=jam] audio").evaluate((a) => a.paused),
     );
     await tab("edit");
-    await page
-      .locator("#sp-file")
-      .setInputFiles({
-        name: "private.wav",
-        mimeType: "audio/wav",
-        buffer: wav,
-      });
+    await page.locator("#sp-file").setInputFiles({
+      name: "private.wav",
+      mimeType: "audio/wav",
+      buffer: wav,
+    });
     await page.waitForFunction(() =>
       document.querySelector("#sp-pads").innerText.includes("private.wav"),
     );
