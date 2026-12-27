@@ -55,7 +55,10 @@
   background: Canvas;
   color: CanvasText;
 }
-.cf-recipe button {
+#recipe.cf-recipe button {
+  background: var(--color-action, #154b78);
+  color: var(--color-on-action, white);
+  border: 1px solid transparent;
   width: auto;
   font-weight: bold;
 }
