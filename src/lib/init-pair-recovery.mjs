@@ -5,7 +5,7 @@ import { selectedSources } from "./app-settings.mjs";
 import { validateSpec } from "./spec.mjs";
 
 const pairs = [
-  // d42687ff, 0cbd713c, 5fd78ccf, f7ddb3ea and d96af683 respectively.
+  // 3e1f64e9, 0cbd713c, 5fd78ccf, f7ddb3ea and d96af683 respectively.
   [
     "0709b77a4d78699d70eec90114d9c377793f0515",
     "ee60f8574e545606712919bbb57f4ba742ff4388",
@@ -29,6 +29,9 @@ const pairs = [
   // 1d7a39db and 3ec970c0
   ["3544c8bdfd7264ebce2ec592a15176eea088440b", "a65c7e6db2afce7ed749ecf0aa2569818fc7c2ff"],
   ["cbb6534c01f462dfaad89fbafc40ed2eb0269d07", "714ff923db0d19e33a8ca9fa69b59f1728a18e15"],
+  // fe36d762 and 1135e953
+  ["c95cacdbf75278180fba0aef6bd214fd88e55c44", "da250c878ba104d2fbe089f2356d96344beb3171"],
+  ["b205a558b6d463ad15f539c796939e4d2c4a4b78", "1c10a84bc4b3d42865a7e0719a7a6117db30c200"],
 ];
 const contracts = [
   [

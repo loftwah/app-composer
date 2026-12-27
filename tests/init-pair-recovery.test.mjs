@@ -59,3 +59,20 @@ test("recent editor and photo releases require review before reuse", () => {
     assert.throws(() => validateSpec(draft));
   }
 });
+
+test("destination checks and artwork releases reopen only as their exact reviewed pairs", () => {
+  const pairs = [
+    ["c95cacdbf75278180fba0aef6bd214fd88e55c44", "da250c878ba104d2fbe089f2356d96344beb3171"],
+    ["b205a558b6d463ad15f539c796939e4d2c4a4b78", "1c10a84bc4b3d42865a7e0719a7a6117db30c200"],
+  ];
+  for (const [i, pins] of pairs.entries()) {
+    const draft = structuredClone(prior);
+    draft.sources.forEach((source, j) => source.commit = pins[j]);
+    assert.throws(() => validateSpec(draft));
+    const {candidate,changes} = reviewPairUpgrade(draft);
+    assert.deepEqual(candidate, creatorHubEventSpec());
+    assert.deepEqual(changes.map(change => change.from), pins);
+    draft.sources[1].commit = pairs[1-i][1];
+    assert.equal(reviewPairUpgrade(draft), null);
+  }
+});
