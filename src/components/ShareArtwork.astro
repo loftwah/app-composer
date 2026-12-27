@@ -2,6 +2,7 @@
 import { Bookmark, Link2, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, X, ChevronRight } from '@lucide/astro';
 import { artworkRevision, SHARE_CATALOGUE_QUERY_MAX } from '../lib/share-catalogue-asset.ts';
 import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, defaultArtworkSort, galleryHref, relatedArtworkHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
+import { projectArtwork } from '../lib/project-family.mjs';
 import { writingDeskPage } from '../lib/writing-desk.ts';
 import { shareCalendarEntry } from '../lib/share-calendar-entry';
 import ShareSections from './ShareSections.astro';
@@ -25,6 +26,7 @@ const revisions = signedIn && catalogue ? new Map(await Promise.all(catalogue.it
 ))) : new Map<string, string>();
 const shareCalendarHref = shareCalendarEntry(signedIn);
 const { query, project, sort, category, orientation, tag, after, legacy, liked, related } = filters;
+const selection = projectArtwork(project);
 const href = (updates: Partial<ArtworkFilters> = {}) => galleryHref(filters, { after: '', ...updates });
 const browse = new URL(href({ after }), 'https://composer.loftwah.com').search;
 const subjectHref = related && catalogue?.relatedTitle
@@ -158,6 +160,7 @@ const options = {
       {facets.length > 1 && <a href={href({ related: '', query: '', project: '', category: '', orientation: 'any', tag: '' })}>Clear filters</a>}
       {filters.locate && catalogue && !catalogue.located && <span>This artwork isn’t in the current results.</span>}
       {filters.locate && catalogue && catalogue.start > 0 && <a href={href()}>First page of results</a>}
+      {selection && <a href={selection.family}><ArrowLeft size={14} aria-hidden="true" /> View {selection.name} in Projects</a>}
       {subjectHref && <a href={subjectHref}><ArrowLeft size={14} aria-hidden="true" /> Back to original artwork</a>}
     </div>
     <details class="gallery-more">

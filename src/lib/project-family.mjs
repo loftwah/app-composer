@@ -12,6 +12,16 @@ export function projectAnchor(id) {
   return `project-${id}`;
 }
 
+export function projectArtwork(id) {
+  const project = inventory.projects.find((item) => item.id === id);
+  if (!project) return null;
+  return {
+    name: project.name,
+    gallery: "/share?" + new URLSearchParams({ project: project.id }),
+    family: "/projects#" + projectAnchor(project.id),
+  };
+}
+
 export function publicProjectSearchEntries() {
   const showcased = projectFamily().groups.find(group => group.id === "showcased").projects;
   return [

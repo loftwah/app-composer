@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { researchProjects, projectAnchor, projectFamily, recordedDay } from '../lib/project-family.mjs';
+import { researchProjects, projectAnchor, projectArtwork, projectFamily, recordedDay } from '../lib/project-family.mjs';
 import { reviewLabel } from '../lib/date-label.mjs';
 import { ArrowRight, ChevronRight } from '@lucide/astro';
 
@@ -135,6 +135,7 @@ const day = (value: string | null | undefined) => {
        ) : (
         <span class="not-recorded">Live address not recorded</span>
        )}
+       <a href={projectArtwork(project.id)?.gallery} aria-label={"Browse artwork for " + project.name}>Browse artwork</a>
        <a href={project.dossier}>Project record</a>
       </div>
       <details class="project-details">

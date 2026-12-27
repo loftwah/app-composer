@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { RELATIONSHIP_TIERS, loadInventory } from "../scripts/portfolio-inventory.mjs";
-import { inventoryPath, projectFamily, relationshipTiers } from "../src/lib/project-family.mjs";
+import { inventoryPath, projectArtwork, projectFamily, relationshipTiers } from "../src/lib/project-family.mjs";
 import { publicPagePaths } from "../src/lib/public-pages.mjs";
 
 const page = readFileSync(new URL("../src/pages/projects.astro", import.meta.url), "utf8");
@@ -13,6 +13,19 @@ const inventory = loadInventory();
 const family = projectFamily(inventory);
 const rows = family.groups.flatMap((group) => group.projects);
 const byTier = Object.fromEntries(family.groups.map((group) => [group.id, group.projects]));
+
+test("reviewed project cards and gallery filters link to each other", () => {
+  for (const { id, name } of rows) {
+    assert.deepEqual(projectArtwork(id), {
+      name,
+      gallery: "/share?project=" + encodeURIComponent(id),
+      family: "/projects#project-" + id,
+    });
+  }
+  for (const id of [null, "", "media-studio", "__proto__", "../projects", "bubbles&art=private"]) {
+    assert.equal(projectArtwork(id), null);
+  }
+});
 
 test("the family page and the validator share one tier vocabulary", () => {
   assert.deepEqual(
@@ -51,7 +64,7 @@ test("no project claims an integration the inventory cannot back", () => {
 });
 
 test("the page renders every project from the inventory, never a typed list", () => {
-  assert.match(page, /import \{ researchProjects, projectAnchor, projectFamily, recordedDay \} from '\.\.\/lib\/project-family\.mjs'/);
+  assert.match(page, /import \{ researchProjects, projectAnchor, projectArtwork, projectFamily, recordedDay \} from '\.\.\/lib\/project-family\.mjs'/);
   assert.match(page, /const family = projectFamily\(\)/);
   assert.match(page, /const groups = \[\.\.\.family\.groups\]\.sort/);
   assert.match(page, /groups\.filter\(group => group\.projects\.length > 0\)\.map\(group =>/);
