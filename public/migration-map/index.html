@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Migration Map · Check links before moving a site</title>
+    <meta
+      name="description"
+      content="Compare old and new addresses, catch redirect loops and download a private route plan or Cloudflare Bulk Redirects CSV in your browser."
+    />
+    <link rel="stylesheet" href="/migration-map/map.css" />
+    <script type="module" src="/migration-map/editor.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>Migration Map</strong
+      ><a href="/migration-example">WordPress migration guide</a>
+    </header>
+    <main>
+      <h1>Where will old links go?</h1>
+      <p>
+        Keep addresses that work. For each move, check where the reader will
+        land. Files stay in this tab. Download a plan before leaving to save
+        your edits.
+      </p>
+      <noscript
+        >This local editor needs JavaScript. No file is sent to a
+        server.</noscript
+      >
+      <div class="ribbon">
+        <span id="origin">Fictional sample · Macedon Weekender</span
+        ><button id="sample">Reload sample</button>
+      </div>
+      <details id="import">
+        <summary>Open a plan or import CSV or WordPress XML</summary>
+        <p>
+          Use paths starting with / or full HTTP or HTTPS addresses. A
+          two-column CSV starts with <code>from,to</code>. Those entries need
+          review. For a complete inventory, use this header in order.
+        </p>
+        <code>from,to,action,status,query,reason,evidence,locale</code>
+        <p>
+          Choose review, keep, move, 404, 410 or exclude. Enter 301, 308, 302 or
+          307 and drop or preserve. Quote commas. Use a short source note such
+          as “old sitemap”. Do not include passwords or private links.
+        </p>
+        <label
+          >Paste CSV<textarea
+            id="paste"
+            rows="4"
+            placeholder="from,to&#10;/guide/,/weekend-guide/"
+            spellcheck="false"
+            autocomplete="off"
+          ></textarea>
+        </label>
+        <div class="buttons">
+          <button id="load">Review pasted CSV</button
+          ><label class="file"
+            >Choose or drop a file<input
+              type="file"
+              id="file"
+              accept=".csv,.json,.xml,.wxr"
+          /></label>
+        </div>
+        <p>
+          Up to 200 entries. CSV up to 512 KiB, JSON or WordPress WXR up to 2
+          MiB. A new inventory replaces the current list after confirmation. WXR
+          1.2 includes only published, unprotected posts and pages with explicit
+          links on the same site. The limit counts all items, including drafts
+          and attachments. Check missing pages, media, SEO settings and redirect
+          rules separately.
+        </p>
+        <button id="cancel" hidden>Cancel import</button>
+      </details>
+      <div id="notice" role="status"></div>
+      <div class="sites">
+        <label
+          >Old site<input
+            id="oldSite"
+            maxlength="512"
+            spellcheck="false"
+            autocomplete="off"
+        /></label>
+        <label
+          >New site<input
+            id="newSite"
+            maxlength="512"
+            spellcheck="false"
+            autocomplete="off"
+        /></label>
+      </div>
+      <div class="overview">
+        <h2 id="counts" aria-live="polite"></h2>
+        <button id="add">Add address</button>
+      </div>
+      <div class="workspace">
+        <section class="inventory" aria-label="Route inventory">
+          <label
+            >Show<select id="filter">
+              <option value="all">All entries</option>
+              <option value="errors">Blocked</option>
+              <option value="warnings">Review warnings</option>
+              <option value="moves">Moves</option>
+              <option value="outside">Excluded</option>
+            </select></label
+          >
+          <div id="list"></div>
+        </section>
+        <section class="editor" aria-labelledby="rowTitle">
+          <div class="buttons">
+            <h2 id="rowTitle">Edit address</h2>
+            <button id="up">Move up</button><button id="down">Move down</button>
+          </div>
+          <label
+            >Old address<input
+              id="from"
+              maxlength="2048"
+              spellcheck="false"
+              autocomplete="off"
+          /></label>
+          <label
+            >Decision<select id="action">
+              <option value="review">Needs review</option>
+              <option value="keep">Keep this address</option>
+              <option value="move">Redirect to a new page</option>
+              <option value="404">Retire · 404 Not found</option>
+              <option value="410">Retire · 410 Gone</option>
+              <option value="exclude">Exclude with a reason</option>
+            </select></label
+          >
+          <label
+            >Destination<input
+              id="to"
+              maxlength="2048"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="/about/editorial-policy/"
+          /></label>
+          <div class="pair">
+            <label
+              >HTTP response<select id="status">
+                <option value="301">301 · Permanent</option>
+                <option value="308">308 · Permanent</option>
+                <option value="302">302 · Temporary</option>
+                <option value="307">307 · Temporary</option>
+              </select></label
+            >
+            <label
+              >Incoming query<select id="query">
+                <option value="drop">Drop</option>
+                <option value="preserve">Preserve · review</option>
+              </select></label
+            >
+          </div>
+          <label
+            >Reason<textarea
+              id="reason"
+              rows="2"
+              maxlength="400"
+              autocomplete="off"
+            ></textarea>
+          </label>
+          <div class="pair">
+            <label
+              >Source evidence<textarea
+                id="evidence"
+                rows="2"
+                maxlength="400"
+                autocomplete="off"
+              ></textarea>
+            </label>
+            <label
+              >Language or region<input
+                id="locale"
+                maxlength="400"
+                autocomplete="off"
+                placeholder="Unknown"
+            /></label>
+          </div>
+          <div id="preview" aria-live="polite"></div>
+          <details>
+            <summary>Original row</summary>
+            <pre id="original"></pre>
+            <button id="restore">Restore original row</button>
+          </details>
+        </section>
+      </div>
+      <section class="exports">
+        <h2>Take the plan with you</h2>
+        <p id="scope"></p>
+        <div class="buttons">
+          <button class="primary" id="bulk" disabled>Download Bulk CSV</button>
+          <button id="plan">Save private plan</button>
+          <button id="report">Download review report</button>
+        </div>
+        <p>
+          Reopen the JSON plan here. The separate report includes original
+          entries and reasons. Keep both files private. The CSV contains only
+          moves with exact source matches. It drops incoming queries and leaves
+          subdomain, subpath and suffix matching off.
+        </p>
+        <details>
+          <summary>Before changing any live routes</summary>
+          <p>
+            Check equivalents for each language, including a real 404 for
+            unknown paths. Serve retired pages with their reviewed 404 or 410.
+            Route WordPress query IDs through a Worker or an appropriate rule.
+          </p>
+          <p>
+            Confirm the old domain, TLS renewal, proxy status, account capacity
+            and rule order. Check earlier Single Redirects, Workers, the
+            framework and static assets. A Bulk list needs its own enabled rule.
+          </p>
+          <p>
+            This tool checks the file only. Test each moved address for one
+            permanent hop, the right page, language and canonical URL before
+            switching. Keep the old redirect service and rollback plan after the
+            WordPress site goes offline.
+          </p>
+          <a
+            href="https://developers.cloudflare.com/rules/url-forwarding/bulk-redirects/reference/csv-file-format/"
+            rel="noreferrer"
+            >Cloudflare CSV reference</a
+          >
+        </details>
+      </section>
+    </main>
+  </body>
+</html>
