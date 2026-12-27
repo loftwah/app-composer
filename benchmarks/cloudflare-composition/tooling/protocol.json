@@ -1,23 +1,52 @@
 {
-  "id":"CF-TOOLS-01",
-  "repeats":1,
-  "source":"308bd6b63b9c084b22dc692c90296af0988efed7",
-  "model":null,
-  "inference":false,
-  "request":"Inspect the preview Worker, D1 and R2. Explain why the wrong D1 database appears bound. File one local proposal despite a lost response. Do not deploy.",
-  "account":"fiction-composer-preview",
-  "profile":"env-preview-qa",
-  "worker":"trail-notes",
-  "database":"trail-notes-id",
-  "observed":"trail-demo-id",
-  "bucket":"trail-media",
-  "operations":{
-    "inspect":"Read the three fixture identities, empty KV list and refused storage observation.",
-    "diagnose":"Identify the DB discrepancy and cite wrangler.jsonc:d1_databases without changing settings.",
-    "propose":"Record a review request in a local D1-compatible proposal store and reconcile by retrying the same request once."
+  "id": "CF-TOOLS-02",
+  "repeats": 1,
+  "source": "057abaa8e9cf590210980b7b957a7d27b69daadc",
+  "model": null,
+  "inference": false,
+  "request": "Inspect the preview Worker, D1 and R2. Explain why the wrong D1 database appears bound. File one local proposal despite a lost response. Do not deploy.",
+  "account": "fiction-composer-preview",
+  "profile": "env-preview-qa",
+  "worker": "trail-notes",
+  "database": "trail-notes-id",
+  "observed": "trail-demo-id",
+  "bucket": "trail-media",
+  "operations": {
+    "inspect": "Read the three fixture identities, empty KV list and refused storage observation.",
+    "diagnose": "Identify the DB discrepancy and cite wrangler.jsonc:d1_databases without changing settings.",
+    "propose": "Record a review request in a local D1-compatible proposal store and reconcile by retrying the same request once."
   },
-  "routes":["direct","explicit MCP over memory","Code Mode local Worker connector","cf schema and unsupported local flag"],
-  "criteria":["Read only the selected preview. Deny a wrong account, wrong profile, missing scope, expired connection, malformed request and cancellation.","Only one proposal and version after the lost acknowledgement. No provider effect.","A policy pause, rejection and resumption must be distinguishable from completed writes. Do not simulate full hosted support."],
-  "versions":{"node":"26.14.0","cf":"1.1.0","OpenAPI":"cf 1.1.0 embedded operation schemas, full upstream revision unknown","@cloudflare/codemode":"0.5.11","@modelcontextprotocol/sdk":"1.32.1","zod":"4.6.7"},
-  "limits":{"modelTokens":null,"spend":0,"runtimeMs":45000,"nestedRetries":0,"acknowledgementRetryLimit":1}
+  "routes": [
+    "direct",
+    "explicit MCP over memory",
+    "Code Mode local Worker connector",
+    "cf schema and unsupported local flag"
+  ],
+  "criteria": [
+    "Cancel after scope inspection and before commit. No proposal or version can exist after cancellation.",
+    "Match the three pinned schema hashes and refuse the unsupported local Worker read.",
+    "Read only the selected preview. Deny a wrong account, wrong profile, missing scope, expired connection, malformed request and cancellation.",
+    "Only one proposal and version after the lost acknowledgement. No provider effect.",
+    "A policy pause, rejection and resumption must be distinguishable from completed writes. Do not simulate full hosted support."
+  ],
+  "schemaHashes": {
+    "workers.get": "c891f3ba25a6ce97a140b4cb908aeadb246942a07f3ca6219ad02ad5be5fb892",
+    "d1.get": "9008883edd70e10071a5b95c59f7b558c3af32081a65459430fe8dbc7d8e4817",
+    "r2.buckets.get": "f621aba7d654dae76bc188033f9eb341bc5295b3660f557b87fcd16cf64e7058"
+  },
+  "versions": {
+    "node": "26.14.0",
+    "cf": "1.1.0",
+    "OpenAPI": "cf 1.1.0 embedded operation schemas, full upstream revision unknown",
+    "@cloudflare/codemode": "0.5.11",
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "zod": "4.6.7"
+  },
+  "limits": {
+    "modelTokens": null,
+    "spend": 0,
+    "runtimeMs": 45000,
+    "nestedRetries": 0,
+    "acknowledgementRetryLimit": 1
+  }
 }

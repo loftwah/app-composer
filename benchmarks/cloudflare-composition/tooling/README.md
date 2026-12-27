@@ -42,3 +42,25 @@ representations. They cannot establish model token use or cost. A single
 local timing includes process and cache effects. Use this exercise to check
 behaviour, leaving model choice, hosted permissions and production latency
 for a separately authorised trial.
+
+## Interrupt a queued proposal
+
+Run the same command with Node 26.14.0. Keep the temporary package lock.
+The second protocol checks the tool versions and pins each operation schema
+by its exact bytes. On macOS the CLI runs with outbound connections restricted
+to localhost. Other platforms skip that arm. A different schema or unexpected
+local result fails the check. Keep stderr with the report on a failed run.
+
+After checking the current grant, each adapter waits while the caller cancels
+one queued submission. Read `afterCancellation` for proposals and versions.
+Both must be zero. Release a second submission through the same queue, lose
+the reply and retry once. Both counts must now be one. This exercises the
+handler before commit. It cannot stop a provider operation already underway.
+
+On 27 December 2026 the two local repeats passed all three tasks on each
+fixture adapter. Each refused 18 invalid calls across the three operations.
+Code Mode paused twice, rejected one request and resumed the other. The CLI
+supplied three schemas but refused the local Worker read. The remaining CLI
+tasks had no scoped equivalent. Retain the direct path for this handoff.
+Use the CLI schemas for discovery. No model selected an operation, no service
+plan changed and no deployed Worker was inspected by these fixtures.

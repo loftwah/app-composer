@@ -34,7 +34,11 @@ const owner = { id: "fictional-owner-0001", name: "Taylor Example" };
 const environment = { id: p.profile, kind: "preview", account: p.account };
 const clock = { now };
 const proof = {
-  schema: "composer.tooling-comparison/1",
+  schema: "composer.tooling-comparison/2",
+  platform: [process.platform, process.arch],
+  connector: digest(readFileSync(join(here, "connector.mjs"))),
+  harness: digest(readFileSync(join(here, "trial.mjs"))),
+  dependencyLock: digest(readFileSync(join(deps, "package-lock.json"))),
   started: new Date(),
   node: process.version,
   plan: digest(readFileSync(join(here, "protocol.json"))),
@@ -44,6 +48,18 @@ const proof = {
   providerWrites: 0,
 };
 const ms = (t) => Math.round((performance.now() - t) * 1000) / 1000;
+assert.equal(process.versions.node, p.versions.node);
+for (const name of [
+  "@cloudflare/codemode",
+  "@modelcontextprotocol/sdk",
+  "zod",
+]) {
+  assert.equal(
+    JSON.parse(readFileSync(join(deps, "node_modules", name, "package.json")))
+      .version,
+    p.versions[name],
+  );
+}
 const timeout = setTimeout(() => {
   console.error("Trial exceeded time budget.");
   process.exit(1);
@@ -101,9 +117,25 @@ async function fixture(label) {
     );
   let state = "ok",
     writes = 0;
+  let admission;
+  const park = () => {
+    const reached = Promise.withResolvers(),
+      dequeue = Promise.withResolvers();
+    const controller = new AbortController();
+    admission = { reached, dequeue, signal: controller.signal };
+    return {
+      reached: reached.promise,
+      cancel: () => controller.abort(),
+      release: dequeue.resolve,
+    };
+  };
   const handle = async (name, input) => {
     if (
       !Object.hasOwn(p.operations, name) ||
+      !input ||
+      typeof input !== "object" ||
+      typeof input.account !== "string" ||
+      typeof input.profile !== "string" ||
       Object.keys(input).sort().join() !== "account,profile"
     )
       return { error: "malformed" };
@@ -191,6 +223,14 @@ async function fixture(label) {
     if (name === "diagnose") return review;
     const source = { kind: "local-path", path: "fixture/declaration.json" };
     const bytes = JSON.stringify(declaration);
+    // Let the caller cancel after the real scope read while the proposal is queued.
+    if (admission) {
+      const { reached, dequeue, signal } = admission;
+      admission = null;
+      reached.resolve();
+      await dequeue.promise;
+      if (signal.aborted) return { error: "cancelled" };
+    }
     const receipt = await submitAgentProposalViaConnection(
       db,
       {
@@ -228,7 +268,7 @@ async function fixture(label) {
     if (++writes === 1) return { error: "lost-reply" };
     return { deduplicated: receipt.deduplicated, counts: count() };
   };
-  return { handle, count, set: (v) => (state = v), close: store.close };
+  return { handle, count, park, set: (v) => (state = v), close: store.close };
 }
 async function route(label, handle) {
   if (label === "direct")
@@ -345,6 +385,7 @@ try {
         label,
         setupMs: ms(start),
         catalogueBytes: Buffer.byteLength(JSON.stringify(r.catalogue)),
+        catalogue: r.catalogue,
         catalogueHash: digest(JSON.stringify(r.catalogue)),
         tasks: [],
       };
@@ -376,16 +417,34 @@ try {
         ["missing", args],
         ["cancelled", args],
       ];
-      for (const [state, input] of negatives) {
-        f.set(state);
-        const denied = await r.call("propose", input);
-        assert(
-          ["denied", "malformed", "cancelled"].includes(denied.error),
-          JSON.stringify(denied),
-        );
-        assert.deepEqual(f.count(), [0, 0]);
-      }
+      record.rejections = [];
+      for (const name of Object.keys(p.operations))
+        for (const [state, input] of negatives) {
+          f.set(state);
+          const denied = await r.call(name, input);
+          record.rejections.push([name, denied.error]);
+          assert(
+            ["denied", "malformed", "cancelled"].includes(denied.error),
+            JSON.stringify(denied),
+          );
+          assert.deepEqual(f.count(), [0, 0]);
+        }
       f.set("ok");
+      const queued = async (cancel) => {
+        const gate = f.park();
+        const pending = r.call("propose", args);
+        await Promise.race([
+          gate.reached,
+          pending.then(() => assert.fail("Proposal bypassed the queue")),
+        ]);
+        assert.deepEqual(f.count(), [0, 0]);
+        if (cancel) gate.cancel();
+        gate.release();
+        return pending;
+      };
+      assert.deepEqual(await queued(true), { error: "cancelled" });
+      record.afterCancellation = f.count();
+      assert.deepEqual(record.afterCancellation, [0, 0]);
       if (label === "code") {
         record.policy = await r.call("policy");
         assert.deepEqual(record.policy, [
@@ -397,7 +456,7 @@ try {
         ]);
       }
       const t = performance.now();
-      assert.deepEqual(await r.call("propose", args), { error: "lost-reply" });
+      assert.deepEqual(await queued(false), { error: "lost-reply" });
       assert.deepEqual(f.count(), [1, 1]);
       const result = await r.call("propose", args);
       assert.deepEqual(result, { deduplicated: true, counts: [1, 1] });
@@ -415,41 +474,67 @@ try {
     }
   }
   const cf = (...cmd) =>
-    spawnSync(resolve(here, "../../../node_modules/.bin/cf"), cmd, {
-      encoding: "utf8",
-      cwd: resolve(here, "../../.."),
-      timeout: 9000,
-      env: { HOME: dir, PATH: process.env.PATH, CF_CLI_SEND_METRICS: "false" },
+    spawnSync(
+      "/usr/bin/sandbox-exec",
+      [
+        "-p",
+        '(version 1)(allow default)(deny network-outbound)(allow network-outbound (remote ip "localhost:*"))',
+        process.execPath,
+        resolve(here, "../../../node_modules/cf/bin/cf"),
+        ...cmd,
+      ],
+      {
+        encoding: "utf8",
+        cwd: resolve(here, "../../.."),
+        timeout: 9000,
+        env: {
+          HOME: dir,
+          PATH: process.env.PATH,
+          CF_CLI_SEND_METRICS: "false",
+        },
+      },
+    );
+  if (process.platform !== "darwin") {
+    proof.runs.push({
+      label: "cf",
+      status: "skipped",
+      reason: "No configured local network sandbox on this platform",
     });
-  const t = performance.now(),
-    schemas = [];
-  for (const name of ["workers get", "d1 get", "r2 buckets get"]) {
-    const res = cf("schema", ...name.split(" "));
-    assert.equal(res.status, 0);
-    const spec = JSON.parse(res.stdout);
-    assert.equal(spec.operationId, name.replaceAll(" ", "."));
-    schemas.push({
-      operation: spec.operationId,
-      sha: digest(res.stdout),
-      bytes: Buffer.byteLength(res.stdout),
+  } else {
+    const t = performance.now(),
+      schemas = [];
+    assert.equal(cf("--version").stdout.trim(), p.versions.cf);
+    for (const name of ["workers get", "d1 get", "r2 buckets get"]) {
+      const res = cf("schema", ...name.split(" "));
+      assert.equal(res.status, 0);
+      const spec = JSON.parse(res.stdout);
+      assert.equal(spec.operationId, name.replaceAll(" ", "."));
+      assert.equal(digest(res.stdout), p.schemaHashes[spec.operationId]);
+      schemas.push({
+        schema: spec,
+        operation: spec.operationId,
+        sha: digest(res.stdout),
+        bytes: Buffer.byteLength(res.stdout),
+      });
+    }
+    const unsupported = cf("workers", "get", p.worker, "--local");
+    const unsupportedLocal =
+      unsupported.status !== 0 &&
+      /no local equivalent/.test(unsupported.stdout + unsupported.stderr);
+    proof.runs.push({
+      label: "cf",
+      ms: ms(t),
+      schemas,
+      status: unsupported.status,
+      signal: unsupported.signal,
+      inspect: unsupportedLocal
+        ? "unsupported local Worker read"
+        : "inconclusive local probe",
+      diagnose: "blocked",
+      propose: "unsupported local Composer grant",
     });
+    if (!unsupportedLocal) process.exitCode = 1;
   }
-  const unsupported = cf("workers", "get", p.worker, "--local");
-  const unsupportedLocal =
-    unsupported.status !== 0 &&
-    /no local equivalent/.test(unsupported.stdout + unsupported.stderr);
-  proof.runs.push({
-    label: "cf",
-    ms: ms(t),
-    schemas,
-    status: unsupported.status,
-    signal: unsupported.signal,
-    inspect: unsupportedLocal
-      ? "unsupported local Worker read"
-      : "inconclusive local probe",
-    diagnose: "blocked",
-    propose: "unsupported local Composer grant",
-  });
   console.log(JSON.stringify(proof, null, 2));
 } finally {
   clearTimeout(timeout);
