@@ -59,8 +59,10 @@ const watch = staleOpportunity(item, now) || status === 'withdrawn' || status ==
           <div id="comparison" hidden>
             <label for="other-plan">Other draft</label>
             <textarea readonly id="other-plan" rows="7"></textarea>
-            <button class="button" id="swap-plan" type="button">Swap drafts</button>
-            <button class="button" id="download-both" type="button">Download both drafts</button>
+            <div class="draft-actions">
+              <button class="button" id="swap-plan" type="button">Swap drafts</button>
+              <button class="button" id="download-both" type="button">Download both drafts</button>
+            </div>
           </div>
         </div>
         <p role="status" id="plan-status"></p>
@@ -187,6 +189,7 @@ const watch = staleOpportunity(item, now) || status === 'withdrawn' || status ==
   textarea { display: block; width: 100%; box-sizing: border-box; padding: .8rem; font: inherit; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: .5rem; }
   #draft-files label, #open-plan { display:block; margin: .8rem 0; max-width:100%; }
   #draft-files button { margin-top:.6rem; }
+  .draft-actions { display:flex; flex-wrap:wrap; column-gap: .75rem; }
   #copy-plan[hidden] { display: none; }
   .opportunity { max-width: 720px; margin: 12px auto 50px; }
   .back { display: inline-flex; min-height: 44px; align-items: center; }
