@@ -7,6 +7,10 @@ const files = [
   "boot.js",
   "standalone.css",
   "studio.js",
+  "live.js",
+  "input.js",
+  "play.js",
+  "play.css",
   "jam.js",
   "studio.css",
   "offline.js",
@@ -38,12 +42,29 @@ export async function offline(remove = false) {
     await caches.delete(cacheName);
     return "Offline player removed. Your local beats and samples are still here.";
   }
+  const packed = typeof SP16_STYLES !== "undefined";
+  const integrity = packed
+    ? (
+        await (
+          await fetch(url + "release.json", {
+            cache: "no-store",
+            credentials: "omit",
+          })
+        ).json()
+      ).integrity
+    : null;
+  if (packed && !integrity?.["studio.js"])
+    throw Error("Reconnect to update the offline player.");
   const cache = await caches.open(cacheName);
   // Cache.addAll commits the whole batch or leaves a previous copy intact.
   await cache.addAll(
-    files.map(
+    (packed ? Object.keys(integrity) : files).map(
       (file) =>
-        new Request(url + file, { cache: "reload", credentials: "omit" }),
+        new Request(url + file, {
+          cache: "reload",
+          credentials: "omit",
+          integrity: integrity?.[file] || "",
+        }),
     ),
   );
   const registration = await workers.register(scope + "sw.js", { scope });

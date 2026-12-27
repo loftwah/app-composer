@@ -18,7 +18,10 @@ self.addEventListener("fetch", (event) => {
     return;
   event.respondWith(
     (async () => {
-      if (!self.navigator.onLine) {
+      if (
+        !self.navigator.onLine ||
+        (request.cache !== "reload" && request.cache !== "no-store")
+      ) {
         const saved = await fallback(url);
         if (saved) return saved;
       }

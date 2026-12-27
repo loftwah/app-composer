@@ -10,3 +10,5 @@ const env = { ...process.env };
 delete env.CLOUDFLARE_ENV;
 execFileSync("cf", ["build", "--mode", mode], { stdio: "inherit", env });
 readCfOutput(process.cwd(), cfg, mode);
+import { packInstrument } from "./sp16-release.mjs";
+packInstrument(".cloudflare/output/v1/workers/default/assets/sp16");
