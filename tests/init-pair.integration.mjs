@@ -590,7 +590,10 @@ async function browserTest(url) {
   }
 }
 
-if (process.argv[2] === "--handoff") {
+if (process.argv[2] === "--card-order") {
+  const { checkCardOrder } = await import("./pair-card-order.mjs");
+  await checkCardOrder({ withPair, owners, adminOrigin, origin });
+} else if (process.argv[2] === "--handoff") {
   try {
     function read(file) {
       const stat = statSync(file);
