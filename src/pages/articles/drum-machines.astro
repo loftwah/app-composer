@@ -1,4 +1,5 @@
 ---
+import { drumFeature as feature } from "../../lib/drum-feature";
 import loops from "../../data/drum-machine-loops.json";
 import Base from "../../layouts/Base.astro";
 import { drums, machines } from "../../lib/drum-machines.mjs";
@@ -11,11 +12,18 @@ const schema = {
   "@context": "https://schema.org", "@type": "Article", headline: drums.title,
   description: drums.description, mainEntityOfPage: url.href, datePublished: drums.published,
   image: new URL(drums.cover, url).href,
-  video: machines.map(m => ({
-    "@type": "VideoObject", name: m.name + " at 92 BPM", description: m.detail,
-    thumbnailUrl: new URL(m.image, url).href, contentUrl: new URL(m.film, url).href,
-    duration: "PT22S", uploadDate: drums.published + "T00:00:00+11:00",
-  })),
+  video: [
+    ...(feature ? [{
+      "@type": "VideoObject", name: feature.title, description: feature.description,
+      thumbnailUrl: new URL(feature.poster, url).href, contentUrl: new URL(feature.src, url).href,
+      duration: `PT${feature.seconds}S`, uploadDate: feature.published,
+    }] : []),
+    ...machines.map(m => ({
+      "@type": "VideoObject", name: m.name + " at 92 BPM", description: m.detail,
+      thumbnailUrl: new URL(m.image, url).href, contentUrl: new URL(m.film, url).href,
+      duration: "PT22S", uploadDate: drums.published + "T00:00:00+11:00",
+    })),
+  ],
 };
 ---
 <Base title={drums.title + " · Loft MP-16 and Loftwah FM SP-16"} description={drums.description}
@@ -28,29 +36,55 @@ const schema = {
   <article>
     <header>
       <a href="/articles">← Articles</a> · <time datetime={drums.published}>27 December 2026</time>
-      <h1>{drums.title}</h1>
-      <p class="lead">Hit <kbd>Z</kbd> on either machine and you get a kick. Hit <kbd>C</kbd> on the MP-16 and you get a snare. Do it on the SP-16 and you’re playing the hi-hat.</p>
-      <p>Listen to <a href="#mp16">four bars on Spawn</a> at 92 BPM. Pick the same bar on <a href="#sp16">Spin</a> to hear what changes. <a href="#keys">Show me the keys</a>.</p>
+      <h1>One beat, <span>two drum machines</span></h1>
+      <p class="lead">Same four bars, different kits. Listen for the open hi-hat in bar three and the four quick hits at the end of bar four.</p>
+      <nav aria-label="On this page">
+        {feature && <a href="#watch">Watch the film</a>}
+        <a href="#mp16">MP-16</a><a href="#sp16">SP-16</a><a href="#keys">Learn the beat</a><a href="#share">Share</a>
+      </nav>
     </header>
-
+    {feature && (
+      <section id="watch" aria-labelledby="film-title">
+        <h2 id="film-title">{feature.title}</h2>
+        <p>{feature.description}</p>
+        <div class="screen">
+          <video controls playsinline preload="none" width="1920" height="1080" poster={feature.poster} src={feature.src} aria-labelledby="film-title">
+            <track kind="captions" src={feature.captions} srclang="en" label="English" />
+          </video>
+          <button hidden class="start" type="button" aria-label={"Watch " + feature.title}><span>▶ Watch film</span></button>
+        </div>
+        <p class="failure" role="status"></p>
+        <div class="resources">
+          <a href={feature.transcript}>Read transcript</a>
+          <a href={feature.src}>Open film</a>
+          <a href="#watch" data-link>Film link</a>
+        </div>
+      </section>
+    )}
     <div class="decks">
       {machines.map((m, index) => (
-        <section id={m.id} aria-labelledby={m.id + "-heading"}>
+        <section id={m.id} aria-labelledby={m.id + "-heading"} tabindex="-1">
+          <div class="spec">{m.host} · {m.kit} kit · {m.skin} skin</div>
           <div class="identity">
             <h2 id={m.id + "-heading"}>{m.name}</h2>
-            <a class="button" href={m.play}>Play on {m.host} ↗</a>
+            <a class="launch" href={m.play}>Play on {m.host} ↗</a>
           </div>
-          <p class="spec">{m.host} · {m.kit} kit · {m.skin} skin</p>
-          <video controls playsinline preload="none" width="1280" height="850" src={m.film}
-            poster={m.image} aria-label={m.name + " demonstration at 92 BPM"} aria-describedby={m.id + "-description"}>
-            <track kind="captions" src={m.captions} srclang="en" label="English" />
-          </video>
+          <div class="screen">
+            <video controls playsinline preload="none" width="1280" height="850" src={m.film}
+              poster={m.image} aria-label={m.name + " demonstration at 92 BPM"} aria-describedby={m.id + "-description"}>
+              <track kind="captions" src={m.captions} srclang="en" label="English" />
+            </video>
+            <button hidden class="start" type="button" aria-label={"Watch " + m.name + " demo"}><span>▶ Watch demo</span></button>
+          </div>
+          <p class="failure" role="status"></p>
+          <div class="cue"><strong>4 bars · 92 BPM</strong><span>22 sec</span></div>
           <div hidden class="bars" role="group" aria-label={"Start " + m.name + " at a bar"}>
             {bars.map((bar, i) => <button type="button" data-bar={i} aria-label={m.name + ", bar " + (i+1) + ", " + bar}><b>{i + 1}</b>{bar}</button>)}
           </div>
+          <button type="button" class="switch" hidden>Hear this bar on {index ? "MP-16" : "SP-16"} ⇄</button>
           <p id={m.id + "-description"}>{m.detail}</p>
           <p class="loop">
-            <a href={loops[m.id as keyof typeof loops]} aria-label={"Open four-bar loop on " + m.name}>Open four-bar loop ↗</a>
+            <a href={loops[m.id as keyof typeof loops]} aria-label={"Edit the four-bar loop on " + m.name}>Edit the four-bar loop ↗</a>
             {index === 0 ? "Choose Preview on Spawn." : "Save your beat before opening either Spin link. Then press Play."}
           </p>
           <div class="resources">
@@ -58,14 +92,14 @@ const schema = {
             <a href={m.film} download aria-label={"Download " + m.name + " video"}>Download MP4</a>
             <a href={"#" + m.id} data-link aria-label={"Link to the " + m.name + " demo"}>Demo link</a>
           </div>
-          <a class="compare" href={"#" + machines[1-index].id}>Compare with {machines[1-index].name} {index ? "↑" : "↓"}</a>
         </section>
       ))}
     </div>
-    <p class="source">Each clip runs through the four bars twice. The MP-16 recording comes from a Spawn preview and the SP-16 from Spin. Open a loop to edit the sequence on that machine. Listen for small timing differences between the pads in the video and the sequencer.</p>
+    <p class="source">Each demo plays twice. The MP-16 was recorded in a Spawn preview and the SP-16 in Spin. The timing of the live taps differs slightly from the saved loops.</p>
 
     <section id="keys" class="lesson">
-      <h2>Give the snare a bit of room</h2>
+      <h2>Play the beat</h2>
+      <p>Hit <kbd>Z</kbd> on either machine for a kick. Hit <kbd>C</kbd> on the MP-16 for a snare. On the SP-16, that same key plays the closed hi-hat.</p>
       <p>Count “one, two, three, four” out loud. Play the kick on one and three. Answer it with the snare on two and four. Go round a few times until you can do it without looking down.</p>
       <table>
         <caption>Starting keys for the two kits above</caption>
@@ -85,30 +119,85 @@ const schema = {
   </article>
 </Base>
 <script>
-  const videos = [...document.querySelectorAll<HTMLVideoElement>(".decks video")];
-  for (const video of videos) {
-    const group = video.parentElement!.querySelector<HTMLElement>(".bars")!;
-    const buttons = [...group.querySelectorAll("button")];
-    const barLength = 240 / 92;
-    const offset = .4;
-    group.hidden = false;
+  const demos = [...document.querySelectorAll<HTMLVideoElement>(".decks video")];
+  const players = [...document.querySelectorAll<HTMLVideoElement>("article video")];
+  const start = .4;
+  const length = 240 / 92;
+  const currentBar = (video: HTMLVideoElement) =>
+    Math.max(0, Math.min(7, Math.floor((video.currentTime - start + .001) / length))) % 4;
+
+  for (const video of players) {
+    const message = video.closest("section")!.querySelector<HTMLElement>(".failure")!;
+    const trigger = video.parentElement!.querySelector<HTMLButtonElement>(".start")!;
+    const showControls = () => {
+      video.controls = true;
+      trigger.hidden = true;
+    };
+    if (video.paused && !video.currentTime) {
+      video.controls = false;
+      trigger.hidden = false;
+    }
+    trigger.onclick = () => {
+      showControls();
+      video.focus({ preventScroll: true });
+      video.play().catch(() => { if (!video.error && video.paused) message.textContent = "Press Play on the video to continue."; });
+    };
+    video.addEventListener("play", showControls);
+    const fail = () => {
+      showControls();
+      message.textContent = "Playback failed. Check your connection and try again, or open the video directly below.";
+    };
+    if (video.error) fail();
+    video.addEventListener("error", fail);
+    video.addEventListener("playing", () => { message.textContent = ""; });
     video.addEventListener("play", () => {
-      for (const other of videos) if (other !== video) other.pause();
+      if (!video.paused) for (const other of players) if (other !== video) other.pause();
     });
-    video.addEventListener("pause", () => {
-      for (const button of buttons) button.removeAttribute("aria-current");
+  }
+
+  function playBar(video: HTMLVideoElement, bar: number) {
+    for (const other of players) if (other !== video) other.pause();
+    if (video.error) video.load();
+    video.currentTime = start + bar * length;
+    video.play().catch(error => {
+      if (error.name === "AbortError" || video.error) return;
+      video.closest("section")!.querySelector<HTMLElement>(".failure")!.textContent = "Press Play on the video to continue.";
+      video.controls = true;
+      video.parentElement!.querySelector<HTMLButtonElement>(".start")!.hidden = true;
+      video.focus();
     });
-    video.addEventListener("timeupdate", () => {
-      const bar = Math.floor((video.currentTime - offset) / barLength);
-      buttons.forEach((button, i) => button.setAttribute("aria-current", String(!video.paused && bar >= 0 && bar < 8 && bar % 4 === i)));
-    });
-    for (const button of buttons) button.onclick = () => {
-      video.currentTime = offset + Number(button.dataset.bar) * barLength;
-      video.play().catch(() => { if (video.paused) video.focus(); });
+  }
+
+  for (const [index, video] of demos.entries()) {
+    const deck = video.closest("section")!;
+    const group = deck.querySelector<HTMLElement>(".bars")!;
+    const buttons = [...group.querySelectorAll("button")];
+    const compare = deck.querySelector<HTMLButtonElement>(".switch")!;
+    const other = demos[1 - index];
+    group.hidden = false;
+    compare.hidden = false;
+    const update = () => {
+      const bar = currentBar(video);
+      buttons.forEach((button, i) => {
+        if (!video.paused && i === bar) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
+      const label = `Hear bar ${bar + 1} on ${index ? "MP-16" : "SP-16"} ⇄`;
+      if (compare.textContent !== label) compare.textContent = label;
+    };
+    for (const event of ["timeupdate", "seeked", "pause", "play"]) video.addEventListener(event, update);
+    update();
+    for (const [bar, button] of buttons.entries()) button.onclick = () => playBar(video, bar);
+    compare.onclick = () => {
+      playBar(other, currentBar(video));
+      const target = other.closest("section")!;
+      if (location.hash !== "#" + target.id) history.replaceState(history.state, "", "#" + target.id);
+      target.focus({ preventScroll: true });
+      if (target.getBoundingClientRect().top !== video.closest("section")!.getBoundingClientRect().top) target.scrollIntoView({ block: "start" });
     };
   }
   if (navigator.clipboard?.writeText) for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-link]")) {
-    if (a.hash) a.textContent = "Copy demo link";
+    if (a.hash) a.textContent = a.hash === "#watch" ? "Copy film link" : "Copy demo link";
     const label = a.textContent;
     const original = a.getAttribute("aria-label");
     if (original) a.setAttribute("aria-label", original.replace("Link to", "Copy link to"));
@@ -119,8 +208,9 @@ const schema = {
       try {
         await navigator.clipboard.writeText(a.href);
         a.textContent = "Link copied";
+        a.setAttribute("aria-label", "Link copied");
         clearTimeout(timer);
-        timer = window.setTimeout(() => { a.textContent = label; }, 2200);
+        timer = window.setTimeout(() => { a.textContent = label; a.setAttribute("aria-label", original?.replace("Link to", "Copy link to") ?? label); }, 2200);
       } catch {
         window.prompt("Copy this link", a.href);
       }
@@ -130,36 +220,67 @@ const schema = {
 <style>
   article { max-width: 1240px; margin-inline: auto; line-height: 1.55; }
   header, .lesson { max-width: 48rem; margin-inline: auto; font-size: var(--composer-reading-size); }
-  header, .lesson, .decks section { scroll-margin-top: 1rem; }
-  header { padding-block: 1rem; }
-  time, .spec, .source { color: var(--color-muted); font-size: .94rem; }
-  h1 { font-size: clamp(2.4rem, 5.2vw, 4.35rem); letter-spacing: -.045em; line-height: 1; margin: .35em 0; text-wrap: balance; }
-  .lead { font-size: clamp(1.16rem, 2vw, 1.44rem); line-height: 1.45; }
-  h2 { line-height: 1.18; letter-spacing: -.02em; font-size: clamp(1.35rem, 2.3vw, 1.69rem); margin: 0; }
-  .decks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2rem); }
-  .decks section { border-block-start: 3px solid var(--color-control-border); padding-top: 1rem; min-width: 0; }
-  .identity, .resources { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
-  .identity { justify-content: space-between; }
-  .spec { margin: .65rem 0; }
-  video { width: 100%; height: auto; display: block; background: #080a0c; border-radius: .45rem; }
-  .bars:not([hidden]) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .35rem; margin-top: .6rem; }
-  .bars button { display: flex; flex-direction: column; align-items: center; justify-content: start; background: var(--color-field); color: inherit; border: 1px solid var(--color-control-border); border-radius: .5rem; padding: .5rem .2rem; font-size: .85rem; line-height: 1.2; }
-  .bars b { font: bold 1.2rem monospace; margin-bottom: .18rem; }
-  .bars button[aria-current=true], .bars button:hover { background: var(--color-accent); color: var(--color-on-action); }
-  .loop { margin: 0; }
+  section, #share { scroll-margin-top: 1rem; }
+  header { padding-block: 1rem 1.6rem; text-align: center; }
+  time, .source { color: var(--color-muted); font-size: .94rem; }
+  h1 { font-size: clamp(2.55rem, 5.1vw, 4.4rem); letter-spacing: -.055em; line-height: 1.02; margin: .4em 0; text-wrap: balance; font-weight: 850; }
+  h1 span { display: block; }
+  .lead { font-size: clamp(1.1rem, 1.8vw, 1.3rem); line-height: 1.45; max-width: 52ch; margin: 0 auto .75rem; text-wrap: pretty; }
+  nav, .resources, .identity, .cue { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1rem; }
+  nav { justify-content: center; font-size: 1rem; font-weight: 650; }
+  nav a, .resources a { min-height: 44px; display: inline-flex; align-items: center; }
+  h2 { line-height: 1.12; letter-spacing: -.035em; font-size: clamp(1.45rem, 2.45vw, 2rem); margin: 0; text-wrap: balance; }
+  #watch { max-width: 64rem; margin: 0 auto 2rem; }
+  #watch video { aspect-ratio: 16/9; }
+  .decks { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.25rem; }
+  .decks section { --signal: #ff9979; min-width: 0; background: #14161b; color: #fafafa; padding: clamp(1rem, 2vw, 1.6rem); border: 1px solid #41424a; border-top: 4px solid var(--signal); border-radius: 1rem; }
+  .decks #sp16 { --signal: #76ebbf; }
+  .decks section:target { box-shadow: 0 0 0 2px var(--signal); }
+  .identity, .cue { justify-content: space-between; }
+  .identity { margin: .6rem 0 1rem; gap: .75rem; }
+  .spec, .cue { font: 650 .84rem/1.5 ui-monospace, monospace; letter-spacing: .035em; color: var(--signal); }
+  .cue { margin: 1rem 0 .5rem; }
+  .cue span { color: #c7cbd5; }
+  video { width: 100%; height: auto; display: block; background: #080a0c; border-radius: .55rem; }
+  .screen { position: relative; }
+  article .screen .start { position: absolute; inset: 0; width: 100%; height: 100%; background: linear-gradient(transparent 55%, #05070ba8); display: flex; justify-content: center; align-items: end; border: 0; color: white; font-weight: 750; font-size: 1rem; padding: 0 0 1rem; cursor: pointer; text-shadow: 0 1px 4px #000; border-radius: .55rem; }
+  .start span { border: 1px solid #ffffff80; border-radius: 2rem; background: #090a0fee; padding: .65rem 1rem; }
+  article .screen .start[hidden], .switch[hidden] { display: none; }
+  article .screen .start:hover { background-color: #0002; }
+  .failure:not(:empty) { padding: 1rem; border: 1px solid currentColor; }
+  .failure:empty { display: none; }
+  .decks a, .decks button { color: var(--signal); }
+  .decks :is(button,a):focus-visible { outline: 3px solid white; outline-offset: 3px; }
+  .decks .launch { display: inline-flex; align-items: center; min-height: 44px; padding: .6rem 1rem; font-weight: 750; border-radius: .55rem; text-decoration: none; }
+  .bars:not([hidden]) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .4rem; }
+  .decks button { background: #23262e; border: 1px solid #555963; border-radius: .5rem; min-height: 44px; font: inherit; cursor: pointer; }
+  .bars button { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: .6rem .2rem; font-size: .86rem; line-height: 1.25; color: #fff; }
+  .bars b { font: bold 1.1rem monospace; margin-bottom: .25rem; color: var(--signal); }
+  .decks .switch { margin-top: .6rem; width: 100%; font-weight: 650; background: transparent; }
+  .decks .launch, .decks button[aria-current=true], .decks button[aria-current=true] b { background: var(--signal); color: #121419; }
+  .decks button:hover { border-color: var(--signal); }
+  .decks .launch:hover { background: #fff; }
+  .loop { margin: 0 0 .5rem; color: #c7cbd5; }
   .loop a { font-weight: 700; margin-inline-end: .55rem; }
-  .resources a, .compare { display: inline-flex; min-height: 44px; align-items: center; }
-  .compare { display: none; }
-  .source { margin-top: 1.5rem; border-top: 1px solid var(--color-border); padding-top: 1rem; }
+  .resources { font-size: .92rem; gap: 0 .9rem; }
+  .decks .resources { border-top: 1px solid #42444e; margin-top: 1rem; padding-top: .45rem; }
+  .decks .resources a { color: #e0e3eb; }
+  .source { margin: 1rem auto 2rem; max-width: 48rem; }
   .lesson h2 { margin-top: 1.7em; }
   table { width: 100%; border-collapse: collapse; }
   caption { text-align: left; font-size: .9rem; color: var(--color-muted); }
   th, td { padding: .6rem .25rem; text-align: center; border-bottom: 1px solid var(--color-border); }
   th:first-child { text-align: left; }
   kbd { font: 700 .94em monospace; padding: .06em .38em; background: var(--color-field); border: 1px solid var(--color-control-border); border-radius: .3em; box-shadow: 0 2px var(--color-control-border); }
-  @media(max-width: 55rem) {
-    .decks { grid-template-columns: 1fr; }
-    .compare { display: inline-flex; }
+  @media(max-width: 60rem) {
+    .decks { grid-template-columns: 1fr; max-width: 40rem; margin: auto; }
+  }
+  @media(max-width: 33rem) {
+    header { text-align: left; }
+    nav { justify-content: start; }
     .bars:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .bars button { flex-direction: row; gap: .45rem; }
+    .bars b { margin: 0; }
+    .decks .launch { justify-content: center; width: 100%; }
   }
 </style>
