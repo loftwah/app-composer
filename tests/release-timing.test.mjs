@@ -813,3 +813,37 @@ test("a pending alert keeps the identifying title and reuses a legacy incident o
   assert.equal(github.issues[0].comments.length, 1);
   assert.equal(readdirSync(pendingDir).length, 0);
 });
+
+test("delivery progress includes prep, keeps counting at the limit and never certifies a failed release", async (t) => {
+  const clock = fakeClock();
+  const github = fakeGitHub();
+  const run = runFor(ownedDir(t), clock, github, {
+    firstEditAt: "2026-11-16T00:02:00Z",
+    wallClock: () => FE_GUARD_START,
+    limitMs: 120_000,
+    targetMs: 120_000,
+  });
+  assert.deepEqual(run.deliveryProgress, { elapsedMs: 180_000, remainingMs: -60_000 });
+  await run.stage("upload", async () => clock.advance(500));
+  assert.equal(run.deliveryProgress.remainingMs, -60_500);
+  assert.equal(github.issues.length, 0);
+  const receipt = await run.finish({ status: "failed" });
+  assert.equal(run.deliveryProgress, null);
+  assert.equal(receipt.notes.firstEditToLiveIdentityMs, undefined);
+});
+
+test("progress uses the same strict boundary as the final delivery clock", async (t) => {
+  const clock = fakeClock();
+  const { run } = firstEditRun(ownedDir(t), clock, fakeGitHub(), { firstEditToLiveMs: LIMIT_MS });
+  assert.equal(run.deliveryProgress.remainingMs, 1000);
+  clock.advance(1000);
+  assert.deepEqual(run.deliveryProgress, { elapsedMs: LIMIT_MS, remainingMs: 0 });
+  const receipt = await run.finish({ liveRevision: SHA });
+  assert.equal(receipt.notes.firstEditToLiveIdentityMs, LIMIT_MS);
+  assert.equal(run.deliveryProgress, null);
+  for (const firstEditAt of [null, "2026-11-17T00:00:00Z"]) {
+    const unknown = runFor(ownedDir(t), clock, fakeGitHub(), { firstEditAt });
+    assert.equal(unknown.deliveryProgress, null);
+    await unknown.finish({ status: "incomplete" });
+  }
+});

@@ -122,6 +122,14 @@ const releaseRun = createReleaseRun({
   limitMs: COMPOSER_LIMIT_MS,
   github,
 });
+function deliveryProgress() {
+  const progress = releaseRun.deliveryProgress;
+  if (!progress) return "";
+  const { elapsedMs, remainingMs } = progress;
+  const budget = remainingMs > 0 ? remainingMs + " ms left" : "limit reached, checks continue";
+  return " · " + elapsedMs + " ms since first edit · " + budget;
+}
+console.log("Release guard started" + deliveryProgress());
 // Use the same pnpm and Node selected by the release launcher.
 const pnpmCommand = () => {
   const execpath = process.env.npm_execpath;
@@ -142,7 +150,7 @@ const stage = async (name, work) => {
       name +
       " (" +
       (durationMs / 1000).toFixed(1) +
-      "s)",
+      "s)" + deliveryProgress(),
   );
   return result;
 };
