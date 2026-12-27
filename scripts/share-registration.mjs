@@ -1,3 +1,4 @@
+import { postcardGuide } from "../src/lib/linkarooie-illustration.ts";
 // The owner's private coverage export for this clean production checkout.
 // No network, account data, publication or assumption about bucket contents.
 import { randomUUID } from "node:crypto";
@@ -28,6 +29,7 @@ export function shareRelease(revision) {
       watchReleasePaths,
       art,
       publishedMedia(art, []),
+      [postcardGuide],
     ),
   };
 }

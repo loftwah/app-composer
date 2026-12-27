@@ -116,3 +116,30 @@ test("private per-release evidence keeps history but drops withdrawn links on th
   assert.equal(read(path).revision, revision);
   assert.equal(readdirSync(".release/share").length, 2);
 });
+
+test("the Linkarooie chooser tracks the commissioned derivative through withdrawal", async () => {
+  const { postcardGuide: guide } =
+    await import("../src/lib/linkarooie-illustration.ts");
+  const digest = Buffer.from(guide.expected, "hex").toString("base64");
+  const check = (hidden, digests = [digest]) =>
+    releaseCoverage(
+      digests.map(() => guide.path),
+      { digests, extras: [] },
+      [],
+      [],
+      [],
+      [{ ...guide, hidden }],
+    )[0];
+  assert.equal(check(false).state, "listed");
+  assert.equal(check(false).project, "app-composer-showcase");
+  assert.equal(check(false).uses[0].version, "new-105-v2");
+  assert.equal(check(false).uses[0].href, "/share/artwork/new-105");
+  assert.equal(check(false, []).state, "missing");
+  assert.equal(
+    check(false, [Buffer.alloc(32).toString("base64")]).state,
+    "changed",
+  );
+  assert.equal(check(true).state, "withdrawn");
+  assert.deepEqual(check(true).duplicates, []);
+  assert.equal(check(false).state, "listed");
+});

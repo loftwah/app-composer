@@ -1,3 +1,4 @@
+import { postcardGuide } from "../../lib/linkarooie-illustration";
 import { useState } from "react";
 import reference from "../../../config/creator-hub-reference.json";
 import type { Dispatch, SetStateAction, SubmitEvent } from "react";
@@ -303,7 +304,7 @@ export function ApprovedPhotos({
   return (
     <details className="ca-disclosure">
       <summary>Feature an approved photo ({photos.length})</summary>
-      {!error && !current && (
+      {!error && !current && !postcardGuide.hidden && (
         <figure
           style={{
             margin: "16px 0",
@@ -314,7 +315,7 @@ export function ApprovedPhotos({
           }}
         >
           <img
-            src="/brand/apps/linkarooie-new-105-v2-ce8afde8.webp"
+            src={postcardGuide.path}
             width={640}
             height={360}
             loading="lazy"
@@ -331,11 +332,11 @@ export function ApprovedPhotos({
               there, it disappears from your public collection.
             </p>
             <a
-              href="/share/artwork/new-105"
+              href={postcardGuide.href}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Woodhouse illustration · Borrowed postcard, visible pin
+              Woodhouse illustration · {postcardGuide.title}
             </a>
           </figcaption>
         </figure>

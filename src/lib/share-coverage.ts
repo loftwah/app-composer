@@ -52,6 +52,7 @@ export function releaseCoverage(
   remote: string[],
   art: CatalogueArtwork[],
   media: Media[],
+  placements: (Use & { path: string })[] = [],
 ) {
   const uses = new Map<string, Use[]>();
   function include(url: string | null | undefined, use: Use) {
@@ -62,6 +63,7 @@ export function releaseCoverage(
       list.push(use);
     uses.set(path, list);
   }
+  for (const { path, ...placement } of placements) include(path, placement);
   for (const a of art) {
     const base = {
       id: a.assetId,

@@ -1,4 +1,5 @@
 ---
+import {postcardGuide} from "../../../lib/linkarooie-illustration.ts";
 import Base from "../../../layouts/Base.astro";
 import ReleaseCoverage from "../../../components/ReleaseCoverage.astro";
 import paths,{coverage} from "virtual:share-web-files";
@@ -11,7 +12,7 @@ const headers = {"Cache-Control":"private, no-store","Vary":"Cookie","X-Robots-T
 if (Astro.locals.user?.role !== 50) return new Response("Not found", {status:404,headers});
 for(const [key,value] of Object.entries(headers)) Astro.response.headers.set(key,value);
 const art=releaseArtwork();
-const rows=releaseCoverage(paths,coverage,watchReleasePaths,art,publishedMedia(art,[]));
+const rows=releaseCoverage(paths,coverage,watchReleasePaths,art,publishedMedia(art,[]),[postcardGuide]);
 if(Astro.url.searchParams.get("download")==="1") {
   return Response.json({revision:coverage.revision,rows},{headers:{...headers,"Content-Disposition":'attachment; filename="maestro-release-'+coverage.revision.slice(0,12)+'.json"'}});
 }
