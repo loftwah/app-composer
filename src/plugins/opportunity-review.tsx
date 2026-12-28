@@ -8,6 +8,7 @@ import {
   correctionInput,
   type Correction,
   type ReviewQueue,
+  type ReviewListing,
   type OpportunityReviewInput,
 } from "../lib/opportunity-review-contract";
 
@@ -63,6 +64,7 @@ export function OpportunityReview({
   const [message, setMessage] = useState("");
   const [preview, setPreview] = useState<Correction>();
   const restored = useRef(false);
+  const refreshing = useRef<ReviewListing | undefined>(undefined);
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -77,6 +79,20 @@ export function OpportunityReview({
     request({ action: "list", prior }, controller.signal)
       .then((result) => {
         if (controller.signal.aborted || typeof result === "string") return;
+        const previous = refreshing.current;
+        refreshing.current = undefined;
+        if (previous) {
+          const current = result.items.find((row) => row.id === previous.id);
+          if (current?.revision !== previous.revision) {
+            setDate("");
+            setConfidence("uncertain");
+            setMessage(
+              current
+                ? "The listing changed. Check the organiser’s source again and enter a fresh check date before you confirm the change."
+                : "The listing is unavailable. Refresh to check again.",
+            );
+          }
+        }
         setData(result);
         if (result.prior && !restored.current) {
           restored.current = true;
@@ -98,6 +114,8 @@ export function OpportunityReview({
   }, [request, retry, prior]);
   const item = data?.items.find((i) => i.id === listing);
   function refresh() {
+    // Keep the original comparison across failed loads and their retries.
+    if (item) refreshing.current = item;
     setMessage("");
     setPreview(undefined);
     setData(undefined);

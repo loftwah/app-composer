@@ -43,6 +43,11 @@ const item = {
     lastDay: "",
   },
 };
+const updated = {
+  ...item,
+  revision: "d".repeat(64),
+  source: "https://example.org/revised-event",
+};
 for (const [engine, width] of [
   [webkit, 390],
   [chromium, 320],
@@ -120,16 +125,19 @@ for (const [engine, width] of [
               },
               today: "2026-12-28",
             });
-          return send({ items: [item], today: "2026-12-28" });
+          return send({
+            items: [calls.length >= 3 ? updated : item],
+            today: "2026-12-28",
+          });
         }
         calls.push(body);
-        if (calls.length > 2) {
+        if (calls.length > 3) {
           decision = {
             id: "opp-" + "c".repeat(48),
             project: "Australian AI opportunities",
             question: "Review fictional meetup?",
             context: body.correction.evidence,
-            sources: [{ url: item.source, label: "Source" }],
+            sources: [{ url: updated.source, label: "Source" }],
             options: [
               { id: "approve", title: "Approve the correction" },
               { id: "return", title: "Return for evidence" },
@@ -140,7 +148,7 @@ for (const [engine, width] of [
               ...body.correction,
               before: item.fields.summary,
               verifiedOn: item.verifiedOn,
-              source: item.source,
+              source: updated.source,
             },
           };
           return send({ decision });
@@ -213,14 +221,45 @@ for (const [engine, width] of [
         });
       await click("Preview correction");
       await click("Send to Decisions");
+      await p.getByText(/Couldn’t confirm the save/).waitFor();
+      assert.deepEqual(calls[2], calls[1]);
+      await click("Refresh listings");
+      await p.getByText(/The listing changed/).waitFor();
+      assert.equal(
+        await p
+          .getByRole("link", { name: /organiser’s source/ })
+          .getAttribute("href"),
+        updated.source,
+      );
+      assert.equal(
+        await p.getByLabel("Proposed value").inputValue(),
+        "New public session",
+      );
+      const confidence = p.getByRole("combobox", { name: "Evidence" });
+      assert.equal(await confidence.inputValue(), "uncertain");
+      assert.equal(await p.getByLabel("Date you checked").inputValue(), "");
+      await click("Preview correction");
+      assert.equal(
+        await p.getByRole("button", { name: "Send to Decisions" }).count(),
+        0,
+      );
+      await p.getByLabel("Date you checked").fill("2026-12-27");
+      await click("Preview correction");
+      await p.getByText(/until someone confirms/).waitFor();
+      await click("Edit correction");
+      await confidence.selectOption("confirmed");
+      await click("Preview correction");
+      await click("Send to Decisions");
       await p.getByRole("radio", { name: "Approve the correction" }).waitFor();
+      assert.equal(calls[3].correction.revision, updated.revision);
+      assert.equal(calls[3].correction.confidence, "confirmed");
       assert.equal(
         await p
           .getByRole("radio", { name: "Approve the correction" })
           .isChecked(),
         false,
       );
-      assert.equal(calls.length, 3);
+      assert.equal(calls.length, 4);
       await p.getByRole("link", { name: "Revise this correction" }).click();
       await p.getByText(/closing time format changed/).waitFor();
       assert.equal(await chooseField.inputValue(), "closesAt");
@@ -235,7 +274,7 @@ for (const [engine, width] of [
       console.log(
         engine.name(),
         width,
-        "preview, unchanged refusal, edit, failed save, retry and recovery",
+        "preview, unchanged refusal, edit, failed save, retry, changed source and reconfirmation",
       );
     } catch (err) {
       console.error(
