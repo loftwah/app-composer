@@ -64,12 +64,31 @@ for (const [engine, width] of [
     await page.waitForFunction(() => !document.querySelector("#copy").disabled);
     await page.context().setOffline(true);
     const requests = [];
-    page.on("request", (r) => requests.push(new URL(r.url()).pathname));
+    page.on("request", (r) => {
+      // Scrolling the compact receipt into view can bring either stock preview
+      // into the lazy-load margin. Permit only those exact local image GETs.
+      if (
+        r.resourceType() === "image" &&
+        r.method() === "GET" &&
+        ["ringmarket", "lighthouse"].some(
+          (name) => r.url() === origin + "/brand/demo/" + name + "-v5.webp",
+        )
+      )
+        return;
+      requests.push(new URL(r.url()).pathname);
+    });
     const original = await id("spec").textContent();
     const input = id("migration-file");
     await input.setInputFiles([report, plan]);
     await id("migration-apply").waitFor();
     const hash = createHash("sha256").update(plan.buffer).digest("hex");
+    assert.match(
+      await id("migration-counts").textContent(),
+      /2 moves.+0 blocked/,
+    );
+    assert(await id("migration-preview").isHidden());
+    await id("migration-details").locator("summary").click();
+    assert((await id("migration-preview").textContent()).includes(hash));
     const brief = async () => id("prompt").textContent();
     assert(!(await brief()).includes(hash));
     await id("migration-apply").click();

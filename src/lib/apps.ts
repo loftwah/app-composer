@@ -65,6 +65,6 @@ export const dockDrop = {
 
 // The library also lists studios, tools and links. Only these entries are mini apps.
 export function isMiniApp(id: string) {
-  return id === 'spin' || id === topNine.id || id === dockDrop.id ||
+  return id === 'migration-map' || id === 'spin' || id === topNine.id || id === dockDrop.id ||
     apps.some(app => app.id === id && app.id !== 'media-studio');
 }

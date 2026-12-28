@@ -74,7 +74,7 @@ import {
 } from "./stacks/api";
 import {
   CAPABILITIES,
-  STACK_APPS,
+  STACK_APPS, mapSource,
   normaliseStack,
   declaredConfig,
 } from "../lib/stacks.mjs";
@@ -1832,6 +1832,9 @@ function WorkspaceStudio({ search }: { search: string }) {
                     uncertain={needsReconciliation} onAction={contentAction}
                     onClose={() => setManagedInstance(undefined)} />
                 )}
+              {editable && <p className="ca-muted">
+                <a href="/migration-example#map-preview" target="_blank" rel="noreferrer">Preview Migration Map</a> · Reviewed {mapSource.commit.slice(0,8)}. Add a link to the independent tool. Your plan stays private.
+              </p>}
               {editable && (
                 <div className="ca-stack-add">
                   {APPS.map((app) => (

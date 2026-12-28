@@ -147,3 +147,28 @@ test('separate Guestbook resources cannot use the same generic operator',async()
   const unexpected=()=>assert.fail('no credential, guard or operator call');
   await assert.rejects(activateStack(separate,{credential:unexpected,beforeWrite:unexpected,request:unexpected}),/separate resource/);
 });
+
+test('Migration Map is optional and portable, with an exact source and no plan, settings or deployment authority', async () => {
+  const { activationEntries } = await import('../src/lib/stack-activation.mjs');
+  const db = sqliteD1();
+  try {
+    const space = await workspaceForUser(db, alice);
+    const created = await createStack(db, space.id, 'Move a site');
+    assert.ok(!created.draft.instances.some(instance => instance.app === 'migration-map'));
+    const entry = app('migration-map');
+    assert.throws(() => normaliseStack(document([{...entry, config:{ plan:'private' }}])),/setting/);
+    const saved = await saveStack(db, space.id, created.id, document([entry]), created.revision);
+    const file = exportStack(saved);
+    assert.equal(file.sources[0].source.commit, '5e2d3db7a90e6df61dd4472fd1df30a034d769ef');
+    assert.deepEqual(file.sources[0].capabilities, []);
+    assert.equal(activationEntries(saved.draft)[0].configurable, false);
+    assert.equal(describeImport(file).sourceStatus, 'matched');
+    const restored = await importStack(db, space.id, file);
+    assert.equal(restored.status, 'draft');
+    assert.notEqual(restored.draft.instances[0].id, entry.id);
+    assert.equal(restored.draft.instances[0].app, entry.app);
+    assert.deepEqual(restored.draft.instances[0].config, {});
+    file.sources[0].source.commit = '0'.repeat(40);
+    await assert.rejects(importStack(db, space.id, file), /capabilities have changed/);
+  } finally { db.cleanup(); }
+});
