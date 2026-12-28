@@ -1,6 +1,6 @@
 {
   "name": "@loftwah/get-ready-mcp",
-  "version": "0.12.1",
+  "version": "0.12.2",
   "private": true,
   "description": "Host-scoped local MCP transport for the shared Get Ready engine.",
   "type": "module",

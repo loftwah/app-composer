@@ -66,19 +66,30 @@ The host selects an exact full-setup zone, not an inferred parent or registrar. 
 Official references reviewed 14 October 2026: https://developers.cloudflare.com/api/resources/zones/methods/list/ , https://developers.cloudflare.com/api/resources/dns/subresources/dnssec/methods/get/ , https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/dns-json/ , https://developers.cloudflare.com/dns/dnssec/ .
 
 
-## Read-only OpenCode agent inspection
+## Read-only inspection in Codex and OpenCode
 
-`get-ready --inspect-agent opencode` runs the same four environment checks for an explicitly selected, live OpenCode V2.3 child session. It accepts the same target flags as an ordinary check — `--workspace ABSOLUTE_PATH`, `--account ID`, `--reference-worker NAME`, `--reference-url HTTPS_ORIGIN` and `--reference-repo OWNER/REPO` — so a selected environment can be inspected without a saved receipt. Readiness state stays in memory. This mode leaves existing receipts alone and accepts only diagnostic checks. The pinned Wrangler CLI still manages its existing sign-in and may refresh that session.
+`get-ready --inspect-agent opencode` runs the same four environment checks for an explicitly selected, live OpenCode shell tool session. It accepts the same target flags as an ordinary check — `--workspace ABSOLUTE_PATH`, `--account ID`, `--reference-worker NAME`, `--reference-url HTTPS_ORIGIN` and `--reference-repo OWNER/REPO` — so a selected environment can be inspected without a saved receipt. Readiness state stays in memory. This mode leaves existing receipts alone and accepts only diagnostic checks. The pinned Wrangler CLI still manages its existing sign-in and may refresh that session.
 
-Selection requires corroborating evidence: a nonempty `OPENCODE_SESSION_ID` from the real OpenCode child (which also supplies `OPENCODE` and `OPENCODE_TERMINAL`) **and** a successful `opencode --version` in the exact `opencode vMAJOR.MINOR.PATCH` format. A CLI merely present on PATH, or an inherited `CODEX_THREAD_ID`/Codex marker, cannot satisfy this explicit selection. The version probe receives PATH only. The output contains a validated version string and check results. No markers or credentials enter the output. The Codex default checks and evidence are unchanged.
+For Codex use `get-ready --inspect-agent codex`. The Codex session markers still apply. For OpenCode, use the agent’s shell tool. A manual terminal command can lack the session marker even when the app is open. An inherited Codex marker cannot satisfy this check. The OpenCode session must supply a nonempty `OPENCODE_SESSION_ID` and a working `opencode --version` on PATH. The probe receives PATH alone and expects `opencode vMAJOR.MINOR.PATCH`.
 
-The CLI reuses the existing GitHub, Cloudflare and HTTPS checks. It prints the validated OpenCode version and the four check outcomes in plain text. Exit status is nonzero when any check is incomplete.
+On macOS, plain text shows the terminal version and looks up the selected process’s parents by executable name. If the chain reaches a recognised bundle it also checks that bundle’s installed version. A bundled CLI can run separately from its desktop app. A versioned OpenCode backend folder is a hint, and the installed file can change while an app is running. Restart and recheck after updates. These observations grant no permissions. Restricted process inspection leaves the bundle unconfirmed. Session identifiers, paths and environment values stay out of the report.
+
+The CLI reuses the existing GitHub, Cloudflare and HTTPS checks. Exit status is nonzero when any check is incomplete.
 Add `--report` to return the same redacted JSON format that Get Ready accepts.
 For example, `get-ready --inspect-agent opencode --workspace /absolute/project --report`
 prints the report to standard output. A nonzero exit can accompany a valid
 incomplete report. The inspection does not write a private receipt.
 
 
+
+### Which Cloudflare tools does the agent need?
+
+Start with the project’s pinned Wrangler and its authorised account. The inspection reads GitHub permission, checks Wrangler identity and matches the selected Worker, environment, custom domain and live revision. A green read does not prove DNS write permission. Keep the project’s guarded build and release commands.
+
+* [Cloudflare’s Codex plugin](https://developers.cloudflare.com/agent-setup/codex/) includes skills and a connection to Cloudflare tools. A standalone deployment skill provides instructions. Check the active tool list and test the operation you need before installing anything.
+* In [OpenCode](https://opencode.ai/docs/mcp-servers/) check the effective server entry under `mcp.servers`. For the tested V2 setup, a same-name entry replaces the whole server definition. Check `disabled`, the transport and arguments together. Restart and check discovery inside a workspace session. A cold catalogue can be incomplete.
+* [Cloudflare MCP](https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/) can be useful for authorised account inspection. Its endpoint is `https://mcp.cloudflare.com/mcp`. It is separate from Get Ready, Composer proposals and EmDash. An unavailable connection need not stop a supported Wrangler check. Leave a consent request pending if you do not want to connect.
+* [Compare cf and Wrangler](https://developers.cloudflare.com/cf/wrangler/). Use cf for resources it supports. A project using `wrangler.jsonc` cannot assume cf project commands read that file. Keep its existing configuration and use the pinned tools for that project.
 
 ## Inspect the actual output project
 

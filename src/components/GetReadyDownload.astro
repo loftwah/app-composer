@@ -19,9 +19,11 @@ const install='npm install --ignore-scripts --no-audit --no-fund ./'+filename+'.
  </>:<>
  <details><summary><Terminal size={17} aria-hidden="true"/>Install the downloaded archive</summary><p>Check the archive’s SHA-256 against the manifest, then install it in the local project you chose for this integration.</p><pre><code>{install}{'\n'}./node_modules/.bin/get-ready --help{'\n'}./node_modules/.bin/get-ready --workspace /absolute/authorised/workspace --report</code></pre><p>The last command checks that workspace and saves private progress there. An incomplete setup returns a report with the next action. Setup operations require a separate explicit request. This archive is served here; it has not been published to the npm registry.</p><p class="small">SHA-256 <code class="checksum">{distribution.sha256}</code></p></details>
  <details>
-  <summary><Terminal size={17} aria-hidden="true"/>Check readiness in OpenCode</summary>
-  <p>After installing the archive, ask your active OpenCode session to run this command from the install folder. It checks the workspace, GitHub access, Cloudflare through the workspace’s pinned Wrangler and the deployed Hello reference.</p>
+  <summary><Terminal size={17} aria-hidden="true"/>Check readiness in Codex or OpenCode</summary>
+  <p>Ask your agent to run its command from the install folder using the shell tool. It checks the workspace, GitHub access, Cloudflare through the workspace’s pinned Wrangler and the deployed Hello reference.</p>
+  <pre><code>./node_modules/.bin/get-ready --inspect-agent codex</code></pre>
   <pre><code>./node_modules/.bin/get-ready --inspect-agent opencode</code></pre>
+  <p>On a Mac the terminal and desktop versions can differ. Check which one your agent used before changing your setup.</p>
   <p>Use <code>--workspace /absolute/authorised/workspace</code> to check a different folder. This check leaves saved readiness progress untouched. The bundled README lists the flags for choosing a specific Cloudflare account and Hello target.</p>
  </details>
  <details><summary><Code size={17} aria-hidden="true"/>Library, API and MCP</summary><p>Import <code>runLocalReadiness</code>, <code>referenceTarget</code> and <code>readinessReport</code> from <code>@loftwah/get-ready</code>. The bundled README has a working integration example. Session and adapter exports use the same engine; report and address-preference modules have separate exports.</p><p>The optional <a href="#local-get-ready-mcp">local MCP adapter</a> has its own archive with SDK dependencies. Those dependencies are excluded from this core archive. A hosted API is still unexposed.</p></details>
