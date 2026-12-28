@@ -31,6 +31,20 @@ for (const [engine, width] of [[chromium, 1440], [webkit, 390], [chromium, 320]]
     await field.waitFor();
     assert.equal(await page.inputValue("#app-device"), "limited");
     await page.click("#app-reset");
+    await field.fill("trim");
+    const tools = page.locator("[data-task-match]:visible");
+    assert.equal(await tools.count(), 2);
+    await field.press("Enter");
+    assert(await tools.first().evaluate(link => link === document.activeElement));
+    for (const [query, suffix] of [
+      ["trim audio", "/tools/audio-trim"], ["trim a video", "/tools/video-clip"],
+      ["resize image", "/tools/images"], ["compare WAVs", "/tools/audio-compare"],
+      ["add music", "/tools/add-music"], ["drum machine", "/sp16/"],
+    ]) {
+      await field.fill(query);
+      assert.equal(await tools.count(), 1, query);
+      assert((await tools.first().getAttribute("href")).endsWith(suffix), query);
+    }
     await field.fill("launch kit html");
     await page.locator('#launch-kit a[href$="site-url"]').click();
     await page.waitForSelector("#site-url");

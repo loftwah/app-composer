@@ -49,6 +49,15 @@ const actions: Record<string, string> = {
   hello: 'Open starter app', state: 'Try the fictional vault', 'composer-widgets': 'Browse widgets',
   benchmarks: 'Open Benchmarks Studio', 'top-nine': 'Make a Top Nine board', spin: 'Spin the wheel',
 };
+// Keep specific tools reachable without sending a public search through sign-in.
+const shortcuts = [
+  { app: 'media-studio', title: 'Trim audio', href: 'https://media.loftwah.com/tools/audio-trim', terms: 'trim audio trimmer crop cut song track sound wav waveform fade music' },
+  { app: 'media-studio', title: 'Clip and caption a video', href: 'https://media.loftwah.com/tools/video-clip', terms: 'trim video trimmer cut clip caption captions subtitles webvtt srt lrc timed lyrics' },
+  { app: 'media-studio', title: 'Compare two WAVs', href: 'https://media.loftwah.com/tools/audio-compare', terms: 'compare two wav wavs audio takes sound versions' },
+  { app: 'media-studio', title: 'Add music to a video', href: 'https://media.loftwah.com/tools/add-music', terms: 'add music video soundtrack sound audio' },
+  { app: 'media-studio', title: 'Edit images', href: 'https://media.loftwah.com/tools/images', terms: 'image images edit convert crop resize photo photos jpeg png webp sprite sheet atlas' },
+  { app: 'spin', title: 'Play SP-16', href: 'https://spin.loftwah.com/sp16/', terms: 'sp 16 sp16 drum machine drums pads sampler sequencer make beat beats' },
+];
 const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   'prints-desktop': printsDiscovery.keywords,
   'dock-drop': 'one tap game · tower stack · ice run · remix · make a game · play a game',
@@ -113,6 +122,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   <p class="star-note" id="star-note" role="status"></p>
   <div class="directory">
     {entries.map(app => {
+      const tools = shortcuts.filter(tool => tool.app === app.id);
       const isShare = app.id === 'composer-share';
       const isStudio = app.id === 'media-studio';
       const isPrints = app.id === printsDiscovery.id;
@@ -128,7 +138,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
       return (
         <article id={app.id} class="directory-entry" data-app
           data-product={isMiniApp(app.id) ? 'mini-app' : undefined} data-category={app.category} data-devices={deviceTokens}
-          data-search={[app.name, app.description, app.category, label, isMiniApp(app.id) ? 'mini app mini-app mini apps mini-apps' : '', isStudio ? "edit images video audio sound" : "", taskSearch[app.id]].join(' ').toLowerCase()}>
+          data-search={[app.name, app.description, app.category, label, isMiniApp(app.id) ? 'mini app mini-app mini apps mini-apps' : '', isStudio ? "edit images video audio sound" : "", taskSearch[app.id], ...tools.map(tool => tool.terms)].join(' ').toLowerCase()}>
           <a class="entry-cover" href={href} aria-label={label}>
             {cover ?
             <img src={cover} srcset={app.id === "dock-drop" ? undefined
@@ -142,6 +152,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
               <h2><a href={href}>{app.name}</a></h2>
               <button type="button" hidden class="secondary star-app" data-star={app.id} aria-label={'Star '+app.name} aria-pressed="false"><Star size={19} aria-hidden="true"/></button>
             </div>
+            {tools.map(tool => <a hidden class="button task-match" href={tool.href} data-task-match={tool.terms}>{tool.title} <ChevronRight size={16} aria-hidden="true" /></a>)}
             <p>{isStudio ? 'Create stills, edit clips and mix sound in your own project.' : app.description}</p>
             {(details || app.id === "dock-drop") && <DeviceSupport support={support} compact />}
             <div class="entry-actions">
@@ -275,7 +286,10 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   search.addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.isComposing || !search.value.trim()) return;
     const visible = entries.filter(entry => !entry.hidden);
-    if (visible.length === 1) visible[0].querySelector<HTMLAnchorElement>('h2 a')?.click();
+    if (visible.length !== 1) return;
+    const matches = visible[0].querySelectorAll<HTMLAnchorElement>('[data-task-match]:not([hidden])');
+    if (matches.length > 1) matches[0].focus();
+    else (matches[0] ?? visible[0].querySelector<HTMLAnchorElement>('h2 a'))?.click();
   });
   function filter() {
     const totals = new Map<string, number>();
@@ -290,6 +304,13 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
       if (candidate) for (const id of devices) totals.set(id, (totals.get(id) ?? 0) + 1);
       const matches = candidate && (!device.value || devices.includes(device.value));
       entry.hidden = !matches;
+      for (const link of entry.querySelectorAll<HTMLAnchorElement>('[data-task-match]')) {
+        link.hidden = !matches || query.length < 3 || !terms.length ||
+          !terms.every(term => link.dataset.taskMatch!.split(' ').includes(term));
+        // A promoted tool replaces its ordinary link while the search is active.
+        const original = entry.querySelector<HTMLAnchorElement>(`.entry-actions a[href="${link.href}"]`);
+        if (original) original.hidden = !link.hidden;
+      }
       if (matches) count++;
     }
     for (const key of keys) {
@@ -387,6 +408,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   #composer-widgets .app-symbol { background:#43e1ba; }
   .entry-cover:hover :is(img,.app-symbol) { outline:3px solid var(--color-action);outline-offset:3px; }
   .entry-details>summary { color:var(--color-muted); }
+  .task-match { min-height:44px; margin:.6rem .4rem 0 0; }
   .entry-actions { margin-top:.8rem; }
   .entry-title { display:flex; gap:.8rem; align-items:center; }
   .entry-title img { width:3.25rem; height:3.25rem; object-fit:contain; border-radius:.4rem; }
