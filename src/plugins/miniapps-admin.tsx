@@ -278,6 +278,7 @@ function AppPage() {
                 <p className="ca-muted">Unsaved app settings</p>
               )}
               <Settings
+                extended={selected==="showcase"&&site==="operator"}
                 key={site + selected}
                 saved={snapshot.config}
                 app={selected}

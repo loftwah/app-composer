@@ -1,5 +1,6 @@
 ---
 import { ChevronDown, ChevronRight, Copy, Download, FilePlusCorner, Plus, Replace, Save, X } from '@lucide/astro';
+import InitIdentity from "../plugins/profile-identity-tools";
 import InitDestinations from "../components/InitDestinations.astro";
 import WorkspaceSources from "../components/WorkspaceSources.astro";
 import ProjectDirection from '../components/ProjectDirection.astro';
@@ -179,6 +180,7 @@ const deviceExamples = [
   <button id="copy" type="button" disabled><Copy size={16} aria-hidden="true" /> Copy agent handoff</button>
   <button id="download" type="button" class="secondary" disabled><Download size={16} aria-hidden="true" /> Download spec</button>
 </div>
+<section id="init-identity" hidden><InitIdentity client:visible /></section>
 <section id="pocket-page" hidden>
   <h2>Keep a page you can open offline</h2>
   <p class="small">Anyone with the HTML file can read the title, introduction and any card links. Links need internet access. Import the HTML file here to edit the page again. A page without links opens as a greeting. Your project settings stay out of the visitor page.</p>
