@@ -439,7 +439,7 @@ test("a static plan preserves path-only moves and reproduces the independent Wee
     rules = staticRules(p);
   assert.equal(
     rules,
-    "/weekender-demo/guide/ /weekender-demo/weekend-guide/?via=archive 301\n/weekender-demo/policy/ /weekender-demo/about/editorial-policy/?via=archive 308\n",
+    "/weekender-demo/guide/ https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/weekend-guide/?via=archive 301\n/weekender-demo/policy/ https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/about/editorial-policy/?via=archive 308\n",
   );
   assert.throws(() => bulk(p));
   assert.throws(() => staticRules(example()));
@@ -465,6 +465,8 @@ test("a static plan preserves path-only moves and reproduces the independent Wee
   assert.equal(verifyExport(text, report(rules), rules).moves, 2);
   for (const changed of [
     rules.replace("301", "302"),
+    rules.replace("https:", "http:"),
+    rules.replace(p.newSite, ""),
     rules.replace("archive", "leak"),
     rules.trim(),
     rules + rules,
@@ -500,20 +502,29 @@ test("Workers rejects unsafe or ambiguous forwarding and distinguishes status de
     p.rows[0].current.status = status;
     assert.equal(parseStaticRules(staticRules(p))[0].status, status);
   }
-  assert.equal(parseStaticRules("/old /new?via=archive")[0].status, "302");
+  assert.equal(
+    parseStaticRules("/old https://site.example/new?via=archive")[0].status,
+    "302",
+  );
   assert.throws(() =>
     parseStaticRules(
-      "/old /new?via=archive 301\n/old /other?via=archive 302\n",
+      "/old https://site.example/new?via=archive 301\n/old https://site.example/other?via=archive 302\n",
     ),
   );
-  const limit = "/a /new?via=archive 301";
+  for (const invalid of [
+    "/old /new?via=archive",
+    "/old http://site.example/new?via=archive",
+    "/a https://site.example/new?via=archive\n/b https://other.example/new?via=archive",
+  ])
+    assert.throws(() => parseStaticRules(invalid));
+  const limit = "/a https://site.example/new?via=archive 301";
   const sized = (n) => limit.replace("/a", "/a" + "b".repeat(n - limit.length));
   assert.equal(parseStaticRules(sized(1000)).length, 1);
   assert.throws(() => parseStaticRules(sized(1001)));
   const list = (n) =>
     Array.from(
       { length: n },
-      (_, i) => "/a" + i + " /new?via=archive 301",
+      (_, i) => "/a" + i + " https://site.example/new?via=archive 301",
     ).join("\n");
   assert.equal(parseStaticRules(list(2000)).length, 2000);
   assert.throws(() => parseStaticRules(list(2001)));
