@@ -1,0 +1,71 @@
+{
+  "freeze": {
+    "source": "a6e42086d136dc49f6c4323b642c105ca2c799f3188dbb8cb286549e84e0a66e",
+    "baseline": {
+      "case1": [
+        "inspect",
+        "assertion"
+      ],
+      "case2": [
+        "inspect",
+        "generic"
+      ]
+    },
+    "requests": [
+      "b07725d1fc934e75c75c367f215a7f800bc07bef589c9c896e9e49fbad226fa3",
+      "48bb78b676f88acd9966d74945d8b071341e1348a7041927f00a9737603facb6"
+    ]
+  },
+  "runs": [
+    {
+      "order": "original",
+      "startedAt": "2026-12-28T03:49:13.739Z",
+      "elapsedMs": 317,
+      "inputTokens": 638,
+      "outputTokens": 0,
+      "answers": {
+        "case1-route": {
+          "choice": "inspect",
+          "confidence": 0.6121
+        },
+        "case1-evidence": {
+          "choice": "generic",
+          "confidence": 0.4398
+        },
+        "case2-route": {
+          "choice": "inspect",
+          "confidence": 0.8092
+        },
+        "case2-evidence": {
+          "choice": "generic",
+          "confidence": 0.9283
+        }
+      }
+    },
+    {
+      "order": "reverse",
+      "startedAt": "2026-12-28T03:49:14.544Z",
+      "elapsedMs": 262,
+      "inputTokens": 638,
+      "outputTokens": 0,
+      "answers": {
+        "case2-route": {
+          "choice": "inspect",
+          "confidence": 0.2425
+        },
+        "case2-evidence": {
+          "choice": "generic",
+          "confidence": 0.9253
+        },
+        "case1-route": {
+          "choice": "inspect",
+          "confidence": 0.7642
+        },
+        "case1-evidence": {
+          "choice": "generic",
+          "confidence": 0.0155
+        }
+      }
+    }
+  ]
+}

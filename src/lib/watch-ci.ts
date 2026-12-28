@@ -23,11 +23,12 @@ const jobSchema = targetSchema.omit({ workspace: true }).extend({
   run: number,
   attempt: number,
   step: number.optional(),
+  jobId: number.optional(),
   status: z.enum(["pending", "pass", "fail"]),
   successorOf: sha.optional(),
 });
 const unavailable = z.object({
-  status: z.enum(["429", "denied", "missing", "unavailable"]),
+  status: z.enum(["429", "denied", "missing", "unavailable", "incomplete"]),
   retryAt: number.optional(),
 });
 export type WatchTarget = z.infer<typeof targetSchema>;
@@ -38,6 +39,7 @@ export interface WatchRequest {
   run: number;
   attempt: number;
   step: number;
+  jobId?: number;
   lastGood: string | null;
   excerpt: string;
   prompt: string;
@@ -50,6 +52,7 @@ export interface WatchState {
   lastRead: number | null;
   retryAt: number;
   leaseUntil: number;
+  nextDue?: number;
   latest: WatchJob | null;
   incident: string | null;
   result:
@@ -70,6 +73,7 @@ export interface WatchState {
     | "unavailable"
     | "mismatch"
     | "unverified"
+    | "incomplete"
     | "excerpt"
     | null;
 }
@@ -90,7 +94,7 @@ export interface WatchPorts {
   ): Promise<"accepted" | "rejected">;
 }
 export interface WatchReceipt {
-  result: WatchState["result"] | "paused" | "busy" | "backoff";
+  result: WatchState["result"] | "paused" | "busy" | "backoff" | "early";
   state: WatchState;
   request?: WatchRequest;
 }
@@ -131,6 +135,7 @@ export async function pauseWatchCi(
     const next = {
       ...state,
       paused,
+      result: paused ? state.result : ("ready" as const),
       leaseUntil: 0,
       revision: state.revision + 1,
     };
@@ -140,13 +145,16 @@ export async function pauseWatchCi(
 }
 
 const maxBytes = 8192;
-function selectAssertion(raw: string) {
+export function selectAssertion(raw: string) {
   const pattern =
     /^(?:\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z )?(FAIL Fern: [0-9]{1,3} \(expected [23]\) · Moss: [0-9]{1,3} \(expected 1\))$/;
   for (const line of raw.split(/\r?\n/)) {
     const match = pattern.exec(line);
     if (match) return match[1];
   }
+  if (raw.includes("AssertionError")) return "AssertionError in the job log.";
+  if (raw.includes("Diff in ")) return "Diff in the job log.";
+  if (raw.includes("##[error]")) return "##[error] annotation in the job log.";
   return "No recognised assertion in the available log.";
 }
 
@@ -155,6 +163,7 @@ export async function pollWatchCi(
   store: WatchStore,
   ports: WatchPorts,
   nowMs = Date.now(),
+  scheduled = false,
 ): Promise<WatchReceipt> {
   const target = targetSchema.parse(input);
   const key = watchCiKey(target);
@@ -162,6 +171,8 @@ export async function pollWatchCi(
   if (previous.paused) return { result: "paused", state: previous };
   if (previous.retryAt > nowMs) return { result: "backoff", state: previous };
   if (previous.leaseUntil > nowMs) return { result: "busy", state: previous };
+  if (scheduled && (previous.nextDue ?? 0) > nowMs)
+    return { result: "early", state: previous };
   const claim = {
     ...previous,
     revision: previous.revision + 1,
@@ -184,6 +195,7 @@ export async function pollWatchCi(
       retryAt: 0,
       ...update,
       result,
+      nextDue: nowMs + 300_000,
       leaseUntil: 0,
       revision: claim.revision + 1,
     };
@@ -286,6 +298,7 @@ export async function pollWatchCi(
       workflow,
       name,
       step: job.step,
+      jobId: job.jobId,
       sha: job.sha,
       run: job.run,
       attempt: job.attempt,
@@ -299,6 +312,7 @@ export async function pollWatchCi(
     run: job.run,
     attempt: job.attempt,
     step: job.step,
+    jobId: job.jobId,
     lastGood: previous.lastGood,
     excerpt,
     prompt,
@@ -313,4 +327,29 @@ export async function pollWatchCi(
   if (delivered !== "accepted")
     return finish("rejected", { ...failure, incident: null }, request);
   return finish("investigate", { ...failure, incident }, request);
+}
+
+export function selection(args: string[]) {
+  const [repository, ref, workflow, name] = z
+    .tuple([
+      z
+        .string()
+        .max(160)
+        .regex(/^[a-zA-Z0-9][\w-]*\/[\w-][\w.-]*$/),
+      z
+        .string()
+        .max(160)
+        .regex(/^[\w-][\w./-]*$/)
+        .refine((x) => !x.includes("..") && !x.includes("//")),
+      z
+        .string()
+        .max(160)
+        .regex(/^[\w-][\w.-]*\.ya?ml$/),
+      z
+        .string()
+        .max(160)
+        .regex(/^[\w][\w .,/()+:-]*$/),
+    ])
+    .parse(args);
+  return { workspace: "local", repository, ref, workflow, name };
 }

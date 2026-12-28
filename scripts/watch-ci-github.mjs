@@ -15,9 +15,8 @@ export async function readGitHub(target, previous, get, selection = {}) {
     head_sha: head,
     per_page: "1",
   });
-  const runs = await get(
-    base + "/actions/workflows/" + workflow + "/runs?" + query,
-  );
+  const runsUrl = base + "/actions/workflows/" + workflow + "/runs?" + query;
+  const runs = await get(runsUrl);
   const run = runs.workflow_runs[0];
   if (
     !run ||
@@ -59,6 +58,7 @@ export async function readGitHub(target, previous, get, selection = {}) {
     attempt: run.run_attempt,
     status: "pending",
   };
+  if (Number.isSafeInteger(job.id) && job.id > 0) row.jobId = job.id;
   if (job.status === "completed" && run.status === "completed") {
     if (job.conclusion === "success") {
       row.status = "pass";
@@ -78,10 +78,34 @@ export async function readGitHub(target, previous, get, selection = {}) {
       row.status = "fail";
       row.step = step.number;
       if (!Number.isSafeInteger(job.id) || job.id < 1) return missing;
-      selection.jobId = job.id;
     } else return missing;
   }
-  if ((await branch()) !== head) return missing;
+  // Re-check the latest attempt before clearing a hold. The branch SHA
+  // stays the same when a rerun supersedes the job we just read.
+  if (row.successorOf) {
+    const latest = (await get(runsUrl)).workflow_runs?.[0];
+    if (
+      !latest ||
+      latest.id !== run.id ||
+      latest.run_attempt !== run.run_attempt ||
+      latest.status !== "completed" ||
+      latest.conclusion !== run.conclusion ||
+      latest.head_sha !== head ||
+      latest.event !== run.event ||
+      latest.path !== run.path ||
+      latest.head_branch !== ref ||
+      latest.head_repository?.full_name !== repository
+    ) {
+      selection.runChanged = true;
+      return missing;
+    }
+  }
+  const lastHead = await branch();
+  if (lastHead !== head) {
+    selection.headChanged = true;
+    return missing;
+  }
+  if (row.status === "fail") selection.jobId = job.id;
   return row;
 }
 
@@ -104,6 +128,7 @@ export async function observe(
           headers: {
             Accept: "application/vnd.github+json",
             "User-Agent": "Composer-CI-reader",
+            "Cache-Control": "no-cache",
           },
         });
         const wait = Number(response.headers.get("retry-after"));
