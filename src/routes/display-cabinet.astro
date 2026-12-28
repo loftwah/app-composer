@@ -30,7 +30,26 @@ else if(query.has("exhibit")&&(!selected||query.getAll("exhibit").length!==1))As
 <div class="cabinet" data-cabinet>
 <nav aria-label="Cabinet navigation"><a href="/">← Back to Composer</a>{Astro.locals.user?.role===50&&<a href={manager}>Manage exhibits</a>}</nav>
 <div class="heading"><h1>{cabinet.name}</h1>
-{list.length>0&&<a class="switch" href={gallery?(selected?path+"?exhibit="+selected.source:path):path+"?view=gallery"+(selected?"&exhibit="+selected.source:"")}>{gallery?"View room":"Gallery view"}</a>}</div>
+<div class="view-tools">
+<button type="button" data-open-viewer hidden aria-haspopup="dialog">Lightbox</button>
+{list.length>0&&<a class="switch" href={gallery?(selected?path+"?exhibit="+selected.source:path):path+"?view=gallery"+(selected?"&exhibit="+selected.source:"")}>{gallery?"View room":"Gallery view"}</a>}</div></div>
+<dialog class="lightbox" aria-label="Exhibit lightbox">
+  <div class="lightbox-tools">
+    <output aria-live="polite"></output>
+    <button type="button" data-light-zoom aria-pressed="false">2×</button>
+    <button type="button" data-light-close autofocus>Close</button>
+  </div>
+  <div class="lightbox-frame" tabindex="0" role="group" aria-label="Exhibit image"></div>
+  <div class="lightbox-tools">
+    <button type="button" data-light-prev aria-label="Previous exhibit">←</button>
+    <input type="range" min="1" step="1" aria-label="Choose an exhibit" />
+    <button type="button" data-light-next aria-label="Next exhibit">→</button>
+  </div>
+  <div class="lightbox-label">
+    <p></p>
+    <a>Open exhibit</a>
+  </div>
+</dialog>
 {!result?<p role="status">The collection is unavailable. <a href={path}>Try again</a>.</p>:<>
 {result.delayed&&<p role="status">We couldn’t check the Studio films. <a href={path}>Try again</a>.</p>}
 <div id="exhibit" tabindex="-1" role="group" aria-label={selected?.title??"Overview"}>
@@ -79,6 +98,68 @@ else if(query.has("exhibit")&&(!selected||query.getAll("exhibit").length!==1))As
 </div>
 </Base>
 <script>
+// Build directly from the current public selection. No catalogue fetch,
+// saved identifiers or separate publication rules for the lightbox.
+const works = Array.from(document.querySelectorAll<HTMLAnchorElement>("#gallery a[data-work]"));
+const viewer = document.querySelector<HTMLDialogElement>(".lightbox")!;
+if (works.length && typeof viewer.showModal === "function") {
+  const open = document.querySelector<HTMLButtonElement>("[data-open-viewer]")!;
+  const slider = viewer.querySelector("input")!;
+  const frame = viewer.querySelector<HTMLElement>(".lightbox-frame")!;
+  const zoom = viewer.querySelector<HTMLButtonElement>("[data-light-zoom]")!;
+  const centre = () => {
+    frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
+    frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2;
+  };
+  zoom.onclick = () => {
+    const large = frame.classList.toggle("magnified");
+    zoom.setAttribute("aria-pressed", String(large));
+    centre();
+    if (large) frame.focus({preventScroll:true});
+  };
+  const counter = viewer.querySelector("output")!;
+  const caption = viewer.querySelector("p")!;
+  const detail = viewer.querySelector("a")!;
+  const prev = viewer.querySelector<HTMLButtonElement>("[data-light-prev]")!;
+  const next = viewer.querySelector<HTMLButtonElement>("[data-light-next]")!;
+  let current = Math.max(0, works.findIndex(work => work.hasAttribute("aria-current")));
+  const show = (position: number) => {
+    current = (position + works.length) % works.length;
+    const work = works[current];
+    const title = work.querySelector("strong")!.textContent!;
+    const photo = work.querySelector("img")!.cloneNode() as HTMLImageElement;
+    photo.loading = "eager";
+    frame.replaceChildren(photo);
+    centre();
+    slider.value = String(current + 1);
+    counter.textContent = (current + 1) + " / " + works.length + "   " + title;
+    slider.setAttribute("aria-valuetext", counter.textContent);
+    caption.textContent = work.nextElementSibling?.textContent ?? "";
+    detail.href = work.href;
+  };
+  slider.max = String(works.length);
+  slider.parentElement!.hidden = works.length === 1;
+  open.hidden = false;
+  open.onclick = () => {
+    show(current);
+    viewer.showModal();
+    centre();
+  };
+  viewer.onclose = () => open.focus({preventScroll:true});
+  viewer.querySelector<HTMLButtonElement>("[data-light-close]")!.onclick = () => viewer.close();
+  prev.onclick = () => show(current - 1);
+  next.onclick = () => show(current + 1);
+  slider.oninput = () => show(Number(slider.value) - 1);
+  viewer.addEventListener("keydown", event => {
+    if ((event.target === frame && frame.classList.contains("magnified")) || event.target === slider || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const position = event.key === "ArrowLeft" ? current - 1
+      : event.key === "ArrowRight" ? current + 1
+      : event.key === "Home" ? 0 : event.key === "End" ? works.length - 1 : null;
+    if (position === null) return;
+    event.preventDefault();
+    show(position);
+  });
+}
 const picker=document.querySelector<HTMLElement>(".exhibit-picker");
 if(picker){
  const select=picker.querySelector("select")!;
@@ -125,6 +206,37 @@ window.addEventListener("pageshow",e=>{
 });
 </script>
 <style>
+.view-tools{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.cabinet [data-open-viewer][hidden],.lightbox [hidden]{display:none}
+html:has(.lightbox[open]){overflow:hidden}
+.cabinet .lightbox[open]{
+ display:grid;grid-template-rows:auto minmax(10rem,1fr) auto auto;
+ background:#081d20;color:white;max-width:none;max-height:none;
+ width:100%;height:100dvh;margin:0;padding:clamp(.75rem,2vw,1.75rem);
+ border:none;border-radius:0;gap:.6rem;overflow:auto;
+}
+.lightbox::backdrop{background:#081d20}
+.lightbox-tools,.lightbox-label{display:flex;gap:.75rem;align-items:center;justify-content:space-between;width:min(100%,64rem);margin:auto;min-width:0}
+.lightbox-tools output{white-space:pre-wrap;font-weight:700;font-variant-numeric:tabular-nums}
+.lightbox-tools input[type=range]{accent-color:#ffce73;min-width:0;flex:1;padding:0;cursor:ew-resize}
+.cabinet .lightbox button{min-width:48px;background:#174448;color:white;border:1px solid #6ca4a3;flex:none}
+.cabinet .lightbox button:is(:hover,:active){background:#ffce73;color:#081d20}
+.lightbox :focus-visible{outline:3px solid #ffce73;outline-offset:2px}
+.lightbox-frame{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
+.cabinet .lightbox .lightbox-frame.magnified img{width:200%;height:200%;max-width:none}
+.lightbox-tools output{margin-inline-end:auto}
+.cabinet .lightbox [aria-pressed=true]{background:#ffce73;color:#081d20}
+@media(min-width:680px) and (max-height:510px){
+ .cabinet .lightbox[open]{grid-template-columns:minmax(0,1fr) minmax(15rem,32%);grid-template-rows:auto 1fr auto}
+ .lightbox-frame{grid-area:1/1/4/2}
+ .lightbox-tools:first-child{flex-wrap:wrap}
+ .lightbox-tools:first-child output{flex-basis:100%}
+ .lightbox-label{grid-area:2/2}
+}
+.cabinet .lightbox-frame img{height:100%;max-height:none;object-fit:contain;background:none}
+.lightbox-label{flex-wrap:wrap;gap:.25rem}
+.lightbox-label p{margin:0;max-width:65ch;color:#deebea}
+.lightbox-label a{color:#ffce73;display:flex;align-items:center;min-height:44px;font-weight:700}
 .heading{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between}
 .switch{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
 #exhibit{scroll-margin-top:5rem}

@@ -72,6 +72,17 @@ for (const [engine, width] of [
         await p.locator("#gallery").waitFor();
         assert.equal((await p.locator("a[data-work]").count()) >= 4, true);
         assert.equal(await p.getByText("Manage exhibits").count(), 0);
+        const lightbox = p.locator("[data-open-viewer]");
+        await lightbox.press("Enter");
+        await p.keyboard.press("End");
+        const last = await p.locator("a[data-work]").last().getAttribute("href");
+        assert.equal(await p.locator(".lightbox-label a").evaluate(a => a.pathname + a.search + a.hash), last);
+        await p.locator("[data-light-zoom]").click();
+        assert(await p.locator(".lightbox-frame").evaluate(el => el.scrollWidth > el.clientWidth && el.scrollLeft > 0));
+        await p.locator("[data-light-next]").click();
+        assert.equal(await p.locator(".lightbox input").inputValue(), "1");
+        await p.keyboard.press("Escape");
+        await p.waitForFunction(() => document.activeElement?.hasAttribute("data-open-viewer"));
         const link = p.locator("a[data-work]").first();
         const id = await link.getAttribute("data-work");
         await link.press("Enter");
@@ -94,6 +105,9 @@ for (const [engine, width] of [
           .click();
         await p.waitForURL("**?q=Essendon*");
         assert.equal(await p.locator("a[data-work]").count(), 1);
+        await lightbox.click();
+        assert(await p.locator("[data-light-next]").isHidden());
+        assert.match(await p.locator(".lightbox output").innerText(), /1 \/ 1.*Essendon/);
       }
       await p.close();
     }
