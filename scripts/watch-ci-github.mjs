@@ -1,17 +1,34 @@
-// Public push runs only. Never forward local credentials or follow a log redirect.
+// Public pushes and same-repository PRs. Never forward local credentials or follow a log redirect.
 export async function readGitHub(target, previous, get, selection = {}) {
   const { repository, ref, workflow, name } = target;
   const base = "/repos/" + repository;
   const missing = { status: "missing" };
+  const pull = /^#[1-9][0-9]{0,8}$/.test(ref) ? Number(ref.slice(1)) : null;
+  const event = pull ? "pull_request" : "push";
+  let headBranch = pull ? "" : ref;
   const branch = () =>
-    get(base + "/branches/" + encodeURIComponent(ref)).then(
-      (row) => row.commit.sha,
-    );
+    pull
+      ? get(base + "/pulls/" + pull).then((row) => {
+          if (
+            row.number !== pull ||
+            row.state !== "open" ||
+            row.base?.repo?.full_name !== repository ||
+            row.head?.repo?.full_name !== repository ||
+            !row.head.ref ||
+            (headBranch && headBranch !== row.head.ref)
+          )
+            return null;
+          headBranch = row.head.ref;
+          return row.head.sha;
+        })
+      : get(base + "/branches/" + encodeURIComponent(ref)).then(
+          (row) => row.commit.sha,
+        );
   const head = await branch();
   if (!/^[0-9a-f]{40}$/.test(head)) return missing;
   const query = new URLSearchParams({
-    branch: ref,
-    event: "push",
+    branch: headBranch,
+    event,
     head_sha: head,
     per_page: "1",
   });
@@ -20,9 +37,17 @@ export async function readGitHub(target, previous, get, selection = {}) {
   const run = runs.workflow_runs[0];
   if (
     !run ||
+    (selection.strict &&
+      (run.repository?.full_name !== repository ||
+        run.repository.private !== false ||
+        run.repository.fork !== false)) ||
     run.head_sha !== head ||
-    run.head_branch !== ref ||
-    run.event !== "push" ||
+    run.head_branch !== headBranch ||
+    run.event !== event ||
+    (pull &&
+      !run.pull_requests?.some(
+        (pr) => pr.number === pull && pr.head?.sha === head,
+      )) ||
     run.path !== ".github/workflows/" + workflow ||
     run.head_repository?.full_name !== repository ||
     !Number.isSafeInteger(run.id) ||
@@ -82,7 +107,7 @@ export async function readGitHub(target, previous, get, selection = {}) {
   }
   // Re-check the latest attempt before clearing a hold. The branch SHA
   // stays the same when a rerun supersedes the job we just read.
-  if (row.successorOf) {
+  if (row.successorOf || (selection.strict && row.status !== "pending")) {
     const latest = (await get(runsUrl)).workflow_runs?.[0];
     if (
       !latest ||
@@ -93,7 +118,11 @@ export async function readGitHub(target, previous, get, selection = {}) {
       latest.head_sha !== head ||
       latest.event !== run.event ||
       latest.path !== run.path ||
-      latest.head_branch !== ref ||
+      latest.head_branch !== headBranch ||
+      (pull &&
+        !latest.pull_requests?.some(
+          (pr) => pr.number === pull && pr.head?.sha === head,
+        )) ||
       latest.head_repository?.full_name !== repository
     ) {
       selection.runChanged = true;
@@ -122,7 +151,7 @@ export async function observe(
       metrics.calls++;
       const response = await transport("https://api.github.com" + path, {
         signal: AbortSignal.timeout(7000),
-        redirect: "error",
+        redirect: selection.strict ? "manual" : "error",
         headers: {
           Accept: "application/vnd.github+json",
           "User-Agent": "Composer-CI-reader",
@@ -135,13 +164,17 @@ export async function observe(
         (response.status === 403 &&
           (wait || response.headers.get("x-ratelimit-remaining") === "0"))
       ) {
-        const reset = Number(response.headers.get("x-ratelimit-reset"));
+        await response.body?.cancel?.();
+        const reset = Number(response.headers.get("x-ratelimit-reset")) || 0;
         throw {
           status: "429",
           retryAt: Math.max(Date.now() + 1000 * (wait || 60), reset * 1000),
         };
       }
-      if (!response.ok) throw { status: "denied" };
+      if (!response.ok) {
+        await response.body?.cancel?.();
+        throw { status: "denied" };
+      }
       let size = 0;
       const parts = [];
       for await (const chunk of response.body) {

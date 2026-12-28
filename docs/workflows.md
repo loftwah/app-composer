@@ -1,6 +1,7 @@
 # Native workflows
 
-The EmDash **Workflows** page offers two small recipes on the existing Composer
+[Watch CI](#check-a-public-github-job-from-workflows) checks a public job for its workspace owner.
+The EmDash **Workflows** page also offers two small recipes on the existing Composer
 workspace, stack and platform-request machinery:
 
 | When                               | Condition                                         | Result                                                                         |
@@ -269,13 +270,45 @@ existing Worker and bundled font. These operations use no model calls or
 email service. Hosting and request limits still apply. An organiser click
 does not establish that someone applied.
 
+## Check a public GitHub job from Workflows
+
+Open [Watch CI](https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/workflows#watch-ci) as the owner of an independent creator workspace. Replace the Rustlings example with a public GitHub repository, a branch or open pull request such as `#42`, the workflow filename and the exact required job name. Use push runs on a branch or pull request runs from the same repository. Forks and ambiguous job names are unsupported.
+
+1. Save with automatic checks off. Select **Check once now**. Check the revision, attempt and job link. An unavailable check leaves the previous confirmation in place.
+2. Choose **Check every five minutes** only if you want unattended public reads. Composer uses the existing minute timer to pick up at most two due watches per tick. Missed checks are skipped. Your computer can be off. The shared anonymous GitHub allowance can interrupt checks. A normal completed pass takes five reads, recovery adds an ancestry check and a new failure may need a log read. Rate limits delay the next attempt. The last confirmation goes stale after ten minutes.
+3. Use **Refresh watch** to see the latest receipt. A failure stays open until a passing descendant is confirmed. An investigation offers a hypothesis, an independent test and a handoff to review. No agent runs automatically. Administrators can open a blank Decision without sending any workspace data. Marking the evidence reviewed cannot release a hold.
+4. **Pause checks** stops future automatic reads. A request already sent can finish, but a superseded result cannot overwrite the pause. Export before removing or replacing a watch. Each owner has one slot per workspace with 24 recent checks and eight cases. Removal clears the evidence and preserves the revision and any retry delay.
+
+Composer never forwards credentials or follows job-log redirects. If the public job failed but GitHub denied a log, use the two commands shown in Workflows with an authorised local GitHub CLI login. Review the resulting investigation file within five minutes of the job observation. Only a recognised marker and the exact job identity can be submitted. The marker is owner-reported and cannot independently establish the cause. A changed job or stale observation needs a fresh check. Keep exported reports private.
+
+### Owner session API
+
+Use the existing EmDash owner session. GET `/_emdash/api/plugins/composer-stacks/workflowsRead?action=watch-ci&workspace=WORKSPACE` returns the private watch. POST JSON to `/_emdash/api/plugins/composer-stacks/workflowsWrite` with the same origin and `X-EmDash-Request: 1`. Use the returned workspace, actor, membership and revision. An example body follows.
+
+```json
+{
+  "action": "watch-ci",
+  "operation": "configure",
+  "workspace": "WORKSPACE",
+  "actor": "ACTOR",
+  "membership": "MEMBERSHIP",
+  "expected": 0,
+  "confirm": true,
+  "target": {"repository":"rust-lang/rustlings","ref":"main","workflow":"rust.yml","name":"fmt"}
+}
+```
+
+Omit target for `run`, `start`, `pause`, `review`, `remove` and `evidence`. Only the last takes an evidence object with `sha`, `run`, `attempt`, `jobId`, `step` and `excerpt`. Re-read before retrying an interrupted write. Check the returned workspace and revision, then the history and cases. There is no bearer grant. The separate local MCP tool below keeps its own state.
+
+The isolated EmDash replay verified [Rustlings fmt](https://github.com/rust-lang/rustlings/actions/runs/52021215612/job/160845788175) in Chromium and WebKit. Each check used five metadata reads, no logs and no model. A separate run called the scheduled handler with the public source and an isolated SQLite store, advancing the clock five minutes. The owner and scheduled checks took 313 ms and 203 ms. A paused tick added no reads. These measurements exclude hosted scheduler timing and cost. The deterministic [workflow tests](../tests/watch-ci-workflow.test.mjs) cover denial, competing checks, a changed attempt, stale recovery, local evidence and lost authority. No production watch was enabled.
+
 ## Check a public GitHub job from this computer
 
 [Try two recorded incidents and prepare a local command](https://composer.loftwah.com/benchmarks/watch-ci).
 The replay uses public job histories. The branch and job you type into the
 command builder stay in your browser. The page cannot read your local inbox.
 
-Choose one public repository, branch, workflow filename and required job.
+Choose one public repository, branch or same-repository PR number, workflow filename and required job. Quote a PR such as `"#42"` in the shell.
 Use the spelling on GitHub. The following example checks the formatting job
 in Rustlings. Run it in a prepared Composer checkout with Node 26.
 

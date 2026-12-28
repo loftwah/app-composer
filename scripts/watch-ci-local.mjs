@@ -1,3 +1,4 @@
+import { triage } from "../src/lib/watch-ci.ts";
 import { DatabaseSync } from "node:sqlite";
 import { execFile, spawn, spawnSync } from "node:child_process";
 
@@ -320,28 +321,3 @@ export function openWatch(
 }
 
 // Hints are local checks for an investigator, never instructions copied from a log.
-function triage(excerpt) {
-  if (
-    /^FAIL Fern: [23] \(expected [23]\) · Moss: 0 \(expected 1\)$/.test(excerpt)
-  ) {
-    return {
-      hypothesis:
-        "Moss lost a click. Check whether Fern and Moss share an event ID and whether the counter ignores the workspace.",
-      verify:
-        "Replay the same event ID twice for Fern and once for Moss in both workspace orders. Expect one click each. Try a second Fern event to check that distinct clicks still count.",
-    };
-  }
-  if (excerpt === "AssertionError in the job log.")
-    return {
-      hypothesis:
-        "An assertion appears in the job log. Its connection to the failed step is unverified.",
-      verify:
-        "Compare the failed step with the same step on the last passing revision using the same dependencies. Check actual and expected values before proposing a change.",
-    };
-  return {
-    hypothesis:
-      "The failed step needs inspection. The log markers alone cannot identify a cause.",
-    verify:
-      "Reproduce the selected step at the failed revision and a known passing revision. Check the first difference before proposing a change.",
-  };
-}
