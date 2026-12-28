@@ -25,8 +25,10 @@ export const GET: APIRoute = ({ url }) => {
     const url = publicPageCanonical(opportunityPath(item.id)).href;
     const date = melbournePublication(item.updatedOn);
     const status = statuses[opportunityStatus(item, now)];
+    const edition = item.editions?.at(-1);
+    const history = edition ? ` Directory edition ${edition.revision.slice(0,8)} · ${url}#history` : '';
     const checked = `Source checked ${item.verifiedOn}${staleOpportunity(item, now) ? ' · Needs recheck' : ''}`;
-    return `<item><title>${xml(item.title)}</title><link>${xml(url)}</link><guid>${xml(url)}</guid><pubDate>${date}</pubDate><description>${xml(`${status} · ${item.location}. ${item.summary} ${item.change ? item.change + ' ' : ''}${checked}. ${item.source}`)}</description></item>`;
+    return `<item><title>${xml(item.title)}</title><link>${xml(url)}</link><guid>${xml(url)}</guid><pubDate>${date}</pubDate><description>${xml(`${status} · ${item.location}. ${item.summary} ${item.change ? item.change + ' ' : ''}${checked}. ${item.source}${history}`)}</description></item>`;
   }).join('\n');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${xml(title)}</title><link>${xml(home.href)}</link><description>Verified opportunities and status changes.</description>${items}</channel></rss>\n`, {
     headers: { 'X-Calendar-Engine': calendarEngine, 'Content-Type': 'application/rss+xml; charset=utf-8' },

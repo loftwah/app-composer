@@ -67,6 +67,7 @@ const item = z
     timeZone: text,
     firstListedOn: text,
     change: text.nullable(),
+    editions: z.array(z.object({date:z.iso.date(),note:text,revision:z.string().regex(/^[a-f0-9]{40}$/)})).max(50).optional(),
     draft: z.object({
       format: z.literal("composer.opportunity-draft/1"),
       listing: id,

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { SourceChecks } from "./opportunity-checks";
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
 import {
   availableField,
@@ -147,6 +148,18 @@ export function OpportunityReview({
         Compare one field with the organiser’s latest terms. Save a private
         question for review.
       </p>
+      {data && !preview && <SourceChecks choose={prior ? undefined : (id)=>{
+        if (id===listing) return;
+        if ((proposed || evidence || observedOn) && !confirm("Clear this proposal and switch listings?")) return;
+        setListing(id);
+        setField("summary");
+        setProposed("");
+        setEvidence("");
+        setDate("");
+        setConfidence("uncertain");
+        setMessage("");
+        setDirty(false);
+      }} />}
       {!data && !message && <p role="status">Checking the directory…</p>}
       {data && (
         <form

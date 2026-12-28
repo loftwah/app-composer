@@ -195,6 +195,18 @@ to a day or later if the publisher requests a longer delay. Omit
 `--remember` for the original one-off check without local state. Neither
 mode schedules another run, calls a model or publishes a change.
 
+### Check two official pages in Decisions
+
+Open [Review an opportunity](https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review?view=new&opportunity=new) and expand **Official source checks**. Refresh receipts reads private records only. Check now makes one request for crawler rules and, if they match the reviewed version, one for the listing. Open the official page to check the actual wording. Review listing selects the entry for the private correction form. Nothing queues automatically.
+
+The shared checks start paused. A signed-in administrator can opt in per page, cancel the prompt or pause at any time. Pause prevents future claims. An in-flight check can still finish. The existing production schedule considers due pages hourly. The next check is eligible 24 hours after success. Failed reads wait six hours, then twelve, then 24. A longer publisher delay wins. A one-minute lease protects overlapping reads. If interrupted, the source waits at least six hours before retry. Removing the scheduling administrator’s role or changing the reviewed policy blocks automatic reads. Pause and review before enabling again.
+
+The two reviewed pages have different notices. Read [Innovation Victoria’s disclaimer](https://www.innovationvictoria.com/disclaimer) and [business.gov.au copyright](https://business.gov.au/legal-notices/copyright). This is an internal phrase comparison. No page body is stored or republished. The registry stops on 28 January 2027 UTC. Before extending it, review terms, crawler rules, exact HTTPS paths and the checked phrases in the catalogue. Changed crawler rules stop the page request. Redirects, unexpected content and unrecognised validators cannot refresh evidence. A check allows ten seconds, 16 KiB for crawler rules and 1,000,000 bytes of listing text.
+
+Read the latest seven attempts per page in Decisions or call `composer-decisions__opportunity-checks` with `{}`. Look for missing phrases or an unavailable page. A signal marks a new discrepancy, a change in missing phrases or recovery. A conditional 304 keeps the previous missing phrases. Bytes avoided use the prior response size. After failure the previous successful read remains visible and stale. A successful receipt also goes stale after 48 hours. This clock is independent of the public 30-day editorial check. No model, token, messaging or publishing calls occur.
+
+The original two manual checks against a disposable database returned HTTP 200 on 28 December 2026 UTC. Alice Anderson took 242 ms and 226,087 bytes including crawler rules. Industry Growth took 425 ms and 394,424 bytes. Both matched the reviewed phrases. The reads changed neither public verification date. The daily run, 304, retries, permission changes and altered markers use accelerated offline fixtures in `tests/opportunity-checks.test.mjs`.
+
 ### Review an opportunity in EmDash
 
 Open [Decisions → New decision → Review an opportunity](https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review?view=new&opportunity=new).
@@ -222,6 +234,8 @@ Approval records an editorial decision. It does not publish a listing,
 update the public check date, contact the organiser or start a schedule.
 
 ### Publish a regional correction
+
+A published change can carry dated `editions` in the listing. Use a full public repository revision, its publication day in Melbourne and a short note about what changed. Keep the listing ID, original source date and historical revisions. The [Alice Anderson Fund](https://composer.loftwah.com/opportunities/alice-anderson-fund#history) traces a corrected link and later closure. Industry Growth, Twilio and Cloudflare also link to their dated editions. The changes feed retains one GUID per listing. Public JSON and the read-only MCP client include the same edition notes. Private source receipts never enter the feed.
 
 In your own Composer checkout, choose one reviewed listing. Keep its ID and
 source. Set `change` to the correction a reader needs and `updatedOn` to

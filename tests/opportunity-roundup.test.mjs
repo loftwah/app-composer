@@ -17,7 +17,7 @@ test("Only feed filters enter public captions and image URLs", () => {
     JSON.stringify(edition.card) + edition.path,
     /fictional|private|analytics/,
   );
-  assert.equal(read("").items.length, 2);
+  assert.equal(read("").items.length, 5);
   assert.equal(
     read("region=melbourne", "2027-02-16").card.label,
     "Needs recheck",

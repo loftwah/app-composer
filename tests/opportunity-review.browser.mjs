@@ -64,6 +64,7 @@ for (const [engine, width] of [
     const calls = [],
       errors = [];
     let decision;
+    const monitored={...item,version:0,enabled:false,allowed:true,canCheck:true,terms:"https://example.org/terms",reviewBy:Date.parse("2027-01-28"),state:"unread",stale:true,history:[]};
     p.on("pageerror", (e) => errors.push(String(e)));
     await p.route("**/*", (r) => {
       const req = r.request(),
@@ -105,6 +106,19 @@ for (const [engine, width] of [
               }
             : { decisions: [] },
         );
+      if(u.pathname.endsWith("/opportunity-checks"))return send({items:[monitored]});
+      if(u.pathname.endsWith("/opportunity-control")){
+        const body=req.postDataJSON();
+        assert.equal(req.headers()["x-emdash-request"],"1");
+        assert.equal(body.id,item.id);
+        assert.equal(body.version,monitored.version);
+        monitored.version++;
+        if(body.action==="check"){
+          const at=Date.parse("2026-12-28");
+          Object.assign(monitored,{state:"review",readAt:at,nextAt:at+86400000,hash:"a".repeat(64),stale:false,canCheck:false,history:[{at,mode:"manual",state:"review",change:"first",missing:["Doors at six"],requests:2,bytes:122,elapsedMs:55,robotsStatus:200,status:200}]});
+        }else monitored.enabled=body.action==="enable";
+        return send({items:[monitored]});
+      }
       if (u.pathname.endsWith("/opportunity")) {
         const body = req.postDataJSON();
         assert.equal(req.headers()["x-emdash-request"], "1");
@@ -165,7 +179,21 @@ for (const [engine, width] of [
     try {
       await p.goto(origin + entry + "?view=new");
       await p.getByRole("link", { name: "Review an opportunity" }).click();
-      await p.getByRole("combobox", { name: "Listing" }).selectOption(item.id);
+      await p.getByText("Official source checks",{exact:true}).click();
+      p.once("dialog",dialog=>dialog.dismiss());
+      await click("Enable daily checks");
+      assert.equal(monitored.version,0);
+      p.once("dialog",dialog=>dialog.accept());
+      await click("Enable daily checks");
+      await click("Pause daily checks");
+      await click("Check now");
+      await p.getByText(/Couldn’t find.*Doors at six/).waitFor();
+      assert.equal(monitored.enabled,false);
+      assert.equal(monitored.version,3);
+      await p.getByText("Recent receipts (1)",{exact:true}).click();
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await click("Review listing");
+      assert.equal(await p.getByRole("combobox",{name:"Listing"}).inputValue(),item.id);
       await p.getByLabel("Proposed value").fill(item.fields.summary);
       await p
         .getByLabel("What does the source say?")

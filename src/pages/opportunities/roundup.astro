@@ -24,6 +24,7 @@ Astro.response.headers.set('Cache-Control','no-store');
     <h2><a href={opportunityPath(item.id)+(off?'?analytics=off':'')}>{item.title}</a></h2>
     <p><time datetime={item.updatedOn}>{opportunityDate(item.updatedOn)}</time> · {statuses[opportunityStatus(item,now)]}{staleOpportunity(item,now)&&' · Needs recheck'}</p>
     <p>{item.change}</p>
+    {item.editions && <><a href={opportunityPath(item.id)+(off?'?analytics=off':'')+'#history'}>Listing history</a>{' · '}</>}
     <a href={item.source} rel="noreferrer">Source checked {opportunityDate(item.verifiedOn)}</a>
    </section>
   ))}

@@ -35,6 +35,12 @@ class Fixture:
 
 
 class Opportunities(unittest.TestCase):
+    def test_last_day_ends_at_next_melbourne_midnight(self):
+        listing = {**record, "lastDay": "2027-01-31"}
+        end = watch.datetime.fromisoformat("2027-01-31T13:00:00+00:00").timestamp()
+        self.assertNotIn("elapsed", watch.review(listing, {}, end - 1, Fixture())[0])
+        self.assertEqual("lastDay", watch.review(listing, {}, end, Fixture())[0]["elapsed"])
+
     def test_hash_and_304_do_not_reset_missing_markers_or_verify_the_record(self):
         first, prior = watch.review(record, {}, 1, Fixture())
         self.assertEqual(first["text"], "new")

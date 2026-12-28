@@ -1203,3 +1203,33 @@ test("opportunity corrections keep the public source pinned, reuse a decision an
   await assert.rejects(answer("approve",2),{code:"LISTING_CHANGED"});
   await answer("return",2);
 });
+
+test("opportunity monitor readback uses an admin-only, read-only MCP tool",async t=>{
+  const {sqliteD1,migration}=await import("./helpers/stacks-sqlite.mjs");
+  const db=sqliteD1({schema:migration("0067_opportunity_checks.sql")+"CREATE TABLE users(id TEXT,role INTEGER,disabled INTEGER);"});
+  fixtureEnv.DB=db;
+  t.after(()=>{delete fixtureEnv.DB;db.cleanup()});
+  const plugin=createPlugin({adminEntry:"fictional-admin"});
+  const user={id:owner,role:50};
+  const tool=plugin.mcp.tools["opportunity-checks"];
+  const read=actor=>plugin.routes[tool.route].handler({user:actor,input:tool.input.parse({})});
+  assert.equal(plugin.mcp.tools["opportunity-control"],undefined);
+  assert.throws(()=>tool.input.parse({action:"enable"}));
+  await assert.rejects(read({...user,role:40}),{code:"FORBIDDEN"});
+  const snapshot=await read(user);
+  assert.equal(snapshot.items.length,2);
+  assert.ok(snapshot.items.every(row=>!row.enabled && row.stale));
+  const manage=plugin.routes["opportunity-control"];
+  const input={id:snapshot.items[0].id,policy:snapshot.items[0].policy,action:"enable",version:0};
+  await assert.rejects(manage.handler({user:{...user,role:40},input}),{code:"FORBIDDEN"});
+  const origin="https://example.test";
+  fixtureEnv.PUBLIC_ORIGIN=origin;
+  t.after(()=>{delete fixtureEnv.PUBLIC_ORIGIN});
+  const send=(payload,patch={})=>manage.handler({user,input:payload,request:new Request(origin+"/source-control",{method:"POST",headers:{Origin:origin,"X-EmDash-Request":"1",...patch}})});
+  await assert.rejects(send({...input,url:"https://example.com"}));
+  for(const headers of [{Origin:"https://other.test"},{Authorization:"Bearer test"},{"X-EmDash-Request":"0"}])await assert.rejects(send(input,headers),{code:"FORBIDDEN"});
+  assert.equal((await db.prepare("SELECT count(*) n FROM opportunity_checks").first()).n,0);
+  const paused=await send({...input,action:"pause"});
+  assert.equal(paused.items[0].enabled,false);
+  assert.equal(paused.items[0].version,1);
+});
