@@ -16,6 +16,16 @@ rounded: {native-field: "6px", native-button: "8px"}
 # Design
 Reviewed 22 October 2026. Ordinary creative direction delegated by MP.
 
+## Maestro controls · 28 December 2026
+
+On a phone, someone should be able to edit and copy the first prompt before scrolling past the sculpture. Switch between the three examples with a draft in each. The selected key shows which prompt you are editing. An asterisk stays with each changed example until you reset it. Keep the keys still when the text changes.
+
+Use [instrument.css](src/styles/instrument.css) for the public shell and [overdrive.css](src/styles/overdrive.css) for the starter. Give controls a shallow edge, inset the field they operate on and use Ink blue for the primary action. Keep the names visible alongside the symbols. Leave artwork, dedicated products, editor content and solid control preferences intact.
+
+Two useful references are the [OP-1 control groups](https://teenage.engineering/guides/op-1/original/layout) and the [EP–133 pad assignments](https://teenage.engineering/guides/ep-133/buttons-and-combos). A control should tell you what it changes and show you the result.
+
+Check More on a long page such as [/manage](https://composer.loftwah.com/manage). Choose a section and press Go. Keyboard focus should land on the heading. Repeat on a phone with the menu expanded and check that the longest title fits the picker without widening the page.
+
 ## Liquid glass · 13 December 2026
 
 Use Ink blue for actions. Preserve the colour of published campaign artwork. Use soft

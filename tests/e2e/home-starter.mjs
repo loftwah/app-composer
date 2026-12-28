@@ -20,9 +20,12 @@ try {
     const prompt = page.locator('[data-home-starter-text]');
     const copy = page.locator('[data-home-starter-copy]');
     const reset = page.locator('[data-home-starter-reset]');
+    const initialCopy = await copy.boundingBox();
+    if (width < 761) assert(initialCopy.y + initialCopy.height <= 844, 'Copy fits the first phone screen');
     const original = await prompt.inputValue();
     const custom = original + '\n\nBuild a roster for our film club.';
     await prompt.fill(custom);
+    assert.deepEqual(await copy.boundingBox(), initialCopy, 'Reset appears without moving Copy');
     const examples = page.locator('[data-example-prompt]');
     const height = await prompt.evaluate(el => el.offsetHeight);
     assert(await examples.first().evaluate(el => el.hasAttribute('data-edited')));
@@ -62,6 +65,8 @@ try {
     await copy.waitFor();
     assert.equal(await keep.isChecked(), true);
     assert.equal(await examples.nth(1).getAttribute('aria-pressed'), 'true');
+    assert(await examples.first().evaluate(el => el.hasAttribute('data-edited')));
+    assert.equal(await examples.nth(1).getAttribute('data-edited'), null);
     await reset.click();
     assert.equal(await prompt.inputValue(), 'My club');
     await examples.first().click();
