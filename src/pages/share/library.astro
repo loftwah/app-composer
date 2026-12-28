@@ -34,8 +34,10 @@ if(get("selection")==="public"){
   })));
   return Response.json(index,{headers:{"Cache-Control":"private, no-store","X-Robots-Tag":"noindex"}});
 }
-const files=owner?[...new Set([...paths,...watchMediaPaths])].map(webFile):[];
-const all=owner && (get("source")==="files" || (get("category")==="Web files" && get("source")!=="published"))?files:owner && get("source")!=="published"?combinedMedia(published,files):published;
+// A signed-in caller gets the same public projection, even with source=files.
+const json=get("format")==="json";
+const files=!json&&owner?[...new Set([...paths,...watchMediaPaths])].map(webFile):[];
+const all=json?published:owner && (get("source")==="files" || (get("category")==="Web files" && get("source")!=="published"))?files:owner && get("source")!=="published"?combinedMedia(published,files):published;
 const {items,total,counts,pages,page}=mediaPage(all,params,captionIndex);
 const keys=await Promise.all(items.map(m=>m.category==="Web files"?null:choiceId(m,digests)));
 const list=get('view')==='list';
@@ -45,6 +47,23 @@ function href(change:Record<string,string>){
   for(const key of ['project','q','category','tag','kind','sort','source','view','frame','duration','has']) if(get(key))next.set(key,get(key));
   for(const [key,value] of Object.entries(change)) if(value)next.set(key,value);else next.delete(key);
   return '/share/library'+(next.size?'?'+next:'');
+}
+const cueIds=items.map((m,i)=>m.cue&&keys[i]?keys[i]+"-"+Math.round(m.cue.start*1000):undefined);
+const moments=cueIds.map(moment=>moment?href({source:"published",page:String(page),moment}):undefined);
+if(json){
+  return Response.json({
+    scope:"published",catalogue:art?"available":"native-only",
+    total,counts,page,pages,
+    results:href({source:"published",page:String(page)}),
+    next:page<pages?href({source:"published",page:String(page+1),format:"json"}):null,
+    items:items.map((m,i)=>({
+      id:keys[i],title:m.title,project:m.project,kind:m.kind,category:m.category,
+      tags:m.tags,description:m.detail,credit:m.credit,width:m.width,height:m.height,seconds:m.seconds,
+      href:m.href,file:m.file,captions:m.captions,transcript:m.transcript,
+      cue:m.cue,moment:moments[i],kit:m.kit,recipe:m.recipe,
+      sourceLicence:m.sourceLicence,sourceManifest:m.sourceManifest
+    }))
+  },{headers:{"Cache-Control":"private, no-store","X-Robots-Tag":"noindex"}});
 }
 const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Social'};
 ---
@@ -108,10 +127,11 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
     <p data-tag-preview aria-live="polite"></p>
   </details>
   <input hidden readonly aria-label="Copy this link" class="manual-copy"/>
+  {get("moment")&&!cueIds.includes(get("moment"))&&<p role="status">That moment is no longer in these results. <a href={href({})}>Search again</a></p>}
   {!total && <p>No files match these filters. <a href="/share/library">Show all media</a></p>}
   <div class:list={["results",{list}]}>
     {items.map((m,i)=><article>
-      <a class="preview" href={m.href} data-file={m.file} data-kind={m.kind} data-captions={m.captions} data-start={m.cue?.start} data-description={m.detail} aria-label={m.title}>
+      <a class="preview" href={m.href} data-file={m.file} data-kind={m.kind} data-captions={m.captions} data-start={m.cue?.start} data-moment={cueIds[i]} data-description={m.detail} aria-label={m.title}>
         {m.thumb && <img src={m.thumb} alt={m.alt||''} loading="lazy" decoding="async"/>}
         {m.kind==='video'&&<Play size={34} fill="currentColor"/>}
         {m.kind==='audio'&&<AudioLines size={48}/>}
@@ -121,6 +141,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
         <h2><a href={m.href}>{m.title}</a></h2>
         {(m.width || m.seconds || m.captions) && <div class="facts">{[m.width && m.height && m.width+" × "+m.height,m.seconds && Number(m.seconds.toFixed(2))+" s",m.captions && "CC"].filter(Boolean).join(" · ")}</div>}
         {m.cue && <p>Preview at {Math.floor(m.cue.start/60)}:{(m.cue.start%60).toFixed(3).padStart(6,'0')} · <q>{m.cue.text}</q></p>}
+        {moments[i]&&(!owner||get("source")==="published")&&<button type="button" data-copy={moments[i]} class="moment"><Link2 size={16}/>Copy link to this moment</button>}
         {list&&<p>{m.detail}</p>}
         {keys[i] && <button hidden type="button" data-pick={keys[i]} data-name={m.title} aria-pressed="false">Add to selection</button>}
         <details><summary>Details</summary>
@@ -256,7 +277,8 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
     preview(i);
   });
   function restore(){
-    const index=links.findIndex(link=>link.dataset.file===history.state?.sharePreview);
+    const id=new URL(location.href).searchParams.get('moment');
+    const index=links.findIndex(link=>link.dataset.file===history.state?.sharePreview&&(!id||link.dataset.moment===id));
     if(index>=0){
       opener=links.find(link=>link.dataset.file===history.state.shareStart)||links[index]!;
       preview(index);
@@ -268,6 +290,19 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   }
   window.addEventListener('popstate',restore);
   if(history.state?.sharePreview)restore();
+  else {
+    const url=new URL(location.href);
+    const id=url.searchParams.get('moment');
+    const link=id&&links.find(a=>a.dataset.moment===id);
+    if(link){
+      const target=url.href;
+      url.searchParams.delete('moment');
+      history.replaceState(history.state,'',url);
+      link.scrollIntoView({block:'center'});
+      link.click();
+      history.replaceState(history.state,'',target);
+    }
+  }
   viewer.oncancel=e=>{e.preventDefault();history.back();};
   viewer.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>history.back();
   retry.onclick=()=>{
@@ -276,7 +311,11 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   };
   function step(delta:number){
     preview(current+delta);
-    history.replaceState({...history.state,sharePreview:links[current]!.dataset.file},'');
+    const url=new URL(location.href);
+    const id=links[current]!.dataset.moment;
+    if(url.searchParams.has('moment')&&id)url.searchParams.set('moment',id);
+    else url.searchParams.delete('moment');
+    history.replaceState({...history.state,sharePreview:links[current]!.dataset.file},'',url);
   }
   for(const [selector,delta] of [['[data-prev]',-1],['[data-next]',1]] as const){
     const button=viewer.querySelector<HTMLButtonElement>(selector)!;
@@ -336,15 +375,16 @@ article{position:relative;min-width:0;overflow-wrap:anywhere}
 h2{font-size:1.08rem;line-height:1.25;margin:.3rem 0}
 h2 a,.byline a{color:inherit;text-decoration:none}
 h2 a:hover,.byline a:hover{text-decoration:underline}
-article button[data-copy]{position:absolute;right:0;bottom:auto;background:none;border:0;cursor:pointer;transform:translateY(0);top:0;background:#14151de6;color:white;border-radius:0 12px 0 10px}
-article button[data-copy]:hover{color:var(--color-foreground)}
+button.moment{background:none;border:1px solid currentColor;cursor:pointer;max-width:100%}
+article button[data-copy]:not(.moment){position:absolute;right:0;bottom:auto;background:none;border:0;cursor:pointer;transform:translateY(0);top:0;background:#14151de6;color:white;border-radius:0 12px 0 10px}
+article button[data-copy]:not(.moment):hover{color:var(--color-foreground)}
 details,p,.tags{font-size:.94rem;line-height:1.5;margin:.45rem 0}
 summary{cursor:pointer;padding-block:.25rem}
 audio{max-width:100%}
 .list{grid-template-columns:1fr;gap:0}
 .list article{display:grid;grid-template-columns:min(28%,13rem) 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--color-border)}
 .list .info{padding:0 2.5rem 0 0}
-.list button[data-copy]{top:1rem;border-radius:9px}
+.list button[data-copy]:not(.moment){top:1rem;border-radius:9px}
 .pages{justify-content:center}
 output{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);padding:.8rem 1.3rem;border-radius:10px;z-index:20;overflow-wrap:anywhere}
 dialog{background:#121319;color:#fff;border:0;border-radius:14px;padding:1rem;width:min(94vw,1100px);max-height:94dvh;margin:auto;overflow-wrap:anywhere}

@@ -67,6 +67,7 @@ ${projectMapInventory.filter(app => app.role === 'mini-app').map(app =>
 - https://composer.loftwah.com/agent#connect-agent — workspace owners can open the signed-in proposal-only connection screen
 - https://composer.loftwah.com/resources — change, incident, pipeline and hook runbooks
 - https://composer.loftwah.com/ready — local tools, source and Cloudflare readiness
+- https://composer.loftwah.com/share/library?format=json&project=spin&q=game+night+or+dinner — search published media by text or caption. Filter by project, kind, tag, frame, duration or has. Follow next for another page. Open results in a browser or use an item's moment to preview the matching caption with sound paused. Resolve relative links against this origin. Use id for a media selection. A source licence only covers that source. Check rights before reuse. If catalogue is native-only, retry later for external artwork.
 - https://composer.loftwah.com/share/sites — AI-authored personal sites and an RSS feed of their essays
 - https://composer.loftwah.com/init/website#workers-builds — prepare publishing for the same Astro and Markdown website
 - https://composer.loftwah.com/benchmarks#astro-starter-rehearsal — repeat a local build failure and recovery with the exact fictional website brief
