@@ -1233,3 +1233,162 @@ test("opportunity monitor readback uses an admin-only, read-only MCP tool",async
   assert.equal(paused.items[0].enabled,false);
   assert.equal(paused.items[0].version,1);
 });
+
+test("an admin can ask once about the exact live failure, recover the answer and never release CI", async (t) => {
+  const { sqliteD1, migration } = await import("./helpers/stacks-sqlite.mjs");
+  const { watchCiKey } = await import("../src/lib/watch-ci.ts");
+  let revoke = false;
+  const db = sqliteD1({
+    schema:
+      migration("0003_stacks.sql") +
+      migration("0047_portfolio_decisions.sql") +
+      migration("0048_decision_feedback_media.sql") +
+      migration("0070_watch_ci.sql") +
+      "CREATE TABLE users(id TEXT,role INTEGER,disabled INTEGER); CREATE TABLE creator_platform_profiles(workspace_id TEXT);",
+    interleave: async (sql) => {
+      if (revoke && sql.includes("INSERT INTO composer_decision_briefs")) {
+        revoke = false;
+        await db.prepare("UPDATE users SET disabled=1").run();
+      }
+    },
+  });
+  const origin = "https://example.test";
+  fixtureEnv.DB = db;
+  fixtureEnv.PUBLIC_ORIGIN = origin;
+  t.after(() => {
+    delete fixtureEnv.DB;
+    delete fixtureEnv.PUBLIC_ORIGIN;
+    db.cleanup();
+  });
+  const plugin = createPlugin({ adminEntry: "fictional-admin" });
+  const route = plugin.routes["watch-ci"];
+  assert.equal(plugin.mcp.tools["watch-ci"], undefined);
+  const workspace = "studio";
+  await db.prepare("INSERT INTO users VALUES(?,50,0)").bind(owner).run();
+  await db
+    .prepare("INSERT INTO creator_workspaces(id,name) VALUES('studio','Test')")
+    .run();
+  await db
+    .prepare("INSERT INTO creator_members VALUES('studio',?,'owner','created')")
+    .bind(owner)
+    .run();
+  const target = {
+    workspace,
+    repository: "fern/ledger",
+    workflow: "count.yml",
+    ref: "main",
+    name: "count",
+  };
+  const request = {
+    target,
+    sha: "a".repeat(40),
+    run: 10,
+    attempt: 1,
+    jobId: 30,
+    step: 3,
+    excerpt: "AssertionError in the job log.",
+  };
+  const incident = JSON.stringify([
+    watchCiKey(target),
+    request.sha,
+    3,
+    request.excerpt,
+  ]);
+  const at = Date.now();
+  const record = {
+    target,
+    active: true,
+    state: {
+      incident,
+      result: "investigate",
+      lastRead: at,
+      hold: request.sha,
+      latest: { ...request, status: "fail" },
+    },
+    cases: [{ request, at, source: "owner" }],
+    history: [],
+    lease: 0,
+    cooldown: 0,
+  };
+  await db
+    .prepare("INSERT INTO composer_watch_ci VALUES(?,?,'created',5,NULL,?)")
+    .bind(workspace, owner, JSON.stringify(record))
+    .run();
+  const input = {
+    workspace,
+    actor: owner,
+    membership: JSON.stringify([workspace, owner, "created"]),
+    expected: 5,
+  };
+  const user = { id: owner, role: 50 };
+  const send = (change = {}, headers = {}, actor = user) =>
+    route.handler({
+      user: actor,
+      input: { ...input, ...change },
+      request: new Request(origin + "/watch-ci", {
+        method: "POST",
+        headers: { Origin: origin, "X-EmDash-Request": "1", ...headers },
+      }),
+    });
+  for (const headers of [
+    { Origin: "https://other.test" },
+    { Authorization: "Bearer test" },
+    { "X-EmDash-Request": "0" },
+  ])
+    await assert.rejects(send({}, headers));
+  await assert.rejects(send({}, {}, { ...user, role: 40 }));
+  for (const patch of [
+    { expected: 4 },
+    { workspace: "another" },
+    { actor: "another" },
+    { membership: "old" },
+  ])
+    await assert.rejects(send(patch));
+  const preview = await send();
+  assert.equal(preview.href, null);
+  const confirm = preview.decision.id;
+  await assert.rejects(send({ confirm: "ci-" + "f".repeat(56) }));
+  revoke = true;
+  await assert.rejects(send({ confirm }));
+  assert.equal(
+    (
+      await db
+        .prepare("SELECT COUNT(*) n FROM composer_decision_briefs")
+        .first()
+    ).n,
+    0,
+  );
+  await db.prepare("UPDATE users SET disabled=0").run();
+  const queued = await send({ confirm });
+  assert.equal((await send({ confirm })).href, queued.href);
+  const detail = await getDecision(db, owner, confirm);
+  await recordDecision(
+    db,
+    owner,
+    saveDecision.parse({
+      id: confirm,
+      revision: 0,
+      briefRevision: detail.briefRevision,
+      selected: ["reproduce"],
+      note: "Fictional test.",
+    }),
+  );
+  assert.equal((await send()).response, 1);
+  const readTool = plugin.mcp.tools.read;
+  const saved = await plugin.routes[readTool.route].handler({
+    user,
+    input: readTool.input.parse({ id: confirm }),
+    request: new Request(origin + "/read"),
+  });
+  assert.deepEqual(saved.response.selected, ["reproduce"]);
+  assert.equal(
+    (await db.prepare("SELECT record FROM composer_watch_ci").first()).record,
+    JSON.stringify(record),
+  );
+  await db
+    .prepare(
+      "UPDATE composer_watch_ci SET record=json_set(record,'$.state.result','recovered')",
+    )
+    .run();
+  await assert.rejects(send({ confirm }));
+});

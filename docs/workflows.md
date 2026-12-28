@@ -276,10 +276,18 @@ Open [Watch CI](https://composer.loftwah.com/_emdash/admin/plugins/composer-stac
 
 1. Save with automatic checks off. Select **Check once now**. Check the revision, attempt and job link. An unavailable check leaves the previous confirmation in place.
 2. Choose **Check every five minutes** only if you want unattended public reads. Composer uses the existing minute timer to pick up at most two due watches per tick. Missed checks are skipped. Your computer can be off. The shared anonymous GitHub allowance can interrupt checks. A normal completed pass takes five reads, recovery adds an ancestry check and a new failure may need a log read. Rate limits delay the next attempt. The last confirmation goes stale after ten minutes.
-3. Use **Refresh watch** to see the latest receipt. A failure stays open until a passing descendant is confirmed. An investigation offers a hypothesis, an independent test and a handoff to review. No agent runs automatically. Administrators can open a blank Decision without sending any workspace data. Marking the evidence reviewed cannot release a hold.
+3. Use **Refresh watch** to see the latest receipt. A failure stays open until a passing descendant is confirmed. An investigation offers a hypothesis, an independent test and a handoff to review. No agent runs automatically. Marking the evidence reviewed cannot release a hold.
 4. **Pause checks** stops future automatic reads. A request already sent can finish, but a superseded result cannot overwrite the pause. Export before removing or replacing a watch. Each owner has one slot per workspace with 24 recent checks and eight cases. Removal clears the evidence and preserves the revision and any retry delay.
 
 Composer never forwards credentials or follows job-log redirects. If the public job failed but GitHub denied a log, use the two commands shown in Workflows with an authorised local GitHub CLI login. Review the resulting investigation file within five minutes of the job observation. Only a recognised marker and the exact job identity can be submitted. The marker is owner-reported and cannot independently establish the cause. A changed job or stale observation needs a fresh check. Keep exported reports private.
+
+### Choose where to investigate
+
+If you own the workspace and administer EmDash, open **Ask which investigation comes first** while the failure is current. Preview the choice between reproducing the failed step and checking what changed in CI. **Save question in Decisions** keeps the job and source links with the question, even after you remove the watch. Local proposals and agent notes stay out. Retry returns the same question for the same evidence. After answering, use **Check saved decision** to see the response revision. An existing authorised Decisions connection can read the question and response with `composer-decisions__read` and the saved ID. The watch stays on hold.
+
+For an app proposal, choose **Use an existing Composer connection**. The [recorded repository](../src/lib/app-provider-identity.ts), workspace and owner must match an active proposal-only connection for a local or preview environment. Choose the agent and inspect the scope and job evidence before sharing the brief. The agent checks `agent_scope`, requests `agent_brief` and returns a proposal through `agent_submit`. The brief grants no access to the watch. If no connection matches, use the read-only handoff.
+
+The [recorded Clef comparison](../benchmarks/watch-ci/triage.json) sent two ambiguous public cases in both orders. All four results recommended inspection. Both orders missed the assertion marker in one case. Workflows uses the deterministic evidence check. No model runs on a scheduled check.
 
 ### Owner session API
 
@@ -299,6 +307,8 @@ Use the existing EmDash owner session. GET `/_emdash/api/plugins/composer-stacks
 ```
 
 Omit target for `run`, `start`, `pause`, `review`, `remove` and `evidence`. Only the last takes an evidence object with `sha`, `run`, `attempt`, `jobId`, `step` and `excerpt`. Re-read before retrying an interrupted write. Check the returned workspace and revision, then the history and cases. There is no bearer grant. The separate local MCP tool below keeps its own state.
+
+To preview the question, POST `workspace`, `actor`, `membership` and `expected` from the same watch to `/_emdash/api/plugins/composer-decisions/watch-ci` with the same session and headers. To save after review, repeat with `confirm` set to the returned `decision.id`. A changed watch revision or revoked access blocks the save. In an isolated workspace, a fictional failure led to one saved question and a response visible in Workflows. The [decision tests](../tests/decision-feedback.test.mjs) also cover revocation during a save.
 
 The isolated EmDash replay verified [Rustlings fmt](https://github.com/rust-lang/rustlings/actions/runs/52021215612/job/160845788175) in Chromium and WebKit. Each check used five metadata reads, no logs and no model. A separate run called the scheduled handler with the public source and an isolated SQLite store, advancing the clock five minutes. The owner and scheduled checks took 313 ms and 203 ms. A paused tick added no reads. These measurements exclude hosted scheduler timing and cost. The deterministic [workflow tests](../tests/watch-ci-workflow.test.mjs) cover denial, competing checks, a changed attempt, stale recovery, local evidence and lost authority. No production watch was enabled.
 
