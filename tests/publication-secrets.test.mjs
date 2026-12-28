@@ -507,3 +507,31 @@ test("shell assets overlap in threes without losing a late failure", async () =>
   assert.deepEqual(result.records.filter(r => paths.includes(r.path)).map(r => r.path), paths.slice(0,4));
   assert.deepEqual(result.findings, [{path:paths[4], label:"public asset unavailable"}]);
 });
+
+test("only an empty Maestro redirect to the same hashed Composer asset can trigger a full recheck", async () => {
+  const asset = "/_astro/Base.Dv892bxX.css";
+  const target = "https://composer.loftwah.com" + asset;
+  for (const [location, body, recover] of [
+    [target, "", true], [target, canary, false],
+    [target + "?other", "", false], ["https://example.org" + asset, "", false],
+  ]) {
+    let reads = 0;
+    const result = await auditPublication("https://maestro.loftwah.com", {
+      values: [canary], propagationDelay: 0,
+      fetcher: async url => {
+        assert.equal(url.origin, "https://maestro.loftwah.com");
+        if (url.pathname === "/") {
+          reads++;
+          return new Response('<link href="' + asset + '">');
+        }
+        if (url.pathname === asset) return reads === 1
+          ? new Response(body, {status:302, headers:{location}})
+          : new Response("body{}");
+        return new Response("", {status:404});
+      },
+    });
+    assert.equal(result.ok, recover);
+    assert.equal(reads, recover ? 3 : 1);
+    assert.ok(!JSON.stringify(result).includes(canary));
+  }
+});

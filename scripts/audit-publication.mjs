@@ -149,7 +149,12 @@ async function inspectPublication(
       if (!result) continue;
       if (!result.response.ok) {
         inspect(path, result.bytes);
-        const missingBuildAsset = result.response.status === 404 &&
+        // During propagation Maestro can hand a missing asset back to
+        // Composer. Never follow the redirect or treat it as a successful read.
+        const staleRedirect = base.origin === "https://maestro.loftwah.com" &&
+          result.response.status === 302 && result.bytes.length === 0 &&
+          result.response.headers.get("location") === "https://composer.loftwah.com" + path;
+        const missingBuildAsset = (result.response.status === 404 || staleRedirect) &&
           !downloads.includes(path) && /^\/_astro\/[\w.-]+\.[\w-]{8}\.(?:css|js)$/.test(path);
         findings.push({ path, label: missingBuildAsset ? "missing Astro asset" : "public asset unavailable" });
         continue;
