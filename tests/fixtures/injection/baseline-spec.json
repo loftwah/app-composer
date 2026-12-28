@@ -20,7 +20,7 @@
     {
       "id": "showcase",
       "repository": "https://github.com/loftwah/app-composer-showcase",
-      "commit": "8867bb4eaf4420c3abd9c47341c84badab667c24",
+      "commit": "83c47a870b05f49b9f228c9121e40a0442e4b31c",
       "manifestDigest": "sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c"
     }
   ],

@@ -238,3 +238,28 @@ test("card moves require and forward the displayed order to Linkarooie", async (
   assert.equal(f.calls.operator.length, 2);
   assert.deepEqual(await f.calls.operator[1].json(), { ids: move.ids, expectedOrder });
 });
+
+test("restore requires the reviewed operator app, native owner and confirmed result",async()=>{
+ const input={action:"restore-collection",app:"showcase",site:"operator",restore:{action:"review",mode:"merge",omitUnavailable:false,file:{dataVersion:1}}};
+ const calls=[];
+ let receipt={ok:true,review:{version:1}};
+ const target=runtime().value;
+ target.SHOWCASE={async fetch(request){
+ calls.push(request);
+ if(request.url.endsWith("/build.json"))return Response.json({app:"showcase",revision:operatorRevision,dataVersion:1});
+ return Response.json(receipt);
+ }};
+ for(const invalid of [{...input,app:"guestbook"},{...input,site:"creator-hub"},{...input,restore:{action:"execute"}}])assert.equal((await manageMiniapps(context(invalid),target,pins,referenceApps)).ok,false);
+ const denied=context(input);denied.user.role=10;
+ assert.equal((await manageMiniapps(denied,target,pins)).ok,false);
+ const machine=context(input);machine.request.headers.set("Authorization","Bearer fictional");
+ assert.equal((await manageMiniapps(machine,target,pins)).ok,false);
+ assert.equal(calls.length,0);
+ assert.equal((await manageMiniapps(context(input),target,pins)).ok,true);
+ assert.equal(calls[1].url,origin+"/showcase/api/restore-collection");
+ assert.deepEqual(await calls[1].json(),input.restore);
+ const apply={...input,restore:{...input.restore,action:"apply"}};
+ assert.equal((await manageMiniapps(context(apply),target,pins)).ok,false);
+ receipt={ok:true,restored:true};
+ assert.equal((await manageMiniapps(context(apply),target,pins)).restored,true);
+});

@@ -1,3 +1,4 @@
+import { CollectionRestore } from "../../plugins/collection-restore";
 import {
   ArrowUp as ArrowUpIcon,
   Check as CheckIcon,
@@ -201,14 +202,16 @@ export default function ProfileEditor({
                   disabled={busy}
                   onClick={identity.useSaved}
                 >
-                  <HistoryIcon size={16} aria-hidden="true" /> Use saved identity
+                  <HistoryIcon size={16} aria-hidden="true" /> Use saved
+                  identity
                 </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={identity.keepEdits}
                 >
-                  <CheckIcon size={16} aria-hidden="true" /> Keep my identity edits
+                  <CheckIcon size={16} aria-hidden="true" /> Keep my identity
+                  edits
                 </button>
               </div>
             </div>
@@ -230,7 +233,8 @@ export default function ProfileEditor({
               disabled={busy}
               onClick={() => setPreview(!preview)}
             >
-              <EyeIcon size={16} aria-hidden="true" /> {preview ? "Close preview" : "Preview my edits"}
+              <EyeIcon size={16} aria-hidden="true" />{" "}
+              {preview ? "Close preview" : "Preview my edits"}
             </button>
             <button
               type="button"
@@ -496,6 +500,25 @@ export default function ProfileEditor({
           </p>
         )}
       </section>
+      {canExport && (
+        <CollectionRestore
+          key={snapshot.resource}
+          member
+          busy={busy}
+          dirty={dirty}
+          request={async (command) => {
+            const result = await request("restore-collection", command);
+            if (command.action === "apply") {
+              const saved = result.draft as
+                { config?: Record<string, string> } | undefined;
+              if (!saved?.config)
+                throw Error("Check the saved profile before another review.");
+              setConfig(saved.config);
+            }
+            return result.result;
+          }}
+        />
+      )}
       <ProfileSettings
         profileDraft
         draft={file}
@@ -526,8 +549,9 @@ export default function ProfileEditor({
         <details>
           <summary>Export profile configuration</summary>
           <p>
-            This export contains saved profile settings and collection references.
-            It does not include a complete media backup or a tested restore.
+            This export contains saved profile settings and collection
+            references. Keep it private. Media files and publication history are
+            separate.
           </p>
           <button
             disabled={busy}
@@ -749,7 +773,15 @@ function LinkForm({
             disabled={busy || !dirty || !!fields.conflicts.length || uncertain}
             type="submit"
           >
-            {item ? <><SaveIcon size={16} aria-hidden="true" /> Save link draft</> : <><PlusIcon size={16} aria-hidden="true" /> Add draft link</>}
+            {item ? (
+              <>
+                <SaveIcon size={16} aria-hidden="true" /> Save link draft
+              </>
+            ) : (
+              <>
+                <PlusIcon size={16} aria-hidden="true" /> Add draft link
+              </>
+            )}
           </button>
           <button
             type="button"
@@ -839,7 +871,8 @@ function CardEditor({
             copy. Discard the retained edit when you have checked it.
           </p>
           <button disabled={pending} onClick={discardRemoved}>
-            <Trash2Icon size={16} aria-hidden="true" /> Discard retained removed-link edits
+            <Trash2Icon size={16} aria-hidden="true" /> Discard retained
+            removed-link edits
           </button>
         </div>
       )}
@@ -879,7 +912,8 @@ function CardEditor({
             <HistoryIcon size={16} aria-hidden="true" /> Use saved presentation
           </button>
           <button disabled={busy} onClick={styling.keepEdits}>
-            <CheckIcon size={16} aria-hidden="true" /> Keep my presentation edits
+            <CheckIcon size={16} aria-hidden="true" /> Keep my presentation
+            edits
           </button>
         </div>
       )}

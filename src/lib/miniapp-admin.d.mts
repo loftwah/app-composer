@@ -169,11 +169,29 @@ export declare function manageMiniapps(ctx: MiniappContext, runtime: unknown, pi
     ok: boolean;
     observation: import("./postcard-observation.ts").PostcardObservation;
     png?: undefined;
+    restored?: undefined;
+    review?: undefined;
     id?: undefined;
 } | {
     ok: boolean;
     png: string;
     observation?: undefined;
+    restored?: undefined;
+    review?: undefined;
+    id?: undefined;
+} | {
+    ok: boolean;
+    restored: boolean;
+    observation?: undefined;
+    png?: undefined;
+    review?: undefined;
+    id?: undefined;
+} | {
+    ok: boolean;
+    review: Record<string, unknown>;
+    observation?: undefined;
+    png?: undefined;
+    restored?: undefined;
     id?: undefined;
 } | {
     version: 1;
@@ -193,6 +211,8 @@ export declare function manageMiniapps(ctx: MiniappContext, runtime: unknown, pi
     ok: boolean;
     observation?: undefined;
     png?: undefined;
+    restored?: undefined;
+    review?: undefined;
     id?: undefined;
 } | {
     config: Record<string, unknown>;
@@ -226,10 +246,14 @@ export declare function manageMiniapps(ctx: MiniappContext, runtime: unknown, pi
     revision: string;
     observation?: undefined;
     png?: undefined;
+    restored?: undefined;
+    review?: undefined;
     id?: undefined;
 } | {
     ok: boolean;
     id: string | null;
     observation?: undefined;
     png?: undefined;
+    restored?: undefined;
+    review?: undefined;
 }>;

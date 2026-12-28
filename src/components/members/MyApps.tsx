@@ -29,9 +29,9 @@ function isSignedOut(error: unknown) {
     return true;
   return Boolean(
     error &&
-      typeof error === "object" &&
-      "status" in error &&
-      (error as { status?: number }).status === 403,
+    typeof error === "object" &&
+    "status" in error &&
+    (error as { status?: number }).status === 403,
   );
 }
 
@@ -320,15 +320,19 @@ export default function MyApps() {
       setAccount(after);
       currentAccount.current = after;
       setStatus(
-        operation === "publish"
-          ? "Profile published. Open it and verify the public card."
-          : operation === "hide"
-            ? "Public profile hidden. Your saved content is retained."
-            : operation === "create"
-              ? "Your private profile is ready. Add your identity and links, then prepare a card."
-              : operation === "read"
-                ? "Saved profile refreshed. Your unsaved edits are retained."
-                : "Saved in your profile draft. Publish the profile when it is ready.",
+        operation === "restore-collection" && command?.action === "review"
+          ? "Collection checked. Nothing saved."
+          : operation === "export"
+            ? "Private export prepared."
+            : operation === "publish"
+              ? "Profile published. Open it and verify the public card."
+              : operation === "hide"
+                ? "Public profile hidden. Your saved content is retained."
+                : operation === "create"
+                  ? "Your private profile is ready. Add your identity and links, then prepare a card."
+                  : operation === "read"
+                    ? "Saved profile refreshed. Your unsaved edits are retained."
+                    : "Saved in your profile draft. Publish the profile when it is ready.",
       );
       return result as Record<string, unknown>;
     } catch (e) {
@@ -380,7 +384,11 @@ export default function MyApps() {
           {error}
         </p>
       )}
-      <p role="status" aria-live="polite" data-skeleton={opening ? "rows" : undefined}>
+      <p
+        role="status"
+        aria-live="polite"
+        data-skeleton={opening ? "rows" : undefined}
+      >
         {opening ? "Checking your EmDash session…" : status}
       </p>
       {!account && !opening && (
@@ -395,7 +403,8 @@ export default function MyApps() {
           </p>
           <p>
             <a className="button" href="/_emdash/admin/login?redirect=/me">
-              Invited sign-in with EmDash <ChevronRightIcon size={16} aria-hidden="true" />
+              Invited sign-in with EmDash{" "}
+              <ChevronRightIcon size={16} aria-hidden="true" />
             </a>
           </p>
         </div>
@@ -463,7 +472,8 @@ export default function MyApps() {
                 });
               }}
             >
-              <CheckIcon size={16} aria-hidden="true" /> Accept workspace invitation
+              <CheckIcon size={16} aria-hidden="true" /> Accept workspace
+              invitation
             </button>
           </section>
         ))}
@@ -555,7 +565,8 @@ export default function MyApps() {
               disabled={busy}
               onClick={() => void execute(() => load(selected, true))}
             >
-              <RefreshCwIcon size={16} aria-hidden="true" /> Try loading the profile again
+              <RefreshCwIcon size={16} aria-hidden="true" /> Try loading the
+              profile again
             </button>
           </section>
         ) : (

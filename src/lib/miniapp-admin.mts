@@ -257,7 +257,20 @@ export async function manageMiniapps(
       pins,
     );
   let path: string, body: Record<string, unknown> | null | undefined;
-  if (action === "snapshot") path = "/api/export";
+  if (action === "restore-collection" && app === "showcase" && !reference) {
+    if (
+      request.headers.has("Authorization") ||
+      !record(command.restore) ||
+      !["apply", "review"].includes(String(command.restore.action)) ||
+      new TextEncoder().encode(JSON.stringify(command.restore)).length > 1048576
+    )
+      return fail(
+        "INVALID",
+        "Choose a supported collection file from your signed-in editor.",
+      );
+    body = command.restore;
+    path = "/api/restore-collection";
+  } else if (action === "snapshot") path = "/api/export";
   else if (action === "share-card" && app === "showcase") {
     try {
       body = shareCardCommand(command);
@@ -573,6 +586,16 @@ export async function manageMiniapps(
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
     if (!response.ok) {
+      if (action === "restore-collection")
+        return response.status === 409
+          ? fail(
+              "CONFLICT",
+              "The saved collection or source changed. Refresh and review the file again.",
+            )
+          : fail(
+              "INVALID",
+              "Check the file, current access and saved state before another review.",
+            );
       if (action === "share-card") {
         return fail(
           response.status === 409
@@ -675,6 +698,16 @@ export async function manageMiniapps(
       for (const byte of new Uint8Array(bytes))
         binary += String.fromCharCode(byte);
       return { ok: true, png: btoa(binary) };
+    }
+    if (action === "restore-collection") {
+      const reply = await responseJSON(response, 1048576);
+      if (!record(reply) || reply.ok !== true)
+        return fail("APP", "Check the saved collection before trying again.");
+      if (body?.action === "apply" && reply.restored === true)
+        return { ok: true, restored: true };
+      if (body?.action === "review" && record(reply.review))
+        return { ok: true, review: reply.review };
+      return fail("APP", "The collection result could not be confirmed.");
     }
     if (action === "profile-settings") {
       try {

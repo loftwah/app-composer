@@ -200,6 +200,33 @@ export function useMiniapps() {
       setBusy(false);
     }
   };
+  const restoreCollection = async (restore: Record<string, unknown>) => {
+    if (mutating.current || site !== "operator" || selected !== "showcase")
+      throw Error("Open the operator profile and wait for other changes.");
+    mutating.current = true;
+    setBusy(true);
+    try {
+      const result = await call(
+        "showcase",
+        "restore-collection",
+        { restore },
+        site,
+      );
+      if (restore.action === "apply") {
+        setDrafts((previous) => {
+          const next = { ...previous };
+          delete next.showcase;
+          return next;
+        });
+        await reload();
+        return result;
+      }
+      return result.review;
+    } finally {
+      mutating.current = false;
+      setBusy(false);
+    }
+  };
   const profileRequest = async (
     operation: "export" | "review" | "apply",
     fields: Record<string, unknown> = {},
@@ -308,7 +335,8 @@ export function useMiniapps() {
   };
   const upload = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (mutating.current || !snapshots.guestbook || selected !== "guestbook") return;
+    if (mutating.current || !snapshots.guestbook || selected !== "guestbook")
+      return;
     const form = event.currentTarget,
       values = new FormData(form),
       file = values.get("image") as File;
@@ -445,6 +473,8 @@ export function useMiniapps() {
     reload,
     act,
     profileRequest,
+    restoreCollection,
+    unsaved,
     collectionRequest,
     shareCardRequest,
     upload,
