@@ -23,11 +23,11 @@ Direct scores were deterministic. The second model changed its winner from B to 
 
 All 120 main responses yielded scores. Only 99 finished within the token cap, below the 90% completeness threshold. The table retains truncated responses. Excluding them still puts A first by similarity in both rounds, with 28 complete A responses, 21 B, 23 C and 27 D. With the persona removed, the similarity winner in the small control comparison changed from A to C. With the unfamiliar term it changed to B. These are two trials per control per card. They cannot establish a price effect or validate a segment.
 
-A generated reply treated a quiz as practice for listening skills, a feature absent from the cards. Another repeated the same assertion until cut off. A useful follow-up question for a person would be whether they want their votes visible to everyone with the link. A model cannot supply consent or answer for the group.
+One complete reply rejected D because it supposedly lacked a screen-reader friendly plan. The card explicitly offers that plan. Another generated reply treated a quiz as practice for listening skills, a feature absent from the cards. Another repeated the same assertion until cut off. A useful follow-up question for a person would be whether they want their votes visible to everyone with the link. A model cannot supply consent or answer for the group.
 
 ## Does a decision model help?
 
-We used the existing Workers AI account and allowance checks. Each model saw four cards with the first job and situation, then separately the four matching first-round replies without the cards. We reversed the entry, question and choice order together. The [full distributions](decision.json) cover interest, intent, objection and preference with an explicit unknown option. These calls measure sensitivity to framing. The model sees all four entries at once.
+We used the existing Workers AI account and allowance checks. Each model saw four cards with the first job and situation, then separately the four matching first-round replies without the cards. Three of those four replies (A, B and C) reached the length cap. We reversed the entry, question and choice order together. The [full distributions](decision.json) cover interest, intent, objection and preference with an explicit unknown option. These calls measure sensitivity to framing. The model sees all four entries at once.
 
 | Model | Cards, original then reversed | Replies, original then reversed |
 | --- | --- | --- |

@@ -42,7 +42,7 @@ export function run() {
     ),
     check(
       "order",
-      "Reverse the options and compare the same four questions",
+      "Reverse the options and compare the same four quizzes",
       () => {
         const rows = decisionRuns();
         assert.deepEqual(
