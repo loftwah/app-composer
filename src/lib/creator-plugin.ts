@@ -1,5 +1,6 @@
 import { managePlatform } from "./platform-admin.ts";
-import { definePlugin } from "emdash";
+import { definePlugin, PluginRouteError } from "emdash";
+import { boardDesk, PublicationError } from "./top-nine-store.ts";
 import { creatorPermission } from "./creator-access.ts";
 import { manageStacks } from "./stacks-admin.mjs";
 import { manageWorkspaceAccess } from "./workspace-access.ts";
@@ -43,6 +44,13 @@ type Runtime = Parameters<typeof manageWorkspaceAccess>[1];
 // Keep the descriptor callable with its server-owned environment so tests can
 // exercise these exact route declarations through EmDash's policy dispatcher.
 export function creatorPlugin(adminEntry: string, runtime: Runtime) {
+  async function topNine(ctx: Parameters<typeof boardDesk>[0]) {
+    try { return await boardDesk(ctx, runtime); }
+    catch (error) {
+      if (error instanceof PublicationError) throw new PluginRouteError("BOARD", error.message, error.status);
+      throw new PluginRouteError("UNAVAILABLE", "Could not confirm this publication. Reload and check your current revision.", 503);
+    }
+  }
   return definePlugin({
     id: "composer-stacks",
     version: "1.0.0",
@@ -107,11 +115,20 @@ export function creatorPlugin(adminEntry: string, runtime: Runtime) {
           icon: "plugs",
           group: "Publishing",
         },
+        { path: "/top-nine", label: "Top Nine", icon: "palette", group: "Publishing" },
         { path: "/share-artwork", label: "Share artwork", icon: "palette", group: "Publishing" },
         { path: "/incidents", label: "Incident Desk", icon: "first-aid-kit", group: "Review" },
       ],
     },
     routes: {
+      topNineRead: {
+        methods: ["GET"], permission: creatorPermission, handler: (ctx) => topNine(ctx),
+      },
+      topNineWrite: {
+        methods: ["POST"], permission: creatorPermission,
+        request: { body: "json", maxBytes: 8000 },
+        handler: (ctx) => topNine(ctx),
+      },
       shareArtworkRead: {
         methods: ["GET"],
         permission: "plugins:manage",

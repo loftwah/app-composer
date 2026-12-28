@@ -4,7 +4,7 @@
 // scripts/validate-app-manifest.mjs and remain additive to this catalogue.
 import { validateCapabilityOperation } from "../../scripts/lib/app-capability-declaration.mjs";
 import composition from "../../composition.lock.json" with { type: "json" };
-import { apps } from "./apps.ts";
+import { apps, topNine } from "./apps.ts";
 
 export const capabilitiesVersion = 1;
 export const capabilitiesReviewed = "2026-12-15";
@@ -74,7 +74,7 @@ function exactKeys(value: object, keys: string[], label: string) {
 export function validateCapabilities(value: AppCapabilities[]) {
   if (!Array.isArray(value) || !value.length)
     throw new Error("Capability catalogue is empty");
-  const known = new Set<string>(apps.map((app) => app.id));
+  const known = new Set<string>([...apps, topNine].map((app) => app.id));
   const ids = new Set<string>();
   for (const entry of value) {
     if (!entry || typeof entry !== "object" || Array.isArray(entry))
@@ -273,6 +273,51 @@ const catalogue: AppCapabilities[] = [
       { label: "Independent source", href: "https://github.com/loftwah/app-composer-hello" },
     ],
     operations: [],
+  },
+  {
+    id: "top-nine",
+    name: "Your Top Nine",
+    origin: "https://composer.loftwah.com",
+    repository: "https://github.com/loftwah/app-composer",
+    status: "limited",
+    storage: "app-owned",
+    ui: "/top-nine",
+    guides: [{ label: "Top Nine editor", href: "/top-nine" }],
+    operations: [
+      {
+        name: "read-public-edition",
+        description: "Read a current public board using the exact link its owner shared.",
+        kind: "read",
+        method: "GET",
+        path: "/share/top-nine/:key/:revision",
+        availability: "public",
+        requires: ["public-edition-link"],
+        confirmation: false,
+        verified: "2026-12-28",
+      },
+      {
+        name: "review-top-nine",
+        description: "Review the current and previous editions in the signed-in owner panel.",
+        kind: "read",
+        method: "GET",
+        path: "/_emdash/api/plugins/composer-stacks/topNineRead",
+        availability: "owner-scope",
+        requires: ["interactive-session", "workspace-owner"],
+        confirmation: false,
+        verified: "2026-12-28",
+      },
+      {
+        name: "manage-top-nine",
+        description: "Publish, unlist or delete a reviewed board in the signed-in owner panel.",
+        kind: "effect",
+        method: "POST",
+        path: "/_emdash/api/plugins/composer-stacks/topNineWrite",
+        availability: "owner-scope",
+        requires: ["interactive-session", "workspace-owner", "reviewed-revision"],
+        confirmation: true,
+        verified: "2026-12-28",
+      },
+    ],
   },
 ];
 

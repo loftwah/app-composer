@@ -198,3 +198,5 @@ migration before promotion.
 to check that a creator’s saved title, theme and invitation settings survive
 both changes. If Playwright is installed outside the checkout, set
 `PLAYWRIGHT_MODULE` to its module path for this test.
+
+[Top Nine](top-nine-publication.md) separates a local editor from a public reader. A shared edition link permits a read while that edition remains published. The two owner operations describe interactive EmDash controls. Neither accepts agent tokens. An agent can prepare a draft for the owner to inspect locally. The person chooses the workspace, reviews exactly which fields and destinations to publish and confirms each change.
