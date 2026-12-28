@@ -319,3 +319,11 @@ body:has(> main#questions) {
     font-size: 0.94rem;
   }
 }
+
+#questions .q-capacity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#questions .q-capacity meter { flex: 1; min-width: 0; }

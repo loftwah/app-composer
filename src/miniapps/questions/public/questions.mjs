@@ -28,6 +28,17 @@ const btn = (title, fn, kind = "quiet") =>
   el("button", { type: "button", class: kind, on: { click: fn } }, title);
 const link = (name, href) => el("a", { href, rel: "noreferrer" }, name);
 const actions = (...children) => el("div", { class: "q-actions" }, ...children);
+function writingSpace(field) {
+  const capacity = el("meter", { min: 0, max: field.maxLength, "aria-label": "Characters used" });
+  const count = el("small");
+  function update() {
+    capacity.value = field.value.length;
+    count.textContent = field.value.length + " / " + field.maxLength;
+  }
+  field.addEventListener("input", update);
+  update();
+  return el("div", { class: "q-capacity" }, capacity, count);
+}
 const notice = () => el("p", { role: "status", class: "q-status" });
 const input = (label, name, value, maxlength) =>
   el("label", {}, label, el("input", { name, value, maxlength, required: "" }));
@@ -367,6 +378,7 @@ export function mountOwner(
         );
         card.append(
           el("label", {}, "Answer", area),
+          writingSpace(area),
           text(
             "Saving an edit withdraws the old answer and clears its feature.",
           ),
@@ -734,9 +746,7 @@ export async function mountQuestions(root) {
       "consent",
     );
     check.querySelector("input").required = true;
-    const count = el("small", {}, "0 / " + room.config.limit);
-    field.oninput = () =>
-      (count.textContent = field.value.length + " / " + room.config.limit);
+    const count = writingSpace(field);
     const result = notice();
     const form = el(
       "form",
