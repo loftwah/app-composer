@@ -20,6 +20,7 @@ import {academyRedirect,publicPageRedirect} from './lib/public-pages.mjs';
 import {maestroHostnameRequest} from './lib/maestro-hostname.mjs';
 import {runScheduledBlueskyObservations} from './lib/bluesky-observations.ts';
 import {collectProjectChecks,purgeProjectChecks} from './lib/project-monitors.ts';
+import {runScheduledOpportunityChecks} from './lib/opportunity-checks.ts';
 import {runScheduledInboxReviews} from './lib/inbox-review-schedule.ts';
 import {runScheduledPluginTrustWatch} from './lib/plugin-trust-watch-run.ts';
 import {pluginTrustSnapshot} from './lib/plugin-trust-contract.ts';
@@ -75,6 +76,9 @@ export default {...handler,fetch:guardedFetch,scheduled:async(controller:Schedul
   }));
   if(date.getUTCHours()===0&&date.getUTCMinutes()===0)context.waitUntil(purgeProjectChecks(runtime.DB,controller.scheduledTime).catch(()=>{
    console.error('Project endpoint check retention unavailable');
+  }));
+  if(date.getUTCMinutes()===0)context.waitUntil(runScheduledOpportunityChecks(runtime.DB,new Date()).catch(()=>{
+   console.error('Opportunity source checks unavailable');
   }));
   context.waitUntil(runScheduledInboxReviews(runtime.DB,date,build.commit).catch(()=>{
    console.error('Inbox weekly review preparation unavailable');

@@ -34,6 +34,14 @@ const watch = staleOpportunity(item, now) || status === 'withdrawn' || status ==
       {item.change && <><dt>What changed</dt><dd>{item.change}</dd></>}
       <dt>Last source check</dt><dd><time datetime={item.verifiedOn}>{opportunityDate(item.verifiedOn)}</time>{staleOpportunity(item, now) && ' · Needs recheck'}</dd>
     </dl>
+    {item.editions && <details id="history">
+      <summary>Listing history</summary>
+      <p>These dates record changes to the directory. The last source check is shown separately.</p>
+      <ol>{item.editions.map(entry=><li>
+        <time datetime={entry.date}>{opportunityDate(entry.date)}</time> · {entry.note}{' '}
+        <a href={`https://github.com/loftwah/app-composer/blob/${entry.revision}/src/editorial/opportunities/opportunities.json`}>Edition {entry.revision.slice(0,8)}</a>
+      </li>)}</ol>
+    </details>}
     {guide && <section aria-labelledby="prepare">
       <h2 id="prepare">What to prepare</h2>
       <p>{guide.required}</p>

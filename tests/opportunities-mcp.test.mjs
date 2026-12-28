@@ -187,3 +187,36 @@ test("the public detail supplies a browser draft tied to this listing and source
   t.mock.timers.setTime(Date.parse("2027-01-28T00:00Z"));
   assert.equal((await detail()).structuredContent.items[0].draft, null);
 });
+
+test("dated editorial history reaches each public reader once without a new source check", async (t)=>{
+ const {GET:catalogue}=await import("../src/pages/opportunities/data.json.ts");
+ const {GET:rss}=await import("../src/pages/opportunities/feed.xml.ts");
+ const {opportunityRoundup}=await import("../src/lib/opportunity-roundup.ts");
+ const url=new URL("https://composer.loftwah.com/opportunities/data.json?show=all&changes=1");
+ const json=await catalogue({url}).json();
+ const feed=await rss({url}).text();
+ const edition=opportunityRoundup(new URLSearchParams(),Date.now());
+ const c=await reader(t,async target=>catalogue({url:new URL(target)}));
+ const search=await call(c,"opportunities_search",{changes:true});
+ for(const [id,date,commits] of [
+  ["alice-anderson-fund","2026-12-02",["4b178404","f19f1322","7a73ea61"]],
+  ["industry-growth-program","2026-12-20",["4b178404","7b4945e4"]],
+  ["cloudflare-for-startups","2026-12-20",["4b178404","10956c88"]],
+  ["twilio-voice-ai","2026-12-20",["10956c88"]],
+ ]){
+  const rows=json.items.filter(r=>r.id===id);
+  assert.equal(rows.length,1);
+  const [row]=rows;
+  assert.equal(row.verifiedOn,date);
+  assert.deepEqual(row.editions.map(e=>e.revision.slice(0,8)),commits);
+  assert.equal(feed.split("<guid>"+row.url+"</guid>").length,2);
+  assert.ok(feed.includes("Directory edition "+commits.at(-1)+" · "+row.url+"#history"));
+  const detail=await call(c,"opportunity_detail",{id});
+  for(const matches of [detail.structuredContent.items,search.structuredContent.items,edition.items]){
+   const [copy]=matches.filter(r=>r.id===id);
+   assert.deepEqual(copy.editions,row.editions);
+   assert.equal(copy.verifiedOn,date);
+   assert.equal(copy.change,row.change);
+  }
+ }
+});

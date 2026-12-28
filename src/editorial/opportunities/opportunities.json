@@ -179,7 +179,19 @@
       "missing": "A separate estimate for excluded services and for the month after credits expire.",
       "experiment": "Price one typical day of traffic with model usage on a separate line.",
       "next": "Review the exclusions and your funding history before choosing a tier."
-    }
+    },
+    "editions": [
+      {
+        "date": "2026-11-27",
+        "note": "Listed the startup credit program.",
+        "revision": "4b178404b9e04d9b056c7e7b9ab2b46f04f8c169"
+      },
+      {
+        "date": "2026-12-20",
+        "note": "Added the Workers AI and AI Gateway exclusions.",
+        "revision": "10956c88d9c845d907d9a56dda51179e6a76a753"
+      }
+    ]
   },
   {
     "id": "alice-anderson-fund",
@@ -203,7 +215,25 @@
     "verifiedOn": "2026-12-02",
     "updatedOn": "2026-12-02",
     "startsAt": null,
-    "firstListedOn": "2026-11-27"
+    "firstListedOn": "2026-11-27",
+    "change": "Changed the source from LaunchVic to Innovation Victoria, then moved the fund to Closed.",
+    "editions": [
+      {
+        "date": "2026-11-27",
+        "note": "Listed with the LaunchVic link.",
+        "revision": "4b178404b9e04d9b056c7e7b9ab2b46f04f8c169"
+      },
+      {
+        "date": "2026-11-27",
+        "note": "Replaced the redirected link with Innovation Victoria’s fund page.",
+        "revision": "f19f1322d8bbce759682c0d91df20816f3906c58"
+      },
+      {
+        "date": "2026-12-02",
+        "note": "Changed the listing from Open to Closed.",
+        "revision": "7a73ea6114be3bc2ae60cf1667b922214879e3b3"
+      }
+    ]
   },
   {
     "id": "melbourne-enterprise-agentic-ai",
@@ -295,7 +325,20 @@
     "verifiedOn": "2026-12-20",
     "updatedOn": "2026-12-20",
     "startsAt": null,
-    "firstListedOn": "2026-11-27"
+    "firstListedOn": "2026-11-27",
+    "change": "Moved the program from Paused to Closed after the 11 December closure.",
+    "editions": [
+      {
+        "date": "2026-11-27",
+        "note": "Listed as Paused.",
+        "revision": "4b178404b9e04d9b056c7e7b9ab2b46f04f8c169"
+      },
+      {
+        "date": "2026-12-20",
+        "note": "Recorded the closure and the position for existing recipients.",
+        "revision": "7b4945e4425bff99a0e827f158c7c6839cc3c178"
+      }
+    ]
   },
   {
     "id": "acmd-pitch-2027",
@@ -446,7 +489,15 @@
       "missing": "A recording of the actual call and a setup another person can reproduce.",
       "experiment": "Use fictional opening hours. Ask a follow-up, interrupt once and try a question the agent cannot answer.",
       "next": "Check the account and promotion rules. Test the call from another phone and keep it available for judging."
-    }
+    },
+    "change": "Added the phone demo requirement, source licence and submission deadline to the directory.",
+    "editions": [
+      {
+        "date": "2026-12-20",
+        "note": "First listed with the official competition rules.",
+        "revision": "10956c88d9c845d907d9a56dda51179e6a76a753"
+      }
+    ]
   },
   {
     "id": "elevenlabs-ambassador",

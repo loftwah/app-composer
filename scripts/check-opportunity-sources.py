@@ -1,5 +1,6 @@
 """Compare reviewed phrases on official pages. Never change public records."""
 import argparse
+from zoneinfo import ZoneInfo
 import concurrent.futures
 from datetime import datetime
 from email.utils import parsedate_to_datetime
@@ -123,6 +124,10 @@ def review(record, saved, now, opener):
         if date and datetime.fromisoformat(date.replace("Z", "+00:00")).timestamp() <= now:
             row["elapsed"] = field
             break
+    if record.get("lastDay") and "elapsed" not in row:
+        local_day = datetime.fromtimestamp(now, ZoneInfo("Australia/Melbourne")).date().isoformat()
+        if local_day > record["lastDay"]:
+            row["elapsed"] = "lastDay"
     if previous.get("retryAfter", 0) > now:
         return {**row, "state": "backoff", "retryAfter": previous["retryAfter"]}, previous
     try:

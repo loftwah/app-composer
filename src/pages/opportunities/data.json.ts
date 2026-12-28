@@ -39,6 +39,7 @@ export const GET: APIRoute = ({ url }) => {
     timeZone: 'Australia/Melbourne',
     firstListedOn: item.firstListedOn,
     change: item.change ?? null,
+    editions: item.editions ?? [],
     draft: !detail ? undefined : pack ? {
       format: 'composer.opportunity-draft/1', listing: item.id, checked: item.verifiedOn, text: pack.text,
     } : null,
