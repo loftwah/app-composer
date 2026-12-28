@@ -317,3 +317,29 @@ The Composer shared layout covers the indexable Composer pages named in
 `public-pages.mjs`. Mounted and standalone apps, Prints Desktop, and the
 Media Studio editor retain their own interaction and authentication. Link back
 to a published result through its Composer share or page when available.
+
+## Audience inbox
+
+Open **Review → Audience inbox** in Maestro. In Share Calendar, **See replies and likes** opens one published Bluesky approval. Open **Original post and media** in a conversation to return to the Share item in a new tab. The Share item can change after publication. The native post link identifies the original media.
+
+Start with **To reply**. Search for a message, handle, Share item ID or tag. The date filter uses the last indexed activity in your local time zone. Results cover the latest 12 published Share receipts, 20 conversations per page. **All replies** includes snoozed work. Open another conversation by the same person from the reading pane. That list matches both Bluesky account IDs, even when a handle changes.
+
+**Save follow-up** records a private draft, note, tag, assignment to yourself, pin, unread flag, status and snooze for this exact reply. Mark it done to resolve it locally. Choose **To reply** to reopen it. A snooze lasts 1, 24 or 72 elapsed hours across clock changes. The inbox checks the local deadline every 30 seconds. Refresh to check Bluesky. Only the person who saved the work can see it. Opening a reply leaves it unchanged. Saving marks it read unless you choose **Keep unread**.
+
+If someone else saved a change, copy your draft before refreshing. Review the new version and save again. A changed original reply keeps the earlier draft separate until you confirm replacement. **Reply on Bluesky** opens the public parent. Check the sending account and audience there. Maestro does not send, moderate or read direct messages here.
+
+### Source and retention
+
+The public AppView supplies the current message text, visible author and source times. Maestro checks the published account DID, URI and CID, then verifies each parent and root reference through six reply levels. It skips posts reporting zero replies. A missing count, failed request or mismatched root leaves a gap in coverage. The last check time records an attempt. Partial threads require a check on Bluesky. An untriaged conversation leaves **To reply** automatically only when all visible branches end with the publishing account and the reply tree appears complete.
+
+No provider message body, search index, summary or attachment is saved. Refresh removes unavailable text from view and search. An outage hides the conversation until it can be checked again. Neither an outage nor a missing reply erases your private work. The delivery owns that work through a cascading foreign key. Clear your saved text by blanking the fields and saving while the reply is available. The public-only [agent tools](agent-connect.md#read-the-bluesky-audience-inbox) skip the private work query entirely.
+
+Migration `0065_audience_triage.sql` adds one nullable column to the existing owner and delivery record. An explicit save records triage and fingerprints of incoming URI and CID pairs. A previously unseen follow-up appears unread in **To reply** and interrupts a snooze. Reordering or replaying an acknowledged event has no effect. Older records have no fingerprints, so an existing follow-up may need review once. At 8,000 distinct acknowledged follow-ups the owner must review on Bluesky. No fingerprints are silently evicted.
+
+The form checks a version of the visible thread alongside the local revision. A lost acknowledgement can be retried with the same operation ID while the form stays open. A different source or local revision requires review. For a rollback keep the column and saved data, restore the earlier reader and suspend follow-up edits until the version-aware writer is back.
+
+### Layout review
+
+[Compare the Audience inbox in Decisions](https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review?id=audience-reading). The earlier layout and the implemented timeline show the same fictional conversation in local EmDash at 390 × 844 and 1440 × 950. The earlier phone view fits Save on screen but hides the offer to help with captions. The timeline shows the offer above the draft and moves Save lower. The phone view hides the folder bar while reading, keeps Back in reach and restores focus on return. Choose either arrangement or leave a note. The review stores a private response separately from audience work.
+
+The shared [eight Inbox arrangements](https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review?id=design-review-inbox) cover the original target, next actor and reply placement. This fit check uses B's visible conversation, A's account context and H's original wording. A second side panel would crowd the phone. The tabbed C and collapsed F treatments would hide the follow-up during drafting. D's rail and E's action-first layout give the action more room than the message. G's equal columns leave little width for long text. The [native shell comparison](design-evidence/native-admin-directions-20261203/README.md) informed navigation only. Its Clef results do not rank this pair. Owner review remains open.
