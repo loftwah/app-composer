@@ -90,9 +90,9 @@ function age(checkedAt: string | null) {
         </div>
         <div class="inv-stamp">
           <span class={`inv-pill inv-pill-${inventory.stale ? 'drifted' : 'current'}`}>{inventory.stale ? 'Stale' : 'Fresh'}</span>
-          <span class="inv-checked">Checked {age(inventory.checkedAt)}</span>
+          <span class="inv-checked">Updated {age(inventory.checkedAt)}</span>
           <span class="inv-age">
-            {inventory.ageDays === null ? 'no readable date' : inventory.ageDays === 0 ? 'today' : `${inventory.ageDays} day${inventory.ageDays === 1 ? '' : 's'} ago`}
+            Oldest check {inventory.ageDays === null ? 'no readable date' : inventory.ageDays === 0 ? 'today' : `${inventory.ageDays} day${inventory.ageDays === 1 ? '' : 's'} ago`}
             {' · '}stale after {inventory.staleAfterDays} days
           </span>
         </div>

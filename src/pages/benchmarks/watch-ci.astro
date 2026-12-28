@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import BenchmarksNav from "../../components/BenchmarksNav.astro";
 import archive from "../../../benchmarks/watch-ci/observations.json";
 import triage from "../../../benchmarks/watch-ci/triage.json";
+import native from "../../../benchmarks/watch-ci/native.json";
 import academy from "../../../benchmarks/watch-ci/academy.json";
 const events = ["Passed","Couldn’t verify","Waiting to retry","Opened one case","Same failure","Still seeing the older revision","Verified recovery","Passed again","Paused"];
 const tokens = triage.runs.reduce((sum, run)=>sum + run.inputTokens, 0);
@@ -38,6 +39,32 @@ const source = "https://github.com/loftwah/app-composer/tree/main/benchmarks/wat
         <a href={"https://github.com/"+academy.target.repository+"/actions/runs/"+academy.recovery.run+"/job/"+academy.recovery.jobId}>Check the passing job</a>
         <a href="/benchmarks/watch-ci.json" download>Download receipts</a>
       </div>
+    </section>
+    <section class="demo" id="native">
+      <h2>Which checks used the model?</h2>
+      <p>OpenCode {native.receipts.installed.runtime} asked the local model once in eleven checks. Asking every time produced the same single case. Neither run diagnosed the bug. The model repeated the job details.</p>
+      <p>We replayed recorded evidence on a Mac every {native.intervalSeconds} seconds. Each step represented five minutes. The reads stayed on the Mac.</p>
+      <details>
+        <summary>Compare requests at each check</summary>
+        <ol class="checks">
+          {native.receipts.installed.observations.map((label,i)=><li>
+            <strong>{label}</strong> · Code first {native.receipts.installed.requestsByPoll[i]} · Every check {native.receipts.every.requestsByPoll[i]}
+          </li>)}
+        </ol>
+        {[native.receipts.installed,native.receipts.every].map((run,i)=><p><strong>{i?"Every check":"Code first"}</strong> · {run.inputTokens} input tokens, {run.outputTokens} output tokens in {(run.elapsedMs/1000).toFixed(1)} seconds including waits.</p>)}
+      </details>
+      <details>
+        <summary>What happened when delivery failed?</summary>
+        <p>Versions 2.6.1 and 2.6.7 both kept one case when the receiver saved it and lost the connection. Two deliveries used the model once.</p>
+        <p>A missing destination paused the watch. The pause notice itself used the model once. Resuming repeated the read and sent the investigation. We saw 12 reads and two model calls in each run.</p>
+        <a href={source+"#native-opencode"}>Check the method and version history</a>
+      </details>
+      <details>
+        <summary>Did the five-minute timer behave the same way?</summary>
+        <p>Both watches woke just before the retry deadline on check nine. One was two milliseconds early, the other four. Both kept the incident open and skipped the read. The next check verified recovery.</p>
+        <p>The test expected eleven reads and failed. Across eleven triggers the local model handled {native.fiveMinute.accepted.requests} request with code first and {native.fiveMinute.every.requests} with a prompt on every read. Each watch stored one case.</p>
+      </details>
+      <p><a href="/_emdash/admin/plugins/composer-decisions/review?id=linkarooie-ci-lesson">Choose the next Academy exercise in Decisions</a></p>
     </section>
     <section class="demo" data-demo hidden>
       <h2>Replay two other failures</h2>

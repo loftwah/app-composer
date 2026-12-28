@@ -1,3 +1,4 @@
+import { ciLesson } from "./ci-lesson-decision.ts";
 import { windowsPerformance } from "./windows-performance-decision.ts";
 import { audienceReading } from "../data/audience-reading.ts";
 import { identityBrief, identityEvidence } from "./maestro-identity.ts";
@@ -113,6 +114,7 @@ const initial: Decision[] = [
   ...maestroBrandDecisionBriefs,
   ...tinnitusLabDecisions,
   audienceReading,
+  ciLesson,
   windowsPerformance,
   shareDesignReview,
   ...portfolioDesignReviews,
@@ -481,7 +483,7 @@ export async function recordDecision(
   const decision = await getBrief(db, owner, input.id);
   if (
     (decision.correction || input.briefRevision || input.id === priorityDecisionId || input.id === identityBrief ||
-      input.id === windowsPerformance.id || input.id === audienceReading.id || input.id === shareDesignReview.id) &&
+      input.id === ciLesson.id || input.id === windowsPerformance.id || input.id === audienceReading.id || input.id === shareDesignReview.id) &&
     input.briefRevision !== (await briefRevision(decision))
   )
     throw new PluginRouteError(

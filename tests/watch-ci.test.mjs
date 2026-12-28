@@ -299,3 +299,23 @@ test("A receiver that loses its reply sees the same key after restart", async (t
   assert.equal(f.calls.send, 2);
   assert.equal(f.count(), 1);
 });
+
+test("native comparisons keep pauses and backoff distinct from incidents", async () => {
+  const {default: evidence} = await import("../benchmarks/watch-ci/native.json", {with:{type:"json"}});
+  const {installed, every, lost, candidateLost, rejectInstalled, rejectCandidate} = evidence.receipts;
+  assert.deepEqual(installed.observations, every.observations);
+  assert.deepEqual(installed.requestsByPoll, [0,0,1,0,0,0,0,0,0,0,0]);
+  for (const row of [lost, candidateLost, rejectInstalled, rejectCandidate]) {
+    assert.equal(row.requests, 2);
+    assert.equal(row.cases, 1);
+    assert.equal(row.modelCalls, 1 + row.pauseNotices);
+  }
+  for (const run of [evidence.fiveMinute.accepted, evidence.fiveMinute.every]) {
+    assert.ok(run.earlyByMs > 0);
+    assert.ok(!run.capturedReadIndices.includes(8));
+    assert.equal(run.requestsByPoll[8], 0);
+    assert.equal(run.requestsByPoll.reduce((sum, n) => sum+n, 0), run.requests);
+    assert.deepEqual(run.observations.slice(8), ["unknown","recovered","healthy"]);
+    assert.ok(run.finalReadConfirmedByState);
+  }
+});

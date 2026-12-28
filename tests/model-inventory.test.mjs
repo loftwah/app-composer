@@ -53,7 +53,7 @@ const codes = (file, options = {}) => validateInventory(file, { now: NOW, ...opt
 
 test('the three committed inventories validate together, and all three exist', () => {
   const files = INVENTORY_IDS.map((id) => read(`benchmarks/inventory/${id}.json`));
-  const results = validateInventories(files, { now: NOW, exists: (relative) => existsSync(path.join(repoRoot, relative)) });
+  const results = validateInventories(files, { now: Date.now(), exists: (relative) => existsSync(path.join(repoRoot, relative)) });
   for (const result of results) assert.deepEqual(result.issues, [], `${result.id} should be valid`);
   assert.equal(results.length, 3);
   assert.deepEqual(results.map((result) => result.id).sort(), [...INVENTORY_IDS].sort());
@@ -121,7 +121,7 @@ test('an inventory with no stated limits is refused', () => {
 });
 
 test('a missing inventory is reported rather than quietly skipped', () => {
-  const results = validateInventories([read('benchmarks/inventory/build-agents.json')], { now: NOW });
+  const results = validateInventories([read('benchmarks/inventory/build-agents.json')], { now: Date.now() });
   const missing = results.filter((result) => result.issues.some((issue) => issue.code === 'missing'));
   assert.deepEqual(missing.map((result) => result.id).sort(), ['hosted-execution', 'studio-media']);
   assert.equal(results.filter((result) => result.ok).length, 1);
@@ -188,4 +188,13 @@ test('the pending decision queue labels cost and stays queued', () => {
     // An unpriced spend is labelled unknown, never zero.
     if (decision.kind === 'spend' && decision.cost.micro === null) assert.equal(decision.cost.label, 'unknown');
   }
+});
+
+test('refreshing OpenCode leaves older agent checks stale', () => {
+  const file = read('benchmarks/inventory/build-agents.json');
+  const mixed = { ...file, checkedAt: '2026-12-28T06:24:00Z', entries: [
+    { ...file.entries[0], checkedAt: '2026-11-16T02:41:00Z' },
+    { ...file.entries[1], checkedAt: '2026-12-28T06:24:00Z' },
+  ] };
+  assert.equal(summariseInventory(mixed, { now: Date.parse(mixed.checkedAt) }).stale, true);
 });

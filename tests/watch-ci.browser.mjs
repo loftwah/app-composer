@@ -12,10 +12,18 @@ for (const engine of [chromium, webkit]) {
       await page.setViewportSize({ width, height: 850 });
       await page.goto(new URL("/benchmarks/watch-ci", origin).href);
       await page.locator("[data-demo]").waitFor({ timeout: 10000 });
+      const native = page.locator("#native");
+      await native.locator("summary").first().click();
+      const checks = native.locator("li");
+      assert.equal(await checks.count(), 11);
+      assert.equal(await checks.filter({hasText:"Code first 1"}).count(), 1);
+      assert.match(await checks.nth(2).innerText(), /investigate/);
+      await native.locator("summary").nth(1).click();
+      assert.match(await native.innerText(), /12 reads/);
       await page.locator("#academy summary").click();
-      assert.equal(await page.locator(".checks li").count(), 9);
+      assert.equal(await page.locator("#academy .checks li").count(), 9);
       assert.match(await page.locator("#academy code").innerText(), /Moss: 0/);
-      assert.equal(await page.locator(".checks li a").count(), 6);
+      assert.equal(await page.locator("#academy .checks li a").count(), 6);
       if (output && width === 320)
         await page
           .locator("#academy")
