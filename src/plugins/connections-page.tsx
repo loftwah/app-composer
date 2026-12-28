@@ -9,6 +9,7 @@ import {
   type ConnectionSnapshot,
 } from "../lib/connection-contract";
 import { workspaceSelection, confirmWorkspace } from "./stacks/workspace-scope";
+import { DeploymentReview } from "./deployment-review";
 import "./connections-page.css";
 
 const labels = {
@@ -379,6 +380,7 @@ export function Connections({ search }: { search: string }) {
           guard; do not bypass it with a copied standalone command.
         </p>
         <a href="/prompts#connections">Prepare the connection request</a>
+        {snapshot && !busy && <DeploymentReview snapshot={snapshot} />}
         <details>
           <summary>Local configuration and safe examples</summary>
           <p>

@@ -1,0 +1,15 @@
+{
+  "name":"composer-local-alchemy-qualification",
+  "private":true,
+  "type":"module",
+  "dependencies":{
+    "alchemy":"2.0.0-beta.88",
+    "@alchemy.run/cloudflare":"2.0.0-beta.88",
+    "effect":"4.2.2",
+    "@effect/platform-node":"4.2.2",
+    "@effect/platform-bun":"4.2.2",
+    "@cloudflare/workers-types":"5.20261112.1",
+    "wrangler":"4.158.0",
+    "typescript":"6.0.3"
+  }
+}

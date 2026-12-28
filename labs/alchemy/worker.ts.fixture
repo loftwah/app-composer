@@ -1,0 +1,19 @@
+import type { WorkerEnv } from "./alchemy.run.ts";
+
+// A retry of the same draft cannot queue a second review.
+export default {
+  async fetch(request: Request, env: WorkerEnv) {
+    const path = new URL(request.url).pathname;
+    const id = /^\/queue\/([a-z0-9-]{1,32})$/.exec(path)?.[1];
+    if (!id && path !== "/queue") return new Response(null, { status: 404 });
+    if (request.method !== (id ? "PUT" : "GET"))
+      return new Response(null, { status: 405 });
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY)").run();
+    if (id) {
+      const result = await env.DB.prepare("INSERT OR IGNORE INTO drafts (id) VALUES (?)").bind(id).run();
+      return Response.json({ id }, { status: result.meta.changes ? 201 : 200 });
+    }
+    const rows = await env.DB.prepare("SELECT id FROM drafts ORDER BY id LIMIT 20").all();
+    return Response.json(rows.results);
+  },
+};

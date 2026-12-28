@@ -1,0 +1,18 @@
+{
+  "schema": "draft-queue-lab/1",
+  "workspace": "local-fixture",
+  "app": "DraftQueue",
+  "account": "00000000000000000000000000000000",
+  "profile": "no-cloud",
+  "state": "local",
+  "resources": ["Review", "Queue"],
+  "binding": "Review.DB",
+  "environments": [
+    {"id":"local-01","stage":"local-test","kind":"local"},
+    {"id":"preview-01","stage":"isolated-preview","kind":"preview"}
+  ],
+  "ownership": "fresh-process-only",
+  "retention": "remove-after-replay",
+  "cloudBudget": 0,
+  "cloudEffects": []
+}
