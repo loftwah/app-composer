@@ -271,6 +271,7 @@ export interface DocsGuideLink {
 }
 
 export const docsGuideLinks: readonly DocsGuideLink[] = [
+  { id: 'project-map', label: 'Project Map and automation', href: '#project-map', summary: 'Review GitHub issues, pull requests, releases and event-triggered rules in Command centre.', terms: ['command center', 'owner', 'workspace', 'runs', 'workflows'] },
   { id: 'prompts', label: 'Prompt library', href: '/prompts', summary: 'Every canonical prompt with fields, editable preview, copy and Markdown download. Public, no login and no model call.', terms: ['prompt', 'prompts', 'copy', 'template', 'handoff', 'agent', 'library'] },
   { id: 'ready', label: 'Get Ready', href: '/ready', summary: 'Check the environment, read a saved report and see the supported setup path.', terms: ['ready', 'setup', 'environment', 'report', 'check', 'install'] },
   { id: 'learn', label: 'First-app tutorial', href: '/learn', summary: 'The newcomer journey from inspection to a first owned change.', terms: ['learn', 'tutorial', 'guide', 'lesson', 'beginner', 'course'] },
@@ -379,7 +380,8 @@ function matches(haystack: string[], query: string): boolean {
 
 /** Local, deterministic search. No model call and no network request. */
 export function searchDocs(query: string): DocsSearchResult {
-  const q = normalise(query);
+  const original = normalise(query);
+  const q = original.replace(/^(?:how (?:do|can|should) i |how to |i (?:want|need) to |can i )/, '').replace(/\b(?:a|an|the)\b/g, ' ').replace(/\s+/g, ' ').trim() || original;
   return {
     tasks: docsTaskPaths
       .filter(item => matches([item.question, item.short, item.outcome, item.limit, ...item.prerequisites, ...item.terms], q))

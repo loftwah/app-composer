@@ -20,18 +20,17 @@ const totalLinks = docsReferenceSections.length + docsGuideLinks.length;
     <section class="docs-hero" aria-labelledby="docs-title">
       <div class="docs-hero-main">
         <p class="eyebrow">Documentation</p>
-        <h1 id="docs-title">What do you want to make or do?</h1>
-        <p class="lede">Use the agent you choose. Maestro helps it work in your authorised environment, and the app, source and data stay yours.</p>
+        <h1 id="docs-title">What are you working on?</h1>
         <div class="docs-hero-actions">
-          <a class="button" href="/prompts">Get a prompt for my agent</a>
+          <a class="docs-hero-link" href="/prompts">Prompts</a>
           <a class="docs-hero-link" href="/docs/how-it-works">How it works</a>
-          <a class="docs-hero-link" href="/projects">See working projects</a>
+          <a class="docs-hero-link" href="/projects">Projects</a>
         </div>
       </div>
 
       <div class="docs-hero-picker">
         <div class="docs-search" role="search" aria-label="Find a task or reference" data-docs-search data-docs-enhanced hidden>
-          <label for="docs-search">Find your task</label>
+          <label for="docs-search">Find a task or guide</label>
           <div class="docs-search-row">
             <input id="docs-search" type="search" data-docs-query autocomplete="off" spellcheck="false" placeholder="Try “make a site”" />
             <button type="button" class="secondary" data-docs-clear hidden>Clear</button>
@@ -41,9 +40,9 @@ const totalLinks = docsReferenceSections.length + docsGuideLinks.length;
             <span>Try</span>
             {['make a site', 'publish', 'fix a broken app', 'new to agents', 'add a form'].map(example => <button type="button" data-docs-example={example}>{example}</button>)}
           </div>
-          <p class="docs-search-note">No account. No model call. Copying a prompt runs nothing.</p>
+          <p class="docs-search-note">Search stays on this device. Copying a prompt runs nothing.</p>
         </div>
-        <p class="docs-empty" data-docs-empty hidden>No match. <a href="/prompts">The prompt library</a> lists every job, and <a href="/ready">Get Ready</a> starts with the environment.</p>
+        <p class="docs-empty" data-docs-empty hidden><a href="/prompts">The prompt library</a> lists every job, and <a href="/ready">Get Ready</a> starts with the environment.</p>
       </div>
     </section>
 
@@ -57,7 +56,6 @@ const totalLinks = docsReferenceSections.length + docsGuideLinks.length;
     <section class="docs-tasks" id="tasks" data-docs-group aria-labelledby="docs-tasks-heading">
       <div class="docs-section-head">
         <h2 id="docs-tasks-heading">Six ways to start</h2>
-        <p>Choose the outcome closest to today’s job. Each card opens the maintained page for that job, and the copy button puts the same canonical prompt the prompt library renders on your clipboard.</p>
       </div>
 
       <ol class="docs-cards">
@@ -77,31 +75,65 @@ const totalLinks = docsReferenceSections.length + docsGuideLinks.length;
               </div>
               <p class="docs-card-status" role="status" aria-live="polite" aria-atomic="true" id={`${task.anchor}-status`} data-docs-status={task.id}></p>
               {task.also?.slice(0, 1).map(link => <p class="docs-card-also"><a href={link.href}>{link.label}<span aria-hidden="true"> →</span></a></p>)}
-              <p class="docs-card-more"><a href={`#${task.detailId}`}>Prerequisites, current limit and the full prompt<span aria-hidden="true"> ↓</span></a></p>
+              <p class="docs-card-more"><a href={`#${task.detailId}`}>Read the full prompt<span aria-hidden="true"> ↓</span></a></p>
             </article>
           </li>
         ))}
       </ol>
     </section>
 
-    <section class="docs-handoff" aria-labelledby="docs-flow-title">
-      <div class="docs-handoff-head">
-        <h2 id="docs-flow-title">What happens after you choose</h2>
-        <p>The same five steps for every task. A copied prompt is a request, not authority: your agent still follows the project’s own instructions, permissions and release path.</p>
+    <section class="docs-reference" id="reference" data-docs-group aria-labelledby="docs-reference-heading">
+      <div class="docs-section-head">
+        <h2 id="docs-reference-heading">Technical reference</h2>
+        <p>Read <a href="/docs/how-it-works">How Maestro works</a> for app contracts, updates and content projects.</p>
       </div>
-      <ol class="docs-flow">
-        <li><span class="docs-flow-index" aria-hidden="true">1</span><div><strong>Choose a job</strong><p>Start with your own words.</p></div></li>
-        <li><span class="docs-flow-index" aria-hidden="true">2</span><div><strong>Copy a prompt</strong><p>Use the maintained text.</p></div></li>
-        <li><span class="docs-flow-index" aria-hidden="true">3</span><div><strong>Your agent works</strong><p>In your authorised project only.</p></div></li>
-        <li><span class="docs-flow-index" aria-hidden="true">4</span><div><strong>Verify the result</strong><p>Test the real journey.</p></div></li>
-        <li><span class="docs-flow-index" aria-hidden="true">5</span><div><strong>Return to improve</strong><p>Operate the same app later.</p></div></li>
-      </ol>
+      <div id="project-map" data-docs-guide="project-map">
+        <h3>Project Map and automation</h3>
+        <p>The <a href="https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/command-centre?view=map">native Project Map</a> reads the signed-in Command centre API for its GitHub issues, pull requests and live revision. Its handoff brief opens work for your own agent under your existing project access.</p>
+        <p>Workspace owners and editors can pause or turn on event-triggered rules and inspect their saved runs. For the versioned workspace operations and scoped proposal MCP, see the <a href="https://github.com/loftwah/app-composer/blob/main/docs/project-map.md">Project Map integration reference</a>.</p>
+      </div>
+      <div class="docs-reference-columns">
+        <details class="docs-reference-group" data-docs-auto-open>
+          <summary>Reference sections <span>{docsReferenceSections.length}</span></summary>
+          <ul>
+            {docsReferenceSections.map(section => (
+              <li data-docs-section={section.id}><a href={`/docs/how-it-works#${section.id}`}>{section.title}</a><p>{section.summary}</p></li>
+            ))}
+          </ul>
+        </details>
+        <details class="docs-reference-group" data-docs-auto-open>
+          <summary>Guides and tools <span>{docsGuideLinks.length - 1}</span></summary>
+          <ul>
+            {docsGuideLinks.filter(link => link.id !== "project-map").map(link => (
+              <li data-docs-guide={link.id}><a href={link.href}>{link.label}</a><p>{link.summary}</p></li>
+            ))}
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="docs-unavailable" data-docs-group aria-labelledby="docs-unavailable-heading">
+      <div class="docs-section-head">
+        <h2 id="docs-unavailable-heading">Not available yet</h2>
+      </div>
+      <details class="docs-unavailable-group" data-docs-auto-open>
+        <summary>Requests and alternatives</summary>
+        <ul>
+          {docsUnavailable.map(item => (
+            <li data-docs-unavailable={item.id}>
+              <h3>{item.request}</h3>
+              <p>{item.explanation}</p>
+              <p>Closest working route: <a href={item.closest.href}>{item.closest.label}<span aria-hidden="true"> →</span></a></p>
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
 
     <section class="docs-task-details" aria-labelledby="docs-details-heading">
       <div class="docs-section-head">
-        <h2 id="docs-details-heading">Every task in full</h2>
-        <p>Open one task for its prerequisites, the canonical prompt and the limit that is real today. The full prompt is selectable here without JavaScript. Copying from a card above is the quickest route.</p>
+        <h2 id="docs-details-heading">Full prompts</h2>
+        <p>Check what you need, what your agent will do and where it must stop.</p>
       </div>
 
       {tasks.map((task, index) => (
@@ -200,62 +232,13 @@ pnpm deploy`}</code></pre>
             <div><dt>An old anchor link from the former documentation page</dt><dd>It forwards to the matching section of <a href="/docs/how-it-works">/docs/how-it-works</a>. Every former anchor is preserved.</dd></div>
             <div><dt>The Node version is unsupported</dt><dd>Install a supported floor (22.23.5+, 24.22.3+ or 26.13.1+) and rerun. <code>.node-version</code> selects the reviewed default.</dd></div>
             <div><dt>The release is refused</dt><dd>The guard needs a clean, pushed <code>main</code>. Commit and push first; do not bypass it to reach production.</dd></div>
-            <div><dt>A task or guide link 404s</dt><dd>Report it rather than inventing a route. The reference and guide index above is the maintained list.</dd></div>
+            <div><dt>A task or guide link 404s</dt><dd>Report it rather than inventing a route. Check the guide index above for another route.</dd></div>
           </dl>
         </div>
       </details>
     </section>
 
-    <section class="docs-reference" id="reference" data-docs-group aria-labelledby="docs-reference-heading">
-      <div class="docs-section-head">
-        <h2 id="docs-reference-heading">Technical reference</h2>
-        <p>The exact behaviour behind each task. The complete former <code>/docs</code> article is preserved at <a href="/docs/how-it-works">How Maestro works</a>, including MCP, app contracts, updates and content projects.</p>
-      </div>
-      <div id="project-map">
-        <h3>Project Map and automation</h3>
-        <p>The <a href="https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/command-centre?view=map">native Project Map</a> reads the signed-in Command centre API for its GitHub issues, pull requests and live revision. Its handoff brief opens work for your own agent under your existing project access.</p>
-        <p>Workspace owners and editors can pause or turn on event-triggered rules and inspect their saved runs. For the versioned workspace operations and scoped proposal MCP, see the <a href="https://github.com/loftwah/app-composer/blob/main/docs/project-map.md">Project Map integration reference</a>.</p>
-      </div>
-      <div class="docs-reference-columns">
-        <details class="docs-reference-group" data-docs-auto-open>
-          <summary>Reference sections <span>{docsReferenceSections.length}</span></summary>
-          <ul>
-            {docsReferenceSections.map(section => (
-              <li data-docs-section={section.id}><a href={`/docs/how-it-works#${section.id}`}>{section.title}</a><p>{section.summary}</p></li>
-            ))}
-          </ul>
-        </details>
-        <details class="docs-reference-group" data-docs-auto-open>
-          <summary>Guides and tools <span>{docsGuideLinks.length}</span></summary>
-          <ul>
-            {docsGuideLinks.map(link => (
-              <li data-docs-guide={link.id}><a href={link.href}>{link.label}</a><p>{link.summary}</p></li>
-            ))}
-          </ul>
-        </details>
-      </div>
-    </section>
-
-    <section class="docs-unavailable" data-docs-group aria-labelledby="docs-unavailable-heading">
-      <div class="docs-section-head">
-        <h2 id="docs-unavailable-heading">Not available yet</h2>
-        <p>These requests come up often. They are named here so an empty search never turns into a made-up feature.</p>
-      </div>
-      <details class="docs-unavailable-group" data-docs-auto-open>
-        <summary>Six requests and the closest working route</summary>
-        <ul>
-          {docsUnavailable.map(item => (
-            <li data-docs-unavailable={item.id}>
-              <h3>{item.request}</h3>
-              <p>{item.explanation}</p>
-              <p>Closest working route: <a href={item.closest.href}>{item.closest.label}<span aria-hidden="true"> →</span></a></p>
-            </li>
-          ))}
-        </ul>
-      </details>
-    </section>
-
-    <p class="docs-reviewed">Reviewed 16 November 2026. Task prompts are rendered from the maintained prompt library, so this page cannot drift from <a href="/prompts">the prompt library</a>. {totalLinks} reference and guide links are indexed by the local search on this page.</p>
+    <p class="docs-reviewed">You can customise each request in <a href="/prompts">the prompt library</a>.</p>
   </div>
 </Base>
 
@@ -265,6 +248,10 @@ pnpm deploy`}</code></pre>
 
 <style>
   .docs-hub { min-width: 0; }
+  .docs-hub [hidden] { display: none; }
+  .docs-hub[data-filtering] :is(.docs-operate, .docs-reviewed, .docs-reference .docs-section-head p, .docs-chips) { display: none; }
+  .docs-hub[data-filtering] :is(.docs-reference, .docs-unavailable, .docs-tasks) { margin-top: 18px; padding-top: 0; border: 0; }
+  .docs-hub[data-filtering] .docs-reference-columns { grid-template-columns: repeat(auto-fit, minmax(min(24rem,100%),1fr)); }
   .docs-hub p { max-width: 68ch; }
   .docs-hub code { font-size: 1em; }
   .docs-hub .eyebrow { font-size: .875rem; }
@@ -272,7 +259,6 @@ pnpm deploy`}</code></pre>
   .docs-hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 48px; align-items: start; padding-bottom: 8px; }
   .docs-hero-main, .docs-hero-picker { min-width: 0; }
   .docs-hero h1 { max-width: 20ch; margin: 12px 0 18px; font-size: clamp(2.4rem, 4.6vw, 3.6rem); line-height: 1.04; }
-  .docs-hero .lede { max-width: 54ch; margin: 0 0 20px; }
   .docs-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0; }
   .docs-hero-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); text-underline-offset: .18em; }
   .docs-hero-link:hover { text-decoration: underline; }
@@ -288,14 +274,6 @@ pnpm deploy`}</code></pre>
   .docs-chips button:hover { background: var(--color-selected); }
   .docs-search-note { margin: 10px 0 0; font-size: .875rem; line-height: 1.5; color: var(--color-muted); }
 
-  .docs-handoff { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px 48px; margin-top: 48px; padding: 28px 0; border-block: 1px solid var(--color-border); }
-  .docs-handoff-head h2 { max-width: 20ch; margin: 0 0 8px; font-size: 1.35rem; }
-  .docs-handoff-head p { margin: 0; font-size: .9375rem; line-height: 1.55; color: var(--color-muted); }
-  .docs-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; max-width: none; margin: 0; padding: 0; list-style: none; }
-  .docs-flow li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; margin: 0; }
-  .docs-flow-index { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid var(--color-control-border); border-radius: 50%; font: 600 .875rem/1 var(--composer-text, system-ui); color: var(--color-accent); }
-  .docs-flow strong { display: block; font: 600 .9375rem/1.3 Space, system-ui, sans-serif; }
-  .docs-flow p { margin: 2px 0 0; font-size: .875rem; line-height: 1.45; color: var(--color-muted); }
 
   .docs-tasks { margin-top: 48px; }
   .docs-section-head { max-width: 78ch; margin-bottom: 8px; }
@@ -378,7 +356,7 @@ pnpm deploy`}</code></pre>
   .docs-reference-group summary span { font: 600 .875rem/1.4 var(--composer-text, system-ui); color: var(--color-accent); }
   .docs-reference-group ul { max-width: none; margin: 0 0 16px; padding: 0; list-style: none; }
   .docs-reference-group li { margin: 0; padding: 10px 0; border-top: 1px solid var(--color-border); }
-  .docs-reference-group li a { display: inline-flex; align-items: center; min-height: 32px; color: var(--color-accent); }
+  .docs-reference-group li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); }
   .docs-reference-group li p { max-width: 48ch; margin: 2px 0 0; font-size: .875rem; line-height: 1.45; color: var(--color-muted); }
   .docs-empty { margin: 16px 0 0; padding: 16px 18px; border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); border-radius: 6px; }
 
@@ -396,7 +374,6 @@ pnpm deploy`}</code></pre>
 
   @media (max-width: 1000px) {
     .docs-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-    .docs-handoff { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   }
   @media (max-width: 900px) {
     .docs-reference-columns { grid-template-columns: 1fr; gap: 24px; }
@@ -404,8 +381,8 @@ pnpm deploy`}</code></pre>
   }
   @media (max-width: 560px) {
     .docs-search { padding: 16px; }
-    .docs-search-row { flex-wrap: wrap; }
-    .docs-search-row button { width: 100%; }
+    .docs-search-row input { min-width: 0; }
+    .docs-search-row button { padding-inline: 10px; }
     .docs-chips { display: none; }
     .docs-cards { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .docs-card > article { padding: 20px; }
@@ -415,7 +392,8 @@ pnpm deploy`}</code></pre>
     .docs-task-detail summary { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     .docs-summary-number, .docs-summary-hint { display: none; }
     .docs-prompt-text { padding: 16px; }
-    .docs-hero-actions { gap: 8px 18px; }
-    .docs-handoff { margin-top: 40px; padding: 22px 0; }
+    .docs-hero-actions { gap: 0 12px; font-size: .92rem; }
+    .docs-hero { gap: 10px; }
+    .docs-hero h1 { margin-bottom: 6px; }
   }
 </style>

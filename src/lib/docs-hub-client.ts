@@ -42,7 +42,7 @@ if (root) {
   function setVisible(selector: string, visible: readonly string[]) {
     const shown = new Set(visible);
     for (const element of root!.querySelectorAll<HTMLElement>(selector)) {
-      const key = element.dataset.docsTask ?? element.dataset.docsIndex ?? element.dataset.docsSection ?? element.dataset.docsGuide ?? element.dataset.docsUnavailable;
+      const key = element.dataset.docsDetails ?? element.dataset.docsTask ?? element.dataset.docsIndex ?? element.dataset.docsSection ?? element.dataset.docsGuide ?? element.dataset.docsUnavailable;
       element.hidden = key ? !shown.has(key) : false;
     }
   }
@@ -50,7 +50,13 @@ if (root) {
   function filter() {
     if (!input || !count) return;
     const result = searchDocs(input.value);
+    root!.toggleAttribute('data-filtering', !!input.value.trim());
     setVisible('[data-docs-task]', result.tasks);
+    setVisible('[data-docs-details]', result.tasks);
+    const full = root!.querySelector<HTMLElement>('.docs-task-details');
+    if (full) full.hidden = !result.tasks.length;
+    const heading = root!.querySelector<HTMLElement>('#docs-tasks-heading');
+    if (heading) heading.textContent = input.value.trim() ? (result.tasks.length === 1 ? 'Matching task' : 'Matching tasks') : 'Six ways to start';
     setVisible('[data-docs-index]', result.tasks);
     setVisible('[data-docs-section]', result.sections);
     setVisible('[data-docs-guide]', result.guides);
@@ -62,13 +68,21 @@ if (root) {
     // scannable. A search result must still be visible, so open the group that
     // contains a match and close the ones that do not.
     for (const details of root!.querySelectorAll<HTMLDetailsElement>('[data-docs-auto-open]')) {
-      details.open = Boolean(input.value.trim() && details.querySelector('[data-docs-section]:not([hidden]), [data-docs-guide]:not([hidden]), [data-docs-unavailable]:not([hidden])'));
+      const hits = details.querySelectorAll('[data-docs-section]:not([hidden]), [data-docs-guide]:not([hidden]), [data-docs-unavailable]:not([hidden])').length;
+      details.hidden = !hits;
+      details.open = !!input.value.trim() && hits > 0;
+      const subtotal = details.querySelector('summary span');
+      if (subtotal) subtotal.textContent = String(hits);
     }
     const total = docsSearchCount(result);
     const query = input.value.trim();
+    count.hidden = !query;
     count.textContent = total === 0
-      ? 'No task or reference matches that wording.'
-      : `${result.tasks.length} ${result.tasks.length === 1 ? 'task' : 'tasks'} · ${result.sections.length} reference · ${result.guides.length} ${result.guides.length === 1 ? 'guide' : 'guides'}${result.unavailable.length ? ` · ${result.unavailable.length} unavailable` : ''}`;
+      ? 'No results. Try a shorter search.'
+      : [
+          [result.tasks.length, 'task'], [result.sections.length, 'reference'],
+          [result.guides.length, 'guide'], [result.unavailable.length, 'unavailable request'],
+        ].filter(([number]) => number).map(([number,label]) => `${number} ${label}${number === 1 ? '' : 's'}`).join(' · ');
     if (empty) empty.hidden = total !== 0;
     if (clear) clear.hidden = !query;
   }
@@ -108,7 +122,11 @@ if (root) {
     const status = root!.querySelector<HTMLElement>(`[data-docs-status="${id}"]`);
     if (!prompt || !status) return;
     const text = prompt.textContent ?? '';
-    const original = button.textContent ?? 'Copy prompt template';
+    const original = 'Copy prompt';
+    const previous = statusTimers.get(button);
+    if (previous) window.clearTimeout(previous);
+    button.textContent = original;
+    delete button.dataset.copyState;
     const outcome = await copyPromptText(text, navigator.clipboard?.writeText?.bind(navigator.clipboard));
 
     if (outcome === 'manual') {
@@ -117,7 +135,7 @@ if (root) {
       // Let the polite status update start before focus moves into the
       // disclosure, so the message is not cut off by the focus change.
       window.setTimeout(() => selectPrompt(id), 60);
-      window.setTimeout(() => { delete button.dataset.copyState; }, 12000);
+      statusTimers.set(button, window.setTimeout(() => { delete button.dataset.copyState; }, 12000));
       return;
     }
     if (outcome === 'empty') {
@@ -127,10 +145,10 @@ if (root) {
     setStatus(status, docsCopyMessages.copied, 6000, 'copied');
     button.textContent = 'Copied';
     button.dataset.copyState = 'copied';
-    window.setTimeout(() => {
+    statusTimers.set(button, window.setTimeout(() => {
       button.textContent = original;
       delete button.dataset.copyState;
-    }, 6000);
+    }, 6000));
   }
 
   input?.addEventListener('input', filter);
@@ -153,7 +171,7 @@ if (root) {
       event.preventDefault();
       return;
     }
-    if (event.key === 'ArrowDown') {
+    if ((event.key === 'ArrowDown' || event.key === 'Enter') && !event.isComposing) {
       const first = root!.querySelector<HTMLAnchorElement>('[data-docs-index]:not([hidden]) a')
         ?? root!.querySelector<HTMLAnchorElement>('[data-docs-task]:not([hidden]) a')
         ?? root!.querySelector<HTMLAnchorElement>('[data-docs-guide]:not([hidden]) a, [data-docs-section]:not([hidden]) a, [data-docs-unavailable]:not([hidden]) a');
