@@ -238,7 +238,7 @@ html[data-composer-public] body > .site-header {
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html[data-composer-public] {
+  html[data-composer-public], html[data-composer-public][data-theme] {
     --glass-base: var(--color-surface);
     --glass-dense: var(--color-field);
     --glass-blur: none;

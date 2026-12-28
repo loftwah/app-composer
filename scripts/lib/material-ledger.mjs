@@ -37,9 +37,66 @@ export function materialLedger(report, root) {
     "composer-stacks": "stacks",
     "composer-analytics": "project-analytics",
   };
+  const journeys = {
+    "/demo/examples/[...example]": [
+      [
+        "OpenCode credit",
+        "tenant vs arrival order",
+        "recipe revision",
+        "Clef readback",
+        "edit a copy",
+        "Fern conflict",
+        "Moss retained on reopen",
+      ],
+      "benchmarks/asset-hunter/event-trays/check.mjs",
+    ],
+    "/init/dock-drop": [
+      ["freight vs ice", "edit cargo", "undo", "save copy", "reopen game"],
+      "benchmarks/asset-hunter/event-trays/replay.mjs",
+    ],
+    "/catalogue/[slug]": [
+      [
+        "published record",
+        "unavailable",
+        "retry",
+        "renamed entry",
+        "shipped handoff",
+      ],
+      null,
+    ],
+    "/share/library/visual/[id]": [
+      [
+        "source pair",
+        "rechecking",
+        "comparison unavailable",
+        "choose current image",
+      ],
+      "tests/share-close-matches.browser.mjs",
+    ],
+    "/share/workflow-replay": [
+      ["Inbox note", "Studio export", "reopen comparison"],
+      null,
+    ],
+    "/init": [
+      ["select apps", "edit", "draft recovery", "verify paired targets"],
+      "tests/init-pair-recovery.browser.mjs",
+    ],
+    "/me": [
+      ["sign in", "invited app", "draft", "publication", "access revoked"],
+      "tests/member-access.test.mjs",
+    ],
+    "/ready": [
+      ["report", "failed check", "recovery", "repeat check"],
+      "tests/readiness-recovery.test.mjs",
+    ],
+  };
   for (const { source, path, entryCandidates, dynamic } of report.templates) {
     const components = surfaces(source);
-    const states = [...publicStates];
+    const [extra, replay] = journeys[path] ?? [[], null];
+    const states = [...publicStates, ...extra];
+    const entries = new Set(entryCandidates);
+    if (path === "/demo/examples/[...example]")
+      entries.add("https://composer.loftwah.com/demo/examples/event-trays");
     if (components.includes("Base.astro"))
       states.push("menu open", "escape", "dialog", "no results", "clear");
     if (dynamic) states.push("missing record");
@@ -61,7 +118,7 @@ export function materialLedger(report, root) {
       states.push("independent source", "mounted alias", "withdrawal");
     add(
       source,
-      entryCandidates,
+      [...entries],
       [source, ...components],
       ["visitor", "signed in"],
       states,
@@ -69,7 +126,7 @@ export function materialLedger(report, root) {
         ? "header-material"
         : path === "/share/artwork/[id]"
           ? "share-focus-material"
-          : null,
+          : replay,
     );
   }
   for (const { id, route, path, source } of report.adminRegistrations) {
@@ -102,6 +159,12 @@ export function materialLedger(report, root) {
       );
     if (path === "/inbox" || path === "/enquiries")
       states.push("selected row", "return focus");
+    if (path === "/workflows")
+      states.push("review plan", "approval", "failure recovery");
+    if (path === "/delivery")
+      states.push("record run", "failed delivery", "reopen receipt");
+    if (path === "/incidents")
+      states.push("hold", "audit trail", "recovery verification");
     if (path === "/prints") states.push("plugin disabled");
     add(
       route,
