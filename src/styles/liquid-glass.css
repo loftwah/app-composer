@@ -25,6 +25,12 @@ html[data-composer-public][data-theme="light"] {
   --glass-fire: #ffc6a2;
 }
 
+/* The page behind the header may be artwork. Keep a solid reading surface
+   when contrast preferences or missing filter support bypass the backing. */
+html[data-composer-public] body > .site-header {
+  background-color: var(--color-surface);
+}
+
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
   html[data-composer-public] {
     & body:not(.prints-product, .spin-experience) {
@@ -43,7 +49,9 @@ html[data-composer-public][data-theme="light"] {
       position: relative;
       z-index: 20;
       isolation: isolate;
-      background: none;
+      @supports (backdrop-filter: blur(1px)) {
+        background: none;
+      }
     }
     /* Filter the backing only. The phone menu stays fixed to the viewport. */
     & body > .site-header::before {
@@ -52,7 +60,7 @@ html[data-composer-public][data-theme="light"] {
       z-index: -1;
       inset: 0;
       pointer-events: none;
-      background: var(--glass-shine), var(--glass-base);
+      background: var(--glass-shine), var(--glass-dense);
       backdrop-filter: var(--glass-blur);
       box-shadow: 0 8px 30px -14px var(--glass-shadow);
     }
@@ -96,7 +104,7 @@ html[data-composer-public][data-theme="light"] {
       box-shadow: inset 0 2px 5px rgb(3 10 20 / .13);
     }
     & :is(.composer-control-material:not([data-material=solid], :where(.spin *)), .directory-tools, .library-controls,
-      .gallery-focus-bar, .gallery-lightbox-bar, .lesson-toolbar, .editor-bar, .model-toolbar,
+      .gallery-lightbox-bar, .lesson-toolbar, .editor-bar, .model-toolbar,
       .portfolio-controls, .games-controls, .report-bar, .care-toolbar, .draft-toolbar,
       .replay-tools, .family-jump, .manage-jump, .analytics-app-bar) {
       background: var(--glass-shine), var(--glass-base);
@@ -230,7 +238,7 @@ html[data-composer-public][data-theme="light"] {
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html[data-composer-public] {
+  html[data-composer-public], html[data-composer-public][data-theme] {
     --glass-base: var(--color-surface);
     --glass-dense: var(--color-field);
     --glass-blur: none;

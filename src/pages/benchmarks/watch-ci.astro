@@ -14,6 +14,7 @@ const source = "https://github.com/loftwah/app-composer/tree/main/benchmarks/wat
     <BenchmarksNav current="recorded" />
     <h1>When should CI ask for help?</h1>
     <p class="lead">A build fails. Five minutes later it’s still red. The engineer needs one investigation. A later green build needs a check of its own. Does it include the failing revision?</p>
+    <p><a href="https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/workflows#watch-ci">Open Watch CI in Workflows</a> to check one public GitHub job as a workspace owner. Five-minute checks start only when you turn them on.</p>
     <section class="demo" id="academy">
       <h2>Where did Moss’s click go?</h2>
       <p>Fern and Moss both sent event A. Linkarooie counted the ID once across both workspaces. Fern kept two clicks. Moss got zero instead of one.</p>
@@ -72,7 +73,7 @@ const source = "https://github.com/loftwah/app-composer/tree/main/benchmarks/wat
       <h2>Check your own public branch</h2>
       <p>Prepare a command here, then run it in an App Composer checkout with Node 26. This page can’t read your local status. Choose Inspect to see the saved result in your terminal.</p>
       <div class="fields">
-        {["Repository","Branch","Workflow filename","Required job"].map((title,i)=><label>{title}<input maxlength="160" spellcheck="false" value={["rust-lang/rustlings","main","rust.yml","fmt"][i]} /></label>)}
+        {["Repository","Branch or PR (#42)","Workflow filename","Required job"].map((title,i)=><label>{title}<input maxlength="160" spellcheck="false" value={["rust-lang/rustlings","main","rust.yml","fmt"][i]} /></label>)}
       </div>
       <label>Action<select data-mode>{Object.entries({inspect:"Inspect",desk:"Open local desk",run:"Check now",tick:"Check if due",investigate:"Investigate",pause:"Pause",resume:"Resume",mcp:"Connect local agent"}).map(([key,label])=><option value={key}>{label}</option>)}</select></label>
       <label class="logs"><input type="checkbox" data-metadata /><span>Use GitHub CLI for metadata. The reader checks that the repository is public and excludes forks.</span></label>

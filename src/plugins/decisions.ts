@@ -1,3 +1,4 @@
+import { ciChoice, watchChoice } from "../lib/watch-ci-decision.ts";
 import type { D1Database, R2Bucket } from "@cloudflare/workers-types";
 import { env } from "cloudflare:workers";
 import { definePlugin, PluginRouteError } from "emdash";
@@ -249,6 +250,39 @@ export function createPlugin(options: { adminEntry: string }) {
           const { db } = database(user);
           sourceStatus.parse(input);
           return opportunityChecks(db);
+        },
+      },
+      "watch-ci": {
+        methods: ["POST"],
+        permission: "plugins:manage",
+        request: { body: "json", maxBytes: 1600 },
+        input: ciChoice,
+        handler: async ({ input, user, request }) => {
+          const { db, owner } = database(user);
+          const origin = (env as unknown as { PUBLIC_ORIGIN?: string })
+            .PUBLIC_ORIGIN;
+          if (
+            !origin ||
+            request?.method !== "POST" ||
+            new URL(request.url).origin !== origin ||
+            request.headers.get("Origin") !== origin ||
+            request.headers.has("Authorization") ||
+            request.headers.get("X-EmDash-Request") !== "1"
+          )
+            throw new PluginRouteError(
+              "FORBIDDEN",
+              "Open the watch in Composer administration.",
+              403,
+            );
+          try {
+            return await watchChoice(db, owner, ciChoice.parse(input));
+          } catch {
+            throw new PluginRouteError(
+              "CHECK_CONFLICT",
+              "Refresh the watch and confirm the current failure first.",
+              409,
+            );
+          }
         },
       },
       "opportunity-control": {

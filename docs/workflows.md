@@ -1,6 +1,7 @@
 # Native workflows
 
-The EmDash **Workflows** page offers two small recipes on the existing Composer
+[Watch CI](#check-a-public-github-job-from-workflows) checks a public job for its workspace owner.
+The EmDash **Workflows** page also offers two small recipes on the existing Composer
 workspace, stack and platform-request machinery:
 
 | When                               | Condition                                         | Result                                                                         |
@@ -269,13 +270,55 @@ existing Worker and bundled font. These operations use no model calls or
 email service. Hosting and request limits still apply. An organiser click
 does not establish that someone applied.
 
+## Check a public GitHub job from Workflows
+
+Open [Watch CI](https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/workflows#watch-ci) as the owner of an independent creator workspace. Replace the Rustlings example with a public GitHub repository, a branch or open pull request such as `#42`, the workflow filename and the exact required job name. Use push runs on a branch or pull request runs from the same repository. Forks and ambiguous job names are unsupported.
+
+1. Save with automatic checks off. Select **Check once now**. Check the revision, attempt and job link. An unavailable check leaves the previous confirmation in place.
+2. Choose **Check every five minutes** only if you want unattended public reads. Composer uses the existing minute timer to pick up at most two due watches per tick. Missed checks are skipped. Your computer can be off. The shared anonymous GitHub allowance can interrupt checks. A normal completed pass takes five reads, recovery adds an ancestry check and a new failure may need a log read. Rate limits delay the next attempt. The last confirmation goes stale after ten minutes.
+3. Use **Refresh watch** to see the latest receipt. A failure stays open until a passing descendant is confirmed. An investigation offers a hypothesis, an independent test and a handoff to review. No agent runs automatically. Marking the evidence reviewed cannot release a hold.
+4. **Pause checks** stops future automatic reads. A request already sent can finish, but a superseded result cannot overwrite the pause. Export before removing or replacing a watch. Each owner has one slot per workspace with 24 recent checks and eight cases. Removal clears the evidence and preserves the revision and any retry delay.
+
+Composer never forwards credentials or follows job-log redirects. If the public job failed but GitHub denied a log, use the two commands shown in Workflows with an authorised local GitHub CLI login. Review the resulting investigation file within five minutes of the job observation. Only a recognised marker and the exact job identity can be submitted. The marker is owner-reported and cannot independently establish the cause. A changed job or stale observation needs a fresh check. Keep exported reports private.
+
+### Choose where to investigate
+
+If you own the workspace and administer EmDash, open **Ask which investigation comes first** while the failure is current. Preview the choice between reproducing the failed step and checking what changed in CI. **Save question in Decisions** keeps the job and source links with the question, even after you remove the watch. Local proposals and agent notes stay out. Retry returns the same question for the same evidence. After answering, use **Check saved decision** to see the response revision. An existing authorised Decisions connection can read the question and response with `composer-decisions__read` and the saved ID. The watch stays on hold.
+
+For an app proposal, choose **Use an existing Composer connection**. The [recorded repository](../src/lib/app-provider-identity.ts), workspace and owner must match an active proposal-only connection for a local or preview environment. Choose the agent and inspect the scope and job evidence before sharing the brief. The agent checks `agent_scope`, requests `agent_brief` and returns a proposal through `agent_submit`. The brief grants no access to the watch. If no connection matches, use the read-only handoff.
+
+The [recorded Clef comparison](../benchmarks/watch-ci/triage.json) sent two ambiguous public cases in both orders. All four results recommended inspection. Both orders missed the assertion marker in one case. Workflows uses the deterministic evidence check. No model runs on a scheduled check.
+
+### Owner session API
+
+Use the existing EmDash owner session. GET `/_emdash/api/plugins/composer-stacks/workflowsRead?action=watch-ci&workspace=WORKSPACE` returns the private watch. POST JSON to `/_emdash/api/plugins/composer-stacks/workflowsWrite` with the same origin and `X-EmDash-Request: 1`. Use the returned workspace, actor, membership and revision. An example body follows.
+
+```json
+{
+  "action": "watch-ci",
+  "operation": "configure",
+  "workspace": "WORKSPACE",
+  "actor": "ACTOR",
+  "membership": "MEMBERSHIP",
+  "expected": 0,
+  "confirm": true,
+  "target": {"repository":"rust-lang/rustlings","ref":"main","workflow":"rust.yml","name":"fmt"}
+}
+```
+
+Omit target for `run`, `start`, `pause`, `review`, `remove` and `evidence`. Only the last takes an evidence object with `sha`, `run`, `attempt`, `jobId`, `step` and `excerpt`. Re-read before retrying an interrupted write. Check the returned workspace and revision, then the history and cases. There is no bearer grant. The separate local MCP tool below keeps its own state.
+
+To preview the question, POST `workspace`, `actor`, `membership` and `expected` from the same watch to `/_emdash/api/plugins/composer-decisions/watch-ci` with the same session and headers. To save after review, repeat with `confirm` set to the returned `decision.id`. A changed watch revision or revoked access blocks the save. In an isolated workspace, a fictional failure led to one saved question and a response visible in Workflows. The [decision tests](../tests/decision-feedback.test.mjs) also cover revocation during a save.
+
+The isolated EmDash replay verified [Rustlings fmt](https://github.com/rust-lang/rustlings/actions/runs/52021215612/job/160845788175) in Chromium and WebKit. Each check used five metadata reads, no logs and no model. A separate run called the scheduled handler with the public source and an isolated SQLite store, advancing the clock five minutes. The owner and scheduled checks took 313 ms and 203 ms. A paused tick added no reads. These measurements exclude hosted scheduler timing and cost. The deterministic [workflow tests](../tests/watch-ci-workflow.test.mjs) cover denial, competing checks, a changed attempt, stale recovery, local evidence and lost authority. No production watch was enabled.
+
 ## Check a public GitHub job from this computer
 
 [Try two recorded incidents and prepare a local command](https://composer.loftwah.com/benchmarks/watch-ci).
 The replay uses public job histories. The branch and job you type into the
 command builder stay in your browser. The page cannot read your local inbox.
 
-Choose one public repository, branch, workflow filename and required job.
+Choose one public repository, branch or same-repository PR number, workflow filename and required job. Quote a PR such as `"#42"` in the shell.
 Use the spelling on GitHub. The following example checks the formatting job
 in Rustlings. Run it in a prepared Composer checkout with Node 26.
 
@@ -343,7 +386,33 @@ can show `unconfirmed` seconds after a pass. A stale pass cannot lift a hold.
 The local SQLite file `~/.composer/watch-ci/local.sqlite` keeps each
 watch, its last 200 checks and the inbox used to prevent repeats. Inspect
 returns the most recent twelve of each. Keep that file private. An inbox
-entry records a request for review. The reader spends no model tokens,
+entry records a request for review. The default reader spends no model tokens,
 sends no messages, and has no hosted timer, release controls or connection
 to EmDash workspaces. The [Academy exercise](https://github.com/loftwah/depot-educator-lab/tree/efac0d63d93ec37edf8488b09cbe6aca2d274370/examples/linkarooie-academy/on-call)
 lets you practise the decision with a recorded failure.
+
+### Bring a proposal back from your agent
+
+An agent that can use a local stdio MCP server can return one proposal to the same local watch. Check what the agent sends to its provider before connecting. Use only a public job you can inspect. Start the server through your chosen client. For example,
+
+```sh
+node scripts/watch-ci.mjs mcp rust-lang/rustlings main rust.yml fmt --gh-metadata --gh-logs --receive-review
+```
+
+Ask the agent to call `watch_ci` with action `run`. A pass or an unchanged check needs no new investigation. For a new failure use `investigate`. If ready, pass the exact `caseKey`, the current `observation.jobId` as `jobId` and a `proposal` containing `hypothesis` and `verify` to `watch_ci_return`. Keep each field to one line of 10–400 characters. Leave out credentials, URLs and raw logs. The tool is absent without the return flag. Repeating the same return confirms receipt. A different proposal cannot overwrite it. A paused, stale or recovered watch refuses it.
+
+Inspect the response with the same target and `investigate` from the terminal. Save that JSON privately. In Workflows, open **Compare your agent’s proposal** on the matching current failure and select the file. The comparison checks the target, job, revision, attempt, step and evidence. The unverified text stays in the tab. Refresh clears it. To decline the proposal in the local inbox, run the displayed `decline` command with the exact job ID. Neither action changes code or lifts the hold. The local tool cannot measure requests or cost inside another agent.
+
+### Replay the public counting exercise
+
+Use Node 22 with type stripping or a newer supported Node and an existing authorised GitHub CLI login. The [three historical jobs](https://github.com/loftwah/depot-educator-lab/actions/runs/52219186933/job/161480820530) remain readable even though the practice branch was unavailable. The command checks their identities and recovery ancestry. It keeps a separate local history under `~/.composer/watch-ci/academy-history.sqlite`. The replay never sets the status of a live branch.
+
+```sh
+node --experimental-strip-types scripts/watch-ci-academy.mjs --gh-logs
+```
+
+On an Apple silicon Mac with macOS 26.4 or later, Swift and an available Apple Foundation Models system model, you can append `--apple-investigator` on the first run. Only the exact fictional assertion is eligible. A durable claim comes before inference. An uncertain attempt stays unconfirmed. Reopening the completed exercise does not ask again. The same flag on the local desk requires the exact Academy target and log access. It does nothing on a repeat, pass or unavailable check.
+
+The independent count uses the [public test inputs](https://github.com/loftwah/depot-educator-lab/blob/89b324846a1594ab03e0075d7e31197414dea705/academy/linkarooie/checks.js). A shared event key gives Fern 2 and Moss 0. Send Moss A first and Fern gets 1 while Moss gets 1. If Fern still gets 2, investigate another explanation. A workspace key gives 2 and 1 in either order. Adding Fern C gives 3 and 1.
+
+Three isolated trials each read eight metadata responses and one 2,947-byte log. They each asked once at the failure. The repeated failure, stale pass, recovery and next pass were quiet. The early constrained answer blamed a stale cache. A free response reversed the actual order. The final version checked a numerical prediction against the independent count and rejected 2 and 1 for the reversed shared-key replay. That last request used 366 input and 97 output tokens and took 2,454 ms including compilation. No proposal from those trials justified a change. Keep the deterministic check. No current failing branch, hosted investigator delivery, production schedule or owner decision was established by this exercise.

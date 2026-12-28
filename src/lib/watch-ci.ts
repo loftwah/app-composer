@@ -336,11 +336,19 @@ export function selection(args: string[]) {
         .string()
         .max(160)
         .regex(/^[a-zA-Z0-9][\w-]*\/[\w-][\w.-]*$/),
-      z
-        .string()
-        .max(160)
-        .regex(/^[\w-][\w./-]*$/)
-        .refine((x) => !x.includes("..") && !x.includes("//")),
+      z.union([
+        z.string().regex(/^#[1-9][0-9]{0,8}$/),
+        z
+          .string()
+          .max(160)
+          .regex(/^[\w-][\w./-]*$/)
+          .refine(
+            (x) =>
+              !x.includes("..") &&
+              !x.includes("//") &&
+              !x.split("/").includes("."),
+          ),
+      ]),
       z
         .string()
         .max(160)
@@ -352,4 +360,30 @@ export function selection(args: string[]) {
     ])
     .parse(args);
   return { workspace: "local", repository, ref, workflow, name };
+}
+
+export function triage(excerpt: string) {
+  if (
+    /^FAIL Fern: [23] \(expected [23]\) · Moss: 0 \(expected 1\)$/.test(excerpt)
+  ) {
+    return {
+      hypothesis:
+        "Moss lost a click. Check whether Fern and Moss share an event ID and whether the counter ignores the workspace.",
+      verify:
+        "Replay the same event ID twice for Fern and once for Moss in both workspace orders. Expect one click each. Try a second Fern event to check that distinct clicks still count.",
+    };
+  }
+  if (excerpt === "AssertionError in the job log.")
+    return {
+      hypothesis:
+        "An assertion appears in the job log. Its connection to the failed step is unverified.",
+      verify:
+        "Compare the failed step with the same step on the last passing revision using the same dependencies. Check actual and expected values before proposing a change.",
+    };
+  return {
+    hypothesis:
+      "The failed step needs inspection. The log markers alone cannot identify a cause.",
+    verify:
+      "Reproduce the selected step at the failed revision and a known passing revision. Check the first difference before proposing a change.",
+  };
 }
