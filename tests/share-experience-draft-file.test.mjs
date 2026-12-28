@@ -184,7 +184,7 @@ test('unsafe links drop from a file exactly as they drop from a stored draft', (
 
 test('the file controls are local, bounded and leave the browser draft path intact', () => {
   const stage = source('src/components/share-experiences/ShareExperience.astro');
-  assert.match(stage, /class="nine-board-links">\s+<button type="button"[^>]+data-draft-save>Save draft</);
+  assert.match(stage, /class="nine-board-links">\s+<button type="button"[^>]+data-nine-arrange>Rank or reorder<\/button>\s+<button type="button"[^>]+data-draft-save>Save draft</);
   assert.match(stage, /class="secondary" data-draft-open hidden>Open saved draft</);
   assert.match(stage, /class="secondary" data-draft-clear>Clear saved draft</);
   assert.match(stage, /data-draft-file-save disabled>Download draft file</);
