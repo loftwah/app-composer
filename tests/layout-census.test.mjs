@@ -39,3 +39,52 @@ test("layout census separates templates, scoped admin routes and mounted consume
     ),
   );
 });
+
+test("material checks extend every inventory group without inferring a render", () => {
+  const report = JSON.parse(
+    execFileSync(
+      process.execPath,
+      ["scripts/layout-census.mjs", "--materials"],
+      { encoding: "utf8" },
+    ),
+  );
+  const { rows, revision } = report.materials;
+  assert.equal(revision, report.revision);
+  assert.equal(
+    rows.length,
+    report.templates.length +
+      report.adminRegistrations.length +
+      report.apps.length +
+      report.generatedTemplates.length +
+      report.htmlSources.length,
+  );
+  assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
+  assert(
+    rows.every(
+      (row) =>
+        row.status === "enumerated" && row.states.length && row.roles.length,
+    ),
+  );
+  for (const panel of report.adminRegistrations) {
+    const record = rows.find((row) => row.id === panel.route);
+    assert.equal(
+      record.component[1] === "page_load",
+      panel.id === "composer-prints",
+    );
+  }
+  assert(
+    rows
+      .find((r) => r.check === "material-decision")
+      .states.includes("correction"),
+  );
+  assert(
+    rows
+      .find((r) => r.check === "header-material")
+      .states.includes("no results"),
+  );
+  assert(
+    rows
+      .find((r) => r.check === "share-focus-material")
+      .states.includes("credit"),
+  );
+});

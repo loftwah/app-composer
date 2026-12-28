@@ -1,4 +1,5 @@
 // Regenerate from the owning checkout. Source enumeration alone never proves a visit.
+import { materialLedger } from "./lib/material-ledger.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -158,4 +159,5 @@ const report = {
       (p.startsWith("src/pages/") && p.endsWith(".html.ts")),
   ),
 };
+if (process.argv.includes("--materials")) report.materials = materialLedger(report, root);
 console.log(JSON.stringify(report, null, 2));
