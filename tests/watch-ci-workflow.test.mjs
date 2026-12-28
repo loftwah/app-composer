@@ -314,3 +314,51 @@ test("pause fences late work and deactivation stops future reads", async (t) => 
   assert.equal((await read()).active, false);
   await assert.rejects(write(on, "run"));
 });
+
+test("connection brief requires current membership, scope, repository and agent, and excludes private log content", async (t) => {
+  const { matchingGrants, ciBrief } =
+    await import("../src/plugins/workflows/ci-brief.ts");
+  const { cfg, setup, write, target } = await fixture(t);
+  target.repository = "loftwah/app-composer-guestbook";
+  cfg.status = "failure";
+  const failure = await write(await setup(), "run");
+  const g = {
+    id: "grant-id",
+    workspace: "studio",
+    app: "guestbook",
+    rolePack: "programmer",
+    mode: "proposal-only",
+    connection: { issued: true, issuedAt: new Date(cfg.now).toISOString() },
+    owner: { id: "a" },
+    agent: { id: "agent-1" },
+    state: "active",
+    revision: 1,
+    expiresAt: new Date(cfg.now + 600000).toISOString(),
+    environment: { kind: "local", account: "fictional", id: "test-local" },
+  };
+  const s = {
+    workspace: { id: "studio", role: "owner" },
+    self: "a",
+    grants: [g],
+    apps: ["guestbook"],
+  };
+  assert.deepEqual(matchingGrants(failure, s, cfg.now), [g]);
+  const prompt = ciBrief(failure, s, g, cfg.now);
+  assert.match(prompt, /agent_brief/);
+  assert.match(prompt, /actions\/runs\/10\/job\/30/);
+  assert.doesNotMatch(prompt, /PRIVATE|Moss|AssertionError/);
+  for (const patch of [
+    { app: "showcase" },
+    { agent: { id: "other" } },
+    { revision: 2 },
+    { revokedAt: "now" },
+    { connection: { issued: false } },
+    { workspace: "another" },
+    { environment: { ...g.environment, kind: "production" } },
+  ])
+    assert.throws(() =>
+      ciBrief(failure, { ...s, grants: [{ ...g, ...patch }] }, g, cfg.now),
+    );
+  assert.throws(() => ciBrief(failure, s, g, cfg.now + 600001));
+  assert.throws(() => ciBrief({ ...failure, actor: "b" }, s, g, cfg.now));
+});

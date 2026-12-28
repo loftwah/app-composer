@@ -1,3 +1,4 @@
+import { CIReview } from "./ci-review";
 import { localProposal } from "../../lib/watch-ci-return";
 import { useEffect, useState, useRef } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -465,20 +466,7 @@ export function WatchCI({ workspace }: { workspace: string }) {
                   </>
                 )}
               </details>
-              {info.canOpenDecisions && (
-                <p>
-                  Need a release decision?{" "}
-                  <a
-                    href="/_emdash/admin/plugins/composer-decisions/review?id=new"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Open a blank decision
-                  </a>
-                  . Only add evidence cleared for other administrators. Nothing
-                  is copied.
-                </p>
-              )}
+              <CIReview key={info.revision} watch={info} now={now} />
               {brief.reviewed ? (
                 <p>Reviewed {when(brief.reviewed)}</p>
               ) : (

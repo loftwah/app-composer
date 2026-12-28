@@ -59,7 +59,11 @@ async function measure(page, header, backdrop) {
   assert(samples.some((s) => s.label === "Maestro"));
   const hide = await header.evaluateHandle((root) =>
     Array.from(root.querySelectorAll("*"), (el) => {
-      const style = el.getAttribute("style");
+      const style = ["-webkit-text-fill-color", "visibility"].map((name) => [
+        name,
+        el.style.getPropertyValue(name),
+        el.style.getPropertyPriority(name),
+      ]);
       el.style.setProperty(
         "-webkit-text-fill-color",
         "transparent",
@@ -74,9 +78,9 @@ async function measure(page, header, backdrop) {
   );
   await hide.evaluate((rows) =>
     rows.forEach(([el, style]) =>
-      style === null
-        ? el.removeAttribute("style")
-        : el.setAttribute("style", style),
+      style.forEach(([name, value, priority]) =>
+        el.style.setProperty(name, value, priority),
+      ),
     ),
   );
   await hide.dispose();

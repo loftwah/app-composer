@@ -679,16 +679,46 @@ export async function storeDecisionBrief(
   db: D1Database,
   owner: string,
   decision: Decision,
+  watch?: {
+    workspace: string;
+    revision: number;
+    membership: string;
+    after: number;
+  },
 ) {
   const encoded = JSON.stringify(decision);
+  const source = watch
+    ? `SELECT ?,?,?,? WHERE EXISTS (
+    SELECT 1 FROM composer_watch_ci w JOIN creator_members m
+     ON w.user_id=m.user_id AND w.workspace_id=m.workspace_id AND w.membership=m.created_at
+    JOIN users u ON u.id=m.user_id AND u.role=50 AND u.disabled=0
+    WHERE m.role='owner' AND w.workspace_id=? AND w.user_id=? AND w.revision=? AND w.membership=?
+     AND json_extract(w.record,'$.state.lastRead')>?
+     AND NOT EXISTS (SELECT 1 FROM creator_platform_profiles p WHERE p.workspace_id=w.workspace_id)
+  )`
+    : "VALUES (?, ?, ?, ?)";
   const inserted = await db
     .prepare(
       `
-    INSERT INTO composer_decision_briefs (owner_id, decision_id, brief, created_at) VALUES (?, ?, ?, ?)
+    INSERT INTO composer_decision_briefs (owner_id, decision_id, brief, created_at) ${source}
     ON CONFLICT (owner_id, decision_id) DO NOTHING RETURNING brief
   `,
     )
-    .bind(owner, decision.id, encoded, new Date().toISOString())
+    .bind(
+      owner,
+      decision.id,
+      encoded,
+      new Date().toISOString(),
+      ...(watch
+        ? [
+            watch.workspace,
+            owner,
+            watch.revision,
+            watch.membership,
+            watch.after,
+          ]
+        : []),
+    )
     .first<BriefRow>();
   if (!inserted) {
     const existing = await getBrief(db, owner, decision.id);
