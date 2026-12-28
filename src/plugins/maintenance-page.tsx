@@ -149,10 +149,22 @@ export function Maintenance({ search }: { search: string }) {
         }
         setStacks(next);
         setLoaded(true);
-        const chosen = next.find((value) => value.id === stackId) ?? next[0];
+        const chosen =
+          next.find((value) => value.id === stackId) ??
+          next.find(
+            (value) =>
+              value.status !== "archived" &&
+              value.instances.some(
+                (item) => item.app === "guestbook" && item.resource,
+              ),
+          ) ??
+          next[0];
         setStackId(chosen?.id ?? "");
         setInstanceId(
           chosen?.instances.find((value) => value.id === instanceId)?.id ??
+            chosen?.instances.find(
+              (item) => item.app === "guestbook" && item.resource,
+            )?.id ??
             chosen?.instances[0]?.id ??
             "",
         );
@@ -226,8 +238,11 @@ export function Maintenance({ search }: { search: string }) {
       : undefined;
   const selectStack = (value: string) => {
     setStackId(value);
+    const options = stacks.find((entry) => entry.id === value)?.instances;
     setInstanceId(
-      stacks.find((entry) => entry.id === value)?.instances[0]?.id ?? "",
+      options?.find((item) => item.app === "guestbook" && item.resource)?.id ??
+        options?.[0]?.id ??
+        "",
     );
     setCheck(undefined);
     setFile(undefined);
@@ -256,11 +271,10 @@ export function Maintenance({ search }: { search: string }) {
     <section className="composer-admin ca-maintenance">
       <header>
         <p className="ca-kicker">Workspace maintenance</p>
-        <h1>Save an approved Guestbook copy</h1>
+        <h1>Check a Guestbook connection</h1>
         <p>
-          Choose a saved Guestbook and check its connection. You can then
-          prepare a file with approved contributions and PNGs. This will not
-          change your saved draft or public page.
+          Compare saved settings with the running app before exporting approved
+          contributions. The check leaves your draft and publication unchanged.
         </p>
       </header>
       <p
@@ -332,6 +346,7 @@ export function Maintenance({ search }: { search: string }) {
               {stacks.map((entry) => (
                 <option key={entry.id} value={entry.id}>
                   {entry.name} · revision {entry.revision}
+                  {entry.status === "archived" ? " · archived" : ""}
                 </option>
               ))}
             </select>
@@ -360,6 +375,7 @@ export function Maintenance({ search }: { search: string }) {
             type="button"
             disabled={
               busy ||
+              stack?.status === "archived" ||
               !fields ||
               instance?.app !== "guestbook" ||
               !instance.resource
@@ -373,40 +389,67 @@ export function Maintenance({ search }: { search: string }) {
       {stack && !stack.instances.length && (
         <p>This stack has no app instances.</p>
       )}
-      {instance && (
+      {stack?.status === "archived" ? (
         <p>
-          {instance.app !== "guestbook" ? (
-            "This export is available for Guestbook only."
-          ) : !instance.resource ? (
-            "This saved Guestbook has not had its app resource applied yet."
-          ) : (
-            <>
-              {instance.label} ·{" "}
-              {instance.shared
-                ? "Shared with another instance"
-                : "Owned by this instance"}{" "}
-              ·{" "}
-              {check
-                ? stale
-                  ? "Check is out of date"
-                  : labels[check.outcome]
-                : instance.state === "ready"
-                  ? "Applied · not checked here"
-                  : instance.state === "unknown" ||
-                      instance.state === "reserved"
-                    ? "Pending app confirmation"
-                    : instance.state === "refused"
-                      ? "App change refused"
-                      : "Not applied"}
-            </>
-          )}
+          This stack is archived. Choose an active stack to check its
+          connection.
         </p>
+      ) : (
+        instance && (
+          <p>
+            {instance.app !== "guestbook" ? (
+              "This export is available for Guestbook only."
+            ) : !instance.resource ? (
+              "This saved Guestbook has not had its app resource applied yet."
+            ) : (
+              <>
+                {instance.label} ·{" "}
+                {instance.shared
+                  ? "Shared with another instance"
+                  : "Owned by this instance"}{" "}
+                ·{" "}
+                {check
+                  ? stale
+                    ? "Check is out of date"
+                    : labels[check.outcome]
+                  : instance.state === "ready"
+                    ? "Applied · not checked here"
+                    : instance.state === "unknown" ||
+                        instance.state === "reserved"
+                      ? "Pending app confirmation"
+                      : instance.state === "refused"
+                        ? "App change refused"
+                        : "Not applied"}
+              </>
+            )}
+          </p>
+        )
       )}
       {check && (
         <article className="ca-maintenance-check" aria-label="Connection check">
           <h2>
             {stale ? "Check is older than five minutes" : labels[check.outcome]}
           </h2>
+          {check.actual && check.expected.version !== check.actual.version && (
+            <p>
+              Resource version <strong>{check.expected.version}</strong> in
+              Composer · <strong>{check.actual.version}</strong> in Guestbook.
+              {check.expected.configuration &&
+                check.actual.configuration &&
+                check.expected.configuration.digest ===
+                  check.actual.configuration.digest &&
+                " The settings match."}
+            </p>
+          )}
+          {check.actual?.configuration &&
+            check.actual.configuration.source !== check.actual.source && (
+              <p>
+                Guestbook runs <code>{check.actual.source.slice(0, 8)}</code>.
+                Its active settings were confirmed on{" "}
+                <code>{check.actual.configuration.source.slice(0, 8)}</code>.
+                Checking the connection leaves that history intact.
+              </p>
+            )}
           <p>{check.message}</p>
           <p>
             Checked{" "}

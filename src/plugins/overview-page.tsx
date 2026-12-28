@@ -212,7 +212,33 @@ export function Overview({ search }: { search: string }) {
         <div>
           <h1>Workspace home</h1>
           {snapshot?.workspace.role === "owner" && <WorkspaceShortcuts />}
-          <p>See what needs attention in the selected workspace.</p>
+          {view && snapshot && (
+            <nav className="co-readings" aria-label="Saved workspace records">
+              <a href={view.rest.length ? "#co-also" : "#co-next-title"}>
+                <strong>{view.total}</strong>{" "}
+                {view.total === 1 ? "issue" : "issues"}
+              </a>
+              <a
+                href="#co-coverage"
+                onClick={() => {
+                  const details = document.getElementById("co-coverage");
+                  if (details instanceof HTMLDetailsElement)
+                    details.open = true;
+                }}
+              >
+                <strong>
+                  {checkedCount}/{snapshot.sources.length}
+                </strong>{" "}
+                sources read
+                {view.blocked.length > 0 && (
+                  <span> · {view.blocked.length} unavailable</span>
+                )}
+                {view.restricted.length > 0 && (
+                  <span> · {view.restricted.length} restricted</span>
+                )}
+              </a>
+            </nav>
+          )}
         </div>
       </header>
 
@@ -430,7 +456,6 @@ export function Overview({ search }: { search: string }) {
             </p>
           </section>
 
-          <OverviewRecovery search={search} data={snapshot} />
           {view.rest.length > 0 && (
             <section aria-labelledby="co-also">
               <h2 id="co-also">
@@ -452,7 +477,9 @@ export function Overview({ search }: { search: string }) {
                         {item.count} retained{" "}
                         {item.count === 1 ? "record" : "records"} ·{" "}
                         {item.app ? appLabel(item.app) : "Workspace-wide"} ·
-                        {item.count > 1 && <> first {utcTime(item.firstObserved)} · </>}
+                        {item.count > 1 && (
+                          <> first {utcTime(item.firstObserved)} · </>
+                        )}
                         latest {utcTime(item.lastObserved)}
                       </p>
                     </div>
@@ -463,7 +490,16 @@ export function Overview({ search }: { search: string }) {
             </section>
           )}
 
-          <details className="co-coverage" onKeyDown={dismissOnEscape}>
+          <OverviewRecovery
+            search={search}
+            data={snapshot}
+            leadHref={view.leader?.href}
+          />
+          <details
+            id="co-coverage"
+            className="co-coverage"
+            onKeyDown={dismissOnEscape}
+          >
             <summary>
               Coverage · {checkedCount} of {snapshot.sources.length} sources
               read

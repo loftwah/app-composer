@@ -347,3 +347,15 @@
 .co-recent dt { font-weight:600; }
 .co-recent dd { margin:0 0 .75rem; }
 .co-recent .co-maintain {display:flex;border-top:1px solid var(--co-line);padding:.4rem 0}
+
+.co-readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  border-block: 1px solid var(--co-line);
+  margin-top: .75rem;
+}
+.co-readings a { gap: .45rem; flex-wrap: wrap; padding-block: .4rem; }
+.co-readings strong { font: 600 1.1rem ui-monospace, monospace; }
+.co-readings a:is(:focus-visible,:hover) { text-decoration: underline; }
+.co-overview :is(#co-also,#co-next-title,#co-coverage) { scroll-margin-block-start: 5rem; }

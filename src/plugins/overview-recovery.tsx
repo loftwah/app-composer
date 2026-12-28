@@ -14,9 +14,11 @@ const state = {
 const root = "/_emdash/admin/plugins/composer-stacks/";
 export function OverviewRecovery({
   data,
+  leadHref,
   search,
 }: {
   data: OverviewSnapshot;
+  leadHref?: string;
   search: string;
 }) {
   const { books, enquiries, workspace, target, selection } = data;
@@ -29,7 +31,12 @@ export function OverviewRecovery({
         : "invalid";
   });
   if (selection.app && selection.app !== "guestbook") return null;
-  const current = chosen ? books?.find((b) => b.id === chosen) : books?.[0];
+  // Keep the maintenance action on the same record as the lead warning.
+  // Explicit deep links and manual choices always take precedence.
+  const current = chosen
+    ? books?.find((b) => b.id === chosen)
+    : (books?.find((book) => leadHref?.endsWith("#ri-resource-" + book.id)) ??
+      books?.[0]);
   const scope = scopeQuery({
     workspace: workspace.id,
     environment: target.environment,

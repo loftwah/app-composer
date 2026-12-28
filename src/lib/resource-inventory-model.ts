@@ -245,7 +245,7 @@ export function classifyResource(
       code: "source-drift",
       severity: "attention",
       title: "The connected app source changed",
-      detail: `This configuration was confirmed against app source ${configuration.source.slice(0, 8)}; the installation expects ${expected.source.slice(0, 8)}. Apply or check the resource before relying on its settings.`,
+      detail: `Settings were confirmed on ${configuration.source.slice(0, 8)}. The installation expects ${expected.source.slice(0, 8)}. Check app operation refreshes the saved record. Review and apply settings on the new version before publishing.`,
       action: open,
     });
 

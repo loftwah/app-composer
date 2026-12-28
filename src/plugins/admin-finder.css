@@ -214,3 +214,39 @@ header.sticky .admin-finder {
     display: none;
   }
 }
+
+/* The icon rail, custom layouts without group labels and non-Composer routes
+   keep the native layout. The current folder always remains in the tab order. */
+.af-section { display: none; }
+.emdash-sidebar:is([data-state=expanded], [data-mobile=true]) {
+  & [data-sidebar=group-label]:has(> .af-section) > :first-child:not(.af-section),
+  & [data-sidebar=group-label]:has(> .af-section[aria-expanded=false])
+    + [data-sidebar=menu] > :not(:has([aria-current=page], [data-active=true])) {
+    display: none;
+  }
+  & .af-section {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding-inline: .75rem;
+    min-height: 44px;
+    border-radius: .5rem;
+    color: var(--color-kumo-contrast, inherit);
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: start;
+  }
+  & .af-section span {
+    margin-inline-start: auto;
+    font: .75rem ui-monospace, monospace;
+    color: var(--color-kumo-subtle, inherit);
+  }
+  & .af-section:is(:hover,:focus-visible) {
+    background: var(--sidebar-active-bg, var(--ag-active));
+  }
+  & .af-section:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+}

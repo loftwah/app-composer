@@ -65,7 +65,6 @@ export function InvitationCheck({
       const scope = report.scope;
       if (
         !currentCapture(report) ||
-        report.resourceVersion !== resource.version ||
         scope.resource !== resource.id ||
         scope.workspace !== workspace ||
         scope.source !== source ||
@@ -74,6 +73,16 @@ export function InvitationCheck({
         scope.environment !== resource.environment
       )
         throw Error();
+      if (report.resourceVersion !== resource.version) {
+        setError(
+          "This invitation could not be checked. Composer has version " +
+            resource.version +
+            " and Guestbook reports " +
+            report.resourceVersion +
+            ". In Creator stacks, choose Check app operation, then refresh App resources.",
+        );
+        return;
+      }
       const hash = await reportDigest(report);
       if (!controller.signal.aborted) setSaved({ report, hash });
     } catch {

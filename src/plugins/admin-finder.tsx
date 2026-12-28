@@ -8,6 +8,8 @@ import {
 } from "react";
 import { ArrowUpRight, Search, Plug, Star, X } from "lucide-react";
 import { createPortal } from "react-dom";
+import { AdminSections } from "./admin-sections";
+import { matchPages } from "../lib/admin-page-search";
 import "./admin-finder.css";
 
 const publicPages = [
@@ -24,6 +26,29 @@ function readPins(): string[] {
     return Array.isArray(value)
       ? value.filter((item) => typeof item === "string")
       : [];
+  } catch {
+    return [];
+  }
+}
+
+function readRecent(pages: string[][]): string[] {
+  try {
+    const key = "composer:recent-admin:1";
+    const paths = pages
+      .map(([, href]) => href)
+      .filter((href) => /^\/_emdash\/admin\/[a-z0-9/-]*$/i.test(href));
+    const recent = JSON.parse(sessionStorage.getItem(key) ?? "[]");
+    const previous = Array.isArray(recent)
+      ? recent
+          .filter((path) => paths.includes(path) && path !== location.pathname)
+          .slice(0, 3)
+      : [];
+    if (paths.includes(location.pathname))
+      sessionStorage.setItem(
+        key,
+        JSON.stringify([location.pathname, ...previous]),
+      );
+    return previous;
   } catch {
     return [];
   }
@@ -151,6 +176,7 @@ export function AdminFinder() {
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [pages, setPages] = useState<string[][]>([]);
+  const [recent, setRecent] = useState<string[]>([]);
   const [header, setHeader] = useState<HTMLElement | null>(null);
   // Direct plugin visits can mount the shell and page in one React commit.
   // Resolve the breadcrumbs slot after commit, with inline controls as fallback.
@@ -160,14 +186,18 @@ export function AdminFinder() {
         "#admin-root header.sticky:has(> [data-sidebar=trigger]) > .flex-1",
       ),
     );
-    setPages(navigation());
+    const items = navigation();
+    setPages(items);
+    setRecent(readRecent(items));
   }, []);
   const [pins, setPins] = useState(readPins);
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState("All");
   const [agents, setAgents] = useState(false);
   function open(mcp = false) {
-    setPages(navigation());
+    const items = navigation();
+    setPages(items);
+    setRecent(readRecent(items));
     setPins(readPins());
     setAgents(mcp);
     setScope("All");
@@ -200,33 +230,42 @@ export function AdminFinder() {
     if (dialog.current?.open && !agents) search.current?.focus();
   }, [pages, agents]);
   const all = [...pages, ...publicPages];
-  const words = query.toLowerCase().trim().split(/\s+/);
-  const matching = all.filter(([label]) =>
-    words.every((word) => label.toLowerCase().includes(word)),
-  );
+  const matching = matchPages(all, query);
   const scopes = {
     All: matching,
-    Workspace: matching.filter(item => pages.includes(item)),
-    Public: matching.filter(item => publicPages.includes(item)),
+    Workspace: matching.filter((item) => pages.includes(item)),
+    Public: matching.filter((item) => publicPages.includes(item)),
   };
   const results = scopes[scope as keyof typeof scopes];
   const unpinned = results.filter(([, href]) => !pins.includes(href));
-  const admin = unpinned.filter((item) => pages.includes(item));
-  const groups: [string, string[][]][] = [
-    [
-      "Pinned on this device",
-      results.filter(([, href]) => pins.includes(href)),
-    ],
-    [
-      "Composer",
-      admin.filter(([, href]) => href.startsWith("/_emdash/admin/plugins/")),
-    ],
-    [
-      "EmDash",
-      admin.filter(([, href]) => !href.startsWith("/_emdash/admin/plugins/")),
-    ],
-    ["Public", unpinned.filter((item) => publicPages.includes(item))],
-  ];
+  const recentItems = recent.flatMap((path) =>
+    unpinned.filter(([, href]) => href === path),
+  );
+  const admin = unpinned.filter(
+    (item) => pages.includes(item) && !recentItems.includes(item),
+  );
+  const groups: [string, string[][]][] = query.trim()
+    ? [["Matches", results]]
+    : [
+        [
+          "Pinned on this device",
+          results.filter(([, href]) => pins.includes(href)),
+        ],
+        ["Recent in this tab", recentItems],
+        [
+          "Composer",
+          admin.filter(([, href]) =>
+            href.startsWith("/_emdash/admin/plugins/"),
+          ),
+        ],
+        [
+          "EmDash",
+          admin.filter(
+            ([, href]) => !href.startsWith("/_emdash/admin/plugins/"),
+          ),
+        ],
+        ["Public", unpinned.filter((item) => publicPages.includes(item))],
+      ];
   function move(event: ReactKeyboardEvent) {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const links = Array.from(
@@ -298,10 +337,15 @@ export function AdminFinder() {
               ref={search}
               value={query}
               aria-label="Find a page"
-              placeholder="Find a page by name"
+              placeholder="Try project map, publish or traffic"
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
                 if (event.nativeEvent.isComposing) return;
+                if (event.key === "Escape" && query) {
+                  event.preventDefault();
+                  setQuery("");
+                  return;
+                }
                 const first = dialog.current?.querySelector("a");
                 if (event.key === "Enter") first?.click();
                 move(event);
@@ -309,15 +353,23 @@ export function AdminFinder() {
             />
             <div className="af-scopes" role="group" aria-label="Search in">
               {Object.entries(scopes).map(([name, items]) => (
-                <button type="button" key={name} aria-pressed={scope === name}
-                  onClick={() => setScope(name)}>
+                <button
+                  type="button"
+                  key={name}
+                  aria-pressed={scope === name}
+                  onClick={() => setScope(name)}
+                >
                   {name} <span>{items.length}</span>
                 </button>
               ))}
             </div>
             <div className="af-results" key={scope + query}>
               {!results.length && (
-                <p role="status">{matching.length ? "Try All to see matches elsewhere." : "No pages found. Try a shorter name."}</p>
+                <p role="status">
+                  {matching.length
+                    ? "Try All to see matches elsewhere."
+                    : "No pages found. Try a shorter name."}
+                </p>
               )}
               {groups.map(
                 ([name, items]) =>
@@ -372,7 +424,12 @@ export function AdminFinder() {
       </dialog>
     </div>
   );
-  return header ? createPortal(finder, header) : finder;
+  return (
+    <>
+      <AdminSections />
+      {header ? createPortal(finder, header) : finder}
+    </>
+  );
 }
 
 export function withFinder(pages: Record<string, ComponentType>) {
