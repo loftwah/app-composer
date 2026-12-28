@@ -34,6 +34,17 @@ import splice from "../data/broadcast-kit-edit-splice.json" with { type: "json" 
 import playbackFacts from "../data/share-playback.json" with { type: "json" };
 
 export interface Media {
+  transparency?: "opaque" | "transparent";
+  posterEvidence?: import("./share-file-evidence.ts").ImageEvidence;
+  lettering?: string;
+  sha256?: string;
+  editable?: string;
+  alphaMasters?: typeof splice.masters;
+  match?: {
+    basis: "lettering" | "captions" | "metadata";
+    text: string;
+    fields?: string[];
+  };
   width?: number;
   height?: number;
   seconds?: number;
@@ -380,90 +391,198 @@ export function webFile(path: string): Media {
   };
 }
 
+export function fileProperties(m: Media) {
+  return {
+    transparency: m.alphaMasters?.length
+      ? "transparent-master"
+      : (m.transparency ?? "unknown"),
+    editable: m.editable ?? null,
+    reuse: "unknown",
+    sourceTerms:
+      m.sourceLicence?.startsWith("CC0-1.0 ") && m.sourceManifest
+        ? "cc0"
+        : "unknown",
+  };
+}
+
+// Return text segments for both HTML and agent-facing matches. No query
+// becomes HTML or a regular expression, including punctuation-only input.
+export function matchParts(text: string, query: string, substring = false) {
+  const clean = (s: string) => s.toLowerCase().replace(/[’']/g, "");
+  const tokens = (s: string) =>
+    s.split(/([\p{L}\p{N}]+(?:[’'][\p{L}\p{N}]+)*)/u);
+  const terms = tokens(query)
+    .filter((_, i) => i % 2 === 1)
+    .map(clean);
+  return tokens(text)
+    .map((part, i) => ({
+      text: part,
+      hit:
+        i % 2 === 1 &&
+        terms.some((w) =>
+          substring ? clean(part).includes(w) : clean(part) === w,
+        ),
+    }))
+    .filter((part) => part.text);
+}
+
 const words = (s: string) => s.toLowerCase().replace(/[-_./]+/g, " ");
-export function mediaPage(all: Media[], params: URLSearchParams, captions?: ReadonlyMap<string, CaptionCue[]>) {
-  const hits = new Map<Media, CaptionCue>();
-  const captionOnly = new Set<Media>();
+export function mediaPage(
+  all: Media[],
+  params: URLSearchParams,
+  captions?: ReadonlyMap<string, CaptionCue[]>,
+) {
   const get = (key: string) => (params.get(key) ?? "").trim().slice(0, 120);
   const query = words(get("q")).split(/\s+/).filter(Boolean);
   const project = get("project"),
     category = get("category"),
     tag = get("tag");
-  const frame = get("frame"), duration = get("duration"), has = get("has");
+  const frame = get("frame"),
+    duration = get("duration"),
+    has = get("has");
+  const where = get("where"),
+    alpha = get("alpha"),
+    editable = get("editable"),
+    rights = get("rights");
   const properties = (m: Media) => {
+    const props = fileProperties(m);
+    if (
+      alpha &&
+      (alpha === "transparent"
+        ? !["transparent", "transparent-master"].includes(props.transparency)
+        : alpha !== props.transparency)
+    )
+      return false;
+    if (editable && editable !== (props.editable ? "script" : "unknown"))
+      return false;
+    if (
+      rights &&
+      rights !== (props.sourceTerms === "cc0" ? "source-cc0" : "unknown")
+    )
+      return false;
     if (frame) {
       if (!m.width || !m.height) return false;
-      const shape = m.width === m.height ? "square" : m.width > m.height ? "landscape" : "portrait";
+      const shape =
+        m.width === m.height
+          ? "square"
+          : m.width > m.height
+            ? "landscape"
+            : "portrait";
       if (shape !== frame) return false;
     }
-    if (duration && (!m.seconds || (duration === "short" ? m.seconds > 30 : duration === "minute" ? m.seconds > 60 : m.seconds <= 60))) return false;
+    if (
+      duration &&
+      (!m.seconds ||
+        (duration === "short"
+          ? m.seconds > 30
+          : duration === "minute"
+            ? m.seconds > 60
+            : m.seconds <= 60))
+    )
+      return false;
     if (has === "captions") return !!m.captions;
     if (has === "kit") return !!m.kit;
     if (has === "recipe") return !!m.recipe;
     if (has === "cc0") return m.sourceLicence?.startsWith("CC0-1.0 ") === true;
     return true;
   };
-  const candidates = all.filter((m) => {
-    if (
-      (project && project !== m.project) ||
-      (category && category !== m.category) ||
-      (tag && !m.tags.includes(tag))
-    )
-      return false;
-    if (!query.length) return true;
-    const text = words(
+  const candidates = all.filter(
+    (m) =>
+      (!project || project === m.project) &&
+      (!category || category === m.category) &&
+      (!tag || m.tags.includes(tag)),
+  );
+  function metadata(m: Media) {
+    const fields: [string, string][] = [
+      ["Title", m.title],
+      ["Project", m.project + " " + label(m.project)],
+      ["Type", m.kind + " " + m.category + (m.social ? " social" : "")],
+      ["Description", m.detail],
+      ["Credit", m.credit ?? ""],
+      ["Alt text", m.alt ?? ""],
       [
-        m.title,
-        m.project,
-        label(m.project),
-        m.kind,
-        m.category,
-        m.detail,
-        m.credit,
-        m.alt,
-        m.file,
-        m.kind === "video" && m.thumb ? "poster " + m.thumb : "",
-        ...m.tags,
-        ...(m.filenames ?? []),
-        m.social ? "social" : "",
-      ].join(" "),
-    );
-    if (m.kind === "video" && m.category !== "Web files" && m.captions && m.file) {
-      const cues = captions?.get(m.captions);
-      const cue = cues && captionMatch(cues, get("q"));
-      if (cue) hits.set(m, cue);
-    }
-    if (query.every((w) => text.includes(w))) return true;
-    if (hits.has(m)) captionOnly.add(m);
-    return hits.has(m);
-  });
-  const matches = candidates.filter(properties).map(m => hits.has(m) ? { ...m, cue: hits.get(m) } : m);
-  const counts = {
-    all: matches.length,
-    image: 0,
-    video: 0,
-    audio: 0,
-    social: 0,
-  };
-  for (const m of matches) {
-    counts[m.kind]++;
-    if (m.social) counts.social++;
+        "File",
+        [
+          m.file,
+          m.kind === "video" && m.thumb ? "poster " + m.thumb : "",
+          ...(m.filenames ?? []),
+        ].join(" "),
+      ],
+      ["Tags", m.tags.join(" ")],
+    ];
+    const pending = new Set(query);
+    const used = fields.filter(([, text]) => {
+      const field = words(text);
+      let found = false;
+      for (const term of pending)
+        if (field.includes(term)) {
+          pending.delete(term);
+          found = true;
+        }
+      return found;
+    });
+    if (pending.size) return;
+    return {
+      basis: "metadata" as const,
+      text: used.map(([, value]) => value).join(" · "),
+      fields: used.map(([key]) => key),
+    };
   }
-  // A film stays one result in All. Its published poster can also be
-  // opened directly in Images. Several cuts can share the same artwork.
-  const images = matches.filter((m) => m.kind === "image");
-  const known = new Set(images.map((m) => m.file));
-  for (const m of candidates) {
+  function picture(m: Media, description?: Media["match"]): Media | undefined {
+    if (where === "captions") return;
     if (
-      m.kind !== "video" ||
-      m.category === "Web files" ||
-      !m.thumb ||
-      captionOnly.has(m) ||
-      known.has(m.thumb)
+      m.lettering &&
+      (query.length || where === "lettering") &&
+      where !== "metadata" &&
+      (!query.length ||
+        captionMatch([{ start: 0, text: m.lettering }], get("q")))
     )
+      return { ...m, match: { basis: "lettering", text: m.lettering } };
+    if (where === "lettering") return;
+    return query.length
+      ? description
+        ? { ...m, match: description }
+        : undefined
+      : m;
+  }
+  const matches: Media[] = [];
+  const posters: Media[] = [];
+  for (const m of candidates) {
+    const description =
+      query.length && (!where || where === "metadata")
+        ? metadata(m)
+        : undefined;
+    if (m.kind === "image") {
+      const found = picture(m, description);
+      if (found && properties(found)) matches.push(found);
       continue;
-    known.add(m.thumb);
-    const poster = measured({
+    }
+    const cues =
+      m.kind === "video" && m.category !== "Web files" && m.captions && m.file
+        ? captions?.get(m.captions)
+        : undefined;
+    const cue =
+      cues && query.length && (!where || where === "captions")
+        ? captionMatch(cues, get("q"))
+        : undefined;
+    const found =
+      !!cue ||
+      !!description ||
+      (!query.length &&
+        (!where ||
+          where === "metadata" ||
+          (where === "captions" && !!cues?.length)));
+    const included = found && properties(m);
+    if (included)
+      matches.push(
+        cue
+          ? { ...m, cue, match: { basis: "captions", text: cue.text } }
+          : description
+            ? { ...m, match: description }
+            : m,
+      );
+    if (m.kind !== "video" || m.category === "Web files" || !m.thumb) continue;
+    const image = measured({
       poster: true,
       title: m.title + " · Poster",
       project: m.project,
@@ -475,9 +594,42 @@ export function mediaPage(all: Media[], params: URLSearchParams, captions?: Read
       file: m.thumb,
       thumb: m.thumb,
       alt: m.title,
-      width: m.cut?.width, height: m.cut?.height,
+      width: m.cut?.width,
+      height: m.cut?.height,
+      ...m.posterEvidence,
     });
-    if (properties(poster)) images.push(poster);
+    const poster = picture(
+      image,
+      query.length && (!where || where === "metadata")
+        ? metadata(image)
+        : undefined,
+    );
+    if (poster && properties(poster)) posters.push(poster);
+  }
+  // A caption never becomes poster text. Collapse variants of the same
+  // poster and surface it in All when the lettering or pixel evidence won.
+  const images = matches.filter((m) => m.kind === "image");
+  const known = new Set(images.map((m) => m.file));
+  for (const poster of posters) {
+    if (known.has(poster.file)) continue;
+    known.add(poster.file);
+    images.push(poster);
+    if (
+      poster.match?.basis === "lettering" ||
+      !matches.some((m) => m.thumb === poster.file)
+    )
+      matches.push(poster);
+  }
+  const counts = {
+    all: matches.length,
+    image: 0,
+    video: 0,
+    audio: 0,
+    social: 0,
+  };
+  for (const m of matches) {
+    counts[m.kind]++;
+    if (m.social) counts.social++;
   }
   counts.image = images.length;
   const kind = get("kind");

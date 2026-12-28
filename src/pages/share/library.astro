@@ -7,7 +7,8 @@ import ShareReleaseMatch from "../../components/ShareReleaseMatch.astro";
 import ShareSections from '../../components/ShareSections.astro';
 import {listShareArtwork,nativeShareArtwork,SHARE_CATALOGUE_ORIGIN} from '../../lib/share-catalogue-asset.ts';
 import {artworkLabel,readArtworkCuration} from '../../lib/share-gallery.ts';
-import {combinedMedia,mediaPage,publishedMedia,webFile} from '../../lib/share-library.ts';
+import {releaseEvidence} from "../../lib/share-file-evidence.ts";
+import {matchParts,fileProperties,combinedMedia,mediaPage,publishedMedia,webFile} from '../../lib/share-library.ts';
 import {watchMediaPaths} from '../media-studio/watch/[name].ts';
 import {verifiedWorkshopCut} from "../../lib/creator-hub-films.ts";
 import {choiceId,publicChoices} from "../../lib/media-selection.ts";
@@ -23,7 +24,7 @@ const [art,edits]=await Promise.all([listShareArtwork(),readArtworkCuration((env
 const artwork=art??nativeShareArtwork();
 const digests=new Map(paths.map((path,i)=>[path,coverage.digests[i]!]));
 const attached=new Map(coverage.extras);
-const published=publishedMedia(artwork,edits).filter(m=>!m.cut||verifiedWorkshopCut(m,digests,attached));
+const published=releaseEvidence(publishedMedia(artwork,edits).filter(m=>!m.cut||verifiedWorkshopCut(m,digests,attached)),digests);
 // This branch must never see private Web files. Imported references resolve
 // against a fresh public catalogue, never an address provided by a file.
 if(get("selection")==="public"){
@@ -44,7 +45,7 @@ const list=get('view')==='list';
 const facets=(key:'project'|'category')=>[...new Set(all.map(m=>m[key]))].sort();
 function href(change:Record<string,string>){
   const next=new URLSearchParams();
-  for(const key of ['project','q','category','tag','kind','sort','source','view','frame','duration','has']) if(get(key))next.set(key,get(key));
+  for(const key of ['project','q','category','tag','kind','sort','source','view','frame','duration','has','where','alpha','editable','rights']) if(get(key))next.set(key,get(key));
   for(const [key,value] of Object.entries(change)) if(value)next.set(key,value);else next.delete(key);
   return '/share/library'+(next.size?'?'+next:'');
 }
@@ -60,11 +61,23 @@ if(json){
       id:keys[i],title:m.title,project:m.project,kind:m.kind,category:m.category,
       tags:m.tags,description:m.detail,credit:m.credit,width:m.width,height:m.height,seconds:m.seconds,
       href:m.href,file:m.file,captions:m.captions,transcript:m.transcript,
+      properties:fileProperties(m),sha256:m.sha256,alphaMasters:m.alphaMasters,lettering:m.lettering,
+      match:m.match&&{...m.match,parts:matchParts(m.match.text,get("q"),m.match.basis==="metadata")},
       cue:m.cue,moment:moments[i],kit:m.kit,recipe:m.recipe,
       sourceLicence:m.sourceLicence,sourceManifest:m.sourceManifest
     }))
   },{headers:{"Cache-Control":"private, no-store","X-Robots-Tag":"noindex"}});
 }
+const filters=[
+          ["where","Search in",[["","All text"],["metadata","File details only"],["lettering","Image lettering"],["captions","Video captions"]]],
+          ["frame","Frame",[["","Any shape"],["landscape","Landscape"],["portrait","Portrait"],["square","Square"]]],
+          ["duration","Duration",[["","Any length"],["short","Up to 30 seconds"],["minute","Up to a minute"],["long","Over a minute"]]],
+          ["alpha","Transparency",[["","Any transparency"],["transparent","Has transparent pixels"],["opaque","Opaque image"],["unknown","Not measured"]]],
+          ["editable","Editable source",[["","Any source"],["script","Render script available"],["unknown","No verified script"]]],
+          ["rights","Source rights",[["","Any source terms"],["source-cc0","CC0 sound sources"],["unknown","Unknown source terms"]]],
+          ["has","Includes",[["","Any files"],["captions","Captions"],["kit","Download kit"],["recipe","Render recipe"],["cc0","CC0 sound sources"]]],
+        ] as const;
+const active=filters.flatMap(([name,,options])=>options.filter(([value])=>value && value===get(name)).map(([,text])=>({name,text})));
 const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Social'};
 ---
 <Base title="Media library · Maestro Share" description="Find project images, films, sound and social posts in Maestro Share." noindex>
@@ -80,23 +93,21 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   {owner && <ShareReleaseMatch artwork={artwork}/> }
   {!art && <p role="status">The external artwork catalogue is unavailable. Showing Maestro’s own media. <a href={href({})}>Retry</a></p>}
   <form role="search">
-    <input name="q" type="search" aria-label="Search media" maxlength="120" value={get("q")} placeholder="Search files, tags and captions"/>
+    <input name="q" type="search" aria-label="Search media" maxlength="120" value={get("q")} placeholder="Search files, lettering and captions"/>
     <select name="project" aria-label="Project"><option value="">All projects</option>{facets("project").map(p=><option selected={get("project")===p} value={p}>{artworkLabel(p)}</option>)}</select>
     <select name="category" aria-label="Category"><option value="">All categories</option>{facets("category").map(c=><option selected={get("category")===c}>{c}</option>)}</select>
     {['kind','view','source','tag','sort'].map(k=>get(k)&&<input type="hidden" name={k} value={get(k)}/>)}
-    <details class="filters" open={Boolean(get("frame")||get("duration")||get("has"))}>
-      <summary>More filters</summary>
+    <details class="filters">
+      <summary>More filters{active.length>0&&" ("+active.length+")"}</summary>
       <div>
-        {([
-          ["frame","Frame",[["","Any shape"],["landscape","Landscape"],["portrait","Portrait"],["square","Square"]]],
-          ["duration","Duration",[["","Any length"],["short","Up to 30 seconds"],["minute","Up to a minute"],["long","Over a minute"]]],
-          ["has","Includes",[["","Any files"],["captions","Captions"],["kit","Download kit"],["recipe","Render recipe"],["cc0","CC0 sound sources"]]],
-        ] as const).map(([name,label,choices])=><label>{label}<select name={name}>{choices.map(([value,text])=><option value={value} selected={get(name)===value}>{text}</option>)}</select></label>)}
+        {filters.map(([name,label,choices])=><label>{label}<select name={name}>{choices.map(([value,text])=><option value={value} selected={get(name)===value}>{text}</option>)}</select></label>)}
       </div>
-      <p>Filters use recorded file details. A source licence only covers that source. Check the finished work before reuse.</p>
+      <p>Lettering covers selected Spin images and the Bodyboarding poster. Transparency covers measured images and downloadable masters. CC0 applies only to the sound sources. Reuse rights for finished works are unconfirmed.</p>
+      <div class="apply"><button type="submit" class="button">Apply filters</button><a href={href({where:"",alpha:"",editable:"",rights:"",frame:"",duration:"",has:""})}>Clear filters</a></div>
     </details>
     <button class="button">Search</button>
   </form>
+  {active.length>0&&<nav class="applied" aria-label="Active filters">{active.map(({name,text})=><a href={href({[name]:""})} aria-label={"Remove "+text}>{text} <span aria-hidden="true">×</span></a>)}</nav>}
   <div class="toolbar">
     <nav aria-label="Media types">{Object.entries(kinds).map(([key,title])=><a href={href({kind:key==='all'?'':key})} aria-current={(get('kind')||'all')===key?'page':undefined}>{title} <small>{counts[key as keyof typeof counts]}</small></a>)}</nav>
     <nav aria-label="Display">
@@ -128,7 +139,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   </details>
   <input hidden readonly aria-label="Copy this link" class="manual-copy"/>
   {get("moment")&&!cueIds.includes(get("moment"))&&<p role="status">That moment is no longer in these results. <a href={href({})}>Search again</a></p>}
-  {!total && <p>No files match these filters. <a href="/share/library">Show all media</a></p>}
+  {!total && <p>No files match these filters. {get("where")&&<a href={href({where:""})}>Search all text</a>} <a href="/share/library">Show all media</a></p>}
   <div class:list={["results",{list}]}>
     {items.map((m,i)=><article>
       <a class="preview" href={m.href} data-file={m.file} data-kind={m.kind} data-captions={m.captions} data-start={m.cue?.start} data-moment={cueIds[i]} data-description={m.detail} aria-label={m.title}>
@@ -138,14 +149,22 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
       </a>
       <div class="info">
         <div class="byline"><a href={href({project:m.project})}>{artworkLabel(m.project)}</a> · {m.kind}</div>
+        {m.match && <p class="reason" data-match={m.match.basis}><strong>{m.cue?"Preview at "+Math.floor(m.cue.start/60)+":"+(m.cue.start%60).toFixed(3).padStart(6,'0'):m.match.basis==="lettering"?"Image text":m.match.fields?.join(" + ")}</strong> · <q>{matchParts(m.match.text,get("q"),m.match.basis==="metadata").map(part=>part.hit?<mark>{part.text}</mark>:part.text)}</q></p>}
         <h2><a href={m.href}>{m.title}</a></h2>
         {(m.width || m.seconds || m.captions) && <div class="facts">{[m.width && m.height && m.width+" × "+m.height,m.seconds && Number(m.seconds.toFixed(2))+" s",m.captions && "CC"].filter(Boolean).join(" · ")}</div>}
-        {m.cue && <p>Preview at {Math.floor(m.cue.start/60)}:{(m.cue.start%60).toFixed(3).padStart(6,'0')} · <q>{m.cue.text}</q></p>}
+
+        {m.alphaMasters&&<p>Transparent WebM masters · MP4 preview</p>}
+        {m.editable&&<p><a href={m.editable}>Editable render script</a> · CC0 covers the sound sources only</p>}
+        {get("alpha")&&m.transparency&&<p>{m.transparency==="opaque"?"Opaque image":"Transparent image"}</p>}
         {moments[i]&&(!owner||get("source")==="published")&&<button type="button" data-copy={moments[i]} class="moment"><Link2 size={16}/>Copy link to this moment</button>}
         {list&&<p>{m.detail}</p>}
         {keys[i] && <button hidden type="button" data-pick={keys[i]} data-name={m.title} aria-pressed="false">Add to selection</button>}
         <details><summary>Details</summary>
           {!list&&<p>{m.detail}</p>}
+          {m.lettering&&<p>Reviewed lettering · {m.lettering}</p>}
+          {m.kind==="image"&&!get("alpha")&&<p>{m.transparency==="opaque"?"Opaque image":m.transparency==="transparent"?"Transparent image":"Transparency not measured"}</p>}
+          {m.alphaMasters?.map(master=><p><a href={master.path}>{master.label}</a> · {master.codec}</p>)}
+          <p>{!m.editable&&"No verified render script. "}Reuse rights for the finished work are unconfirmed.</p>
           <div class="tags">{m.tags.map(tag=><a href={href({tag})}>#{tag}</a>)}</div>
           {m.file && m.kind==='audio'&&<audio controls preload="none" src={m.file} aria-label={m.title}/>}
           <div class="tags">
@@ -154,10 +173,10 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
             {m.credit && <span>{m.credit}</span>}
             {m.captions && <a href={m.captions}>Captions</a>}
             {m.kit && <a href={m.kit}>Download kit</a>}
-            {m.recipe && <a href={m.recipe}>Render recipe</a>}
+
             {m.sourceManifest && <a href={m.sourceManifest}>{m.sourceLicence}</a>}
           </div>
-          {m.recipe && <p>Check rights for the finished work separately.</p>}
+
         </details>
       </div>
       <button type="button" data-copy={m.poster?m.file:m.href} aria-label={(m.poster?'Copy poster link for ':'Copy link to ')+m.title} title={m.poster?"Copy poster link":"Copy link"}><Link2 size={17}/></button>
@@ -356,8 +375,11 @@ form input,select{min-height:46px;border:1px solid color-mix(in srgb,var(--color
 .filters{flex-basis:100%;order:5;grid-column:1/-1;margin:0;min-width:0}
 .filters summary{width:fit-content;cursor:pointer;font-weight:600;padding:.55rem 0}
 .filters>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem}
-.filters label{display:grid;gap:.3rem;font-weight:600}
-.filters select{width:100%;max-width:none}
+.applied{display:flex;flex-wrap:wrap;gap:.4rem}.applied a{display:inline-flex;align-items:center;gap:.45rem;background:var(--color-surface);padding:.45rem .7rem;border-radius:.65rem;min-height:40px;color:inherit;font-size:.875rem;text-decoration:none;border:1px solid var(--color-border)}
+.filters .apply{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}.filters .apply button{min-height:44px;width:auto}
+.reason mark{background:#ffda78;color:#281800;border-radius:.15rem}.reason{overflow-wrap:anywhere}
+.filters label{display:grid;gap:.3rem;font-weight:600;margin:0;padding:0;min-width:0}
+.filters select{width:100%;max-width:none;margin:0}
 .filters p,.facts{color:var(--color-muted);font-size:.875rem}
 form input{flex:3 1 20rem}select{flex:1 1 10rem;max-width:23rem}
 .toolbar nav,.sources{gap:.2rem}
@@ -419,7 +441,7 @@ h1{font-size:clamp(1.4rem,6vw,2rem)}
 .toolbar nav:first-child a{padding:.35rem;font-size:.8rem}
 .toolbar{gap:0}
 form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:.45rem}
-form input{grid-column:1/3}form button{grid-column:3;grid-row:1}select:first-of-type{grid-column:1/2}select:last-of-type{grid-column:2/4}
+form input{grid-column:1/3}form button{grid-column:3;grid-row:1}form>select:first-of-type{grid-column:1/2}form>select:last-of-type{grid-column:2/4}
 select{width:100%;max-width:none}
 
 .results:not(.list){grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem .65rem}
