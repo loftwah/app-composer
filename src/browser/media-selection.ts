@@ -90,6 +90,7 @@ function refresh(note: string) {
           : "Unavailable or changed since selection";
       for (const t of item.tags) span.append(" · #" + t);
       remove.textContent = "Remove";
+      remove.className = "secondary";
       remove.setAttribute(
         "aria-label",
         "Remove " + (record?.title || "item " + (i + 1)),
@@ -271,3 +272,20 @@ apply.onclick = () => {
 };
 panel.hidden = false;
 refresh("");
+
+// Back from a related image can restore an older page from memory. Never
+// let that older copy overwrite more recent edits made in this tab.
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  publicIndex = undefined;
+  if (lasting) {
+    try {
+      const raw = sessionStorage.getItem(key);
+      items = raw ? selection(raw) : [];
+      previous = undefined;
+    } catch {
+      lasting = false;
+    }
+  }
+  refresh("");
+});

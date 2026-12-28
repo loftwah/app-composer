@@ -1,0 +1,42 @@
+  <details class="selection" data-selection hidden>
+    <summary>My selection · <span data-count>0</span></summary>
+    <p>Keep up to 24 public items together in this tab. Download the list to open it in another browser. The file includes your tags and private caption drafts. Nothing is posted. Check the original for reuse rights.</p>
+    <div class="tags">
+      <button class="secondary" data-export-list>Download list</button>
+      <button class="secondary" data-load-list>Open list</button>
+      <input hidden type="file" accept=".json" data-list-file/>
+      <button class="secondary" data-undo-list>Undo</button>
+    </div>
+    <p role="status" data-list-status></p>
+    <ol data-picks></ol>
+    <form data-label-list>
+      <input maxlength="32" placeholder="Tag for all items" aria-label="Tag for all items" required/>
+      <button class="secondary">Preview tag</button>
+      <button class="secondary" type="button" data-apply-tag hidden>Apply tag</button>
+    </form>
+    <p data-tag-preview aria-live="polite"></p>
+  </details>
+<script>
+  import "../browser/media-selection.ts";
+</script>
+<style>
+.selection{border-block:1px solid var(--color-border);margin:0;padding:.3rem 0;overflow-wrap:anywhere}
+.selection summary{font-weight:700;font-size:1rem;padding:.65rem 0;color:inherit}
+.selection button,.selection :global(li button){background:var(--color-surface);color:inherit;border:1px solid var(--color-border);padding:.55rem .8rem;min-height:44px;border-radius:.6rem;font:inherit;font-size:.9rem;cursor:pointer}
+.selection button:disabled{opacity:.55;cursor:default}
+
+.selection [data-apply-tag]{background:var(--color-foreground);color:var(--color-background)}
+.selection ol{list-style:none;padding:0}
+.selection :global(li){display:grid;grid-template-columns:1fr auto;align-items:center;gap:.7rem;border-top:1px solid var(--color-border);padding:.55rem 0}
+.selection :global(li label){grid-column:1/-1;min-width:0;font-size:.9rem}
+.selection :global(li textarea){display:block;box-sizing:border-box;margin-top:.35rem;width:100%;max-width:100%;padding:.65rem;border:1px solid var(--color-border);border-radius:.6rem;background:var(--color-surface);color:inherit;font:inherit;font-size:1rem;resize:vertical}
+.selection :global(li span){min-width:0}
+.selection form input{min-width:0;max-width:100%}
+.selection [hidden],.selection[hidden]{display:none}
+
+.selection form,.tags{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.selection summary{cursor:pointer;min-height:44px}
+.selection input{padding:.55rem;min-height:44px;border-radius:.6rem;border:1px solid var(--color-border);color:inherit;background:var(--color-field)}
+.selection form[hidden]{display:none}
+p,.tags{font-size:.94rem;line-height:1.5;margin:.45rem 0}
+</style>
