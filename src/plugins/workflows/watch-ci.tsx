@@ -1,3 +1,4 @@
+import { localProposal } from "../../lib/watch-ci-return";
 import { useEffect, useState, useRef } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import type { WatchView } from "../../lib/watch-ci-workflow";
@@ -41,6 +42,10 @@ export function WatchCI({ workspace }: { workspace: string }) {
   const [fields, edit] = useState(example),
     [notice, say] = useState(""),
     [now, tick] = useState(Date.now());
+  const [local, showLocal] = useState<ReturnType<typeof localProposal> | null>(
+      null,
+    ),
+    generation = useRef(0);
   const lock = useRef(false),
     context = useRef<string | null>(null);
   async function call(
@@ -48,6 +53,8 @@ export function WatchCI({ workspace }: { workspace: string }) {
     options: Record<string, unknown> = {},
   ) {
     if (lock.current) return;
+    generation.current++;
+    showLocal(null);
     lock.current = true;
     working(true);
     fail("");
@@ -116,7 +123,16 @@ export function WatchCI({ workspace }: { workspace: string }) {
   useEffect(() => {
     void call();
     const timer = setInterval(() => tick(Date.now()), 5000);
-    return () => clearInterval(timer);
+    const clear = () => {
+      generation.current++;
+      showLocal(null);
+    };
+    window.addEventListener("pagehide", clear);
+    return () => {
+      clear();
+      clearInterval(timer);
+      window.removeEventListener("pagehide", clear);
+    };
   }, []);
   const s = info?.state,
     t = info?.target,
@@ -133,7 +149,27 @@ export function WatchCI({ workspace }: { workspace: string }) {
       [t.repository, t.ref, t.workflow, t.name]
         .map((v) => "'" + v + "'")
         .join(" ");
+  async function compare(file: File) {
+    const epoch = ++generation.current;
+    showLocal(null);
+    fail("");
+    try {
+      if (!brief || !job || file.size > 16000) throw Error();
+      const value = localProposal(
+        JSON.parse(await file.text()),
+        job,
+        brief.request,
+      );
+      if (epoch === generation.current) showLocal(value);
+    } catch {
+      if (epoch === generation.current)
+        fail(
+          "Choose a proposal for this exact active job and attempt. Rejected, historical and mismatched returns stay closed.",
+        );
+    }
+  }
   async function upload(file: File) {
+    const epoch = ++generation.current;
     try {
       if (!t || !job || file.size > 16000) throw Error();
       const { ready, target, observation, request } = JSON.parse(
@@ -155,6 +191,7 @@ export function WatchCI({ workspace }: { workspace: string }) {
         )
       )
         throw Error();
+      if (epoch !== generation.current) return;
       const { sha, run, attempt, jobId, step } = job;
       if (
         confirm(
@@ -374,6 +411,60 @@ export function WatchCI({ workspace }: { workspace: string }) {
                 Nothing has been sent. A review leaves the failure open. Only a
                 passing successor clears it.
               </p>
+              <details>
+                <summary>Compare your agent’s proposal</summary>
+                <p>
+                  In a Composer checkout, connect your chosen agent to this
+                  local MCP server only if it may inspect this job and its log.
+                </p>
+                <pre>
+                  {command?.replace(" investigate ", " mcp ")} --gh-metadata
+                  --gh-logs --receive-review
+                </pre>
+                <p>
+                  Ask the agent to check once with watch_ci, investigate a
+                  current failure and use watch_ci_return to suggest a cause and
+                  a test. Review what your agent may send to its provider. Then
+                  run
+                </p>
+                <pre>{command} &gt; proposal.json</pre>
+                <label>
+                  Read proposal on this device
+                  <input
+                    type="file"
+                    accept=".json"
+                    disabled={busy}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = "";
+                      if (f) void compare(f);
+                    }}
+                  />
+                </label>
+                {local && (
+                  <>
+                    <h3>Unverified proposal · {local.source}</h3>
+                    <p>{local.hypothesis}</p>
+                    <p>{local.verify}</p>
+                    <p>
+                      Only visible in this tab. Refreshing clears it. Use the
+                      local decline command to reject it in the agent’s inbox.
+                    </p>
+                    <pre>
+                      {command?.replace(" investigate ", " decline ")} --job-id=
+                      {job?.jobId}
+                    </pre>
+                    <button
+                      onClick={() => {
+                        generation.current++;
+                        showLocal(null);
+                      }}
+                    >
+                      Clear local proposal
+                    </button>
+                  </>
+                )}
+              </details>
               {info.canOpenDecisions && (
                 <p>
                   Need a release decision?{" "}

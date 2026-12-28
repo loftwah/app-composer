@@ -376,7 +376,33 @@ can show `unconfirmed` seconds after a pass. A stale pass cannot lift a hold.
 The local SQLite file `~/.composer/watch-ci/local.sqlite` keeps each
 watch, its last 200 checks and the inbox used to prevent repeats. Inspect
 returns the most recent twelve of each. Keep that file private. An inbox
-entry records a request for review. The reader spends no model tokens,
+entry records a request for review. The default reader spends no model tokens,
 sends no messages, and has no hosted timer, release controls or connection
 to EmDash workspaces. The [Academy exercise](https://github.com/loftwah/depot-educator-lab/tree/efac0d63d93ec37edf8488b09cbe6aca2d274370/examples/linkarooie-academy/on-call)
 lets you practise the decision with a recorded failure.
+
+### Bring a proposal back from your agent
+
+An agent that can use a local stdio MCP server can return one proposal to the same local watch. Check what the agent sends to its provider before connecting. Use only a public job you can inspect. Start the server through your chosen client. For example,
+
+```sh
+node scripts/watch-ci.mjs mcp rust-lang/rustlings main rust.yml fmt --gh-metadata --gh-logs --receive-review
+```
+
+Ask the agent to call `watch_ci` with action `run`. A pass or an unchanged check needs no new investigation. For a new failure use `investigate`. If ready, pass the exact `caseKey`, the current `observation.jobId` as `jobId` and a `proposal` containing `hypothesis` and `verify` to `watch_ci_return`. Keep each field to one line of 10–400 characters. Leave out credentials, URLs and raw logs. The tool is absent without the return flag. Repeating the same return confirms receipt. A different proposal cannot overwrite it. A paused, stale or recovered watch refuses it.
+
+Inspect the response with the same target and `investigate` from the terminal. Save that JSON privately. In Workflows, open **Compare your agent’s proposal** on the matching current failure and select the file. The comparison checks the target, job, revision, attempt, step and evidence. The unverified text stays in the tab. Refresh clears it. To decline the proposal in the local inbox, run the displayed `decline` command with the exact job ID. Neither action changes code or lifts the hold. The local tool cannot measure requests or cost inside another agent.
+
+### Replay the public counting exercise
+
+Use Node 22 with type stripping or a newer supported Node and an existing authorised GitHub CLI login. The [three historical jobs](https://github.com/loftwah/depot-educator-lab/actions/runs/52219186933/job/161480820530) remain readable even though the practice branch was unavailable. The command checks their identities and recovery ancestry. It keeps a separate local history under `~/.composer/watch-ci/academy-history.sqlite`. The replay never sets the status of a live branch.
+
+```sh
+node --experimental-strip-types scripts/watch-ci-academy.mjs --gh-logs
+```
+
+On an Apple silicon Mac with macOS 26.4 or later, Swift and an available Apple Foundation Models system model, you can append `--apple-investigator` on the first run. Only the exact fictional assertion is eligible. A durable claim comes before inference. An uncertain attempt stays unconfirmed. Reopening the completed exercise does not ask again. The same flag on the local desk requires the exact Academy target and log access. It does nothing on a repeat, pass or unavailable check.
+
+The independent count uses the [public test inputs](https://github.com/loftwah/depot-educator-lab/blob/89b324846a1594ab03e0075d7e31197414dea705/academy/linkarooie/checks.js). A shared event key gives Fern 2 and Moss 0. Send Moss A first and Fern gets 1 while Moss gets 1. If Fern still gets 2, investigate another explanation. A workspace key gives 2 and 1 in either order. Adding Fern C gives 3 and 1.
+
+Three isolated trials each read eight metadata responses and one 2,947-byte log. They each asked once at the failure. The repeated failure, stale pass, recovery and next pass were quiet. The early constrained answer blamed a stale cache. A free response reversed the actual order. The final version checked a numerical prediction against the independent count and rejected 2 and 1 for the reversed shared-key replay. That last request used 366 input and 97 output tokens and took 2,454 ms including compilation. No proposal from those trials justified a change. Keep the deterministic check. No current failing branch, hosted investigator delivery, production schedule or owner decision was established by this exercise.
