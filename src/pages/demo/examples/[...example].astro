@@ -29,12 +29,17 @@ if (id === eventTrayExample.id) {
   }
 }
 
+const pageTitle = id === 'animate-01'
+  ? 'Dispatch film demo and rebuild notes'
+  : id === 'tool-call-race'
+    ? 'Tool Call Race replays and downloads'
+    : example?.title ?? 'Try a finished project';
 const shareCover = example?.id === 'first-app-rehearsal' || example?.id === 'agent-search-01' || example?.id === 'animate-01' || example?.id === 'tool-call-race'
   ? example.lead
   : undefined;
 ---
 
-<Base title={example ? example.title : 'Try a finished project'}
+<Base title={pageTitle}
   description={example?.description ?? 'Open editable covers, finished PDFs and working creator apps.'}
   noindex={noindexFor(Astro.url.hostname, true)}
   shareImage={shareCover?.src}
