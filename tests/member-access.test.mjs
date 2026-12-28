@@ -848,16 +848,25 @@ test("Media Studio grants expose only the current actions and revoke cleanly", a
       "publish",
       "admin",
     ]);
-    const read = await f.grant(a, "media-studio", "studio-installation", "read");
+    const read = await f.grant(
+      a,
+      "media-studio",
+      "studio-installation",
+      "read",
+    );
     assert.equal(read.ok, true);
-    assert.deepEqual((await studioAccess(f.db, a, workspace)).actions, ["read"]);
+    assert.deepEqual((await studioAccess(f.db, a, workspace)).actions, [
+      "read",
+    ]);
     await f.grant(a, "media-studio", "studio-installation", "generate");
     assert.deepEqual((await studioAccess(f.db, a, workspace)).actions, [
       "generate",
       "read",
     ]);
     await f.revoke(a, "media-studio", "studio-installation", "generate");
-    assert.deepEqual((await studioAccess(f.db, a, workspace)).actions, ["read"]);
+    assert.deepEqual((await studioAccess(f.db, a, workspace)).actions, [
+      "read",
+    ]);
     const wrong = await f.call(owner, {
       action: "grant",
       workspace,
@@ -868,6 +877,44 @@ test("Media Studio grants expose only the current actions and revoke cleanly", a
       capability: "read",
     });
     assert.equal(wrong.code, "INVALID");
+  } finally {
+    f.close();
+  }
+});
+
+test("collection restore rechecks export at dispatch alongside maintain", async () => {
+  const f = fixture();
+  try {
+    f.add(a);
+    const resource = "fictional-profile-a";
+    let calls = 0;
+    f.runtime.SHOWCASE = {
+      async fetch(req) {
+        assert(req.headers.has("X-Composer-Restore-Scope"));
+        calls++;
+        return Response.json({ ok: true, resource });
+      },
+    };
+    const request = {
+      action: "profile",
+      workspace,
+      operation: "restore-collection",
+      resource,
+      expectedRevision: 1,
+      command: { action: "review" },
+    };
+    await f.grant(a, "showcase", resource, "maintain");
+    assert.equal((await f.call(a, request)).code, "FORBIDDEN");
+    await f.grant(a, "showcase", resource, "export");
+    assert.equal((await f.call(a, request)).ok, true);
+    f.before((sql) => {
+      if (sql.startsWith("INSERT INTO creator_app_access_audit"))
+        f.sqlite.exec(
+          "UPDATE creator_app_grants SET status='revoked',revision=revision+1 WHERE action='export'",
+        );
+    });
+    assert.equal((await f.call(a, request)).code, "FORBIDDEN");
+    assert.equal(calls, 1);
   } finally {
     f.close();
   }

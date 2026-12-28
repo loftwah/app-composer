@@ -1,3 +1,4 @@
+import { CollectionRestore } from "./collection-restore";
 import "../styles/loading.css";
 import { withFinder } from "./admin-finder";
 import { ProfileSettings } from "./profile-settings-admin";
@@ -60,6 +61,8 @@ function AppPage() {
     reload,
     act,
     profileRequest,
+    restoreCollection,
+    unsaved,
     collectionRequest,
     shareCardRequest,
     upload,
@@ -113,7 +116,9 @@ function AppPage() {
             aria-pressed={selected === app}
             onClick={() => {
               if (photoDirty && app !== selected) {
-                setMessage("Submit or clear your photo draft before switching apps.");
+                setMessage(
+                  "Submit or clear your photo draft before switching apps.",
+                );
                 return;
               }
               setSelected(app);
@@ -139,8 +144,14 @@ function AppPage() {
         <PostcardJourney />
       ) : null}
       {selected === "guestbook" && (
-        <PhotoDraft key={site} busy={busy} ready={!!snapshot} dirty={photoDirty}
-          setDirty={setPhotoDirty} upload={upload} />
+        <PhotoDraft
+          key={site}
+          busy={busy}
+          ready={!!snapshot}
+          dirty={photoDirty}
+          setDirty={setPhotoDirty}
+          upload={upload}
+        />
       )}
       {errors[selected] ? (
         <div className="ca-connection-error" role="alert">
@@ -150,7 +161,9 @@ function AppPage() {
           </button>
         </div>
       ) : !snapshot ? (
-        <p role="status" data-skeleton="rows">Loading the app’s current records…</p>
+        <p role="status" data-skeleton="rows">
+          Loading the app’s current records…
+        </p>
       ) : (
         <>
           <div className="ca-app-heading">
@@ -265,14 +278,16 @@ function AppPage() {
                 <p className="ca-muted">Unsaved app settings</p>
               )}
               <Settings
-                key={site+selected}
+                key={site + selected}
                 saved={snapshot.config}
                 app={selected}
                 config={drafts[selected] ?? snapshot.config}
                 change={(value) =>
                   setDrafts((previous) => {
                     const next = { ...previous, [selected]: value };
-                    if (JSON.stringify(value) === JSON.stringify(snapshot.config))
+                    if (
+                      JSON.stringify(value) === JSON.stringify(snapshot.config)
+                    )
                       delete next[selected];
                     return next;
                   })
@@ -321,6 +336,14 @@ function AppPage() {
                     request={profileRequest}
                   />
                 )}
+              {selected === "showcase" && site === "operator" && (
+                <CollectionRestore
+                  member={false}
+                  busy={busy}
+                  dirty={unsaved}
+                  request={restoreCollection}
+                />
+              )}
               <div className="ca-resource-note">
                 <h2>Where your work lives</h2>
                 {site === "creator-hub" ? (
@@ -386,4 +409,6 @@ function AppPage() {
     </section>
   );
 }
-export const pages: PluginAdminExports["pages"] = withFinder({ "/apps": AppPage });
+export const pages: PluginAdminExports["pages"] = withFinder({
+  "/apps": AppPage,
+});

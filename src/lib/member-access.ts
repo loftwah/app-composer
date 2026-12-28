@@ -50,6 +50,7 @@ const operation = z.enum([
   "invitation",
   "share-card",
   "profile-settings",
+  "restore-collection",
   "export",
   "publish",
   "hide",
@@ -221,7 +222,8 @@ export async function studioAccess(
 ) {
   actor(user);
   const role = await membership(db, workspace, user.id);
-  if (role !== "owner" && role !== "editor" && role !== "viewer") throw forbidden();
+  if (role !== "owner" && role !== "editor" && role !== "viewer")
+    throw forbidden();
   if (role === "owner") {
     return {
       actor: user.id,
@@ -298,8 +300,12 @@ async function changeGrant(
     input.app === "guestbook"
       ? ["contribute", "moderate"].includes(input.capability)
       : input.app === "media-studio"
-        ? ["read", "edit", "generate", "publish", "admin"].includes(input.capability)
-        : ["create", "maintain", "publish", "export"].includes(input.capability);
+        ? ["read", "edit", "generate", "publish", "admin"].includes(
+            input.capability,
+          )
+        : ["create", "maintain", "publish", "export"].includes(
+            input.capability,
+          );
   if (
     !valid ||
     (input.app === "showcase" &&
@@ -391,7 +397,7 @@ async function changeGrant(
   if (!result[0]?.results?.[0]) throw conflict();
   return { action: input.action, workspace: input.workspace };
 }
-async function boundedReply(response: Response) {
+async function boundedReply(response: Response, maxBytes = 500000) {
   const reader = response.body?.getReader();
   if (!reader)
     throw new StackError("UNAVAILABLE", "The app response was empty.");
@@ -401,7 +407,7 @@ async function boundedReply(response: Response) {
     const part = await reader.read();
     if (part.done) break;
     size += part.value.length;
-    if (size > 500000) {
+    if (size > maxBytes) {
       await reader.cancel();
       throw new StackError(
         "UNAVAILABLE",
@@ -573,6 +579,24 @@ export async function dispatchMemberApp(
         );
       else throw cause;
     }
+    let exportGrant: Grant | undefined;
+    if (input.operation === "restore-collection") {
+      if (
+        requested === "new-profile" ||
+        !input.expectedRevision ||
+        new TextEncoder().encode(JSON.stringify(input.command ?? null)).length >
+          1030000
+      )
+        throw forbidden();
+      exportGrant = await requireAppGrant(
+        db,
+        user,
+        input.workspace,
+        "showcase",
+        requested,
+        "export",
+      );
+    }
     const first = requested === "new-profile";
     if (first && !["create", "read"].includes(input.operation))
       throw forbidden();
@@ -598,6 +622,17 @@ export async function dispatchMemberApp(
           "Content-Type": "application/json",
           "X-Composer-Source": pins.showcase!,
           "X-Composer-Target": memberIssuer + "/showcase",
+          ...(exportGrant
+            ? {
+                "X-Composer-Restore-Scope": JSON.stringify([
+                  input.workspace,
+                  grant.id,
+                  grant.revision,
+                  exportGrant.id,
+                  exportGrant.revision,
+                ]),
+              }
+            : {}),
         },
         body: JSON.stringify({
           version: 1,
@@ -611,8 +646,30 @@ export async function dispatchMemberApp(
         }),
       },
     );
-    await auditDispatch(db, user, grant);
-    const result = await boundedReply(await runtime.SHOWCASE.fetch(request));
+    await auditDispatch(
+      db,
+      user,
+      grant,
+      exportGrant
+        ? {
+            sql: " AND EXISTS(SELECT 1 FROM creator_app_grants WHERE id=? AND issuer=? AND workspace_id=? AND user_id=? AND app='showcase' AND resource_id=? AND action='export' AND revision=? AND status='active')",
+            values: [
+              exportGrant.id,
+              memberIssuer,
+              input.workspace,
+              user.id,
+              requested,
+              exportGrant.revision,
+            ],
+          }
+        : undefined,
+    );
+    const result = await boundedReply(
+      await runtime.SHOWCASE.fetch(request),
+      input.operation === "restore-collection" || input.operation === "export"
+        ? 1500000
+        : 600000,
+    );
     if (input.resource && result.resource !== input.resource)
       throw new StackError(
         "UNAVAILABLE",
