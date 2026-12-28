@@ -427,7 +427,7 @@ export function creatorPlugin(adminEntry: string, runtime: Runtime) {
       tools: {
         agent_scope: {
           description:
-            "Read the owner-issued, proposal-only agent grant: workspace, app, environment, role pack, agent identity, owner, fallback, expiry and the exact permitted capabilities. No approval, deployment or access change.",
+            "Read the owner-issued, proposal-only agent grant: workspace, app, environment, role pack, agent identity, owner, fallback, expiry and the exact permitted capabilities. Pass maintenance: true to read the pending public release check assigned to this connection. No approval, deployment or access change.",
           route: "agentScope",
           input: agentToolInputs.scope,
         },

@@ -1,3 +1,4 @@
+import { maintenanceTask } from "./maintenance-task.ts";
 import { watchWorkflow } from "./watch-ci-workflow.ts";
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
@@ -538,6 +539,10 @@ export async function manageWorkflows(ctx: Context, runtime: Runtime) {
         "Open workflows from Composer administration.",
         403,
       );
+    if ((ctx.input as { action?: string })?.action === "maintenance"){
+      if (ctx.request.headers.has("authorization") || new URL(ctx.request.url).origin !== origin || (writing && !/^application\/json(?:;|$)/i.test(ctx.request.headers.get("Content-Type")??"")))throw new StackError("FORBIDDEN","Use your signed-in workspace.",403);
+      return await maintenanceTask(runtime.DB,ctx.user,ctx.input,writing);
+    }
     if ((ctx.input as { action?: string })?.action === "watch-ci") {
       if (
         ctx.request.headers.has("authorization") ||
