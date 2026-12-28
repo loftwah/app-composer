@@ -1,3 +1,4 @@
+import { localReviews, supported, counterexample } from "./watch-ci-review.mjs";
 import { triage } from "../src/lib/watch-ci.ts";
 import { DatabaseSync } from "node:sqlite";
 import { execFile, spawn, spawnSync } from "node:child_process";
@@ -70,7 +71,7 @@ export async function readLog(repository, id, metrics) {
 
 // This transport is private to the validated reader. Never accept a URL or
 // command from tool input. Drop all headers except the rate-limit controls.
-function cliMetadata(repository) {
+export function cliMetadata(repository) {
   const base = "https://api.github.com/repos/" + repository;
   return async (url, { signal }) => {
     if (
@@ -126,7 +127,14 @@ function cliMetadata(repository) {
 export function openWatch(
   path,
   target,
-  { logs = false, metadata = false, reader, excerpt } = {},
+  {
+    logs = false,
+    metadata = false,
+    reader,
+    excerpt,
+    investigator,
+    receive = false,
+  } = {},
 ) {
   const key = watchCiKey(target);
   const db = new DatabaseSync(path);
@@ -134,6 +142,7 @@ export function openWatch(
     CREATE TABLE IF NOT EXISTS watches(k TEXT PRIMARY KEY, revision INTEGER, body TEXT);
     CREATE TABLE IF NOT EXISTS inbox(id TEXT PRIMARY KEY, k TEXT, body TEXT);
     CREATE TABLE IF NOT EXISTS history(k TEXT, body TEXT);`);
+  const reviews = localReviews(db, key);
   const load = (k) => {
     const row = db.prepare("SELECT body FROM watches WHERE k=?").get(k);
     return row ? JSON.parse(row.body) : null;
@@ -193,9 +202,22 @@ export function openWatch(
           ) || null,
       history: recent("history"),
       inbox: recent("inbox"),
+      findings: recent("ci_reviews"),
     };
   }
-  async function command(action, now = Date.now()) {
+  async function command(action, now = Date.now(), input) {
+    if (action === "decline") {
+      const brief = await command("investigate", now);
+      if (
+        !brief.ready ||
+        !input?.jobId ||
+        input.jobId !== brief.observation.jobId
+      )
+        return { declined: false };
+      return reviews.decline(brief, now);
+    }
+    if (action === "return" && receive)
+      return reviews.submit(await command("investigate", now), input, now);
     if (action === "inspect") return inspect(now);
     if (action === "investigate") {
       const { state, verification } = inspect(now);
@@ -227,9 +249,18 @@ export function openWatch(
         target,
         ready: true,
         caseKey: state.incident,
+        revision: state.revision,
+        finding: reviews.read(state.incident),
         observation: job,
         request,
         ...triage(request.excerpt),
+        ...(supported(request)
+          ? {
+              replay: counterexample(),
+              disprove:
+                "Send Moss A before Fern A, A and B. A shared ID key predicts Fern 1 and Moss 1. If Fern still gets 2, reject this explanation. A workspace key must give Fern 2 and Moss 1 in either order, then Fern 3 after C.",
+            }
+          : {}),
       };
     }
     if (action === "pause" || action === "resume") {
@@ -281,6 +312,19 @@ export function openWatch(
       action === "tick",
     );
     const { result, state } = receipt;
+    if (investigator && result === "investigate") {
+      const finding = await reviews.run(
+        await command("investigate", now),
+        investigator,
+        now,
+      );
+      if (finding) {
+        metrics.modelCalls = finding.answer ? 1 : null;
+        metrics.investigator = finding.state;
+        metrics.inputTokens = finding.answer?.inputTokens ?? null;
+        metrics.outputTokens = finding.answer?.outputTokens ?? null;
+      }
+    }
     const observed = [
       "healthy",
       "pending",
@@ -319,5 +363,3 @@ export function openWatch(
   }
   return { command, close: () => db.close() };
 }
-
-// Hints are local checks for an investigator, never instructions copied from a log.
