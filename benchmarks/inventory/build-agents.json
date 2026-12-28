@@ -3,7 +3,7 @@
   "id": "build-agents",
   "title": "Build agents and harnesses",
   "question": "Which coding agents can a Composer user actually hand work to, at what published version, with which model ids the agent's own catalogue still lists?",
-  "checkedAt": "2026-11-16T14:34:47Z",
+  "checkedAt": "2026-12-28T06:24:00Z",
   "staleAfterDays": 7,
   "previousCheck": {
     "checkedAt": "2026-11-15T08:42:03.193Z",
@@ -25,10 +25,10 @@
       "id": "opencode",
       "label": "OpenCode",
       "kind": "build-agent",
-      "status": "current",
-      "checkedAt": "2026-11-16T14:34:47Z",
-      "source": "opencode --version; OpenCode Desktop bundled CLI --version; opencode models; https://opencode.ai/changelog",
-      "observed": "Homebrew CLI 2.3.0 and the OpenCode Desktop 2.2.7 bundled CLI were observed on the same Mac. The bundled CLI listed both HY4 Flash Free provider IDs and executed a smoke prompt on each.",
+      "status": "drifted",
+      "checkedAt": "2026-12-28T06:24:00Z",
+      "source": "OpenCode Desktop bundled CLI --version, opencode --version, Homebrew opencode --version, GitHub stable release and API contract, benchmarks/watch-ci/native.json",
+      "observed": "The Mac desktop bundles 2.6.1. The shell selected 2.3.2 and Homebrew reported 2.3.0. We tested the separate 2.6.7 release against the bundled CLI in disposable profiles. Both retained the last good state when delivery failed and opened one case on retry. No installed version changed. The November catalogue is historical.",
       "composerHandoff": "Composer's fresh-agent evaluation wires the codex and opencode CLIs and nothing else (scripts/eval-fresh-agent.mjs); the tutorials name a supported Codex or OpenCode agent."
     },
     {
@@ -175,6 +175,14 @@
       "previous": "Earlier comparison recorded a host agent with no CLI version.",
       "current": "Desktop 2.2.7 bundled CLI and Homebrew CLI 2.3.0 were both observed.",
       "note": "Short inference checks on the bundled CLI used both HY4 Flash Free routes."
+    },
+    {
+      "entry": "opencode",
+      "field": "automation",
+      "kind": "capability",
+      "previous": "Bundled 2.6.1",
+      "current": "Stable 2.6.7 compared in isolation",
+      "note": "Session wake-up changed. The same case survived a missing target, retry, restart and lost acknowledgement. Recheck before changing the host."
     }
   ],
   "pinnedRuns": [
@@ -184,6 +192,13 @@
       "source": "1c97c3d6e3405443775ef54917250e83a68d400b",
       "recordedAt": "2026-11-15T08:42:03.193Z",
       "note": "Nine tries of one frozen brief across three configurations. Left exactly as recorded; this inventory only describes the harnesses around it."
+    },
+    {
+      "id": "watch-ci-host",
+      "where": "file:benchmarks/watch-ci/native.json",
+      "source": "292faed323e2f832514f4447e17fb849544e2aa8",
+      "recordedAt": "2026-12-28T06:24:00Z",
+      "note": "Academy lesson revision. Recorded jobs, local MCP and on-device inference. Fifteen-second scheduler with five-minute lesson steps."
     }
   ],
   "sources": [
@@ -228,6 +243,24 @@
       "url": "https://models.dev/api.json",
       "readAt": "2026-11-16T02:26:00Z",
       "shape": "200, 6,654,265 bytes: 324 providers; opencode-go has 40 models including deepseek-v4.1-flash"
+    },
+    {
+      "id": "opencode-feed",
+      "url": "https://github.com/anomalyco/opencode/releases.atom",
+      "readAt": "2026-12-28T06:24:00Z",
+      "shape": "HTTP 200. Stable v2.6.7 alongside native previews."
+    },
+    {
+      "id": "opencode-notes",
+      "url": "https://opencode.ai/changelog/v2.4.0",
+      "readAt": "2026-12-28T06:24:00Z",
+      "shape": "HTTP 200. Original automation release."
+    },
+    {
+      "id": "opencode-automation",
+      "url": "https://opencode.ai/docs/build/api",
+      "readAt": "2026-12-28T06:24:00Z",
+      "shape": "HTTP 200. Automation.CodeActionInput including state and send."
     }
   ],
   "limits": [

@@ -170,7 +170,10 @@ export function validateInventory(file, options = {}) {
 export function summariseInventory(file, options = {}) {
   const entries = Array.isArray(file?.entries) ? file.entries : [];
   const counts = statusCounts(entries);
-  const age = freshness({ checkedAt: file?.checkedAt, staleAfterDays: file?.staleAfterDays, now: options.now });
+  // A partial refresh cannot renew the remaining evidence.
+  const oldest = entries.reduce((date, row) =>
+    Date.parse(row.checkedAt) < Date.parse(date) ? row.checkedAt : date, file?.checkedAt);
+  const age = freshness({ checkedAt: oldest, staleAfterDays: file?.staleAfterDays, now: options.now });
   return {
     id: file?.id ?? "unknown",
     title: file?.title ?? "Untitled inventory",

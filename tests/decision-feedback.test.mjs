@@ -348,6 +348,15 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
     assert.equal(reviewed.response.note, preference.note);
     assert.deepEqual(reviewed.response.selected, preference.selected);
     assert.equal((await getDecision(db, "other-owner", preference.id)).response, null);
+    const lesson = await getDecision(db, owner, "linkarooie-ci-lesson");
+    assert.equal(lesson.response, null);
+    assert.equal(lesson.decision.recommendation, undefined);
+    assert.match(lesson.decision.sources[0].url, /161480820530$/);
+    const nextLesson = {id: lesson.decision.id, selected:["reverse"], note:"Fictional lesson priority", revision:0};
+    await assert.rejects(recordDecision(db, owner, saveDecision.parse(nextLesson)), {code:"STALE_BRIEF"});
+    await recordDecision(db, owner, saveDecision.parse({...nextLesson,briefRevision:lesson.briefRevision}));
+    assert.deepEqual((await getDecision(db, owner, nextLesson.id)).response.selected, ["reverse"]);
+    assert.equal((await getDecision(db, "different-owner", nextLesson.id)).response, null);
     const perf = await getDecision(db, owner, "windows-perf-next");
     assert.equal(perf.response, null);
     assert.equal(perf.decision.recommendation, undefined);
