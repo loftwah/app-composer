@@ -163,6 +163,7 @@ const options = {
       {selection && <a href={selection.family}><ArrowLeft size={14} aria-hidden="true" /> View {selection.name} in Projects</a>}
       {subjectHref && <a href={subjectHref}><ArrowLeft size={14} aria-hidden="true" /> Back to original artwork</a>}
     </div>
+    {catalogue && catalogue.items.length > 1 && <button type="button" class="secondary" data-density hidden aria-pressed="false">Compact view</button>}
     <details class="gallery-more">
       <summary>More from Share</summary>
       <nav class="gallery-related" aria-label="More to explore">

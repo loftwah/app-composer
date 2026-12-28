@@ -84,6 +84,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
       <input type="search" id="app-search" aria-label="Find an app" placeholder="Find an app by name or purpose" />
     </label>
     <div class="device-keys" role="group" aria-label="Show apps supported on a device">
+      <small>Confirmed support</small>
       {['phone','tablet','desktop'].map(device =>
         <button type="button" data-support={device} aria-pressed="false">
           <span>{device[0].toUpperCase()+device.slice(1)}</span>
@@ -307,6 +308,10 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
       : filters ? ' (' + filters + ')' : '';
     results.textContent = count + (count === 1 ? ' destination' : ' destinations');
     empty.hidden = count !== 0;
+    if (!count) empty.querySelector('p')!.textContent =
+      ['phone','tablet','desktop'].includes(device.value)
+        ? 'No matches have confirmed ' + device.value + ' support. Clear the filters to include limited and untested apps.'
+        : 'Try a different name or clear your filters.';
   }
   controls.addEventListener('input', filter);
   controls.addEventListener('change', filter);
@@ -333,6 +338,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
 
 <style>
   .device-keys { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:1 1 22rem;min-width:0 }
+  .device-keys small {grid-column:1/-1;font-size:.78rem;color:var(--color-muted)}
   .device-keys button { min-height:48px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 6px;padding:6px 10px;font-size:.9rem;font-weight:650;background:var(--cap,var(--color-surface));color:inherit;border:1px solid var(--rim,currentColor);border-radius:5px;box-shadow:var(--key-depth); }
   .support-total { font:600 .82rem/1.2 ui-monospace,monospace; color:var(--color-accent) }
   .device-keys button[aria-pressed=true], .device-keys button:active { background:var(--color-accent); color:var(--color-background);box-shadow:var(--well); }

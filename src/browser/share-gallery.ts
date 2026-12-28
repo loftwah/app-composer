@@ -354,7 +354,7 @@ function mountMasonry(grid: HTMLElement) {
       if (width <= 0) return;
       const heights = Array<number>(columns).fill(0);
       grid.dataset.masonry = "";
-      const wideLead = columns >= 2 && tiles[0]?.hasAttribute("data-lead");
+      const wideLead = !grid.hasAttribute("data-sheet-view") && columns >= 2 && tiles[0]?.hasAttribute("data-lead");
       for (const [index, tile] of tiles.entries()) {
         const tileWidth = wideLead && index === 0 ? width * 2 + columnGap : width;
         tile.style.width = `${tileWidth}px`;
@@ -401,6 +401,15 @@ export function mountShareGallery(wall: HTMLElement) {
   const status = wall.querySelector<HTMLElement>("[data-artwork-status]");
   const pages = more?.closest("nav");
   const resize = mountMasonry(grid);
+  const sheet = wall.querySelector<HTMLButtonElement>("[data-density]");
+  if (sheet) {
+    sheet.hidden = false;
+    sheet.addEventListener("click", () => {
+      const enabled = grid.toggleAttribute("data-sheet-view");
+      sheet.setAttribute("aria-pressed", String(enabled));
+      resize();
+    });
+  }
   if (wall.hasAttribute("data-share-drafts")) {
     void import("./share-writing-drafts.ts").then(({ mountShareWritingDrafts }) => {
       if (grid.isConnected) mountShareWritingDrafts(grid, resize);
