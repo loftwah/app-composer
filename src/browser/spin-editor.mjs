@@ -711,5 +711,21 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   suburb.addEventListener('input', () => storeField('suburb', suburb.value.trim()));
   showDraft(draft);
   void readWheels();
-  return active;
+  return {
+    active,
+    lineup() {
+      return draft.choices.filter(item => item.label.trim()).map(item => ({
+        label: item.label.trim(), enabled: item.enabled,
+      }));
+    },
+    applyLineup(rows) {
+      if (form.hidden || form.inert) return false;
+      const next = structuredClone(draft);
+      const choices = next.choices.filter(item => item.label.trim());
+      if (choices.length !== rows.length || choices.some((item, i) => item.label.trim() !== rows[i].label)) return false;
+      choices.forEach((item, i) => { item.enabled = rows[i].enabled; });
+      quickEdit(next, 'Choices updated.', play.querySelector('[data-pack-badge]'));
+      return true;
+    },
+  };
 }

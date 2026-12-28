@@ -25,8 +25,14 @@ ${row(btn("mute"), btn("solo"), btn("levels", "16 levels"), btn("bank", "Bank B"
 ${row(tab("pads", "Steps"), tab("edit", "Sample"), tab("feel", "Timing"), tab("fx", "FX"), tab("spin", "Spin"), tab("live", "Live"), tab("midi", "MIDI"), btn("agent"), tab("keys", "Keys"), tab("skins", "Skins"))}
 <div class="sp-page" data-page="pads">
 ${row(...[..."ABCD"].map((a, i) => btn("p" + i, a)), select("when", "Switch"), select("length", "Bars"))}
-${row(select("track", "Pad"), select("bar", "Bar"), btn("fill"), btn("clear"))}
+${row(select("track", "Pad"), select("bar", "Bar"), btn("fill"), btn("clear", "Clear pattern"))}
 <div id="sp-steps">${Array.from({ length: 16 }, (_, i) => `<button data-step="${i}">${i + 1}</button>`).join("")}</div>
+<div class="sp-orbit" role="group" aria-label="Arrange selected pad in this bar">
+<label>Hits<select id="sp-density">${Array.from({length:16}, (_,i) => `<option ${i === 3 ? "selected" : ""}>${i+1}</option>`).join("")}</select></label>
+<button data-do="spread" title="Replace this pad’s hits in the current bar with evenly spaced hits">Spread</button>
+<button data-do="earlier" aria-label="Rotate selected pad one step earlier in this bar">←</button>
+<button data-do="later" aria-label="Rotate selected pad one step later in this bar">→</button>
+</div>
 ${row(range("brush.velocity", "Velocity"), range("brush.chance", "Chance"), range("brush.repeat", "Ratchet", 8, 1, 1), range("brush.offset", "Nudge", 0.5, -0.5))}
 ${row(btn("ghost"), btn("accent"), btn("double", "Double loop"), select("dest", "To"), btn("copy", "Copy pattern"))}
 ${row('<label>Song order<input id="sp-song" maxlength="32" placeholder="AABC"></label>', btn("chain", "Set chain"), btn("reset", "Original groove"))}

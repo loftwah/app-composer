@@ -465,8 +465,14 @@ function mountNine(
   let previewIndex: number | null = null;
   let previewFromSearch = false;
   let previewOpener: HTMLElement | null = null;
-  /** One local undo for the most recent move, cleared when a draft or result replaces the exhibits. */
-  let lastMove: { from: number; to: number } | null = null;
+  // Retain only positions. No extra copies of local images or personal data.
+  type Move = { from: number; to: number };
+  const moves: Move[] = [], futureMoves: Move[] = [];
+  const swapMode = root.querySelector<HTMLButtonElement>("[data-nine-swap]")!;
+  const quickUndo = root.querySelector<HTMLButtonElement>("[data-nine-undo]")!;
+  const quickRedo = root.querySelector<HTMLButtonElement>("[data-nine-redo]")!;
+  const swapNote = root.querySelector<HTMLElement>("[data-nine-swap-note]")!;
+  let arranging = false, origin: number | null = null;
   /** A drop is honoured only while a drag from this board's own heading is
    * live. Nothing in the drag payload is read: the private type just keeps
    * foreign links, text and files out of the editor's state. */
@@ -964,6 +970,7 @@ function mountNine(
       previewSubtitle.hidden = !line;
     }
     const filled = objects.filter((input) => entry(input.value, 54)).length;
+    swapMode.disabled = !filled && !covers.some(Boolean) && !arranging;
     if (previewCount) {
       previewCount.textContent = `${filled} of 9 titles`;
     }
@@ -985,14 +992,18 @@ function mountNine(
       cell.toggleAttribute("data-filled", Boolean(label));
       const edit = cell.querySelector<HTMLButtonElement>("[data-nine-edit-slot]");
       if (edit) {
-        edit.setAttribute("aria-label", label ? `Edit item ${index + 1}: ${label}` : `Add item ${index + 1}`);
+        const action = origin === index ? "Deselect" : origin === null ? "Choose" : "Swap with";
+        edit.setAttribute("aria-label", arranging ? `${action} tile ${index + 1}, ${label || "empty"}`
+          : label ? `Edit item ${index + 1}: ${label}` : `Add item ${index + 1}`);
+        if (arranging) edit.setAttribute("aria-pressed", String(index === origin));
+        else edit.removeAttribute("aria-pressed");
         const mark = edit.querySelector("[data-nine-slot-mark]");
-        if (mark) mark.textContent = label ? "Edit" : "+";
+        if (mark) mark.textContent = arranging ? String(index + 1).padStart(2, "0") : label ? "Edit" : "+";
       }
       // A manually attached page makes the board title itself an ordinary
       // outbound link. No page means no href, so the caption stays plain text.
       const pageHref = livePage(index);
-      if (pageHref) {
+      if (pageHref && !arranging) {
         caption.href = pageHref;
         caption.target = "_blank";
         caption.rel = "noopener noreferrer ugc";
@@ -1007,7 +1018,7 @@ function mountNine(
         caption.removeAttribute("aria-label");
       }
       const badge = rankBadges[index];
-      if (badge) badge.hidden = !showRank;
+      if (badge) badge.hidden = !showRank || arranging;
       const mark = rankMarks[index];
       if (mark) {
         mark.hidden = !showRank;
@@ -1852,13 +1863,31 @@ function mountNine(
   }
 
   function rememberMove(from: number, to: number) {
-    lastMove = { from, to };
-    undoMove.disabled = false;
+    moves.push({ from, to });
+    if (moves.length > 100) moves.shift();
+    futureMoves.length = 0;
+    syncMoveHistory();
+  }
+
+  function syncMoveHistory() {
+    quickUndo.disabled = undoMove.disabled = !moves.length;
+    quickRedo.disabled = !futureMoves.length;
   }
 
   function discardMove() {
-    lastMove = null;
-    undoMove.disabled = true;
+    moves.length = futureMoves.length = 0;
+    syncMoveHistory();
+    setArrangement(false);
+  }
+
+  function setArrangement(enabled: boolean, message = "") {
+    arranging = enabled;
+    origin = null;
+    swapMode.setAttribute("aria-pressed", String(enabled));
+    swapMode.textContent = enabled ? "Done" : "Swap tiles";
+    previewGrid?.toggleAttribute("data-arranging", enabled);
+    swapNote.textContent = message || (enabled ? "Choose two tiles to swap." : "");
+    renderPreview();
   }
 
   function updateReorderControls() {
@@ -1875,9 +1904,10 @@ function mountNine(
   }
 
   /** Every reorder — buttons, selects and the drag handle — takes this one
-   * path, so bounds, attachments, status and the single undo stay identical. */
+   * path, so bounds, attachments, status and the move history stay identical. */
   function moveExhibit(from: number, to: number) {
     if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from >= objects.length || to < 0 || to >= objects.length || from === to) return;
+    origin = null;
     swapExhibits(from, to);
     rememberMove(from, to);
     draftStatus.textContent = `Exhibit ${from + 1} moved to slot ${to + 1}. Undo last move is in the Move controls.`;
@@ -1890,13 +1920,28 @@ function mountNine(
   swapTarget.addEventListener("change", updateReorderControls);
   updateReorderControls();
   swapSlots.addEventListener("click", () => moveExhibit(Number(order.value), Number(swapTarget.value)));
-  undoMove.addEventListener("click", () => {
-    if (!lastMove) return;
-    const { from, to } = lastMove;
-    swapExhibits(to, from);
-    discardMove();
-    order.focus({ preventScroll: true });
-    draftStatus.textContent = `Move undone. Exhibit ${from + 1} is back in slot ${from + 1}.`;
+  function replayMove(redo: boolean, control: HTMLButtonElement) {
+    const move = (redo ? futureMoves : moves).pop();
+    if (!move) return;
+    (redo ? moves : futureMoves).push(move);
+    origin = null;
+    const { from, to } = move;
+    swapExhibits(redo ? from : to, redo ? to : from);
+    syncMoveHistory();
+    if (control.disabled) (control === undoMove ? order : redo ? quickUndo : quickRedo).focus({ preventScroll: true });
+    const message = `Swap ${redo ? "redone" : "undone"} · tiles ${from + 1} and ${to + 1}.`;
+    swapNote.textContent = message;
+    draftStatus.textContent = message;
+  }
+  undoMove.onclick = () => replayMove(false, undoMove);
+  quickUndo.onclick = () => replayMove(false, quickUndo);
+  quickRedo.onclick = () => replayMove(true, quickRedo);
+  swapMode.onclick = () => setArrangement(!arranging);
+  previewGrid?.addEventListener("keydown", event => {
+    if (!arranging || event.key !== "Escape") return;
+    event.preventDefault();
+    setArrangement(false);
+    swapMode.focus({ preventScroll: true });
   });
 
   const slotLabels = objects.map((input) => input.closest<HTMLElement>("label")!);
@@ -2119,6 +2164,19 @@ function mountNine(
   });
   tiles.forEach((button, index) => {
     button.addEventListener("click", () => {
+      if (arranging) {
+        if (origin === index) setArrangement(true);
+        else if (origin === null) {
+          origin = index;
+          swapNote.textContent = `Tile ${index + 1} selected. Choose another tile.`;
+          renderPreview();
+        } else {
+          const from = origin;
+          moveExhibit(from, index);
+          swapNote.textContent = `Swapped tiles ${from + 1} and ${index + 1}.`;
+        }
+        return;
+      }
       if (objects[index].value.trim()) editTitle(index);
       else openFinder(index);
     });

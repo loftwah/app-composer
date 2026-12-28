@@ -706,6 +706,52 @@
   font-weight: 700;
 }
 .nine-board-head .nine-count { flex: none; margin: 0; white-space: nowrap; }
+.nine-transport {
+  display: grid;
+  grid-template-columns: minmax(0,1.45fr) repeat(2,minmax(0,1fr));
+  margin-block-start: .55rem;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.nine-workspace[data-nine-recipient] .nine-transport { display: none; }
+.nine-canvas .nine-transport button {
+  padding: .35rem .15rem;
+  min-width: 0;
+  min-height: 44px;
+  background: var(--color-background);
+  color: inherit;
+  border: 1px solid var(--color-control-border);
+  border-radius: 5px;
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, currentColor 15%, transparent);
+  font-size: .88rem;
+}
+.nine-canvas .nine-transport button:is(:active,[aria-pressed=true]) {
+  background: #144bb8;
+  color: white;
+  box-shadow: inset 0 3px 0 #0003;
+}
+.nine-transport [role=status] { grid-column: 1/-1; font-size: .83rem; min-height: 1.5em; }
+.nine-transport [role=status]:empty { display:none; }
+.nine-canvas .nine-preview[data-arranging] .nine-tile-edit span {
+  position:absolute;
+  inset: 4px auto auto 4px;
+  inline-size: fit-content;
+  background: #144bb8;
+  color: white;
+  padding: .15rem .3rem;
+  border-radius: 2px;
+  font: 700 .82rem/1.3 monospace;
+}
+.nine-canvas .nine-preview[data-arranging] .nine-tile-edit[aria-pressed=true] {
+  box-shadow: inset 0 0 0 4px #ffbc44, inset 0 0 0 6px #141923;
+  outline: 2px solid transparent;
+  outline-offset: -3px;
+}
+.nine-canvas .nine-preview[data-arranging] .nine-tile-edit[aria-pressed=true]:focus-visible { outline-color: #141923; }
+.nine-canvas .nine-preview[data-arranging] .nine-tile-edit[aria-pressed=true] span {
+  background: #ffbc44;
+  color: #141923;
+}
 .nine-canvas .nine-preview { gap: clamp(.28rem, 1vw, .56rem); margin: .58rem 0 .45rem; }
 .nine-canvas .nine-preview-cell:not([data-filled]) {
   background: var(--color-background);

@@ -333,26 +333,70 @@ function mount(root) {
 
   const lineup = get('lineup');
   const filter = get('lineup-search');
+  const applyLineup = get('lineup-apply');
+  const includeAll = get('lineup-all');
+  const lineupActions = get('lineup-actions');
+  let rows = [];
+  function countLineup() {
+    const count = rows.filter(row => row.enabled).length;
+    const matches = get('lineup-list').childElementCount;
+    const found = filter.value.trim() ? matches + ' found · ' : '';
+    const valid = count >= 2 && new Set(rows.filter(row => row.enabled)
+      .map(row => row.label.normalize('NFC').toLocaleLowerCase('en-AU'))).size === count;
+    get('lineup-count').textContent = found + count + ' of ' + rows.length + ' choices' +
+      (lineupActions.hidden ? '' : count < 2 ? ' · Keep at least two' : !valid ? ' · Repeated names' :
+        ' · ' + new Intl.NumberFormat('en-AU', { style: 'percent', maximumFractionDigits: 2 }).format(1 / count) + ' each');
+    includeAll.disabled = count === rows.length;
+    applyLineup.disabled = !valid || !rows.some(row => row.enabled !== row.wasEnabled);
+    applyLineup.textContent = 'Use ' + count + ' choices';
+  }
   function filterLineup() {
     const q = filter.value.trim().toLowerCase();
     const list = get('lineup-list');
-    const matches = wheelLabels.flatMap((name,index) => {
-      if (!name.toLowerCase().includes(q)) return [];
+    const matches = rows.flatMap((row, index) => {
+      if (!row.label.toLowerCase().includes(q)) return [];
       const item = document.createElement('li');
-      item.value = index+1;
-      item.textContent = name;
+      item.value = index + 1;
+      if (lineupActions.hidden) item.textContent = row.label;
+      else {
+        const label = document.createElement('label');
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.checked = row.enabled;
+        check.onchange = () => {
+          row.enabled = check.checked;
+          countLineup();
+        };
+        const number = document.createElement('span');
+        number.setAttribute('aria-hidden', 'true');
+        number.textContent = String(index + 1).padStart(2, '0');
+        label.append(number, row.label, check);
+        item.append(label);
+      }
       return [item];
     });
     list.replaceChildren(...matches);
     list.scrollTop = 0;
-    get('lineup-count').textContent = matches.length+' of '+wheelLabels.length+' choices';
-    get('lineup-note').hidden = slots || wheelLabels.length <= 16;
+    countLineup();
+    get('lineup-note').hidden = slots || wheelLabels.length <= 16 || !lineupActions.hidden;
   }
   get('pack-badge').onclick = () => {
     filter.value = '';
+    lineupActions.hidden = !wheelEditor || !!session || playing || setup.inert || setup.hidden;
+    rows = lineupActions.hidden ? wheelLabels.map(label => ({ label, enabled: true }))
+      : wheelEditor.lineup().map(row => ({ ...row, wasEnabled: row.enabled }));
     filterLineup();
     lineup.showModal();
     if (matchMedia('(pointer:fine)').matches) filter.focus();
+  };
+  includeAll.onclick = () => {
+    rows.forEach(row => { row.enabled = true; });
+    filterLineup();
+    (applyLineup.disabled ? filter : applyLineup).focus();
+  };
+  applyLineup.onclick = () => {
+    if (session || playing || !wheelEditor?.applyLineup(rows)) return;
+    lineup.close();
   };
   filter.oninput = filterLineup;
   function describeLineup(labels) {
@@ -964,7 +1008,8 @@ function mount(root) {
     await startDraw(config,true);
   }
 
-  const localEntries = currentId || example ? () => [] : mountSpinEditor(setup, get('spin-now'), updatePreview);
+  const wheelEditor = currentId || example ? null : mountSpinEditor(setup, get('spin-now'), updatePreview);
+  const localEntries = wheelEditor?.active ?? (() => []);
   const draftConfig = () => validateSpinConfig({ question: question.value, entries: localEntries(), bestOf: Number(bestOf.value) });
   const ask=get('ask'), custom=ask.querySelector('input');
   function chooseQuestion(value) {

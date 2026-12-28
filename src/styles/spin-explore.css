@@ -491,7 +491,35 @@ html:has(.spin .lineup[open]) {
   color: white;
   width: 44px;
 }
-.spin[data-spin] .lineup input {
+.spin[data-spin] .lineup:has(.lineup-actions:not([hidden])) {
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+}
+.spin[data-spin] .lineup-actions:not([hidden]) {
+  display:grid; grid-template-columns: 1fr 1.35fr; gap:8px;
+}
+.spin[data-spin] .lineup-actions button[type] {
+  min-height:44px; padding:5px; font-size:.9rem;
+  border:1px solid #ffffff55; border-radius:8px;
+  background:var(--grape); color:white;
+}
+.spin[data-spin] .lineup-actions [data-lineup-apply]:enabled {
+  background:var(--ice); color:var(--ink);
+  box-shadow:inset 0 -3px #0003;
+}
+.spin[data-spin] .lineup-actions button:disabled {opacity:.68}
+.spin[data-spin] .lineup li:has(label) {list-style:none; padding:0}
+.spin[data-spin] .lineup li label {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center; gap:12px; min-height:48px; padding:5px 12px;
+  cursor:pointer; margin:0; color:white;
+}
+.spin[data-spin] .lineup li span {font:700 .85rem monospace; color:var(--ice)}
+.spin[data-spin] .lineup li input[type=checkbox] {width:24px; height:24px; margin:0; accent-color:var(--ice)}
+.spin[data-spin] .lineup li label:has(:not(:checked)[type=checkbox]) {color:#cdc2ec; text-decoration:line-through}
+@media(max-height:500px) {
+  .spin[data-spin] .lineup[open] {height:96dvh; padding:8px; gap:4px}
+}
+.spin[data-spin] .lineup input[type=search] {
   min-width: 0;
   background: white;
   color: var(--ink);
@@ -502,6 +530,13 @@ html:has(.spin .lineup[open]) {
   margin: 0;
   padding: 0;
   list-style: decimal inside;
+  /* Local masks move with the list and reveal the fixed edge shadows. */
+  background:
+    linear-gradient(var(--ink), transparent) top / 100% 36px local,
+    linear-gradient(transparent, var(--ink)) bottom / 100% 36px local,
+    linear-gradient(#68feec66, transparent) top / 100% 12px scroll,
+    linear-gradient(transparent, #68feec66) bottom / 100% 12px scroll;
+  background-repeat: no-repeat;
 }
 .spin .lineup li {
   padding: 10px 12px;

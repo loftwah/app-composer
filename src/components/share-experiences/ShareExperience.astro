@@ -943,6 +943,12 @@ const boardHref = (board: typeof exampleBoard) =>
     </div>
     <p class="nine-preview-subtitle" data-nine-preview-subtitle hidden></p>
     <p class="nine-preview-date" data-nine-preview-date hidden><time data-nine-preview-date-value></time></p>
+    <div class="nine-transport" role="group" aria-label="Arrange tiles">
+      <button type="button" data-nine-swap aria-pressed="false" disabled>Swap tiles</button>
+      <button type="button" data-nine-undo disabled>Undo</button>
+      <button type="button" data-nine-redo disabled>Redo</button>
+      <span role="status" data-nine-swap-note></span>
+    </div>
     <div class="nine-preview" data-nine-preview hidden aria-label="Live preview of your exhibition grid">
       {Array.from({length: 9}, (_, index) => <div class="nine-preview-cell" data-nine-preview-cell={index}>
         <span class="nine-preview-rank" data-nine-preview-rank={index} hidden>#{index + 1}</span>
@@ -975,7 +981,7 @@ const boardHref = (board: typeof exampleBoard) =>
     <div class="nine-download-row">
       <button type="button" class="secondary" data-add-photos aria-label="Add photos" aria-describedby="photo-help">Photos</button>
       <input type="file" hidden multiple accept="image/png,image/jpeg,image/webp" data-photo-files />
-      <button type="button" data-nine-find-first>Search</button>
+      <button type="button" class="secondary" data-nine-find-first>Search</button>
       <button type="button" class="secondary" data-nine-paste-shortcut>Paste a list</button>
     </div>
     <div class="nine-photos">

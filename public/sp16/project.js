@@ -47,6 +47,25 @@ export const pattern = (g) => ({
     offset: 0,
   })),
 });
+// Change one pad in one bar. Turning the row preserves each hit's settings.
+export function arrangeBar(track, pad, bar, action, count, brush) {
+  const start = bar * 16;
+  if (!Number.isInteger(bar) || start < 0 || start + 16 > track.length)
+    throw Error("Select a bar in this pattern.");
+  const inRow = (h) => h.pad === pad && h.step >= start && h.step < start + 16;
+  if (action === "spread") {
+    if (!Number.isInteger(count) || count < 1 || count > 16)
+      throw Error("Choose 1 to 16 hits.");
+    const hits = track.hits.filter((h) => !inRow(h));
+    for (let i = 0; i < count; i++)
+      hits.push({ ...brush, pad, step: start + Math.floor((16 * i) / count) });
+    return hits;
+  }
+  const shift = action === "earlier" ? 15 : 1;
+  return track.hits.map((h) =>
+    inRow(h) ? { ...h, step: start + ((h.step - start + shift) % 16) } : h,
+  );
+}
 export function fresh(index = 0) {
   const g = presets[index];
   return {

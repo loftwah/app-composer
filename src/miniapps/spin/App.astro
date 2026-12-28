@@ -92,6 +92,10 @@ const application = JSON.stringify({
         <div data-lineup-note hidden>The dial shows 12 names. Every slice has the same chance.</div>
       </div>
       <ol data-lineup-list></ol>
+      <div class="lineup-actions" data-lineup-actions hidden>
+        <button type="button" data-lineup-all>Include all</button>
+        <button type="button" data-lineup-apply>Apply</button>
+      </div>
     </dialog>
     <dialog class="ask" data-ask aria-labelledby="ask-title">
       <form method="dialog"><h2 id="ask-title">Change the question</h2><button aria-label="Close questions"><X size={20}/></button></form>

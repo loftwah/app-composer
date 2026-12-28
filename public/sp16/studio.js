@@ -9,6 +9,7 @@ import { Engine, feels } from "./audio.js";
 import { kits, presets } from "./library.js";
 import { mountBridge } from "./bridge.js";
 import {
+  arrangeBar,
   blank,
   makePad,
   pattern,
@@ -573,6 +574,8 @@ export async function mount(host) {
     if (page === "edit") wave();
   }
   function drawSteps() {
+    const occupied = track().hits.some((h) => h.pad === sel && Math.floor(h.step / 16) === bar);
+    button("earlier").disabled = button("later").disabled = !occupied;
     steps.forEach((b, i) => {
       const h = track().hits.find(
         (h) => h.pad === sel && h.step === bar * 16 + i,
@@ -589,6 +592,8 @@ export async function mount(host) {
           "%"
         : "Add hit";
       if (b.title !== title) b.title = title;
+      const name = `Step ${i + 1}, ${pad().name}, ${h ? "hit, velocity " + h.velocity : "empty"}`;
+      if (b.getAttribute("aria-label") !== name) b.setAttribute("aria-label", name);
     });
   }
   let refreshSteps;
@@ -1142,6 +1147,8 @@ export async function mount(host) {
       snapshot();
       painting = !t.hits.some(match);
     }
+    // A pointer can report dozens of moves inside a single key.
+    if (!start && t.hits.some(match) === painting) return;
     t.hits = t.hits.filter((h) => !match(h));
     stepEdit = null;
     if (painting) {
@@ -1752,6 +1759,16 @@ export async function mount(host) {
           ];
           p.bankB = !p.bankB;
           break;
+        case "earlier":
+        case "later":
+        case "spread": {
+          const hits = arrangeBar(t, sel, bar, a, +val("density"), brush);
+          snapshot();
+          stepEdit = null;
+          t.hits = hits;
+          msg(`${pad().name} · bar ${bar + 1} · ${a === "spread" ? val("density") + " hits" : "one step " + a}`);
+          break;
+        }
         case "clear":
           protect();
           t.hits = [];

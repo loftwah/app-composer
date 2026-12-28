@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  arrangeBar,
   encode,
   decode,
   validate,
@@ -68,4 +69,31 @@ test("Previous beats acquire safe monitor and section defaults", () => {
     { backing: 999 },
   ])
     assert.throws(() => validate({ ...section, ...changes }));
+});
+
+test("SP-16 spread and rotation isolate a single pad and bar", () => {
+  const brush = { velocity: 0.64, chance: 0.8, repeat: 3, offset: 0.07 };
+  const original = [
+    { pad: 0, step: 0, ...brush },
+    { pad: 1, step: 21, ...brush },
+    { pad: 0, step: 22, ...brush },
+  ];
+  const track = { length: 32, hits: original };
+  for (let count = 1; count <= 16; count++) {
+    const hits = arrangeBar(track, 0, 1, "spread", count, brush);
+    assert.deepEqual(hits.slice(0, 2), original.slice(0, 2));
+    const row = hits.slice(2);
+    assert.equal(row.length, count);
+    assert.equal(new Set(row.map((h) => h.step)).size, count);
+    const gaps = row.map((h, i) => (row[i + 1]?.step ?? 32) - h.step);
+    assert(Math.max(...gaps) - Math.min(...gaps) <= 1);
+    const earlier = arrangeBar({ ...track, hits }, 0, 1, "earlier");
+    assert.equal(earlier[2].step, 31);
+    assert.deepEqual(
+      arrangeBar({ ...track, hits: earlier }, 0, 1, "later"),
+      hits,
+    );
+  }
+  assert.throws(() => arrangeBar(track, 0, 2, "spread", 1, brush));
+  assert.throws(() => arrangeBar(track, 0, 0, "spread", 17, brush));
 });

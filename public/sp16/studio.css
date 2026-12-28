@@ -331,6 +331,24 @@
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 6px;
 }
+#sp16 .sp-orbit {
+  display: grid;
+  grid-template-columns: minmax(0,1.35fr) minmax(0,1.5fr) repeat(2,minmax(44px,1fr));
+  gap: 5px;
+  align-items: center;
+  margin-block: 8px;
+}
+#sp16 .sp-orbit label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+#sp16 .sp-orbit select { flex: 1; padding: 1px; min-width: 0; }
+#sp16 .sp-orbit :is(button,select) { min-height: 44px; }
+#sp16 .sp-orbit button { padding-inline: 2px; }
+#sp16 .sp-orbit button[aria-label] { font-size: 1.15rem; color: #94ffda; }
+#sp16 .sp-orbit button:disabled { opacity: .5; }
 #sp16 #sp-steps button {
   height: 42px;
   padding: 2px;
