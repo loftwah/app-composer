@@ -20,10 +20,10 @@ export function ShareDesignStudy({
   preview: (id: string) => void;
 }) {
   const [question, setQuestion] = useState("task");
-  if (study.status === "unavailable")
+  if (study.status === "unavailable" || !Array.isArray(study.questions))
     return (
       <p>
-        These designs no longer match the{" "}
+        We couldn’t verify these designs against the{" "}
         <a href={study.receipt}>saved comparison</a>. Review the captures
         directly.
       </p>
