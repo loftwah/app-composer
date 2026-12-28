@@ -37,6 +37,18 @@ for (const [engine, width] of [[chromium,320],[webkit,390],[chromium,1440]]) {
       assert(await hold.evaluate(el=>el.offsetWidth>=90 && el.scrollWidth<=el.clientWidth+1));
       assert(await page.locator(".trend-scale:visible span").evaluateAll(ticks=>ticks.every(t=>t.offsetHeight<24)));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      const value = page.locator(".trend-readout-value:visible strong").first();
+      assert(await value.evaluate(el => {
+        const original = el.textContent;
+        const fits = () => el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight)+1
+          && el.parentElement.scrollWidth <= el.parentElement.clientWidth+1;
+        const live = fits();
+        el.textContent = "123,456";
+        const large = fits();
+        el.textContent = original;
+        return live && large;
+      }));
+      await value.scrollIntoViewIfNeeded();
       if (process.env.REVIEW) await page.screenshot({path:process.env.REVIEW+"chart"+width+".jpg"});
       await page.locator("[data-day-range]:visible").first().press("Home");
       assert.equal(await reference.innerText(),day);

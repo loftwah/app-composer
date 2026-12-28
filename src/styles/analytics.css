@@ -180,8 +180,8 @@
   min-height: 66px;
 }
 .trend-readout-date { font-size: .85rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
-.trend-readout-value { display: flex; align-items: baseline; gap: 8px; }
-.trend-readout-value strong { font: 600 clamp(1.7rem, 3vw, 2.3rem)/1 Space, sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.trend-readout-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.trend-readout-value strong { white-space: nowrap; font: 600 clamp(1.7rem, 3vw, 2.3rem)/1 Space, sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .trend-readout-value span { font-size: .78rem; color: var(--color-muted); }
 .trend-readout-state { font-size: .74rem; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; color: var(--color-muted); text-align: right; }
 .trend-plot { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin-top: 16px; }
@@ -297,7 +297,8 @@
   .analytics-app-hero > div:last-child { grid-column: 1 / -1; }
   .trend-scale { padding-inline-end:8px; }
   .trend-scale, .trend-plot svg { height: 210px; }
-  .trend-readout { padding: 8px 12px; gap: 2px 12px; min-height: 0; margin: 10px 0 4px; }
+  .trend-readout { grid-template-columns: minmax(0, 1fr); padding: 8px 12px; gap: 2px 12px; min-height: 0; margin: 10px 0 4px; }
+  .trend-readout-date { min-block-size: 0; }
   .trend-readout-value strong { font-size: 1.6rem; }
   .trend-readout-value span { font-size: .72rem; }
   .trend-readout-state { font-size: .68rem; }
