@@ -24,6 +24,11 @@ const selected = z
     workspace: id,
     stack: id,
     instance: id,
+    expectedResource: id.optional(),
+    expectedEnvironment: z
+      .string()
+      .regex(/^[a-z0-9-]{1,40}$/)
+      .optional(),
     expectedRevision: z.coerce
       .number()
       .int()
@@ -135,7 +140,11 @@ export async function manageMaintenance(ctx: Context, runtime: Runtime) {
     const candidate = stack.draft.instances.find(
       (instance: { id: string }) => instance.id === input.instance,
     );
-    if (stack.revision !== input.expectedRevision) throw conflict();
+    if (
+      stack.status === "archived" ||
+      stack.revision !== input.expectedRevision
+    )
+      throw conflict();
     if (!candidate || candidate.app !== "guestbook")
       throw new StackError(
         "INVALID",
@@ -153,6 +162,12 @@ export async function manageMaintenance(ctx: Context, runtime: Runtime) {
         "UNAVAILABLE",
         "This saved Guestbook has no app resource yet. Apply its saved settings from Creator stacks.",
       );
+    if (
+      (input.expectedResource && row.id !== input.expectedResource) ||
+      (input.expectedEnvironment &&
+        row.environment !== input.expectedEnvironment)
+    )
+      throw conflict();
     const draftJSON = JSON.stringify(stack.draft);
     const guard = async () => {
       requireCapability(
@@ -161,6 +176,7 @@ export async function manageMaintenance(ctx: Context, runtime: Runtime) {
       );
       const current = await readStack(db, workspace.id, stack.id);
       if (
+        current.status === "archived" ||
         current.revision !== stack.revision ||
         JSON.stringify(current.draft) !== draftJSON
       )
@@ -169,7 +185,8 @@ export async function manageMaintenance(ctx: Context, runtime: Runtime) {
         .prepare(
           `SELECT r.id FROM creator_stack_resource_bindings b JOIN creator_app_resources r ON r.id=b.resource_id
         WHERE b.stack_id=? AND b.instance_id=? AND b.resource_id=? AND r.workspace_id=? AND r.account_id=? AND r.environment=? AND r.target=?
-          AND r.version=? AND r.state=? AND r.configuration_revision IS ? AND r.configuration_digest IS ? AND r.configuration_source IS ?`,
+          AND r.version=? AND r.state=? AND r.configuration_revision IS ? AND r.configuration_digest IS ? AND r.configuration_source IS ?
+          AND (SELECT id FROM creator_resource_operations WHERE resource_id=r.id AND state IN ('pending','unknown') ORDER BY created_at,id LIMIT 1) IS ?`,
         )
         .bind(
           stack.id,
@@ -184,6 +201,7 @@ export async function manageMaintenance(ctx: Context, runtime: Runtime) {
           row.configuration_revision,
           row.configuration_digest,
           row.configuration_source,
+          pending?.id ?? null,
         )
         .first();
       if (!binding) throw conflict();
@@ -204,7 +222,7 @@ export async function manageMaintenance(ctx: Context, runtime: Runtime) {
         "SELECT id FROM creator_resource_operations WHERE resource_id=? AND state IN ('pending','unknown') ORDER BY created_at,id LIMIT 1",
       )
       .bind(row.id)
-      .first();
+      .first<{ id: string }>();
     if (input.action === "export") {
       if (pending || row.state !== "ready")
         throw new StackError(

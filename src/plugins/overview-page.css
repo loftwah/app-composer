@@ -323,3 +323,27 @@
     animation: none !important;
   }
 }
+
+.co-recent {
+  margin-top: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--co-line);
+  border-radius: 12px;
+  overflow-wrap:anywhere;
+}
+.co-recent h2 { margin: 0 0 .75rem; }
+.co-recent select { display:block; width:100%; margin:.4rem 0 1rem; }
+.co-recent li {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  flex-wrap:wrap;
+  border-top:1px solid var(--co-line);
+  padding:.5rem 0;
+}
+.co-recent a { display:inline-flex;align-items:center;text-decoration:underline; }
+.co-recent summary { cursor:pointer;padding:.7rem 0;font-weight:600; }
+.co-recent dt { font-weight:600; }
+.co-recent dd { margin:0 0 .75rem; }
+.co-recent .co-maintain {display:flex;border-top:1px solid var(--co-line);padding:.4rem 0}

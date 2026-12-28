@@ -1,3 +1,4 @@
+import { OverviewRecovery } from "./overview-recovery";
 import "../styles/loading.css";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation } from "@tanstack/react-router";
@@ -126,7 +127,8 @@ export function Overview({ search }: { search: string }) {
       if (!active.current) return;
       const message =
         cause instanceof Error ? cause.message : "Overview is unavailable.";
-      if (source)
+      if (source) {
+        setSnapshot(undefined);
         setRecheck(
           settleRecheck(beginRecheck(source, new Date().toISOString()), {
             ok: false,
@@ -134,7 +136,7 @@ export function Overview({ search }: { search: string }) {
             message,
           }),
         );
-      else {
+      } else {
         setSnapshot(undefined);
         setError(message);
       }
@@ -214,7 +216,7 @@ export function Overview({ search }: { search: string }) {
         </div>
       </header>
 
-      {!snapshot && !error && (
+      {!snapshot && !error && recheck?.status !== "failed" && (
         <p className="co-status" role="status" data-skeleton="report">
           Checking saved records…
         </p>
@@ -428,6 +430,7 @@ export function Overview({ search }: { search: string }) {
             </p>
           </section>
 
+          <OverviewRecovery search={search} data={snapshot} />
           {view.rest.length > 0 && (
             <section aria-labelledby="co-also">
               <h2 id="co-also">
@@ -449,6 +452,7 @@ export function Overview({ search }: { search: string }) {
                         {item.count} retained{" "}
                         {item.count === 1 ? "record" : "records"} ·{" "}
                         {item.app ? appLabel(item.app) : "Workspace-wide"} ·
+                        {item.count > 1 && <> first {utcTime(item.firstObserved)} · </>}
                         latest {utcTime(item.lastObserved)}
                       </p>
                     </div>

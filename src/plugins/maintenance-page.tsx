@@ -1,3 +1,6 @@
+import { call } from "./stacks/api";
+import { reviewSelection } from "../lib/maintenance-review";
+import { Review } from "./maintenance/review";
 import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
@@ -32,19 +35,36 @@ export function Maintenance({ search }: { search: string }) {
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [invalidScope, setInvalidScope] = useState(false);
+  const [recovery, setRecovery] = useState("");
   const [error, setError] = useState("");
   const [now, setNow] = useState(Date.now());
   const request = useRef(0),
     pending = useRef(false),
     live = useRef(true);
+  const [linked, setLinked] = useState<ReturnType<typeof reviewSelection>>();
   const selection = useRef<string | undefined>(undefined);
   const stack = stacks.find((value) => value.id === stackId);
   const instance = stack?.instances.find((value) => value.id === instanceId);
   const stale = check
     ? now - Date.parse(check.checkedAt) >= fiveMinutes
     : false;
+  const canRefresh =
+    workspace &&
+    workspace.role !== "viewer" &&
+    stack &&
+    stack.status !== "archived" &&
+    instance?.resource &&
+    !instance.shared &&
+    stack.instances.filter((i) => i.app === "guestbook").length === 1 &&
+    check &&
+    check.resource === instance.resource &&
+    check.stack === stack.id &&
+    check.revision === stack.revision &&
+    check.instance === instance.id &&
+    !stale &&
+    (check.outcome === "pending" || check.outcome === "stale");
   const run = async (
-    action: "list" | "check" | "export",
+    action: "list" | "check" | "export" | "reconcile",
     fields: Record<string, string> = {},
   ) => {
     if (pending.current || invalidScope) return;
@@ -53,19 +73,80 @@ export function Maintenance({ search }: { search: string }) {
     setBusy(true);
     setError("");
     if (action !== "export") {
+      setRecovery("");
       setCheck(undefined);
       setFile(undefined);
     }
     try {
-      const result = await maintenanceCall(action, {
-        ...(selection.current ? { workspace: selection.current } : {}),
-        ...fields,
-      });
+      if (action === "reconcile") {
+        if (
+          !canRefresh ||
+          Date.now() - Date.parse(check.checkedAt) >= fiveMinutes
+        )
+          throw Error(
+            "Check the connection again before refreshing the saved confirmation.",
+          );
+        const reply = await call("reconcileResources", {
+          workspace: workspace.id,
+          stack: stack.id,
+          expectedRevision: stack.revision,
+        });
+        if (!live.current || request.current !== epoch) return;
+        if (
+          reply.stack?.id !== stack.id ||
+          !reply.publicationUnchanged ||
+          !reply.resources?.some(
+            (b) =>
+              !b.shared &&
+              b.instance === instance.id &&
+              b.resource === instance.resource,
+          ) ||
+          !["applied", "unchanged"].includes(reply.outcome ?? "") ||
+          reply.problems?.length
+        )
+          throw Error(
+            "The app did not confirm every step. Check the operation in Creator stacks.",
+          );
+        const revision = reply.stack.revision;
+        fields = { ...fields, expectedRevision: String(revision) };
+        setStacks((prev) =>
+          prev.map((s) => (s.id === stack.id ? { ...s, revision } : s)),
+        );
+      }
+      const result = await maintenanceCall(
+        action === "reconcile" ? "check" : action,
+        {
+          ...(selection.current ? { workspace: selection.current } : {}),
+          ...fields,
+        },
+      );
       if (!live.current || request.current !== epoch) return;
       selection.current = result.workspace!.id;
       setWorkspace(result.workspace);
       if (action === "list") {
         const next = result.stacks ?? [];
+        const requested = reviewSelection(search);
+        if (requested) {
+          const picked = next.find(
+            (s) => s.id === requested.stack && s.status !== "archived",
+          );
+          const child = picked?.instances.find(
+            (i) =>
+              i.id === requested.instance &&
+              i.app === "guestbook" &&
+              i.resource === requested.resource,
+          );
+          if (!picked || !child)
+            throw Error(
+              "This Guestbook is no longer attached to that stack. Return to Workspace home to check the saved records.",
+            );
+          setLinked(requested);
+          setStacks([picked]);
+          setStackId(picked.id);
+          setInstanceId(child.id);
+          setLoaded(true);
+          return;
+        }
         setStacks(next);
         setLoaded(true);
         const chosen = next.find((value) => value.id === stackId) ?? next[0];
@@ -75,8 +156,15 @@ export function Maintenance({ search }: { search: string }) {
             chosen?.instances[0]?.id ??
             "",
         );
-      } else if (action === "check") setCheck(result.check);
-      else setFile(result.portable);
+      } else if (action !== "export") {
+        setCheck(result.check);
+        if (action === "reconcile")
+          setRecovery(
+            result.check?.outcome === "matched"
+              ? "Saved confirmation checked against Guestbook. The draft and publication stayed unchanged."
+              : "The app and saved confirmation still need checking.",
+          );
+      } else setFile(result.portable);
       setNow(Date.now());
     } catch (cause) {
       if (live.current && request.current === epoch) {
@@ -85,7 +173,14 @@ export function Maintenance({ search }: { search: string }) {
             ? cause.message
             : "Maintenance could not be confirmed.",
         );
+        if (action === "list") {
+          setStacks([]);
+          setLoaded(false);
+          setStackId("");
+          setInstanceId("");
+        }
         if (action !== "list") {
+          setRecovery("");
           setCheck(undefined);
           setFile(undefined);
         }
@@ -101,6 +196,7 @@ export function Maintenance({ search }: { search: string }) {
     live.current = true;
     try {
       selection.current = workspaceSelection(search);
+      reviewSelection(search);
       void run("list");
     } catch (cause) {
       setInvalidScope(true);
@@ -121,6 +217,8 @@ export function Maintenance({ search }: { search: string }) {
   const fields =
     stack && instance
       ? {
+          ...(instance.resource ? { expectedResource: instance.resource } : {}),
+          ...(linked ? { expectedEnvironment: linked.environment } : {}),
           stack: stack.id,
           instance: instance.id,
           expectedRevision: String(stack.revision),
@@ -165,7 +263,11 @@ export function Maintenance({ search }: { search: string }) {
           change your saved draft or public page.
         </p>
       </header>
-      <p role="status" aria-live="polite" data-skeleton={busy && !workspace ? "report" : undefined}>
+      <p
+        role="status"
+        aria-live="polite"
+        data-skeleton={busy && !workspace ? "report" : undefined}
+      >
         {busy
           ? "Checking the selected workspace…"
           : workspace
@@ -175,7 +277,10 @@ export function Maintenance({ search }: { search: string }) {
       {error && (
         <div className="ca-maintenance-error" role="alert">
           <p>{error}</p>
-          <p>Your saved stack has not changed.</p>
+          <p>
+            Refresh saved apps before retrying. A lost response can hide a
+            completed change.
+          </p>
         </div>
       )}
       <div className="ca-maintenance-actions">
@@ -186,9 +291,24 @@ export function Maintenance({ search }: { search: string }) {
         >
           Refresh saved apps
         </button>
+        {workspace && linked && (
+          <a
+            href={
+              "/_emdash/admin/plugins/composer-stacks/overview?" +
+              new URLSearchParams({
+                workspace: workspace.id,
+                app: "guestbook",
+                environment: linked.environment,
+                resource: linked.resource,
+              })
+            }
+          >
+            Back to Workspace home
+          </a>
+        )}
         {workspace && (
           <a
-            href={`/_emdash/admin/plugins/composer-stacks/stacks?workspace=${workspace.id}`}
+            href={`/_emdash/admin/plugins/composer-stacks/stacks?workspace=${workspace.id}${stack ? "&stack=" + stack.id : ""}`}
           >
             Open Creator stacks
           </a>
@@ -206,7 +326,7 @@ export function Maintenance({ search }: { search: string }) {
             Saved stack
             <select
               value={stackId}
-              disabled={busy}
+              disabled={busy || !!linked}
               onChange={(event) => selectStack(event.target.value)}
             >
               {stacks.map((entry) => (
@@ -220,9 +340,10 @@ export function Maintenance({ search }: { search: string }) {
             App instance
             <select
               value={instanceId}
-              disabled={busy || !stack?.instances.length}
+              disabled={busy || !!linked || !stack?.instances.length}
               onChange={(event) => {
                 setInstanceId(event.target.value);
+                setRecovery("");
                 setCheck(undefined);
                 setFile(undefined);
                 setError("");
@@ -300,6 +421,50 @@ export function Maintenance({ search }: { search: string }) {
               Check again before relying on this result or preparing another
               export.
             </p>
+          )}
+          {recovery && <p role="status">{recovery}</p>}
+          {canRefresh && fields && (
+            <div>
+              <p>
+                Look up any outstanding operation and refresh Composer’s record
+                of this visitor book. This can advance the stack revision. It
+                leaves the draft, published page and contributions alone.
+              </p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      "Refresh the saved confirmation for " +
+                        stack.name +
+                        " / " +
+                        instance.label +
+                        "? No submission will be repeated.",
+                    )
+                  )
+                    void run("reconcile", fields);
+                }}
+              >
+                Refresh saved confirmation
+              </button>
+            </div>
+          )}
+          {workspace?.role === "owner" && !stale && fields && !busy && (
+            <Review
+              key={check.checkedAt}
+              workspace={workspace.id}
+              check={check}
+              recheck={async () => {
+                const result = await maintenanceCall("check", {
+                  workspace: workspace.id,
+                  ...fields,
+                });
+                return result.workspace?.role === "owner"
+                  ? result.check
+                  : undefined;
+              }}
+            />
           )}
           <details className="ca-disclosure ca-maintenance-identity">
             <summary>Connection details and what was checked</summary>
