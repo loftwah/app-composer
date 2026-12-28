@@ -36,6 +36,11 @@ for (const scenario of [
   "source",
   "target",
   "revoked",
+  "disabled-requester",
+  "disabled-reviewer",
+  "demoted-reviewer",
+  "rejoined",
+  "reenabled",
   "expired",
   "malformed",
   "unsupported",
@@ -55,6 +60,13 @@ for (const scenario of [
         "INSERT INTO creator_members(workspace_id,user_id,role) VALUES(?,?,'owner')",
       )
       .run(workspace, reviewer.id);
+    f.sqlite.exec(
+      "CREATE TABLE users(id TEXT PRIMARY KEY,role INTEGER,disabled INTEGER DEFAULT 0,updated_at TEXT DEFAULT CURRENT_TIMESTAMP)",
+    );
+    for (const account of [user, reviewer, other])
+      f.sqlite
+        .prepare("INSERT INTO users(id,role) VALUES(?,?)")
+        .run(account.id, account.role);
     const send = (actor, input) =>
       managePlatform(
         {
@@ -190,7 +202,46 @@ for (const scenario of [
       f.sqlite.exec(
         "CREATE TRIGGER expire_review AFTER UPDATE OF approval_actor ON creator_platform_requests BEGIN UPDATE creator_platform_requests SET approval_expires=0 WHERE id=NEW.id; END;",
       );
+    const interrupt = {
+      "disabled-requester": "UPDATE users SET disabled=1 WHERE id=NEW.actor_id",
+      "disabled-reviewer":
+        "UPDATE users SET disabled=1 WHERE id=NEW.approval_actor",
+      "demoted-reviewer":
+        "UPDATE users SET role=10 WHERE id=NEW.approval_actor",
+      rejoined:
+        "DELETE FROM creator_members WHERE user_id=NEW.actor_id; INSERT INTO creator_members(workspace_id,user_id,role) VALUES(NEW.workspace_id,NEW.actor_id,'owner'); UPDATE creator_workspaces SET access_revision=access_revision+2 WHERE id=NEW.workspace_id",
+      reenabled:
+        "UPDATE users SET disabled=1 WHERE id=NEW.approval_actor; UPDATE users SET disabled=0,updated_at='new-activation' WHERE id=NEW.approval_actor",
+    }[scenario];
+    if (interrupt)
+      f.sqlite.exec(
+        `CREATE TRIGGER pause AFTER UPDATE OF approval_actor ON creator_platform_requests BEGIN ${interrupt}; END;`,
+      );
     const decision = await send(reviewer, review);
+    if (interrupt) {
+      const held = f.sqlite
+        .prepare(
+          "SELECT revision,status,approval_digest FROM creator_platform_requests",
+        )
+        .get();
+      assert.ok(held.approval_digest);
+      assert.equal(f.app.writes.length, 0);
+      const invoker = scenario === "disabled-requester" ? reviewer : user;
+      f.sqlite.exec(
+        "UPDATE creator_platform_requests SET status='running',lease_until=1",
+      );
+      await send(invoker, {
+        action: "run",
+        id: row.id,
+        expectedRevision: held.revision,
+      });
+      assert.equal(
+        f.sqlite.prepare("SELECT status FROM creator_platform_requests").get()
+          .status,
+        "needs-attention",
+      );
+      return assert.equal(f.app.writes.length, 0);
+    }
     if (!["accept", "human", "agent"].includes(scenario))
       return assert.equal(f.app.writes.length, 0);
     assert.equal(

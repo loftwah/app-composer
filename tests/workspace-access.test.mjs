@@ -93,6 +93,8 @@ function fixture({ indexed = true } = {}) {
     sqlite.exec(
       readFileSync(new URL("../migrations/" + name, import.meta.url), "utf8"),
     );
+  sqlite.exec("CREATE TABLE users(id TEXT PRIMARY KEY,role INTEGER,disabled INTEGER DEFAULT 0)");
+  for (const account of [owner, editor, viewer, outside]) sqlite.prepare("INSERT INTO users(id,role) VALUES(?,?)").run(account.id,account.role);
   let before, after;
   const statement = (sql, params = []) => ({
     sql,
@@ -1019,12 +1021,14 @@ test("actual EmDash permission dispatch admits role20 Creator work and refuses l
       );
     }
     for (const role of [20, 30, 40, 50]) {
+      f.sqlite.prepare("UPDATE users SET role=? WHERE id=?").run(role, owner.id);
       const response = await dispatch({ ...owner, role }, "/accessRead", {
         action: "list",
       });
       assert.equal(response.status, 200);
       assert.equal((await response.json()).data.ok, true);
     }
+    f.sqlite.prepare("UPDATE users SET role=? WHERE id=?").run(owner.role, owner.id);
     const personal = await workspaceForUser(f.db, owner);
     const selected = { action: "list", workspace: personal.id };
     f.sqlite.prepare("INSERT INTO creator_app_resources(id,workspace_id,app,account_id,environment,target,state) VALUES(?,?,'guestbook','winter-account','production','https://composer.loftwah.com/guestbook','ready')").run("winter-wall", personal.id);
@@ -1175,5 +1179,25 @@ test("setup links to the protected resource view without substituting a differen
   assert.equal(serviceOwnershipHref(["winter-team"]), page + "?workspace=winter-team#service-ownership");
   for (const values of [[""], ["winter-team", "other-team"], ["winter-team", "winter-team"], ["winter-team&other"]]) {
     assert.equal(serviceOwnershipHref(values), undefined);
+  }
+});
+
+test("creator invitations reject disabled and downgraded accounts at dispatch and at the workspace write", async t => {
+  const f = fixture();
+  t.after(() => f.close());
+  const workspace = (await workspaceForUser(f.db, owner)).id;
+  const command = {action:"invite",workspace,expectedRevision:1,email:viewer.email,role:"viewer"};
+  for (const change of ["disabled=1","role=10"]) {
+    const reduce = () => f.sqlite.prepare("UPDATE users SET " + change + " WHERE id=?").run(owner.id);
+    const reset = () => f.sqlite.prepare("UPDATE users SET disabled=0,role=20 WHERE id=?").run(owner.id);
+    reduce();
+    assert.equal((await f.route(owner, command)).code,"FORBIDDEN");
+    reset();
+    f.before(sql => {if (sql.startsWith("UPDATE creator_workspaces")) reduce();});
+    assert.equal((await f.route(owner,command)).code,"CONFLICT");
+    assert.equal(f.sqlite.prepare("SELECT access_revision FROM creator_workspaces WHERE id=?").get(workspace).access_revision,1);
+    assert.equal(f.sqlite.prepare("SELECT COUNT(*) n FROM creator_workspace_invitations").get().n,0);
+    f.before(undefined);
+    reset();
   }
 });

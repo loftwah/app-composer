@@ -1,3 +1,4 @@
+import { enabledMember } from "./member-principal.ts";
 import type {
   D1Database,
   D1PreparedStatement,
@@ -237,7 +238,10 @@ export async function readWorkspaceAccess(
         .bind(workspace)
         .all<InvitationRow>()
     : { results: [] };
-  if ((await membership(db, workspace, user.id)) !== memberRole)
+  if (
+    !(await enabledMember(db, user)) ||
+    (await membership(db, workspace, user.id)) !== memberRole
+  )
     throw new StackError(
       "FORBIDDEN",
       "Your workspace role changed. Refresh access before continuing.",
@@ -275,6 +279,7 @@ export async function readWorkspaceAccess(
 // a different request's incremented workspace revision.
 async function mutate(
   db: D1Database,
+  user: User,
   workspace: string,
   expected: number,
   eligibility: string,
@@ -288,9 +293,9 @@ async function mutate(
     db
       .prepare(
         `UPDATE creator_workspaces SET access_revision=access_revision+1,access_mutation=?
-      WHERE id=? AND access_revision=? AND (${eligibility}) RETURNING *`,
+      WHERE id=? AND access_revision=? AND EXISTS(SELECT 1 FROM users WHERE id=? AND role=? AND disabled=0) AND (${eligibility}) RETURNING *`,
       )
-      .bind(nonce, workspace, expected, ...eligibleValues),
+      .bind(nonce, workspace, expected, user.id, user.role, ...eligibleValues),
     ...build(condition, [workspace, nonce]),
   ]);
   const row = result[0]?.results?.[0] as unknown as WorkspaceRow | undefined;
@@ -325,9 +330,9 @@ export async function changeWorkspaceAccess(
       db
         .prepare(
           `INSERT INTO creator_workspaces(id,name) SELECT ?,?
-        WHERE (SELECT COUNT(*) FROM creator_members WHERE user_id=?)<32 RETURNING *`,
+        WHERE (SELECT COUNT(*) FROM creator_members WHERE user_id=?)<32 AND EXISTS(SELECT 1 FROM users WHERE id=? AND role=? AND disabled=0) RETURNING *`,
         )
-        .bind(workspace, command.name, user.id),
+        .bind(workspace, command.name, user.id, user.id, user.role),
       db
         .prepare(
           `INSERT INTO creator_members(workspace_id,user_id,role,display_name,email)
@@ -358,6 +363,7 @@ export async function changeWorkspaceAccess(
       AND (SELECT COUNT(*) FROM creator_members WHERE user_id=?)<32`;
     await mutate(
       db,
+      user,
       command.workspace,
       command.expectedRevision,
       eligible,
@@ -417,6 +423,7 @@ export async function changeWorkspaceAccess(
       AND (SELECT COUNT(*) FROM creator_workspace_invitations WHERE workspace_id=? AND status='pending' AND expires_at>?)<32`;
     await mutate(
       db,
+      user,
       command.workspace,
       command.expectedRevision,
       eligible,
@@ -458,6 +465,7 @@ export async function changeWorkspaceAccess(
   if (command.action === "revokeInvitation") {
     await mutate(
       db,
+      user,
       command.workspace,
       command.expectedRevision,
       `${ownerGuard} AND EXISTS(SELECT 1 FROM creator_workspace_invitations WHERE id=? AND workspace_id=? AND revision=? AND status='pending' AND expires_at>?)`,
@@ -484,6 +492,7 @@ export async function changeWorkspaceAccess(
     AND NOT EXISTS(SELECT 1 FROM creator_personal_workspaces WHERE workspace_id=? AND user_id=?)`;
   await mutate(
     db,
+    user,
     command.workspace,
     command.expectedRevision,
     eligible,
@@ -538,6 +547,8 @@ export async function manageWorkspaceAccess(ctx: Context, runtime: Runtime) {
   )
     return fail("FORBIDDEN", "Open this action from Composer administration.");
   try {
+    if (!(await enabledMember(runtime.DB, ctx.user)))
+      return fail("FORBIDDEN", "Sign in again to check your account access.");
     const now = Date.now();
     if (reading) {
       const parsed = z

@@ -1,3 +1,4 @@
+import { enabledMember } from "./member-principal.ts";
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import build from "./build.json" with { type: "json" };
@@ -201,7 +202,14 @@ export async function privateOutcomeReport(
     const window = input.stack
       ? [input.stack, JSON.stringify(dateRange(first, end))]
       : [first, end];
-    return [workspace, input.instance ?? "", input.instance ?? "", traffic, traffic, ...window];
+    return [
+      workspace,
+      input.instance ?? "",
+      input.instance ?? "",
+      traffic,
+      traffic,
+      ...window,
+    ];
   }
   const rowQuery = db
     .prepare(
@@ -483,6 +491,8 @@ export async function managePrivateOutcomes(
           throw new StackError("INVALID", "Choose each report filter once.");
     }
     const db = runtime.DB;
+    if (!(await enabledMember(db, ctx.user)))
+      return fail("FORBIDDEN", "Your account access changed. Sign in again.");
     const workspace = agentRead
       ? await resolveExistingWorkspace(db, ctx.user, agentRead.workspace)
       : await resolveWorkspace(db, ctx.user, input.workspace ?? null);
@@ -511,7 +521,7 @@ export async function managePrivateOutcomes(
           403,
         );
       const currentOwner =
-        "EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role='owner')";
+        "EXISTS(SELECT 1 FROM creator_members m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=? AND m.user_id=? AND m.role='owner' AND u.disabled=0 AND u.role IN (20,30,40,50))";
       const changed =
         input.expectedRevision === 0
           ? await db
@@ -618,7 +628,10 @@ export async function managePrivateOutcomes(
         target.app,
         build.commit,
       );
-      if ((await membership(db, workspace.id, ctx.user.id)) !== "owner")
+      if (
+        !(await enabledMember(db, ctx.user)) ||
+        (await membership(db, workspace.id, ctx.user.id)) !== "owner"
+      )
         throw new StackError(
           "FORBIDDEN",
           "Your owner access changed. Reopen this report.",
@@ -649,7 +662,10 @@ export async function managePrivateOutcomes(
       ...input,
       action: "report",
     });
-    if ((await membership(db, workspace.id, ctx.user.id)) !== workspace.role)
+    if (
+      !(await enabledMember(db, ctx.user)) ||
+      (await membership(db, workspace.id, ctx.user.id)) !== workspace.role
+    )
       throw new StackError(
         "FORBIDDEN",
         "Your workspace role changed. Reopen this report.",
@@ -669,7 +685,10 @@ export async function managePrivateOutcomes(
           .bind(stack.id, workspace.id)
           .first<{ traffic_mode: "unclassified" | "demo"; revision: number }>()
       : null;
-    if ((await membership(db, workspace.id, ctx.user.id)) !== workspace.role)
+    if (
+      !(await enabledMember(db, ctx.user)) ||
+      (await membership(db, workspace.id, ctx.user.id)) !== workspace.role
+    )
       throw new StackError(
         "FORBIDDEN",
         "Your workspace role changed. Reopen this report.",

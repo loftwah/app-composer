@@ -82,10 +82,14 @@ export async function memberCall(
       "Sign in with EmDash, then refresh your access. Your authentication system must admit you before workspace invitations can be accepted.",
     );
   });
-  if (response.status === 403 && reading && action === "session")
+  if (response.status === 401 || response.status === 403)
     throw Object.assign(
-      Error("Sign in with EmDash to open your profile and app tools."),
-      { status: 403 },
+      Error(
+        response.status === 401 || action === "session"
+          ? "Sign in with EmDash to open your profile and app tools."
+          : "Your current access does not allow that action. Refresh before trying again.",
+      ),
+      { status: response.status },
     );
   const value = await parseApiResponse<unknown>(
     response,
@@ -120,6 +124,32 @@ export function sameAccount(a: MemberSession, b: MemberSession) {
     a.actor.issuer === b.actor.issuer && a.actor.subject === b.actor.subject
   );
 }
+export function sameProfileAccess(
+  a: MemberSession,
+  b: MemberSession,
+  workspace: string,
+  resource: string,
+) {
+  const active = (session: MemberSession) =>
+    session.grants.find(
+      (g) =>
+        g.workspace === workspace &&
+        g.app === "showcase" &&
+        g.resource === resource &&
+        g.action === "maintain" &&
+        g.status !== "revoked",
+    );
+  const first = active(a),
+    current = active(b);
+  return (
+    sameAccount(a, b) &&
+    b.workspaces.some((w) => w.id === workspace) &&
+    !!first &&
+    first.id === current?.id &&
+    first.revision === current.revision
+  );
+}
+
 export function actorConstraint(account: MemberSession) {
   return { issuer: account.actor.issuer, subject: account.actor.subject };
 }

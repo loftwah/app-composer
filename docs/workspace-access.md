@@ -10,7 +10,7 @@ same time. Saved stacks and publication snapshots remain in their workspace.
 
 ## Existing Access authentication comes first
 
-Creator pages and their private routes use EmDash 1.2.0's native React page
+Creator pages and their private routes use EmDash 1.7.0's native React page
 registration and existing `content:read_drafts` contributor permission. An
 already Access-authorized contributor (role 20 or higher) can use their
 personal Creator workspace and accept an explicitly
@@ -41,8 +41,10 @@ authorizes selected additional identities; changing the new-account role does
 not admit anyone through that policy. The official
 [EmDash authentication guide](https://docs.emdashcms.com/guides/authentication/)
 and [native page/API documentation](https://docs.emdashcms.com/plugins/creating-native-plugins/react-admin/)
-describe these host boundaries. Installed 1.2.0 page routing and the production
+describe these host boundaries. The earlier 1.2.0 page routing and the production
 plugin permission dispatcher are exercised by the fictional local proof.
+
+For sign-in recovery and current scope checks, see [Resume a private draft](invited-member-access.md#resume-a-private-draft).
 
 ## Roles and invitations
 
@@ -95,7 +97,7 @@ supported navigation blocker for sidebar links and browser Back/Forward. Dirty
 forms ask before discarding entries; pending operations refuse these route
 changes. Full-document refresh/navigation retains the native beforeunload
 warning. The exact direct `@tanstack/react-router` dependency matches EmDash
-1.2.0's existing 1.163.2 dependency and resolves to the same router context;
+1.7.0's existing 1.163.2 dependency and resolves to the same router context;
 it adds no second router/provider or authentication layer. The exact old
 `@tanstack/history@1.161.4` request is overridden to official `1.162.2`, the
 first release containing [upstream traversal fix #8264](https://github.com/TanStack/router/pull/8264).

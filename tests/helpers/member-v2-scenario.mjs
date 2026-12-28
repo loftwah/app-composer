@@ -215,6 +215,13 @@ async function setup(lostAcknowledgement = false) {
           "utf8",
         ),
       );
+    f.sqlite.exec(
+      "CREATE TABLE users(id TEXT PRIMARY KEY,role INTEGER,disabled INTEGER DEFAULT 0,updated_at TEXT DEFAULT CURRENT_TIMESTAMP)",
+    );
+    for (const account of [user, member])
+      f.sqlite
+        .prepare("INSERT INTO users(id,role) VALUES(?,?)")
+        .run(account.id, account.role);
     f.runtime.PLATFORM_PUBLIC_FETCH = platformPublicFixture(f);
     const app = f.runtime.GUESTBOOK;
     f.runtime.GUESTBOOK = {

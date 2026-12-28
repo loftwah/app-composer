@@ -6,7 +6,7 @@
 `plugins:manage` routes keep their gates. The member surface requires the same
 site Origin on writes and `X-EmDash-Request: 1` on every request.
 
-The installed runtime is EmDash 1.2.0. The maintained official contracts are
+The installed runtime is EmDash 1.7.0. The maintained official contracts are
 [authentication](https://docs.emdashcms.com/guides/authentication/) and
 [plugin routes](https://docs.emdashcms.com/plugins/creating-plugins/api-routes/).
 On private plugin requests, production external authentication revalidates
@@ -71,6 +71,54 @@ ownership. A wrong issuer/subject leaves app calls, invitations and grants
 untouched; clients must also compare the response's attested actor before
 showing any private result. Removing a member prevents all subsequent
 app dispatch without deleting app content.
+
+## Resume a private draft
+
+If a profile check loses access, keep the original tab open. Use **Sign in with
+EmDash in a new tab**, return to the editor and choose **Recheck access and
+resume**. Compare the saved fields with your edits before saving again.
+The editor keeps unsaved fields in memory. Reloading or closing the tab loses
+them. A different account or replacement profile grant cannot resume the draft.
+**Discard edits and reload** opens the current account after confirmation.
+
+The member bridge checks the enabled account and its role, the workspace and
+the exact app grant at dispatch. It checks again before returning the app
+result. A write the app already accepted can finish during revocation. Check
+the saved revision after signing back in. No background retry resends it.
+
+Delayed platform plans bind the workspace access revision and the requester’s
+EmDash role and account update time. The reviewer must still be an enabled
+Creator and workspace owner. An account update or workspace permission change
+can require a new review, even if access was later restored. Reconcile any
+uncertain app operation first, then revise the original request. Older plans
+without these checks retain their history and require revision before a run.
+
+## Local qualification on 28 December 2026 UTC
+
+In an isolated EmDash 1.7.0 installation with signup closed, an administrator
+invited fictional subscribers through the development console. No outbound
+provider or production account was involved. The browser used virtual passkeys,
+Composer D1 and the Showcase profile handler with its own local D1 database.
+The fixture substituted a loopback request origin and a local service call.
+
+- At 390 pixels in dark mode and 1440 in light mode, role 10 members accepted
+  the workspace invitation once. Reuse and the CMS user list were refused.
+  Explicit Create and Maintain grants opened separate private profiles.
+- Removing the session cookie before keyboard Save left revision 1 unchanged.
+  Signing in again restored the edited introduction. Explicit Save wrote
+  revision 2. The opposite themes repeated this with two role 20 creators.
+- Reducing those creators to role 10 changed the Creator list response from
+  200 to 403. Their separate profile grants still worked. Disabling the account
+  while holding a committed save response hid the editor and denied the next
+  request with 401. After reactivation and sign-in the saved text remained.
+- SQLite tests cover cross-team People activity, filtered app outcomes and
+  agent exports, stale invitation writes and approval replay after removal,
+  demotion or disablement. These logs concern app actions and access decisions.
+  They do not measure provider billing or expose infrastructure logs.
+
+The earlier [two-team run](platform/ordinary-workers.md) covers project and
+resource isolation. None of these exercises admits a customer through
+production Access, verifies mailbox delivery or tests a physical phone.
 
 ## Migration and recovery
 
