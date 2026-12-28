@@ -573,7 +573,7 @@ export async function manageWorkspaceAccess(ctx: Context, runtime: Runtime) {
       return {
         ok: true as const,
         ...(await listWorkspaceAccess(runtime.DB, ctx.user, now)),
-        access,
+        access: { ...access, carry: ctx.user.role === 50 && access.workspace.role === "owner" },
       };
     }
     if (ctx.request.method !== "POST")

@@ -33,6 +33,7 @@ const reply = z.object({
   access: z
     .object({
       workspace,
+      carry: z.boolean().optional(),
       members: z
         .array(
           z.object({
