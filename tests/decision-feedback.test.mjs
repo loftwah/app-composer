@@ -338,6 +338,25 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   try {
     const plugin = createPlugin({ adminEntry: "fictional-admin" });
     const user = { id: owner, role: 50 };
+    const studyId = "share-artwork-design-review";
+    const readTool = plugin.mcp.tools.read;
+    const inspect = () => plugin.routes[readTool.route].handler({
+      user, input: readTool.input.parse({ id: studyId }), request: new Request("https://example.test/read"),
+    });
+    const study = await inspect();
+    assert.equal(study.designComparison.status, "inconclusive");
+    assert.equal(study.decision.recommendation, undefined);
+    assert.equal(study.artwork.length, 9);
+    assert.equal(study.response, null);
+    const addContext = briefRevision => recordDecision(db, owner, saveDecision.parse({
+      id: studyId, briefRevision, revision: 0, selected: [], note: "The labels need a keyboard check.",
+    }));
+    await assert.rejects(addContext(undefined), { code: "STALE_BRIEF" });
+    await assert.rejects(addContext("0".repeat(64)), { code: "STALE_BRIEF" });
+    assert.equal((await inspect()).response, null);
+    await addContext(study.briefRevision);
+    assert.deepEqual((await inspect()).response.selected, []);
+    assert.equal((await getDecision(db, "other-owner", studyId)).response, null);
     const native = await plugin.routes.research.handler({ user, input: { view: "feedback", ...feedbackQuery } });
     const tool = plugin.mcp.tools.feedback;
     const scoped = await plugin.routes[tool.route].handler({ user, input: tool.input.parse(feedbackQuery) });

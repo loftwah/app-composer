@@ -61,6 +61,7 @@ import { DecisionAuthor } from "./decision-author";
 import { ComposerPriorityPanel } from "./composer-priority-panel";
 import { commandCentreReturn, priorityDecisionId } from "../lib/composer-priority-decision";
 import { bindControlMaterial } from "../browser/control-material";
+import { ShareDesignStudy } from "./share-design-study";
 import { decisionDiagram, eventTrayExample, eventTrayReviewReturn } from "../lib/event-tray-diagrams";
 import { DecisionDiagram } from "./decision-diagram";
 import "../styles/control-material.css";
@@ -151,7 +152,8 @@ const startArtwork = async (assetId: string, revision: string) =>
   (await call<{ decision: { id: string } }>("artwork", { assetId, revision }))
     .decision.id;
 
-function DesignComparison({ decision, selected, choose, pending }: {
+function DesignComparison({ decision, selected, choose, pending, study }: {
+  study: DecisionDetail["designComparison"];
   decision: Decision;
   selected: string[];
   choose: (id: string) => void;
@@ -169,6 +171,7 @@ function DesignComparison({ decision, selected, choose, pending }: {
   const [candidateId, setCandidateId] = useState(
     recommended?.id ?? alternatives[0]?.id,
   );
+  const picker = useRef<HTMLSelectElement>(null);
   const candidate = alternatives.find((option) => option.id === candidateId);
   if (!baseline?.capture || !candidate?.capture) return null;
   const paired = alternatives.length === 1;
@@ -180,9 +183,21 @@ function DesignComparison({ decision, selected, choose, pending }: {
       aria-labelledby="decision-comparison-title"
     >
       <h3 id="decision-comparison-title">Compare designs</h3>
+      {study && (
+        <ShareDesignStudy
+          study={study}
+          decision={decision}
+          preview={(id) => {
+            setCandidateId(id);
+            picker.current?.focus();
+            picker.current?.scrollIntoView({ block: "center" });
+          }}
+        />
+      )}
       {!paired && <label className="decision-comparison-picker">
         Alternative
         <select
+          ref={picker}
           value={candidateId}
           onChange={(event) => setCandidateId(event.currentTarget.value)}
         >
@@ -878,6 +893,7 @@ function DecisionForm({
       )}
       {decision.baseline && (
         <DesignComparison
+          study={detail.designComparison}
           key={detail.briefRevision}
           decision={decision}
           selected={selected}

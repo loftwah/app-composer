@@ -7,13 +7,13 @@ export const shareDesignReview = {
   category: "Creative review",
   question: "Which artwork detail should Share keep?",
   context:
-    "Compare the released artwork detail with eight signed-out design studies. The studies simulate sign-in and reactions. Desktop and phone Clef runs favoured different placements. The artwork stage is retained, with feedback moved beside the title in the first release attempt.",
+    "Compare the original page with eight signed-out studies. The studies simulate sign-in and reactions. Share kept the artwork stage and brought the source link closer to feedback. You can leave a note without choosing a design.",
   maxSelections: 1,
   allowAll: false,
   options: [
     {
       id: "current",
-      title: "Current artwork detail",
+      title: "Original artwork detail",
       pitch: "The live artwork page before the feedback placement change.",
       outcome:
         "Keep the current image layout and bring feedback beside its title.",
@@ -22,7 +22,7 @@ export const shareDesignReview = {
       capture: {
         digest:
           "f042bf52d4e4b8fd5a627c5efc1db2fd021b050766fe81b1a1ee68d393f36a86",
-        alt: "Current artwork detail showing the orange and ink App Composer Workshop manifesto and its surrounding controls.",
+        alt: "Original artwork detail showing the orange and ink App Composer Workshop manifesto and its surrounding controls.",
       },
     },
     {
@@ -148,11 +148,4 @@ export const shareDesignReview = {
       url: "https://composer.loftwah.com/share/artwork/composer-workshop-01-manifesto",
     },
   ],
-  recommendation: {
-    choice: "current",
-    confidence: 0.55,
-    method: "submitted",
-    basis:
-      "The grouped comparison favoured the stage until we reversed the phone images. Clef 2 picked three different layouts for the task in three orders. Keep the artwork stage and group the source and return links with feedback. The inspector puts the source one Tab after the note link.",
-  },
 } satisfies Decision;

@@ -10,6 +10,7 @@ import { tinnitusLabDecisions } from "../data/tinnitus-lab-decisions.ts";
 import { openingEvidenceFor } from "../data/decision-opening-evidence.ts";
 import briefs from "../data/portfolio-decisions.json" with { type: "json" };
 import { designSpecialistDecisions } from "../data/design-specialist-decisions.ts";
+import { designEvidence } from "./share-design-comparison.ts";
 import { shareDesignReview } from "../data/share-design-review.ts";
 import { portfolioDesignReviews } from "../data/portfolio-design-reviews.ts";
 import evidence from "../data/portfolio-decision-results.json" with { type: "json" };
@@ -161,6 +162,7 @@ async function briefRevision(decision: Decision) {
     await decisionRecommendationKey(decision),
     decision.id,
     decision.subject?.revision,
+    ...(decision.id === shareDesignReview.id ? [designEvidence(decision)] : []),
     decision.followUpTo,
     ...(decision.options.some((option) => option.diagram)
       ? [decision.options.map((option) => option.diagram)]
@@ -188,7 +190,7 @@ type Assessment = {
 const assessments: Record<string, Assessment> =
   recommendationRun.decisions as Record<string, Assessment>;
 async function assessedBrief(decision: Decision): Promise<Decision> {
-  if (decision.blindReview) return decision;
+  if (decision.blindReview || decision.id === shareDesignReview.id) return decision;
   const assessment = assessments[decision.id];
   if (!assessment) return decision;
   const evaluatedAt = recommendationRun.evaluated;
@@ -334,6 +336,7 @@ export async function getDecision(
       },
     }),
     ...(openingEvidence && { openingEvidence }),
+    ...(id === shareDesignReview.id && { designComparison: designEvidence(decision) }),
     ...(id === "share-opening-design" && {
       relatedWork: {
         issue: "https://github.com/loftwah/app-composer/issues/477",
@@ -468,7 +471,7 @@ export async function recordDecision(
 ) {
   const decision = await getBrief(db, owner, input.id);
   if (
-    (input.briefRevision || input.id === priorityDecisionId) &&
+    (input.briefRevision || input.id === priorityDecisionId || input.id === shareDesignReview.id) &&
     input.briefRevision !== (await briefRevision(decision))
   )
     throw new PluginRouteError(

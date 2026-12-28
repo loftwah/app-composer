@@ -60,3 +60,11 @@ No task choice survived all three orders. C is the artwork inspector. H is the s
 The signed-out page before this change took 18 Tab presses from the private note link just to reach the source disclosure. At 320, 390 and 1440 CSS pixels the direct source link took one after the change. The top return link and existing role checks stay in place.
 
 Each run reported 10,102 input tokens and zero output tokens. Total list value was about USD 0.00727 within the existing free allowance. The account schema still advertised four images when the deployed endpoint accepted all nine. The original four-image planner remains unchanged. Run `node --test tests/share-design-compare.test.mjs` from the repository root to reconstruct and verify the three request hashes from the retained inputs without a provider call.
+
+## Review the original captures
+
+In [Decisions](https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review?id=share-artwork-design-review), expand **Clef 2 · Inconclusive across three image orders** and select a question. Preview opens the named design beside the original. You can leave without saving, add context only or choose a design explicitly.
+
+With the existing Decisions grant, call `composer-decisions__read` with `{"id":"share-artwork-design-review"}`. Match each `designComparison.runs[].answers[].id` to the option ID. The image position belongs to that run alone. A missing or unavailable comparison provides no recommendation. Recording feedback requires owner direction and the current brief and response revisions.
+
+Run `node --test tests/share-design-compare.test.mjs` to check the nine image digests, request hashes and all twelve answers locally. This reads the retained evidence without calling the model.

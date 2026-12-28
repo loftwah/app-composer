@@ -1529,3 +1529,10 @@ html[data-mode="dark"] .portfolio-decisions [data-level="moonshot"] { color: #cb
     transition: none;
   }
 }
+
+.share-design-study { margin-block-end: 1rem; overflow-wrap: anywhere; }
+.share-design-study summary { cursor: pointer; font-weight: 650; padding-block: .7rem; }
+.share-design-study ul { margin: 0; padding: 0; list-style: none; }
+.share-design-study li { display: grid; justify-items: start; gap: .25rem; border-top: 1px solid var(--review-line); padding-block: .75rem; }
+.share-design-study li span { color: var(--review-muted); font-size: .875rem; }
+.share-design-study li button { min-height: 44px; font: inherit; font-weight: 650; color: inherit; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: .2em; }

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { hash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { designEvidence } from "../src/lib/share-design-comparison.ts";
 import { shareDesignReview } from "../src/data/share-design-review.ts";
 import comparison from "../docs/design-evidence/surface-design-pilot/clef-2.json" with { type: "json" };
 
@@ -41,5 +42,45 @@ test("reconstruct all three nine-way questions from the signed-out design review
       assert.ok(Object.hasOwn(question.criteria,run.response.answers[key].choice));
       assert.deepEqual(Object.keys(run.response.answers[key].probabilities).sort(), Object.keys(question.criteria).sort());
     }
+  }
+});
+
+test("the owner and scoped reader see order-sensitive answers without an implied choice", () => {
+  const evidence = designEvidence(shareDesignReview);
+  assert.equal(shareDesignReview.recommendation, undefined);
+  assert.equal(evidence.status, "inconclusive");
+  assert.equal(evidence.reason, "order-dependent");
+  assert.equal(evidence.runs.reduce((n, r) => n + r.inputTokens, 0), 30306);
+  assert.deepEqual(evidence.runs.map(({ order, answers: [task] }) =>
+    [order, task.id, task.position, task.probability, task.confidence]), [
+    ["Original", "design-c", 4, 0.4628, 0.168],
+    ["Reversed", "design-h", 1, 0.3316, 0.0897],
+    ["Shuffled", "design-d", 1, 0.2649, 0.049],
+  ]);
+  assert.deepEqual(evidence.runs.map(r => r.answers.map(a => a.id)), [
+    ["design-c", "design-c", "current", "design-c"],
+    ["design-h", "design-h", "current", "design-h"],
+    ["design-d", "design-c", "design-b", "design-f"],
+  ]);
+  assert.equal(designEvidence({ ...shareDesignReview, id: "another-study" }), undefined);
+});
+
+test("changed captures, mismatched requests and unusable results suppress the comparison", () => {
+  const changed = structuredClone(shareDesignReview);
+  changed.options[2].capture.digest = "0".repeat(64);
+  assert.equal(designEvidence(changed).status, "unavailable");
+  for (const corrupt of [
+    r => r.pop(),
+    r => r[1] = r[0],
+    r => r[1].map.reverse(),
+    r => r[1].response.answers.task.choice = "option_10",
+    r => r[1].response.answers.task.confidence = NaN,
+    r => r[1].response.answers.task.probabilities.option_1 = 1.01,
+  ]) {
+    const copy = structuredClone(comparison);
+    corrupt(copy.runs);
+    const result = designEvidence(shareDesignReview, copy);
+    assert.equal(result.status, "unavailable");
+    assert.equal(result.runs, undefined);
   }
 });
