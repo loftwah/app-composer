@@ -1,0 +1,321 @@
+body:has(> main#questions) {
+  background: #f8f8fc;
+  color: #211b40;
+  margin: 0;
+}
+.questions {
+  --paper: #fff;
+  --muted: #5d5873;
+  --fg: #211b40;
+  --accent: #5432b8;
+  --hero: #d8cdff;
+  --pop: #c5fb92;
+  --line: #d4d0e2;
+  --surface: #f8f8fc;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  max-width: 860px;
+  min-width: 0;
+  margin: auto;
+  padding: clamp(14px, 3vw, 32px);
+  color: var(--fg);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+  color-scheme: light;
+}
+.questions.q-tide {
+  --hero: #93efe8;
+  --pop: #ffb683;
+  --fg: #063e41;
+  --accent: #006763;
+  --line: #a4cbc8;
+  --surface: #f3fcfb;
+  --muted: #365c60;
+}
+.questions.q-ink {
+  --surface: #17172d;
+  --paper: #252541;
+  --line: #585777;
+  --fg: #faf8ff;
+  --muted: #d1cde9;
+  --accent: #ccbaff;
+  --hero: #ffb69d;
+  color-scheme: dark;
+}
+.questions * {
+  box-sizing: border-box;
+  min-width: 0;
+  font-family: inherit;
+}
+.questions :where(h1, h2, h3, p) {
+  margin: 0;
+  text-wrap: pretty;
+  color: inherit;
+}
+.questions p {
+  line-height: 1.55;
+  margin: 8px 0;
+}
+.questions h1,
+.questions h2,
+.questions h3 {
+  font-weight: 740;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+.questions h1 {
+  font-size: clamp(2.1rem, 6vw, 4rem);
+  margin: 10px 0;
+}
+.questions h2 {
+  font-size: 1.55rem;
+  margin: 18px 0;
+}
+.questions h3 {
+  font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+  margin: 14px 0;
+}
+.questions header,
+.questions footer,
+.questions .q-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.questions header {
+  position: static;
+  background: none;
+  color: inherit;
+  padding: 0;
+  margin-bottom: 16px;
+  border: 0;
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
+}
+.questions header .q-tag {
+  margin-left: auto;
+}
+.questions .q-tag,
+.questions .q-hero span {
+  font-size: 0.78rem;
+  font-weight: 720;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+.questions .q-tag {
+  color: var(--accent);
+}
+.questions .q-hero {
+  background: var(--hero);
+  color: #211b40;
+  border-radius: 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25%;
+  gap: 14px;
+  align-items: center;
+  padding: clamp(20px, 4vw, 40px);
+}
+.questions .q-hero p {
+  font-size: 1.13rem;
+  font-weight: 500;
+  max-width: 45ch;
+}
+.questions .q-art {
+  position: relative;
+  aspect-ratio: 1;
+}
+.questions .q-art :is(b, i) {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: #211b40;
+  color: white;
+  width: 80%;
+  height: 80%;
+  border-radius: 50% 50% 50% 12%;
+  transform: rotate(-10deg);
+  font:
+    800 clamp(2.4rem, 8vw, 5.4rem)/1 system-ui,
+    sans-serif;
+}
+.questions .q-art i {
+  font-size: clamp(1.5rem, 5vw, 3.4rem);
+  width: 55%;
+  height: 55%;
+  right: 0;
+  bottom: 0;
+  transform: rotate(9deg);
+  color: #211b40;
+  background: var(--pop);
+  border-radius: 50% 50% 12%;
+}
+.questions .q-panel,
+.questions details {
+  padding: clamp(16px, 3.5vw, 28px);
+  margin: 16px 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.questions article p {
+  font-size: 1.12rem;
+  margin-bottom: 18px;
+  max-width: 62ch;
+}
+.questions.q-compact article {
+  padding: 16px;
+  margin: 8px 0;
+}
+.questions.q-compact article h3 {
+  font-size: 1.12rem;
+}
+.questions.q-compact article p {
+  font-size: 1rem;
+  margin: 4px 0;
+}
+.questions :is(button, input, select, textarea) {
+  font: inherit;
+  background: var(--surface);
+  color: var(--fg);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  min-height: 46px;
+  max-width: 100%;
+}
+.questions :is(select, textarea, input:not([type="checkbox"])) {
+  margin: 5px 0;
+  width: 100%;
+  display: block;
+  font-weight: 440;
+}
+.questions textarea {
+  resize: vertical;
+}
+.questions label {
+  display: block;
+  font-weight: 620;
+  margin: 8px 0;
+}
+.questions .q-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  margin: 14px 0;
+}
+.questions .q-check input {
+  flex: none;
+  min-height: 22px;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+.questions :is(small, form p) {
+  font-size: 0.93rem;
+  color: var(--muted);
+}
+.questions small {
+  display: block;
+  text-align: right;
+}
+.questions button,
+.questions summary {
+  cursor: pointer;
+  font-weight: 670;
+}
+.questions :is(summary, a) {
+  min-height: 44px;
+  align-content: center;
+}
+.questions a {
+  color: var(--accent);
+  text-underline-offset: 4px;
+}
+.questions button.primary {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: transparent;
+}
+.questions button:hover:not(:disabled) {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.questions button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.questions :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.questions .q-status:not(:empty) {
+  padding: 14px 16px;
+  font-weight: 600;
+  background: var(--hero);
+  color: #211b40;
+  border-radius: 14px;
+}
+.questions .q-status:empty {
+  display: none;
+}
+.questions fieldset {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.questions .q-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 12px;
+}
+.questions .q-actions {
+  margin-block: 10px;
+}
+.questions .q-actions details {
+  margin: 0;
+  padding: 0 14px;
+  border-radius: 12px;
+}
+.questions .q-actions details[open] {
+  width: 100%;
+  padding: 15px;
+}
+.questions code {
+  display: block;
+  font-family: monospace;
+  margin-block: 16px;
+  user-select: all;
+}
+.questions footer {
+  padding-block: 24px;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 480px) {
+  .questions .q-hero {
+    grid-template-columns: 1fr;
+  }
+  .questions .q-art {
+    display: none;
+  }
+  .questions .q-hero p {
+    font-size: 1rem;
+  }
+  .questions header {
+    font-size: 1.1rem;
+  }
+  .questions header .q-tag {
+    font-size: 0.68rem;
+  }
+  .questions .q-panel {
+    padding: 14px;
+  }
+  .questions .q-actions {
+    gap: 8px;
+  }
+  .questions button {
+    font-size: 0.94rem;
+  }
+}

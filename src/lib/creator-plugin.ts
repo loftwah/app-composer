@@ -1,5 +1,7 @@
 import { managePlatform } from "./platform-admin.ts";
 import { definePlugin, PluginRouteError } from "emdash";
+import { questionsDesk } from "./questions-store.ts";
+import { Invalid as QuestionError } from "../miniapps/questions/public/model.mjs";
 import { boardDesk, PublicationError } from "./top-nine-store.ts";
 import { creatorPermission } from "./creator-access.ts";
 import { manageStacks } from "./stacks-admin.mjs";
@@ -44,6 +46,13 @@ type Runtime = Parameters<typeof manageWorkspaceAccess>[1];
 // Keep the descriptor callable with its server-owned environment so tests can
 // exercise these exact route declarations through EmDash's policy dispatcher.
 export function creatorPlugin(adminEntry: string, runtime: Runtime) {
+  async function questions(ctx: Parameters<typeof questionsDesk>[0]) {
+    try { return await questionsDesk(ctx, runtime); }
+    catch (error) {
+      if (error instanceof QuestionError) throw new PluginRouteError("QUESTIONS", error.message, error.status);
+      throw new PluginRouteError("QUESTIONS", "Questions is unavailable. Reload your room before trying again.", 503);
+    }
+  }
   async function topNine(ctx: Parameters<typeof boardDesk>[0]) {
     try { return await boardDesk(ctx, runtime); }
     catch (error) {
@@ -115,12 +124,21 @@ export function creatorPlugin(adminEntry: string, runtime: Runtime) {
           icon: "plugs",
           group: "Publishing",
         },
+        { path: "/questions", label: "Questions", icon: "chat-circle", group: "Publishing" },
         { path: "/top-nine", label: "Top Nine", icon: "palette", group: "Publishing" },
         { path: "/share-artwork", label: "Share artwork", icon: "palette", group: "Publishing" },
         { path: "/incidents", label: "Incident Desk", icon: "first-aid-kit", group: "Review" },
       ],
     },
     routes: {
+      questionsRead: {
+        methods: ["GET"], permission: creatorPermission, handler: (ctx) => questions(ctx),
+      },
+      questionsWrite: {
+        methods: ["POST"], permission: creatorPermission,
+        request: { body: "json", maxBytes: 8192 },
+        handler: (ctx) => questions(ctx),
+      },
       topNineRead: {
         methods: ["GET"], permission: creatorPermission, handler: (ctx) => topNine(ctx),
       },

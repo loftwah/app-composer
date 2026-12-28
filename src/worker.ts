@@ -20,6 +20,7 @@ import {academyRedirect,publicPageRedirect} from './lib/public-pages.mjs';
 import {maestroHostnameRequest} from './lib/maestro-hostname.mjs';
 import {runScheduledBlueskyObservations} from './lib/bluesky-observations.ts';
 import {collectProjectChecks,purgeProjectChecks} from './lib/project-monitors.ts';
+import {purgeQuestions} from './lib/questions-store.ts';
 import {runScheduledOpportunityChecks} from './lib/opportunity-checks.ts';
 import {runScheduledInboxReviews} from './lib/inbox-review-schedule.ts';
 import {runScheduledPluginTrustWatch} from './lib/plugin-trust-watch-run.ts';
@@ -71,6 +72,7 @@ const cmsScheduled=createScheduledHandler();
 export default {...handler,fetch:guardedFetch,scheduled:async(controller:ScheduledController,runtime:Runtime,context:ExecutionContext)=>{
  const date=new Date(controller.scheduledTime);
  if(runtime.PUBLIC_ORIGIN==='https://composer.loftwah.com'&&date.getUTCMinutes()%15===0) {
+  if(date.getUTCHours()===0&&date.getUTCMinutes()===0)context.waitUntil(purgeQuestions(runtime.DB).catch(()=>{console.error("Question retention unavailable");}));
   context.waitUntil(collectProjectChecks(runtime.DB,controller.scheduledTime).catch(()=>{
    console.error('Project endpoint checks could not be recorded');
   }));

@@ -1,4 +1,5 @@
 ---
+import FeaturedTexts from "../../components/FeaturedTexts.astro";
 import Base from '../../layouts/Base.astro';
 import CompositionWorkbench from '../../components/CompositionWorkbench';
 import {mountedApps} from '../../lib/composition';
@@ -36,6 +37,7 @@ import { ArrowRight, Image, PanelsTopLeft, GitBranch, ExternalLink } from '@luci
   </div>
  </section>
  <details class="composition-details"><summary>How the apps stay independent</summary><p>Here / there and Linkarooie each have their own code, settings and storage. App Composer brings selected versions together. Linkarooie requests the photos Here / there currently allows it to show.</p><p>You’re browsing Loftwah’s published apps. Contributions stay private until approved, and managing content requires authorised access.</p><a href="/release">View release and recovery checks</a></details>
+ <FeaturedTexts />
  <details class="composition-details"><summary>See a recorded activity example</summary><p>A separate hosted example shows how an “Open” action appears in an activity report. The report uses activity from that example; your actions in this browser demo are separate.</p><a href="/reports/r971f5140bbe0c84c8147a64b">View the example report</a> · <a href="/manage#analytics-proof">How the activity was checked</a></details>
  <section class="composition-next">
   <h2>Make your own version</h2>
