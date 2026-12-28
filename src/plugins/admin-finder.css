@@ -237,7 +237,17 @@ header.sticky .admin-finder {
     cursor: pointer;
     text-align: start;
   }
-  & .af-section span {
+  & .af-section > svg { flex: none; }
+  & .af-section-name { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+  & .af-section-name small {
+    display: block;
+    padding-block: .2rem .5rem;
+    color: var(--color-kumo-subtle, inherit);
+    font-size: .8rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+  & .af-section > span[aria-hidden] {
     margin-inline-start: auto;
     font: .75rem ui-monospace, monospace;
     color: var(--color-kumo-subtle, inherit);

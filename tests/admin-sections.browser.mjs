@@ -115,6 +115,21 @@ try {
       () => (document.querySelector("aside").dataset.state = "collapsed"),
     );
     assert.equal(await links.count(), 8);
+    await page.evaluate(() => {
+      const desktop = document.querySelector("aside");
+      const mobile = document.createElement("nav");
+      mobile.className = "emdash-sidebar";
+      mobile.dataset.mobile = "true";
+      mobile.innerHTML = desktop.innerHTML;
+      mobile
+        .querySelectorAll(".af-section")
+        .forEach((button) => button.remove());
+      desktop.replaceWith(mobile);
+    });
+    await other.waitFor();
+    assert.equal(await page.locator("nav.emdash-sidebar a:visible").count(), 3);
+    await other.click();
+    assert.equal(await page.locator("nav.emdash-sidebar a:visible").count(), 6);
     await page.close();
     console.log(
       width,
