@@ -330,7 +330,7 @@ try {
       source: observation.url,
       environment: environment.id,
       observedAt: observation.observedAt,
-      summary: `Local workerd request ${observation.requestId} at data revision ${observation.revision}. Log visible in ${observation.queryDelayMs} ms. Actual localhost ${observation.status}; response SHA256 ${observation.bodySha256}. ${observation.path === "data" ? "Scoped D1 read succeeded and caption is null." : observation.path === "control" ? "Unrelated Team B control matches its baseline." : "Recorded in the owned isolated lab."}`,
+      summary: `Local workerd request ${observation.requestId} ${observation.path === "health" ? "checked shallow health without reading data" : "read data revision " + observation.revision}. Log visible in ${observation.queryDelayMs} ms. HTTP ${observation.status}. Response SHA256 ${observation.bodySha256}. ${observation.path === "data" ? "Scoped D1 read succeeded and caption is null." : observation.path === "control" ? "Unrelated Team B control matches its baseline." : "Recorded in the owned isolated lab."}`,
     }),
   );
   const sitrep = incidentSitrep.parse({
@@ -692,6 +692,8 @@ try {
   });
   const finalSitrep = incidentSitrep.parse({
     ...sitrep,
+    impact:
+      "Team A’s local page returned HTTP 500 at revision 2. Restoring the caption at revision 3 brought the original page back in three checks. Team B’s page stayed unchanged.",
     lastSeen: controlAfter.observedAt,
     observations: [
       ...sitrep.observations,
@@ -715,7 +717,7 @@ try {
     ],
     unknowns: [
       "The nullable-caption source defect remains; only the prior local configuration was restored.",
-      "No autonomous investigation independence, execution adapter, production recovery or provider notification is established.",
+      "This drill used the local execution adapter. Independent agent diagnosis, production recovery and provider notification remain untested.",
     ],
     nextUpdate:
       "Before any code repair or provider exercise; this controlled local configuration drill is complete.",
@@ -737,7 +739,7 @@ try {
               op: "verify",
               target: fixture.origin + "/incident-lab-canary/page",
               detail:
-                "Record the three observed HTTP 200 results and unchanged control after explicit explicit guarded local configuration restoration; no additional action requested.",
+                "Record the three observed HTTP 200 results and unchanged control after guarded local configuration restoration; no additional action requested.",
             },
           ],
           incident: finalSitrep,
@@ -838,6 +840,15 @@ try {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await page.locator(".composer-proposals h1").scrollIntoViewIfNeeded();
       await capture("recovered-" + width + "-" + theme + ".png");
+      const report = page.locator(".incident-sitrep:visible").first();
+      const text = await report.innerText();
+      assert.ok(text.includes(finalSitrep.impact));
+      for (const sample of [failure, controlDuring, ...recovered])
+        assert.ok(text.includes(sample.requestId));
+      await report
+        .getByRole("heading", { name: "Observed", exact: true })
+        .evaluate((node) => node.scrollIntoView({ block: "start" }));
+      await capture("observed-" + width + "-" + theme + ".png");
       assert.equal(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
