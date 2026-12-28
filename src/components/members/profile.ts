@@ -41,6 +41,7 @@ export const profile = z.object({
   handle: z.string().nullable(),
   visibility: z.enum(["draft", "published", "hidden"]),
   publishedRevision: z.number().nullable(),
+  listed:z.boolean().optional(),
   publicURL: z.string().nullable(),
   hasUnpublishedChanges: z.boolean(),
   draft: z.object({

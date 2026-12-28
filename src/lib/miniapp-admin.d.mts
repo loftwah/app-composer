@@ -20,12 +20,12 @@ export interface NativeAppItem extends Record<string, unknown> {
 }
 export declare function manageMiniapps(ctx: MiniappContext, runtime: unknown, pins: Record<string, string>, referenceApps?: ReferenceApps): Promise<import("./miniapp-profile-settings.mjs").ProfileReview | {
     ok: true;
-    file: import("./miniapp-profile-settings-fields.mts").ProfileSettingsFile;
+    file: import("./miniapp-profile-settings-fields.mjs").ProfileSettingsFile;
 } | {
     ok: true;
     saved: true;
-    config: import("./miniapp-profile-settings-fields.mts").ProfileValues;
-    changedFields: import("./miniapp-profile-settings-fields.mts").ProfileSettingKey[];
+    config: import("./miniapp-profile-settings-fields.mjs").ProfileValues;
+    changedFields: import("./miniapp-profile-settings-fields.mjs").ProfileSettingKey[];
 } | {
     ok: boolean;
     supported: boolean;

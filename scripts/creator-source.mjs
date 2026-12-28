@@ -14,6 +14,7 @@ const sources = [
   "src/lib/app-configuration.mts",
   "src/lib/stack-activation.mts",
   "src/lib/miniapp-profile-settings-fields.mts",
+  "src/lib/miniapp-profile-identity.mts",
   "src/lib/miniapp-profile-settings.mts",
   "src/lib/miniapp-achievements.mts",
   "src/lib/miniapp-tag-fields.mts",

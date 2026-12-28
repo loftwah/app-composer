@@ -1,4 +1,6 @@
 // MIT. Checked native administration and domain source.
+import { profileConfiguration } from "./miniapp-profile-settings-fields.mjs";
+import { identityFieldsFrom } from "./miniapp-profile-identity.mjs";
 import {
   profileSettingsCommand,
   profileSettingsResult,
@@ -347,7 +349,8 @@ export async function manageMiniapps(
     typeof command.intro === "string" &&
     command.intro.length <= 240 &&
     typeof command.theme === "string" &&
-    ["daylight", "midnight"].includes(command.theme) &&
+    (["daylight", "midnight"].includes(command.theme) ||
+      (app === "showcase" && !reference && command.theme === "system")) &&
     typeof command.layout === "string" &&
     appSettings[app].fields
       .find((field) => field.key === "layout")
@@ -356,7 +359,29 @@ export async function manageMiniapps(
     path = "/api/config";
     body = {};
     try {
+      if (app === "showcase" && !reference) {
+        Object.assign(body, identityFieldsFrom(command));
+        if (command.expectedIdentity !== undefined) {
+          if (
+            typeof command.expectedIdentity !== "string" ||
+            !/^[a-f0-9]{64}$/.test(command.expectedIdentity)
+          )
+            throw Error("Review current profile first.");
+          body.expectedIdentity = command.expectedIdentity;
+        }
+        if (command.bluesky !== undefined)
+          body.bluesky = profileConfiguration(command).bluesky;
+      }
       for (const field of appSettings[app].fields) {
+        if (
+          field.key === "theme" &&
+          app === "showcase" &&
+          command.theme === "system" &&
+          !reference
+        ) {
+          body.theme = "system";
+          continue;
+        }
         if (Object.hasOwn(command, field.key))
           body[field.key] = validateAppSettingValue(
             field,
@@ -798,7 +823,16 @@ export async function manageMiniapps(
           : {}),
         ...achievements,
         ...tags,
-        config: result.config,
+        config:
+          app === "showcase" &&
+          !reference &&
+          record(result.coverage) &&
+          typeof result.coverage.identityRevision === "string"
+            ? {
+                ...result.config,
+                expectedIdentity: result.coverage.identityRevision,
+              }
+            : result.config,
         items:
           app === "guestbook"
             ? items

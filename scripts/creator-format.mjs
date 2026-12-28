@@ -13,6 +13,7 @@ const files = [
     "app-configuration",
     "stack-activation",
     "miniapp-profile-settings-fields",
+    "miniapp-profile-identity",
     "miniapp-profile-settings",
     "miniapp-achievements",
     "miniapp-tag-fields",

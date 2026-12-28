@@ -1,8 +1,11 @@
+import { IdentityTools } from "../profile-identity-tools";
+import { identityFields } from "../../lib/miniapp-profile-identity.mjs";
 import { useState, type SubmitEvent } from "react";
 import { globalAppSettings as appSettings } from "../../lib/app-settings.mjs";
 import type { AppID, Snapshot } from "./types";
 export function Settings({
   app,
+  extended = false,
   config,
   saved,
   change,
@@ -10,6 +13,7 @@ export function Settings({
   busy,
 }: {
   app: AppID;
+  extended?: boolean;
   saved: Snapshot["config"];
   config: Snapshot["config"];
   change: (value: Snapshot["config"]) => void;
@@ -26,6 +30,13 @@ export function Settings({
   const submit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
+    if (extended)
+      for (const key of [
+        ...Object.keys(identityFields),
+        "bluesky",
+        "expectedIdentity",
+      ])
+        if (typeof config[key] === "string") values[key] = config[key];
     setStatus("Saving settings…");
     if (await save(values, setStatus)) setStatus("App settings saved.");
   };
@@ -110,6 +121,7 @@ export function Settings({
           >
             <option value="daylight">Daylight</option>
             <option value="midnight">Midnight</option>
+            {extended && <option value="system">Use device setting</option>}
           </select>
         </label>
         <label>
@@ -161,8 +173,8 @@ export function Settings({
         <details className="ca-disclosure">
           <summary>Profile &amp; social links</summary>
           <p className="ca-muted">
-            The title is your profile name and the introduction is its bio.
-            Empty links stay out of the public page.
+            Visitors see your introduction first. Empty links stay out of the
+            public page.
           </p>
           {appSettings.showcase.fields
             .filter(
@@ -188,6 +200,22 @@ export function Settings({
               </label>
             ))}
         </details>
+      )}
+      {extended && (
+        <>
+          <label>
+            Bluesky
+            <input
+              name="bluesky"
+              type="url"
+              maxLength={2048}
+              disabled={busy}
+              value={config.bluesky ?? ""}
+              onChange={(e) => change({ ...config, bluesky: e.target.value })}
+            />
+          </label>
+          <IdentityTools busy={busy} config={config} change={change} />
+        </>
       )}
       <button disabled={busy} type="submit">
         Save app settings

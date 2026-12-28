@@ -263,3 +263,14 @@ test("restore requires the reviewed operator app, native owner and confirmed res
  receipt={ok:true,restored:true};
  assert.equal((await manageMiniapps(context(apply),target,pins)).restored,true);
 });
+
+test("Linkarooie identity reaches only the selected operator service after field validation",async()=>{
+ const f=runtime();
+ const settings={app:"showcase",site:"operator",action:"settings",title:"River",intro:"On foot",theme:"system",layout:"profile",bio:"Walking the coast.",instagram:"https://instagram.com/example",socialOrder:"instagram,mastodon",accent:"lagoon",shareDescription:"A field journal"};
+ for (const invalid of [{instagram:"https://other.test/river"},{socialOrder:"instagram,instagram"},{accent:"invalid"},{site:"creator-hub"},{app:"guestbook"}])assert.equal((await invoke({...settings,...invalid},f)).ok,false);
+ assert.equal(f.calls.reference.length,0);assert.equal(f.calls.operator.length,0);
+ await invoke(settings,f);
+ assert.equal(f.calls.operator.length,2);
+ const sent=await f.calls.operator[1].json();
+ for(const k of ["theme","bio","instagram","socialOrder","accent","shareDescription"])assert.equal(sent[k],settings[k]);
+});
