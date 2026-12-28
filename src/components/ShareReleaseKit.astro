@@ -1,0 +1,47 @@
+---
+import type { ReleaseKit } from "../lib/share-release-kit.ts";
+interface Props {kit:ReleaseKit;expanded:boolean}
+const {kit,expanded}=Astro.props;
+const spin=kit.project==="spin";
+const pictures=kit.entries.filter(e=>e.url.endsWith(".jpg"));
+const local=(url:string)=>url.replace(/^https:\/\/composer\.loftwah\.com\//,"/");
+---
+<details id="release" open={expanded}>
+  <summary>{spin?"Poster and demo":"Films and cover"} · {kit.title}</summary>
+  <div class="offer">
+    <div><p>{spin?"Includes the artwork, post text, alt text and demo captions. The film and its poster are links.":"Includes a reading guide and file list. The films and cover are links."}</p>
+      <p>{kit.terms}</p></div>
+    <div class="actions"><a class="button" href={kit.download} download>{spin?"Download poster kit":"Download film guide"}</a><a href={kit.manifest}>File list (JSON)</a></div>
+  </div>
+  <div class="kit">
+    <div class="pictures">
+      {pictures.map(e=><a href={local(e.url)}><img src={local(e.url)} width={e.width} height={e.height} alt={kit.alt||"A rider on a turquoise wave beneath the words Wrong Way Right"} loading="lazy"/><span>{e.label} · {e.width} × {e.height}</span></a>)}
+    </div>
+    <div class="sheet">
+      <p>{kit.reason}</p>
+      <ul>{kit.entries.filter(e=>!pictures.includes(e)).map(e=><li><a href={local(e.url)}>{e.label}</a>{e.width&&" · "+e.width+" × "+e.height}{e.seconds&&" · "+e.seconds+" s"}</li>)}</ul>
+      <p class="links"><a href={local(kit.source)}>{spin?"Artwork and credit":"Read the article"}</a><a href={kit.destination}>{spin?"Open this wheel":"Play the game"}</a>{spin&&<><a href={local(kit.player)}>Watch with captions</a></>}</p>
+      {kit.caption&&<p class="caption">{kit.caption}</p>}
+      <p>{kit.credit}</p>
+    </div>
+  </div>
+</details>
+<style>
+  details{margin-block:16px;border-block:1px solid var(--color-border);scroll-margin-top:5rem;overflow-wrap:anywhere}
+  summary{padding:14px 0;font-weight:650;cursor:pointer}
+  .kit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:6px 0 22px;align-items:start}
+  .sheet{display:grid;gap:14px;font-size:1rem}
+  p,ul{margin:0;line-height:1.5}li+li{margin-top:6px}
+  a:not(.button){text-decoration:underline;text-underline-offset:.2em}
+  .pictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .pictures a:only-child{grid-column:1/-1}
+  img{width:100%;height:auto;border-radius:8px}
+  span{display:block;font-size:.89rem;margin-top:6px}
+  .offer{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:16px}
+  .offer>div:first-child{flex:1 1 410px;font-size:.95rem}
+  .links a,li a,.actions a{display:inline-flex;align-items:center;min-height:44px}
+  .links{display:flex;flex-wrap:wrap;gap:0 18px}
+  .actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+  .caption{border-left:3px solid currentColor;padding-left:12px}
+  @media(max-width:760px){.kit{grid-template-columns:1fr;gap:16px}.pictures{gap:12px}}
+</style>

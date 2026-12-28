@@ -139,6 +139,7 @@
   "assets": {
     "binding": "ASSETS",
     "run_worker_first": [
+      "/campaign/spin/arcade/spin-arcade.zip",
       "/creator-hub/workshop-film-20261117.mp4",
       "/creator-hub/workshop-portrait-20261117.mp4",
       "/campaign/spin/wheel-demo-20261127e.mp4",

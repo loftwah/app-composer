@@ -7,6 +7,8 @@ import {usageSummary} from './lib/usage';
 import {collectResourceAction,resourceActionSummary,purgeResourceActions} from './lib/resource-actions';
 import {portfolioWindow,portfolioSummary} from '../lib/usage/portfolio.mjs';
 import build from './lib/build.json';
+import {archivePath,archiveResponse} from "./lib/spin-archive.mjs";
+import spinRecords from "./lib/spin-share-20261127.json" with {type:"json"};
 import {publicFilmAsset} from './lib/public-film-assets';
 import {purgeExpiredSpins} from './lib/spin-session.ts';
 import {purgePrivateOutcomes} from './lib/private-outcome-events';
@@ -49,6 +51,7 @@ const guardedFetch=async(request:Request,runtime:Runtime,context:ExecutionContex
  const rejection=await protectAdministration(request as unknown as Request,runtime as AccessRuntime);
  if(rejection)return rejection;
  const canonicalRedirect=publicPageRedirect(request);if(canonicalRedirect)return canonicalRedirect;
+ if(new URL(request.url).pathname===archivePath)return archiveResponse(request,runtime.ASSETS,spinRecords);
  const film=await publicFilmAsset(request,runtime.ASSETS,undefined,context);if(film)return film;
  const navigation=builderNavigationRedirect(request);if(navigation)return navigation;
  const path=new URL(request.url).pathname;

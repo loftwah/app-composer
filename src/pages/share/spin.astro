@@ -11,7 +11,10 @@ const feedback = Astro.url.searchParams.get('feedback') === '1';
 const subject = lookupPack(Astro.url.searchParams.get('preset'));
 const context = [subject?.label ?? 'Spin',Astro.url.searchParams.get('display')==='slots'?'Slots':'Wheel'].join(' · ');
 const redirect = '/share/spin?'+new URLSearchParams({feedback:'1',...(subject?{preset:subject.id}:{}),...(Astro.url.searchParams.get('display')==='slots'?{display:'slots'}:{})})+'#spin-feedback';
-import gallery from '../../lib/spin-share-20261127.json';
+import {currentPosters as gallery,archiveAvailable} from "../../lib/spin-archive-links.ts";
+Astro.response.headers.set("Cache-Control","private, no-store");
+const feature=gallery.some(a=>a.id==="composer-spin-arcade-fast-food");
+const wide=gallery.some(a=>a.id==="composer-spin-arcade-wide");
 const cards = gallery.filter(card => /^composer-spin-(arcade|rotation|atlas)-/.test(card.id));
 const posterId = (url:string) => new URL(url).searchParams.get('preset') || 'slots';
 const campaign = '/campaign/spin/';
@@ -25,7 +28,7 @@ const demo = spinOrigin + '/?example=any-choice-demo';
 ---
 
 <Base ownerFeedback={!feedback} title={spinDiscovery.name} description="Play Spin or download the artwork to share it."
-  shareImage={spinArtwork} shareAlt={spinArtworkAlt} shareType="image/jpeg" shareWidth={1200} shareHeight={630}>
+  shareImage={feature?spinArtwork:undefined} shareAlt={feature?spinArtworkAlt:undefined} shareType="image/jpeg" shareWidth={1200} shareHeight={630}>
   <article class="spin-feature">
     <a class="back" href="/share"><ArrowLeft size={16} aria-hidden="true" /> Share</a>
     {feedback && <section id="spin-feedback">
@@ -35,7 +38,7 @@ const demo = spinOrigin + '/?example=any-choice-demo';
         : <p><a href={'/_emdash/admin/login?'+new URLSearchParams({redirect})}>Owner sign-in</a> · <a href={'https://github.com/loftwah/app-composer/issues/new?'+new URLSearchParams({title:context})}>Suggest a change on GitHub</a></p>}
     </section>}
     <header class="opening">
-      <img src={spinArtwork} alt={spinArtworkAlt} width="1200" height="630" fetchpriority="high" />
+      {feature&&<img src={spinArtwork} alt={spinArtworkAlt} width="1200" height="630" fetchpriority="high" />}
       <div>
         <h1>Spin<span>.</span></h1>
         <p>Spin the wheel or pull the lever. Switch between rounds and keep the score.</p>
@@ -56,10 +59,10 @@ const demo = spinOrigin + '/?example=any-choice-demo';
           <h2 id="spin-social-heading">Share Spin</h2>
           <p>Pick a format, grab the caption and post it wherever you like.</p>
         </div>
-        <a class="button secondary" href={campaign + 'arcade/spin-arcade.zip'} download>Download post package <ArrowDownToLine size={18} aria-hidden="true" /></a>
+        {await archiveAvailable()&&<a class="button secondary" href={campaign + 'arcade/spin-arcade.zip'} download>Download post package <ArrowDownToLine size={18} aria-hidden="true" /></a>}
       </div>
       <div class="social-formats">
-        {formats.map(({file, label, width, height}) => (
+        {wide&&formats.map(({file, label, width, height}) => (
           <a class="social-format" href={campaign + `arcade/${file}.jpg`} download>
             <div class="format-image">
               <img src={campaign + `arcade/${file}-thumb.webp`} width={width} height={height}
@@ -69,7 +72,7 @@ const demo = spinOrigin + '/?example=any-choice-demo';
           </a>
         ))}
       </div>
-      <div class="promotion">
+      {feature&&<div class="promotion">
         <div>
           <h3>Post text</h3>
           <p data-spin-caption>{caption}</p>
@@ -81,7 +84,8 @@ const demo = spinOrigin + '/?example=any-choice-demo';
           <p class="copy-status" data-spin-copy-status role="status"></p>
           <a href="/share/artwork/composer-spin-arcade-fast-food">Open the artwork in Share <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
-      </div>
+      </div>}
+      {wide&&<a href="/share/library?source=published&project=spin&release=spin-arcade-wide#release">Get all four poster formats and demo captions</a>}
     </section>
 
     <section class="launch-kit" id="local-wheels">
