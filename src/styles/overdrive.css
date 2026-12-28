@@ -187,3 +187,9 @@ html[data-composer-public] body.home-shell .composer-home {
     & .campaign-links,.home-starter {backdrop-filter:var(--glass-blur);}
   }
 }
+html[data-composer-public] body.home-shell .composer-home .home-starter {
+  & .home-starter-status:not(:empty), & label[for="starter-prompt"] {
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+}

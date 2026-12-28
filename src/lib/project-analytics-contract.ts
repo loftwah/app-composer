@@ -34,3 +34,30 @@ export const probeStateLabels = {
   timeout: "Timed out",
   network: "Connection failed",
 } as const;
+
+// A producer may label a total exact even when its daily breakdown is
+// incomplete. Match the additive check used by comparePortfolioMetric.
+export function dailyCoverage(metric: {
+  quality: "exact" | "partial" | "bounded" | "sampled" | "unavailable";
+  value: number | null;
+  daily: (number | null)[];
+  partial: number[];
+  capped: number[];
+}) {
+  if (metric.quality === "unavailable" || metric.value === null)
+    return "unavailable";
+  if (metric.quality === "bounded") return "bounded";
+  if (metric.quality === "sampled") return "sampled";
+  if (metric.capped.length) return "capped";
+  if (
+    metric.quality === "partial" ||
+    metric.partial.length ||
+    metric.daily.includes(null)
+  )
+    return "partial";
+  const total = metric.daily.reduce<number>(
+    (sum, value) => sum + (value ?? 0),
+    0,
+  );
+  return total === metric.value ? "exact" : "mismatch";
+}

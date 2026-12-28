@@ -448,3 +448,70 @@ test("Mini-app usage keeps app identity, committed actions and historical gaps",
     ),
   );
 });
+
+test("coverage cannot upgrade a partial, capped or unreconciled breakdown to exact", async () => {
+  const { dailyCoverage } = await import("../src/lib/project-analytics-contract.ts");
+  const reading = { value: 0, daily: Array(7).fill(0), quality: "exact", partial: [], capped: [] };
+  assert.equal(dailyCoverage(reading), "exact");
+  assert.equal(dailyCoverage({ ...reading, value: 1 }), "mismatch");
+  assert.equal(dailyCoverage({ ...reading, daily: [null, ...reading.daily.slice(1)] }), "partial");
+  assert.equal(dailyCoverage({ ...reading, partial: [0] }), "partial");
+  assert.equal(dailyCoverage({ ...reading, capped: [2] }), "capped");
+  assert.equal(dailyCoverage({ ...reading, quality: "bounded" }), "bounded");
+});
+
+test("owner and scoped agent see the same days and separate current failure, missing history and usage limits", async (t) => {
+  const reads = [];
+  t.mock.method(globalThis, "fetch", async (target) => {
+    const url = new URL(target);
+    reads.push(url);
+    if (url.origin !== "https://fm.loftwah.com") return new Response(null, { status: 503 });
+    return Response.json({
+      schema: "woodhouse.portfolio-analytics/1", project: "loftwahfm", timezone: "UTC",
+      period: { ...week, days: 7, complete: true }, coverage: { limitations: [] },
+      source: { revision: "aabbccdd" }, metrics: [{
+        key: "listening_starts", label: "Listening starts", definition: "Starts", unit: "count",
+        quality: "bounded", value: 4,
+        daily: [{ date: week.from, value: 0 }, { date: week.to, value: 4, capped: true }],
+      }],
+    });
+  });
+  const db = {
+    prepare(sql) {
+      return { bind: (...args) => ({
+        args,
+        first: async () => sql.includes("_emdash_api_tokens") ? {
+          id: "grant", name: "Fixture", expiresAt: new Date(Date.now() + 60000).toISOString(),
+          scopes: JSON.stringify([analyticsMcpScope]),
+        } : null,
+        all: async () => ({ results: [] }),
+      }) };
+    },
+    batch: async statements => statements.map(({ args: [project] }) => ({ results: project === "loftwahfm"
+      ? [{ state: "timeout", slot: now, observedAt: now, elapsedMs: 5000 }] : [] })),
+  };
+  const plugin = projectAnalyticsPlugin("fixture", { DB: db });
+  const call = (route, agent) => plugin.routes[route].handler({
+    input: week, user: { role: 50, id: "owner" },
+    request: new Request("https://composer.loftwah.com/_emdash/api/mcp", {
+      headers: agent ? { Authorization: "Bearer ec_pat_fictional_analytics_fixture" } : {},
+    }),
+  });
+  t.mock.method(Date, "now", () => now);
+  const native = await call("overview", false);
+  const mcp = await call("agentOverview", true);
+  assert.deepEqual(native, mcp);
+  await assert.rejects(call("overview", true), { status: 403 });
+  await assert.rejects(call("agentOverview", false), { status: 403 });
+  assert.deepEqual(native.findings.latestFailed, ["loftwahfm"]);
+  assert.equal(native.findings.missingOrOverdue.length, projectMonitors.length - 1);
+  assert.ok(!native.findings.missingOrOverdue.includes("loftwahfm"));
+  assert.ok(native.findings.usageLimits.includes("loftwahfm"));
+  const row = JSON.parse(JSON.stringify(native)).projects.find(({ id }) => id === "loftwahfm");
+  assert.equal(row.producerRevision, "aabbccdd");
+  assert.deepEqual(row.metrics[0].daily, [0, null, null, null, null, null, 4]);
+  assert.deepEqual(row.metrics[0].capped, [6]);
+  assert.match(row.metrics[0].link, /project=loftwahfm&from=2026-11-27&to=2026-12-03&metric=listening_starts/);
+  assert.equal(reads.filter(url => url.origin === "https://fm.loftwah.com").length, 2);
+  assert.ok(reads.every(url => url.searchParams.get("from") === week.from));
+});

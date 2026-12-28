@@ -4,17 +4,19 @@ import { withFinder } from "./admin-finder";
 import {
   useEffect,
   useState,
+  type MouseEvent,
   type PointerEvent,
   type SubmitEvent,
 } from "react";
 import { Button } from "@cloudflare/kumo";
 import type { PluginAdminExports } from "emdash";
-import { useLocation } from "@tanstack/react-router";
+import { useLocation, useRouter } from "@tanstack/react-router";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
   analyticsMcpScope,
   analyticsPath,
   analyticsPluginId,
+  dailyCoverage,
   probeStateLabels,
   workspaceOutcomesPath,
 } from "../lib/project-analytics-contract";
@@ -61,6 +63,8 @@ const checkLabels = {
 } as const;
 const qualityLabels = {
   exact: "Exact",
+  capped: "Capped days",
+  mismatch: "Daily values differ from total",
   partial: "Partial",
   bounded: "Lower bound",
   sampled: "Sampled",
@@ -92,73 +96,271 @@ function CheckStatus({ value }: { value: Check | null }) {
   );
 }
 
-function Overview({ report }: { report: AnalyticsOverview }) {
-  const [filter, setFilter] = useState("all");
-  const [search, setSearch] = useState("");
-  const atRisk = (row: AnalyticsOverview["projects"][number]) =>
-    row.checks &&
-    ["failing", "failed-once", "stale", "unavailable"].includes(
-      row.checks.state,
-    );
-  const usageGap = (row: AnalyticsOverview["projects"][number]) =>
-    row.usage !== "reported" ||
-    row.missingMeasures.length > 0 ||
-    row.metrics.some(
-      (metric) =>
-        metric.readDays !== report.period.days || metric.quality !== "exact",
-    );
-  const recording = report.projects.filter(
-    ({ usage }) => usage === "reported",
-  ).length;
-  const monitored = report.projects.filter(
-    ({ checks }) => checks !== null,
-  ).length;
-  const attention = report.projects.filter(atRisk).length;
-  const shown = report.projects.filter((row) => {
+type Row = AnalyticsOverview["projects"][number];
+type Metric = Row["metrics"][number];
+type View = {
+  filter: "all" | "issues" | "pending" | "gaps";
+  search: string;
+  focus: string;
+  series: string;
+};
+type Investigation = { view: View; change: (update: Partial<View>) => void };
+
+function Strip({ metric }: { metric: Metric }) {
+  const high = Math.max(1, ...metric.daily.map((value) => value ?? 0));
+  return (
+    <svg
+      className="pa-strip"
+      aria-hidden="true"
+      viewBox={`0 0 ${metric.daily.length * 12} 58`}
+      preserveAspectRatio="none"
+    >
+      {metric.daily.map((value, index) => {
+        const x = index * 12 + 2;
+        if (value === null)
+          return (
+            <path
+              key={index}
+              d={`M${x} 47l8 8m-8 0l8 -8`}
+              stroke="currentColor"
+              fill="none"
+              vectorEffect="non-scaling-stroke"
+              strokeWidth="1.5"
+            />
+          );
+        const height = value === 0 ? 1 : Math.max(2, (value / high) * 54);
+        const limited =
+          metric.capped.includes(index) || metric.partial.includes(index);
+        return (
+          <rect
+            key={index}
+            x={x}
+            y={56 - height}
+            width="8"
+            height={height}
+            fill={limited ? "var(--pa-prior)" : "currentColor"}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+function featuredSeries(report: AnalyticsOverview, series: string) {
+  const options = report.projects.flatMap((row) =>
+    row.metrics
+      .filter((m) => m.value !== null)
+      .map((metric) => ({ row, metric, id: row.id + "/" + metric.key })),
+  );
+  // Preserve catalogue order. Different units and project sizes cannot be ranked together.
+  const selected =
+    options.find((item) => item.id === series) ??
+    options.find(
+      ({ metric: m }) =>
+        dailyCoverage(m) === "exact" && new Set(m.daily).size > 1,
+    ) ??
+    options[0];
+  return { options, selected };
+}
+
+function Highlight({
+  report,
+  view,
+  change,
+}: { report: AnalyticsOverview } & Investigation) {
+  const { options, selected } = featuredSeries(report, view.series);
+  if (!selected)
     return (
+      <div className="pa-lead">
+        <h2>No recorded usage</h2>
+        <p>Open a project to check its source and reporting limits.</p>
+      </div>
+    );
+  const { row, metric } = selected;
+  const last = metric.daily.length - 1;
+  const complete = dailyCoverage(metric) === "exact";
+  const peak = complete
+    ? metric.daily.indexOf(Math.max(...metric.daily.map((value) => value ?? 0)))
+    : -1;
+  const highlightDay =
+    peak >= 0 && new Set(metric.daily).size > 1 ? peak : last;
+  const date = new Date(Date.parse(report.period.from) + highlightDay * dayMs)
+    .toISOString()
+    .slice(0, 10);
+  return (
+    <div className="pa-lead">
+      {view.series && view.series !== selected.id && (
+        <span role="status">
+          That measure is unavailable. Showing {row.name} · {metric.label}.
+        </span>
+      )}
+      <select
+        aria-label="Featured project and measure"
+        value={selected.id}
+        onChange={(event) => change({ series: event.target.value })}
+      >
+        {options.map(({ row, metric, id }) => (
+          <option key={id} value={id}>
+            {row.name} · {metric.label}
+          </option>
+        ))}
+      </select>
+      <a href={metric.link + "&day=" + date} data-pa-return="lead">
+        <div>
+          <strong>
+            {metric.quality === "bounded" ? "≥ " : ""}
+            {valueText(metric.value, metric.unit)}
+          </strong>
+          <span>{metric.label}</span>
+        </div>
+        <Strip metric={metric} />
+        {!complete && (
+          <span className="pa-strip-key">
+            {[
+              metric.daily.includes(null) && "× Missing day",
+              (metric.capped.length || metric.partial.length) > 0 &&
+                "Blue bars show limited readings",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        )}
+        <span className="pa-finding">
+          {peak >= 0
+            ? new Set(metric.daily).size === 1
+              ? `${valueText(metric.daily[peak], metric.unit)} every day`
+              : `Peak of ${valueText(metric.daily[peak], metric.unit)} on ${fullDate.format(new Date(date))}`
+            : `${metric.readDays}/${report.period.days} days · ${qualityLabels[dailyCoverage(metric)]}`}
+          {" · "}
+          <u>Inspect days</u>
+        </span>
+      </a>
+    </div>
+  );
+}
+
+function Overview({
+  report,
+  view,
+  change,
+}: { report: AnalyticsOverview } & Investigation) {
+  const { search, filter } = view;
+  const { latestFailed, missingOrOverdue, usageLimits } = report.findings;
+  const ids = {
+    all: report.projects.map((row) => row.id),
+    issues: latestFailed,
+    pending: missingOrOverdue,
+    gaps: usageLimits,
+  };
+  const monitored = report.projects.filter((row) => row.checks).length;
+  const shown = report.projects.filter(
+    (row) =>
+      ids[filter].includes(row.id) &&
       `${row.name} ${row.category}`
         .toLowerCase()
-        .includes(search.trim().toLowerCase()) &&
-      (filter === "all" ||
-        (filter === "attention" && atRisk(row)) ||
-        (filter === "gaps" && usageGap(row)))
+        .includes(search.trim().toLowerCase()),
+  );
+  const current = monitored - latestFailed.length - missingOrOverdue.length;
+  const latestSample = Math.max(
+    0,
+    ...report.projects.map((row) => row.checks?.latest?.observedAt ?? 0),
+  );
+  const allWaiting =
+    monitored > 0 &&
+    report.projects.every(
+      (row) => !row.checks || row.checks.state === "waiting",
     );
-  });
+  const recording = report.projects.filter(
+    (row) => row.usage === "reported",
+  ).length;
+
+  useEffect(() => {
+    if (!view.focus) return;
+    const target = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".project-analytics [data-pa-return]",
+      ),
+    ).find((element) => element.dataset.paReturn === view.focus);
+    const focus = target ?? document.getElementById("pa-search");
+    focus?.focus({ preventScroll: true });
+    focus?.scrollIntoView({ block: "center" });
+    change({ focus: "" });
+  }, [view.focus, change]);
+
+  function narrow(next: View["filter"]) {
+    change({ filter: next, search: "" });
+    document.getElementById("pa-projects")?.focus({ preventScroll: true });
+    document.getElementById("pa-projects")?.scrollIntoView({ block: "start" });
+  }
+
   return (
     <>
-      <dl className="pa-overview-totals" aria-label="Portfolio summary">
-        <div>
-          <dt>Projects reporting usage</dt>
-          <dd>
-            {recording} <small>of {report.projects.length}</small>
-          </dd>
+      <section className="pa-pulse" aria-label="Portfolio findings">
+        <Highlight report={report} view={view} change={change} />
+        <div className="pa-findings">
+          <button
+            type="button"
+            onClick={() =>
+              narrow(
+                latestFailed.length
+                  ? "issues"
+                  : missingOrOverdue.length
+                    ? "pending"
+                    : "all",
+              )
+            }
+          >
+            <span>Endpoint checks now</span>
+            <strong>
+              {latestFailed.length
+                ? `${latestFailed.length} failed`
+                : allWaiting
+                  ? "Awaiting first checks"
+                  : missingOrOverdue.length
+                    ? `${missingOrOverdue.length} missing or overdue`
+                    : monitored
+                      ? `${current} responding`
+                      : "No checks configured"}
+            </strong>
+            <span>
+              {latestFailed.length && missingOrOverdue.length
+                ? `${missingOrOverdue.length} missing or overdue`
+                : latestSample && current === monitored
+                  ? `Last check ${shortTime.format(latestSample)} UTC`
+                  : `${monitored} scheduled`}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => narrow(usageLimits.length ? "gaps" : "all")}
+          >
+            <span>Usage coverage</span>
+            <strong>
+              {usageLimits.length
+                ? `${usageLimits.length} with limits`
+                : "Full coverage"}
+            </strong>
+            <span>
+              {recording} of {report.projects.length} reporting
+            </span>
+          </button>
         </div>
-        <div>
-          <dt>Scheduled endpoint checks</dt>
-          <dd>
-            {monitored} <small>projects</small>
-          </dd>
-        </div>
-        <div>
-          <dt>Checks to investigate</dt>
-          <dd>
-            {attention} <small>projects</small>
-          </dd>
-        </div>
-      </dl>
-      <details className="pa-panel"><summary>Cloudflare costs and shared allowances</summary><CloudflareRecipe privateView /></details>
+      </section>
       <section aria-labelledby="pa-projects">
         <div className="pa-section-head">
-          <h2 id="pa-projects">Projects</h2>
+          <h2 id="pa-projects" tabIndex={-1}>
+            Projects
+          </h2>
           <div className="pa-list-controls">
-            <label>
-              Find a project
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </label>
+            <input
+              id="pa-search"
+              type="search"
+              placeholder="Find a project"
+              aria-label="Find a project"
+              maxLength={80}
+              value={search}
+              onChange={(event) => change({ search: event.target.value })}
+            />
           </div>
         </div>
         <div
@@ -166,22 +368,21 @@ function Overview({ report }: { report: AnalyticsOverview }) {
           role="group"
           aria-label="Filter projects"
         >
-          {[
-            { id: "all", label: "All projects", count: report.projects.length },
-            { id: "attention", label: "Check issues", count: attention },
-            {
-              id: "gaps",
-              label: "Usage limits",
-              count: report.projects.filter(usageGap).length,
-            },
-          ].map(({ id, label, count }) => (
+          {(
+            [
+              ["all", "All projects"],
+              ["issues", "Failed checks"],
+              ["pending", "Missing or overdue"],
+              ["gaps", "Usage limits"],
+            ] as const
+          ).map(([id, label]) => (
             <button
               key={id}
               type="button"
               aria-pressed={filter === id}
-              onClick={() => setFilter(id)}
+              onClick={() => change({ filter: id })}
             >
-              {label} <span>{count}</span>
+              {label} <span>{ids[id].length}</span>
             </button>
           ))}
         </div>
@@ -190,7 +391,7 @@ function Overview({ report }: { report: AnalyticsOverview }) {
             {shown.map((row) => (
               <li key={row.id}>
                 <div className="pa-project-name">
-                  <a href={row.links.admin}>
+                  <a href={row.links.admin} data-pa-return={row.id}>
                     {row.name}
                     <span className="pa-project-arrow" aria-hidden="true">
                       <TransportIcon kind="next" />
@@ -206,15 +407,20 @@ function Overview({ report }: { report: AnalyticsOverview }) {
                         .slice(0, 3)
                         .map((metric) => (
                           <li key={metric.key}>
-                            <b>
-                              {metric.quality === "bounded" ? "≥ " : ""}
-                              {valueText(metric.value, metric.unit)}
-                            </b>{" "}
-                            {metric.label}
-                            {metric.quality !== "exact" && (
+                            <a
+                              href={metric.link}
+                              data-pa-return={row.id + "-" + metric.key}
+                            >
+                              <b>
+                                {metric.quality === "bounded" ? "≥ " : ""}
+                                {valueText(metric.value, metric.unit)}
+                              </b>{" "}
+                              {metric.label}
+                            </a>
+                            {dailyCoverage(metric) !== "exact" && (
                               <span className="pa-metric-quality">
                                 {" "}
-                                · {qualityLabels[metric.quality]}
+                                · {qualityLabels[dailyCoverage(metric)]}
                               </span>
                             )}
                           </li>
@@ -227,16 +433,38 @@ function Overview({ report }: { report: AnalyticsOverview }) {
                 <div className="pa-project-check">
                   <CheckStatus value={row.checks} />
                   {row.checks && (
-                    <span className="pa-muted">{row.checks.label}</span>
+                    <a
+                      className="pa-muted"
+                      data-pa-return={row.id + "-check"}
+                      href={row.links.admin + "#pa-checks"}
+                    >
+                      {row.checks.label}
+                    </a>
                   )}
                 </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p role="status">No projects match these filters.</p>
+          <p role="status">
+            {search
+              ? "No projects match these filters."
+              : filter === "issues"
+                ? "No current failed checks."
+                : "No projects in this group."}{" "}
+            <button
+              type="button"
+              onClick={() => change({ search: "", filter: "all" })}
+            >
+              Show all projects
+            </button>
+          </p>
         )}
       </section>
+      <details className="pa-panel">
+        <summary>Cloudflare costs and shared allowances</summary>
+        <CloudflareRecipe privateView />
+      </details>
     </>
   );
 }
@@ -272,10 +500,12 @@ function Trend({
   report,
   initialDay,
   initialMetric,
+  onReading,
 }: {
   report: ProjectAnalytics;
   initialDay: string | null;
   initialMetric: string | null;
+  onReading: (value: { metric: string; day: string }) => void;
 }) {
   const [key, setKey] = useState(initialMetric);
   const last = report.period.days - 1;
@@ -298,6 +528,18 @@ function Trend({
   const checksOnDay = report.monitoring.history?.days[day];
   const activeDay = metric?.days[day];
   const priorDay = metric?.comparison?.days[day];
+  const coverage =
+    metric &&
+    dailyCoverage({
+      ...metric,
+      daily: metric.days.map((point) => point.value),
+      partial: metric.days.flatMap((point, i) => (point.partial ? [i] : [])),
+      capped: metric.days.flatMap((point, i) => (point.capped ? [i] : [])),
+    });
+  useEffect(() => {
+    if (metric && activeDay)
+      onReading({ metric: metric.key, day: activeDay.date });
+  }, [metric, activeDay, onReading]);
   const height = 142;
   const width = metric ? Math.max(metric.days.length * 22, 176) : 176;
   const step = metric ? width / metric.days.length : width;
@@ -349,7 +591,9 @@ function Trend({
   return (
     <section className="pa-panel" aria-labelledby="pa-usage">
       <div className="pa-section-head">
-        <h2 id="pa-usage">Recorded usage</h2>
+        <h2 id="pa-usage" tabIndex={-1}>
+          Recorded usage
+        </h2>
         {metric && (
           <label>
             Measure
@@ -366,6 +610,13 @@ function Trend({
           </label>
         )}
       </div>
+      {initialMetric &&
+        !report.usage.metrics.some((m) => m.key === initialMetric) && (
+          <p className="pa-error" role="status">
+            The requested measure is unavailable for this period.
+            {metric ? " Showing " + metric.label + " instead." : ""}
+          </p>
+        )}
       {metric && activeDay ? (
         <>
           <div className="pa-reading">
@@ -377,7 +628,7 @@ function Trend({
                 {valueText(metric.value, metric.unit)}
               </strong>
               <span>
-                {metric.label} · {qualityLabels[metric.quality]} ·{" "}
+                {metric.label} · {qualityLabels[coverage ?? "unavailable"]} ·{" "}
                 {metric.readDays}/{report.period.days} days recorded
               </span>
             </div>
@@ -397,8 +648,8 @@ function Trend({
                 </>
               ) : (
                 <span>
-                  Previous-period comparison needs matching definitions and
-                  complete, exact data in both windows.
+                  Comparison needs matching measures and two exact, complete
+                  periods.
                 </span>
               )}
             </div>
@@ -743,7 +994,9 @@ function Checks({ report }: { report: ProjectAnalytics }) {
   return (
     <section className="pa-panel" aria-labelledby="pa-checks">
       <div className="pa-section-head">
-        <h2 id="pa-checks">Endpoint checks</h2>
+        <h2 id="pa-checks" tabIndex={-1}>
+          Endpoint checks now
+        </h2>
         <CheckStatus value={checks} />
       </div>
       {checks && (
@@ -872,18 +1125,80 @@ function Checks({ report }: { report: ProjectAnalytics }) {
 
 function AnalyticsPage() {
   const search = useLocation({ select: (location) => location.searchStr });
-  return <AnalyticsReport key={search} search={search} />;
+  // The in-memory view survives navigation between these reports. Never put
+  // a private search in a URL, storage, analytics request or downloaded file.
+  const [view, setView] = useState<View>(() => {
+    const params = new URLSearchParams(search);
+    const filter = params.get("group");
+    const series = params.get("feature") ?? "";
+    return {
+      filter:
+        filter === "issues" || filter === "pending" || filter === "gaps"
+          ? filter
+          : "all",
+      series: /^[a-z0-9-]{1,48}\/[a-z0-9_-]{1,100}$/.test(series) ? series : "",
+      search: "",
+      focus: "",
+    };
+  });
+  return (
+    <AnalyticsReport
+      key={search}
+      search={search}
+      view={view}
+      change={(patch) => setView((previous) => ({ ...previous, ...patch }))}
+    />
+  );
 }
 
-function AnalyticsReport({ search }: { search: string }) {
+function AnalyticsReport({
+  search,
+  view,
+  change,
+}: { search: string } & Investigation) {
+  const router = useRouter();
+  const [reading, setReading] = useState<{ metric: string; day: string }>();
+  function navigate(event: MouseEvent<HTMLDivElement>) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>("a");
+    if (
+      !link ||
+      link.origin !== location.origin ||
+      link.pathname !== analyticsPath ||
+      link.target
+    )
+      return;
+    event.preventDefault();
+    if (link.dataset.paReturn) change({ focus: link.dataset.paReturn });
+    router.history.push(link.pathname + link.search + link.hash);
+  }
   const [selection] = useState(() => {
     const params = new URLSearchParams(search);
     const project = params.get("project");
     const from = params.get("from");
     const to = params.get("to");
     const days = params.get("days") === "30" ? 30 : 7;
+    const invalid =
+      ["project", "days", "from", "to"].some(
+        (key) => params.getAll(key).length > 1,
+      ) ||
+      (params.has("days") &&
+        (!["7", "30"].includes(params.get("days")!) ||
+          params.has("from") ||
+          params.has("to"))) ||
+      ((params.has("from") || params.has("to")) && (!from || !to)) ||
+      (params.has("project") && !project);
     return {
       project,
+      invalid,
       input: from && to ? { from, to } : { days },
       day: params.get("day"),
       metric: params.get("metric"),
@@ -895,6 +1210,11 @@ function AnalyticsReport({ search }: { search: string }) {
   const [busy, setBusy] = useState(true);
   const [linkStatus, setLinkStatus] = useState("");
   useEffect(() => {
+    if (selection.invalid) {
+      setBusy(false);
+      setError("Choose a project and one complete 7 or 30 day period.");
+      return;
+    }
     const controller = new AbortController();
     const timeout = window.setTimeout(
       () => controller.abort("timeout"),
@@ -913,10 +1233,16 @@ function AnalyticsReport({ search }: { search: string }) {
         ...(selection.project && { project: selection.project }),
       }),
     })
-      .then((response) =>
-        parseApiResponse<Report>(response, "Analytics could not be loaded."),
-      )
+      .then((response) => {
+        if (!controller.signal.aborted && [401, 403].includes(response.status))
+          setReport(undefined);
+        return parseApiResponse<Report>(
+          response,
+          "Analytics could not be loaded.",
+        );
+      })
       .then((result) => {
+        if (controller.signal.aborted) return;
         if (
           result.schema !==
             (selection.project
@@ -957,6 +1283,21 @@ function AnalyticsReport({ search }: { search: string }) {
     };
   }, [selection, attempt]);
 
+  useEffect(() => {
+    if (!report || !("project" in report) || attempt > 0) return;
+    const anchor =
+      location.hash === "#pa-checks"
+        ? "pa-checks"
+        : location.hash === "#pa-usage"
+          ? "pa-usage"
+          : "";
+    const node = document.getElementById(anchor || "pa-heading");
+    node?.focus({ preventScroll: true });
+    node?.scrollIntoView({ block: "start" });
+  }, [report, attempt]);
+
+  const carryMetric = (href: string) =>
+    reading ? href + "&metric=" + encodeURIComponent(reading.metric) : href;
   function chooseDate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!report) return;
@@ -966,22 +1307,41 @@ function AnalyticsReport({ search }: { search: string }) {
     const from = new Date(endMs - (report.period.days - 1) * dayMs)
       .toISOString()
       .slice(0, 10);
-    location.assign(
-      adminLink(
-        { from, to: end, days: report.period.days },
-        selection.project ?? undefined,
+    router.history.push(
+      carryMetric(
+        adminLink(
+          { from, to: end, days: report.period.days },
+          selection.project ?? undefined,
+        ),
       ),
     );
   }
 
   const detail = report && "project" in report ? report : undefined;
   const rangeLink = (days: 7 | 30) =>
-    `${analyticsPath}?${new URLSearchParams({
-      days: String(days),
-      ...(selection.project && { project: selection.project }),
-    })}`;
+    carryMetric(
+      `${analyticsPath}?${new URLSearchParams({
+        days: String(days),
+        ...(selection.project && { project: selection.project }),
+      })}`,
+    );
+  const featured =
+    report && "projects" in report
+      ? featuredSeries(report, view.series).selected?.id
+      : undefined;
+  const dated = report
+    ? carryMetric(adminLink(report.period, detail?.project.id)) +
+      (reading ? "&day=" + reading.day : "") +
+      (detail
+        ? ""
+        : "&" +
+          new URLSearchParams({
+            group: view.filter,
+            ...(featured && { feature: featured }),
+          }))
+    : "";
   return (
-    <div className="project-analytics">
+    <div className="project-analytics" onClick={navigate}>
       <header className="pa-header">
         {detail && (
           <a className="pa-back" href={adminLink(detail.period)}>
@@ -989,58 +1349,60 @@ function AnalyticsReport({ search }: { search: string }) {
           </a>
         )}
         <div className="pa-section-head">
-          <div>
-            <h1>{detail?.project.name ?? "Project analytics"}</h1>
-            <p>
-              {detail
-                ? "Explore recorded usage and endpoint history."
-                : "Pick a project to explore its usage and endpoint checks."}
-            </p>
-          </div>
-          <a href={workspaceOutcomesPath}>Workspace outcomes</a>
+          <h1 id="pa-heading" tabIndex={-1}>
+            {detail?.project.name ?? "Project analytics"}
+          </h1>
         </div>
       </header>
-      <Explain>
-        <p>Usage measures activity a project’s provider recorded during the selected dates. A site check tells you whether its address responded at the time of the check. The two can change independently.</p>
-        <p>Unavailable means there is no reading for that period. Open a chart to see its dates and source.</p>
-      </Explain>
       <div className="pa-controls" aria-label="Report controls">
         <nav
           aria-label="Latest completed reporting periods"
           className="pa-range"
         >
-          <a href={rangeLink(7)}>Latest 7 days</a>
-          <a href={rangeLink(30)}>Latest 30 days</a>
+          <a href={rangeLink(7)} aria-label="Latest 7 days">
+            7 days
+          </a>
+          <a href={rangeLink(30)} aria-label="Latest 30 days">
+            30 days
+          </a>
         </nav>
         {report && (
           <>
-            <form onSubmit={chooseDate}>
-              <label>
-                Period ends (UTC)
-                <input
-                  name="end"
-                  type="date"
-                  required
-                  defaultValue={report.period.to}
-                  max={new Date(
-                    Date.parse(new Date().toISOString().slice(0, 10)) - dayMs,
-                  )
-                    .toISOString()
-                    .slice(0, 10)}
-                />
-              </label>
-              <Button variant="secondary" type="submit">
-                Go to date
-              </Button>
-            </form>
-            <a
-              href={adminLink(
-                previousPeriod(report.period),
-                selection.project ?? undefined,
-              )}
-            >
-              Previous period
-            </a>
+            <details className="pa-dates">
+              <summary>Change dates</summary>
+              <div>
+                <form onSubmit={chooseDate}>
+                  <label>
+                    Period ends (UTC)
+                    <input
+                      name="end"
+                      type="date"
+                      required
+                      defaultValue={report.period.to}
+                      max={new Date(
+                        Date.parse(new Date().toISOString().slice(0, 10)) -
+                          dayMs,
+                      )
+                        .toISOString()
+                        .slice(0, 10)}
+                    />
+                  </label>
+                  <Button variant="secondary" type="submit">
+                    Go to date
+                  </Button>
+                </form>
+                <a
+                  href={carryMetric(
+                    adminLink(
+                      previousPeriod(report.period),
+                      selection.project ?? undefined,
+                    ),
+                  )}
+                >
+                  Previous period
+                </a>
+              </div>
+            </details>
           </>
         )}
         <Button
@@ -1053,7 +1415,12 @@ function AnalyticsReport({ search }: { search: string }) {
       </div>
       {error && (
         <p className="pa-error" role="alert">
-          {error} {report && "The last completed report is still shown."}
+          {error}{" "}
+          {report ? (
+            "The last completed report is still shown."
+          ) : (
+            <a href={analyticsPath}>Open latest overview</a>
+          )}
         </p>
       )}
       {busy && (
@@ -1078,13 +1445,39 @@ function AnalyticsReport({ search }: { search: string }) {
                 report={detail}
                 initialDay={selection.day}
                 initialMetric={selection.metric}
+                onReading={setReading}
               />
               <Checks report={detail} />
             </>
           ) : (
-            "projects" in report && <Overview report={report} />
+            "projects" in report && (
+              <Overview report={report} view={view} change={change} />
+            )
           )}
           <footer className="pa-footer">
+            <a href={workspaceOutcomesPath}>Workspace outcomes</a>
+            <Explain>
+              <p>
+                Usage measures activity a project’s provider recorded during the
+                selected dates. A site check tells you whether its address
+                responded at the time of the check. The two can change
+                independently.
+              </p>
+              <p>
+                The featured chart follows catalogue order. A dash marks a
+                recorded zero. A cross marks a missing day. Open a chart to see
+                its daily values and source.
+              </p>
+            </Explain>
+            <p className="pa-muted">
+              Read{" "}
+              {new Intl.DateTimeFormat("en-AU", {
+                dateStyle: "medium",
+                timeStyle: "long",
+                timeZone: "Australia/Melbourne",
+              }).format(new Date(report.generatedAt))}{" "}
+              in Melbourne · <code>{report.revision.slice(0, 10)}</code>
+            </p>
             <div className="pa-links">
               <Button
                 variant="secondary"
@@ -1101,10 +1494,11 @@ function AnalyticsReport({ search }: { search: string }) {
               <Button
                 variant="secondary"
                 onClick={() => {
-                  const url = new URL(
-                    adminLink(report.period, detail?.project.id),
-                    location.origin,
-                  );
+                  const url = new URL(dated, location.origin);
+                  if (!navigator.clipboard?.writeText) {
+                    setLinkStatus("Clipboard unavailable. Use the dated link.");
+                    return;
+                  }
                   void navigator.clipboard.writeText(url.href).then(
                     () => setLinkStatus("Dated admin link copied."),
                     () =>
@@ -1116,9 +1510,7 @@ function AnalyticsReport({ search }: { search: string }) {
               >
                 Copy dated link
               </Button>
-              <a href={adminLink(report.period, detail?.project.id)}>
-                Dated report
-              </a>
+              <a href={dated}>Dated report</a>
               {detail?.links.repository && (
                 <a href={detail.links.repository}>Repository</a>
               )}
@@ -1126,6 +1518,12 @@ function AnalyticsReport({ search }: { search: string }) {
                 <a href="/activity/portfolio">Public portfolio reports</a>
               )}
             </div>
+            {!detail && (
+              <p className="pa-muted">
+                The dated link keeps the featured measure and project group.
+                Search text stays on this page.
+              </p>
+            )}
             <p role="status">{linkStatus}</p>
             <details className="pa-disclosure">
               <summary>Connect an agent</summary>

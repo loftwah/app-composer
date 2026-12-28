@@ -88,9 +88,6 @@
   padding: 0.875rem 0;
   border-block: 1px solid var(--pa-line);
 }
-.pa-controls > a {
-  align-self: center;
-}
 .pa-range {
   display: flex;
   flex-wrap: wrap;
@@ -105,7 +102,7 @@
 }
 .project-analytics select,
 .project-analytics input:not([type="range"]) {
-  min-height: 2.5rem;
+  min-height: 44px;
   max-width: 100%;
   background: var(--pa-surface);
   color: var(--text-color-kumo-default);
@@ -114,6 +111,9 @@
   padding: 0.375rem 0.55rem;
   font-size: 1rem;
 }
+.project-analytics select {
+  height: 44px;
+}
 .pa-stamp {
   display: flex;
   justify-content: space-between;
@@ -121,30 +121,6 @@
   gap: 0.25rem 1rem;
   padding: 1rem 0;
   font-size: 0.875rem;
-}
-.pa-overview-totals {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem 1.5rem;
-  margin: 0 0 1.75rem;
-  padding: 1rem;
-  border-radius: 0.75rem;
-  background: var(--pa-inset);
-}
-.pa-overview-totals dt {
-  font-size: 0.875rem;
-  color: var(--pa-muted);
-}
-.pa-overview-totals dd {
-  margin: 0.25rem 0 0;
-  font-size: 1.75rem;
-  line-height: 1.2;
-  font-weight: 650;
-}
-.pa-overview-totals small {
-  font-size: 0.875rem;
-  color: var(--pa-muted);
-  font-weight: 400;
 }
 .pa-project-list,
 .pa-project-usage ul,
@@ -604,15 +580,6 @@
   }
 }
 @media (max-width: 30rem) {
-  .pa-overview-totals {
-    gap: 0.75rem;
-  }
-  .pa-overview-totals dt {
-    font-size: 0.8rem;
-  }
-  .pa-overview-totals dd {
-    font-size: 1.45rem;
-  }
   .pa-chart svg {
     height: 8.5rem;
   }
@@ -628,4 +595,269 @@
   .pa-list-controls input {
     min-width: 0;
   }
+}
+
+.pa-pulse {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(15rem, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.pa-lead {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: clamp(0.8rem, 1.6vw, 1.25rem);
+  background: var(--pa-inset);
+  border-radius: 0.75rem;
+}
+.pa-lead select {
+  min-width: 0;
+  width: 100%;
+  font-weight: 600;
+}
+.project-analytics .pa-lead a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 0.75rem;
+  align-items: end;
+  padding-top: 0.875rem;
+  text-decoration: none;
+}
+.pa-lead strong {
+  display: block;
+  font-size: clamp(2rem, 3.9vw, 3.25rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.pa-lead span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.pa-strip {
+  display: block;
+  height: 5.5rem;
+  width: 100%;
+  color: var(--pa-accent);
+}
+.pa-lead .pa-finding {
+  grid-column: 1/-1;
+  font-size: 0.9rem;
+}
+.pa-finding u {
+  text-underline-offset: 0.2em;
+}
+.pa-findings {
+  display: grid;
+  align-content: stretch;
+}
+.pa-findings button {
+  display: grid;
+  align-content: center;
+  gap: 0.2rem;
+  min-height: 5rem;
+  padding: 0.75rem;
+  text-align: start;
+  border-block-start: 1px solid var(--pa-guide);
+  cursor: pointer;
+}
+.pa-findings button:hover {
+  background: var(--pa-inset);
+}
+.pa-findings strong {
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.pa-findings span {
+  font-size: 0.875rem;
+  color: var(--pa-muted);
+}
+.pa-findings span:first-child {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.pa-project-usage li {
+  margin-block: 0.25rem;
+}
+.pa-project-usage a {
+  text-decoration-color: var(--pa-guide);
+}
+.pa-project-usage a:hover {
+  text-decoration-color: currentColor;
+}
+.pa-project-check a {
+  width: fit-content;
+}
+.pa-list-controls {
+  min-width: 0;
+}
+.pa-list-controls input {
+  width: min(100%, 18rem);
+}
+.pa-section-head label {
+  min-width: 0;
+}
+.pa-section-head select {
+  min-width: 0;
+}
+.pa-controls {
+  align-items: center;
+  padding-block: 0.375rem;
+  position: relative;
+}
+.pa-range a,
+.pa-controls summary,
+.pa-controls button,
+.pa-controls input,
+.pa-back {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.pa-controls summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.pa-dates[open] > div {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 0;
+  inset-block-start: 100%;
+  width: min(100%, 22rem);
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--pa-guide);
+  border-radius: 0.5rem;
+  background: var(--pa-surface);
+  padding: 1rem;
+}
+.pa-dates[open] summary {
+  font-weight: 650;
+}
+.pa-controls > button {
+  margin-inline-start: auto;
+}
+.pa-header {
+  padding-bottom: 0.75rem;
+}
+.pa-back {
+  margin-bottom: 0.25rem;
+}
+.pa-stamp {
+  padding-block: 0.6rem;
+}
+.project-analytics :is(h1, h2, button, a) {
+  scroll-margin-block-start: 5rem;
+}
+.project-analytics :is(h1, h2)[tabindex="-1"]:focus {
+  outline: 0;
+}
+@media (max-width: 48rem) {
+  .pa-pulse {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+    margin-bottom: 0.5rem;
+  }
+  .pa-findings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.875rem;
+  }
+  .pa-findings button {
+    padding: 0.5rem 0.15rem;
+    align-content: start;
+  }
+  .pa-findings strong {
+    font-size: 1.075rem;
+  }
+  .pa-findings span {
+    font-size: 0.8rem;
+  }
+  .pa-strip {
+    height: 4rem;
+  }
+  .project-analytics .pa-lead a {
+    padding-top: 0.5rem;
+    gap: 0.35rem;
+  }
+  .project-analytics h1 {
+    font-size: 1.7rem;
+  }
+  .project-analytics h2 {
+    font-size: 1.12rem;
+  }
+  .pa-controls,
+  .pa-range {
+    gap: 0.25rem 0.65rem;
+    font-size: 0.875rem;
+  }
+  .pa-controls {
+    padding-block: 0.15rem;
+  }
+  .pa-controls > button {
+    padding-inline: 0.4rem;
+  }
+  .pa-list-controls input {
+    width: 11rem;
+  }
+  .pa-board-controls {
+    margin-block: 0.5rem 0.35rem;
+  }
+  .pa-board-controls button {
+    font-size: 0.8rem;
+    padding-inline: 0.45rem;
+  }
+  .pa-panel {
+    padding-top: 0.75rem;
+  }
+  .pa-reading {
+    gap: 0.35rem 1rem;
+  }
+  .pa-reading > div {
+    gap: 0.1rem;
+  }
+  .pa-reading strong {
+    font-size: 1.4rem;
+  }
+  .pa-reading span {
+    font-size: 0.8125rem;
+  }
+  .pa-instrument-head {
+    padding: 0.45rem 0.65rem;
+  }
+  .pa-instrument-head p {
+    font-size: 0.8rem;
+  }
+  .pa-instrument-body {
+    flex-direction: column;
+  }
+  .pa-day-reading {
+    border-top: 1px solid var(--pa-guide);
+  }
+  .pa-chart {
+    padding: 0.75rem;
+  }
+  .pa-panel .pa-section-head label {
+    width: 100%;
+  }
+  .pa-project-usage a,
+  .pa-project-check a {
+    display: inline-block;
+    min-height: 44px;
+    padding-top: 0.55rem;
+  }
+}
+.pa-strip-key {
+  grid-column: 1/-1;
+  font-size: 0.8rem;
+  color: var(--pa-muted);
+}
+.pa-strip-key:empty {
+  display: none;
+}
+.pa-finding u {
+  white-space: nowrap;
 }
