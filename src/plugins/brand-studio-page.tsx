@@ -1,3 +1,4 @@
+import { PreviewReview } from "./brand-preview-review";
 import "../styles/loading.css";
 import {
   useEffect,
@@ -136,7 +137,9 @@ export function BrandStudioPage() {
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
   const [copying, setCopying] = useState(false);
-  const controlsBusy = busy || copying;
+  const [writingNotes, setWritingNotes] = useState(false);
+  const [notesDirty, setNotesDirty] = useState(false);
+  const controlsBusy = busy || copying || writingNotes || notesDirty;
   const [screen, setScreen] = useState<BrandPreviewScreen>("overview");
   const [reviewed, setReviewed] = useState(false);
   const [restoreVersion, setRestoreVersion] = useState<number>();
@@ -184,8 +187,8 @@ export function BrandStudioPage() {
   );
   const pendingReturn = Boolean(returned && !returned.version);
   useNavigationGuard({
-    changed: dirty || pendingReturn,
-    pending: controlsBusy,
+    changed: dirty || pendingReturn || notesDirty,
+    pending: busy || copying || writingNotes,
     onPending: () =>
       setError(
         copying
@@ -296,7 +299,10 @@ export function BrandStudioPage() {
               expectedRevision: saved.revision,
               config: returnedChange?.candidate ?? adminBrandConfig.parse(form),
               ...(returnedChange
-                ? { expectedBuild: returnedChange.base.build }
+                ? {
+                    expectedBuild: returnedChange.base.build,
+                    reviewId: returnedChange.base.reviewId,
+                  }
                 : {}),
             }
           : {
@@ -453,7 +459,10 @@ export function BrandStudioPage() {
     (entry) => entry.version === restoreVersion,
   );
   return (
-    <section className="composer-brand-studio" aria-busy={controlsBusy}>
+    <section
+      className="composer-brand-studio"
+      aria-busy={busy || copying || writingNotes}
+    >
       <header className="bs-header">
         <img src={approvedMark} alt="" width="48" height="48" />
         <div>
@@ -466,7 +475,13 @@ export function BrandStudioPage() {
           {error}
         </p>
       )}
-      <p ref={result} tabIndex={-1} role="status" className="bs-notice" data-skeleton={busy && !saved ? "detail" : undefined}>
+      <p
+        ref={result}
+        tabIndex={-1}
+        role="status"
+        className="bs-notice"
+        data-skeleton={busy && !saved ? "detail" : undefined}
+      >
         {busy ? "Confirming saved appearance…" : notice}
       </p>
       {!saved || !form ? (
@@ -539,7 +554,8 @@ export function BrandStudioPage() {
                     onChange={(e) => change({ siteName: e.target.value })}
                   />
                   <small id="bs-admin-name-help">
-                    Shown in the header and loading screen. Once the page loads, the tab shows the workspace name.
+                    Shown in the header and loading screen. Once the page loads,
+                    the tab shows the workspace name.
                   </small>
                 </label>
                 <label>
@@ -1004,11 +1020,24 @@ export function BrandStudioPage() {
                 inspect light and dark.
               </p>
               {preview && (
+                <PreviewReview
+                  snapshot={saved}
+                  build={build.commit}
+                  screen={screen}
+                  disabled={dirty || busy || copying || pendingReturn}
+                  lock={setWritingNotes}
+                  markDirty={setNotesDirty}
+                />
+              )}
+              {notesDirty && (
+                <p>Save or discard your notes to resume appearance editing.</p>
+              )}
+              {preview && (
                 <BrandPreviewAgentHandoff
                   snapshot={saved}
                   screen={screen}
                   build={build.commit}
-                  disabled={busy || dirty}
+                  disabled={busy || dirty || writingNotes || notesDirty}
                   onCopyingChange={setCopying}
                 />
               )}

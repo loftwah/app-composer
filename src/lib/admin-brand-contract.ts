@@ -138,6 +138,7 @@ export const brandAppearanceReturnBase = z.strictObject({
   revision: z.number().int().positive(),
   screen: brandPreviewScreen,
   viewport: z.enum(["Desktop", "Phone"]),
+  reviewId: z.uuidv4().optional(),
 });
 export type BrandAppearanceReturnBase = z.infer<
   typeof brandAppearanceReturnBase
