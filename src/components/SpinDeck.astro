@@ -56,6 +56,24 @@ const defaultPads = [...library.Reacts, ...library['Boom Bap'].slice(0,8)];
     <button type="button" data-win-pad><Trophy size={17}/><span>Set win sound</span></button>
     <button type="button" data-copy-pad><LinkHorizontal size={17}/> Copy link</button>
   </div>
+  <section class="kit-tools" data-kit-tools aria-labelledby="kit-tools-title">
+    <strong id="kit-tools-title">My kits &amp; sounds</strong>
+    <div class="kit-row">
+      <label>Name <input data-kit-name maxlength="28" placeholder="My kit" autocomplete="off" /></label>
+      <button type="button" data-kit-save>Save as kit</button>
+      <button type="button" data-kit-delete disabled>Delete kit</button>
+    </div>
+    <div class="kit-row">
+      <button type="button" data-kit-import>Add sounds…</button>
+      <button type="button" data-kit-folder>Add folder…</button>
+      <button type="button" data-kit-open>Open kit file</button>
+      <button type="button" data-kit-export>Export kit file</button>
+    </div>
+    <p class="kit-note">Drop audio files or a folder anywhere on the machine to make a kit, or drop one file on a pad to replace it. Any WAV, MP3, FLAC, OGG, M4A or AIFF on your drive works. Files stay on this device; export a kit file to move a kit. Local sounds are not part of share links or win chimes.</p>
+    <input data-kit-files type="file" accept="audio/*" multiple hidden />
+    <input data-kit-dir type="file" multiple hidden />
+    <input data-kit-project type="file" accept=".json,application/json" hidden />
+  </section>
   <input data-pad-share readonly hidden aria-label="Link to this sound"/>
   <details data-sound-help>
     <summary><ListMusic size={15}/> Sound credits &amp; shortcuts</summary>
@@ -123,6 +141,16 @@ const defaultPads = [...library.Reacts, ...library['Boom Bap'].slice(0,8)];
   .transport input {flex:1;min-width:60px;width:100%;accent-color:#58fff2;cursor:pointer}
   .deck output {display:block;min-height:38px;padding:9px 0;font-weight:700;color:#74fff0}
   .tools button {flex:1;background:#43218b}
+  .deck .kit-tools {display:grid;gap:8px;margin:10px 0 0;padding:12px;border:1px solid #ffffff30;border-radius:12px;background:#0b0c11;text-align:left}
+  .deck .kit-tools > strong {font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:#9efcf5}
+  .deck .kit-tools .kit-row {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .deck .kit-tools label {display:flex;align-items:center;gap:6px;flex:1 1 150px;min-width:0;font-size:.8rem;color:#e4d9ff}
+  .deck .kit-tools input[data-kit-name] {flex:1;min-width:0;min-height:38px;padding:6px 9px;border-radius:9px;border:1px solid #ffffff45;background:#151821;color:white;font:inherit;font-weight:700}
+  .deck .kit-tools button {flex:1 0 auto;min-height:38px;font-size:.8rem;padding:5px 10px}
+  .deck .kit-tools button[data-kit-delete] {color:#ffb1c8}
+  .deck .kit-tools button:disabled {opacity:.42;cursor:not-allowed}
+  .deck .kit-tools .kit-note {margin:0;font-size:.78rem;line-height:1.45;color:#c9c2e6}
+  .deck [data-drop] {outline:2px dashed #61f9ed;outline-offset:2px}
   .deck summary {cursor:pointer;min-height:40px}
   .deck details {border-top:1px solid #ffffff44;font-size:.87rem;color:#e5d7ff}
   .deck [data-pad-share] {width:100%;font-size:16px}
@@ -199,7 +227,7 @@ const defaultPads = [...library.Reacts, ...library['Boom Bap'].slice(0,8)];
     .deck[data-kit] .studio-links {grid-column:1;grid-row:6}
     .deck[data-kit] output {grid-column:1;grid-row:4;color:#6df7ce}
     .deck[data-kit] .tools {grid-column:1;grid-row:5}
-    .deck[data-kit] details,.deck[data-kit] input[data-pad-share] {grid-column:1/-1}
+    .deck[data-kit] .kit-tools,.deck[data-kit] details,.deck[data-kit] input[data-pad-share] {grid-column:1/-1}
   }
   @media(max-width:800px) {
     .deck[open][data-kit],.console[data-kit] {display:flex;flex-direction:column;gap:6px}
@@ -211,8 +239,9 @@ const defaultPads = [...library.Reacts, ...library['Boom Bap'].slice(0,8)];
     [data-kit] :global(.recorder) {order:5}
     [data-kit] :global(.win-picker) {order:6}
     .deck[data-kit] .tools,.deck[data-kit] input[data-pad-share] {order:7}
-    .deck[data-kit] .studio-links {order:8}
-    .deck[data-kit] details {order:9}
+    .deck[data-kit] .kit-tools {order:8}
+    .deck[data-kit] .studio-links {order:9}
+    .deck[data-kit] details {order:10}
     .deck[data-kit],.console[data-kit] {padding:10px;max-width:540px;margin-inline:auto}
     [data-kit] .machine-name {font-size:11px;letter-spacing:0;gap:6px}
     [data-kit] .machine-name img {width:92px;height:24px}

@@ -5,6 +5,31 @@ import { grooves, renderBeat } from './spin-beats.mjs';
 import { playPad } from './spin-audio.mjs';
 import { banks, padKeys, sounds, soundLink } from '../lib/spin-sounds.mjs';
 import { allVoices, chooseVariant, velocityGain } from '../lib/spin-voice.mjs';
+import {
+  assignCustomFiles,
+  cleanFilename,
+  cleanKitName,
+  isAudioFile,
+  MAX_CUSTOM_KITS,
+  MAX_SAMPLE_BYTES,
+  MAX_SAMPLE_MS,
+  parseKitFile,
+  peaksHex,
+  pickImportFiles,
+  roleForPad,
+  serialiseKitFile,
+  storedPadEntry,
+  titleFromFilename,
+  uniqueKitName,
+} from '../lib/spin-custom.mjs';
+import {
+  loadCustomKits,
+  loadLocalSample,
+  removeCustomKit,
+  saveCustomKit,
+  storeLocalSample,
+} from './spin-custom-store.mjs';
+import { collectDroppedFiles, folderNameOf } from './spin-files.mjs';
 const find = (id) => sounds.find((s) => s.id === id);
 function read(key) {
   try {
@@ -134,6 +159,11 @@ export function mountDeck(root, connect, audioRunning) {
     buffers = new Map(),
     strikeCounts = new Map(),
     driveCurves = new Map();
+  const factoryById = new Map(sounds.map((sound) => [sound.id, sound]));
+  const customBanks = new Map();
+  let customKits = [],
+    deleteArmed = false,
+    deleteTimer;
   let decoder,
     visible = false;
   quickVolume.value = volume.value = read('volume') ?? '75';
@@ -170,13 +200,35 @@ export function mountDeck(root, connect, audioRunning) {
     buffers.set(id, pending);
     return pending;
   }
+  function cacheBuffer(id, buffer) {
+    buffers.delete(id);
+    buffers.set(id, Promise.resolve(buffer));
+    while (buffers.size > BUFFER_LIMIT) buffers.delete(buffers.keys().next().value);
+  }
+  function loadLocal(pad) {
+    if (buffers.has(pad.id)) return touch(pad.id, buffers.get(pad.id));
+    if (buffers.size >= BUFFER_LIMIT) buffers.delete(buffers.keys().next().value);
+    const pending = loadLocalSample(pad.id)
+      .then((data) => {
+        if (!data) throw new Error('Local sample unavailable');
+        decoder ??= new OfflineAudioContext(1, 1, 44100);
+        return decoder.decodeAudioData(data.slice(0));
+      })
+      .catch((error) => {
+        if (buffers.get(pad.id) === pending) buffers.delete(pad.id);
+        throw error;
+      });
+    buffers.set(pad.id, pending);
+    return pending;
+  }
   function load(sound) {
     if (buffers.has(sound.id)) return touch(sound.id, buffers.get(sound.id));
     if (buffers.size >= BUFFER_LIMIT) buffers.delete(buffers.keys().next().value);
     if (sound.kit) {
       decoder ??= new OfflineAudioContext(1, 1, 44100);
       buffers.set(sound.id, Promise.resolve(synthDrum(decoder, sound)));
-    } else loadSample(sound.id);
+    } else if (sound.local || String(sound.id).startsWith('user-')) loadLocal(sound);
+    else loadSample(sound.id);
     return buffers.get(sound.id);
   }
   function loadVariant(pad, variant) {
@@ -186,7 +238,7 @@ export function mountDeck(root, connect, audioRunning) {
   function warm(group) {
     const extras = [];
     for (const pad of group) {
-      if (!(pad.peaks || pad.kit)) continue;
+      if (!(pad.peaks || pad.kit || pad.local)) continue;
       void load(pad).catch(() => {});
       for (const variant of allVoices(pad)) {
         if (variant === pad || variant.id === pad.id) continue;
@@ -198,6 +250,83 @@ export function mountDeck(root, connect, audioRunning) {
         for (const run of extras) void run();
       }, 90);
     }
+  }
+  function kitNames() {
+    return [...Object.keys(banks), ...customKits.map((kit) => kit.name)];
+  }
+  function customKitFor(name) {
+    return customBanks.get(name);
+  }
+  function hydrateCustomKit(record) {
+    const pads = record.pads.map((entry, index) => {
+      if (entry.local) return { ...entry, local: true };
+      const factory = factoryById.get(entry.id);
+      if (factory) return factory;
+      return banks['Boom Bap'][index] ?? banks.Reacts[0];
+    });
+    return { ...record, pads };
+  }
+  function persistableKit(kit) {
+    return {
+      version: 1,
+      id: kit.id,
+      name: kit.name,
+      pattern: kit.pattern,
+      updatedAt: Date.now(),
+      pads: kit.pads.map(storedPadEntry),
+    };
+  }
+  function syncCustomBanks() {
+    customBanks.clear();
+    for (const kit of customKits) customBanks.set(kit.name, kit);
+  }
+  function syncCustomOptions() {
+    for (const picker of pickers) {
+      for (const group of picker.querySelectorAll('optgroup[data-custom-banks]')) group.remove();
+      if (customKits.length) {
+        const group = document.createElement('optgroup');
+        group.label = 'My kits';
+        group.dataset.customBanks = '';
+        for (const kit of customKits) group.append(new Option(kit.name, kit.name));
+        picker.append(group);
+      }
+      const names = kitNames();
+      if (names.includes(bankName)) picker.value = bankName;
+      else if (names.includes(picker.value)) picker.value = picker.value;
+      else picker.value = 'Reacts';
+    }
+  }
+  function activePattern() {
+    const picker = deck.querySelector('[data-pattern]');
+    const value = picker?.value;
+    return value && grooves[value] ? value : 'Boom Bap';
+  }
+  function defaultKitPads() {
+    const group = banks[bankName];
+    return group?.length === 16 ? group : banks['Boom Bap'];
+  }
+  function syncKitTools() {
+    const nameInput = get('kit-name');
+    if (!nameInput) return;
+    const custom = customKitFor(bankName);
+    if (custom) {
+      if (document.activeElement !== nameInput) nameInput.value = custom.name;
+      nameInput.placeholder = custom.name;
+    } else {
+      if (document.activeElement !== nameInput) nameInput.value = '';
+      nameInput.placeholder = bankName + ' kit';
+    }
+    const remove = get('kit-delete');
+    if (remove) {
+      remove.disabled = !custom;
+      if (!custom) {
+        remove.textContent = 'Delete kit';
+        deleteArmed = false;
+        clearTimeout(deleteTimer);
+      }
+    }
+    const save = get('kit-save');
+    if (save) save.textContent = custom ? 'Save kit' : 'Save as kit';
   }
   function showPlayback() {
     for (const button of modes)
@@ -250,7 +379,10 @@ export function mountDeck(root, connect, audioRunning) {
   const winButton = get('win-pad');
   const shareField = get('pad-share');
   function updateWin() {
-    const same = win === selected;
+    const local = !!selected?.local || String(selected?.id ?? '').startsWith('user-');
+    winButton.disabled = local;
+    winButton.title = local ? 'Local sounds stay on this device' : '';
+    const same = !local && win === selected;
     if (winButton.getAttribute('aria-pressed') !== String(same)) {
       winButton.setAttribute('aria-pressed', String(same));
       winButton.querySelector('span').textContent = same ? 'Win sound' : 'Set win sound';
@@ -298,31 +430,44 @@ export function mountDeck(root, connect, audioRunning) {
       logo.src = '/spin-brand/loftwahfm.webp';
     warm(current);
   }
-  function bank(name, pad = banks[name][0]) {
-    if (bankName !== name) {
+  function bank(name, preferred) {
+    const resolved = customKitFor(name) ? name : banks[name] ? name : 'Reacts';
+    const custom = customKitFor(resolved);
+    const group = custom ? custom.pads : banks[resolved];
+    if (bankName !== resolved) {
       if (current) silence();
-      bankName = name;
-      const group = banks[name];
-      drumOffset = group.length === 8 ? 8 : 0;
-      const pattern = drumOffset ? 'Boom Bap' : name;
-      current = drumOffset ? [...group, ...banks[pattern].slice(0, 8)] : group;
+      bankName = resolved;
+      drumOffset = custom ? 0 : group.length === 8 ? 8 : 0;
+      const pattern = custom
+        ? grooves[custom.pattern]
+          ? custom.pattern
+          : 'Boom Bap'
+        : drumOffset
+          ? 'Boom Bap'
+          : resolved;
+      current = drumOffset ? [...group, ...banks['Boom Bap'].slice(0, 8)] : group;
       groove = { ...grooves[pattern] };
-      recorder.select(name, groove, redrawBeat, pattern);
+      recorder.select(resolved, groove, redrawBeat, pattern);
+    } else {
+      current = drumOffset ? [...group, ...banks['Boom Bap'].slice(0, 8)] : group;
     }
+    const pad = preferred && current.includes(preferred) ? preferred : current[0];
     layout();
-    for (const picker of pickers) picker.value = name;
+    for (const picker of pickers) picker.value = resolved;
     showPlayback();
     if (deck.open || visible) warmBank();
     [...keys, ...pads].forEach((button, i) => {
       const index = i % pads.length;
       const sound = current[index];
-      const kit = !drumOffset ? name + ' ' : index >= 8 ? 'Boom Bap ' : '';
+      const kit = !drumOffset ? resolved + ' ' : index >= 8 ? 'Boom Bap ' : '';
       button.querySelector('strong').textContent = sound.title;
       button.setAttribute('aria-label', 'Play ' + kit + sound.title);
+      button.toggleAttribute('data-local', !!sound.local);
     });
     get('pad-status').textContent = '';
     keys.forEach((_, i) => markSelected(i, current[i] === pad));
     select(pad);
+    syncKitTools();
   }
   // A short release avoids a click when cutting a bass note mid-wave.
   function release(voice, when) {
@@ -736,11 +881,298 @@ export function mountDeck(root, connect, audioRunning) {
     };
   for (const button of root.querySelectorAll('[data-bank-step]'))
     button.onclick = () => {
-      const names = Object.keys(banks);
+      const names = kitNames();
       const next = names.indexOf(pickers[0].value) + Number(button.dataset.bankStep);
       bank(names[(next + names.length) % names.length]);
       warmBank();
     };
+  function feedbackTarget() {
+    return deck.open ? status : get('pad-status');
+  }
+  function showKitMessage(text) {
+    feedbackTarget().textContent = text;
+  }
+  async function decodeAudioFile(file) {
+    if (!isAudioFile(file)) throw Error('Not an audio file: ' + (file?.name || 'file'));
+    if (!file.size || file.size > MAX_SAMPLE_BYTES)
+      throw Error((file.name || 'File') + ' is larger than 16 MB.');
+    const raw = await file.arrayBuffer();
+    if (!raw.byteLength) throw Error((file.name || 'File') + ' is empty.');
+    decoder ??= new OfflineAudioContext(1, 1, 44100);
+    let buffer;
+    try {
+      buffer = await decoder.decodeAudioData(raw.slice(0));
+    } catch {
+      throw Error('Could not read ' + file.name + '. Try WAV, MP3, FLAC, OGG or M4A.');
+    }
+    if (!buffer?.length) throw Error('Could not read ' + file.name + '.');
+    if (buffer.duration * 1000 > MAX_SAMPLE_MS)
+      throw Error(file.name + ' is longer than 30 seconds.');
+    return { raw, buffer, ms: Math.round(buffer.duration * 1000), peaks: peaksHex(buffer.getChannelData(0)) };
+  }
+  async function makeLocalPad(file, role, decoded) {
+    const id = 'user-' + crypto.randomUUID();
+    await storeLocalSample(id, decoded.raw);
+    cacheBuffer(id, decoded.buffer);
+    return {
+      id,
+      local: true,
+      title: role.title,
+      category: role.category,
+      ...(role.choke ? { choke: role.choke } : {}),
+      name: cleanFilename(file.name),
+      mime: file.type || 'audio/wav',
+      ms: decoded.ms,
+      peaks: decoded.peaks,
+    };
+  }
+  async function importKitRecord(record, selectPad) {
+    if (customKits.length >= MAX_CUSTOM_KITS)
+      throw Error('Up to 20 local kits are saved here. Delete one first.');
+    const runtime = hydrateCustomKit(record);
+    await saveCustomKit(record, customKits.length);
+    customKits.push(runtime);
+    syncCustomBanks();
+    syncCustomOptions();
+    bank(runtime.name, selectPad ?? runtime.pads[0]);
+    return runtime;
+  }
+  async function handleImportedFiles(rawFiles, { targetPad, folderName } = {}) {
+    const audioFiles = Array.from(rawFiles ?? []).filter(isAudioFile);
+    if (!audioFiles.length) throw Error('Choose WAV, MP3, FLAC, OGG, M4A or AIFF audio files.');
+    const activeCustom = customKitFor(bankName);
+    if (targetPad !== undefined && audioFiles.length === 1) {
+      const file = audioFiles[0];
+      const decoded = await decodeAudioFile(file);
+      const role = roleForPad(targetPad);
+      const existing = current[targetPad] ?? role;
+      const pad = await makeLocalPad(file, {
+        title: existing.title || role.title,
+        category: existing.category || role.category,
+        choke: existing.choke ?? role.choke,
+      }, decoded);
+      if (activeCustom) {
+        activeCustom.pads[targetPad] = pad;
+        activeCustom.updatedAt = Date.now();
+        await saveCustomKit(persistableKit(activeCustom));
+        bank(activeCustom.name, pad);
+        showKitMessage('Replaced ' + pad.title + ' with ' + pad.name + ' in “' + activeCustom.name + '”');
+      } else {
+        const entries = defaultKitPads().map(storedPadEntry);
+        entries[targetPad] = storedPadEntry(pad);
+        const name = uniqueKitName(bankName + ' edit', kitNames());
+        await importKitRecord(
+          { version: 1, id: 'kit-' + crypto.randomUUID(), name, pattern: activePattern(), updatedAt: Date.now(), pads: entries },
+          pad,
+        );
+        showKitMessage('Created “' + name + '” with ' + pad.name + ' on ' + pad.title);
+      }
+      return;
+    }
+    const { files, total } = pickImportFiles(audioFiles);
+    const jobs = assignCustomFiles(files.map((file) => file.name));
+    const decoded = new Map();
+    const skipped = [];
+    for (const [fileIndex, slot] of jobs) {
+      const file = files[fileIndex];
+      try {
+        const info = await decodeAudioFile(file);
+        const slotRole = roleForPad(slot);
+        const matched = slotRole.match.test(file.name);
+        decoded.set(slot, {
+          file,
+          info,
+          role: {
+            title: matched ? slotRole.title : titleFromFilename(file.name),
+            category: slotRole.category,
+            choke: slotRole.choke,
+          },
+        });
+      } catch (error) {
+        skipped.push(error.message);
+      }
+    }
+    if (!decoded.size) throw Error(skipped[0] || 'Could not read those sounds.');
+    const entries = defaultKitPads().map(storedPadEntry);
+    for (const [slot, item] of decoded) {
+      const pad = await makeLocalPad(item.file, item.role, item.info);
+      entries[slot] = storedPadEntry(pad);
+    }
+    const desired = folderName || (files.length > 1 ? 'My kit' : titleFromFilename(files[0].name));
+    const name = uniqueKitName(desired, kitNames());
+    await importKitRecord({
+      version: 1,
+      id: 'kit-' + crypto.randomUUID(),
+      name,
+      pattern: activePattern(),
+      updatedAt: Date.now(),
+      pads: entries,
+    });
+    const count = decoded.size;
+    showKitMessage(
+      'Added ' + count + (count === 1 ? ' sound' : ' sounds') + ' to “' + name + '”' +
+        (total > files.length ? ' (first ' + files.length + ' of ' + total + ' files)' : '') +
+        (skipped.length ? ' · skipped ' + skipped.length : ''),
+    );
+  }
+  async function handleDrop(dataTransfer, targetPad) {
+    const { files, folder } = await collectDroppedFiles(dataTransfer);
+    if (!files.length) throw Error('Drop audio files or a folder of sounds.');
+    await handleImportedFiles(files, { targetPad, folderName: folder });
+  }
+  async function importKitFile(file) {
+    if (!file) throw Error('Choose a Spin kit file.');
+    if (file.size > 65 * 1024 * 1024) throw Error('Choose a kit file under 65 MB.');
+    const parsed = parseKitFile(await file.text());
+    const name = uniqueKitName(parsed.name, kitNames());
+    const entries = [];
+    decoder ??= new OfflineAudioContext(1, 1, 44100);
+    for (const [index, pad] of parsed.pads.entries()) {
+      if (pad.type === 'factory') {
+        if (!factoryById.has(pad.id))
+          throw Error('Pad ' + (index + 1) + ' uses a factory sound not available here.');
+        entries.push({ id: pad.id });
+        continue;
+      }
+      const bytes = parsed.samples.get(pad.id);
+      let buffer;
+      try {
+        buffer = await decoder.decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+      } catch {
+        throw Error('Pad ' + (index + 1) + ' audio could not be decoded.');
+      }
+      if (buffer.duration * 1000 > MAX_SAMPLE_MS)
+        throw Error('Pad ' + (index + 1) + ' is longer than 30 seconds.');
+      const newId = 'user-' + crypto.randomUUID();
+      await storeLocalSample(newId, bytes);
+      cacheBuffer(newId, buffer);
+      entries.push(storedPadEntry({
+        ...pad,
+        id: newId,
+        local: true,
+        ms: pad.ms || Math.round(buffer.duration * 1000),
+        peaks: pad.peaks || peaksHex(buffer.getChannelData(0)),
+      }));
+    }
+    const runtime = await importKitRecord({
+      version: 1,
+      id: 'kit-' + crypto.randomUUID(),
+      name,
+      pattern: grooves[parsed.pattern] ? parsed.pattern : 'Boom Bap',
+      updatedAt: Date.now(),
+      pads: entries,
+    });
+    showKitMessage('Opened kit file “' + runtime.name + '”');
+  }
+  async function saveCurrentKit() {
+    const input = get('kit-name');
+    const typed = input?.value.trim();
+    const active = customKitFor(bankName);
+    if (active) {
+      const nextName = cleanKitName(typed || active.name);
+      if (nextName !== active.name && kitNames().some((name) => name.toLowerCase() === nextName.toLowerCase()))
+        throw Error('That kit name is already used.');
+      const oldName = active.name;
+      const record = {
+        version: 1,
+        id: active.id,
+        name: nextName,
+        pattern: activePattern(),
+        updatedAt: Date.now(),
+        pads: active.pads.map(storedPadEntry),
+      };
+      await saveCustomKit(record);
+      active.name = nextName;
+      active.pattern = record.pattern;
+      active.updatedAt = record.updatedAt;
+      syncCustomBanks();
+      if (oldName !== nextName) bank(nextName, selected);
+      syncCustomOptions();
+      syncKitTools();
+      showKitMessage('Saved “' + nextName + '” on this device.');
+      return;
+    }
+    if (!banks[bankName] || banks[bankName].length !== 16)
+      throw Error('Choose a drum kit to save, or import sounds first.');
+    if (customKits.length >= MAX_CUSTOM_KITS)
+      throw Error('Up to 20 local kits are saved here. Delete one first.');
+    const name = uniqueKitName(typed || bankName + ' kit', kitNames());
+    const record = {
+      version: 1,
+      id: 'kit-' + crypto.randomUUID(),
+      name,
+      pattern: activePattern(),
+      updatedAt: Date.now(),
+      pads: current.map(storedPadEntry),
+    };
+    const runtime = hydrateCustomKit(record);
+    await saveCustomKit(record, customKits.length);
+    customKits.push(runtime);
+    syncCustomBanks();
+    syncCustomOptions();
+    bank(name, runtime.pads[0]);
+    showKitMessage('Saved “' + name + '” to My kits.');
+  }
+  async function exportCurrentKit() {
+    const active = customKitFor(bankName);
+    if (!active && banks[bankName]?.length !== 16)
+      throw Error('Choose or save a drum kit before exporting.');
+    const pads = active ? active.pads : current;
+    const samples = new Map();
+    for (const pad of pads) {
+      if (!(pad.local || String(pad.id).startsWith('user-'))) continue;
+      if (samples.has(pad.id)) continue;
+      const raw = await loadLocalSample(pad.id);
+      if (!raw) throw Error('Local sample missing. Drop the file onto its pad again.');
+      samples.set(pad.id, raw);
+    }
+    const kitName = active?.name ?? bankName;
+    const file = serialiseKitFile({ name: kitName, pattern: activePattern(), pads, samples });
+    const blob = new Blob([JSON.stringify(file)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = kitName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.spinkit.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showKitMessage('Exported “' + kitName + '” kit file.');
+  }
+  async function deleteCurrentKit() {
+    const active = customKitFor(bankName);
+    if (!active) return;
+    const button = get('kit-delete');
+    if (!deleteArmed) {
+      deleteArmed = true;
+      if (button) button.textContent = 'Delete kit?';
+      clearTimeout(deleteTimer);
+      deleteTimer = setTimeout(() => {
+        deleteArmed = false;
+        if (button && customKitFor(bankName)) button.textContent = 'Delete kit';
+      }, 3500);
+      showKitMessage('Tap Delete again to remove “' + active.name + '”.');
+      return;
+    }
+    deleteArmed = false;
+    clearTimeout(deleteTimer);
+    await removeCustomKit(active.id);
+    customKits = customKits.filter((kit) => kit.id !== active.id);
+    syncCustomBanks();
+    syncCustomOptions();
+    bank('Reacts', banks.Reacts[0]);
+    showKitMessage('Deleted “' + active.name + '” from My kits.');
+  }
+  async function refreshCustomKits() {
+    try {
+      const records = await loadCustomKits();
+      customKits = records.map(hydrateCustomKit);
+      syncCustomBanks();
+      syncCustomOptions();
+      syncKitTools();
+      if (customBanks.has(bankName)) bank(bankName, selected);
+    } catch {}
+  }
   // Fire on contact, retaining click for keyboards and assistive technology.
   function bindPad(button, index) {
     let waitForClick = false;
@@ -756,6 +1188,84 @@ export function mountDeck(root, connect, audioRunning) {
   }
   keys.forEach(bindPad);
   pads.forEach(bindPad);
+  function bindPadDrop(button, index) {
+    button.ondragover = (event) => {
+      if (event.dataTransfer?.types?.includes('Files')) {
+        event.preventDefault();
+        button.setAttribute('data-drop', '');
+      }
+    };
+    button.ondragleave = () => button.removeAttribute('data-drop');
+    button.ondrop = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      button.removeAttribute('data-drop');
+      void handleDrop(event.dataTransfer, index % pads.length).catch((error) => showKitMessage(error.message));
+    };
+  }
+  keys.forEach((button, i) => bindPadDrop(button, i));
+  pads.forEach((button, i) => bindPadDrop(button, i));
+  function bindMachineDrop(panel) {
+    panel.ondragover = (event) => {
+      if (event.dataTransfer?.types?.includes('Files')) {
+        event.preventDefault();
+        panel.setAttribute('data-drop', '');
+      }
+    };
+    panel.ondragleave = (event) => {
+      if (!panel.contains(event.relatedTarget)) panel.removeAttribute('data-drop');
+    };
+    panel.ondrop = (event) => {
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      panel.removeAttribute('data-drop');
+      void handleDrop(event.dataTransfer).catch((error) => showKitMessage(error.message));
+    };
+  }
+  bindMachineDrop(deck);
+  bindMachineDrop(quick);
+  const kitFiles = get('kit-files');
+  const kitDir = get('kit-dir');
+  const kitProject = get('kit-project');
+  if (kitFiles && get('kit-import')) {
+    get('kit-import').onclick = () => {
+      kitFiles.value = '';
+      kitFiles.click();
+    };
+    kitFiles.onchange = () => {
+      const files = Array.from(kitFiles.files ?? []);
+      kitFiles.value = '';
+      void handleImportedFiles(files).catch((error) => showKitMessage(error.message));
+    };
+    get('kit-folder').onclick = () => {
+      if (kitDir) kitDir.click();
+    };
+    if (kitDir) {
+      kitDir.setAttribute('webkitdirectory', '');
+      kitDir.onchange = () => {
+        const files = Array.from(kitDir.files ?? []);
+        kitDir.value = '';
+        void handleImportedFiles(files, { folderName: folderNameOf(files) }).catch((error) =>
+          showKitMessage(error.message),
+        );
+      };
+    }
+    get('kit-open').onclick = () => {
+      if (kitProject) kitProject.click();
+    };
+    if (kitProject) {
+      kitProject.onchange = () => {
+        const file = kitProject.files?.[0];
+        kitProject.value = '';
+        if (file) void importKitFile(file).catch((error) => showKitMessage(error.message));
+      };
+    }
+    get('kit-save').onclick = () => void saveCurrentKit().catch((error) => showKitMessage(error.message));
+    get('kit-export').onclick = () => void exportCurrentKit().catch((error) => showKitMessage(error.message));
+    get('kit-delete').onclick = () => void deleteCurrentKit().catch((error) => showKitMessage(error.message));
+    const quickKit = get('quick-kit');
+    if (quickKit) quickKit.onclick = open;
+  }
   get('quick-random').onclick = get('random-pad').onclick = () =>
     trigger(
       (current.indexOf(selected) + 1 + Math.floor(Math.random() * (current.length - 1))) % current.length,
@@ -769,19 +1279,27 @@ export function mountDeck(root, connect, audioRunning) {
       : 'Play the win chime without starting a draw.';
   }
   function setWin(pad) {
+    const feedback = deck.open ? status : get('pad-status');
+    if (pad?.local || String(pad?.id ?? '').startsWith('user-')) {
+      feedback.textContent = 'Local sounds stay on this device and can’t be a win chime.';
+      return;
+    }
     if (win && voices.get(win.id)?.preview) discard(win.id);
     win = pad;
     save('win', win?.id ?? '');
     describeWin();
     if (win) warm([win]);
     syncChoices();
-    const feedback = deck.open ? status : get('pad-status');
     feedback.textContent = win ? win.title + ' will play on a win' : 'Original chime restored';
   }
   get('win-pad').onclick = () => setWin(selected);
   for (const picker of winChoices) picker.onchange = () => setWin(find(picker.value));
   for (const reset of resets) reset.onclick = () => setWin();
   get('copy-pad').onclick = async () => {
+    if (selected.local || String(selected.id).startsWith('user-')) {
+      status.textContent = 'Local sounds stay on this device. Export a kit file to move them.';
+      return;
+    }
     const link = soundLink(selected.id);
     try {
       await navigator.clipboard.writeText(link);
@@ -859,6 +1377,7 @@ export function mountDeck(root, connect, audioRunning) {
   observer.observe(quick);
   syncChoices();
   bank(linked ? Object.keys(banks).find((k) => banks[k].includes(linked)) : 'Reacts', selected);
+  void refreshCustomKits();
   if (linked) open();
   if (new URLSearchParams(location.search).has('sp16') || location.hash.startsWith('#beat=')) void reveal();
   return {

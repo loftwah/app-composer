@@ -140,7 +140,40 @@ not required to build the committed output).
    `build-audition.mjs`, `node --test tests/spin*.test.mjs` and the browser tests
    in `tests/e2e/spin-*.mjs`.
 
-### 4. Audition and comparison tool
+### 4. Personal kits from your drive (Quick pads)
+
+Open **Quick pads → All sounds** and use **My kits & sounds**:
+
+- **Add sounds…** loads one or many audio files. Multiple files make a new
+  kit under **My kits** with roles mapped from filenames (`kick`, `snare`,
+  `hi-hat`, `open hat`, `clap`, `rim`, `808`/`sub`, `crash`, `tom`, `shaker`,
+  `ride`, `bell`, `perc`); unmatched files fill remaining slots. The base pad
+  layout and unassigned slots come from the current 16-pad factory kit (or
+  Boom Bap when a custom/effects bank is active).
+- **Add folder…** picks a directory. All supported audio files inside are
+  filtered (hidden `._*` files and non-audio ignored); if a folder has more
+  than 16 audio files, 16 are chosen by role match first. The folder name
+  becomes the kit name.
+- **Drop files or a folder** anywhere on the board to make a kit, or drop a
+  single file onto one pad to replace it in the active custom kit (or create a
+  custom copy of a factory kit if a factory pad is targeted).
+- **Save as kit / Save kit** copies a factory kit into My kits or saves/renames
+  the active custom kit. **Delete kit** removes it (tap twice).
+- **Export kit file** downloads `<name>.spinkit.json` with 16 pad entries and
+  embedded local audio; **Open kit file** imports it on another browser. Files
+  exported from factory kits contain factory references and are tiny.
+- Local pads stay in this browser's IndexedDB (`spin-sp16`, shared store with
+  the SP-16 studio) using `user-<uuid>` keys; SP-16 and Quick pads can read the
+  same store. Up to **20** local kits are saved, **16 MB** per sample, **30 s**
+  max per sample, **48 MB** per exported kit. Audio formats depend on browser
+  `decodeAudioData` support (commonly WAV, MP3, FLAC, OGG, M4A/AAC, AIFF).
+- Local pads work with velocity, note repeat, loops, recording, chokes and
+  Play beat. They are intentionally excluded from share links, win-sound
+  choices and MCP sound search; use a kit file (or SP-16's **With samples**
+  project export) to move them. Kit files validate format/version, pad count,
+  IDs, base64 size and audio decode before replacing anything.
+
+### 5. Audition and comparison tool
 
 Open `tools/spin-audition/index.html` in a browser. It is a static local page
 using committed/untracked local audio paths, no server or key needed.
@@ -240,5 +273,12 @@ Variants are fetched after the first 90 ms and are cached in a 96-entry LRU.
   physical iPhone Safari or Android device was available. First-sound timings
   include local dev-server/audio-device startup and are not a network field
   benchmark.
+- Personal drive kits are stored locally per browser, capped at 20 kits / 16 MB
+  per file / 30 s per sample, and limited to 16 pads. There is no cloud sync or
+  public library upload: kit files move between devices manually. Files that
+  the browser cannot decode (unsupported codec) are rejected with a message;
+  files are not transcoded server-side. Deleting a kit leaves its unreferenced
+  local sample bytes in the shared IDB store rather than risking removal of
+  samples used by SP-16 projects.
 - Memory use was bounded by cache entry count rather than precisely profiled;
   decoded cache memory depends on the kit buffers played.
