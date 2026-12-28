@@ -1,3 +1,4 @@
+import { identityBrief, identityEvidence } from "./maestro-identity.ts";
 import type { D1Database } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
 import {requireCurrentListing} from "./opportunity-review.ts";
@@ -163,6 +164,7 @@ async function briefRevision(decision: Decision) {
     await decisionRecommendationKey(decision),
     decision.id,
     decision.subject?.revision,
+    ...(decision.id === identityBrief ? [identityEvidence(decision)] : []),
     ...(decision.id === shareDesignReview.id ? [designEvidence(decision)] : []),
     decision.followUpTo,
     ...(decision.options.some((option) => option.diagram)
@@ -191,7 +193,7 @@ type Assessment = {
 const assessments: Record<string, Assessment> =
   recommendationRun.decisions as Record<string, Assessment>;
 async function assessedBrief(decision: Decision): Promise<Decision> {
-  if (decision.blindReview || decision.id === shareDesignReview.id) return decision;
+  if (decision.blindReview || decision.id === identityBrief || decision.id === shareDesignReview.id) return decision;
   const assessment = assessments[decision.id];
   if (!assessment) return decision;
   const evaluatedAt = recommendationRun.evaluated;
@@ -337,6 +339,7 @@ export async function getDecision(
       },
     }),
     ...(openingEvidence && { openingEvidence }),
+    ...(id === identityBrief && { identityComparison: identityEvidence(decision) }),
     ...(id === shareDesignReview.id && { designComparison: designEvidence(decision) }),
     ...(id === "share-opening-design" && {
       relatedWork: {
@@ -472,7 +475,7 @@ export async function recordDecision(
 ) {
   const decision = await getBrief(db, owner, input.id);
   if (
-    (decision.correction || input.briefRevision || input.id === priorityDecisionId || input.id === shareDesignReview.id) &&
+    (decision.correction || input.briefRevision || input.id === priorityDecisionId || input.id === identityBrief || input.id === shareDesignReview.id) &&
     input.briefRevision !== (await briefRevision(decision))
   )
     throw new PluginRouteError(

@@ -897,6 +897,23 @@ function DecisionForm({
           <span>{detail.review.reason}</span>
         </p>
       )}
+      {detail.identityComparison && (
+        <details className="decision-evidence" key={detail.briefRevision}>
+          <summary>What changed when Clef saw the logos in reverse?</summary>
+          <div className="decision-evidence-inner">
+          {detail.identityComparison.status === "inconclusive" ? <>
+            <p>The orange blocks are the historical reference. The live mark uses Ink. Both top choices changed when Clef saw the same 32 images in reverse.</p>
+            {detail.identityComparison.winners.slice(0,2).map((run,i) => (
+              <p key={run.id}><strong>{i ? "Reverse order" : "First order"}</strong> · Musical character · {run.symbol.title} · Small silhouette · {run.scale.title}</p>
+            ))}
+            <p>Clef matched {detail.identityComparison.matched} of {detail.identityComparison.total} descriptions in a separate test that included Ink. Your selection stays independent.</p>
+          </> : <p>The saved comparison uses different images.</p>}
+          <p>To keep Ink or discuss Cue or Octave, leave the original options unchecked and add a note.</p>
+          <p><a href="/share/compare/identity?mark=ink" target="_blank" rel="noreferrer">Open the editable identity kit</a></p>
+          <a href={detail.identityComparison.studyUrl} target="_blank" rel="noreferrer">See the marks at 16, 32 and 48 pixels</a>
+          </div>
+        </details>
+      )}
       {decision.baseline && (
         <DesignComparison
           study={detail.designComparison}

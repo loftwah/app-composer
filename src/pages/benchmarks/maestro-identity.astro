@@ -1,0 +1,105 @@
+---
+import Base from "../../layouts/Base.astro";
+import BenchmarksNav from "../../components/BenchmarksNav.astro";
+import {identityResults,marks,runs,items,matched,tokens,winners} from "../../lib/maestro-identity.ts";
+const {cases,receipts}=identityResults;
+const criteria=[["symbol","Musical character"],["scale","Small silhouette"]] as const;
+const orderNames=["First order","Reverse order","Separate set with Ink"];
+const times=runs.map(r=>r.time).sort((a,b)=>a-b);
+---
+<Base title="Maestro at 16 pixels · Benchmarks Studio" description="Inspect six marks at browser size and see what changed when Clef saw the same artwork in reverse." noindex>
+<div class="identity">
+  <BenchmarksNav current="compare" />
+  <h1>Maestro at 16 pixels</h1>
+  <p class="intro">Which mark would you recognise in a row of tabs? Try the small versions first. Both of Clef’s top choices changed when we reversed the image order.</p>
+  <nav aria-label="Study sections"><a href="#marks">Six marks</a><a href="#orders">Compare rankings</a><a href="#labels">Check the labels</a><a href="#evidence">Run records</a></nav>
+  <section id="marks">
+    <h2>What survives the crop?</h2>
+    <p>Ink is the live mark. The original study used orange blocks as its reference. Each row shows a 16 px tab, a 32 px circle and a 48 px square. Open a mark to try it on a page.</p>
+    <div class="samples">{[...marks.slice(-1),...marks.slice(0,-1)].map(m=>
+      <article>
+        <a href={"/share/compare/identity?mark="+m.kit}>{m.title} →</a>
+        <div class="strip">{m.samples.map(s=>
+          <figure><img width={s.size} height={s.size} src={m.path} alt={m.title+" at "+s.size+" pixels"} class:list={{round:s.size===32}}/>
+            <figcaption>{s.size} px</figcaption>
+          </figure>
+        )}</div>
+        <details><summary>Inspect contrast</summary>
+          {m.samples.map(s=><p>{s.size} px · {s.pixels} pixels at 3:1 or higher · {s.clipped} outside a circle · peak {s.peak}:1</p>)}
+        </details>
+      </article>
+    )}</div>
+    <p>At 16 px, Ink retained 48 pixels with a contrast of at least 3:1 against its tile. Baton retained 19. The count measures visible area. It cannot tell us whether people recognise a symbol.</p>
+    <details><summary>How the count works</summary><p>We resized each image independently, then compared every pixel’s relative luminance with the background one pixel below the top edge at the centre. The crop count uses pixel centres beyond an inscribed circle. Browser scaling can differ. This check cannot establish accessibility conformance.</p></details>
+  </section>
+  <section id="orders">
+    <h2>The same 32 images in reverse</h2>
+    <p>Clef 2 saw 16 original studies and their 16 published thumbnails. It received numbers in place of candidate names. The artwork itself remained visible, including any lettering.</p>
+    {criteria.map(([key,label])=><section>
+      <h3>{label}</h3>
+      <p>{cases.cases[0].questions[key].instructions}</p>
+      <div class="ranks">{runs.map((run,i)=>
+        <article><h4>{orderNames[i]}</h4>
+          <strong>{winners[i][key].title} · {winners[i][key].probability}%</strong>
+          <details><summary>See all probabilities</summary>
+          <ol>{run[key].map(item=><li><span>{item.title}{item.position?" · #"+item.position:""}</span><b>{item.probability}%</b></li>)}</ol></details>
+        </article>
+      )}</div>
+    </section>)}
+    <p>Both gallery runs picked merging blocks or a building machine as the connecting motif. Both said only some images had a counterpart. Every original had one.</p>
+    <p>The third run used a different set of 12 images and included Ink. The orange blocks led both questions. This run cannot settle the disagreement between the two gallery orders. Keep the design choice with the owner.</p>
+    <a href="/share?tag=maestro-brand">Browse the original collection in Share</a>
+  </section>
+  <section id="labels">
+    <h2>{matched} of {items.length} descriptions matched</h2>
+    <p>Each image had one correct description among twelve, plus a no-choice option. Clef mistook Letterpress for a baton on a dark stage and Accent for an enamel badge. The percentages show the probability it assigned to its answer.</p>
+    <div class="items">{items.map((item,i)=>
+      <article>
+        <img width="96" height="72" src={item.path} alt={item.expected} loading="lazy"/>
+        <div><strong>{i+1}. {item.title} · {item.correct?"Matched":"Missed"}</strong>
+          <p>{item.answer} · {item.probability}%</p>
+          {!item.correct&&<p>Expected · {item.expected}</p>}
+        </div>
+      </article>
+    )}</div>
+  </section>
+  <section id="evidence">
+    <h2>Run records</h2>
+    <p>Cloudflare Workers AI REST · Clef 2 · {runs[0].start.slice(0,10)} UTC. Three completed calls, zero retries. Median {times[1]} ms. Nearest-rank p95 {times[2]} ms across just three calls.</p>
+    <p>{tokens.toLocaleString("en-US")} reported input tokens. Estimated consumption {(tokens*21818/1e6).toFixed(2)} neurons. At the published rate that is US${(tokens*.24/1e6).toFixed(5)} before free allowance. No separate invoice measurement. Opening the study runs no inference.</p>
+    <p>The 12-image test used eleven original studies and a 512 px render of the published Ink SVG. Later designs were outside the frozen set. No owner feedback or private media went into these runs.</p>
+    {runs.map((run,i)=><details><summary>{orderNames[i]} · {run.order.length} images · {run.time} ms</summary>
+      <p>{run.tokens.toLocaleString("en-US")} tokens · {run.bytes.toLocaleString("en-US")} image bytes · {run.start}</p>
+      <code>{run.request}</code>
+      <ol>{run.order.map(id=><li>{id}</li>)}</ol>
+    </details>)}
+    <nav aria-label="Evidence"><a href="/benchmarks/maestro-identity.json" download>Download cases and answers</a>
+      <a href={"https://github.com/loftwah/app-composer/tree/"+receipts.live}>Observed release</a>
+      <a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/maestro-identity">Replay method</a>
+      <a href="https://developers.cloudflare.com/workers-ai/models/clef-2/">Model limits and pricing</a>
+    </nav>
+  </section>
+</div>
+</Base>
+<style>
+.identity{max-width:72rem;margin:auto;overflow-wrap:anywhere}
+.identity>section{margin-block:3rem}
+.intro{font-size:1.25rem;max-width:52ch}
+p{max-width:72ch}
+nav,.strip{display:flex;flex-wrap:wrap;gap:1rem;align-items:end}
+nav a,article>a,summary{display:flex;align-items:center;min-height:44px}
+summary{cursor:pointer;font-weight:600}
+summary::before{content:"+";margin-right:.5rem}
+details[open]>summary::before{content:"−"}
+.samples,.ranks,.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.1rem}
+article{border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);padding-block:.65rem}
+article>a,h4{font-size:1.15rem;font-weight:700;margin-block:.45rem}
+figure{margin:0;display:grid;justify-items:center;gap:.7rem;min-width:56px}
+figure img{max-width:none}
+.round{border-radius:50%}
+.ranks li{display:flex;justify-content:space-between;gap:.3rem;padding-block:.3rem}
+.ranks ol{padding:0}
+.items article{display:flex;gap:1rem}
+.items img{object-fit:contain;flex:none}
+.items p{margin:.5rem 0}
+</style>

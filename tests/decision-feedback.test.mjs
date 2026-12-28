@@ -343,6 +343,23 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
     const inspect = () => plugin.routes[readTool.route].handler({
       user, input: readTool.input.parse({ id: studyId }), request: new Request("https://example.test/read"),
     });
+    const logo = await plugin.routes[readTool.route].handler({
+      user, input: readTool.input.parse({ id: "maestro-brand-logo" }), request: new Request("https://example.test/read"),
+    });
+    assert.equal(logo.identityComparison.status, "inconclusive");
+    assert.equal(logo.identityComparison.matched, 10);
+    assert.equal(logo.decision.recommendation, undefined);
+    assert.equal(logo.response, null);
+    await assert.rejects(recordDecision(db,owner,saveDecision.parse({
+      id: "maestro-brand-logo", revision: 0, selected: [], note: "Hold the choice.",
+    })),{ code: "STALE_BRIEF" });
+    await recordDecision(db,owner,saveDecision.parse({
+      id: "maestro-brand-logo", briefRevision: logo.briefRevision,
+      revision: 0, selected: [], note: "Compare Ink with Cue and Octave before choosing.",
+    }));
+    const noteOnly = await getDecision(db, owner, "maestro-brand-logo");
+    assert.deepEqual(noteOnly.response.selected, []);
+    assert.equal(noteOnly.response.note, "Compare Ink with Cue and Octave before choosing.");
     const study = await inspect();
     assert.equal(study.designComparison.status, "inconclusive");
     assert.equal(study.decision.recommendation, undefined);

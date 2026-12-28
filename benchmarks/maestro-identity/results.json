@@ -1,0 +1,408 @@
+{
+  "study": "a168bae6e35b191481fcdc7a5ae606f835153df233aedf1d46772b17fc49ebe0",
+  "live": "d45d329a74109f13e354e559834b90a102c938d3",
+  "runs": [
+    {
+      "id": "gallery",
+      "requestHash": "91e274596808153c1340c906348428e2327e1272c358640aa25fd37793dcaccd",
+      "start": "2026-12-28T03:19:40.286Z",
+      "reserved": 1430,
+      "status": "observed",
+      "http": 200,
+      "elapsedMs": 3530,
+      "answers": {
+        "symbol": {
+          "type": "choice",
+          "choice": "slot_27",
+          "confidence": 0.0367,
+          "probabilities": {
+            "slot_4": 0.0798,
+            "slot_11": 0.121,
+            "slot_13": 0.1397,
+            "slot_27": 0.3005,
+            "slot_32": 0.211,
+            "uncertain": 0.148
+          }
+        },
+        "scale": {
+          "type": "choice",
+          "choice": "slot_32",
+          "confidence": 0.0285,
+          "probabilities": {
+            "slot_4": 0.0823,
+            "slot_11": 0.1511,
+            "slot_13": 0.1481,
+            "slot_27": 0.2278,
+            "slot_32": 0.2684,
+            "uncertain": 0.1223
+          }
+        },
+        "collection": {
+          "type": "choice",
+          "choice": "blocks",
+          "confidence": 0.1638,
+          "probabilities": {
+            "gesture": 0.1672,
+            "blocks": 0.4931,
+            "type": 0.2284,
+            "none": 0.0274,
+            "uncertain": 0.0839
+          }
+        },
+        "variants": {
+          "type": "choice",
+          "choice": "some",
+          "confidence": 0.7917,
+          "probabilities": {
+            "all": 0.0341,
+            "some": 0.9173,
+            "none": 0.0245,
+            "uncertain": 0.0241
+          }
+        }
+      },
+      "inputTokens": 18950
+    },
+    {
+      "id": "reversed",
+      "requestHash": "bb94167e9f54951f51c33cc099ae365ed7af48f4dd5b180b640731bdeaff4427",
+      "start": "2026-12-28T03:19:44.372Z",
+      "reserved": 2860,
+      "status": "observed",
+      "http": 200,
+      "elapsedMs": 3308,
+      "answers": {
+        "symbol": {
+          "type": "choice",
+          "choice": "slot_29",
+          "confidence": 0.1374,
+          "probabilities": {
+            "slot_1": 0.0333,
+            "slot_6": 0.0371,
+            "slot_20": 0.1259,
+            "slot_22": 0.3245,
+            "slot_29": 0.3858,
+            "uncertain": 0.0934
+          }
+        },
+        "scale": {
+          "type": "choice",
+          "choice": "slot_29",
+          "confidence": 0.091,
+          "probabilities": {
+            "slot_1": 0.0549,
+            "slot_6": 0.0719,
+            "slot_20": 0.2437,
+            "slot_22": 0.2133,
+            "slot_29": 0.3544,
+            "uncertain": 0.0618
+          }
+        },
+        "collection": {
+          "type": "choice",
+          "choice": "blocks",
+          "confidence": 0.1929,
+          "probabilities": {
+            "gesture": 0.2395,
+            "blocks": 0.5137,
+            "type": 0.1734,
+            "none": 0.0242,
+            "uncertain": 0.0492
+          }
+        },
+        "variants": {
+          "type": "choice",
+          "choice": "some",
+          "confidence": 0.8141,
+          "probabilities": {
+            "all": 0.0372,
+            "some": 0.9266,
+            "none": 0.0185,
+            "uncertain": 0.0177
+          }
+        }
+      },
+      "inputTokens": 18946
+    },
+    {
+      "id": "attribution",
+      "requestHash": "2807e1b1a860a84af9439637709103e926fdd805dcbaf2694bd55f30e73560f3",
+      "start": "2026-12-28T03:19:47.926Z",
+      "reserved": 4290,
+      "status": "observed",
+      "http": 200,
+      "elapsedMs": 2189,
+      "answers": {
+        "symbol": {
+          "type": "choice",
+          "choice": "slot_7",
+          "confidence": 0.2553,
+          "probabilities": {
+            "slot_2": 0.0257,
+            "slot_4": 0.0711,
+            "slot_5": 0.0139,
+            "slot_7": 0.5229,
+            "slot_9": 0.2799,
+            "slot_11": 0.0332,
+            "uncertain": 0.0533
+          }
+        },
+        "scale": {
+          "type": "choice",
+          "choice": "slot_7",
+          "confidence": 0.4176,
+          "probabilities": {
+            "slot_2": 0.0409,
+            "slot_4": 0.0509,
+            "slot_5": 0.0536,
+            "slot_7": 0.6951,
+            "slot_9": 0.0516,
+            "slot_11": 0.0859,
+            "uncertain": 0.022
+          }
+        },
+        "image_1": {
+          "type": "choice",
+          "choice": "type_10",
+          "confidence": 0.5856,
+          "probabilities": {
+            "type_1": 0.0282,
+            "type_2": 0.0109,
+            "type_3": 0.0086,
+            "type_4": 0.0257,
+            "type_5": 0.01,
+            "type_6": 0.0128,
+            "type_7": 0.0219,
+            "type_8": 0.0075,
+            "type_9": 0.0527,
+            "type_10": 0.782,
+            "type_11": 0.024,
+            "type_12": 0.0123,
+            "uncertain": 0.0034
+          }
+        },
+        "image_2": {
+          "type": "choice",
+          "choice": "type_4",
+          "confidence": 0.9344,
+          "probabilities": {
+            "type_1": 0.0038,
+            "type_2": 0.0029,
+            "type_3": 0.0022,
+            "type_4": 0.9692,
+            "type_5": 0.0033,
+            "type_6": 0.002,
+            "type_7": 0.0042,
+            "type_8": 0.0054,
+            "type_9": 0.0016,
+            "type_10": 0.0011,
+            "type_11": 0.0012,
+            "type_12": 0.0025,
+            "uncertain": 0.0006
+          }
+        },
+        "image_3": {
+          "type": "choice",
+          "choice": "type_7",
+          "confidence": 0.9197,
+          "probabilities": {
+            "type_1": 0.0057,
+            "type_2": 0.0026,
+            "type_3": 0.0019,
+            "type_4": 0.0052,
+            "type_5": 0.0021,
+            "type_6": 0.0074,
+            "type_7": 0.9621,
+            "type_8": 0.0024,
+            "type_9": 0.0025,
+            "type_10": 0.0022,
+            "type_11": 0.0018,
+            "type_12": 0.0032,
+            "uncertain": 0.0009
+          }
+        },
+        "image_4": {
+          "type": "choice",
+          "choice": "type_2",
+          "confidence": 0.7953,
+          "probabilities": {
+            "type_1": 0.0055,
+            "type_2": 0.899,
+            "type_3": 0.0026,
+            "type_4": 0.0115,
+            "type_5": 0.0026,
+            "type_6": 0.0033,
+            "type_7": 0.0132,
+            "type_8": 0.0025,
+            "type_9": 0.0048,
+            "type_10": 0.0019,
+            "type_11": 0.0021,
+            "type_12": 0.0498,
+            "uncertain": 0.0012
+          }
+        },
+        "image_5": {
+          "type": "choice",
+          "choice": "type_12",
+          "confidence": 0.8892,
+          "probabilities": {
+            "type_1": 0.0083,
+            "type_2": 0.0113,
+            "type_3": 0.0021,
+            "type_4": 0.0053,
+            "type_5": 0.0028,
+            "type_6": 0.0045,
+            "type_7": 0.0061,
+            "type_8": 0.004,
+            "type_9": 0.0028,
+            "type_10": 0.0018,
+            "type_11": 0.0028,
+            "type_12": 0.9473,
+            "uncertain": 0.0009
+          }
+        },
+        "image_6": {
+          "type": "choice",
+          "choice": "type_8",
+          "confidence": 0.3447,
+          "probabilities": {
+            "type_1": 0.0797,
+            "type_2": 0.0148,
+            "type_3": 0.0114,
+            "type_4": 0.0859,
+            "type_5": 0.0131,
+            "type_6": 0.0336,
+            "type_7": 0.0229,
+            "type_8": 0.6102,
+            "type_9": 0.0155,
+            "type_10": 0.009,
+            "type_11": 0.0216,
+            "type_12": 0.0776,
+            "uncertain": 0.0047
+          }
+        },
+        "image_7": {
+          "type": "choice",
+          "choice": "type_1",
+          "confidence": 0.3971,
+          "probabilities": {
+            "type_1": 0.5856,
+            "type_2": 0.0128,
+            "type_3": 0.0056,
+            "type_4": 0.008,
+            "type_5": 0.0055,
+            "type_6": 0.0124,
+            "type_7": 0.0125,
+            "type_8": 0.0099,
+            "type_9": 0.3154,
+            "type_10": 0.0069,
+            "type_11": 0.0091,
+            "type_12": 0.0137,
+            "uncertain": 0.0026
+          }
+        },
+        "image_8": {
+          "type": "choice",
+          "choice": "type_9",
+          "confidence": 0.7655,
+          "probabilities": {
+            "type_1": 0.0502,
+            "type_2": 0.0073,
+            "type_3": 0.005,
+            "type_4": 0.0047,
+            "type_5": 0.0084,
+            "type_6": 0.0058,
+            "type_7": 0.0062,
+            "type_8": 0.0046,
+            "type_9": 0.8835,
+            "type_10": 0.004,
+            "type_11": 0.01,
+            "type_12": 0.0084,
+            "uncertain": 0.0019
+          }
+        },
+        "image_9": {
+          "type": "choice",
+          "choice": "type_9",
+          "confidence": 0.324,
+          "probabilities": {
+            "type_1": 0.1042,
+            "type_2": 0.0134,
+            "type_3": 0.0297,
+            "type_4": 0.0132,
+            "type_5": 0.0242,
+            "type_6": 0.0131,
+            "type_7": 0.0135,
+            "type_8": 0.0114,
+            "type_9": 0.5768,
+            "type_10": 0.0106,
+            "type_11": 0.1727,
+            "type_12": 0.0127,
+            "uncertain": 0.0045
+          }
+        },
+        "image_10": {
+          "type": "choice",
+          "choice": "type_11",
+          "confidence": 0.1433,
+          "probabilities": {
+            "type_1": 0.0941,
+            "type_2": 0.0139,
+            "type_3": 0.274,
+            "type_4": 0.0142,
+            "type_5": 0.0168,
+            "type_6": 0.0423,
+            "type_7": 0.0119,
+            "type_8": 0.0109,
+            "type_9": 0.2077,
+            "type_10": 0.0147,
+            "type_11": 0.2811,
+            "type_12": 0.014,
+            "uncertain": 0.0044
+          }
+        },
+        "image_11": {
+          "type": "choice",
+          "choice": "type_6",
+          "confidence": 0.2251,
+          "probabilities": {
+            "type_1": 0.1104,
+            "type_2": 0.0105,
+            "type_3": 0.132,
+            "type_4": 0.0151,
+            "type_5": 0.0118,
+            "type_6": 0.4904,
+            "type_7": 0.0271,
+            "type_8": 0.0113,
+            "type_9": 0.063,
+            "type_10": 0.0103,
+            "type_11": 0.094,
+            "type_12": 0.0195,
+            "uncertain": 0.0046
+          }
+        },
+        "image_12": {
+          "type": "choice",
+          "choice": "type_6",
+          "confidence": 0.7138,
+          "probabilities": {
+            "type_1": 0.0342,
+            "type_2": 0.0057,
+            "type_3": 0.0118,
+            "type_4": 0.0054,
+            "type_5": 0.0033,
+            "type_6": 0.8559,
+            "type_7": 0.0087,
+            "type_8": 0.0039,
+            "type_9": 0.0238,
+            "type_10": 0.0045,
+            "type_11": 0.0348,
+            "type_12": 0.0057,
+            "uncertain": 0.0023
+          }
+        }
+      },
+      "inputTokens": 15705
+    }
+  ]
+}

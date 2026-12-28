@@ -296,6 +296,10 @@ export async function evaluate(
   const runs = [];
   let reserved = 0;
   ensure(frozen.model === model && payloads.length === 3);
+  ensure(
+    fingerprint(frozen) ===
+      "a168bae6e35b191481fcdc7a5ae606f835153df233aedf1d46772b17fc49ebe0",
+  );
   for (const [index, payload] of payloads.entries()) {
     const test = frozen.cases[index];
     ensure(
