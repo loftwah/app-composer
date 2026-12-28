@@ -21,6 +21,7 @@ import {
   analyticsPath,
   analyticsProjectInput,
   analyticsWindowInput,
+  dailyCoverage,
 } from "./project-analytics-contract.ts";
 import {
   checkDay,
@@ -262,6 +263,7 @@ export async function readAnalyticsOverview(
       name: project.name,
       category: project.category,
       usage: usageState(project, report),
+      producerRevision: report?.revision ?? null,
       metrics: metrics.map(({ key, label, value, unit, quality, days }) => ({
         key,
         label,
@@ -269,6 +271,12 @@ export async function readAnalyticsOverview(
         unit,
         quality,
         readDays: days.filter(({ value }) => value !== null).length,
+        // Index zero is period.from. Reuse the validated readings we already
+        // fetched. Do not request the prior period for each project.
+        daily: days.map(({ value }) => value),
+        capped: days.flatMap((point, index) => (point.capped ? [index] : [])),
+        partial: days.flatMap((point, index) => (point.partial ? [index] : [])),
+        link: reportAddress(project.id, period, key, analyticsPath),
       })),
       missingMeasures: project.measures.filter(
         (key) => !metrics.some((metric) => metric.key === key),
@@ -277,6 +285,22 @@ export async function readAnalyticsOverview(
       links: projectLinks(project, period),
     };
   });
+  const filters = {
+    issues: rows.filter(
+      ({ checks }) =>
+        checks && ["failing", "failed-once"].includes(checks.state),
+    ),
+    pending: rows.filter(
+      ({ checks }) =>
+        checks && ["waiting", "stale", "unavailable"].includes(checks.state),
+    ),
+    gaps: rows.filter(
+      (row) =>
+        row.usage !== "reported" ||
+        row.missingMeasures.length > 0 ||
+        row.metrics.some((metric) => dailyCoverage(metric) !== "exact"),
+    ),
+  };
   return {
     schema: "composer.analytics-overview/1" as const,
     period,
@@ -284,6 +308,11 @@ export async function readAnalyticsOverview(
     generatedAt: new Date(now).toISOString(),
     revision,
     projects: rows,
+    findings: {
+      latestFailed: filters.issues.map(({ id }) => id),
+      missingOrOverdue: filters.pending.map(({ id }) => id),
+      usageLimits: filters.gaps.map(({ id }) => id),
+    },
   };
 }
 

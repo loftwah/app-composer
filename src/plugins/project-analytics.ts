@@ -36,7 +36,15 @@ async function checkAccess(
       "Sign in as a Composer administrator.",
       403,
     );
-  if (!agent) return;
+  if (!agent) {
+    if (ctx.request.headers.has("Authorization"))
+      throw new PluginRouteError(
+        "FORBIDDEN",
+        "Use the signed-in Project analytics page.",
+        403,
+      );
+    return;
+  }
   if (!runtime.DB)
     throw new PluginRouteError(
       "UNAVAILABLE",
@@ -166,7 +174,7 @@ export function projectAnalyticsPlugin(adminEntry: string, runtime: Runtime) {
           route: "agentOverview",
           input: analyticsWindowInput,
           description:
-            "Read project usage coverage and the latest scheduled endpoint checks. Use days (7 or 30) or exact inclusive closed UTC from/to. Project metrics have different definitions and cannot be added together.",
+            "Read project usage and current endpoint findings. Daily values start at from in UTC. Null means missing. Capped and partial arrays hold zero-based offsets. Inspect the project for definitions and eligible comparisons. Use days (7 or 30) or exact inclusive closed UTC from/to. Project metrics have different definitions and cannot be added together.",
         },
         project: {
           route: "agentProject",
