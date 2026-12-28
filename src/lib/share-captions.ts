@@ -23,7 +23,22 @@ export function captionMatch(cues: CaptionCue[], query: string) {
   const phrase = normalize(query);
   if (phrase.length < 3) return;
   // Include adjoining lines when the speaker's sentence crosses a cue.
-  const lines = cues.map(cue => normalize(cue.text));
+  const literal = matchLines(cues, phrase);
+  if (literal || !cues.some(cue => cue.text.includes("["))) return literal;
+  // A listener may remember the words without the sound descriptions.
+  return matchLines(cues, phrase, true);
+}
+
+function matchLines(cues: CaptionCue[], phrase: string, speechOnly = false) {
+  const indices: number[] = [];
+  const lines: string[] = [];
+  cues.forEach(({text}, i) => {
+    const line = normalize(speechOnly ? text.replace(/\[[^\]]+\]/g, " ") : text);
+    if (line) {
+      indices.push(i);
+      lines.push(line);
+    }
+  });
   const offset = (" " + lines.join(" ") + " ").indexOf(" " + phrase + " ");
   if (offset < 0) return;
   let from = 0, first = 0;
@@ -31,7 +46,7 @@ export function captionMatch(cues: CaptionCue[], query: string) {
     if (from <= offset) first = i;
     from += line.length + 1;
     if (from > offset + phrase.length) {
-      return { start: cues[first].start, text: cues.slice(first, i + 1).map(cue => cue.text).join(" ") };
+      return { start: cues[indices[first]].start, text: cues.slice(indices[first], indices[i] + 1).map(cue => cue.text).join(" ") };
     }
   }
 }

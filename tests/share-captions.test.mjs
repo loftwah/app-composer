@@ -22,3 +22,15 @@ test('phrases can cross cues but timestamps, notes and formatting stay out', () 
   assert.equal(captionMatch(cues,'time').start,3);
   for (const q of ['worlds','hidden','secret','sam','align','1.500','...']) assert.equal(captionMatch(cues,q),undefined);
 });
+
+test('spoken searches bridge sound descriptions without losing caption evidence', () => {
+  const cues = captionCues(readFileSync('public/campaign/spin/wheel-demo-20261127e.en.vtt','utf8'));
+  assert.deepEqual(captionMatch(cues,'wheel spins hungry jacks'), {
+    start:5.073, text:'[Wheel ticks] The wheel spins. [Chime] Hungry Jack’s wins!',
+  });
+  assert.equal(captionMatch(cues,'chime hungry').start,6.52);
+  assert.equal(captionMatch(cues,'wheel spins wins'),undefined);
+  const gap = [{start:1,text:'Look'}, {start:2,text:'[Applause]'}, {start:3,text:'over here'}];
+  assert.deepEqual(captionMatch(gap,'look over'),{start:1,text:'Look [Applause] over here'});
+  assert.equal(captionMatch(gap,'over here').start,3);
+});
