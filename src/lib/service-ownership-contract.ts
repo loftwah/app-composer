@@ -7,7 +7,9 @@ const note = (max = 180) =>
     .max(max)
     .regex(/^[^\u0000-\u001f\u007f]*$/);
 const member = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
-const serviceId = z.string().regex(/^(resource|grant):[A-Za-z0-9_-]{1,128}$/);
+const serviceId = z
+  .string()
+  .regex(/^(resource|grant|stack|workflow):[A-Za-z0-9_-]{1,128}$/);
 const optional = note().default("");
 const version = z.number().int().nonnegative();
 export const serviceAssignment = z
@@ -38,6 +40,14 @@ export const serviceAssignment = z
       .max(8)
       .refine((ids) => new Set(ids).size === ids.length),
     uncertainty: optional,
+    handover: z
+      .object({
+        id: serviceId,
+        version: version.positive(),
+        evidence: z.string().min(1).max(4096),
+      })
+      .strict()
+      .optional(),
     lifecycle: z.enum(["active", "conflict", "retired", "disconnected"]),
   })
   .strict();
@@ -66,7 +76,10 @@ const history = z.object({
 });
 const serviceRecord = z.object({
   id: serviceId,
-  source: z.enum(["grant", "resource"]),
+  source: z.enum(["grant", "resource", "stack", "workflow"]),
+  bound: z.array(serviceId).optional(),
+  observedRevision: version.nullable().optional(),
+  observedAt: z.string().nullable().optional(),
   app: z.string(),
   account: z.string(),
   environment: z.string(),
@@ -102,3 +115,14 @@ export const serviceCatalogue = z.object({
 export type ServiceAssignment = z.infer<typeof serviceAssignment>;
 export type ServiceRecord = z.infer<typeof serviceRecord>;
 export type ServiceCatalogue = z.infer<typeof serviceCatalogue>;
+
+// Recorded bindings are maintained by the stack editor. An assignment cannot
+// silently detach one by removing the same service from its manual links.
+export function serviceDependencies(service: ServiceRecord) {
+  return [
+    ...new Set([
+      ...(service.assignment?.dependencies ?? []),
+      ...(service.bound ?? []),
+    ]),
+  ];
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, type CSSProperties } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
+  serviceDependencies,
   serviceCatalogue,
   serviceAssignment,
   type ServiceCatalogue,
@@ -30,6 +31,7 @@ const names: Record<keyof Assignment, string> = {
   runbook: "Runbook URL",
   dependencies: "Depends on",
   uncertainty: "Unconfirmed dependencies",
+  handover: "Contacts copied from",
   lifecycle: "Service status",
 };
 const field: CSSProperties = {
@@ -58,12 +60,20 @@ const actions: CSSProperties = {
   flexWrap: "wrap",
 };
 const endpoint = "/_emdash/api/plugins/composer-stacks/serviceOwnership";
+const sources = {
+  resource: "Resource inventory",
+  grant: "Agent grant",
+  stack: "Stack publication",
+  workflow: "Workflow settings",
+};
 const serviceName = (s: Service) =>
-  s.source === "resource"
-    ? [s.app, s.bindings[0], s.environment, s.id.slice("resource:".length)]
-        .filter(Boolean)
-        .join(" · ")
-    : [s.app, s.target, s.environment].join(" · ");
+  s.source === "stack"
+    ? ["Stack", s.app].join(" · ")
+    : s.source === "resource"
+      ? [s.app, s.bindings[0], s.environment, s.id.slice("resource:".length)]
+          .filter(Boolean)
+          .join(" · ")
+      : [s.app, s.target, s.environment].join(" · ");
 function member(c: ServiceCatalogue, id?: string | null) {
   if (!id) return "Not assigned";
   const found = c.members.find((m) => m.id === id);
@@ -73,6 +83,18 @@ function member(c: ServiceCatalogue, id?: string | null) {
 }
 function describe(c: ServiceCatalogue, a: Assignment, key: keyof Assignment) {
   if (key === "primary" || key === "deputy") return member(c, a[key]);
+  if (key === "handover") {
+    const from = a.handover;
+    if (!from) return "Direct assignment";
+    const origin = c.services.find((row) => row.id === from.id);
+    return (
+      (origin?.evidence === from.evidence
+        ? serviceName(origin) + " · " + (origin.account || "Account unknown")
+        : from.id + " · prior target") +
+      " · revision " +
+      from.version
+    );
+  }
   if (key === "dependencies")
     return (
       a.dependencies
@@ -118,6 +140,7 @@ export function ServiceOwnership({ workspace }: { workspace: string }) {
   const [message, setMessage] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
+  const [source, setSource] = useState("");
   const [environment, setEnvironment] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [selected, setSelected] = useState("");
@@ -253,6 +276,7 @@ export function ServiceOwnership({ workspace }: { workspace: string }) {
   const matches = rows.filter(
     (s) =>
       (!status || s.status === status) &&
+      (!source || s.source === source) &&
       (!environment || s.environment === environment) &&
       (!query.trim() ||
         [
@@ -267,7 +291,10 @@ export function ServiceOwnership({ workspace }: { workspace: string }) {
           .includes(query.trim().toLowerCase())),
   );
   const needs = rows.filter(
-    (s) => s.status === "orphan" || s.status === "conflict",
+    (s) =>
+      s.status === "orphan" ||
+      s.status === "conflict" ||
+      s.status === "disconnected",
   ).length;
   function open(id: string) {
     setSelected(id);
@@ -415,6 +442,21 @@ export function ServiceOwnership({ workspace }: { workspace: string }) {
                     </select>
                   </label>
                   <label>
+                    Record source
+                    <select
+                      style={field}
+                      value={source}
+                      onChange={(e) => setSource(e.target.value)}
+                    >
+                      <option value="">All sources</option>
+                      {Object.entries(sources).map(([id, name]) => (
+                        <option key={id} value={id}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
                     Environment
                     <select
                       style={field}
@@ -438,6 +480,7 @@ export function ServiceOwnership({ workspace }: { workspace: string }) {
                       setStatus("");
                       setQuery("");
                       setEnvironment("");
+                      setSource("");
                     }}
                   >
                     Clear filters
@@ -497,9 +540,10 @@ function ServiceDetail({
   const confirmed = s.status === "current" || s.status === "individual";
   const contact = confirmed && safeLink(a?.escalation);
   const runbook = confirmed && safeLink(a?.runbook);
-  const links = c.services.filter((row) => a?.dependencies.includes(row.id));
+  const dependencies = serviceDependencies(s);
+  const links = c.services.filter((row) => dependencies.includes(row.id));
   const downstream = c.services.filter((row) =>
-    row.assignment?.dependencies.includes(s.id),
+    serviceDependencies(row).includes(s.id),
   );
   const workspace = "?workspace=" + encodeURIComponent(c.workspace);
   function neighbours(rows: Service[]) {
@@ -514,7 +558,7 @@ function ServiceDetail({
   return (
     <>
       <div style={actions}>
-        {c.role === "owner" && (
+        {c.role === "owner" && s.state !== "removed" && (
           <button type="button" onClick={edit} disabled={busy}>
             {s.version ? "Edit assignment" : "Assign owner"}
           </button>
@@ -559,8 +603,7 @@ function ServiceDetail({
         <dd>{a?.escalation || "Not recorded"}</dd>
         <dt>Source</dt>
         <dd>
-          {s.source === "grant" ? "Agent grant" : "Resource inventory"} ·{" "}
-          <code>{s.id}</code>
+          {sources[s.source]} · <code>{s.id}</code>
         </dd>
         <dt>Target</dt>
         <dd>{s.target || "Unknown"}</dd>
@@ -570,9 +613,30 @@ function ServiceDetail({
         <dd>
           {s.kind} · {s.state}
         </dd>
-        <dt>Stack bindings</dt>
+        <dt>Editor bindings</dt>
         <dd>{s.bindings.join(", ") || "None recorded"}</dd>
-        <dt>Health and release</dt>
+        {s.observedRevision != null && (
+          <>
+            <dt>
+              {s.source === "stack"
+                ? "Last publication"
+                : s.source === "workflow"
+                  ? "Saved recipe"
+                  : "Resource configuration"}
+            </dt>
+            <dd>
+              Revision {s.observedRevision}
+              {s.observedAt && " · " + s.observedAt}
+            </dd>
+          </>
+        )}
+        {a?.handover && (
+          <>
+            <dt>Contacts copied from</dt>
+            <dd>{describe(c, a, "handover")}</dd>
+          </>
+        )}
+        <dt>Live health and deployment</dt>
         <dd>Unverified here</dd>
         <dt>Your access</dt>
         <dd>
@@ -596,7 +660,13 @@ function ServiceDetail({
         <dt>Depends on</dt>
         <dd style={actions}>
           {neighbours(links)}
-          {links.length !== (a?.dependencies.length ?? 0) &&
+          {!!s.bound?.length && (
+            <span>
+              Includes published resources. Check the running release before
+              acting.
+            </span>
+          )}
+          {links.length !== dependencies.length &&
             "Some dependencies are unavailable."}
         </dd>
         <dt>Used by</dt>
@@ -677,20 +747,22 @@ function Editor({
 }) {
   const [a, set] = useState<Assignment>(
     draft?.assignment ??
-      s.assignment ?? {
-        primary: s.grantRoles?.primary ?? "",
-        deputy: s.grantRoles?.deputy || null,
-        team: "",
-        escalation: "",
-        runbook: "",
-        purpose: "",
-        criticality: "",
-        sensitivity: "",
-        costCentre: "",
-        dependencies: [],
-        uncertainty: "",
-        lifecycle: "active",
-      },
+      (s.assignment
+        ? { ...s.assignment, handover: undefined }
+        : {
+            primary: s.grantRoles?.primary ?? "",
+            deputy: s.grantRoles?.deputy || null,
+            team: "",
+            escalation: "",
+            runbook: "",
+            purpose: "",
+            criticality: "",
+            sensitivity: "",
+            costCentre: "",
+            dependencies: [],
+            uncertainty: "",
+            lifecycle: "active",
+          }),
   );
   const [reason, setReason] = useState(draft?.reason ?? "");
   const [review, setReview] = useState(false);
@@ -699,12 +771,32 @@ function Editor({
   useEffect(() => {
     heading.current?.focus();
   }, [review]);
+  const origins = c.services.filter(
+    (row) =>
+      row.id !== s.id &&
+      row.version > 0 &&
+      row.status === "current" &&
+      row.assignment &&
+      (!s.grantRoles ||
+        (s.grantRoles.primary === row.assignment.primary &&
+          (!row.assignment.deputy ||
+            row.assignment.deputy === s.grantRoles.deputy))),
+  );
+  const staleSource =
+    a.handover &&
+    !origins.some(
+      (row) =>
+        row.id === a.handover?.id &&
+        row.version === a.handover.version &&
+        row.evidence === a.handover.evidence,
+    );
   function choices(key: "primary" | "deputy") {
     return (
       <label>
         {names[key]}
         <select
           style={field}
+          disabled={!!a.handover}
           required={key === "primary" || c.members.length > 1}
           value={a[key] ?? ""}
           onChange={(e) => set({ ...a, [key]: e.target.value || null })}
@@ -723,6 +815,10 @@ function Editor({
     );
   }
   function validate() {
+    if (staleSource)
+      return setError(
+        "Choose the contacts again. The previous source changed.",
+      );
     const parsed = serviceAssignment.safeParse(a);
     if (!parsed.success || !reason.trim())
       return setError(
@@ -769,7 +865,8 @@ function Editor({
       {review ? (
         <>
           <p>
-            {serviceName(s)} · {s.account} · revision {s.version}
+            {serviceName(s)} · {s.account || "Account unknown"} · revision{" "}
+            {s.version}
           </p>
           <AssignmentFacts catalogue={c} value={a} before={s.assignment} />
           <p>Reason · {reason}</p>
@@ -790,6 +887,51 @@ function Editor({
               Grant contacts · {member(c, s.grantRoles.primary)} and{" "}
               {member(c, s.grantRoles.deputy)}
             </p>
+          )}
+          {(origins.length > 0 || a.handover) && (
+            <>
+              <label>
+                Copy contacts from
+                <select
+                  style={field}
+                  value={staleSource ? "stale" : (a.handover?.id ?? "")}
+                  onChange={(event) => {
+                    const prior = origins.find(
+                      (row) => row.id === event.target.value,
+                    );
+                    if (!prior?.assignment)
+                      return set({ ...a, handover: undefined });
+                    set({
+                      ...a,
+                      primary: prior.assignment.primary,
+                      deputy: prior.assignment.deputy,
+                      handover: {
+                        id: prior.id,
+                        version: prior.version,
+                        evidence: prior.evidence,
+                      },
+                    });
+                  }}
+                >
+                  {staleSource && (
+                    <option value="stale" disabled>
+                      Source changed. Choose again.
+                    </option>
+                  )}
+                  <option value="">Choose contacts directly</option>
+                  {origins.map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {serviceName(row)} · {row.account || "Account unknown"} ·
+                      revision {row.version}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p>
+                Copy the owner and deputy once. Review the target account and
+                escalation contact. Later changes stay separate.
+              </p>
+            </>
           )}
           <div style={grid}>
             {choices("primary")}

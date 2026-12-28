@@ -1,3 +1,4 @@
+import { serviceDependencies } from "./service-ownership-contract.ts";
 import type {
   ServiceCatalogue,
   ServiceRecord,
@@ -20,7 +21,7 @@ export function incidentContacts(
   );
   const callers = new Map<string, string[]>();
   for (const row of records.values()) {
-    for (const id of row.assignment?.dependencies ?? []) {
+    for (const id of serviceDependencies(row)) {
       const list = callers.get(id) ?? [];
       list.push(row.id);
       callers.set(id, list);
@@ -35,7 +36,7 @@ export function incidentContacts(
     seen.delete(selected);
     return seen;
   }
-  const upstream = follow((row) => row.assignment?.dependencies ?? []);
+  const upstream = follow((row) => serviceDependencies(row));
   const downstream = follow((row) => callers.get(row.id) ?? []);
   return [...new Set([selected, ...upstream, ...downstream])].map((id) => {
     const row = records.get(id);
@@ -65,6 +66,8 @@ export function incidentContacts(
       environment: row.environment,
       source: row.source,
       version: row.version,
+      recordedRevision: row.observedRevision ?? undefined,
+      recordedAt: row.observedAt ?? undefined,
       status: row.status,
       owner: ready ? owner : undefined,
       deputy: ready ? deputy : undefined,

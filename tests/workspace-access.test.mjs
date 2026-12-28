@@ -941,7 +941,7 @@ test("native route origin, account role, selectors and strict decoder cannot sup
 test("actual EmDash permission dispatch admits role20 Creator work and refuses legacy/global administration", async () => {
   const f = fixture();
   try {
-    for (const file of ["0016_agent_proposals.sql", "0018_agent_grant_connections.sql", "0062_service_ownership.sql"]) {
+    for (const file of ["0012_workflows.sql", "0016_agent_proposals.sql", "0018_agent_grant_connections.sql", "0062_service_ownership.sql"]) {
       f.sqlite.exec(readFileSync(new URL("../migrations/" + file, import.meta.url), "utf8"));
     }
     const definition = creatorPlugin("fictional-admin-entry", f.runtime);

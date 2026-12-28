@@ -21,6 +21,7 @@ async function setup(t) {
   const { db, sqlite } = f;
   for (const file of [
     "0008_workspace_access",
+    "0012_workflows",
     "0016_agent_proposals",
     "0018_agent_grant_connections",
     "0062_service_ownership",
@@ -335,6 +336,7 @@ test("a concurrent access change or dependency move prevents the assignment writ
   team();
   const save = await command(grant, { dependencies: [resource] });
   for (const change of [
+    "UPDATE creator_app_resources SET state='unknown' WHERE id='book'",
     "UPDATE creator_app_resources SET account_id='changed' WHERE id='book'",
     "DELETE FROM creator_members WHERE user_id='fictional-deputy'",
   ]) {
@@ -378,4 +380,187 @@ test("atomic review guard fails closed even if the prior read succeeded", async 
     else run(change);
     assert.equal(await accepts(), null, change);
   }
+});
+
+test("published stack relationships, workflow scope and release history survive pauses and retirement", async (t) => {
+  const { team, read, assign, run, workspace, other } = await setup(t);
+  const stack = "stack:trail01",
+    workflow = "workflow:release-summary";
+  const publication = (revision) => {
+    const snapshot = JSON.stringify({
+      instances: [
+        { app: "guestbook", id: "book1", resource: { id: "book" } },
+        { app: "guestbook", id: "other", resource: { id: "hidden" } },
+        {
+          app: "guestbook",
+          id: "not-visible",
+          visible: false,
+          resource: { id: "next-book" },
+        },
+      ],
+    });
+    run(
+      "INSERT INTO creator_stack_publications(stack_id,revision,document_json) VALUES ('trail01',?,?)",
+      revision,
+      snapshot,
+    );
+    run(
+      "UPDATE creator_stacks SET published_json=?, published_revision=?, status='published' WHERE id='trail01'",
+      snapshot,
+      revision,
+    );
+  };
+  publication(1);
+  run(
+    "INSERT INTO creator_app_resources(id,workspace_id,app,account_id,environment,target,state) VALUES('next-book',?,'guestbook','prod-1','production','https://example.test/draft','ready')",
+    workspace,
+  );
+  run(
+    "UPDATE creator_stack_resource_bindings SET resource_id='next-book' WHERE stack_id='trail01'",
+  );
+  for (const space of [workspace, other])
+    run(
+      "INSERT INTO creator_workflow_recipes(workspace_id,recipe,name,enabled,account_id,environment,updated_by) VALUES (?,'release-summary','Never expose this task',1,?,'production','fictional')",
+      space,
+      space === other ? "other-account" : "prod-1",
+    );
+  const find = async (id) => (await read()).services.find((s) => s.id === id);
+  assert.equal((await find(workflow)).status, "individual");
+  assert.equal((await find(stack)).account, "");
+  assert.equal((await find(stack)).observedRevision, 1);
+  assert.deepEqual((await find(stack)).bound, [resource]);
+  assert.doesNotMatch(
+    JSON.stringify(await read()),
+    /other-account|Never expose/,
+  );
+  team();
+  assert.equal((await find(stack)).status, "orphan");
+  await assign(stack, { team: "Publishing", dependencies: [workflow] });
+  await assign(workflow, { team: "Reports" });
+  await assign(resource, { team: "Guest services" });
+  const { incidentContacts } = await import("../src/lib/ownership-incident.ts");
+  const routes = incidentContacts(await read(), stack);
+  assert.deepEqual(
+    routes.map((r) => r.team),
+    ["Publishing", "Reports", "Guest services"],
+  );
+  assert.equal(incidentContacts(await read(), resource).at(-1).id, stack);
+  publication(2);
+  assert.equal((await find(stack)).status, "current");
+  assert.equal((await find(stack)).observedRevision, 2);
+  run(
+    "UPDATE creator_workflow_recipes SET enabled=0 WHERE workspace_id=?",
+    workspace,
+  );
+  assert.equal((await find(workflow)).status, "disconnected");
+  run(
+    "UPDATE creator_workflow_recipes SET enabled=1, account_id='next' WHERE workspace_id=?",
+    workspace,
+  );
+  assert.equal((await find(workflow)).status, "conflict");
+  await assign(workflow, { team: "Reports" });
+  assert.match((await find(workflow)).history[1].evidence, /prod-1/);
+  run("UPDATE creator_stacks SET status='archived'");
+  assert.equal((await find(stack)).status, "retired");
+  assert.deepEqual((await find(stack)).bound, []);
+  assert.equal((await find(resource)).status, "current");
+  run("DELETE FROM creator_workflow_recipes WHERE workspace_id=?", workspace);
+  assert.equal((await find(workflow)).state, "removed");
+  assert.equal((await find(workflow)).history.length, 2);
+});
+
+test("a preview handover pins both accounts and requires a current source in the same workspace", async (t) => {
+  const { team, read, assign, run, db, command } = await setup(t);
+  team();
+  await assign(grant);
+  const source = (await read()).services.find((s) => s.id === grant);
+  const handover = {
+    id: grant,
+    version: source.version,
+    evidence: source.evidence,
+  };
+  await assert.rejects(
+    assign(resource, { handover: { ...handover, id: "resource:hidden" } }),
+    { code: "CONFLICT" },
+  );
+  await assert.rejects(assign(resource, { handover, primary: editor }), {
+    code: "INVALID",
+  });
+  const save = await command(resource, { handover });
+  const racing = {
+    ...db,
+    prepare(sql) {
+      if (sql.startsWith("INSERT INTO creator_service_ownership"))
+        run("UPDATE creator_agent_grants SET revoked_at=CURRENT_TIMESTAMP");
+      return db.prepare(sql);
+    },
+  };
+  await assert.rejects(assignServiceOwnership(racing, owner, save), {
+    code: "CONFLICT",
+  });
+  run("UPDATE creator_agent_grants SET revoked_at=NULL");
+  await assign(grant, { purpose: "Second review" });
+  await assert.rejects(assignServiceOwnership(db, owner, save), {
+    code: "CONFLICT",
+  });
+  await assign(resource, { handover: { ...handover, version: 2 } });
+  run("DELETE FROM creator_agent_grants");
+  const record = (await read()).services.find((s) => s.id === resource);
+  assert.equal(record.status, "current");
+  assert.equal(record.account, "prod-1");
+  assert.match(record.history[0].assignment.handover.evidence, /test-1/);
+  assert.equal(record.history[0].assignment.handover.version, 2);
+});
+
+test("a simultaneous handover or target replacement cannot silently redirect copied responsibility", async (t) => {
+  for (const mutate of [
+    "UPDATE creator_app_resources SET target='https://example.test/new' WHERE id='book'",
+    "UPDATE creator_app_resources SET state='unknown' WHERE id='book'",
+    "INSERT INTO creator_service_ownership SELECT workspace_id, service_id, version+1, evidence, assignment, actor, 'Changed', recorded_at FROM creator_service_ownership",
+    "UPDATE creator_agent_grants SET account_id='another-account'",
+  ]) {
+    const { team, read, assign, command, db, run } = await setup(t);
+    team();
+    await assign(resource);
+    const { id, version, evidence } = (await read()).services.find(
+      (s) => s.id === resource,
+    );
+    const save = await command(grant, { handover: { id, version, evidence } });
+    const race = {
+      ...db,
+      prepare(sql) {
+        if (sql.startsWith("INSERT INTO creator_service_ownership"))
+          run(mutate);
+        return db.prepare(sql);
+      },
+    };
+    await assert.rejects(assignServiceOwnership(race, owner, save), {
+      code: "CONFLICT",
+    });
+    assert.equal(
+      (await read()).services.find((s) => s.id === grant).version,
+      0,
+    );
+  }
+});
+
+test("manual dependencies cannot pin a grant revoked during the assignment", async (t) => {
+  const { team, command, db, run, read } = await setup(t);
+  team();
+  const save = await command(resource, { dependencies: [grant] });
+  const race = {
+    ...db,
+    prepare(sql) {
+      if (sql.startsWith("INSERT INTO creator_service_ownership"))
+        run("UPDATE creator_agent_grants SET revoked_at=CURRENT_TIMESTAMP");
+      return db.prepare(sql);
+    },
+  };
+  await assert.rejects(assignServiceOwnership(race, owner, save), {
+    code: "CONFLICT",
+  });
+  assert.equal(
+    (await read()).services.find((s) => s.id === resource).version,
+    0,
+  );
 });

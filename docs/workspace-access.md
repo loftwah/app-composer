@@ -129,6 +129,21 @@ workspace, the owner chooses a current member and a different deputy, names
 the team and records an escalation contact and reason. Review the account,
 environment and target before saving. Responsibility changes no permissions.
 
+Use **Record source** to find published stacks, saved workflow settings,
+app resources or agent grants. A stack shows its last recorded publication
+and the resources referenced by its visible published instances. Check the running version before treating a
+binding as proof of impact. Workflow settings show the saved account and
+environment. Confirm enabled recipes and recent runs in Workflows. A paused
+recipe or unpublished stack needs review. Archived stacks keep their history.
+
+To carry responsibility into a new account, open the destination service
+and choose **Copy contacts from**. Pick a current assignment in the same
+workspace. Check both accounts, the owner and deputy, then enter the local
+escalation contact and reason. If the source changed, refresh and select
+it again. The history keeps the original service and assignment revision.
+Later transfers stay independent. This action neither promotes a release
+nor copies access.
+
 A resource comes from Composer’s recorded app inventory. A grant identifies
 a local or preview proposal target and proves no deployment. If a contact
 leaves, the target changes or a source disconnects, review the record before

@@ -95,7 +95,41 @@ type Source = Pick<
   | "rolePack"
   | "grantRoles"
 > & { agent?: string };
-type Row = { service_id: string; evidence: string; state: string };
+// Read and conditional writes share the same workspace-limited sources.
+// A release changes a recorded revision, not the identity of a service.
+// Never pull publication bodies, recipe inputs or workflow output into this view.
+const catalogueSources = `WITH selected(id) AS (VALUES (?)), sources AS (
+ SELECT s.workspace_id,s.service_id,s.state,s.evidence,
+   r.configuration_revision AS recorded_revision,NULL AS recorded_at
+ FROM creator_service_sources s
+ LEFT JOIN creator_app_resources r ON r.workspace_id=s.workspace_id AND s.service_id LIKE 'resource:%' AND r.id=substr(s.service_id,10)
+ WHERE s.workspace_id=(SELECT id FROM selected)
+ UNION ALL
+ SELECT c.workspace_id,'stack:'||c.id,
+   CASE WHEN c.status='archived' THEN 'archived'
+        WHEN c.status='published' AND c.published_json=p.document_json AND json_valid(p.document_json) THEN 'published'
+        ELSE 'unpublished' END,
+   json_object('source','stack','app',c.slug,'account','','environment','Publication',
+     'kind','Stack','target',c.slug,'instance',c.id,'rolePack',NULL,'grantRoles',NULL),
+   p.revision,p.published_at
+ FROM creator_stacks c
+ LEFT JOIN creator_stack_publications p ON p.stack_id=c.id AND p.revision=c.published_revision
+ WHERE c.workspace_id=(SELECT id FROM selected) AND (c.published_revision IS NOT NULL OR c.status='published')
+ UNION ALL
+ SELECT w.workspace_id,'workflow:'||w.recipe,
+   CASE WHEN w.enabled=1 THEN 'configured' ELSE 'paused' END,
+   json_object('source','workflow','app','Workflow','account',w.account_id,'environment',w.environment,
+     'kind','Recipe','target',w.recipe,'instance',w.recipe,'rolePack',NULL,'grantRoles',NULL),
+   w.revision,w.updated_at
+ FROM creator_workflow_recipes w WHERE w.workspace_id=(SELECT id FROM selected)
+)`;
+type Row = {
+  service_id: string;
+  evidence: string;
+  state: string;
+  recorded_revision?: number | null;
+  recorded_at?: string | null;
+};
 type Entry = {
   service_id: string;
   version: number;
@@ -112,7 +146,7 @@ function assess(
   personal: Member | undefined,
 ): [ServiceRecord["status"], string] {
   const a = record.assignment;
-  if (a?.lifecycle === "retired")
+  if (a?.lifecycle === "retired" || record.state === "archived")
     return ["retired", "Retained for handover history."];
   if (record.history.length && record.history[0].evidence !== record.evidence)
     return [
@@ -123,7 +157,9 @@ function assess(
     return ["conflict", "Resolve the conflicting ownership records."];
   if (
     a?.lifecycle === "disconnected" ||
-    !["ready", "proposal-only"].includes(record.state)
+    !["ready", "proposal-only", "published", "configured"].includes(
+      record.state,
+    )
   )
     return [
       "disconnected",
@@ -161,27 +197,36 @@ export async function readServiceOwnership(
   workspace: string,
 ): Promise<ServiceCatalogue> {
   const rows = (sql: string) => db.prepare(sql).bind(workspace);
-  const [access, members, targets, entries, bindings] = await db.batch<
-    Record<string, unknown>
-  >([
-    db
-      .prepare(
-        "SELECT m.role,w.access_revision FROM creator_members m JOIN creator_workspaces w ON w.id=m.workspace_id WHERE m.workspace_id=? AND m.user_id=?",
-      )
-      .bind(workspace, actorId),
-    rows(`SELECT m.user_id AS id,COALESCE(NULLIF(m.display_name,''),m.user_id) AS name,m.role,
+  const [access, members, targets, entries, bindings, published] =
+    await db.batch<Record<string, unknown>>([
+      db
+        .prepare(
+          "SELECT m.role,w.access_revision FROM creator_members m JOIN creator_workspaces w ON w.id=m.workspace_id WHERE m.workspace_id=? AND m.user_id=?",
+        )
+        .bind(workspace, actorId),
+      rows(`SELECT m.user_id AS id,COALESCE(NULLIF(m.display_name,''),m.user_id) AS name,m.role,
      EXISTS(SELECT 1 FROM creator_personal_workspaces p WHERE p.workspace_id=m.workspace_id AND p.user_id=m.user_id) AS personal
      FROM creator_members m WHERE m.workspace_id=? ORDER BY m.user_id`),
-    rows(
-      "SELECT service_id,evidence,state FROM creator_service_sources WHERE workspace_id=? ORDER BY service_id",
-    ),
-    rows(
-      "SELECT * FROM creator_service_ownership WHERE workspace_id=? ORDER BY service_id,version DESC",
-    ),
-    rows(`SELECT b.resource_id,b.instance_id,s.slug FROM creator_stack_resource_bindings b
+      rows(catalogueSources + " SELECT * FROM sources ORDER BY service_id"),
+      rows(
+        "SELECT * FROM creator_service_ownership WHERE workspace_id=? ORDER BY service_id,version DESC",
+      ),
+      rows(`SELECT b.resource_id,b.instance_id,s.slug FROM creator_stack_resource_bindings b
      JOIN creator_stacks s ON s.id=b.stack_id JOIN creator_app_resources r ON r.id=b.resource_id AND r.workspace_id=s.workspace_id
      WHERE s.workspace_id=? ORDER BY s.slug,b.instance_id`),
-  ]);
+      // The mutable stack bindings can already point at a replacement.
+      // Resolve only resource IDs from the selected immutable publication.
+      rows(`SELECT DISTINCT s.id AS stack_id,r.id AS resource_id
+     FROM creator_stacks s JOIN creator_stack_publications p
+       ON p.stack_id=s.id AND p.revision=s.published_revision AND s.published_json=p.document_json
+     JOIN json_each(CASE WHEN json_valid(p.document_json) THEN p.document_json ELSE '{}' END,'$.instances') i
+     JOIN creator_app_resources r ON r.workspace_id=s.workspace_id
+       AND r.id=CASE WHEN i.type='object' THEN json_extract(i.value,'$.resource.id') END
+       AND r.app=CASE WHEN i.type='object' THEN json_extract(i.value,'$.app') END
+     WHERE s.workspace_id=? AND s.status='published'
+       AND CASE WHEN i.type='object' THEN COALESCE(json_extract(i.value,'$.visible'),1)=1 ELSE 0 END
+     ORDER BY s.id,r.id`),
+    ]);
   const current = access.results[0];
   if (!current)
     throw new StackError("FORBIDDEN", "Open a workspace you belong to.", 403);
@@ -232,6 +277,18 @@ export async function readServiceOwnership(
       ...source,
       version: events[0]?.version ?? 0,
       state: row.state,
+      observedRevision: row.recorded_revision ?? null,
+      observedAt: row.recorded_at ?? null,
+      bound:
+        row.state === "published"
+          ? [
+              ...new Set(
+                published.results
+                  .filter((b) => "stack:" + b.stack_id === id)
+                  .map((b) => "resource:" + b.resource_id),
+              ),
+            ]
+          : [],
       evidence: row.evidence,
       bindings: bindings.results
         .filter((b) => "resource:" + b.resource_id === id)
@@ -332,19 +389,49 @@ export async function assignServiceOwnership(
     invalid(
       "Choose another service in this workspace or record the uncertainty.",
     );
+  // A handover copies a reviewed pair of contacts once. It grants no rights,
+  // creates no deployment and never follows future changes automatically.
+  const from = a.handover;
+  const predecessor = from && view.services.find((row) => row.id === from.id);
+  if (from) {
+    if (
+      !predecessor ||
+      predecessor.id === id ||
+      predecessor.version !== from.version ||
+      predecessor.evidence !== from.evidence ||
+      predecessor.status !== "current" ||
+      !predecessor.assignment
+    )
+      stale();
+    if (
+      predecessor.assignment.primary !== a.primary ||
+      predecessor.assignment.deputy !== a.deputy
+    )
+      invalid(
+        "Keep the original contacts for this handover or make a separate assignment.",
+      );
+  }
+  const handoverCheck = predecessor
+    ? ` AND EXISTS (
+    SELECT 1 FROM sources h WHERE h.workspace_id=s.workspace_id AND h.service_id=?
+    AND h.evidence=? AND h.state=? AND
+    (SELECT MAX(v.version) FROM creator_service_ownership v WHERE v.workspace_id=h.workspace_id AND v.service_id=h.service_id)=?
+    )`
+    : "";
   // Preserve the actual target of each reviewed edge through the write.
   const predicate = deps
     .map(
       () =>
-        " AND EXISTS (SELECT 1 FROM creator_service_sources d WHERE d.workspace_id=s.workspace_id AND d.service_id=? AND d.evidence=?)",
+        " AND EXISTS (SELECT 1 FROM sources d WHERE d.workspace_id=s.workspace_id AND d.service_id=? AND d.evidence=? AND d.state=?)",
     )
     .join("");
   const result = await db
     .prepare(
       `INSERT INTO creator_service_ownership
     (workspace_id,service_id,version,evidence,assignment,actor,reason,recorded_at)
+    ${catalogueSources}
     SELECT s.workspace_id,s.service_id,?,s.evidence,?,?,?,?
-    FROM creator_service_sources s JOIN creator_workspaces w ON w.id=s.workspace_id
+    FROM sources s JOIN creator_workspaces w ON w.id=s.workspace_id
     JOIN creator_members m ON m.workspace_id=s.workspace_id AND m.role='owner' AND m.user_id=?
     JOIN creator_members p ON p.workspace_id=s.workspace_id AND p.user_id=?
     WHERE s.workspace_id=? AND s.service_id=? AND s.evidence=? AND w.access_revision=?
@@ -352,9 +439,10 @@ export async function assignServiceOwnership(
     AND ((? IS NOT NULL AND EXISTS (SELECT 1 FROM creator_members d WHERE d.workspace_id=s.workspace_id AND d.user_id=?))
       OR (? IS NULL AND NOT EXISTS (SELECT 1 FROM creator_members x WHERE x.workspace_id=s.workspace_id AND x.user_id<>p.user_id)
         AND EXISTS(SELECT 1 FROM creator_personal_workspaces c WHERE c.workspace_id=s.workspace_id AND c.user_id=p.user_id)))
-    ${predicate}`,
+    AND s.state=? ${handoverCheck} ${predicate}`,
     )
     .bind(
+      workspace,
       version + 1,
       JSON.stringify(a),
       actorId,
@@ -370,7 +458,16 @@ export async function assignServiceOwnership(
       a.deputy,
       a.deputy,
       a.deputy,
-      ...deps.flatMap((d) => [d!.id, d!.evidence]),
+      service.state,
+      ...(predecessor
+        ? [
+            predecessor.id,
+            predecessor.evidence,
+            predecessor.state,
+            predecessor.version,
+          ]
+        : []),
+      ...deps.flatMap((d) => [d!.id, d!.evidence, d!.state]),
     )
     .run();
   if (result.meta.changes !== 1) stale();

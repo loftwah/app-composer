@@ -205,6 +205,12 @@ for (const [engine, width] of [
       "service-title",
     );
     await capture("list");
+    const sourceFilter = section.getByRole("combobox", {
+      name: "Record source",
+    });
+    await sourceFilter.selectOption("workflow");
+    assert.equal(await button(album).count(), 0);
+    await click("Clear filters");
     await field("Service, team or owner").fill("water");
     assert.equal(await button(album).count(), 0);
     await click("Clear filters");
@@ -212,6 +218,12 @@ for (const [engine, width] of [
     await field("Environment").selectOption("production");
     await click(album);
     await click("Assign owner");
+    const copy = section.getByRole("combobox", { name: "Copy contacts from" });
+    await copy.selectOption(beta.id);
+    assert.equal(await field("Accountable owner").inputValue(), "jo");
+    assert(await field("Deputy").isDisabled());
+    await capture("handover");
+    await copy.selectOption("");
     await field("Accountable owner").selectOption("alex");
     await field("Deputy").selectOption("alex");
     await field("Maintaining team").fill("Dispatch");

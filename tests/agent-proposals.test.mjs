@@ -76,6 +76,7 @@ async function prepared(t, creator = user) {
   t.after(() => f.close());
   for (const file of [
     "0008_workspace_access.sql",
+    "0012_workflows.sql",
     "0016_agent_proposals.sql",
     "0018_agent_grant_connections.sql",
   ])
