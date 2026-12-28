@@ -143,3 +143,85 @@ test("the Linkarooie chooser tracks the commissioned derivative through withdraw
   assert.deepEqual(check(true).duplicates, []);
   assert.equal(check(false).state, "listed");
 });
+
+test("compare registered releases by project through hiding, replacement, removal and recovery", async (t) => {
+  const { releaseChanges } =
+    await import("../src/lib/share-release-changes.ts");
+  fixture(t);
+  const publish = (hidden) => {
+    writeFileSync("release.json", JSON.stringify({ hidden }));
+    const git = (...args) =>
+      execFileSync(
+        "git",
+        [
+          "-c",
+          "user.name=Fixture",
+          "-c",
+          "user.email=test@example.test",
+          "-c",
+          "commit.gpgsign=false",
+          "-c",
+          "core.hooksPath=/dev/null",
+          ...args,
+        ],
+        { encoding: "utf8" },
+      ).trim();
+    git("add", "public", "release.json");
+    git("commit", "-qm", "release");
+    const revision = git("rev-parse", "HEAD");
+    const index = releaseFiles();
+    const use = {
+      id: "demo",
+      project: "spin",
+      title: "Demo",
+      role: "Poster",
+      credit: "Private credit",
+      href: "/share/artwork/demo",
+      description: "Fictional",
+    };
+    const rows = releaseCoverage(
+      index.paths,
+      index,
+      [],
+      [],
+      [],
+      [
+        { ...use, path: "/cover.png", hidden },
+        { ...use, project: "other", path: "/cover.png", hidden: false },
+        { ...use, id: "copy", path: "/copy.png", hidden: false },
+      ],
+    );
+    const path = registerShare({ revision, rows }, revision);
+    assert.equal(registerShare({ revision, rows }, revision), path);
+    return JSON.parse(readFileSync(path, "utf8"));
+  };
+  writeFileSync("public/copy.png", "cover");
+  const initial = publish(false);
+  const hidden = publish(true);
+  const changes = releaseChanges(initial, hidden);
+  assert.equal(changes.rows.length, 1);
+  assert.equal(changes.rows[0].project, "spin");
+  assert.deepEqual(changes.rows[0].changes, ["hidden", "status"]);
+  assert.deepEqual(changes.rows[0].earlierCopies, ["/copy.png"]);
+  assert.ok(!JSON.stringify(changes).includes("Private credit"));
+  assert.deepEqual(releaseChanges(hidden, hidden).rows, []);
+  writeFileSync("public/cover.png", "new bytes");
+  const restored = publish(false);
+  assert.deepEqual(
+    releaseChanges(hidden, restored).rows.find((r) => r.project === "spin")
+      .changes,
+    ["restored", "replaced", "status"],
+  );
+  rmSync("public/copy.png");
+  const missing = publish(false);
+  assert.equal(releaseChanges(restored, missing).rows[0].after, "missing");
+  assert.equal(readdirSync(".release/share").length, 4);
+  for (const bad of [
+    { ...initial, rows: [...initial.rows, ...initial.rows] },
+    { ...initial, revision: missing.revision },
+    { ...initial, rows: [{ ...initial.rows[0], sha: "invalid" }] },
+  ]) {
+    assert.throws(() => releaseChanges(bad, missing));
+  }
+  assert.deepEqual(releaseChanges(missing, missing).rows, []);
+});

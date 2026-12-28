@@ -48,3 +48,15 @@ Choose **Removed from source** in **Match** to check paths missing since an earl
 If you replaced a poster without changing its name, choose **Replaced at same path**. Open **Source and matches** to compare the current and earlier Git revisions and SHA-256 values. Search by either digest. The report shows where the earlier bytes still appear in that project and checks their status against today’s release. A hidden gallery entry and a missing local copy are separate findings.
 
 Use `--previous` with the last successful scan you want to compare. Keep that baseline to repeat the comparison. Reports made before this feature can serve as baselines, but you need a fresh comparison to see earlier digests.
+
+## Compare two release exports
+
+Choose **Compare a project report** and open an earlier release JSON. Select **Newly hidden** to see which project paths left the gallery. Open **Compare revisions** to check both fingerprints and find other copies of the earlier bytes in that project. **No longer recorded** means the path is absent from the current inventory. Check the destination separately before treating it as withdrawn.
+
+An agent can compare the same exports offline. Supply the earlier one first.
+
+```sh
+node scripts/share-release-changes.mjs ~/Downloads/earlier.json ~/Downloads/current.json
+```
+
+The comparison groups changes by project and path. A file can change both status and contents. Unchanged digests and status do not establish that credits, permissions or remote contents stayed the same. Keep the output private.

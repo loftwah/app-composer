@@ -1,7 +1,7 @@
 <details id="project-comparison">
   <summary>Compare a project report</summary>
-  <p>Choose a <a href="https://github.com/loftwah/app-composer/blob/main/docs/share-file-check.md">project or Studio report</a> to see where each file appears in this release. Only the release list is fetched. Your report stays on this device.</p>
-  <label>Project report (JSON, up to 32 MiB)<input id="project-report" type="file" accept=".json,application/json" /></label>
+  <p>Choose a <a href="https://github.com/loftwah/app-composer/blob/main/docs/share-file-check.md">project or Studio report</a> or an earlier release export to see where each file appears in this release. Only the release list is fetched. Your report stays on this device.</p>
+  <label>Report or release (JSON, up to 32 MiB)<input id="project-report" type="file" accept=".json,application/json" /></label>
   <p role="status" id="comparison-status"></p>
   <section hidden id="comparison-results" aria-label="Project comparison">
     <div class="filters">
@@ -16,6 +16,7 @@
   </section>
 </details>
 <script>
+import {releaseChanges} from "../lib/share-release-changes.ts";
 import {compareInventory} from "../lib/share-project-coverage.ts";
 const root = document.querySelector<HTMLDetailsElement>("#project-comparison")!;
 const picker = root.querySelector<HTMLInputElement>("#project-report")!;
@@ -29,6 +30,9 @@ const list = root.querySelector<HTMLElement>("#comparison-files")!;
 const more = root.querySelector<HTMLButtonElement>("#comparison-more")!;
 const clear = root.querySelector<HTMLButtonElement>("#comparison-clear")!;
 const labels:Record<string,string> = {replaced:"Replaced at same path",removed:"Removed from source",listed:"In Share",changed:"Digest changed",unlisted:"Outside Share",withdrawn:"Hidden from gallery",unmatched:"No match",duplicates:"Identical files",description:"Missing description"};
+const changes:Record<string,string>={added:"New paths",absent:"No longer recorded",hidden:"Newly hidden",restored:"Listed again",replaced:"Replaced at same path",status:"Status changed"};
+const states:Record<string,string>={...labels,remote:"Bucket reference",missing:"Missing file"};
+let delta:ReturnType<typeof releaseChanges>|undefined;
 let data:ReturnType<typeof compareInventory>|undefined;
 let limit = 12;
 const node = (tag:string,text:string) => {
@@ -36,7 +40,38 @@ const node = (tag:string,text:string) => {
   n.textContent=text;
   return n;
 };
+function renderChanges(diff:ReturnType<typeof releaseChanges>){
+  const q=search.value.trim().toLowerCase();
+  const scope=diff.rows.filter(f=>(!project.value||project.value===f.project)&&
+    (!q||f.path.toLowerCase().includes(q)||f.sha?.includes(q)||f.previousSha?.includes(q)));
+  for(const option of filter.options){
+    const key=option.value;
+    const n=key?scope.filter(f=>f.changes.includes(key)).length:scope.length;
+    option.textContent=(changes[key]??"All changes")+" ("+n+")";
+  }
+  const rows=scope.filter(f=>!filter.value||f.changes.includes(filter.value));
+  count.textContent=rows.length?"Showing "+Math.min(limit,rows.length)+" of "+rows.length+(rows.length===1?" change.":" changes."):"No changes match these filters.";
+  list.replaceChildren();
+  for(const f of rows.slice(0,limit)){
+    const card=document.createElement("article");
+    card.append(node("strong",f.project+" · "+(f.before?states[f.before]:"Not recorded")+" → "+(f.after?states[f.after]:"Not recorded")),node("p",f.path));
+    if(f.changes.includes("replaced"))card.append(node("p",changes.replaced!));
+    const detail=document.createElement("details");
+    detail.append(node("summary","Compare revisions"));
+    for(const [name,revision,sha] of [["Earlier",diff.from,f.previousSha],["Current",diff.to,f.sha]] as const){
+      detail.append(node("p",name+" revision "+revision),node("code",sha?"SHA-256 "+sha:"No digest recorded"));
+    }
+    if(f.copyCount){
+      detail.append(node("p","Earlier bytes still found in this project ("+f.copyCount+")"));
+      for(const path of f.earlierCopies)detail.append(node("p",path));
+    }
+    card.append(detail);
+    list.append(card);
+  }
+  more.hidden=rows.length<=limit;
+}
 function render(){
+  if(delta)return renderChanges(delta);
   if(!data)return;
   const q=search.value.trim().toLowerCase();
   const totals=new Map<string,number>();
@@ -118,7 +153,11 @@ function render(){
   }
   more.hidden=matches.length<=limit;
 }
+let generation=0;
 function reset(){
+  generation++;
+  picker.disabled=false;
+  delta=undefined;
   data=undefined;
   list.replaceChildren();
   project.replaceChildren();
@@ -139,16 +178,35 @@ for(const control of [project,filter,search])control.oninput=()=>{limit=12;rende
 picker.onchange=async()=>{
   const file=picker.files?.[0];
   if(!file)return;
+  const request=++generation;
   picker.disabled=true;
   status.textContent="Checking the current release…";
   try{
     if(file.size>32*1024*1024)throw Error();
     const input=JSON.parse(await file.text());
+    if(request!==generation)return;
     const response=await fetch("?download=1",{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
+    if(request!==generation)return;
     if(!response.ok){reset();status.textContent="Check your sign-in and reopen Release files.";return}
     const current=await response.json();
+    if(request!==generation)return;
     if(current.revision!==document.querySelector<HTMLElement>("#release-file")?.dataset.revision){
       reset();status.textContent="The release changed. Refresh before comparing.";return;
+    }
+    if(input?.rows!==undefined&&!input?.format){
+      const diff=releaseChanges(input,current);
+      reset();
+      delta=diff;
+      project.add(new Option("All projects",""));
+      for(const name of [...new Set(diff.rows.map(f=>f.project))].sort())project.add(new Option(name,name));
+      filter.add(new Option("All changes",""));
+      for(const [key,label] of Object.entries(changes))filter.add(new Option(label,key));
+      status.textContent="Saved release "+diff.from.slice(0,12)+" compared with "+diff.to.slice(0,12)+". "+
+        (diff.rows.length?"Check changes by project and path. ":"No path, status or digest changes. ")+
+        "A hidden or missing entry can still have a public copy. Bucket references do not verify contents.";
+      results.hidden=false;
+      render();
+      return;
     }
     const next=compareInventory(input,current);
     reset();
@@ -166,8 +224,9 @@ picker.onchange=async()=>{
     results.hidden=false;
     render();
   }catch{
-    status.textContent="Couldn’t compare this report. Check the JSON and your connection."+(data?" The earlier comparison is still open.":"");
-  }finally{picker.value="";picker.disabled=false}
+    if(request!==generation)return;
+    status.textContent="Couldn’t compare this report. Check the JSON and your connection."+(data||delta?" The earlier comparison is still open.":"");
+  }finally{if(request===generation){picker.value="";picker.disabled=false}}
 };
 </script>
 <style>
