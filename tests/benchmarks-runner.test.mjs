@@ -161,6 +161,7 @@ test("discovery runs the real suites in order and skips helpers", async () => {
       "scout-04",
       "spin-copy-01",
       "sqa-01",
+      "ssr-01",
       "STEP5-01",
       "understanding-01",
       "voxel-film-01",
