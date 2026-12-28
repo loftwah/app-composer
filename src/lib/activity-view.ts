@@ -402,3 +402,12 @@ export function buildFindings(
   }
   return findings.slice(0, 4);
 }
+
+/** Compare observations only when both are exact counts for complete UTC days. */
+export function compareDays(base: number | null, current: number | null, incomplete: boolean) {
+  if (base === null || current === null) return "No comparison available for missing data.";
+  if (incomplete) return "Compare two complete days without a reporting cap.";
+  const difference = current - base;
+  if (!difference) return "Same count as the held day.";
+  return count(Math.abs(difference)) + (difference > 0 ? " more" : " fewer") + " than the held day.";
+}

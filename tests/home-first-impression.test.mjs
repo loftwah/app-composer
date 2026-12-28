@@ -15,10 +15,10 @@ test('the 3D mark leads into Studio, the app library, Linkarooie and Share and t
   assert.ok(readSource('../src/pages/demo/postcards/edit.astro').includes('<PostcardDesk />'));
 });
 
-test('the homepage leads with the prompt library and an own-agent starter', () => {
+test('the homepage leads with a working example and an own-agent starter', () => {
   const home = readSource('../src/components/ProductHome.astro');
   const opening = home.slice(home.indexOf('<section class="home-opening'), home.indexOf('<section class="home-miniapps'));
-  assert.match(opening, /<a class="home-button" href="\/prompts">TLDR just give me the prompts/);
+  assert.match(opening, /<a class="home-button" href="\/jobs\/first-app#try">Try the noticeboard/);
   assert.match(opening, /data-home-starter-text[\s\S]*?Copy starter prompt/);
   for (const href of ['/prompts#build', '/prompts#change', '/agent']) assert.ok(opening.includes(`href="${href}"`));
   assert.match(home, /I want to use \${maestroPublicOrigin}\//);
@@ -39,18 +39,18 @@ test('the shared header leads with Prompts and preserves setup, mobile and app n
   const nav = base.slice(start, base.indexOf('</nav>', start))
     .replace(/href=\{composerHref\("([^"]+)"\)\}/g, 'href="$1"');
   const peers = [...nav.matchAll(/class="nav-direct[^"]*" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => `${m[2]}:${m[1]}`);
-  assert.deepEqual(peers, ['Prompts:/prompts', 'Projects:/projects', 'Learn:/learn', 'Studio story:/media-studio'], 'Prompts leads the desktop peers');
+  assert.deepEqual(peers, ['Prompts:/prompts', 'Apps:/apps', 'Learn:/learn', 'Artwork:/share'], 'Prompts leads the desktop peers');
   assert.equal([...nav.matchAll(/href="\/ready"/g)].length, 1, 'one setup link in the shared navigation');
 
   assert.match(
     nav,
-    /<p class="site-menu-heading">Build &amp; manage<\/p>\s*<a href="\/ready">Get Ready<\/a>/,
+    /<p class="site-menu-heading">Build &amp; manage<\/p>\s*<a href="\/ready">Set up my first app<\/a>/,
     'setup stays reachable under More on desktop',
   );
   assert.match(
     nav,
-    /<div class="site-menu-quick compact-only">[\s\S]*?<a class="nav-prompts-compact" href="\/prompts"[^>]*>Prompts<\/a>[\s\S]*?<a href="\/projects"[^>]*>Projects<\/a>[\s\S]*?<a href="\/learn"[^>]*>Learn<\/a>[\s\S]*?<\/div>/,
-    'mobile quick links include Prompts for the smallest screens, Projects and Learn',
+    /<div class="site-menu-quick compact-only">[\s\S]*?<a class="nav-prompts-compact" href="\/prompts"[^>]*>Prompts<\/a>[\s\S]*?<a href="\/apps"[^>]*>Apps<\/a>[\s\S]*?<a href="\/learn"[^>]*>Learn<\/a>[\s\S]*?<\/div>/,
+    'mobile quick links include Prompts for the smallest screens, Apps and Learn',
   );
 
   // Namespace, launcher and the rest of the More menu keep their existing routes.

@@ -61,9 +61,6 @@ const questions = [
  </nav>
  <p class="learn-purpose">Use Get Ready to check your setup and Init to write a brief your agent can open. If you already have a project, skip to the lesson you need. The tutorial also shows where a CMS or a second app might help.</p>
  <TutorialQuickStart guide={firstAppQuickStart} />
- <p class="learn-briefing"><strong>Current briefing:</strong> <a href="/php2shell">PHP2Shell and Australia's public-sector PHP footprint</a>. Two critical runtime flaws, the sites that went offline as a precaution, and why patching is still the fix. <strong>New:</strong> <a href="/building">build a real miniapp and compose it</a> in the illustrated walkthrough.</p>
- <p class="learn-briefing"><a href="/articles">Read Maestro articles</a> about choosing release artwork and keeping a Workers AI original. <a href="https://maestro.loftwah.com/maestro-academy/">Maestro Academy</a></p>
- <p class="learn-briefing"><strong>New tutorial:</strong> <a href="/create">make something from the material you already have</a>. Follow one plain-language request from two public posts to a playable sketch, compare the real outputs, retime the reveal and open the same workflow in another creator’s workspace.</p>
  <div class="learn-layout" data-tutorial>
   <aside class="lesson-index">
    <h2>Your route</h2>
@@ -207,7 +204,12 @@ const questions = [
       if (event.key === INIT_DRAFT_KEY || event.key === null) updateResumeLink();
     });
   </script>
-<p><a href="/resources">Take the change, incident, pipeline and hook runbooks</a> · <a href="/setup">Get a complete project setup guide</a></p></Base>
+<p><a href="/resources">Take the change, incident, pipeline and hook runbooks</a> · <a href="/setup">Get a complete project setup guide</a></p> <details><summary>Further reading and creative tutorials</summary>
+ <p class="learn-briefing"><strong>Current briefing:</strong> <a href="/php2shell">PHP2Shell and Australia's public-sector PHP footprint</a>. Two critical runtime flaws, the sites that went offline as a precaution, and why patching is still the fix. <strong>New:</strong> <a href="/building">build a real miniapp and compose it</a> in the illustrated walkthrough.</p>
+ <p class="learn-briefing"><a href="/articles">Read Maestro articles</a> about choosing release artwork and keeping a Workers AI original. <a href="https://maestro.loftwah.com/maestro-academy/">Maestro Academy</a></p>
+ <p class="learn-briefing"><strong>New tutorial:</strong> <a href="/create">make something from the material you already have</a>. Follow one plain-language request from two public posts to a playable sketch, compare the real outputs, retime the reveal and open the same workflow in another creator’s workspace.</p>
+ </details>
+</Base>
 <style>
  .lesson-bank {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:10px;background:var(--deck,var(--color-surface))}
  .lesson-bank a {display:grid;grid-template-columns:auto 1fr;align-content:start;gap:5px;padding:12px;min-height:64px;text-decoration:none;color:var(--color-foreground);font-size:.95rem;line-height:1.2;font-weight:650;border-radius:5px;background:var(--cap,var(--color-background));box-shadow:var(--key-depth);overflow-wrap:anywhere}

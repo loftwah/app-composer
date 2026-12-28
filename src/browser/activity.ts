@@ -1,3 +1,4 @@
+import { compareDays } from "../lib/activity-view";
 import { playActivity } from "./activity-audio";
 // Progressive enhancement only. The native GET tabs, no-script forms and
 // daily-value tables remain the complete public report without this file.
@@ -110,12 +111,23 @@ if (root) {
     const split = [...root.querySelectorAll<HTMLElement>("[data-mix-count]")].map(element => ({
       element, values: JSON.parse(element.dataset.mixCount ?? "[]") as string[],
     }));
+    const comparison = panel.querySelector<HTMLElement>("[data-comparison]");
+    const difference = panel.querySelector<HTMLElement>("[data-day-difference]");
+    let held: number | undefined;
+    function compare(index: number) {
+      if (!difference || held === undefined) return;
+      const pair = [points[held], points[index]];
+      const [a, b] = pair.map(p => p.dataset.count ? Number(p.dataset.count) : null);
+      difference.textContent = held === index ? "Choose another day to compare."
+        : compareDays(a, b, pair.some(p => p.matches(".is-current, .is-partial, .is-capped")));
+    }
     const inspect = (candidate: number, playback = false) => {
       if (!playback) stopAudio?.();
       const index = Math.max(0, Math.min(rows.length - 1, candidate));
       const point = points[index];
       if (!point) return;
       range.value = String(index);
+      compare(index);
       const text = rows[index].dataset.dayText ?? "";
       range.setAttribute("aria-valuetext", text);
       date.textContent = `${point.dataset.dayLong ?? rows[index].dataset.dayDate} · UTC`;
@@ -144,7 +156,10 @@ if (root) {
         const active = hold.getAttribute("aria-pressed") !== "true";
         hold.setAttribute("aria-pressed", String(active));
         const index = range.valueAsNumber;
-        reference.hidden = !active;
+        held = active ? index : undefined;
+        if (comparison) comparison.hidden = !active;
+        hold.textContent = active ? "Release day" : "Hold day";
+        compare(index);
         reference.textContent = active ? "Held · " + rows[index].dataset.dayText : "";
         for (const [i, point] of points.entries())
           point.classList.toggle("is-held", active && i === index);

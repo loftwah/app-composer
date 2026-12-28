@@ -170,3 +170,12 @@ test("activity date labels keep Australian UTC formatting across years and inval
     }));
   }
 });
+
+test("day comparison preserves zero, missing observations and incomplete intervals", async () => {
+  const {compareDays} = await import("../src/lib/activity-view.ts");
+  assert.equal(compareDays(0, 10000, false), "10,000 more than the held day.");
+  assert.match(compareDays(42, 0, false), /42 fewer/);
+  assert.match(compareDays(0, 0, false), /Same count/);
+  assert.match(compareDays(null, 0, false), /missing data/);
+  assert.match(compareDays(10, 1, true), /complete days/);
+});

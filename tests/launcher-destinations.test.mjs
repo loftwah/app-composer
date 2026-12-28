@@ -149,6 +149,7 @@ test("anonymous visitors get three small task groups and no private destinations
 
 test("plain-language aliases rank the intended job first", () => {
   for(const [query, name] of [
+    ["sp16", "Play SP-16"], ["make a beat", "Play SP-16"], ["no coding agent", "Get Ready"],
     ["21 questions", "21 Questions"], ["timed lyrics", "Clip and caption a video"],
     ["reopen profile card zip", "Make a profile card"], ["garden form", "Try a completed PDF"],
     ["leave a message", "Leave Loftwah a message"], ["review messages", "Try reviewing messages"],
