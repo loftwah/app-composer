@@ -279,11 +279,22 @@
   #sp16:not(.compact, .stream) #sp-lcd {
     padding: 5px 7px;
   }
-  #sp16:not(.compact, .stream) .sp-mix input {
-    min-height: 28px;
+  #sp16:not(.compact, .stream) .sp-mix :is(input, button) {
+    min-height: 44px;
   }
-  #sp16:not(.compact, .stream) .sp-mix button {
-    min-height: 30px;
+  #sp16:not(.compact, .stream) #sp-pads button {
+    height: clamp(44px, min(19vw, 9dvh, calc((100dvh - 380px) / 4)), 98px);
+  }
+  #sp16 [data-page="grid"] .sp-matrix-scroll {
+    max-height: max(12rem, 100dvh - 255px);
+  }
+  #sp16 [data-page="grid"] .sp-row:first-child {
+    gap: 3px;
+  }
+  #sp16 [data-page="grid"] .sp-row:first-child button {
+    padding-inline: 3px;
+    min-height: 44px;
+    font-size: .72rem;
   }
 }
 @media (max-height: 490px) and (min-width: 660px) {

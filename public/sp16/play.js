@@ -23,6 +23,7 @@ function drumGrid(
 ) {
   page.innerHTML = `
   <div class="sp-row">
+    <button data-do="backToPads" aria-label="Back to pads">Pads</button>
     <b id="sp-grid-pattern"></b><button data-turn="-1" aria-label="Previous bar">‹ Bar</button><button data-turn="1" aria-label="Next bar">Bar ›</button>
     <button data-mark aria-pressed="false">Select hits</button>
   </div>

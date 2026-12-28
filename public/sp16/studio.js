@@ -241,7 +241,7 @@ export async function mount(host) {
       painting = null;
     },
     execute,
-    hide,
+    hide: dismiss,
     fx,
     changed,
   });
@@ -405,10 +405,20 @@ export async function mount(host) {
       ? "▶ " + p.bpm + " BPM · SP-16"
       : "SP-16";
   }
+  function backToPads() {
+    viewPage("pads");
+    root.scrollTop = 0;
+    pads[sel].focus({ preventScroll: true });
+  }
+  function dismiss() {
+    if (root.classList.contains("perform")) button("perform").click();
+    else if (page === "grid" && !root.classList.contains("compact")) backToPads();
+    else hide();
+  }
   root.onclose = () => release();
   root.oncancel = (e) => {
     e.preventDefault();
-    hide();
+    dismiss();
   };
   dock.firstChild.onclick = () => show(page);
   dock.lastChild.onclick = () => execute({ action: "panic" });
@@ -1993,6 +2003,8 @@ export async function mount(host) {
           );
           return;
         }
+        case "backToPads":
+          return backToPads();
         case "perform": {
           // Retain the editor, pad selection and transport in place. A layout
           // change must never write the project or restart the audio clock.

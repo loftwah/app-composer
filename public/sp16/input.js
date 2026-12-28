@@ -84,8 +84,9 @@ export function bindPads({
         return;
       }
       if (root.open && capture(e)) return;
-      if (e.code === "Escape" && root.open && !e.shiftKey) {
-        hide();
+      if (e.code === "Escape" && root.open && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        if (!e.repeat) hide();
         return;
       }
       if (

@@ -31,3 +31,8 @@ body:has(#sp16[open]) > main,
 #sp16 [hidden] {
   display: none !important;
 }
+
+/* The dock already offers a return key and the live stop control. */
+body:has(#sp-dock:not([hidden])) #open {
+  display: none;
+}

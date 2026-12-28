@@ -951,7 +951,7 @@ function mount(root) {
     const target=emblems[hold];
     const pair=row.filter(v=>v===hold).length===2;
     get('result-label').textContent=!pulls?'Match 3 · Unlock the pick':matched(game)?'Three '+target+'s!':row.map(i=>emblems[i]).join(' · ');
-    showResult(!pulls?'Match three to reveal your pick':matched(game)?'Decision unlocked!':pulls===2?'Nudge to '+target:pair?'Pair held! Pull again':'Choose a hold, then pull');
+    showResult(!pulls?'Match three to choose':matched(game)?'Decision unlocked!':pulls===2?'Nudge to '+target:pair?'Pair held! Pull again':'Choose a hold, then pull');
     reels.forEach((button,i)=>{
       const locked=held(game,i);
       button.textContent=(locked?'✓ ':pulls===2?'↑ ':'Hold ')+emblems[row[i]];
