@@ -53,14 +53,14 @@ export function verifyExport(planText, reportText, csv) {
           source = new URL(row.source),
           target = new URL(row.target);
         const match =
-          /^(\/[a-zA-Z0-9_./~-]*) (\/[a-zA-Z0-9_./~-]*\?via=[a-z0-9-]{1,32}) (301|302|303|307|308)$/.exec(
+          /^(\/[a-zA-Z0-9_./~-]*) (https:\/\/[a-z0-9.-]+\/[a-zA-Z0-9_./~-]*\?via=[a-z0-9-]{1,32}) (301|302|303|307|308)$/.exec(
             line,
           );
         if (
           !match ||
           line.length > 1000 ||
           match[1] !== source.pathname ||
-          match[2] !== target.pathname + target.search ||
+          match[2] !== target.href ||
           match[3] !== row.response ||
           target.origin !== source.origin
         )

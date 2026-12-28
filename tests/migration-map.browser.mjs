@@ -308,6 +308,11 @@ for (const [engine, width, scheme, scale] of [
     await act(id("tutorialReceipt"));
     await id("findings").filter({ hasText: "2 consistent" }).waitFor();
     const rules = await download("staticDownload");
+    assert.ok(
+      rules.startsWith(
+        "/weekender-demo/guide/ https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/weekend-guide/?via=archive 301\n",
+      ),
+    );
     assert.match(rules, /\?via=archive 308\n$/);
     const staticText = await download("plan");
     const reviewed = JSON.parse(await download("report"));

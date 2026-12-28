@@ -782,7 +782,7 @@ const fixedQuery = /^\?via=[a-z0-9-]{1,32}$/;
 const staticPath = (path) => /^\/[a-zA-Z0-9._~/-]*$/.test(path) &&
     !path.includes("//") &&
     !/(?:^|\/)\.{1,2}(?:\/|$)/.test(path);
-const staticLine = (from, to, status) => from.pathname + " " + to.pathname + to.search + " " + status;
+const staticLine = (from, to, status) => from.pathname + " " + to.href + " " + status;
 export function parseStaticRules(text) {
     if (bytes(text) > maxBytes)
         throw Error("Use a static file up to 2 MiB.");
@@ -792,19 +792,25 @@ export function parseStaticRules(text) {
     if (!raw.length || raw.length > 2000)
         throw Error("Use 1 to 2,000 exact static rules.");
     const seen = new Set();
+    let origin = "";
     return raw.map((line, i) => {
         const [source, destination, status = "302", ...extra] = line.split(" ");
-        const [path, query, ...rest] = (destination ?? "").split("?");
+        const to = address(destination);
         if (line.length > 1000 ||
             extra.length ||
-            rest.length ||
             !staticPath(source) ||
-            !staticPath(path) ||
-            !fixedQuery.test("?" + query) ||
+            !to ||
+            to.protocol !== "https:" ||
+            to.href !== destination ||
+            destination.includes("#") ||
+            (origin && origin !== to.origin) ||
+            !staticPath(to.pathname) ||
+            !fixedQuery.test(to.search) ||
             !["301", "302", "303", "307", "308"].includes(status) ||
             seen.has(source) ||
-            source === path)
+            source === to.pathname)
             throw Error("Unsupported, duplicate or unsafe static rule on line " + (i + 1) + ".");
+        origin = to.origin;
         seen.add(source);
         return { source, destination, status };
     });
