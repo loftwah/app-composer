@@ -34,3 +34,7 @@ src/lib/get-ready-mcp-package.json
 
 .cloudflare/
 /public/downloads/receipt-*.zip
+
+# Spin audio preparation cache (downloaded sources, extracted CC0 archive)
+/tools/spin-audio/.cache/
+/.impeccable/critique/

@@ -32,7 +32,7 @@ try {
   await page.locator('[data-sound-help] summary').click();
   await credits.first().waitFor();
   assert.deepEqual(await credits.evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))),
-    sounds.filter(pad => pad.url).map(pad => pad.url));
+    sounds.filter(pad => pad.url).flatMap(pad => (pad.credits?.length ? pad.credits : [pad]).map(credit => credit.url)));
   assert.deepEqual(errors, []);
   console.log('Initial requests, deferred artwork, sound menus, install contrast and full credits passed');
 } finally {

@@ -1,0 +1,836 @@
+{
+  "version": 1,
+  "updated": "2026-12-28",
+  "licenseNotes": "All recordings listed here are CC0 1.0 Universal (public domain dedication). Attribution is recorded as a courtesy and for provenance. No pack is redistributed as-is; the prepared one-shots are trimmed, levelled and encoded for the Spin drum machine. Commercial sample packs in SOUND-LIBRARY-MAP.md were not copied because their licences do not establish redistribution rights for individual sounds.",
+  "repositories": {
+    "virtuosity": {
+      "name": "Virtuosity Drums",
+      "by": "Versilian Studios",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "url": "https://github.com/sfzinstruments/virtuosity_drums",
+      "commit": "9f04cf9a734527edfbb0a4eee1f674e45bbf71bc",
+      "rawBase": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/",
+      "licenseFile": "LICENSE"
+    },
+    "body": {
+      "name": "Body Percussion",
+      "by": "SFZ Instruments",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "url": "https://github.com/sfzinstruments/body_percussion",
+      "commit": "4ac9d8966679c648b62fa10a188179e186b97f24",
+      "rawBase": "https://raw.githubusercontent.com/sfzinstruments/body_percussion/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/",
+      "licenseFile": "LICENSE"
+    }
+  },
+  "phaseforge": {
+    "collection": "PhaseForge Free CC0 Collection",
+    "url": "https://phaseforge.com.co/free/#cc0Collection",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "archive": "PhaseForge_Free_CC0_Collection.zip",
+    "archiveSha256": "87bb5e5a8d8396f95dbec20c10c4ad534bd1f139a58ff213b81fa46552bd2aee",
+    "recordings": [
+      {
+        "id": "pf-0",
+        "file": "PF_AmapianoSessions_Bass_01_Deep.wav",
+        "by": "Chameon / PhaseForge",
+        "creator": "Chameon",
+        "url": "https://freesound.org/people/Chameon/sounds/413423/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "23a66115dc998afe6cece7f298db3ea6563ab2e08890aba74bd093b97ce0fe1a"
+      },
+      {
+        "id": "pf-1",
+        "file": "PF_AmapianoSessions_HandPerc_01_Bright.wav",
+        "by": "totalcult / PhaseForge",
+        "creator": "totalcult",
+        "url": "https://freesound.org/people/totalcult/sounds/388693/",
+        "targetDb": -21.0,
+        "measuredDb": -22.7,
+        "sha256": "90680d70cc25ed0bf1a0b60f890f4917eaaa76d339c86061cae120586d7f7673"
+      },
+      {
+        "id": "pf-2",
+        "file": "PF_AmapianoSessions_Hat_01_Bright.wav",
+        "by": "minorr / PhaseForge",
+        "creator": "minorr",
+        "url": "https://freesound.org/people/minorr/sounds/104225/",
+        "targetDb": -23.0,
+        "measuredDb": -23.2,
+        "sha256": "c2a33a6ce4caf7b2b5bf776eb4cb260e4a7941fc2cb0d540011a5ef84fa3a84f"
+      },
+      {
+        "id": "pf-3",
+        "file": "PF_AmapianoSessions_Kick_01_Deep.wav",
+        "by": "ErrorCell / PhaseForge",
+        "creator": "ErrorCell",
+        "url": "https://freesound.org/people/ErrorCell/sounds/36524/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "d7642f0222de988f2829f1021f35c9eedbb6671e7d25f87455058efdb30c631b"
+      },
+      {
+        "id": "pf-4",
+        "file": "PF_AmbientTexturesCinematicFX_Texture_19_Dark.wav",
+        "by": "CyberMad / PhaseForge",
+        "creator": "CyberMad",
+        "url": "https://freesound.org/people/CyberMad/sounds/402024/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "c92cfe474e9ed91e294de4179a445560da420f0623d0642e677cf91b3d343680"
+      },
+      {
+        "id": "pf-5",
+        "file": "PF_AmbientTexturesCinematicFX_Texture_24_Warm.wav",
+        "by": "Joao_Janz / PhaseForge",
+        "creator": "Joao_Janz",
+        "url": "https://freesound.org/people/Joao_Janz/sounds/473693/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "b3bb03a98ca3217132a451590814b2d4b3b60f38ec9ce304d865080cd6bc583b"
+      },
+      {
+        "id": "pf-6",
+        "file": "PF_AmbientTexturesCinematicFX_Texture_40_Dark.wav",
+        "by": "eurekaliza94 / PhaseForge",
+        "creator": "eurekaliza94",
+        "url": "https://freesound.org/people/eurekaliza94/sounds/362297/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "52e4a539673c778e29932acd503ad26aea44a0bafb8738fa527de9cd9746d5b1"
+      },
+      {
+        "id": "pf-7",
+        "file": "PF_AscensionRisers_Riser_02_Warm.wav",
+        "by": "syntheffects / PhaseForge",
+        "creator": "syntheffects",
+        "url": "https://freesound.org/people/syntheffects/sounds/685255/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "421e171979f7f877c8c3c69ee19a10215fbbad7ffa60abc32708cee301dbdad7"
+      },
+      {
+        "id": "pf-8",
+        "file": "PF_AscensionRisers_Riser_07_Bright.wav",
+        "by": "slag777 / PhaseForge",
+        "creator": "slag777",
+        "url": "https://freesound.org/people/slag777/sounds/208533/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "00228abfb755771983ff3ea7e7b0cc221c73cdd780b8853342bb7032481f2c3b"
+      },
+      {
+        "id": "pf-9",
+        "file": "PF_AscensionRisers_Riser_21_Warm.wav",
+        "by": "HenryRichard / PhaseForge",
+        "creator": "HenryRichard",
+        "url": "https://freesound.org/people/HenryRichard/sounds/451653/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "c761acbc25dc26450c99d7074e87c11133fd1fb8a17861ad053c919aee5bcc14"
+      },
+      {
+        "id": "pf-10",
+        "file": "PF_AscensionRisers_Riser_36_Dark.wav",
+        "by": "Guy_Personface / PhaseForge",
+        "creator": "Guy_Personface",
+        "url": "https://freesound.org/people/Guy_Personface/sounds/832474/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "c8acc1478f18259eb77f5f2f8b0768aa30414fc6e725f62c973af0d6baa280be"
+      },
+      {
+        "id": "pf-11",
+        "file": "PF_BoomBapLoFiHipHop_Clap_01_Crisp.wav",
+        "by": "Sound1A / PhaseForge",
+        "creator": "Sound1A",
+        "url": "https://freesound.org/people/Sound1A/sounds/146353/",
+        "targetDb": -18.0,
+        "measuredDb": -20.6,
+        "sha256": "ec0671b34ece379a8d9be06d8a0d72b4af2d2b50cb494aabd1a1a950def90b5d"
+      },
+      {
+        "id": "pf-12",
+        "file": "PF_BoomBapLoFiHipHop_Hat_02_Tight.wav",
+        "by": "Sami_Kullstr\u00f6m / PhaseForge",
+        "creator": "Sami_Kullstr\u00f6m",
+        "url": "https://freesound.org/people/Sami_Kullstr%C3%B6m/sounds/523173/",
+        "targetDb": -23.0,
+        "measuredDb": -23.4,
+        "sha256": "6390e83430305453cf8b9509bedbeaedbadc554866bade6014c07598f594419a"
+      },
+      {
+        "id": "pf-13",
+        "file": "PF_BoomBapLoFiHipHop_Kick_01_Hard.wav",
+        "by": "Uberproduktion / PhaseForge",
+        "creator": "Uberproduktion",
+        "url": "https://freesound.org/people/Uberproduktion/sounds/563667/",
+        "targetDb": -15.0,
+        "measuredDb": -15.5,
+        "sha256": "a775695440ef15e72d5c308ac0add2720f2734212b0be71a03a92db8b794a384"
+      },
+      {
+        "id": "pf-14",
+        "file": "PF_BoomBapLoFiHipHop_Snare_01_Crisp.wav",
+        "by": "YellowTree / PhaseForge",
+        "creator": "YellowTree",
+        "url": "https://freesound.org/people/YellowTree/sounds/449870/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "3f395bb4fb45b3e94421f6e909722503a2522e470ad21e9d7a9e21548955370e"
+      },
+      {
+        "id": "pf-15",
+        "file": "PF_CoreKicks_Kick_01_Tight.wav",
+        "by": "karolist / PhaseForge",
+        "creator": "karolist",
+        "url": "https://freesound.org/people/karolist/sounds/371192/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "328bec9163588c4ab612c9a671a9254dd293a12022d076024c20d530be4603bc"
+      },
+      {
+        "id": "pf-16",
+        "file": "PF_CoreKicks_Kick_02_Punchy.wav",
+        "by": "Logicogonist / PhaseForge",
+        "creator": "Logicogonist",
+        "url": "https://freesound.org/people/Logicogonist/sounds/264601/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "5b1c0f8346e6d2f653887c51010ba5d5626008600cbb9765fd2f9d032a7e4f44"
+      },
+      {
+        "id": "pf-17",
+        "file": "PF_CoreKicks_Kick_03_Tight.wav",
+        "by": "Vrezerino / PhaseForge",
+        "creator": "Vrezerino",
+        "url": "https://freesound.org/people/Vrezerino/sounds/16699/",
+        "targetDb": -15.0,
+        "measuredDb": -15.5,
+        "sha256": "34767e14f2b0723cfa0ea4b5ab13ce52666afb2fbfa014f4b257bdd3bcbd0653"
+      },
+      {
+        "id": "pf-18",
+        "file": "PF_CoreKicks_Kick_04_Punchy.wav",
+        "by": "Sound_Bar_KK / PhaseForge",
+        "creator": "Sound_Bar_KK",
+        "url": "https://freesound.org/people/Sound_Bar_KK/sounds/424662/",
+        "targetDb": -15.0,
+        "measuredDb": -16.5,
+        "sha256": "8c07627f55da8cae2fb4f32662ab577c417d8c0199e2eafd9060544a24ac9468"
+      },
+      {
+        "id": "pf-19",
+        "file": "PF_DrumBassNeuroDnBArsenal_Bass_01_Deep.wav",
+        "by": "the_semen_incident / PhaseForge",
+        "creator": "the_semen_incident",
+        "url": "https://freesound.org/people/the_semen_incident/sounds/39303/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "c144b169514c07b19997b67dcce4ab4bb79662ad2576a5357d81ac841c6ab94f"
+      },
+      {
+        "id": "pf-20",
+        "file": "PF_DrumBassNeuroDnBArsenal_Kick_01_Tight.wav",
+        "by": "kopreusz / PhaseForge",
+        "creator": "kopreusz",
+        "url": "https://freesound.org/people/kopreusz/sounds/512175/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "70f0e88202e55ce09c64f0f6d13e85ad60eecf6fcb21d18d6e5461e43031c869"
+      },
+      {
+        "id": "pf-21",
+        "file": "PF_DrumBassNeuroDnBArsenal_LiveHat_01_Crisp.wav",
+        "by": "Karoryfer Samples / PhaseForge",
+        "creator": "Karoryfer Samples",
+        "url": "https://github.com/sfzinstruments/karoryfer.big-rusty-drums",
+        "targetDb": -23.0,
+        "measuredDb": -24.5,
+        "sha256": "f04637ecdcc537829df3798e6e9ff7dec6c5e83d6f7c3f1ba1924c5b243728f0"
+      },
+      {
+        "id": "pf-22",
+        "file": "PF_DrumBassNeuroDnBArsenal_Snare_01_Bright.wav",
+        "by": "n1ghthawk / PhaseForge",
+        "creator": "n1ghthawk",
+        "url": "https://freesound.org/people/n1ghthawk/sounds/172122/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "d16e2dc243d1e107ba7fddecaf85ba3a45f62fda478b95992cba2e0f0a13a7a4"
+      },
+      {
+        "id": "pf-23",
+        "file": "PF_DubstepBassArsenal_Bass_01_Deep.wav",
+        "by": "JarredGibb / PhaseForge",
+        "creator": "JarredGibb",
+        "url": "https://freesound.org/people/JarredGibb/sounds/263892/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "e21dd76dd8b2ea9728d465803bc5537dbdd1fa496112714124b1428f31a1eca1"
+      },
+      {
+        "id": "pf-24",
+        "file": "PF_DubstepBassArsenal_Bass_02_Deep.wav",
+        "by": "DozyPilchard / PhaseForge",
+        "creator": "DozyPilchard",
+        "url": "https://freesound.org/people/DozyPilchard/sounds/518232/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "ad57911d3f20f68bd9bc8cfa9d63a1d768c026e43b1834856c813dd8c9ef57ef"
+      },
+      {
+        "id": "pf-25",
+        "file": "PF_DubstepBassArsenal_Kick_01_Hard.wav",
+        "by": "KaBlazik_Samples / PhaseForge",
+        "creator": "KaBlazik_Samples",
+        "url": "https://freesound.org/people/KaBlazik_Samples/sounds/572095/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "6426206072f19b7e17a1f77888f0cde1bafcec5a4d91da1078a2383176b1860c"
+      },
+      {
+        "id": "pf-26",
+        "file": "PF_DubstepBassArsenal_Snare_01_Crisp.wav",
+        "by": "nahmandub / PhaseForge",
+        "creator": "nahmandub",
+        "url": "https://freesound.org/people/nahmandub/sounds/131363/",
+        "targetDb": -18.0,
+        "measuredDb": -18.3,
+        "sha256": "b38713dc6d6e24c0d50ece9fe7b245a036f69ae8b31d608e31ddd53ea980a137"
+      },
+      {
+        "id": "pf-27",
+        "file": "PF_FutureBassWave_Kick_01_Tight.wav",
+        "by": "limonka / PhaseForge",
+        "creator": "limonka",
+        "url": "https://freesound.org/people/limonka/sounds/758704/",
+        "targetDb": -15.0,
+        "measuredDb": -15.5,
+        "sha256": "376c91a5d4b3ae6f9b36b3140f4429a89c18705439b5c37ae548df585319c626"
+      },
+      {
+        "id": "pf-28",
+        "file": "PF_FutureBassWave_Snare_01_Bright.wav",
+        "by": "mikobuntu / PhaseForge",
+        "creator": "mikobuntu",
+        "url": "https://freesound.org/people/mikobuntu/sounds/475170/",
+        "targetDb": -18.0,
+        "measuredDb": -18.3,
+        "sha256": "b043cc82fb2b2156c08a1cb315dbf5f4fa01853ef6c5d0c9504723a769f3714a"
+      },
+      {
+        "id": "pf-29",
+        "file": "PF_FutureBassWave_Synth_01_Dark.wav",
+        "by": "gmortizwavs / PhaseForge",
+        "creator": "gmortizwavs",
+        "url": "https://freesound.org/people/gmortizwavs/sounds/655222/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "733ecc8c2e7641c6adec77782cf7e1f7df6bc3a4c1a79714b45c9bcebd7d407e"
+      },
+      {
+        "id": "pf-30",
+        "file": "PF_FutureBassWave_Synth_02_Crisp.wav",
+        "by": "JoshuaPomeroy / PhaseForge",
+        "creator": "JoshuaPomeroy",
+        "url": "https://freesound.org/people/JoshuaPomeroy/sounds/662961/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "fb7a7c0352a63afd75964289e09963ecab0e374939d1a278316328dce4c092f3"
+      },
+      {
+        "id": "pf-31",
+        "file": "PF_HardstyleDominion_Kick_01_Tight.wav",
+        "by": "Saltbearer / PhaseForge",
+        "creator": "Saltbearer",
+        "url": "https://freesound.org/people/Saltbearer/sounds/533580/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "5a55c4a5b71827b60f904507039e383fd73ab9502d2231754eb22a9095e0a10b"
+      },
+      {
+        "id": "pf-32",
+        "file": "PF_HardstyleDominion_Kick_02_Tight.wav",
+        "by": "Sorinious_Genious / PhaseForge",
+        "creator": "Sorinious_Genious",
+        "url": "https://freesound.org/people/Sorinious_Genious/sounds/561149/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "7f8819c414359904132297cdf06f4ff0bb3812162d53194eb193cc17e57d2eca"
+      },
+      {
+        "id": "pf-33",
+        "file": "PF_HardstyleDominion_Snare_01_Crisp.wav",
+        "by": "vanishedHSO / PhaseForge",
+        "creator": "vanishedHSO",
+        "url": "https://freesound.org/people/vanishedHSO/sounds/324080/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "320620b115e1795a336ae7442204d62bfe42858e7bd68183aff751e7408b2e2d"
+      },
+      {
+        "id": "pf-34",
+        "file": "PF_HardstyleDominion_Synth_01_Crisp.wav",
+        "by": "Chameon / PhaseForge",
+        "creator": "Chameon",
+        "url": "https://freesound.org/people/Chameon/sounds/399542/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "61d057b190dd7db41ba2ca2a69bda043108ce3167a39a231b454fa98569c5c9a"
+      },
+      {
+        "id": "pf-35",
+        "file": "PF_HouseFoundations_Clap_01_Tight.wav",
+        "by": "deleted_user_2906614 / PhaseForge",
+        "creator": "deleted_user_2906614",
+        "url": "https://freesound.org/people/deleted_user_2906614/sounds/239906/",
+        "targetDb": -18.0,
+        "measuredDb": -21.1,
+        "sha256": "ea77c855d10a4e6c0fe5b5201c2cda0a50e13999175393233f7a74c2338b992e"
+      },
+      {
+        "id": "pf-36",
+        "file": "PF_HouseFoundations_Hat_01_Tight.wav",
+        "by": "waveplaySFX / PhaseForge",
+        "creator": "waveplaySFX",
+        "url": "https://freesound.org/people/waveplaySFX/sounds/250530/",
+        "targetDb": -23.0,
+        "measuredDb": -23.3,
+        "sha256": "a08d8ad44be1115fe0d96b7e2ab6eedf228392e0d67ee67538d039ec7a721935"
+      },
+      {
+        "id": "pf-37",
+        "file": "PF_HouseFoundations_Kick_01_Hard.wav",
+        "by": "Hard3eat / PhaseForge",
+        "creator": "Hard3eat",
+        "url": "https://freesound.org/people/Hard3eat/sounds/266783/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "5384fc5c296e6753beb4fbc2c01e6001595d7660bb0bdade8962c8ded5a5659a"
+      },
+      {
+        "id": "pf-38",
+        "file": "PF_HouseFoundations_PercLive_01_Bright.wav",
+        "by": "Karoryfer Samples / PhaseForge",
+        "creator": "Karoryfer Samples",
+        "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+        "targetDb": -21.0,
+        "measuredDb": -21.5,
+        "sha256": "c44def22ccd518408aac90f654c870f7c69948b9dcbc709d1b674881c38e3c8d"
+      },
+      {
+        "id": "pf-39",
+        "file": "PF_MelodicHouseDeepHouse_Kick_01_Tight.wav",
+        "by": "ErrorCell / PhaseForge",
+        "creator": "ErrorCell",
+        "url": "https://freesound.org/people/ErrorCell/sounds/36535/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "cce8197cc26ea4cae16c38cab392429f8fc656126d03a4e842d702123278b41c"
+      },
+      {
+        "id": "pf-40",
+        "file": "PF_MelodicHouseDeepHouse_LiveClap_01_Bright.wav",
+        "by": "Karoryfer Samples / PhaseForge",
+        "creator": "Karoryfer Samples",
+        "url": "https://github.com/sfzinstruments/karoryfer.frankensnare",
+        "targetDb": -18.0,
+        "measuredDb": -25.1,
+        "sha256": "a2351647b55b3263c0388a9112e7023f783644dd8fa23143db970e4af2e5d2b4"
+      },
+      {
+        "id": "pf-41",
+        "file": "PF_MelodicHouseDeepHouse_Synth_01_Crisp.wav",
+        "by": "deadrobotmusic / PhaseForge",
+        "creator": "deadrobotmusic",
+        "url": "https://freesound.org/people/deadrobotmusic/sounds/703691/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "27e7cd0fabdf107344ba7fde813a4cdf4a5e395c28c11798b4a203c4844d938c"
+      },
+      {
+        "id": "pf-42",
+        "file": "PF_MelodicHouseDeepHouse_Synth_02_Dark.wav",
+        "by": "voxlab / PhaseForge",
+        "creator": "voxlab",
+        "url": "https://freesound.org/people/voxlab/sounds/592266/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "132d37f25726aead9c850f9c3dec1a4a65bb081b678f36ef14cdaf059b1f77cd"
+      },
+      {
+        "id": "pf-43",
+        "file": "PF_MemphisPhonkKit_Bass_01_Deep.wav",
+        "by": "Rippleys_Circus / PhaseForge",
+        "creator": "Rippleys_Circus",
+        "url": "https://freesound.org/people/Rippleys_Circus/sounds/542812/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "0b532ec808cfccbf71cc40e37fa5dc0a1387eab24fd75de0330fc86708b4354b"
+      },
+      {
+        "id": "pf-44",
+        "file": "PF_MemphisPhonkKit_Kick_01_Deep.wav",
+        "by": "CAT-FOX_ALEX / PhaseForge",
+        "creator": "CAT-FOX_ALEX",
+        "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/860394/",
+        "targetDb": -15.0,
+        "measuredDb": -15.5,
+        "sha256": "18d6d8cfc3e924e3a83b15ac20073decf8f49df5d38978d54d849e5efdf644f7"
+      },
+      {
+        "id": "pf-45",
+        "file": "PF_MemphisPhonkKit_PercLive_01_Crisp.wav",
+        "by": "virtuosity_drums / PhaseForge",
+        "creator": "virtuosity_drums",
+        "url": "https://github.com/sfzinstruments/virtuosity_drums",
+        "targetDb": -21.0,
+        "measuredDb": -21.7,
+        "sha256": "cf6e5d63c833e39ac5b11c63781accc19327c6fe6a5f4afb64f876af000d63ac"
+      },
+      {
+        "id": "pf-46",
+        "file": "PF_MemphisPhonkKit_Snare_01_Tight.wav",
+        "by": "Sorinious_Genious / PhaseForge",
+        "creator": "Sorinious_Genious",
+        "url": "https://freesound.org/people/Sorinious_Genious/sounds/561529/",
+        "targetDb": -18.0,
+        "measuredDb": -18.3,
+        "sha256": "86b03cfd3e557531109485cc53306625c479c1f07855c2e860787317797dd679"
+      },
+      {
+        "id": "pf-47",
+        "file": "PF_MinimalDarkMinimalTechno_Hat_01_Tight.wav",
+        "by": "Logicogonist / PhaseForge",
+        "creator": "Logicogonist",
+        "url": "https://freesound.org/people/Logicogonist/sounds/804581/",
+        "targetDb": -23.0,
+        "measuredDb": -23.5,
+        "sha256": "a598292913025e542979fbceccc96e9990c1cbe8e4725bb7e4ae38879c47f386"
+      },
+      {
+        "id": "pf-48",
+        "file": "PF_MinimalDarkMinimalTechno_Kick_01_Tight.wav",
+        "by": "Walter_Odington / PhaseForge",
+        "creator": "Walter_Odington",
+        "url": "https://freesound.org/people/Walter_Odington/sounds/25637/",
+        "targetDb": -15.0,
+        "measuredDb": -15.5,
+        "sha256": "ddca375d3971c1ad8d778a2416dd776d92a1155303fc21963a17bd66a2938242"
+      },
+      {
+        "id": "pf-49",
+        "file": "PF_MinimalDarkMinimalTechno_Perc_01_Tight.wav",
+        "by": "dayvonjersen / PhaseForge",
+        "creator": "dayvonjersen",
+        "url": "https://freesound.org/people/dayvonjersen/sounds/156249/",
+        "targetDb": -21.0,
+        "measuredDb": -21.2,
+        "sha256": "33674c8316aa9e87c353a90f987203405dfef0fdc6e041f675b30d843fc5b93a"
+      },
+      {
+        "id": "pf-50",
+        "file": "PF_MinimalDarkMinimalTechno_Synth_01_Dark.wav",
+        "by": "Stereo Surgeon / PhaseForge",
+        "creator": "Stereo Surgeon",
+        "url": "https://freesound.org/people/Stereo%20Surgeon/sounds/262349/",
+        "targetDb": -21.0,
+        "measuredDb": -21.5,
+        "sha256": "2c333faa24c60536dfddb5cd923dc1a2c2166641247c412b91456688ad0d240a"
+      },
+      {
+        "id": "pf-51",
+        "file": "PF_ProgressiveHouseBigRoomEDM_Clap_01_Tight.wav",
+        "by": "Hard3eat / PhaseForge",
+        "creator": "Hard3eat",
+        "url": "https://freesound.org/people/Hard3eat/sounds/336657/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "de734bdaf8fd3a5ffdbf661378d29b80150bfb488eeb8add486e223dbce1d3b2"
+      },
+      {
+        "id": "pf-52",
+        "file": "PF_ProgressiveHouseBigRoomEDM_FX_01_Dark.wav",
+        "by": "Stereo Surgeon / PhaseForge",
+        "creator": "Stereo Surgeon",
+        "url": "https://freesound.org/people/Stereo%20Surgeon/sounds/261334/",
+        "targetDb": -21.0,
+        "measuredDb": -22.4,
+        "sha256": "a891850b4796450ec494398803a082a9319722382e8c16732e2b911810d5e933"
+      },
+      {
+        "id": "pf-53",
+        "file": "PF_ProgressiveHouseBigRoomEDM_Kick_01_Deep.wav",
+        "by": "xKPL_Klawz / PhaseForge",
+        "creator": "xKPL_Klawz",
+        "url": "https://freesound.org/people/xKPL_Klawz/sounds/265320/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "1c7f0647c7a9bf7776001cab86ed1d71b832e8b1a5567b5d387c69e5585a4aa0"
+      },
+      {
+        "id": "pf-54",
+        "file": "PF_ProgressiveHouseBigRoomEDM_Synth_01_Dark_F4.wav",
+        "by": "CAT-FOX_ALEX / PhaseForge",
+        "creator": "CAT-FOX_ALEX",
+        "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/845410/",
+        "targetDb": -21.0,
+        "measuredDb": -21.6,
+        "sha256": "545268728733e6ffa2971ae58ff210aa7334a42ed6fc15a33f3d4edef29bfa61"
+      },
+      {
+        "id": "pf-55",
+        "file": "PF_ReggaetonLatinTrap_HandPerc_01_Crisp.wav",
+        "by": "menegass / PhaseForge",
+        "creator": "menegass",
+        "url": "https://freesound.org/people/menegass/sounds/99754/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "269753ae4196ab04e8f360f87610b34ba521d545eb65ec2717c1009a48e17b1b"
+      },
+      {
+        "id": "pf-56",
+        "file": "PF_ReggaetonLatinTrap_Kick_01_Punchy.wav",
+        "by": "Sorinious_Genious / PhaseForge",
+        "creator": "Sorinious_Genious",
+        "url": "https://freesound.org/people/Sorinious_Genious/sounds/561278/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "4c70a3e3b3afe9facce8e148e8c2257e19a87e58bb4c8c77d7dc344ba68e2383"
+      },
+      {
+        "id": "pf-57",
+        "file": "PF_ReggaetonLatinTrap_Perc_01_Bright.wav",
+        "by": "Sajmund / PhaseForge",
+        "creator": "Sajmund",
+        "url": "https://freesound.org/people/Sajmund/sounds/132417/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "72281713817b07837b248dbd23d2723f2c230ccdca810d99a389e7788e1040e5"
+      },
+      {
+        "id": "pf-58",
+        "file": "PF_ReggaetonLatinTrap_Snare_01_Crisp.wav",
+        "by": "Sorinious_Genious / PhaseForge",
+        "creator": "Sorinious_Genious",
+        "url": "https://freesound.org/people/Sorinious_Genious/sounds/561518/",
+        "targetDb": -18.0,
+        "measuredDb": -18.6,
+        "sha256": "581808ea9d58f92151a50e41726f0ef02ffc397c83a0075e303ab78ca3c34c98"
+      },
+      {
+        "id": "pf-59",
+        "file": "PF_SnareClapSpecialist_Clap_01_Crisp.wav",
+        "by": "Frederik_Sunne / PhaseForge",
+        "creator": "Frederik_Sunne",
+        "url": "https://freesound.org/people/Frederik_Sunne/sounds/438968/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "6d065ca023627c8bfcf73204303d5a953a85ace180965a251bb128639a605ff2"
+      },
+      {
+        "id": "pf-60",
+        "file": "PF_SnareClapSpecialist_LiveSnare_01_Bright.wav",
+        "by": "Karoryfer Samples / PhaseForge",
+        "creator": "Karoryfer Samples",
+        "url": "https://github.com/sfzinstruments/karoryfer.big-rusty-drums",
+        "targetDb": -18.0,
+        "measuredDb": -20.5,
+        "sha256": "51fcff2cf048e8d84ebaafec4071fb94c649ead71132c8457debe428a76f5ff7"
+      },
+      {
+        "id": "pf-61",
+        "file": "PF_SnareClapSpecialist_Snare_01_Bright.wav",
+        "by": "hookhead / PhaseForge",
+        "creator": "hookhead",
+        "url": "https://freesound.org/people/hookhead/sounds/13750/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "ac003d0a5396b886fc5fce250cf9ef0998fea93212c9927a81acc08c21609b66"
+      },
+      {
+        "id": "pf-62",
+        "file": "PF_SnareClapSpecialist_StudioSnare_01_Bright.wav",
+        "by": "Karoryfer Samples / PhaseForge",
+        "creator": "Karoryfer Samples",
+        "url": "https://github.com/sfzinstruments/karoryfer.frankensnare",
+        "targetDb": -18.0,
+        "measuredDb": -19.6,
+        "sha256": "0f1a909936ccb35d83b6a0d7c18fb0c66b76b34366f7e49b583017e609aa7301"
+      },
+      {
+        "id": "pf-63",
+        "file": "PF_SubterraneanDrops_Impact_04_Hard.wav",
+        "by": "Breviceps / PhaseForge",
+        "creator": "Breviceps",
+        "url": "https://freesound.org/people/Breviceps/sounds/464839/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "44972c7b0ac451ccf3abd69fe54a27fcbcbb5bb8871871115f04f61e35db6272"
+      },
+      {
+        "id": "pf-64",
+        "file": "PF_SubterraneanDrops_Impact_19_Punchy.wav",
+        "by": "cabled_mess / PhaseForge",
+        "creator": "cabled_mess",
+        "url": "https://freesound.org/people/cabled_mess/sounds/339694/",
+        "targetDb": -21.0,
+        "measuredDb": -21.5,
+        "sha256": "46e909e76036421f0931a3beff87f1d99452bf1fedf67d5d3d55e010d1b45a6d"
+      },
+      {
+        "id": "pf-65",
+        "file": "PF_SubterraneanDrops_SubDrop_07_Deep.wav",
+        "by": "uzerx / PhaseForge",
+        "creator": "uzerx",
+        "url": "https://freesound.org/people/uzerx/sounds/63138/",
+        "targetDb": -21.0,
+        "measuredDb": -21.4,
+        "sha256": "ac1181f3f9156c01b4f433dcda74539c95bde8db3b1ce4cefb25d70a39ba2b6d"
+      },
+      {
+        "id": "pf-66",
+        "file": "PF_SubterraneanDrops_SubDrop_12_Hard.wav",
+        "by": "Ev-Dawg / PhaseForge",
+        "creator": "Ev-Dawg",
+        "url": "https://freesound.org/people/Ev-Dawg/sounds/337525/",
+        "targetDb": -21.0,
+        "measuredDb": -27.2,
+        "sha256": "7e44328cac3a62f113ea34c9c6828ccae0773f520f2b72dd76bfaf50e0c817fa"
+      },
+      {
+        "id": "pf-67",
+        "file": "PF_TechnoFoundry_Kick_01_Deep.wav",
+        "by": "waveplaySFX / PhaseForge",
+        "creator": "waveplaySFX",
+        "url": "https://freesound.org/people/waveplaySFX/sounds/183891/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "f1e64c6f4c6f140fa73ead8354dc20d8d555f1e442c9d54eebd0f16d80a63337"
+      },
+      {
+        "id": "pf-68",
+        "file": "PF_TechnoFoundry_Kick_02_Hard.wav",
+        "by": ".Andre_Onate / PhaseForge",
+        "creator": ".Andre_Onate",
+        "url": "https://freesound.org/people/.Andre_Onate/sounds/330038/",
+        "targetDb": -15.0,
+        "measuredDb": -15.5,
+        "sha256": "e7abec06c2aab2ed53b0be48c179689e477ad2532a052313c715a3da9fa3319f"
+      },
+      {
+        "id": "pf-69",
+        "file": "PF_TechnoFoundry_Kick_06_Punchy.wav",
+        "by": "ErrorCell / PhaseForge",
+        "creator": "ErrorCell",
+        "url": "https://freesound.org/people/ErrorCell/sounds/36492/",
+        "targetDb": -15.0,
+        "measuredDb": -15.5,
+        "sha256": "aa14ad1236d392c4b816438e324eb9c3e9042c7d3d5ef6d45e14161a9fea52d6"
+      },
+      {
+        "id": "pf-70",
+        "file": "PF_TechnoFoundry_Kick_10_Tight.wav",
+        "by": "Mr_LaRo / PhaseForge",
+        "creator": "Mr_LaRo",
+        "url": "https://freesound.org/people/Mr_LaRo/sounds/238817/",
+        "targetDb": -15.0,
+        "measuredDb": -15.5,
+        "sha256": "fd11aa162254c9a6ada2894d45cd7a71cc92931d127979925d293ebe3d200291"
+      },
+      {
+        "id": "pf-71",
+        "file": "PF_TrapFoundations_Bass_01_Deep.wav",
+        "by": "reathance / PhaseForge",
+        "creator": "reathance",
+        "url": "https://freesound.org/people/reathance/sounds/503774/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "5a1c93a4842b89eab37b93bdfebb13d8576a56ed7e6424afc0848f77aff363f4"
+      },
+      {
+        "id": "pf-72",
+        "file": "PF_TrapFoundations_Hat_01_Tight.wav",
+        "by": "catawake / PhaseForge",
+        "creator": "catawake",
+        "url": "https://freesound.org/people/catawake/sounds/497237/",
+        "targetDb": -23.0,
+        "measuredDb": -23.5,
+        "sha256": "bfa941c91f72fd7a1f0077148aedcf8cc90a19fbd72918c0626fa51dc412ce37"
+      },
+      {
+        "id": "pf-73",
+        "file": "PF_TrapFoundations_Kick_01_Tight.wav",
+        "by": "harrisonlace / PhaseForge",
+        "creator": "harrisonlace",
+        "url": "https://freesound.org/people/harrisonlace/sounds/611641/",
+        "targetDb": -15.0,
+        "measuredDb": -15.5,
+        "sha256": "211b9a52107192e72e213266a8cba47246017cf7f59ec03a85513bae24ddc74a"
+      },
+      {
+        "id": "pf-74",
+        "file": "PF_TrapFoundations_Snare_01_Tight.wav",
+        "by": "nbmusic098 / PhaseForge",
+        "creator": "nbmusic098",
+        "url": "https://freesound.org/people/nbmusic098/sounds/399747/",
+        "targetDb": -18.0,
+        "measuredDb": -18.3,
+        "sha256": "cd186bb9d13c7ffe8852eaeeb682b2f09c4e7e875a85e71692877b9c58e70627"
+      },
+      {
+        "id": "pf-75",
+        "file": "PF_UKDrillKit_Bass_01_Deep.wav",
+        "by": "reathance / PhaseForge",
+        "creator": "reathance",
+        "url": "https://freesound.org/people/reathance/sounds/503467/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "7bfe6e547bf29be2767ac1917d970ce398ead4968e763d8feab591e3ec8a3444"
+      },
+      {
+        "id": "pf-76",
+        "file": "PF_UKDrillKit_Hat_01_Tight.wav",
+        "by": "Rippleys_Circus / PhaseForge",
+        "creator": "Rippleys_Circus",
+        "url": "https://freesound.org/people/Rippleys_Circus/sounds/542796/",
+        "targetDb": -23.0,
+        "measuredDb": -23.3,
+        "sha256": "064b34983824b724a8e7c8a7f90bb686f9817f6f381dc97dc21c454911195f8a"
+      },
+      {
+        "id": "pf-77",
+        "file": "PF_UKDrillKit_Kick_01_Tight.wav",
+        "by": "Walter_Odington / PhaseForge",
+        "creator": "Walter_Odington",
+        "url": "https://freesound.org/people/Walter_Odington/sounds/25621/",
+        "targetDb": -15.0,
+        "measuredDb": -15.4,
+        "sha256": "6203898c8f8436fc15f8ed6d7099264e2da43b208717eb3ffbfa1197ec8a6604"
+      },
+      {
+        "id": "pf-78",
+        "file": "PF_UKDrillKit_Snare_01_Tight.wav",
+        "by": "Teyloh / PhaseForge",
+        "creator": "Teyloh",
+        "url": "https://freesound.org/people/Teyloh/sounds/731558/",
+        "targetDb": -18.0,
+        "measuredDb": -18.4,
+        "sha256": "0e75a6c8ad714d8efd0fc24bc6b0c5902e973fc5e6604a66bca8afa02e933ece"
+      }
+    ]
+  },
+  "legacy": {
+    "clipabay": {
+      "name": "Clipabay Free Drum Kit",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "note": "Existing Spin Boom Bap and Trap pads retained for saved-link compatibility; re-prepared from the original Spin files."
+    }
+  }
+}

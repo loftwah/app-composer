@@ -1,0 +1,2500 @@
+{
+  "version": 1,
+  "description": "Source recipes for Spin live kits. Run tools/spin-audio/prepare.py to generate public/spin-brand/sounds and src/lib/spin-live-kits.json.",
+  "defaults": {
+    "maxMs": 1950,
+    "peakLimit": 0.84,
+    "bitrate": "160k",
+    "sampleRate": 44100,
+    "fadeInMs": 0.5,
+    "fadeOutMs": 10,
+    "prerollMs": 2,
+    "trimFloor": 0.003,
+    "targetsDb": {
+      "kick": -14.5,
+      "snare": -17.0,
+      "clap": -18.5,
+      "hat": -21.5,
+      "open-hat": -22.0,
+      "perc": -20.5,
+      "rim": -20.0,
+      "shaker": -21.5,
+      "clave": -20.5,
+      "tom": -18.0,
+      "bass": -16.0,
+      "crash": -21.0,
+      "ride": -21.5,
+      "bell": -20.0,
+      "fx": -19.0,
+      "texture": -20.0
+    }
+  },
+  "kits": {
+    "Jazz Club": {
+      "pads": [
+        {
+          "id": "jazz-club-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "vd:mid/kick/mid_kick_snon_vl4_rr1.flac",
+          "layers": [
+            {
+              "source": "vd:mid/kick/mid_kick_snon_vl2_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:mid/kick/mid_kick_snon_vl4_rr2.flac"
+          ]
+        },
+        {
+          "id": "jazz-club-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "vd:mid/snare/mid_snare_center_vl36.flac",
+          "layers": [
+            {
+              "source": "vd:mid/snare/mid_snare_center_vl18.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "jazz-club-2",
+          "title": "Hi-hat",
+          "category": "hat",
+          "source": "vd:mid/hh/mid_hh_closed_vl4_rr1.flac",
+          "choke": "hat",
+          "layers": [
+            {
+              "source": "vd:mid/hh/mid_hh_closed_vl2_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:mid/hh/mid_hh_closed_vl4_rr2.flac",
+            "vd:mid/hh/mid_hh_closed_vl4_rr3.flac"
+          ]
+        },
+        {
+          "id": "jazz-club-3",
+          "title": "Open hat",
+          "category": "open-hat",
+          "source": "vd:mid/hh/mid_hh_open_vl4_rr1.flac",
+          "choke": "hat",
+          "layers": [
+            {
+              "source": "vd:mid/hh/mid_hh_open_vl2_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:mid/hh/mid_hh_open_vl4_rr2.flac",
+            "vd:mid/hh/mid_hh_open_vl4_rr3.flac"
+          ]
+        },
+        {
+          "id": "jazz-club-4",
+          "title": "Flam",
+          "category": "snare",
+          "source": "vd:mid/snare/mid_snare_flam_vl12.flac",
+          "layers": [
+            {
+              "source": "vd:mid/snare/mid_snare_flam_vl6.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "jazz-club-5",
+          "title": "Stick",
+          "category": "rim",
+          "source": "vd:mid/snare/mid_snare_crossstick_vl16.flac",
+          "layers": [
+            {
+              "source": "vd:mid/snare/mid_snare_crossstick_vl8.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "jazz-club-6",
+          "title": "Mute tom",
+          "category": "tom",
+          "source": "vd:mid/ltom/mid_ltom_muted_vl16.flac",
+          "layers": [
+            {
+              "source": "vd:mid/ltom/mid_ltom_muted_vl8.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "jazz-club-7",
+          "title": "Crash",
+          "category": "crash",
+          "source": "vd:mid/crash/mid_crash_crash_vl3_rr1.flac",
+          "layers": [
+            {
+              "source": "vd:mid/crash/mid_crash_crash_vl1_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:mid/crash/mid_crash_crash_vl3_rr2.flac",
+            "vd:mid/crash/mid_crash_crash_vl3_rr3.flac"
+          ]
+        },
+        {
+          "id": "jazz-club-8",
+          "title": "High tom",
+          "category": "tom",
+          "source": "vd:mid/htom/mid_htom_center_vl16.flac",
+          "layers": [
+            {
+              "source": "vd:mid/htom/mid_htom_center_vl8.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "jazz-club-9",
+          "title": "Edge tom",
+          "category": "tom",
+          "source": "vd:mid/htom/mid_htom_offcenter_vl16.flac",
+          "layers": [
+            {
+              "source": "vd:mid/htom/mid_htom_offcenter_vl8.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "jazz-club-10",
+          "title": "Low tom",
+          "category": "tom",
+          "source": "vd:mid/ltom/mid_ltom_center_vl16.flac",
+          "layers": [
+            {
+              "source": "vd:mid/ltom/mid_ltom_center_vl8.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "jazz-club-11",
+          "title": "Pedal",
+          "category": "hat",
+          "source": "vd:mid/hh/mid_hh_pedal_vl3_rr1.flac",
+          "choke": "hat",
+          "layers": [
+            {
+              "source": "vd:mid/hh/mid_hh_pedal_vl1_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:mid/hh/mid_hh_pedal_vl3_rr2.flac",
+            "vd:mid/hh/mid_hh_pedal_vl3_rr3.flac"
+          ]
+        },
+        {
+          "id": "jazz-club-12",
+          "title": "Rim",
+          "category": "rim",
+          "source": "vd:mid/snare/mid_snare_rimshot_vl12.flac",
+          "layers": [
+            {
+              "source": "vd:mid/snare/mid_snare_rimshot_vl6.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "jazz-club-13",
+          "title": "Bell",
+          "category": "bell",
+          "source": "vd:mid/ride/mid_ride_bell_vl3_rr1.flac",
+          "layers": [
+            {
+              "source": "vd:mid/ride/mid_ride_bell_vl1_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:mid/ride/mid_ride_bell_vl3_rr2.flac"
+          ]
+        },
+        {
+          "id": "jazz-club-14",
+          "title": "Ride",
+          "category": "ride",
+          "source": "vd:mid/ride/mid_ride_ride_vl3_rr1.flac",
+          "layers": [
+            {
+              "source": "vd:mid/ride/mid_ride_ride_vl1_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:mid/ride/mid_ride_ride_vl3_rr2.flac",
+            "vd:mid/ride/mid_ride_ride_vl3_rr3.flac"
+          ]
+        },
+        {
+          "id": "jazz-club-15",
+          "title": "Buzz",
+          "category": "snare",
+          "source": "vd:mid/snare/mid_snare_buzz_vl12.flac",
+          "layers": [
+            {
+              "source": "vd:mid/snare/mid_snare_buzz_vl6.flac",
+              "max": 0.62
+            }
+          ]
+        }
+      ]
+    },
+    "Tape Room": {
+      "pads": [
+        {
+          "id": "tape-room-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "vd:lofi/kick/lofi_kick_snoff_vl4_rr1.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/kick/lofi_kick_snoff_vl2_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:lofi/kick/lofi_kick_snoff_vl4_rr2.flac"
+          ]
+        },
+        {
+          "id": "tape-room-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "vd:lofi/snareoff/lofi_snareoff_center_vl12.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/snareoff/lofi_snareoff_center_vl6.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "tape-room-2",
+          "title": "Hi-hat",
+          "category": "hat",
+          "source": "vd:lofi/hh/lofi_hh_closed_vl4_rr1.flac",
+          "choke": "hat",
+          "layers": [
+            {
+              "source": "vd:lofi/hh/lofi_hh_closed_vl2_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:lofi/hh/lofi_hh_closed_vl4_rr2.flac",
+            "vd:lofi/hh/lofi_hh_closed_vl4_rr3.flac"
+          ]
+        },
+        {
+          "id": "tape-room-3",
+          "title": "Half hat",
+          "category": "open-hat",
+          "source": "vd:lofi/hh/lofi_hh_half_vl4_rr1.flac",
+          "choke": "hat",
+          "layers": [
+            {
+              "source": "vd:lofi/hh/lofi_hh_half_vl2_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:lofi/hh/lofi_hh_half_vl4_rr2.flac",
+            "vd:lofi/hh/lofi_hh_half_vl4_rr3.flac"
+          ]
+        },
+        {
+          "id": "tape-room-4",
+          "title": "Flam",
+          "category": "snare",
+          "source": "vd:lofi/snareoff/lofi_snareoff_flam_vl12.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/snareoff/lofi_snareoff_flam_vl6.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "tape-room-5",
+          "title": "Stick",
+          "category": "rim",
+          "source": "vd:lofi/snareoff/lofi_snareoff_crossstick_vl10.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/snareoff/lofi_snareoff_crossstick_vl5.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "tape-room-6",
+          "title": "Mute tom",
+          "category": "tom",
+          "source": "vd:lofi/ltom/lofi_ltom_halfopen_vl16.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/ltom/lofi_ltom_halfopen_vl8.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "tape-room-7",
+          "title": "Sizzle",
+          "category": "crash",
+          "source": "vd:lofi/crash/lofi_crash_sizzle_vl3_rr1.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/crash/lofi_crash_sizzle_vl1_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:lofi/crash/lofi_crash_sizzle_vl3_rr2.flac",
+            "vd:lofi/crash/lofi_crash_sizzle_vl3_rr3.flac"
+          ]
+        },
+        {
+          "id": "tape-room-8",
+          "title": "High tom",
+          "category": "tom",
+          "source": "vd:lofi/htom/lofi_htom_center_vl16.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/htom/lofi_htom_center_vl8.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "tape-room-9",
+          "title": "Edge tom",
+          "category": "tom",
+          "source": "vd:lofi/htom/lofi_htom_offcenter_vl16.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/htom/lofi_htom_offcenter_vl8.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "tape-room-10",
+          "title": "Low tom",
+          "category": "tom",
+          "source": "vd:lofi/ltom/lofi_ltom_offcenter_vl12.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/ltom/lofi_ltom_offcenter_vl6.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "tape-room-11",
+          "title": "Splash",
+          "category": "crash",
+          "source": "vd:lofi/hh/lofi_hh_splash_rr1.flac",
+          "rr": [
+            "vd:lofi/hh/lofi_hh_splash_rr2.flac",
+            "vd:lofi/hh/lofi_hh_splash_rr3.flac"
+          ]
+        },
+        {
+          "id": "tape-room-12",
+          "title": "Rim",
+          "category": "rim",
+          "source": "vd:lofi/ltom/lofi_ltom_rimshot_vl10.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/ltom/lofi_ltom_rimshot_vl5.flac",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "tape-room-13",
+          "title": "Bell",
+          "category": "bell",
+          "source": "vd:lofi/ride/lofi_ride_bell_vl3_rr1.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/ride/lofi_ride_bell_vl1_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:lofi/ride/lofi_ride_bell_vl3_rr2.flac"
+          ]
+        },
+        {
+          "id": "tape-room-14",
+          "title": "Flat ride",
+          "category": "ride",
+          "source": "vd:lofi/flatride/lofi_flatride_ride_vl3_rr1.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/flatride/lofi_flatride_ride_vl1_rr1.flac",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:lofi/flatride/lofi_flatride_ride_vl3_rr2.flac",
+            "vd:lofi/flatride/lofi_flatride_ride_vl3_rr3.flac"
+          ]
+        },
+        {
+          "id": "tape-room-15",
+          "title": "Buzz",
+          "category": "snare",
+          "source": "vd:lofi/snareoff/lofi_snareoff_buzz_vl12.flac",
+          "layers": [
+            {
+              "source": "vd:lofi/snareoff/lofi_snareoff_buzz_vl6.flac",
+              "max": 0.62
+            }
+          ]
+        }
+      ]
+    },
+    "Carnival": {
+      "pads": [
+        {
+          "id": "carnival-0",
+          "title": "Tumba",
+          "category": "perc",
+          "source": "vd:perc/close/tumba/Tumba_24_HitN_101_127_rr1_Close.wav",
+          "rr": [
+            "vd:perc/close/tumba/Tumba_24_HitN_101_127_rr2_Close.wav",
+            "vd:perc/close/tumba/Tumba_24_HitN_101_127_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-1",
+          "title": "Conga",
+          "category": "perc",
+          "source": "vd:perc/close/conga/Conga_17_HitHM1_71_127_rr1_Close.wav",
+          "rr": [
+            "vd:perc/close/conga/Conga_17_HitHM1_71_127_rr2_Close.wav",
+            "vd:perc/close/conga/Conga_17_HitHM1_71_127_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-2",
+          "title": "Shaker",
+          "category": "shaker",
+          "source": "vd:perc/close/shaker/LShaker_Shake1D_rr1_Close.wav",
+          "rr": [
+            "vd:perc/close/shaker/LShaker_Shake1D_rr2_Close.wav",
+            "vd:perc/close/shaker/LShaker_Shake1D_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-3",
+          "title": "Tamb",
+          "category": "shaker",
+          "source": "vd:perc/close/tambourine/Tamb1_Shake_rr10_Close.wav"
+        },
+        {
+          "id": "carnival-4",
+          "title": "Claves",
+          "category": "clave",
+          "source": "vd:perc/close/claves/Claves1_Hit_v3_rr1_Close.wav",
+          "layers": [
+            {
+              "source": "vd:perc/close/claves/Claves1_Hit_v2_rr1_Close.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:perc/close/claves/Claves1_Hit_v3_rr2_Close.wav",
+            "vd:perc/close/claves/Claves1_Hit_v3_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-5",
+          "title": "Cowbell",
+          "category": "perc",
+          "source": "vd:perc/close/cowbell/Cowbell1_Normal_v3_rr1_Close.wav",
+          "layers": [
+            {
+              "source": "vd:perc/close/cowbell/Cowbell1_Normal_v2_rr1_Close.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:perc/close/cowbell/Cowbell1_Normal_v3_rr2_Close.wav",
+            "vd:perc/close/cowbell/Cowbell1_Normal_v3_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-6",
+          "title": "Low slap",
+          "category": "perc",
+          "source": "vd:perc/close/conga/Conga_22_HitN_101_127_rr1_Close.wav",
+          "rr": [
+            "vd:perc/close/conga/Conga_22_HitN_101_127_rr2_Close.wav",
+            "vd:perc/close/conga/Conga_22_HitN_101_127_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-7",
+          "title": "Rattle",
+          "category": "perc",
+          "source": "vd:perc/close/vibraslap/Vibraslap1_1_Hit_71_127_rr1_Close.wav",
+          "rr": [
+            "vd:perc/close/vibraslap/Vibraslap1_1_Hit_71_127_rr2_Close.wav",
+            "vd:perc/close/vibraslap/Vibraslap1_1_Hit_71_127_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-8",
+          "title": "High bongo",
+          "category": "perc",
+          "source": "vd:perc/close/bongoh/BongoH_Hit1_v3_rr1_Close.wav",
+          "layers": [
+            {
+              "source": "vd:perc/close/bongoh/BongoH_Hit1_v2_rr1_Close.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:perc/close/bongoh/BongoH_Hit1_v3_rr2_Close.wav",
+            "vd:perc/close/bongoh/BongoH_Hit1_v3_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-9",
+          "title": "Bongo",
+          "category": "perc",
+          "source": "vd:perc/close/bongol/BongoL_Hit1_v3_rr1_Close.wav",
+          "layers": [
+            {
+              "source": "vd:perc/close/bongol/BongoL_Hit1_v2_rr1_Close.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:perc/close/bongol/BongoL_Hit1_v3_rr2_Close.wav",
+            "vd:perc/close/bongol/BongoL_Hit1_v3_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-10",
+          "title": "Agogo",
+          "category": "perc",
+          "source": "vd:perc/close/agogo/Agogo_Low_v2_rr1_Close.wav",
+          "layers": [
+            {
+              "source": "vd:perc/close/agogo/Agogo_Low_v1_rr1_Close.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:perc/close/agogo/Agogo_Low_v2_rr2_Close.wav",
+            "vd:perc/close/agogo/Agogo_Low_v2_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-11",
+          "title": "Cabasa",
+          "category": "shaker",
+          "source": "vd:perc/close/cabasa/Cabasa1_Rub_v2_rr1_Close.wav",
+          "layers": [
+            {
+              "source": "vd:perc/close/cabasa/Cabasa1_Rub_v1_rr1_Close.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:perc/close/cabasa/Cabasa1_Rub_v2_rr2_Close.wav",
+            "vd:perc/close/cabasa/Cabasa1_Rub_v2_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-12",
+          "title": "Guiro",
+          "category": "perc",
+          "source": "vd:perc/close/guiro/Guiro_Fast_rr1_Close.wav",
+          "rr": [
+            "vd:perc/close/guiro/Guiro_Fast_rr2_Close.wav",
+            "vd:perc/close/guiro/Guiro_Fast_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-13",
+          "title": "High bell",
+          "category": "bell",
+          "source": "vd:perc/close/agogo/Agogo_High_v3_rr1_Close.wav",
+          "layers": [
+            {
+              "source": "vd:perc/close/agogo/Agogo_High_v2_rr1_Close.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:perc/close/agogo/Agogo_High_v3_rr2_Close.wav",
+            "vd:perc/close/agogo/Agogo_High_v3_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-14",
+          "title": "Triangle",
+          "category": "bell",
+          "source": "vd:perc/close/triangle/Triangle1_Hit_v2_rr1_Close.wav",
+          "layers": [
+            {
+              "source": "vd:perc/close/triangle/Triangle1_Hit_v1_rr1_Close.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "vd:perc/close/triangle/Triangle1_Hit_v2_rr2_Close.wav",
+            "vd:perc/close/triangle/Triangle1_Hit_v2_rr3_Close.wav"
+          ]
+        },
+        {
+          "id": "carnival-15",
+          "title": "Whistle",
+          "category": "fx",
+          "source": "vd:perc/close/whistle/Close_BallWhistle_Short-001.wav"
+        }
+      ]
+    },
+    "Stomp": {
+      "pads": [
+        {
+          "id": "stomp-0",
+          "title": "Stomp",
+          "category": "perc",
+          "source": "body:body/stomp_l_vl2_rr1.wav",
+          "layers": [
+            {
+              "source": "body:body/stomp_l_vl1_rr1.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "body:body/stomp_l_vl2_rr2.wav",
+            "body:body/stomp_l_vl2_rr3.wav"
+          ]
+        },
+        {
+          "id": "stomp-1",
+          "title": "Clap",
+          "category": "clap",
+          "source": "body:body/handclap_vl2_rr1.wav",
+          "layers": [
+            {
+              "source": "body:body/handclap_vl1_rr1.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "body:body/handclap_vl2_rr2.wav"
+          ]
+        },
+        {
+          "id": "stomp-2",
+          "title": "Snap",
+          "category": "perc",
+          "source": "body:body/snap_l_rr1.wav",
+          "rr": [
+            "body:body/snap_l_rr2.wav"
+          ]
+        },
+        {
+          "id": "stomp-3",
+          "title": "Fingers",
+          "category": "clap",
+          "source": "body:body/fingerclap_vl2_rr1.wav",
+          "layers": [
+            {
+              "source": "body:body/fingerclap_vl1_rr1.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "body:body/fingerclap_vl2_rr2.wav"
+          ]
+        },
+        {
+          "id": "stomp-4",
+          "title": "Thump",
+          "category": "kick",
+          "source": "body:body/chestthump_l_vl2_rr1.wav",
+          "layers": [
+            {
+              "source": "body:body/chestthump_l_vl1_rr1.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "body:body/chestthump_l_vl2_rr2.wav"
+          ]
+        },
+        {
+          "id": "stomp-5",
+          "title": "Pinky",
+          "category": "perc",
+          "source": "body:body/pinkysnap_r_rr1.wav",
+          "rr": [
+            "body:body/pinkysnap_r_rr2.wav"
+          ]
+        },
+        {
+          "id": "stomp-6",
+          "title": "Heel",
+          "category": "kick",
+          "source": "body:body/heel_r_vl2_rr1.wav",
+          "layers": [
+            {
+              "source": "body:body/heel_r_vl1_rr1.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "body:body/heel_r_vl2_rr2.wav"
+          ]
+        },
+        {
+          "id": "stomp-7",
+          "title": "Half step",
+          "category": "perc",
+          "source": "body:body/halfstomp_l_vl2_rr1.wav",
+          "layers": [
+            {
+              "source": "body:body/halfstomp_l_vl1_rr1.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "body:body/halfstomp_l_vl2_rr2.wav",
+            "body:body/halfstomp_l_vl2_rr3.wav"
+          ]
+        },
+        {
+          "id": "stomp-8",
+          "title": "Belly",
+          "category": "perc",
+          "source": "body:body/bellycenter_r_vl2_rr1.wav",
+          "layers": [
+            {
+              "source": "body:body/bellycenter_r_vl1_rr1.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "body:body/bellycenter_r_vl2_rr2.wav",
+            "body:body/bellycenter_r_vl2_rr3.wav"
+          ]
+        },
+        {
+          "id": "stomp-9",
+          "title": "Side",
+          "category": "perc",
+          "source": "body:body/bellyside_l_vl2_rr1.wav",
+          "layers": [
+            {
+              "source": "body:body/bellyside_l_vl1_rr1.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "body:body/bellyside_l_vl2_rr2.wav",
+            "body:body/bellyside_l_vl2_rr3.wav"
+          ]
+        },
+        {
+          "id": "stomp-10",
+          "title": "Chest",
+          "category": "perc",
+          "source": "body:body/chestside_r_vl2_rr1.wav",
+          "layers": [
+            {
+              "source": "body:body/chestside_r_vl1_rr1.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "body:body/chestside_r_vl2_rr2.wav",
+            "body:body/chestside_r_vl2_rr3.wav"
+          ]
+        },
+        {
+          "id": "stomp-11",
+          "title": "R snap",
+          "category": "perc",
+          "source": "body:body/snap_r_rr1.wav",
+          "rr": [
+            "body:body/snap_r_rr2.wav"
+          ]
+        },
+        {
+          "id": "stomp-12",
+          "title": "Pop",
+          "category": "perc",
+          "source": "body:body/cheek_lin_rr1.wav",
+          "rr": [
+            "body:body/cheek_lin_rr2.wav"
+          ]
+        },
+        {
+          "id": "stomp-13",
+          "title": "Pluck",
+          "category": "perc",
+          "source": "body:body/cheek_rout_rr1.wav",
+          "rr": [
+            "body:body/cheek_rout_rr2.wav"
+          ]
+        },
+        {
+          "id": "stomp-14",
+          "title": "Shoulder",
+          "category": "perc",
+          "source": "body:body/shoulderout_l_vl2_rr1.wav",
+          "layers": [
+            {
+              "source": "body:body/shoulderout_l_vl1_rr1.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "body:body/shoulderout_l_vl2_rr2.wav",
+            "body:body/shoulderout_l_vl2_rr3.wav"
+          ]
+        },
+        {
+          "id": "stomp-15",
+          "title": "R stomp",
+          "category": "perc",
+          "source": "body:body/stomp_r_vl2_rr1.wav",
+          "layers": [
+            {
+              "source": "body:body/stomp_r_vl1_rr1.wav",
+              "max": 0.62
+            }
+          ],
+          "rr": [
+            "body:body/stomp_r_vl2_rr2.wav",
+            "body:body/stomp_r_vl2_rr3.wav"
+          ]
+        }
+      ]
+    },
+    "Night Bus": {
+      "pads": [
+        {
+          "id": "night-bus-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "pf-77"
+        },
+        {
+          "id": "night-bus-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "pf-78"
+        },
+        {
+          "id": "night-bus-2",
+          "title": "Drill hat",
+          "category": "hat",
+          "source": "pf-76",
+          "choke": "hat"
+        },
+        {
+          "id": "night-bus-3",
+          "title": "Trap hat",
+          "category": "hat",
+          "source": "pf-72",
+          "choke": "hat"
+        },
+        {
+          "id": "night-bus-4",
+          "title": "Clap",
+          "category": "clap",
+          "source": "pf-11"
+        },
+        {
+          "id": "night-bus-5",
+          "title": "Perc",
+          "category": "perc",
+          "source": "pf-45"
+        },
+        {
+          "id": "night-bus-6",
+          "title": "Deep kick",
+          "category": "kick",
+          "source": "pf-44"
+        },
+        {
+          "id": "night-bus-7",
+          "title": "Phonk rim",
+          "category": "rim",
+          "source": "pf-46"
+        },
+        {
+          "id": "night-bus-8",
+          "title": "Trap kick",
+          "category": "kick",
+          "source": "pf-73"
+        },
+        {
+          "id": "night-bus-9",
+          "title": "Trap snap",
+          "category": "snare",
+          "source": "pf-74"
+        },
+        {
+          "id": "night-bus-10",
+          "title": "Bap kick",
+          "category": "kick",
+          "source": "pf-13"
+        },
+        {
+          "id": "night-bus-11",
+          "title": "Bap snare",
+          "category": "snare",
+          "source": "pf-14"
+        },
+        {
+          "id": "night-bus-12",
+          "title": "Bap hat",
+          "category": "hat",
+          "source": "pf-12",
+          "choke": "hat"
+        },
+        {
+          "id": "night-bus-13",
+          "title": "Air clap",
+          "category": "clap",
+          "source": "pf-59"
+        },
+        {
+          "id": "night-bus-14",
+          "title": "DnB kick",
+          "category": "kick",
+          "source": "pf-20"
+        },
+        {
+          "id": "night-bus-15",
+          "title": "DnB snare",
+          "category": "snare",
+          "source": "pf-22"
+        }
+      ]
+    },
+    "Block Party": {
+      "pads": [
+        {
+          "id": "block-party-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "pf-3"
+        },
+        {
+          "id": "block-party-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "pf-58"
+        },
+        {
+          "id": "block-party-2",
+          "title": "Short hat",
+          "category": "hat",
+          "source": "pf-36",
+          "choke": "hat"
+        },
+        {
+          "id": "block-party-3",
+          "title": "High hat",
+          "category": "open-hat",
+          "source": "pf-2",
+          "choke": "hat"
+        },
+        {
+          "id": "block-party-4",
+          "title": "Clap",
+          "category": "clap",
+          "source": "pf-35"
+        },
+        {
+          "id": "block-party-5",
+          "title": "Perc",
+          "category": "perc",
+          "source": "pf-57"
+        },
+        {
+          "id": "block-party-6",
+          "title": "Punch",
+          "category": "kick",
+          "source": "pf-56"
+        },
+        {
+          "id": "block-party-7",
+          "title": "Slap",
+          "category": "perc",
+          "source": "pf-55"
+        },
+        {
+          "id": "block-party-8",
+          "title": "House kick",
+          "category": "kick",
+          "source": "pf-37"
+        },
+        {
+          "id": "block-party-9",
+          "title": "Bright rim",
+          "category": "rim",
+          "source": "pf-61"
+        },
+        {
+          "id": "block-party-10",
+          "title": "Hand hit",
+          "category": "perc",
+          "source": "pf-1"
+        },
+        {
+          "id": "block-party-11",
+          "title": "Tick",
+          "category": "clave",
+          "source": "pf-49"
+        },
+        {
+          "id": "block-party-12",
+          "title": "Thin hat",
+          "category": "hat",
+          "source": "pf-47",
+          "choke": "hat"
+        },
+        {
+          "id": "block-party-13",
+          "title": "Big clap",
+          "category": "clap",
+          "source": "pf-51"
+        },
+        {
+          "id": "block-party-14",
+          "title": "Low kick",
+          "category": "kick",
+          "source": "pf-67"
+        },
+        {
+          "id": "block-party-15",
+          "title": "Snap",
+          "category": "snare",
+          "source": "pf-28"
+        }
+      ]
+    },
+    "Boom Bap": {
+      "pads": [
+        {
+          "id": "bap-kick",
+          "title": "Kick",
+          "category": "kick",
+          "source": "legacy:bap-kick"
+        },
+        {
+          "id": "bap-snare",
+          "title": "Snare",
+          "category": "snare",
+          "source": "legacy:bap-snare",
+          "layers": [
+            {
+              "source": "pf-14",
+              "max": 0.62
+            }
+          ]
+        },
+        {
+          "id": "bap-hat",
+          "title": "Hi-hat",
+          "category": "hat",
+          "source": "legacy:bap-hat",
+          "choke": "hat",
+          "rr": [
+            "pf-12"
+          ]
+        },
+        {
+          "id": "bap-open",
+          "title": "Open hat",
+          "category": "open-hat",
+          "source": "legacy:bap-open",
+          "choke": "hat"
+        },
+        {
+          "id": "bap-clap",
+          "title": "Clap",
+          "category": "clap",
+          "source": "legacy:bap-clap",
+          "rr": [
+            "pf-11"
+          ]
+        },
+        {
+          "id": "bap-rim",
+          "title": "Rim",
+          "category": "rim",
+          "source": "legacy:bap-rim"
+        },
+        {
+          "id": "bap-tom",
+          "title": "Low tom",
+          "category": "tom",
+          "source": "legacy:bap-tom",
+          "maxMs": 800
+        },
+        {
+          "id": "bap-crash",
+          "title": "Crash",
+          "category": "crash",
+          "source": "legacy:bap-crash",
+          "maxMs": 1900
+        },
+        {
+          "id": "boom-bap-8",
+          "title": "High tom",
+          "kit": "Boom Bap",
+          "drum": 8,
+          "ms": 360,
+          "category": "tom"
+        },
+        {
+          "id": "boom-bap-9",
+          "title": "Mid tom",
+          "kit": "Boom Bap",
+          "drum": 9,
+          "ms": 420,
+          "category": "tom"
+        },
+        {
+          "id": "boom-bap-10",
+          "title": "Floor tom",
+          "kit": "Boom Bap",
+          "drum": 10,
+          "ms": 520,
+          "category": "tom"
+        },
+        {
+          "id": "boom-bap-11",
+          "title": "Shaker",
+          "category": "shaker",
+          "source": "pf-1",
+          "maxMs": 550
+        },
+        {
+          "id": "boom-bap-12",
+          "title": "Clave",
+          "category": "clave",
+          "source": "pf-49",
+          "maxMs": 300
+        },
+        {
+          "id": "boom-bap-13",
+          "title": "Bell",
+          "kit": "Boom Bap",
+          "drum": 13,
+          "ms": 500,
+          "category": "bell"
+        },
+        {
+          "id": "boom-bap-14",
+          "title": "Ride",
+          "kit": "Boom Bap",
+          "drum": 14,
+          "ms": 1200,
+          "category": "ride"
+        },
+        {
+          "id": "boom-bap-15",
+          "title": "Zap",
+          "kit": "Boom Bap",
+          "drum": 15,
+          "ms": 340,
+          "category": "fx"
+        }
+      ]
+    },
+    "Trap": {
+      "pads": [
+        {
+          "id": "trap-kick",
+          "title": "Kick",
+          "category": "kick",
+          "source": "legacy:trap-kick"
+        },
+        {
+          "id": "trap-snare",
+          "title": "Snare",
+          "category": "snare",
+          "source": "legacy:trap-snare",
+          "rr": [
+            "pf-74"
+          ]
+        },
+        {
+          "id": "trap-hat",
+          "title": "Hi-hat",
+          "category": "hat",
+          "source": "legacy:trap-hat",
+          "choke": "hat",
+          "rr": [
+            "pf-72"
+          ]
+        },
+        {
+          "id": "trap-open",
+          "title": "Open hat",
+          "category": "open-hat",
+          "source": "legacy:trap-open",
+          "choke": "hat"
+        },
+        {
+          "id": "trap-clap",
+          "title": "Clap",
+          "category": "clap",
+          "source": "legacy:trap-clap"
+        },
+        {
+          "id": "trap-bell",
+          "title": "Cowbell",
+          "category": "perc",
+          "source": "legacy:trap-bell"
+        },
+        {
+          "id": "trap-f",
+          "title": "808 F",
+          "category": "bass",
+          "source": "legacy:trap-f",
+          "maxMs": 1700
+        },
+        {
+          "id": "trap-c",
+          "title": "808 C",
+          "category": "bass",
+          "source": "legacy:trap-c",
+          "maxMs": 1700
+        },
+        {
+          "id": "trap-8",
+          "title": "High tom",
+          "kit": "Trap",
+          "drum": 8,
+          "ms": 380,
+          "category": "tom"
+        },
+        {
+          "id": "trap-9",
+          "title": "Mid tom",
+          "kit": "Trap",
+          "drum": 9,
+          "ms": 450,
+          "category": "tom"
+        },
+        {
+          "id": "trap-10",
+          "title": "Floor tom",
+          "kit": "Trap",
+          "drum": 10,
+          "ms": 560,
+          "category": "tom"
+        },
+        {
+          "id": "trap-11",
+          "title": "Shaker",
+          "category": "shaker",
+          "source": "pf-57",
+          "maxMs": 480
+        },
+        {
+          "id": "trap-12",
+          "title": "Clave",
+          "kit": "Trap",
+          "drum": 12,
+          "ms": 140,
+          "category": "clave"
+        },
+        {
+          "id": "trap-13",
+          "title": "Perc",
+          "category": "perc",
+          "source": "pf-45",
+          "maxMs": 900
+        },
+        {
+          "id": "trap-14",
+          "title": "Ride",
+          "kit": "Trap",
+          "drum": 14,
+          "ms": 1200,
+          "category": "ride"
+        },
+        {
+          "id": "trap-15",
+          "title": "Sub drop",
+          "category": "fx",
+          "source": "pf-65",
+          "maxMs": 1100
+        }
+      ]
+    },
+    "Acid House": {
+      "pads": [
+        {
+          "id": "acid-house-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "pf-37"
+        },
+        {
+          "id": "acid-house-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "pf-61"
+        },
+        {
+          "id": "acid-house-2",
+          "title": "Hi-hat",
+          "category": "hat",
+          "source": "pf-36",
+          "choke": "hat"
+        },
+        {
+          "id": "acid-house-3",
+          "title": "Open hat",
+          "category": "open-hat",
+          "source": "pf-2",
+          "choke": "hat",
+          "maxMs": 800
+        },
+        {
+          "id": "acid-house-4",
+          "title": "Clap",
+          "category": "clap",
+          "source": "pf-35",
+          "rr": [
+            "pf-51"
+          ]
+        },
+        {
+          "id": "acid-house-5",
+          "title": "Rim",
+          "kit": "Acid House",
+          "drum": 5,
+          "ms": 150,
+          "category": "rim"
+        },
+        {
+          "id": "acid-house-6",
+          "title": "Sub",
+          "category": "bass",
+          "source": "pf-0",
+          "maxMs": 900
+        },
+        {
+          "id": "acid-house-7",
+          "title": "Crash",
+          "kit": "Acid House",
+          "drum": 7,
+          "ms": 1400,
+          "category": "crash"
+        },
+        {
+          "id": "acid-house-8",
+          "title": "High tom",
+          "kit": "Acid House",
+          "drum": 8,
+          "ms": 320,
+          "category": "tom"
+        },
+        {
+          "id": "acid-house-9",
+          "title": "Mid tom",
+          "kit": "Acid House",
+          "drum": 9,
+          "ms": 360,
+          "category": "tom"
+        },
+        {
+          "id": "acid-house-10",
+          "title": "Floor tom",
+          "kit": "Acid House",
+          "drum": 10,
+          "ms": 440,
+          "category": "tom"
+        },
+        {
+          "id": "acid-house-11",
+          "title": "Shaker",
+          "category": "shaker",
+          "source": "pf-38",
+          "maxMs": 420
+        },
+        {
+          "id": "acid-house-12",
+          "title": "Clave",
+          "category": "clave",
+          "source": "pf-49",
+          "maxMs": 300
+        },
+        {
+          "id": "acid-house-13",
+          "title": "Stab",
+          "category": "bell",
+          "source": "pf-41",
+          "maxMs": 650
+        },
+        {
+          "id": "acid-house-14",
+          "title": "Ride",
+          "kit": "Acid House",
+          "drum": 14,
+          "ms": 1100,
+          "category": "ride"
+        },
+        {
+          "id": "acid-house-15",
+          "title": "Sweep",
+          "category": "fx",
+          "source": "pf-52",
+          "maxMs": 1200
+        }
+      ]
+    },
+    "Warehouse": {
+      "pads": [
+        {
+          "id": "warehouse-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "pf-70"
+        },
+        {
+          "id": "warehouse-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "pf-46"
+        },
+        {
+          "id": "warehouse-2",
+          "title": "Hi-hat",
+          "category": "hat",
+          "source": "pf-47",
+          "choke": "hat"
+        },
+        {
+          "id": "warehouse-3",
+          "title": "Open hat",
+          "category": "open-hat",
+          "source": "pf-21",
+          "choke": "hat",
+          "maxMs": 650
+        },
+        {
+          "id": "warehouse-4",
+          "title": "Clap",
+          "category": "clap",
+          "source": "pf-51"
+        },
+        {
+          "id": "warehouse-5",
+          "title": "Rim",
+          "kit": "Warehouse",
+          "drum": 5,
+          "ms": 150,
+          "category": "rim"
+        },
+        {
+          "id": "warehouse-6",
+          "title": "Sub",
+          "category": "bass",
+          "source": "pf-19",
+          "maxMs": 1500
+        },
+        {
+          "id": "warehouse-7",
+          "title": "Crash",
+          "kit": "Warehouse",
+          "drum": 7,
+          "ms": 1500,
+          "category": "crash"
+        },
+        {
+          "id": "warehouse-8",
+          "title": "High tom",
+          "kit": "Warehouse",
+          "drum": 8,
+          "ms": 330,
+          "category": "tom"
+        },
+        {
+          "id": "warehouse-9",
+          "title": "Mid tom",
+          "kit": "Warehouse",
+          "drum": 9,
+          "ms": 380,
+          "category": "tom"
+        },
+        {
+          "id": "warehouse-10",
+          "title": "Floor tom",
+          "kit": "Warehouse",
+          "drum": 10,
+          "ms": 460,
+          "category": "tom"
+        },
+        {
+          "id": "warehouse-11",
+          "title": "Perc",
+          "category": "shaker",
+          "source": "pf-49",
+          "maxMs": 300
+        },
+        {
+          "id": "warehouse-12",
+          "title": "Clave",
+          "kit": "Warehouse",
+          "drum": 12,
+          "ms": 140,
+          "category": "clave"
+        },
+        {
+          "id": "warehouse-13",
+          "title": "Stab",
+          "category": "bell",
+          "source": "pf-50",
+          "maxMs": 800
+        },
+        {
+          "id": "warehouse-14",
+          "title": "Ride",
+          "kit": "Warehouse",
+          "drum": 14,
+          "ms": 1200,
+          "category": "ride"
+        },
+        {
+          "id": "warehouse-15",
+          "title": "Impact",
+          "category": "fx",
+          "source": "pf-64",
+          "maxMs": 1000
+        }
+      ]
+    },
+    "Jungle": {
+      "pads": [
+        {
+          "id": "jungle-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "pf-20"
+        },
+        {
+          "id": "jungle-1",
+          "title": "Snare",
+          "category": "snare",
+          "stack": [
+            {
+              "source": "pf-22"
+            },
+            {
+              "source": "pf-26",
+              "gainDb": -3.5
+            }
+          ],
+          "maxMs": 600
+        },
+        {
+          "id": "jungle-2",
+          "title": "Hi-hat",
+          "category": "hat",
+          "source": "pf-21",
+          "choke": "hat",
+          "maxMs": 260,
+          "fadeOutMs": 18
+        },
+        {
+          "id": "jungle-3",
+          "title": "Open hat",
+          "kit": "Jungle",
+          "drum": 3,
+          "ms": 600,
+          "category": "open-hat",
+          "choke": "hat"
+        },
+        {
+          "id": "jungle-4",
+          "title": "Clap",
+          "category": "clap",
+          "source": "pf-59"
+        },
+        {
+          "id": "jungle-5",
+          "title": "Rim",
+          "kit": "Jungle",
+          "drum": 5,
+          "ms": 150,
+          "category": "rim"
+        },
+        {
+          "id": "jungle-6",
+          "title": "Sub",
+          "category": "bass",
+          "source": "pf-24",
+          "maxMs": 1500
+        },
+        {
+          "id": "jungle-7",
+          "title": "Crash",
+          "kit": "Jungle",
+          "drum": 7,
+          "ms": 1400,
+          "category": "crash"
+        },
+        {
+          "id": "jungle-8",
+          "title": "High tom",
+          "kit": "Jungle",
+          "drum": 8,
+          "ms": 300,
+          "category": "tom"
+        },
+        {
+          "id": "jungle-9",
+          "title": "Mid tom",
+          "kit": "Jungle",
+          "drum": 9,
+          "ms": 340,
+          "category": "tom"
+        },
+        {
+          "id": "jungle-10",
+          "title": "Floor tom",
+          "kit": "Jungle",
+          "drum": 10,
+          "ms": 420,
+          "category": "tom"
+        },
+        {
+          "id": "jungle-11",
+          "title": "Shaker",
+          "category": "shaker",
+          "source": "pf-55",
+          "maxMs": 400
+        },
+        {
+          "id": "jungle-12",
+          "title": "Clave",
+          "kit": "Jungle",
+          "drum": 12,
+          "ms": 130,
+          "category": "clave"
+        },
+        {
+          "id": "jungle-13",
+          "title": "Stab",
+          "category": "bell",
+          "source": "pf-29",
+          "maxMs": 700
+        },
+        {
+          "id": "jungle-14",
+          "title": "Ride",
+          "kit": "Jungle",
+          "drum": 14,
+          "ms": 1300,
+          "category": "ride"
+        },
+        {
+          "id": "jungle-15",
+          "title": "Zap",
+          "category": "fx",
+          "source": "pf-63",
+          "maxMs": 1000
+        }
+      ]
+    },
+    "Dusty Vinyl": {
+      "pads": [
+        {
+          "id": "dusty-vinyl-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "pf-13"
+        },
+        {
+          "id": "dusty-vinyl-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "pf-14",
+          "layers": [
+            {
+              "source": "pf-60",
+              "max": 0.62,
+              "maxMs": 900
+            }
+          ]
+        },
+        {
+          "id": "dusty-vinyl-2",
+          "title": "Hi-hat",
+          "category": "hat",
+          "source": "pf-12",
+          "choke": "hat",
+          "rr": [
+            "vd:lofi/hh/lofi_hh_closed_vl3_rr2.flac"
+          ]
+        },
+        {
+          "id": "dusty-vinyl-3",
+          "title": "Open hat",
+          "category": "open-hat",
+          "source": "vd:lofi/hh/lofi_hh_open_vl3_rr1.flac",
+          "choke": "hat",
+          "rr": [
+            "vd:lofi/hh/lofi_hh_open_vl3_rr2.flac"
+          ]
+        },
+        {
+          "id": "dusty-vinyl-4",
+          "title": "Clap",
+          "category": "clap",
+          "source": "pf-11"
+        },
+        {
+          "id": "dusty-vinyl-5",
+          "title": "Rim",
+          "category": "rim",
+          "source": "pf-49",
+          "maxMs": 300
+        },
+        {
+          "id": "dusty-vinyl-6",
+          "title": "Sub",
+          "category": "bass",
+          "source": "pf-43",
+          "maxMs": 1300
+        },
+        {
+          "id": "dusty-vinyl-7",
+          "title": "Crash",
+          "category": "crash",
+          "source": "vd:lofi/crash/lofi_crash_crash_vl2_rr1.flac"
+        },
+        {
+          "id": "dusty-vinyl-8",
+          "title": "High tom",
+          "kit": "Dusty Vinyl",
+          "drum": 8,
+          "ms": 340,
+          "category": "tom"
+        },
+        {
+          "id": "dusty-vinyl-9",
+          "title": "Mid tom",
+          "kit": "Dusty Vinyl",
+          "drum": 9,
+          "ms": 400,
+          "category": "tom"
+        },
+        {
+          "id": "dusty-vinyl-10",
+          "title": "Floor tom",
+          "kit": "Dusty Vinyl",
+          "drum": 10,
+          "ms": 480,
+          "category": "tom"
+        },
+        {
+          "id": "dusty-vinyl-11",
+          "title": "Shaker",
+          "category": "shaker",
+          "source": "pf-55",
+          "maxMs": 450
+        },
+        {
+          "id": "dusty-vinyl-12",
+          "title": "Clave",
+          "category": "clave",
+          "source": "pf-57",
+          "maxMs": 400
+        },
+        {
+          "id": "dusty-vinyl-13",
+          "title": "Bell",
+          "kit": "Dusty Vinyl",
+          "drum": 13,
+          "ms": 500,
+          "category": "bell"
+        },
+        {
+          "id": "dusty-vinyl-14",
+          "title": "Ride",
+          "kit": "Dusty Vinyl",
+          "drum": 14,
+          "ms": 1200,
+          "category": "ride"
+        },
+        {
+          "id": "dusty-vinyl-15",
+          "title": "Texture",
+          "category": "fx",
+          "source": "pf-6",
+          "maxMs": 1400,
+          "fadeOutMs": 40
+        }
+      ]
+    },
+    "Miami Bass": {
+      "pads": [
+        {
+          "id": "miami-bass-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "pf-44"
+        },
+        {
+          "id": "miami-bass-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "pf-28"
+        },
+        {
+          "id": "miami-bass-2",
+          "title": "Hi-hat",
+          "category": "hat",
+          "source": "pf-76",
+          "choke": "hat"
+        },
+        {
+          "id": "miami-bass-3",
+          "title": "Open hat",
+          "kit": "Miami Bass",
+          "drum": 3,
+          "ms": 520,
+          "category": "open-hat",
+          "choke": "hat"
+        },
+        {
+          "id": "miami-bass-4",
+          "title": "Clap",
+          "category": "clap",
+          "source": "pf-40",
+          "maxMs": 800
+        },
+        {
+          "id": "miami-bass-5",
+          "title": "Rim",
+          "kit": "Miami Bass",
+          "drum": 5,
+          "ms": 140,
+          "category": "rim"
+        },
+        {
+          "id": "miami-bass-6",
+          "title": "Sub",
+          "category": "bass",
+          "source": "pf-71",
+          "maxMs": 1600
+        },
+        {
+          "id": "miami-bass-7",
+          "title": "Crash",
+          "kit": "Miami Bass",
+          "drum": 7,
+          "ms": 1300,
+          "category": "crash"
+        },
+        {
+          "id": "miami-bass-8",
+          "title": "High tom",
+          "kit": "Miami Bass",
+          "drum": 8,
+          "ms": 330,
+          "category": "tom"
+        },
+        {
+          "id": "miami-bass-9",
+          "title": "Mid tom",
+          "kit": "Miami Bass",
+          "drum": 9,
+          "ms": 380,
+          "category": "tom"
+        },
+        {
+          "id": "miami-bass-10",
+          "title": "Floor tom",
+          "kit": "Miami Bass",
+          "drum": 10,
+          "ms": 460,
+          "category": "tom"
+        },
+        {
+          "id": "miami-bass-11",
+          "title": "Shaker",
+          "category": "shaker",
+          "source": "pf-38",
+          "maxMs": 350
+        },
+        {
+          "id": "miami-bass-12",
+          "title": "Clave",
+          "category": "clave",
+          "source": "pf-49",
+          "maxMs": 300
+        },
+        {
+          "id": "miami-bass-13",
+          "title": "Stab",
+          "category": "bell",
+          "source": "pf-41",
+          "maxMs": 650
+        },
+        {
+          "id": "miami-bass-14",
+          "title": "Ride",
+          "kit": "Miami Bass",
+          "drum": 14,
+          "ms": 1100,
+          "category": "ride"
+        },
+        {
+          "id": "miami-bass-15",
+          "title": "Zap",
+          "category": "fx",
+          "source": "pf-30",
+          "maxMs": 900
+        }
+      ]
+    },
+    "UK Garage": {
+      "pads": [
+        {
+          "id": "uk-garage-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "pf-39"
+        },
+        {
+          "id": "uk-garage-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "pf-78",
+          "layers": [
+            {
+              "source": "pf-58",
+              "max": 0.62,
+              "maxMs": 340
+            }
+          ]
+        },
+        {
+          "id": "uk-garage-2",
+          "title": "Hi-hat",
+          "category": "hat",
+          "source": "pf-72",
+          "choke": "hat"
+        },
+        {
+          "id": "uk-garage-3",
+          "title": "Open hat",
+          "category": "open-hat",
+          "source": "pf-2",
+          "choke": "hat",
+          "maxMs": 650
+        },
+        {
+          "id": "uk-garage-4",
+          "title": "Clap",
+          "category": "clap",
+          "source": "pf-59"
+        },
+        {
+          "id": "uk-garage-5",
+          "title": "Rim",
+          "category": "rim",
+          "source": "pf-57",
+          "maxMs": 350
+        },
+        {
+          "id": "uk-garage-6",
+          "title": "Sub",
+          "category": "bass",
+          "source": "pf-75",
+          "maxMs": 1500
+        },
+        {
+          "id": "uk-garage-7",
+          "title": "Crash",
+          "kit": "UK Garage",
+          "drum": 7,
+          "ms": 1400,
+          "category": "crash"
+        },
+        {
+          "id": "uk-garage-8",
+          "title": "High tom",
+          "kit": "UK Garage",
+          "drum": 8,
+          "ms": 300,
+          "category": "tom"
+        },
+        {
+          "id": "uk-garage-9",
+          "title": "Mid tom",
+          "kit": "UK Garage",
+          "drum": 9,
+          "ms": 340,
+          "category": "tom"
+        },
+        {
+          "id": "uk-garage-10",
+          "title": "Floor tom",
+          "kit": "UK Garage",
+          "drum": 10,
+          "ms": 420,
+          "category": "tom"
+        },
+        {
+          "id": "uk-garage-11",
+          "title": "Shaker",
+          "category": "shaker",
+          "source": "pf-55",
+          "maxMs": 400
+        },
+        {
+          "id": "uk-garage-12",
+          "title": "Clave",
+          "category": "clave",
+          "source": "pf-49",
+          "maxMs": 300
+        },
+        {
+          "id": "uk-garage-13",
+          "title": "Bell",
+          "kit": "UK Garage",
+          "drum": 13,
+          "ms": 500,
+          "category": "bell"
+        },
+        {
+          "id": "uk-garage-14",
+          "title": "Ride",
+          "kit": "UK Garage",
+          "drum": 14,
+          "ms": 1100,
+          "category": "ride"
+        },
+        {
+          "id": "uk-garage-15",
+          "title": "Riser",
+          "category": "fx",
+          "source": "pf-8",
+          "maxMs": 1500,
+          "fadeOutMs": 40
+        }
+      ]
+    },
+    "Dub Space": {
+      "pads": [
+        {
+          "id": "dub-space-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "pf-53"
+        },
+        {
+          "id": "dub-space-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "pf-60",
+          "maxMs": 1400
+        },
+        {
+          "id": "dub-space-2",
+          "title": "Hi-hat",
+          "kit": "Dub Space",
+          "drum": 2,
+          "ms": 120,
+          "category": "hat",
+          "choke": "hat"
+        },
+        {
+          "id": "dub-space-3",
+          "title": "Open hat",
+          "kit": "Dub Space",
+          "drum": 3,
+          "ms": 700,
+          "category": "open-hat",
+          "choke": "hat"
+        },
+        {
+          "id": "dub-space-4",
+          "title": "Clap",
+          "category": "clap",
+          "source": "pf-35"
+        },
+        {
+          "id": "dub-space-5",
+          "title": "Rim",
+          "kit": "Dub Space",
+          "drum": 5,
+          "ms": 220,
+          "category": "rim"
+        },
+        {
+          "id": "dub-space-6",
+          "title": "Sub",
+          "category": "bass",
+          "source": "pf-23",
+          "maxMs": 1650
+        },
+        {
+          "id": "dub-space-7",
+          "title": "Crash",
+          "kit": "Dub Space",
+          "drum": 7,
+          "ms": 1500,
+          "category": "crash"
+        },
+        {
+          "id": "dub-space-8",
+          "title": "High tom",
+          "kit": "Dub Space",
+          "drum": 8,
+          "ms": 420,
+          "category": "tom"
+        },
+        {
+          "id": "dub-space-9",
+          "title": "Mid tom",
+          "kit": "Dub Space",
+          "drum": 9,
+          "ms": 500,
+          "category": "tom"
+        },
+        {
+          "id": "dub-space-10",
+          "title": "Floor tom",
+          "kit": "Dub Space",
+          "drum": 10,
+          "ms": 600,
+          "category": "tom"
+        },
+        {
+          "id": "dub-space-11",
+          "title": "Shaker",
+          "category": "shaker",
+          "source": "pf-38",
+          "maxMs": 400
+        },
+        {
+          "id": "dub-space-12",
+          "title": "Clave",
+          "category": "clave",
+          "source": "pf-49",
+          "maxMs": 300
+        },
+        {
+          "id": "dub-space-13",
+          "title": "Chord",
+          "category": "bell",
+          "source": "pf-54",
+          "maxMs": 800
+        },
+        {
+          "id": "dub-space-14",
+          "title": "Ride",
+          "kit": "Dub Space",
+          "drum": 14,
+          "ms": 1400,
+          "category": "ride"
+        },
+        {
+          "id": "dub-space-15",
+          "title": "Riser",
+          "category": "fx",
+          "source": "pf-10",
+          "maxMs": 1900,
+          "fadeOutMs": 50
+        }
+      ]
+    },
+    "Neon Disco": {
+      "pads": [
+        {
+          "id": "neon-disco-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "pf-67"
+        },
+        {
+          "id": "neon-disco-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "pf-62",
+          "maxMs": 900
+        },
+        {
+          "id": "neon-disco-2",
+          "title": "Hi-hat",
+          "kit": "Neon Disco",
+          "drum": 2,
+          "ms": 120,
+          "category": "hat",
+          "choke": "hat"
+        },
+        {
+          "id": "neon-disco-3",
+          "title": "Open hat",
+          "category": "open-hat",
+          "source": "pf-2",
+          "choke": "hat",
+          "maxMs": 650
+        },
+        {
+          "id": "neon-disco-4",
+          "title": "Clap",
+          "category": "clap",
+          "source": "pf-51"
+        },
+        {
+          "id": "neon-disco-5",
+          "title": "Rim",
+          "kit": "Neon Disco",
+          "drum": 5,
+          "ms": 150,
+          "category": "rim"
+        },
+        {
+          "id": "neon-disco-6",
+          "title": "Sub",
+          "kit": "Neon Disco",
+          "drum": 6,
+          "ms": 900,
+          "category": "bass"
+        },
+        {
+          "id": "neon-disco-7",
+          "title": "Crash",
+          "kit": "Neon Disco",
+          "drum": 7,
+          "ms": 1500,
+          "category": "crash"
+        },
+        {
+          "id": "neon-disco-8",
+          "title": "High tom",
+          "kit": "Neon Disco",
+          "drum": 8,
+          "ms": 300,
+          "category": "tom"
+        },
+        {
+          "id": "neon-disco-9",
+          "title": "Mid tom",
+          "kit": "Neon Disco",
+          "drum": 9,
+          "ms": 340,
+          "category": "tom"
+        },
+        {
+          "id": "neon-disco-10",
+          "title": "Floor tom",
+          "kit": "Neon Disco",
+          "drum": 10,
+          "ms": 420,
+          "category": "tom"
+        },
+        {
+          "id": "neon-disco-11",
+          "title": "Shaker",
+          "category": "shaker",
+          "source": "pf-57",
+          "maxMs": 420
+        },
+        {
+          "id": "neon-disco-12",
+          "title": "Clave",
+          "kit": "Neon Disco",
+          "drum": 12,
+          "ms": 130,
+          "category": "clave"
+        },
+        {
+          "id": "neon-disco-13",
+          "title": "Stab",
+          "category": "bell",
+          "source": "pf-42",
+          "maxMs": 800
+        },
+        {
+          "id": "neon-disco-14",
+          "title": "Ride",
+          "kit": "Neon Disco",
+          "drum": 14,
+          "ms": 1200,
+          "category": "ride"
+        },
+        {
+          "id": "neon-disco-15",
+          "title": "Zap",
+          "kit": "Neon Disco",
+          "drum": 15,
+          "ms": 340,
+          "category": "fx"
+        }
+      ]
+    },
+    "Hardcore": {
+      "pads": [
+        {
+          "id": "hardcore-0",
+          "title": "Kick",
+          "category": "kick",
+          "source": "pf-31",
+          "rr": [
+            "pf-32"
+          ]
+        },
+        {
+          "id": "hardcore-1",
+          "title": "Snare",
+          "category": "snare",
+          "source": "pf-33",
+          "maxMs": 1250
+        },
+        {
+          "id": "hardcore-2",
+          "title": "Hi-hat",
+          "kit": "Hardcore",
+          "drum": 2,
+          "ms": 100,
+          "category": "hat",
+          "choke": "hat"
+        },
+        {
+          "id": "hardcore-3",
+          "title": "Open hat",
+          "kit": "Hardcore",
+          "drum": 3,
+          "ms": 450,
+          "category": "open-hat",
+          "choke": "hat"
+        },
+        {
+          "id": "hardcore-4",
+          "title": "Clap",
+          "category": "clap",
+          "source": "pf-51"
+        },
+        {
+          "id": "hardcore-5",
+          "title": "Rim",
+          "kit": "Hardcore",
+          "drum": 5,
+          "ms": 130,
+          "category": "rim"
+        },
+        {
+          "id": "hardcore-6",
+          "title": "Sub",
+          "kit": "Hardcore",
+          "drum": 6,
+          "ms": 700,
+          "category": "bass"
+        },
+        {
+          "id": "hardcore-7",
+          "title": "Crash",
+          "kit": "Hardcore",
+          "drum": 7,
+          "ms": 1300,
+          "category": "crash"
+        },
+        {
+          "id": "hardcore-8",
+          "title": "High tom",
+          "kit": "Hardcore",
+          "drum": 8,
+          "ms": 260,
+          "category": "tom"
+        },
+        {
+          "id": "hardcore-9",
+          "title": "Mid tom",
+          "kit": "Hardcore",
+          "drum": 9,
+          "ms": 300,
+          "category": "tom"
+        },
+        {
+          "id": "hardcore-10",
+          "title": "Floor tom",
+          "kit": "Hardcore",
+          "drum": 10,
+          "ms": 380,
+          "category": "tom"
+        },
+        {
+          "id": "hardcore-11",
+          "title": "Perc",
+          "category": "shaker",
+          "source": "pf-49",
+          "maxMs": 300
+        },
+        {
+          "id": "hardcore-12",
+          "title": "Clave",
+          "kit": "Hardcore",
+          "drum": 12,
+          "ms": 120,
+          "category": "clave"
+        },
+        {
+          "id": "hardcore-13",
+          "title": "Stab",
+          "category": "bell",
+          "source": "pf-34",
+          "maxMs": 800
+        },
+        {
+          "id": "hardcore-14",
+          "title": "Ride",
+          "kit": "Hardcore",
+          "drum": 14,
+          "ms": 1100,
+          "category": "ride"
+        },
+        {
+          "id": "hardcore-15",
+          "title": "Zap",
+          "kit": "Hardcore",
+          "drum": 15,
+          "ms": 300,
+          "category": "fx"
+        }
+      ]
+    }
+  }
+}

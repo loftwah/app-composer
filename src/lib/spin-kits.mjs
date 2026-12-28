@@ -18,6 +18,7 @@ export const kits = {
   'Dub Space': [46, 1.48, 1.15, 0.47, 74, 0.15],
   'Neon Disco': [69, 1.06, 1.85, 1.3, 118, 0.07],
   Hardcore: [52, 1.1, 9, 1.08, 178, 0],
+  'Found Rhythm': [60, 0.95, 1.6, 0.7, 83, 0.18],
 };
 // Display names only. Session keys and sample credits stay independent.
 export const grooveNames = {
@@ -39,6 +40,7 @@ export const grooveNames = {
   'Dub Space': 'Lee Scratch ’n’ Sniff',
   'Neon Disco': 'The Brie Gees',
   Hardcore: 'Gabber Streisand',
+  'Found Rhythm': 'Questlove Laundry',
 };
 
 const names = [
@@ -59,17 +61,62 @@ const names = [
   'Ride',
   'Zap',
 ];
+const categories = [
+  'kick',
+  'snare',
+  'hat',
+  'open-hat',
+  'clap',
+  'rim',
+  'bass',
+  'crash',
+  'tom',
+  'tom',
+  'tom',
+  'shaker',
+  'clave',
+  'bell',
+  'ride',
+  'fx',
+];
+export const kitTitles = {
+  'Found Rhythm': [
+    'Washer thump',
+    'Ball bounce',
+    'Clipper snap',
+    'Chain swish',
+    'Dryer clunk',
+    'Spoon tick',
+    'Spin thump',
+    'Tote zip',
+    'Pot lid',
+    'Kettle lid',
+    'Detergent box',
+    'Coin rattle',
+    'Scissors snip',
+    'Door bell',
+    'Fence rattle',
+    'Chair pump',
+  ],
+};
 const lengths = [510, 310, 82, 480, 295, 135, 920, 1150, 280, 350, 450, 129, 112, 415, 730, 320];
+const kitLengths = {
+  'Found Rhythm': [560, 420, 130, 620, 480, 180, 900, 520, 380, 460, 560, 420, 160, 700, 620, 420],
+};
 export function kitPads(kit, samples = []) {
   const [, decay] = kits[kit];
-  return names.map(
+  const titles = kitTitles[kit] ?? names;
+  const sizes = kitLengths[kit] ?? lengths;
+  return titles.map(
     (title, drum) =>
       samples[drum] ?? {
         id: kit.toLowerCase().replaceAll(' ', '-') + '-' + drum,
         kit,
         drum,
         title,
-        ms: Math.max(65, Math.round(lengths[drum] * decay)),
+        ms: Math.max(65, Math.round(sizes[drum] * decay)),
+        category: categories[drum],
+        ...(drum === 2 || drum === 3 ? { choke: 'hat' } : {}),
       },
   );
 }

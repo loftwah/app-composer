@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-12-28T11:48:49.117Z",
+  "host": "http://127.0.0.1:4321",
+  "runs": [
+    {
+      "engine": "chromium",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "domMs": 191,
+      "firstSoundMs": 229.2,
+      "firstSoundScheduledAt": 413.3,
+      "requestsBeforeFirst": 0,
+      "requestsAfterFirst": 16,
+      "bytesAfterFirst": 257834,
+      "switchBank": [
+        {
+          "bank": "Jungle",
+          "readyMs": 48.1,
+          "newRequests": 0,
+          "newBytes": 0
+        },
+        {
+          "bank": "Acid House",
+          "readyMs": 45.9,
+          "newRequests": 0,
+          "newBytes": 0
+        },
+        {
+          "bank": "Jazz Club",
+          "readyMs": 30.8,
+          "newRequests": 16,
+          "newBytes": 274460
+        },
+        {
+          "bank": "Night Bus",
+          "readyMs": 30.1,
+          "newRequests": 16,
+          "newBytes": 96825
+        }
+      ],
+      "rapidTriggerMs": 1,
+      "beatMs": 33.4,
+      "requestsTotal": 48,
+      "uniqueRequests": 48,
+      "bytesTotal": 629119,
+      "failedRequests": 0,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "domMs": 179,
+      "firstSoundMs": 231.6,
+      "firstSoundScheduledAt": 407.3,
+      "requestsBeforeFirst": 0,
+      "requestsAfterFirst": 14,
+      "bytesAfterFirst": 211772,
+      "switchBank": [
+        {
+          "bank": "Jungle",
+          "readyMs": 37.9,
+          "newRequests": 0,
+          "newBytes": 0
+        },
+        {
+          "bank": "Acid House",
+          "readyMs": 46.5,
+          "newRequests": 0,
+          "newBytes": 0
+        },
+        {
+          "bank": "Jazz Club",
+          "readyMs": 30.5,
+          "newRequests": 16,
+          "newBytes": 274460
+        },
+        {
+          "bank": "Night Bus",
+          "readyMs": 30.3,
+          "newRequests": 16,
+          "newBytes": 96825
+        }
+      ],
+      "rapidTriggerMs": 0.6,
+      "beatMs": 35.6,
+      "requestsTotal": 48,
+      "uniqueRequests": 48,
+      "bytesTotal": 629119,
+      "failedRequests": 0,
+      "errors": []
+    }
+  ]
+}

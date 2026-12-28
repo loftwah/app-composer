@@ -2,973 +2,4794 @@
   "Jazz Club": [
     {
       "id": "jazz-club-0",
-      "title": "Kick",
       "name": "mid_kick_snon_vl4_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/kick/mid_kick_snon_vl4_rr1.flac",
-      "peaks": "fdb863211111110000000000",
-      "ms": 837
+      "ms": 1950,
+      "peaks": "fb4211000000000000000000",
+      "category": "kick",
+      "source": "vd:mid/kick/mid_kick_snon_vl4_rr1.flac",
+      "title": "Kick",
+      "layers": [
+        {
+          "id": "jazz-club-0-soft",
+          "name": "mid_kick_snon_vl2_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/kick/mid_kick_snon_vl2_rr1.flac",
+          "ms": 1950,
+          "peaks": "fa6321100000000000000000",
+          "category": "kick",
+          "source": "vd:mid/kick/mid_kick_snon_vl2_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "jazz-club-0-rr2",
+          "name": "mid_kick_snon_vl4_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/kick/mid_kick_snon_vl4_rr2.flac",
+          "ms": 1950,
+          "peaks": "fb5211000000000000000000",
+          "category": "kick",
+          "source": "vd:mid/kick/mid_kick_snon_vl4_rr2.flac"
+        }
+      ]
     },
     {
       "id": "jazz-club-1",
-      "title": "Snare",
       "name": "mid_snare_center_vl36.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_center_vl36.flac",
-      "peaks": "fb6433121111111000000000",
-      "ms": 365
+      "ms": 1380,
+      "peaks": "f32100000000000000000000",
+      "category": "snare",
+      "source": "vd:mid/snare/mid_snare_center_vl36.flac",
+      "title": "Snare",
+      "layers": [
+        {
+          "id": "jazz-club-1-soft",
+          "name": "mid_snare_center_vl18.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_center_vl18.flac",
+          "ms": 1585,
+          "peaks": "f31100000000000000000000",
+          "category": "snare",
+          "source": "vd:mid/snare/mid_snare_center_vl18.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "jazz-club-2",
-      "title": "Hi-hat",
       "name": "mid_hh_closed_vl4_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_closed_vl4_rr1.flac",
-      "peaks": "ffec88643222111000000000",
-      "ms": 431
+      "ms": 723,
+      "peaks": "ffa853211100000000000000",
+      "category": "hat",
+      "source": "vd:mid/hh/mid_hh_closed_vl4_rr1.flac",
+      "choke": "hat",
+      "title": "Hi-hat",
+      "layers": [
+        {
+          "id": "jazz-club-2-soft",
+          "name": "mid_hh_closed_vl2_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_closed_vl2_rr1.flac",
+          "ms": 612,
+          "peaks": "fa5422211000000000000000",
+          "category": "hat",
+          "source": "vd:mid/hh/mid_hh_closed_vl2_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "jazz-club-2-rr2",
+          "name": "mid_hh_closed_vl4_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_closed_vl4_rr2.flac",
+          "ms": 720,
+          "peaks": "fb8752111000000000000000",
+          "category": "hat",
+          "source": "vd:mid/hh/mid_hh_closed_vl4_rr2.flac"
+        },
+        {
+          "id": "jazz-club-2-rr3",
+          "name": "mid_hh_closed_vl4_rr3.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_closed_vl4_rr3.flac",
+          "ms": 657,
+          "peaks": "fea643211100000000000000",
+          "category": "hat",
+          "source": "vd:mid/hh/mid_hh_closed_vl4_rr3.flac"
+        }
+      ]
     },
     {
       "id": "jazz-club-3",
-      "title": "Open hat",
       "name": "mid_hh_open_vl4_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_open_vl4_rr1.flac",
-      "peaks": "ffb986444322222111111111",
-      "ms": 1997
+      "ms": 1950,
+      "peaks": "efb886444322221111111111",
+      "category": "open-hat",
+      "source": "vd:mid/hh/mid_hh_open_vl4_rr1.flac",
+      "choke": "hat",
+      "title": "Open hat",
+      "layers": [
+        {
+          "id": "jazz-club-3-soft",
+          "name": "mid_hh_open_vl2_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_open_vl2_rr1.flac",
+          "ms": 1950,
+          "peaks": "fb8655443333222112111111",
+          "category": "open-hat",
+          "source": "vd:mid/hh/mid_hh_open_vl2_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "jazz-club-3-rr2",
+          "name": "mid_hh_open_vl4_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_open_vl4_rr2.flac",
+          "ms": 1950,
+          "peaks": "fdb866544322222211111111",
+          "category": "open-hat",
+          "source": "vd:mid/hh/mid_hh_open_vl4_rr2.flac"
+        },
+        {
+          "id": "jazz-club-3-rr3",
+          "name": "mid_hh_open_vl4_rr3.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_open_vl4_rr3.flac",
+          "ms": 1950,
+          "peaks": "efa965443322222111111111",
+          "category": "open-hat",
+          "source": "vd:mid/hh/mid_hh_open_vl4_rr3.flac"
+        }
+      ]
     },
     {
       "id": "jazz-club-4",
-      "title": "Flam",
       "name": "mid_snare_flam_vl12.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_flam_vl12.flac",
-      "peaks": "32fc54332211111000000000",
-      "ms": 454
+      "ms": 1573,
+      "peaks": "fa3110000000000000000000",
+      "category": "snare",
+      "source": "vd:mid/snare/mid_snare_flam_vl12.flac",
+      "title": "Flam",
+      "layers": [
+        {
+          "id": "jazz-club-4-soft",
+          "name": "mid_snare_flam_vl6.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_flam_vl6.flac",
+          "ms": 1950,
+          "peaks": "f41000000000000000000000",
+          "category": "snare",
+          "source": "vd:mid/snare/mid_snare_flam_vl6.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "jazz-club-5",
-      "title": "Stick",
       "name": "mid_snare_crossstick_vl16.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_crossstick_vl16.flac",
-      "peaks": "fa7332222111111000000000",
-      "ms": 314
+      "ms": 1950,
+      "peaks": "f21000000000000000000000",
+      "category": "rim",
+      "source": "vd:mid/snare/mid_snare_crossstick_vl16.flac",
+      "title": "Stick",
+      "layers": [
+        {
+          "id": "jazz-club-5-soft",
+          "name": "mid_snare_crossstick_vl8.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_crossstick_vl8.flac",
+          "ms": 1950,
+          "peaks": "f21000000000000000000000",
+          "category": "rim",
+          "source": "vd:mid/snare/mid_snare_crossstick_vl8.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "jazz-club-6",
-      "title": "Mute tom",
       "name": "mid_ltom_muted_vl16.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/ltom/mid_ltom_muted_vl16.flac",
-      "peaks": "fb7543222211111100000000",
-      "ms": 347
+      "ms": 1533,
+      "peaks": "f42100000000000000000000",
+      "category": "tom",
+      "source": "vd:mid/ltom/mid_ltom_muted_vl16.flac",
+      "title": "Mute tom",
+      "layers": [
+        {
+          "id": "jazz-club-6-soft",
+          "name": "mid_ltom_muted_vl8.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/ltom/mid_ltom_muted_vl8.flac",
+          "ms": 1897,
+          "peaks": "f31000000000000000000000",
+          "category": "tom",
+          "source": "vd:mid/ltom/mid_ltom_muted_vl8.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "jazz-club-7",
-      "title": "Crash",
       "name": "mid_crash_crash_vl3_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/crash/mid_crash_crash_vl3_rr1.flac",
-      "peaks": "cdfddc999767554432222221",
-      "ms": 1997
+      "ms": 1950,
+      "peaks": "ccfddc9a9767554433322222",
+      "category": "crash",
+      "source": "vd:mid/crash/mid_crash_crash_vl3_rr1.flac",
+      "title": "Crash",
+      "layers": [
+        {
+          "id": "jazz-club-7-soft",
+          "name": "mid_crash_crash_vl1_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/crash/mid_crash_crash_vl1_rr1.flac",
+          "ms": 1950,
+          "peaks": "feab86887655444443232222",
+          "category": "crash",
+          "source": "vd:mid/crash/mid_crash_crash_vl1_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "jazz-club-7-rr2",
+          "name": "mid_crash_crash_vl3_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/crash/mid_crash_crash_vl3_rr2.flac",
+          "ms": 1950,
+          "peaks": "afefdcca9876754433333222",
+          "category": "crash",
+          "source": "vd:mid/crash/mid_crash_crash_vl3_rr2.flac"
+        },
+        {
+          "id": "jazz-club-7-rr3",
+          "name": "mid_crash_crash_vl3_rr3.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/crash/mid_crash_crash_vl3_rr3.flac",
+          "ms": 1950,
+          "peaks": "cefefba89876554444332232",
+          "category": "crash",
+          "source": "vd:mid/crash/mid_crash_crash_vl3_rr3.flac"
+        }
+      ]
     },
     {
       "id": "jazz-club-8",
-      "title": "High tom",
       "name": "mid_htom_center_vl16.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/htom/mid_htom_center_vl16.flac",
-      "peaks": "f96333211111100000000000",
-      "ms": 751
+      "ms": 1845,
+      "peaks": "f53111000000000000000000",
+      "category": "tom",
+      "source": "vd:mid/htom/mid_htom_center_vl16.flac",
+      "title": "High tom",
+      "layers": [
+        {
+          "id": "jazz-club-8-soft",
+          "name": "mid_htom_center_vl8.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/htom/mid_htom_center_vl8.flac",
+          "ms": 1798,
+          "peaks": "f64321100000000000000000",
+          "category": "tom",
+          "source": "vd:mid/htom/mid_htom_center_vl8.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "jazz-club-9",
-      "title": "Edge tom",
       "name": "mid_htom_offcenter_vl16.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/htom/mid_htom_offcenter_vl16.flac",
-      "peaks": "fa7443222111111000000000",
-      "ms": 1212
+      "ms": 1950,
+      "peaks": "f84322111100000000000000",
+      "category": "tom",
+      "source": "vd:mid/htom/mid_htom_offcenter_vl16.flac",
+      "title": "Edge tom",
+      "layers": [
+        {
+          "id": "jazz-club-9-soft",
+          "name": "mid_htom_offcenter_vl8.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/htom/mid_htom_offcenter_vl8.flac",
+          "ms": 1950,
+          "peaks": "f96633221111000000000000",
+          "category": "tom",
+          "source": "vd:mid/htom/mid_htom_offcenter_vl8.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "jazz-club-10",
-      "title": "Low tom",
       "name": "mid_ltom_center_vl16.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/ltom/mid_ltom_center_vl16.flac",
-      "peaks": "f95332211111110000000000",
-      "ms": 1396
+      "ms": 1950,
+      "peaks": "f83321111100000000000000",
+      "category": "tom",
+      "source": "vd:mid/ltom/mid_ltom_center_vl16.flac",
+      "title": "Low tom",
+      "layers": [
+        {
+          "id": "jazz-club-10-soft",
+          "name": "mid_ltom_center_vl8.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/ltom/mid_ltom_center_vl8.flac",
+          "ms": 1950,
+          "peaks": "f86432211111100000000000",
+          "category": "tom",
+          "source": "vd:mid/ltom/mid_ltom_center_vl8.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "jazz-club-11",
-      "title": "Pedal",
       "name": "mid_hh_pedal_vl3_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_pedal_vl3_rr1.flac",
-      "peaks": "1cfc44222111000000000000",
-      "ms": 506
+      "ms": 1950,
+      "peaks": "f42100000000000000000000",
+      "category": "hat",
+      "source": "vd:mid/hh/mid_hh_pedal_vl3_rr1.flac",
+      "choke": "hat",
+      "title": "Pedal",
+      "layers": [
+        {
+          "id": "jazz-club-11-soft",
+          "name": "mid_hh_pedal_vl1_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_pedal_vl1_rr1.flac",
+          "ms": 1908,
+          "peaks": "fa4200001000000000000000",
+          "category": "hat",
+          "source": "vd:mid/hh/mid_hh_pedal_vl1_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "jazz-club-11-rr2",
+          "name": "mid_hh_pedal_vl3_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_pedal_vl3_rr2.flac",
+          "ms": 1950,
+          "peaks": "f61000000000000000000000",
+          "category": "hat",
+          "source": "vd:mid/hh/mid_hh_pedal_vl3_rr2.flac"
+        },
+        {
+          "id": "jazz-club-11-rr3",
+          "name": "mid_hh_pedal_vl3_rr3.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_pedal_vl3_rr3.flac",
+          "ms": 1950,
+          "peaks": "f92100000000000000000000",
+          "category": "hat",
+          "source": "vd:mid/hh/mid_hh_pedal_vl3_rr3.flac"
+        }
+      ]
     },
     {
       "id": "jazz-club-12",
-      "title": "Rim",
       "name": "mid_snare_rimshot_vl12.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_rimshot_vl12.flac",
-      "peaks": "fd6543322111010000000000",
-      "ms": 482
+      "ms": 1624,
+      "peaks": "f52110000000000000000000",
+      "category": "rim",
+      "source": "vd:mid/snare/mid_snare_rimshot_vl12.flac",
+      "title": "Rim",
+      "layers": [
+        {
+          "id": "jazz-club-12-soft",
+          "name": "mid_snare_rimshot_vl6.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_rimshot_vl6.flac",
+          "ms": 1707,
+          "peaks": "f52111000000000000000000",
+          "category": "rim",
+          "source": "vd:mid/snare/mid_snare_rimshot_vl6.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "jazz-club-13",
-      "title": "Bell",
       "name": "mid_ride_bell_vl3_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/ride/mid_ride_bell_vl3_rr1.flac",
-      "peaks": "fcc775554333222221111111",
-      "ms": 1997
+      "ms": 1950,
+      "peaks": "fdc875654443332222111111",
+      "category": "bell",
+      "source": "vd:mid/ride/mid_ride_bell_vl3_rr1.flac",
+      "title": "Bell",
+      "layers": [
+        {
+          "id": "jazz-club-13-soft",
+          "name": "mid_ride_bell_vl1_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/ride/mid_ride_bell_vl1_rr1.flac",
+          "ms": 1950,
+          "peaks": "f65332221111111111100010",
+          "category": "bell",
+          "source": "vd:mid/ride/mid_ride_bell_vl1_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "jazz-club-13-rr2",
+          "name": "mid_ride_bell_vl3_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/ride/mid_ride_bell_vl3_rr2.flac",
+          "ms": 1950,
+          "peaks": "fdd875544333322111111111",
+          "category": "bell",
+          "source": "vd:mid/ride/mid_ride_bell_vl3_rr2.flac"
+        }
+      ]
     },
     {
       "id": "jazz-club-14",
-      "title": "Ride",
       "name": "mid_ride_ride_vl3_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/ride/mid_ride_ride_vl3_rr1.flac",
-      "peaks": "f86544433232221121111111",
-      "ms": 1997
+      "ms": 1950,
+      "peaks": "f86545433332221221111111",
+      "category": "ride",
+      "source": "vd:mid/ride/mid_ride_ride_vl3_rr1.flac",
+      "title": "Ride",
+      "layers": [
+        {
+          "id": "jazz-club-14-soft",
+          "name": "mid_ride_ride_vl1_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/ride/mid_ride_ride_vl1_rr1.flac",
+          "ms": 1950,
+          "peaks": "fb8775544444343332233232",
+          "category": "ride",
+          "source": "vd:mid/ride/mid_ride_ride_vl1_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "jazz-club-14-rr2",
+          "name": "mid_ride_ride_vl3_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/ride/mid_ride_ride_vl3_rr2.flac",
+          "ms": 1950,
+          "peaks": "f54322222221111111111111",
+          "category": "ride",
+          "source": "vd:mid/ride/mid_ride_ride_vl3_rr2.flac"
+        },
+        {
+          "id": "jazz-club-14-rr3",
+          "name": "mid_ride_ride_vl3_rr3.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/ride/mid_ride_ride_vl3_rr3.flac",
+          "ms": 1950,
+          "peaks": "f54332222221111111111110",
+          "category": "ride",
+          "source": "vd:mid/ride/mid_ride_ride_vl3_rr3.flac"
+        }
+      ]
     },
     {
       "id": "jazz-club-15",
-      "title": "Buzz",
       "name": "mid_snare_buzz_vl12.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_buzz_vl12.flac",
-      "peaks": "fd8743321111111010000000",
-      "ms": 951
+      "ms": 1950,
+      "peaks": "f84211110000000000000000",
+      "category": "snare",
+      "source": "vd:mid/snare/mid_snare_buzz_vl12.flac",
+      "title": "Buzz",
+      "layers": [
+        {
+          "id": "jazz-club-15-soft",
+          "name": "mid_snare_buzz_vl6.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_buzz_vl6.flac",
+          "ms": 1950,
+          "peaks": "fc5433211000000000000000",
+          "category": "snare",
+          "source": "vd:mid/snare/mid_snare_buzz_vl6.flac",
+          "max": 0.62
+        }
+      ]
     }
   ],
   "Tape Room": [
     {
       "id": "tape-room-0",
-      "title": "Kick",
       "name": "lofi_kick_snoff_vl4_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/kick/lofi_kick_snoff_vl4_rr1.flac",
-      "peaks": "f96532211111000000000000",
-      "ms": 792
+      "ms": 1950,
+      "peaks": "f52110000000000000000000",
+      "category": "kick",
+      "source": "vd:lofi/kick/lofi_kick_snoff_vl4_rr1.flac",
+      "title": "Kick",
+      "layers": [
+        {
+          "id": "tape-room-0-soft",
+          "name": "lofi_kick_snoff_vl2_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/kick/lofi_kick_snoff_vl2_rr1.flac",
+          "ms": 1950,
+          "peaks": "f85211111111111101101000",
+          "category": "kick",
+          "source": "vd:lofi/kick/lofi_kick_snoff_vl2_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "tape-room-0-rr2",
+          "name": "lofi_kick_snoff_vl4_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/kick/lofi_kick_snoff_vl4_rr2.flac",
+          "ms": 1950,
+          "peaks": "f52110000000000000000000",
+          "category": "kick",
+          "source": "vd:lofi/kick/lofi_kick_snoff_vl4_rr2.flac"
+        }
+      ]
     },
     {
       "id": "tape-room-1",
-      "title": "Snare",
       "name": "lofi_snareoff_center_vl12.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/snareoff/lofi_snareoff_center_vl12.flac",
-      "peaks": "f86433211111000000000000",
-      "ms": 540
+      "ms": 1469,
+      "peaks": "f52110000000000000000000",
+      "category": "snare",
+      "source": "vd:lofi/snareoff/lofi_snareoff_center_vl12.flac",
+      "title": "Snare",
+      "layers": [
+        {
+          "id": "tape-room-1-soft",
+          "name": "lofi_snareoff_center_vl6.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/snareoff/lofi_snareoff_center_vl6.flac",
+          "ms": 1466,
+          "peaks": "f62110000000000000000000",
+          "category": "snare",
+          "source": "vd:lofi/snareoff/lofi_snareoff_center_vl6.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "tape-room-2",
-      "title": "Hi-hat",
       "name": "lofi_hh_closed_vl4_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_closed_vl4_rr1.flac",
-      "peaks": "efdbb7532221111100000000",
-      "ms": 407
+      "ms": 671,
+      "peaks": "ffc742211100000000000000",
+      "category": "hat",
+      "source": "vd:lofi/hh/lofi_hh_closed_vl4_rr1.flac",
+      "choke": "hat",
+      "title": "Hi-hat",
+      "layers": [
+        {
+          "id": "tape-room-2-soft",
+          "name": "lofi_hh_closed_vl2_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_closed_vl2_rr1.flac",
+          "ms": 600,
+          "peaks": "f94221110000000000000000",
+          "category": "hat",
+          "source": "vd:lofi/hh/lofi_hh_closed_vl2_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "tape-room-2-rr2",
+          "name": "lofi_hh_closed_vl4_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_closed_vl4_rr2.flac",
+          "ms": 659,
+          "peaks": "fea842211100000000000000",
+          "category": "hat",
+          "source": "vd:lofi/hh/lofi_hh_closed_vl4_rr2.flac"
+        },
+        {
+          "id": "tape-room-2-rr3",
+          "name": "lofi_hh_closed_vl4_rr3.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_closed_vl4_rr3.flac",
+          "ms": 633,
+          "peaks": "fda743211100000000000000",
+          "category": "hat",
+          "source": "vd:lofi/hh/lofi_hh_closed_vl4_rr3.flac"
+        }
+      ]
     },
     {
       "id": "tape-room-3",
-      "title": "Half hat",
       "name": "lofi_hh_half_vl4_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_half_vl4_rr1.flac",
-      "peaks": "fbcb98655333221111100000",
-      "ms": 1057
+      "ms": 1703,
+      "peaks": "fcb955332111000000000000",
+      "category": "open-hat",
+      "source": "vd:lofi/hh/lofi_hh_half_vl4_rr1.flac",
+      "choke": "hat",
+      "title": "Half hat",
+      "layers": [
+        {
+          "id": "tape-room-3-soft",
+          "name": "lofi_hh_half_vl2_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_half_vl2_rr1.flac",
+          "ms": 1601,
+          "peaks": "ffea65432110000000000000",
+          "category": "open-hat",
+          "source": "vd:lofi/hh/lofi_hh_half_vl2_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "tape-room-3-rr2",
+          "name": "lofi_hh_half_vl4_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_half_vl4_rr2.flac",
+          "ms": 1744,
+          "peaks": "ffcb86532211000000000000",
+          "category": "open-hat",
+          "source": "vd:lofi/hh/lofi_hh_half_vl4_rr2.flac"
+        },
+        {
+          "id": "tape-room-3-rr3",
+          "name": "lofi_hh_half_vl4_rr3.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_half_vl4_rr3.flac",
+          "ms": 1654,
+          "peaks": "feda76432211100000000000",
+          "category": "open-hat",
+          "source": "vd:lofi/hh/lofi_hh_half_vl4_rr3.flac"
+        }
+      ]
     },
     {
       "id": "tape-room-4",
-      "title": "Flam",
       "name": "lofi_snareoff_flam_vl12.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/snareoff/lofi_snareoff_flam_vl12.flac",
-      "peaks": "2f8543322211110000000000",
-      "ms": 540
+      "ms": 1074,
+      "peaks": "f84321100000000000000000",
+      "category": "snare",
+      "source": "vd:lofi/snareoff/lofi_snareoff_flam_vl12.flac",
+      "title": "Flam",
+      "layers": [
+        {
+          "id": "tape-room-4-soft",
+          "name": "lofi_snareoff_flam_vl6.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/snareoff/lofi_snareoff_flam_vl6.flac",
+          "ms": 1295,
+          "peaks": "fa5211100000000000000000",
+          "category": "snare",
+          "source": "vd:lofi/snareoff/lofi_snareoff_flam_vl6.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "tape-room-5",
-      "title": "Stick",
       "name": "lofi_snareoff_crossstick_vl10.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/snareoff/lofi_snareoff_crossstick_vl10.flac",
-      "peaks": "f77443222221111110000000",
-      "ms": 325
+      "ms": 1313,
+      "peaks": "f42110000000000000000000",
+      "category": "rim",
+      "source": "vd:lofi/snareoff/lofi_snareoff_crossstick_vl10.flac",
+      "title": "Stick",
+      "layers": [
+        {
+          "id": "tape-room-5-soft",
+          "name": "lofi_snareoff_crossstick_vl5.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/snareoff/lofi_snareoff_crossstick_vl5.flac",
+          "ms": 1469,
+          "peaks": "f42100000000000000000000",
+          "category": "rim",
+          "source": "vd:lofi/snareoff/lofi_snareoff_crossstick_vl5.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "tape-room-6",
-      "title": "Mute tom",
       "name": "lofi_ltom_halfopen_vl16.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/ltom/lofi_ltom_halfopen_vl16.flac",
-      "peaks": "f64332211111000000000000",
-      "ms": 451
+      "ms": 1325,
+      "peaks": "f42110000000000000000000",
+      "category": "tom",
+      "source": "vd:lofi/ltom/lofi_ltom_halfopen_vl16.flac",
+      "title": "Mute tom",
+      "layers": [
+        {
+          "id": "tape-room-6-soft",
+          "name": "lofi_ltom_halfopen_vl8.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/ltom/lofi_ltom_halfopen_vl8.flac",
+          "ms": 1950,
+          "peaks": "f73311100000000000000000",
+          "category": "tom",
+          "source": "vd:lofi/ltom/lofi_ltom_halfopen_vl8.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "tape-room-7",
-      "title": "Sizzle",
       "name": "lofi_crash_sizzle_vl3_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/crash/lofi_crash_sizzle_vl3_rr1.flac",
-      "peaks": "defdedab8765443333322221",
-      "ms": 1997
+      "ms": 1950,
+      "peaks": "effdffbc8986544333332222",
+      "category": "crash",
+      "source": "vd:lofi/crash/lofi_crash_sizzle_vl3_rr1.flac",
+      "title": "Sizzle",
+      "layers": [
+        {
+          "id": "tape-room-7-soft",
+          "name": "lofi_crash_sizzle_vl1_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/crash/lofi_crash_sizzle_vl1_rr1.flac",
+          "ms": 1950,
+          "peaks": "effdbaba8887765554433332",
+          "category": "crash",
+          "source": "vd:lofi/crash/lofi_crash_sizzle_vl1_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "tape-room-7-rr2",
+          "name": "lofi_crash_sizzle_vl3_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/crash/lofi_crash_sizzle_vl3_rr2.flac",
+          "ms": 1950,
+          "peaks": "9defdddca986544443332221",
+          "category": "crash",
+          "source": "vd:lofi/crash/lofi_crash_sizzle_vl3_rr2.flac"
+        },
+        {
+          "id": "tape-room-7-rr3",
+          "name": "lofi_crash_sizzle_vl3_rr3.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/crash/lofi_crash_sizzle_vl3_rr3.flac",
+          "ms": 1950,
+          "peaks": "9efeccb9a987564433232222",
+          "category": "crash",
+          "source": "vd:lofi/crash/lofi_crash_sizzle_vl3_rr3.flac"
+        }
+      ]
     },
     {
       "id": "tape-room-8",
-      "title": "High tom",
       "name": "lofi_htom_center_vl16.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/htom/lofi_htom_center_vl16.flac",
-      "peaks": "fb6644322111110000000000",
-      "ms": 620
+      "ms": 1595,
+      "peaks": "f64211000000000000000000",
+      "category": "tom",
+      "source": "vd:lofi/htom/lofi_htom_center_vl16.flac",
+      "title": "High tom",
+      "layers": [
+        {
+          "id": "tape-room-8-soft",
+          "name": "lofi_htom_center_vl8.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/htom/lofi_htom_center_vl8.flac",
+          "ms": 1806,
+          "peaks": "f84221110000000000000000",
+          "category": "tom",
+          "source": "vd:lofi/htom/lofi_htom_center_vl8.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "tape-room-9",
-      "title": "Edge tom",
       "name": "lofi_htom_offcenter_vl16.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/htom/lofi_htom_offcenter_vl16.flac",
-      "peaks": "f85343221111110000000000",
-      "ms": 1031
+      "ms": 1950,
+      "peaks": "f54221100000000000000000",
+      "category": "tom",
+      "source": "vd:lofi/htom/lofi_htom_offcenter_vl16.flac",
+      "title": "Edge tom",
+      "layers": [
+        {
+          "id": "tape-room-9-soft",
+          "name": "lofi_htom_offcenter_vl8.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/htom/lofi_htom_offcenter_vl8.flac",
+          "ms": 1950,
+          "peaks": "f85432211111000000000000",
+          "category": "tom",
+          "source": "vd:lofi/htom/lofi_htom_offcenter_vl8.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "tape-room-10",
-      "title": "Low tom",
       "name": "lofi_ltom_offcenter_vl12.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/ltom/lofi_ltom_offcenter_vl12.flac",
-      "peaks": "fc8432111111000000000000",
-      "ms": 1382
+      "ms": 1950,
+      "peaks": "fa4211111000000000000000",
+      "category": "tom",
+      "source": "vd:lofi/ltom/lofi_ltom_offcenter_vl12.flac",
+      "title": "Low tom",
+      "layers": [
+        {
+          "id": "tape-room-10-soft",
+          "name": "lofi_ltom_offcenter_vl6.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/ltom/lofi_ltom_offcenter_vl6.flac",
+          "ms": 1950,
+          "peaks": "f94432211111111000000000",
+          "category": "tom",
+          "source": "vd:lofi/ltom/lofi_ltom_offcenter_vl6.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "tape-room-11",
-      "title": "Splash",
       "name": "lofi_hh_splash_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_splash_rr1.flac",
-      "peaks": "fd8554443322221111111111",
-      "ms": 1997
+      "ms": 1950,
+      "peaks": "fc8554433322221111111111",
+      "category": "crash",
+      "source": "vd:lofi/hh/lofi_hh_splash_rr1.flac",
+      "title": "Splash",
+      "rr": [
+        {
+          "id": "tape-room-11-rr2",
+          "name": "lofi_hh_splash_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_splash_rr2.flac",
+          "ms": 1950,
+          "peaks": "dfa755543332222211111111",
+          "category": "crash",
+          "source": "vd:lofi/hh/lofi_hh_splash_rr2.flac"
+        },
+        {
+          "id": "tape-room-11-rr3",
+          "name": "lofi_hh_splash_rr3.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_splash_rr3.flac",
+          "ms": 1950,
+          "peaks": "dfb776655544333332221111",
+          "category": "crash",
+          "source": "vd:lofi/hh/lofi_hh_splash_rr3.flac"
+        }
+      ]
     },
     {
       "id": "tape-room-12",
-      "title": "Rim",
       "name": "lofi_ltom_rimshot_vl10.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/ltom/lofi_ltom_rimshot_vl10.flac",
-      "peaks": "f85422211111000000000000",
-      "ms": 746
+      "ms": 1950,
+      "peaks": "f41110000000000000000000",
+      "category": "rim",
+      "source": "vd:lofi/ltom/lofi_ltom_rimshot_vl10.flac",
+      "title": "Rim",
+      "layers": [
+        {
+          "id": "tape-room-12-soft",
+          "name": "lofi_ltom_rimshot_vl5.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/ltom/lofi_ltom_rimshot_vl5.flac",
+          "ms": 1950,
+          "peaks": "f52111000000000000000000",
+          "category": "rim",
+          "source": "vd:lofi/ltom/lofi_ltom_rimshot_vl5.flac",
+          "max": 0.62
+        }
+      ]
     },
     {
       "id": "tape-room-13",
-      "title": "Bell",
       "name": "lofi_ride_bell_vl3_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/ride/lofi_ride_bell_vl3_rr1.flac",
-      "peaks": "fdd9b8655544332222211111",
-      "ms": 1997
+      "ms": 1950,
+      "peaks": "fde9b8655444332222221111",
+      "category": "bell",
+      "source": "vd:lofi/ride/lofi_ride_bell_vl3_rr1.flac",
+      "title": "Bell",
+      "layers": [
+        {
+          "id": "tape-room-13-soft",
+          "name": "lofi_ride_bell_vl1_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/ride/lofi_ride_bell_vl1_rr1.flac",
+          "ms": 1950,
+          "peaks": "f96433322111111100000000",
+          "category": "bell",
+          "source": "vd:lofi/ride/lofi_ride_bell_vl1_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "tape-room-13-rr2",
+          "name": "lofi_ride_bell_vl3_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/ride/lofi_ride_bell_vl3_rr2.flac",
+          "ms": 1950,
+          "peaks": "fbb976654433322222211111",
+          "category": "bell",
+          "source": "vd:lofi/ride/lofi_ride_bell_vl3_rr2.flac"
+        }
+      ]
     },
     {
       "id": "tape-room-14",
-      "title": "Flat ride",
       "name": "lofi_flatride_ride_vl3_rr1.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/flatride/lofi_flatride_ride_vl3_rr1.flac",
-      "peaks": "f43332211111111111110110",
-      "ms": 1997
+      "ms": 1950,
+      "peaks": "f43333221112111111101011",
+      "category": "ride",
+      "source": "vd:lofi/flatride/lofi_flatride_ride_vl3_rr1.flac",
+      "title": "Flat ride",
+      "layers": [
+        {
+          "id": "tape-room-14-soft",
+          "name": "lofi_flatride_ride_vl1_rr1.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/flatride/lofi_flatride_ride_vl1_rr1.flac",
+          "ms": 1950,
+          "peaks": "f54443332222212111111111",
+          "category": "ride",
+          "source": "vd:lofi/flatride/lofi_flatride_ride_vl1_rr1.flac",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "tape-room-14-rr2",
+          "name": "lofi_flatride_ride_vl3_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/flatride/lofi_flatride_ride_vl3_rr2.flac",
+          "ms": 1950,
+          "peaks": "f43332221111111111110000",
+          "category": "ride",
+          "source": "vd:lofi/flatride/lofi_flatride_ride_vl3_rr2.flac"
+        },
+        {
+          "id": "tape-room-14-rr3",
+          "name": "lofi_flatride_ride_vl3_rr3.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/flatride/lofi_flatride_ride_vl3_rr3.flac",
+          "ms": 1950,
+          "peaks": "f55432221221111111111110",
+          "category": "ride",
+          "source": "vd:lofi/flatride/lofi_flatride_ride_vl3_rr3.flac"
+        }
+      ]
     },
     {
       "id": "tape-room-15",
-      "title": "Buzz",
       "name": "lofi_snareoff_buzz_vl12.flac",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/snareoff/lofi_snareoff_buzz_vl12.flac",
-      "peaks": "feb754432211111000000000",
-      "ms": 1024
+      "ms": 1869,
+      "peaks": "fb5332110000000000000000",
+      "category": "snare",
+      "source": "vd:lofi/snareoff/lofi_snareoff_buzz_vl12.flac",
+      "title": "Buzz",
+      "layers": [
+        {
+          "id": "tape-room-15-soft",
+          "name": "lofi_snareoff_buzz_vl6.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/snareoff/lofi_snareoff_buzz_vl6.flac",
+          "ms": 1728,
+          "peaks": "fc8532322111000000000000",
+          "category": "snare",
+          "source": "vd:lofi/snareoff/lofi_snareoff_buzz_vl6.flac",
+          "max": 0.62
+        }
+      ]
     }
   ],
   "Carnival": [
     {
       "id": "carnival-0",
-      "title": "Tumba",
       "name": "Tumba_24_HitN_101_127_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/tumba/Tumba_24_HitN_101_127_rr1_Close.wav",
-      "peaks": "fb7543222111110000000000",
-      "ms": 591
+      "ms": 820,
+      "peaks": "f85422111100000000000000",
+      "category": "perc",
+      "source": "vd:perc/close/tumba/Tumba_24_HitN_101_127_rr1_Close.wav",
+      "title": "Tumba",
+      "rr": [
+        {
+          "id": "carnival-0-rr2",
+          "name": "Tumba_24_HitN_101_127_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/tumba/Tumba_24_HitN_101_127_rr2_Close.wav",
+          "ms": 907,
+          "peaks": "f54221110000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/tumba/Tumba_24_HitN_101_127_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-0-rr3",
+          "name": "Tumba_24_HitN_101_127_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/tumba/Tumba_24_HitN_101_127_rr3_Close.wav",
+          "ms": 818,
+          "peaks": "f95432111100000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/tumba/Tumba_24_HitN_101_127_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-1",
-      "title": "Conga",
       "name": "Conga_17_HitHM1_71_127_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/conga/Conga_17_HitHM1_71_127_rr1_Close.wav",
-      "peaks": "f95433222110000000000000",
-      "ms": 421
+      "ms": 709,
+      "peaks": "f64321100000000000000000",
+      "category": "perc",
+      "source": "vd:perc/close/conga/Conga_17_HitHM1_71_127_rr1_Close.wav",
+      "title": "Conga",
+      "rr": [
+        {
+          "id": "carnival-1-rr2",
+          "name": "Conga_17_HitHM1_71_127_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/conga/Conga_17_HitHM1_71_127_rr2_Close.wav",
+          "ms": 639,
+          "peaks": "f63321110000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/conga/Conga_17_HitHM1_71_127_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-1-rr3",
+          "name": "Conga_17_HitHM1_71_127_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/conga/Conga_17_HitHM1_71_127_rr3_Close.wav",
+          "ms": 838,
+          "peaks": "f63221100000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/conga/Conga_17_HitHM1_71_127_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-2",
-      "title": "Shaker",
       "name": "LShaker_Shake1D_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/shaker/LShaker_Shake1D_rr1_Close.wav",
-      "peaks": "25866af9b796522112100000",
-      "ms": 352
+      "ms": 760,
+      "peaks": "87fc99321000000000000000",
+      "category": "shaker",
+      "source": "vd:perc/close/shaker/LShaker_Shake1D_rr1_Close.wav",
+      "title": "Shaker",
+      "rr": [
+        {
+          "id": "carnival-2-rr2",
+          "name": "LShaker_Shake1D_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/shaker/LShaker_Shake1D_rr2_Close.wav",
+          "ms": 733,
+          "peaks": "03ef99431000100000000000",
+          "category": "shaker",
+          "source": "vd:perc/close/shaker/LShaker_Shake1D_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-2-rr3",
+          "name": "LShaker_Shake1D_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/shaker/LShaker_Shake1D_rr3_Close.wav",
+          "ms": 534,
+          "peaks": "029fe9832111100000000000",
+          "category": "shaker",
+          "source": "vd:perc/close/shaker/LShaker_Shake1D_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-3",
-      "title": "Tamb",
       "name": "Tamb1_Shake_rr10_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/tambourine/Tamb1_Shake_rr10_Close.wav",
-      "peaks": "349dfb952100000000000000",
-      "ms": 638
+      "ms": 936,
+      "peaks": "48fb73100000000000000000",
+      "category": "shaker",
+      "source": "vd:perc/close/tambourine/Tamb1_Shake_rr10_Close.wav",
+      "title": "Tamb"
     },
     {
       "id": "carnival-4",
-      "title": "Claves",
       "name": "Claves1_Hit_v3_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/claves/Claves1_Hit_v3_rr1_Close.wav",
-      "peaks": "f61110100000000000000000",
-      "ms": 85
+      "ms": 277,
+      "peaks": "f11000000000000000000000",
+      "category": "clave",
+      "source": "vd:perc/close/claves/Claves1_Hit_v3_rr1_Close.wav",
+      "title": "Claves",
+      "layers": [
+        {
+          "id": "carnival-4-soft",
+          "name": "Claves1_Hit_v2_rr1_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/claves/Claves1_Hit_v2_rr1_Close.wav",
+          "ms": 308,
+          "peaks": "f11000000000000000000000",
+          "category": "clave",
+          "source": "vd:perc/close/claves/Claves1_Hit_v2_rr1_Close.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "carnival-4-rr2",
+          "name": "Claves1_Hit_v3_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/claves/Claves1_Hit_v3_rr2_Close.wav",
+          "ms": 378,
+          "peaks": "f10000000000000000000000",
+          "category": "clave",
+          "source": "vd:perc/close/claves/Claves1_Hit_v3_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-4-rr3",
+          "name": "Claves1_Hit_v3_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/claves/Claves1_Hit_v3_rr3_Close.wav",
+          "ms": 348,
+          "peaks": "f10000000000000000000000",
+          "category": "clave",
+          "source": "vd:perc/close/claves/Claves1_Hit_v3_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-5",
-      "title": "Cowbell",
       "name": "Cowbell1_Normal_v3_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/cowbell/Cowbell1_Normal_v3_rr1_Close.wav",
-      "peaks": "fe9753322111110000000000",
-      "ms": 240
+      "ms": 397,
+      "peaks": "f96321111000000000000000",
+      "category": "perc",
+      "source": "vd:perc/close/cowbell/Cowbell1_Normal_v3_rr1_Close.wav",
+      "title": "Cowbell",
+      "layers": [
+        {
+          "id": "carnival-5-soft",
+          "name": "Cowbell1_Normal_v2_rr1_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/cowbell/Cowbell1_Normal_v2_rr1_Close.wav",
+          "ms": 424,
+          "peaks": "f74321111000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/cowbell/Cowbell1_Normal_v2_rr1_Close.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "carnival-5-rr2",
+          "name": "Cowbell1_Normal_v3_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/cowbell/Cowbell1_Normal_v3_rr2_Close.wav",
+          "ms": 438,
+          "peaks": "f86321110000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/cowbell/Cowbell1_Normal_v3_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-5-rr3",
+          "name": "Cowbell1_Normal_v3_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/cowbell/Cowbell1_Normal_v3_rr3_Close.wav",
+          "ms": 401,
+          "peaks": "f85321111000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/cowbell/Cowbell1_Normal_v3_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-6",
-      "title": "Low slap",
       "name": "Conga_22_HitN_101_127_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/conga/Conga_22_HitN_101_127_rr1_Close.wav",
-      "peaks": "fd8654322211110000000000",
-      "ms": 525
+      "ms": 1016,
+      "peaks": "f85321100000000000000000",
+      "category": "perc",
+      "source": "vd:perc/close/conga/Conga_22_HitN_101_127_rr1_Close.wav",
+      "title": "Low slap",
+      "rr": [
+        {
+          "id": "carnival-6-rr2",
+          "name": "Conga_22_HitN_101_127_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/conga/Conga_22_HitN_101_127_rr2_Close.wav",
+          "ms": 845,
+          "peaks": "f74322110000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/conga/Conga_22_HitN_101_127_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-6-rr3",
+          "name": "Conga_22_HitN_101_127_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/conga/Conga_22_HitN_101_127_rr3_Close.wav",
+          "ms": 889,
+          "peaks": "f85432111000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/conga/Conga_22_HitN_101_127_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-7",
-      "title": "Rattle",
       "name": "Vibraslap1_1_Hit_71_127_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/vibraslap/Vibraslap1_1_Hit_71_127_rr1_Close.wav",
-      "peaks": "debf9bbbd877765573453210",
-      "ms": 947
+      "ms": 1145,
+      "peaks": "def9abbd8776573532210000",
+      "category": "perc",
+      "source": "vd:perc/close/vibraslap/Vibraslap1_1_Hit_71_127_rr1_Close.wav",
+      "title": "Rattle",
+      "rr": [
+        {
+          "id": "carnival-7-rr2",
+          "name": "Vibraslap1_1_Hit_71_127_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/vibraslap/Vibraslap1_1_Hit_71_127_rr2_Close.wav",
+          "ms": 1163,
+          "peaks": "fa4555563444322331100000",
+          "category": "perc",
+          "source": "vd:perc/close/vibraslap/Vibraslap1_1_Hit_71_127_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-7-rr3",
+          "name": "Vibraslap1_1_Hit_71_127_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/vibraslap/Vibraslap1_1_Hit_71_127_rr3_Close.wav",
+          "ms": 1120,
+          "peaks": "fb9a9a977675533322100000",
+          "category": "perc",
+          "source": "vd:perc/close/vibraslap/Vibraslap1_1_Hit_71_127_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-8",
-      "title": "High bongo",
       "name": "BongoH_Hit1_v3_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/bongoh/BongoH_Hit1_v3_rr1_Close.wav",
-      "peaks": "fb8431111110000000000000",
-      "ms": 240
+      "ms": 627,
+      "peaks": "f51110000000000000000000",
+      "category": "perc",
+      "source": "vd:perc/close/bongoh/BongoH_Hit1_v3_rr1_Close.wav",
+      "title": "High bongo",
+      "layers": [
+        {
+          "id": "carnival-8-soft",
+          "name": "BongoH_Hit1_v2_rr1_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/bongoh/BongoH_Hit1_v2_rr1_Close.wav",
+          "ms": 652,
+          "peaks": "f41100000000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/bongoh/BongoH_Hit1_v2_rr1_Close.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "carnival-8-rr2",
+          "name": "BongoH_Hit1_v3_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/bongoh/BongoH_Hit1_v3_rr2_Close.wav",
+          "ms": 596,
+          "peaks": "f42110000000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/bongoh/BongoH_Hit1_v3_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-8-rr3",
+          "name": "BongoH_Hit1_v3_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/bongoh/BongoH_Hit1_v3_rr3_Close.wav",
+          "ms": 582,
+          "peaks": "f42100000000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/bongoh/BongoH_Hit1_v3_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-9",
-      "title": "Bongo",
       "name": "BongoL_Hit1_v3_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/bongol/BongoL_Hit1_v3_rr1_Close.wav",
-      "peaks": "fb5332111111110000000000",
-      "ms": 325
+      "ms": 665,
+      "peaks": "f52111100000000000000000",
+      "category": "perc",
+      "source": "vd:perc/close/bongol/BongoL_Hit1_v3_rr1_Close.wav",
+      "title": "Bongo",
+      "layers": [
+        {
+          "id": "carnival-9-soft",
+          "name": "BongoL_Hit1_v2_rr1_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/bongol/BongoL_Hit1_v2_rr1_Close.wav",
+          "ms": 708,
+          "peaks": "f52111000000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/bongol/BongoL_Hit1_v2_rr1_Close.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "carnival-9-rr2",
+          "name": "BongoL_Hit1_v3_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/bongol/BongoL_Hit1_v3_rr2_Close.wav",
+          "ms": 613,
+          "peaks": "f61111000000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/bongol/BongoL_Hit1_v3_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-9-rr3",
+          "name": "BongoL_Hit1_v3_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/bongol/BongoL_Hit1_v3_rr3_Close.wav",
+          "ms": 641,
+          "peaks": "f62111100000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/bongol/BongoL_Hit1_v3_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-10",
-      "title": "Agogo",
       "name": "Agogo_Low_v2_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/agogo/Agogo_Low_v2_rr1_Close.wav",
-      "peaks": "f63321111111100000000000",
-      "ms": 884
+      "ms": 1514,
+      "peaks": "f42111110000000000000000",
+      "category": "perc",
+      "source": "vd:perc/close/agogo/Agogo_Low_v2_rr1_Close.wav",
+      "title": "Agogo",
+      "layers": [
+        {
+          "id": "carnival-10-soft",
+          "name": "Agogo_Low_v1_rr1_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/agogo/Agogo_Low_v1_rr1_Close.wav",
+          "ms": 1403,
+          "peaks": "f43221111000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/agogo/Agogo_Low_v1_rr1_Close.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "carnival-10-rr2",
+          "name": "Agogo_Low_v2_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/agogo/Agogo_Low_v2_rr2_Close.wav",
+          "ms": 1493,
+          "peaks": "f32111100000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/agogo/Agogo_Low_v2_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-10-rr3",
+          "name": "Agogo_Low_v2_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/agogo/Agogo_Low_v2_rr3_Close.wav",
+          "ms": 1379,
+          "peaks": "f32111100000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/agogo/Agogo_Low_v2_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-11",
-      "title": "Cabasa",
       "name": "Cabasa1_Rub_v2_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/cabasa/Cabasa1_Rub_v2_rr1_Close.wav",
-      "peaks": "2688dfebdbba855210000000",
-      "ms": 171
+      "ms": 257,
+      "peaks": "378efc878420000000000000",
+      "category": "shaker",
+      "source": "vd:perc/close/cabasa/Cabasa1_Rub_v2_rr1_Close.wav",
+      "title": "Cabasa",
+      "layers": [
+        {
+          "id": "carnival-11-soft",
+          "name": "Cabasa1_Rub_v1_rr1_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/cabasa/Cabasa1_Rub_v1_rr1_Close.wav",
+          "ms": 644,
+          "peaks": "7f8000000000000000000000",
+          "category": "shaker",
+          "source": "vd:perc/close/cabasa/Cabasa1_Rub_v1_rr1_Close.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "carnival-11-rr2",
+          "name": "Cabasa1_Rub_v2_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/cabasa/Cabasa1_Rub_v2_rr2_Close.wav",
+          "ms": 252,
+          "peaks": "59aadf865453200000000000",
+          "category": "shaker",
+          "source": "vd:perc/close/cabasa/Cabasa1_Rub_v2_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-11-rr3",
+          "name": "Cabasa1_Rub_v2_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/cabasa/Cabasa1_Rub_v2_rr3_Close.wav",
+          "ms": 615,
+          "peaks": "ddfd64000000000000000000",
+          "category": "shaker",
+          "source": "vd:perc/close/cabasa/Cabasa1_Rub_v2_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-12",
-      "title": "Guiro",
       "name": "Guiro_Fast_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/guiro/Guiro_Fast_rr1_Close.wav",
-      "peaks": "22323664547965f4a2410000",
-      "ms": 238
+      "ms": 985,
+      "peaks": "379f50000000000000000000",
+      "category": "perc",
+      "source": "vd:perc/close/guiro/Guiro_Fast_rr1_Close.wav",
+      "title": "Guiro",
+      "rr": [
+        {
+          "id": "carnival-12-rr2",
+          "name": "Guiro_Fast_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/guiro/Guiro_Fast_rr2_Close.wav",
+          "ms": 1018,
+          "peaks": "47bcf0000000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/guiro/Guiro_Fast_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-12-rr3",
+          "name": "Guiro_Fast_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/guiro/Guiro_Fast_rr3_Close.wav",
+          "ms": 702,
+          "peaks": "336afe100000000000000000",
+          "category": "perc",
+          "source": "vd:perc/close/guiro/Guiro_Fast_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-13",
-      "title": "High bell",
       "name": "Agogo_High_v3_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/agogo/Agogo_High_v3_rr1_Close.wav",
-      "peaks": "f73222111101100000000000",
-      "ms": 270
+      "ms": 692,
+      "peaks": "f21110000000000000000000",
+      "category": "bell",
+      "source": "vd:perc/close/agogo/Agogo_High_v3_rr1_Close.wav",
+      "title": "High bell",
+      "layers": [
+        {
+          "id": "carnival-13-soft",
+          "name": "Agogo_High_v2_rr1_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/agogo/Agogo_High_v2_rr1_Close.wav",
+          "ms": 757,
+          "peaks": "f32111000000000000000000",
+          "category": "bell",
+          "source": "vd:perc/close/agogo/Agogo_High_v2_rr1_Close.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "carnival-13-rr2",
+          "name": "Agogo_High_v3_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/agogo/Agogo_High_v3_rr2_Close.wav",
+          "ms": 679,
+          "peaks": "f52211100000000000000000",
+          "category": "bell",
+          "source": "vd:perc/close/agogo/Agogo_High_v3_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-13-rr3",
+          "name": "Agogo_High_v3_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/agogo/Agogo_High_v3_rr3_Close.wav",
+          "ms": 643,
+          "peaks": "f42111000000000000000000",
+          "category": "bell",
+          "source": "vd:perc/close/agogo/Agogo_High_v3_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-14",
-      "title": "Triangle",
       "name": "Triangle1_Hit_v2_rr1_Close.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/triangle/Triangle1_Hit_v2_rr1_Close.wav",
-      "peaks": "f75322111100000000000000",
-      "ms": 1597
+      "ms": 1950,
+      "peaks": "f64321110000000000000000",
+      "category": "bell",
+      "source": "vd:perc/close/triangle/Triangle1_Hit_v2_rr1_Close.wav",
+      "title": "Triangle",
+      "layers": [
+        {
+          "id": "carnival-14-soft",
+          "name": "Triangle1_Hit_v1_rr1_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/triangle/Triangle1_Hit_v1_rr1_Close.wav",
+          "ms": 1950,
+          "peaks": "f53221111110000000000000",
+          "category": "bell",
+          "source": "vd:perc/close/triangle/Triangle1_Hit_v1_rr1_Close.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "carnival-14-rr2",
+          "name": "Triangle1_Hit_v2_rr2_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/triangle/Triangle1_Hit_v2_rr2_Close.wav",
+          "ms": 1950,
+          "peaks": "f75321100000000000000000",
+          "category": "bell",
+          "source": "vd:perc/close/triangle/Triangle1_Hit_v2_rr2_Close.wav"
+        },
+        {
+          "id": "carnival-14-rr3",
+          "name": "Triangle1_Hit_v2_rr3_Close.wav",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/triangle/Triangle1_Hit_v2_rr3_Close.wav",
+          "ms": 1950,
+          "peaks": "f64321100000000000000000",
+          "category": "bell",
+          "source": "vd:perc/close/triangle/Triangle1_Hit_v2_rr3_Close.wav"
+        }
+      ]
     },
     {
       "id": "carnival-15",
-      "title": "Whistle",
       "name": "Close_BallWhistle_Short-001.wav",
       "by": "Versilian Studios",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/perc/close/whistle/Close_BallWhistle_Short-001.wav",
-      "peaks": "8fd511100000000000000000",
-      "ms": 1090
+      "ms": 1091,
+      "peaks": "7fd511100000000000000000",
+      "category": "fx",
+      "source": "vd:perc/close/whistle/Close_BallWhistle_Short-001.wav",
+      "title": "Whistle"
     }
   ],
   "Stomp": [
     {
       "id": "stomp-0",
-      "title": "Stomp",
       "name": "stomp_l_vl2_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/stomp_l_vl2_rr1.wav",
-      "peaks": "25fedb666676643212111100",
-      "ms": 664
+      "ms": 720,
+      "peaks": "2afea7466666432221110000",
+      "category": "perc",
+      "source": "body:body/stomp_l_vl2_rr1.wav",
+      "title": "Stomp",
+      "layers": [
+        {
+          "id": "stomp-0-soft",
+          "name": "stomp_l_vl1_rr1.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/stomp_l_vl1_rr1.wav",
+          "ms": 779,
+          "peaks": "16efdb943421000000000000",
+          "category": "perc",
+          "source": "body:body/stomp_l_vl1_rr1.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "stomp-0-rr2",
+          "name": "stomp_l_vl2_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/stomp_l_vl2_rr2.wav",
+          "ms": 844,
+          "peaks": "2cfea5677653222110000000",
+          "category": "perc",
+          "source": "body:body/stomp_l_vl2_rr2.wav"
+        },
+        {
+          "id": "stomp-0-rr3",
+          "name": "stomp_l_vl2_rr3.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/stomp_l_vl2_rr3.wav",
+          "ms": 790,
+          "peaks": "3bffc8567754211211000000",
+          "category": "perc",
+          "source": "body:body/stomp_l_vl2_rr3.wav"
+        }
+      ]
     },
     {
       "id": "stomp-1",
-      "title": "Clap",
       "name": "handclap_vl2_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/handclap_vl2_rr1.wav",
-      "peaks": "f43222111111100000000000",
-      "ms": 427
+      "ms": 692,
+      "peaks": "f32221110000000000000000",
+      "category": "clap",
+      "source": "body:body/handclap_vl2_rr1.wav",
+      "title": "Clap",
+      "layers": [
+        {
+          "id": "stomp-1-soft",
+          "name": "handclap_vl1_rr1.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/handclap_vl1_rr1.wav",
+          "ms": 1373,
+          "peaks": "f21100000000000000000000",
+          "category": "clap",
+          "source": "body:body/handclap_vl1_rr1.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "stomp-1-rr2",
+          "name": "handclap_vl2_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/handclap_vl2_rr2.wav",
+          "ms": 743,
+          "peaks": "f43321111000000000000000",
+          "category": "clap",
+          "source": "body:body/handclap_vl2_rr2.wav"
+        }
+      ]
     },
     {
       "id": "stomp-2",
-      "title": "Snap",
       "name": "snap_l_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/snap_l_rr1.wav",
-      "peaks": "f22222222111111000111100",
-      "ms": 674
+      "ms": 883,
+      "peaks": "f22232211110001110000000",
+      "category": "perc",
+      "source": "body:body/snap_l_rr1.wav",
+      "title": "Snap",
+      "rr": [
+        {
+          "id": "stomp-2-rr2",
+          "name": "snap_l_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/snap_l_rr2.wav",
+          "ms": 994,
+          "peaks": "f33221111000000001100000",
+          "category": "perc",
+          "source": "body:body/snap_l_rr2.wav"
+        }
+      ]
     },
     {
       "id": "stomp-3",
-      "title": "Fingers",
       "name": "fingerclap_vl2_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/fingerclap_vl2_rr1.wav",
-      "peaks": "f32222221111100000000000",
-      "ms": 414
+      "ms": 1277,
+      "peaks": "f22110000000000000000000",
+      "category": "clap",
+      "source": "body:body/fingerclap_vl2_rr1.wav",
+      "title": "Fingers",
+      "layers": [
+        {
+          "id": "stomp-3-soft",
+          "name": "fingerclap_vl1_rr1.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/fingerclap_vl1_rr1.wav",
+          "ms": 1320,
+          "peaks": "f33111000000000000000000",
+          "category": "clap",
+          "source": "body:body/fingerclap_vl1_rr1.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "stomp-3-rr2",
+          "name": "fingerclap_vl2_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/fingerclap_vl2_rr2.wav",
+          "ms": 1213,
+          "peaks": "f32111000000000000000000",
+          "category": "clap",
+          "source": "body:body/fingerclap_vl2_rr2.wav"
+        }
+      ]
     },
     {
       "id": "stomp-4",
-      "title": "Thump",
       "name": "chestthump_l_vl2_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/chestthump_l_vl2_rr1.wav",
-      "peaks": "f32221111111110000000000",
-      "ms": 395
+      "ms": 534,
+      "peaks": "f32211111100000000000000",
+      "category": "kick",
+      "source": "body:body/chestthump_l_vl2_rr1.wav",
+      "title": "Thump",
+      "layers": [
+        {
+          "id": "stomp-4-soft",
+          "name": "chestthump_l_vl1_rr1.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/chestthump_l_vl1_rr1.wav",
+          "ms": 493,
+          "peaks": "f33222211111000000000000",
+          "category": "kick",
+          "source": "body:body/chestthump_l_vl1_rr1.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "stomp-4-rr2",
+          "name": "chestthump_l_vl2_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/chestthump_l_vl2_rr2.wav",
+          "ms": 576,
+          "peaks": "f33222111110000000000000",
+          "category": "kick",
+          "source": "body:body/chestthump_l_vl2_rr2.wav"
+        }
+      ]
     },
     {
       "id": "stomp-5",
-      "title": "Pinky",
       "name": "pinkysnap_r_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/pinkysnap_r_rr1.wav",
+      "ms": 826,
       "peaks": "f11100000000000000000000",
-      "ms": 778
+      "category": "perc",
+      "source": "body:body/pinkysnap_r_rr1.wav",
+      "title": "Pinky",
+      "rr": [
+        {
+          "id": "stomp-5-rr2",
+          "name": "pinkysnap_r_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/pinkysnap_r_rr2.wav",
+          "ms": 938,
+          "peaks": "f21110000000000000000000",
+          "category": "perc",
+          "source": "body:body/pinkysnap_r_rr2.wav"
+        }
+      ]
     },
     {
       "id": "stomp-6",
-      "title": "Heel",
       "name": "heel_r_vl2_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/heel_r_vl2_rr1.wav",
-      "peaks": "2efc74666531121000000000",
-      "ms": 915
+      "ms": 1001,
+      "peaks": "2fea74665312210000001000",
+      "category": "kick",
+      "source": "body:body/heel_r_vl2_rr1.wav",
+      "title": "Heel",
+      "layers": [
+        {
+          "id": "stomp-6-soft",
+          "name": "heel_r_vl1_rr1.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/heel_r_vl1_rr1.wav",
+          "ms": 627,
+          "peaks": "005dfedb8621100000000000",
+          "category": "kick",
+          "source": "body:body/heel_r_vl1_rr1.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "stomp-6-rr2",
+          "name": "heel_r_vl2_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/heel_r_vl2_rr2.wav",
+          "ms": 844,
+          "peaks": "0afeb7467543111100000000",
+          "category": "kick",
+          "source": "body:body/heel_r_vl2_rr2.wav"
+        }
+      ]
     },
     {
       "id": "stomp-7",
-      "title": "Half step",
       "name": "halfstomp_l_vl2_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/halfstomp_l_vl2_rr1.wav",
-      "peaks": "f56998765332221100000000",
-      "ms": 549
+      "ms": 670,
+      "peaks": "f58987643222100000000000",
+      "category": "perc",
+      "source": "body:body/halfstomp_l_vl2_rr1.wav",
+      "title": "Half step",
+      "layers": [
+        {
+          "id": "stomp-7-soft",
+          "name": "halfstomp_l_vl1_rr1.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/halfstomp_l_vl1_rr1.wav",
+          "ms": 706,
+          "peaks": "84cffda84211000000000000",
+          "category": "perc",
+          "source": "body:body/halfstomp_l_vl1_rr1.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "stomp-7-rr2",
+          "name": "halfstomp_l_vl2_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/halfstomp_l_vl2_rr2.wav",
+          "ms": 624,
+          "peaks": "f589a9763333210000000000",
+          "category": "perc",
+          "source": "body:body/halfstomp_l_vl2_rr2.wav"
+        },
+        {
+          "id": "stomp-7-rr3",
+          "name": "halfstomp_l_vl2_rr3.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/halfstomp_l_vl2_rr3.wav",
+          "ms": 671,
+          "peaks": "f69aa9853332110000000000",
+          "category": "perc",
+          "source": "body:body/halfstomp_l_vl2_rr3.wav"
+        }
+      ]
     },
     {
       "id": "stomp-8",
-      "title": "Belly",
       "name": "bellycenter_r_vl2_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/bellycenter_r_vl2_rr1.wav",
-      "peaks": "f43322212111110000000000",
-      "ms": 392
+      "ms": 606,
+      "peaks": "f43222111000000000000000",
+      "category": "perc",
+      "source": "body:body/bellycenter_r_vl2_rr1.wav",
+      "title": "Belly",
+      "layers": [
+        {
+          "id": "stomp-8-soft",
+          "name": "bellycenter_r_vl1_rr1.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/bellycenter_r_vl1_rr1.wav",
+          "ms": 556,
+          "peaks": "f33332211111100000000000",
+          "category": "perc",
+          "source": "body:body/bellycenter_r_vl1_rr1.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "stomp-8-rr2",
+          "name": "bellycenter_r_vl2_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/bellycenter_r_vl2_rr2.wav",
+          "ms": 675,
+          "peaks": "f53321111100000000000000",
+          "category": "perc",
+          "source": "body:body/bellycenter_r_vl2_rr2.wav"
+        },
+        {
+          "id": "stomp-8-rr3",
+          "name": "bellycenter_r_vl2_rr3.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/bellycenter_r_vl2_rr3.wav",
+          "ms": 672,
+          "peaks": "f53332111100000000000000",
+          "category": "perc",
+          "source": "body:body/bellycenter_r_vl2_rr3.wav"
+        }
+      ]
     },
     {
       "id": "stomp-9",
-      "title": "Side",
       "name": "bellyside_l_vl2_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/bellyside_l_vl2_rr1.wav",
-      "peaks": "f53221111111100000000000",
-      "ms": 366
+      "ms": 598,
+      "peaks": "f32211110000000000000000",
+      "category": "perc",
+      "source": "body:body/bellyside_l_vl2_rr1.wav",
+      "title": "Side",
+      "layers": [
+        {
+          "id": "stomp-9-soft",
+          "name": "bellyside_l_vl1_rr1.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/bellyside_l_vl1_rr1.wav",
+          "ms": 494,
+          "peaks": "f32211111000000000000000",
+          "category": "perc",
+          "source": "body:body/bellyside_l_vl1_rr1.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "stomp-9-rr2",
+          "name": "bellyside_l_vl2_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/bellyside_l_vl2_rr2.wav",
+          "ms": 632,
+          "peaks": "f54322111111000000000000",
+          "category": "perc",
+          "source": "body:body/bellyside_l_vl2_rr2.wav"
+        },
+        {
+          "id": "stomp-9-rr3",
+          "name": "bellyside_l_vl2_rr3.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/bellyside_l_vl2_rr3.wav",
+          "ms": 632,
+          "peaks": "f64222111110000000000000",
+          "category": "perc",
+          "source": "body:body/bellyside_l_vl2_rr3.wav"
+        }
+      ]
     },
     {
       "id": "stomp-10",
-      "title": "Chest",
       "name": "chestside_r_vl2_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/chestside_r_vl2_rr1.wav",
-      "peaks": "f52222111111110000000000",
-      "ms": 382
+      "ms": 619,
+      "peaks": "f32211111000000000000000",
+      "category": "perc",
+      "source": "body:body/chestside_r_vl2_rr1.wav",
+      "title": "Chest",
+      "layers": [
+        {
+          "id": "stomp-10-soft",
+          "name": "chestside_r_vl1_rr1.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/chestside_r_vl1_rr1.wav",
+          "ms": 539,
+          "peaks": "f43322211111000000000000",
+          "category": "perc",
+          "source": "body:body/chestside_r_vl1_rr1.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "stomp-10-rr2",
+          "name": "chestside_r_vl2_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/chestside_r_vl2_rr2.wav",
+          "ms": 608,
+          "peaks": "f22111111000000000000000",
+          "category": "perc",
+          "source": "body:body/chestside_r_vl2_rr2.wav"
+        },
+        {
+          "id": "stomp-10-rr3",
+          "name": "chestside_r_vl2_rr3.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/chestside_r_vl2_rr3.wav",
+          "ms": 656,
+          "peaks": "f44322111000000000000000",
+          "category": "perc",
+          "source": "body:body/chestside_r_vl2_rr3.wav"
+        }
+      ]
     },
     {
       "id": "stomp-11",
-      "title": "R snap",
       "name": "snap_r_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/snap_r_rr1.wav",
-      "peaks": "f33222112111110000000000",
-      "ms": 561
+      "ms": 1007,
+      "peaks": "f32221110000000000000000",
+      "category": "perc",
+      "source": "body:body/snap_r_rr1.wav",
+      "title": "R snap",
+      "rr": [
+        {
+          "id": "stomp-11-rr2",
+          "name": "snap_r_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/snap_r_rr2.wav",
+          "ms": 968,
+          "peaks": "f32211100000000000000000",
+          "category": "perc",
+          "source": "body:body/snap_r_rr2.wav"
+        }
+      ]
     },
     {
       "id": "stomp-12",
-      "title": "Pop",
       "name": "cheek_lin_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/cheek_lin_rr1.wav",
-      "peaks": "f53222211111111100000000",
-      "ms": 270
+      "ms": 367,
+      "peaks": "f32221111111000000000000",
+      "category": "perc",
+      "source": "body:body/cheek_lin_rr1.wav",
+      "title": "Pop",
+      "rr": [
+        {
+          "id": "stomp-12-rr2",
+          "name": "cheek_lin_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/cheek_lin_rr2.wav",
+          "ms": 375,
+          "peaks": "f43332111111000000000000",
+          "category": "perc",
+          "source": "body:body/cheek_lin_rr2.wav"
+        }
+      ]
     },
     {
       "id": "stomp-13",
-      "title": "Pluck",
       "name": "cheek_rout_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/cheek_rout_rr1.wav",
-      "peaks": "f64544322221111110000000",
-      "ms": 310
+      "ms": 393,
+      "peaks": "f55343221111111000000000",
+      "category": "perc",
+      "source": "body:body/cheek_rout_rr1.wav",
+      "title": "Pluck",
+      "rr": [
+        {
+          "id": "stomp-13-rr2",
+          "name": "cheek_rout_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/cheek_rout_rr2.wav",
+          "ms": 491,
+          "peaks": "f96644432221111000000000",
+          "category": "perc",
+          "source": "body:body/cheek_rout_rr2.wav"
+        }
+      ]
     },
     {
       "id": "stomp-14",
-      "title": "Shoulder",
       "name": "shoulderout_l_vl2_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/shoulderout_l_vl2_rr1.wav",
-      "peaks": "f32211111111100000000000",
-      "ms": 361
+      "ms": 608,
+      "peaks": "f32211110000000000000000",
+      "category": "perc",
+      "source": "body:body/shoulderout_l_vl2_rr1.wav",
+      "title": "Shoulder",
+      "layers": [
+        {
+          "id": "stomp-14-soft",
+          "name": "shoulderout_l_vl1_rr1.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/shoulderout_l_vl1_rr1.wav",
+          "ms": 546,
+          "peaks": "f42221111100000000000000",
+          "category": "perc",
+          "source": "body:body/shoulderout_l_vl1_rr1.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "stomp-14-rr2",
+          "name": "shoulderout_l_vl2_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/shoulderout_l_vl2_rr2.wav",
+          "ms": 613,
+          "peaks": "f53221111100000000000000",
+          "category": "perc",
+          "source": "body:body/shoulderout_l_vl2_rr2.wav"
+        },
+        {
+          "id": "stomp-14-rr3",
+          "name": "shoulderout_l_vl2_rr3.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/shoulderout_l_vl2_rr3.wav",
+          "ms": 608,
+          "peaks": "f53432111110000000000000",
+          "category": "perc",
+          "source": "body:body/shoulderout_l_vl2_rr3.wav"
+        }
+      ]
     },
     {
       "id": "stomp-15",
-      "title": "R stomp",
       "name": "stomp_r_vl2_rr1.wav",
       "by": "SFZ Instruments",
       "license": "CC0",
       "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/stomp_r_vl2_rr1.wav",
-      "peaks": "34fffb966677654211111100",
-      "ms": 627
+      "ms": 699,
+      "peaks": "35ffba756776531111100000",
+      "category": "perc",
+      "source": "body:body/stomp_r_vl2_rr1.wav",
+      "title": "R stomp",
+      "layers": [
+        {
+          "id": "stomp-15-soft",
+          "name": "stomp_r_vl1_rr1.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/stomp_r_vl1_rr1.wav",
+          "ms": 1100,
+          "peaks": "2cfda4431011000000001000",
+          "category": "perc",
+          "source": "body:body/stomp_r_vl1_rr1.wav",
+          "max": 0.62
+        }
+      ],
+      "rr": [
+        {
+          "id": "stomp-15-rr2",
+          "name": "stomp_r_vl2_rr2.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/stomp_r_vl2_rr2.wav",
+          "ms": 826,
+          "peaks": "39ffb7567543112110000000",
+          "category": "perc",
+          "source": "body:body/stomp_r_vl2_rr2.wav"
+        },
+        {
+          "id": "stomp-15-rr3",
+          "name": "stomp_r_vl2_rr3.wav",
+          "by": "SFZ Instruments",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/stomp_r_vl2_rr3.wav",
+          "ms": 899,
+          "peaks": "1bff95777642121100000000",
+          "category": "perc",
+          "source": "body:body/stomp_r_vl2_rr3.wav"
+        }
+      ]
     }
   ],
   "Night Bus": [
     {
       "id": "night-bus-0",
-      "title": "Kick",
       "name": "PF_UKDrillKit_Kick_01_Tight.wav",
       "by": "Walter_Odington / PhaseForge",
-      "url": "https://freesound.org/people/Walter_Odington/sounds/25621/",
       "license": "CC0",
-      "ms": 140,
-      "peaks": "ffdc99868744477442100000"
+      "url": "https://freesound.org/people/Walter_Odington/sounds/25621/",
+      "ms": 134,
+      "peaks": "ffcb99786854466742210000",
+      "category": "kick",
+      "source": "pf-77",
+      "title": "Kick"
     },
     {
       "id": "night-bus-1",
-      "title": "Snare",
       "name": "PF_UKDrillKit_Snare_01_Tight.wav",
       "by": "Teyloh / PhaseForge",
-      "url": "https://freesound.org/people/Teyloh/sounds/731558/",
       "license": "CC0",
-      "ms": 156,
-      "peaks": "bcefaa855322111110000000"
+      "url": "https://freesound.org/people/Teyloh/sounds/731558/",
+      "ms": 178,
+      "peaks": "cdfdb9863321111000000000",
+      "category": "snare",
+      "source": "pf-78",
+      "title": "Snare"
     },
     {
       "id": "night-bus-2",
-      "title": "Drill hat",
       "name": "PF_UKDrillKit_Hat_01_Tight.wav",
       "by": "Rippleys_Circus / PhaseForge",
-      "url": "https://freesound.org/people/Rippleys_Circus/sounds/542796/",
       "license": "CC0",
-      "ms": 103,
-      "peaks": "efc777322211111010000000"
+      "url": "https://freesound.org/people/Rippleys_Circus/sounds/542796/",
+      "ms": 101,
+      "peaks": "bfc766322211111100000000",
+      "category": "hat",
+      "source": "pf-76",
+      "choke": "hat",
+      "title": "Drill hat"
     },
     {
       "id": "night-bus-3",
-      "title": "Trap hat",
       "name": "PF_TrapFoundations_Hat_01_Tight.wav",
       "by": "catawake / PhaseForge",
-      "url": "https://freesound.org/people/catawake/sounds/497237/",
       "license": "CC0",
-      "ms": 162,
-      "peaks": "ffeeddcba987534332110000"
+      "url": "https://freesound.org/people/catawake/sounds/497237/",
+      "ms": 164,
+      "peaks": "cdfdcb987765432221100000",
+      "category": "hat",
+      "source": "pf-72",
+      "choke": "hat",
+      "title": "Trap hat"
     },
     {
       "id": "night-bus-4",
-      "title": "Clap",
       "name": "PF_BoomBapLoFiHipHop_Clap_01_Crisp.wav",
       "by": "Sound1A / PhaseForge",
-      "url": "https://freesound.org/people/Sound1A/sounds/146353/",
       "license": "CC0",
-      "ms": 979,
-      "peaks": "f70000000000000000000f70"
+      "url": "https://freesound.org/people/Sound1A/sounds/146353/",
+      "ms": 1082,
+      "peaks": "f200000000000000000f1000",
+      "category": "clap",
+      "source": "pf-11",
+      "title": "Clap"
     },
     {
       "id": "night-bus-5",
-      "title": "Perc",
       "name": "PF_MemphisPhonkKit_PercLive_01_Crisp.wav",
       "by": "virtuosity_drums / PhaseForge",
-      "url": "https://github.com/sfzinstruments/virtuosity_drums",
       "license": "CC0",
-      "ms": 777,
-      "peaks": "f64332211111111000000000"
+      "url": "https://github.com/sfzinstruments/virtuosity_drums",
+      "ms": 1738,
+      "peaks": "f42111100000000000000000",
+      "category": "perc",
+      "source": "pf-45",
+      "title": "Perc"
     },
     {
       "id": "night-bus-6",
-      "title": "Deep kick",
       "name": "PF_MemphisPhonkKit_Kick_01_Deep.wav",
       "by": "CAT-FOX_ALEX / PhaseForge",
-      "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/860394/",
       "license": "CC0",
-      "ms": 834,
-      "peaks": "efeddcb95444545332221110"
+      "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/860394/",
+      "ms": 901,
+      "peaks": "dfeddc954435453222111100",
+      "category": "kick",
+      "source": "pf-44",
+      "title": "Deep kick"
     },
     {
       "id": "night-bus-7",
-      "title": "Phonk rim",
       "name": "PF_MemphisPhonkKit_Snare_01_Tight.wav",
       "by": "Sorinious_Genious / PhaseForge",
-      "url": "https://freesound.org/people/Sorinious_Genious/sounds/561529/",
       "license": "CC0",
-      "ms": 213,
-      "peaks": "cfdbaa765443322111100000"
+      "url": "https://freesound.org/people/Sorinious_Genious/sounds/561529/",
+      "ms": 256,
+      "peaks": "fedaa7744432211100000000",
+      "category": "rim",
+      "source": "pf-46",
+      "title": "Phonk rim"
     },
     {
       "id": "night-bus-8",
-      "title": "Trap kick",
       "name": "PF_TrapFoundations_Kick_01_Tight.wav",
       "by": "harrisonlace / PhaseForge",
-      "url": "https://freesound.org/people/harrisonlace/sounds/611641/",
       "license": "CC0",
-      "ms": 176,
-      "peaks": "eeeeeffffdb9975533210000"
+      "url": "https://freesound.org/people/harrisonlace/sounds/611641/",
+      "ms": 168,
+      "peaks": "eeeeeefffdcb987553221100",
+      "category": "kick",
+      "source": "pf-73",
+      "title": "Trap kick"
     },
     {
       "id": "night-bus-9",
-      "title": "Trap snap",
       "name": "PF_TrapFoundations_Snare_01_Tight.wav",
       "by": "nbmusic098 / PhaseForge",
-      "url": "https://freesound.org/people/nbmusic098/sounds/399747/",
       "license": "CC0",
-      "ms": 98,
-      "peaks": "8ecfecdc9aa8774442110000"
+      "url": "https://freesound.org/people/nbmusic098/sounds/399747/",
+      "ms": 122,
+      "peaks": "8eefbe99a875442100000000",
+      "category": "snare",
+      "source": "pf-74",
+      "title": "Trap snap"
     },
     {
       "id": "night-bus-10",
-      "title": "Bap kick",
       "name": "PF_BoomBapLoFiHipHop_Kick_01_Hard.wav",
       "by": "Uberproduktion / PhaseForge",
-      "url": "https://freesound.org/people/Uberproduktion/sounds/563667/",
       "license": "CC0",
-      "ms": 336,
-      "peaks": "fb9a88987653311144111000"
+      "url": "https://freesound.org/people/Uberproduktion/sounds/563667/",
+      "ms": 377,
+      "peaks": "fb9b89876533115411010000",
+      "category": "kick",
+      "source": "pf-13",
+      "title": "Bap kick"
     },
     {
       "id": "night-bus-11",
-      "title": "Bap snare",
       "name": "PF_BoomBapLoFiHipHop_Snare_01_Crisp.wav",
       "by": "YellowTree / PhaseForge",
-      "url": "https://freesound.org/people/YellowTree/sounds/449870/",
       "license": "CC0",
-      "ms": 220,
-      "peaks": "f99642221111111100000000"
+      "url": "https://freesound.org/people/YellowTree/sounds/449870/",
+      "ms": 416,
+      "peaks": "f84211111000000000000000",
+      "category": "snare",
+      "source": "pf-14",
+      "title": "Bap snare"
     },
     {
       "id": "night-bus-12",
-      "title": "Bap hat",
       "name": "PF_BoomBapLoFiHipHop_Hat_02_Tight.wav",
-      "by": "Sami_Kullstr\u00f6m / PhaseForge",
-      "url": "https://freesound.org/people/Sami_Kullstr%C3%B6m/sounds/523173/",
+      "by": "Sami_Kullström / PhaseForge",
       "license": "CC0",
-      "ms": 141,
-      "peaks": "effec9878554332211100000"
+      "url": "https://freesound.org/people/Sami_Kullstr%C3%B6m/sounds/523173/",
+      "ms": 143,
+      "peaks": "efcec9878554332211100000",
+      "category": "hat",
+      "source": "pf-12",
+      "choke": "hat",
+      "title": "Bap hat"
     },
     {
       "id": "night-bus-13",
-      "title": "Air clap",
       "name": "PF_SnareClapSpecialist_Clap_01_Crisp.wav",
       "by": "Frederik_Sunne / PhaseForge",
-      "url": "https://freesound.org/people/Frederik_Sunne/sounds/438968/",
       "license": "CC0",
-      "ms": 91,
-      "peaks": "be9f53332111110000000000"
+      "url": "https://freesound.org/people/Frederik_Sunne/sounds/438968/",
+      "ms": 232,
+      "peaks": "ef4211000000000000000000",
+      "category": "clap",
+      "source": "pf-59",
+      "title": "Air clap"
     },
     {
       "id": "night-bus-14",
-      "title": "DnB kick",
       "name": "PF_DrumBassNeuroDnBArsenal_Kick_01_Tight.wav",
       "by": "kopreusz / PhaseForge",
-      "url": "https://freesound.org/people/kopreusz/sounds/512175/",
       "license": "CC0",
-      "ms": 254,
-      "peaks": "57aeffdc9665433212211000"
+      "url": "https://freesound.org/people/kopreusz/sounds/512175/",
+      "ms": 262,
+      "peaks": "67ceffcc9665233122111000",
+      "category": "kick",
+      "source": "pf-20",
+      "title": "DnB kick"
     },
     {
       "id": "night-bus-15",
-      "title": "DnB snare",
       "name": "PF_DrumBassNeuroDnBArsenal_Snare_01_Bright.wav",
       "by": "n1ghthawk / PhaseForge",
-      "url": "https://freesound.org/people/n1ghthawk/sounds/172122/",
       "license": "CC0",
-      "ms": 328,
-      "peaks": "ffedcc989796443322211000"
+      "url": "https://freesound.org/people/n1ghthawk/sounds/172122/",
+      "ms": 342,
+      "peaks": "ffeaca988865453222110000",
+      "category": "snare",
+      "source": "pf-22",
+      "title": "DnB snare"
     }
   ],
   "Block Party": [
     {
       "id": "block-party-0",
-      "title": "Kick",
       "name": "PF_AmapianoSessions_Kick_01_Deep.wav",
       "by": "ErrorCell / PhaseForge",
-      "url": "https://freesound.org/people/ErrorCell/sounds/36524/",
       "license": "CC0",
-      "ms": 441,
-      "peaks": "fbaeeedb9754432211100000"
+      "url": "https://freesound.org/people/ErrorCell/sounds/36524/",
+      "ms": 607,
+      "peaks": "faeeeb964322111000000000",
+      "category": "kick",
+      "source": "pf-3",
+      "title": "Kick"
     },
     {
       "id": "block-party-1",
-      "title": "Snare",
       "name": "PF_ReggaetonLatinTrap_Snare_01_Crisp.wav",
       "by": "Sorinious_Genious / PhaseForge",
-      "url": "https://freesound.org/people/Sorinious_Genious/sounds/561518/",
       "license": "CC0",
-      "ms": 210,
-      "peaks": "afa754433232322211110000"
+      "url": "https://freesound.org/people/Sorinious_Genious/sounds/561518/",
+      "ms": 275,
+      "peaks": "af9545323222111100000000",
+      "category": "snare",
+      "source": "pf-58",
+      "title": "Snare"
     },
     {
       "id": "block-party-2",
-      "title": "Short hat",
       "name": "PF_HouseFoundations_Hat_01_Tight.wav",
       "by": "waveplaySFX / PhaseForge",
-      "url": "https://freesound.org/people/waveplaySFX/sounds/250530/",
       "license": "CC0",
-      "ms": 108,
-      "peaks": "ccfdaa9a7765433321100000"
+      "url": "https://freesound.org/people/waveplaySFX/sounds/250530/",
+      "ms": 118,
+      "peaks": "bcfda9977553332111000000",
+      "category": "hat",
+      "source": "pf-36",
+      "choke": "hat",
+      "title": "Short hat"
     },
     {
       "id": "block-party-3",
-      "title": "High hat",
       "name": "PF_AmapianoSessions_Hat_01_Bright.wav",
       "by": "minorr / PhaseForge",
-      "url": "https://freesound.org/people/minorr/sounds/104225/",
       "license": "CC0",
-      "ms": 1724,
-      "peaks": "fcc844222111111100000000"
+      "url": "https://freesound.org/people/minorr/sounds/104225/",
+      "ms": 1801,
+      "peaks": "fc9843222111111000000000",
+      "category": "open-hat",
+      "source": "pf-2",
+      "choke": "hat",
+      "title": "High hat"
     },
     {
       "id": "block-party-4",
-      "title": "Clap",
       "name": "PF_HouseFoundations_Clap_01_Tight.wav",
       "by": "deleted_user_2906614 / PhaseForge",
-      "url": "https://freesound.org/people/deleted_user_2906614/sounds/239906/",
       "license": "CC0",
-      "ms": 202,
-      "peaks": "3b3fad974322111111100000"
+      "url": "https://freesound.org/people/deleted_user_2906614/sounds/239906/",
+      "ms": 211,
+      "peaks": "3bfa9d763321111111000000",
+      "category": "clap",
+      "source": "pf-35",
+      "title": "Clap"
     },
     {
       "id": "block-party-5",
-      "title": "Perc",
       "name": "PF_ReggaetonLatinTrap_Perc_01_Bright.wav",
       "by": "Sajmund / PhaseForge",
-      "url": "https://freesound.org/people/Sajmund/sounds/132417/",
       "license": "CC0",
-      "ms": 191,
-      "peaks": "f82111110110000000000000"
+      "url": "https://freesound.org/people/Sajmund/sounds/132417/",
+      "ms": 772,
+      "peaks": "f11000000000000000000000",
+      "category": "perc",
+      "source": "pf-57",
+      "title": "Perc"
     },
     {
       "id": "block-party-6",
-      "title": "Punch",
       "name": "PF_ReggaetonLatinTrap_Kick_01_Punchy.wav",
       "by": "Sorinious_Genious / PhaseForge",
-      "url": "https://freesound.org/people/Sorinious_Genious/sounds/561278/",
       "license": "CC0",
-      "ms": 237,
-      "peaks": "477b7deffc84344311100000"
+      "url": "https://freesound.org/people/Sorinious_Genious/sounds/561278/",
+      "ms": 295,
+      "peaks": "47bbdfef8444311100000000",
+      "category": "kick",
+      "source": "pf-56",
+      "title": "Punch"
     },
     {
       "id": "block-party-7",
-      "title": "Slap",
       "name": "PF_ReggaetonLatinTrap_HandPerc_01_Crisp.wav",
       "by": "menegass / PhaseForge",
-      "url": "https://freesound.org/people/menegass/sounds/99754/",
       "license": "CC0",
-      "ms": 333,
-      "peaks": "efaa87654322111100000000"
+      "url": "https://freesound.org/people/menegass/sounds/99754/",
+      "ms": 635,
+      "peaks": "fa8642110000000000000000",
+      "category": "perc",
+      "source": "pf-55",
+      "title": "Slap"
     },
     {
       "id": "block-party-8",
-      "title": "House kick",
       "name": "PF_HouseFoundations_Kick_01_Hard.wav",
       "by": "Hard3eat / PhaseForge",
-      "url": "https://freesound.org/people/Hard3eat/sounds/266783/",
       "license": "CC0",
-      "ms": 270,
-      "peaks": "eeefffeeeeddddddcb853100"
+      "url": "https://freesound.org/people/Hard3eat/sounds/266783/",
+      "ms": 334,
+      "peaks": "eeeffeeedddccc8751000000",
+      "category": "kick",
+      "source": "pf-37",
+      "title": "House kick"
     },
     {
       "id": "block-party-9",
-      "title": "Bright rim",
       "name": "PF_SnareClapSpecialist_Snare_01_Bright.wav",
       "by": "hookhead / PhaseForge",
-      "url": "https://freesound.org/people/hookhead/sounds/13750/",
       "license": "CC0",
-      "ms": 261,
-      "peaks": "feee76643322211111100000"
+      "url": "https://freesound.org/people/hookhead/sounds/13750/",
+      "ms": 367,
+      "peaks": "fef764232111110000000000",
+      "category": "rim",
+      "source": "pf-61",
+      "title": "Bright rim"
     },
     {
       "id": "block-party-10",
-      "title": "Hand hit",
       "name": "PF_AmapianoSessions_HandPerc_01_Bright.wav",
       "by": "totalcult / PhaseForge",
-      "url": "https://freesound.org/people/totalcult/sounds/388693/",
       "license": "CC0",
+      "url": "https://freesound.org/people/totalcult/sounds/388693/",
       "ms": 1171,
-      "peaks": "fc7721232551bf8b31156451"
+      "peaks": "de5731231541af8b21145341",
+      "category": "perc",
+      "source": "pf-1",
+      "title": "Hand hit"
     },
     {
       "id": "block-party-11",
-      "title": "Tick",
       "name": "PF_MinimalDarkMinimalTechno_Perc_01_Tight.wav",
       "by": "dayvonjersen / PhaseForge",
-      "url": "https://freesound.org/people/dayvonjersen/sounds/156249/",
       "license": "CC0",
-      "ms": 202,
-      "peaks": "deecdedaebfefdee96431000"
+      "url": "https://freesound.org/people/dayvonjersen/sounds/156249/",
+      "ms": 211,
+      "peaks": "bfdbbdddcedcddbb85321000",
+      "category": "clave",
+      "source": "pf-49",
+      "title": "Tick"
     },
     {
       "id": "block-party-12",
-      "title": "Thin hat",
       "name": "PF_MinimalDarkMinimalTechno_Hat_01_Tight.wav",
       "by": "Logicogonist / PhaseForge",
-      "url": "https://freesound.org/people/Logicogonist/sounds/804581/",
       "license": "CC0",
-      "ms": 139,
-      "peaks": "a8fb88774544332211000000"
+      "url": "https://freesound.org/people/Logicogonist/sounds/804581/",
+      "ms": 141,
+      "peaks": "a7fb86756643332211100000",
+      "category": "hat",
+      "source": "pf-47",
+      "choke": "hat",
+      "title": "Thin hat"
     },
     {
       "id": "block-party-13",
-      "title": "Big clap",
       "name": "PF_ProgressiveHouseBigRoomEDM_Clap_01_Tight.wav",
       "by": "Hard3eat / PhaseForge",
-      "url": "https://freesound.org/people/Hard3eat/sounds/336657/",
       "license": "CC0",
-      "ms": 154,
-      "peaks": "fffffffdc665332110000000"
+      "url": "https://freesound.org/people/Hard3eat/sounds/336657/",
+      "ms": 151,
+      "peaks": "ddeeeefdd655432110000000",
+      "category": "clap",
+      "source": "pf-51",
+      "title": "Big clap"
     },
     {
       "id": "block-party-14",
-      "title": "Low kick",
       "name": "PF_TechnoFoundry_Kick_01_Deep.wav",
       "by": "waveplaySFX / PhaseForge",
-      "url": "https://freesound.org/people/waveplaySFX/sounds/183891/",
       "license": "CC0",
-      "ms": 610,
-      "peaks": "f7a77bb95977666454321100"
+      "url": "https://freesound.org/people/waveplaySFX/sounds/183891/",
+      "ms": 668,
+      "peaks": "f7a6bb989975645243110000",
+      "category": "kick",
+      "source": "pf-67",
+      "title": "Low kick"
     },
     {
       "id": "block-party-15",
-      "title": "Snap",
       "name": "PF_FutureBassWave_Snare_01_Bright.wav",
       "by": "mikobuntu / PhaseForge",
-      "url": "https://freesound.org/people/mikobuntu/sounds/475170/",
       "license": "CC0",
-      "ms": 404,
-      "peaks": "ff6443332222111111110000"
+      "url": "https://freesound.org/people/mikobuntu/sounds/475170/",
+      "ms": 419,
+      "peaks": "fe6443332222111111110000",
+      "category": "snare",
+      "source": "pf-28",
+      "title": "Snap"
+    }
+  ],
+  "Boom Bap": [
+    {
+      "id": "bap-kick",
+      "name": "Kick 07 - Boom Bap.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 520,
+      "peaks": "fdcba9876554433222211111",
+      "category": "kick",
+      "source": "legacy:bap-kick",
+      "title": "Kick"
+    },
+    {
+      "id": "bap-snare",
+      "name": "Snare 02 - Fat.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 600,
+      "peaks": "fefcbaa99989686564443332",
+      "category": "snare",
+      "source": "legacy:bap-snare",
+      "title": "Snare",
+      "layers": [
+        {
+          "id": "bap-snare-soft",
+          "name": "PF_BoomBapLoFiHipHop_Snare_01_Crisp.wav",
+          "by": "YellowTree / PhaseForge",
+          "license": "CC0",
+          "url": "https://freesound.org/people/YellowTree/sounds/449870/",
+          "ms": 416,
+          "peaks": "f84211111000000000000000",
+          "category": "snare",
+          "source": "pf-14",
+          "max": 0.62
+        }
+      ]
+    },
+    {
+      "id": "bap-hat",
+      "name": "Hat 01 - Closed Tight.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 167,
+      "peaks": "fbab76533321111111000000",
+      "category": "hat",
+      "source": "legacy:bap-hat",
+      "choke": "hat",
+      "title": "Hi-hat",
+      "rr": [
+        {
+          "id": "bap-hat-rr2",
+          "name": "PF_BoomBapLoFiHipHop_Hat_02_Tight.wav",
+          "by": "Sami_Kullström / PhaseForge",
+          "license": "CC0",
+          "url": "https://freesound.org/people/Sami_Kullstr%C3%B6m/sounds/523173/",
+          "ms": 143,
+          "peaks": "efcec9878554332211100000",
+          "category": "hat",
+          "source": "pf-12"
+        }
+      ]
+    },
+    {
+      "id": "bap-open",
+      "name": "Open Hat 03 - Open Short.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 520,
+      "peaks": "fbaa88766754444333222221",
+      "category": "open-hat",
+      "source": "legacy:bap-open",
+      "choke": "hat",
+      "title": "Open hat"
+    },
+    {
+      "id": "bap-clap",
+      "name": "Clap 01 - Classic.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 499,
+      "peaks": "7fe877553333222111111100",
+      "category": "clap",
+      "source": "legacy:bap-clap",
+      "title": "Clap",
+      "rr": [
+        {
+          "id": "bap-clap-rr2",
+          "name": "PF_BoomBapLoFiHipHop_Clap_01_Crisp.wav",
+          "by": "Sound1A / PhaseForge",
+          "license": "CC0",
+          "url": "https://freesound.org/people/Sound1A/sounds/146353/",
+          "ms": 1082,
+          "peaks": "f200000000000000000f1000",
+          "category": "clap",
+          "source": "pf-11"
+        }
+      ]
+    },
+    {
+      "id": "bap-rim",
+      "name": "Rim.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 273,
+      "peaks": "f31000000000000000000000",
+      "category": "rim",
+      "source": "legacy:bap-rim",
+      "title": "Rim"
+    },
+    {
+      "id": "bap-tom",
+      "name": "Tom Low.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 650,
+      "peaks": "fedcba988765544333222211",
+      "category": "tom",
+      "source": "legacy:bap-tom",
+      "title": "Low tom"
+    },
+    {
+      "id": "bap-crash",
+      "name": "Crash.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 1900,
+      "peaks": "fcca99978766655544443332",
+      "category": "crash",
+      "source": "legacy:bap-crash",
+      "title": "Crash"
+    },
+    {
+      "id": "boom-bap-8",
+      "title": "High tom",
+      "kit": "Boom Bap",
+      "drum": 8,
+      "ms": 360,
+      "category": "tom"
+    },
+    {
+      "id": "boom-bap-9",
+      "title": "Mid tom",
+      "kit": "Boom Bap",
+      "drum": 9,
+      "ms": 420,
+      "category": "tom"
+    },
+    {
+      "id": "boom-bap-10",
+      "title": "Floor tom",
+      "kit": "Boom Bap",
+      "drum": 10,
+      "ms": 520,
+      "category": "tom"
+    },
+    {
+      "id": "boom-bap-11",
+      "name": "PF_AmapianoSessions_HandPerc_01_Bright.wav",
+      "by": "totalcult / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/totalcult/sounds/388693/",
+      "ms": 550,
+      "peaks": "2bf323775210112332135431",
+      "category": "shaker",
+      "source": "pf-1",
+      "title": "Shaker"
+    },
+    {
+      "id": "boom-bap-12",
+      "name": "PF_MinimalDarkMinimalTechno_Perc_01_Tight.wav",
+      "by": "dayvonjersen / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/dayvonjersen/sounds/156249/",
+      "ms": 211,
+      "peaks": "bfdbbdddcedcddbb85321000",
+      "category": "clave",
+      "source": "pf-49",
+      "title": "Clave"
+    },
+    {
+      "id": "boom-bap-13",
+      "title": "Bell",
+      "kit": "Boom Bap",
+      "drum": 13,
+      "ms": 500,
+      "category": "bell"
+    },
+    {
+      "id": "boom-bap-14",
+      "title": "Ride",
+      "kit": "Boom Bap",
+      "drum": 14,
+      "ms": 1200,
+      "category": "ride"
+    },
+    {
+      "id": "boom-bap-15",
+      "title": "Zap",
+      "kit": "Boom Bap",
+      "drum": 15,
+      "ms": 340,
+      "category": "fx"
+    }
+  ],
+  "Trap": [
+    {
+      "id": "trap-kick",
+      "name": "Kick 08 - Trap.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 750,
+      "peaks": "fedcbbaa9887766555443333",
+      "category": "kick",
+      "source": "legacy:trap-kick",
+      "title": "Kick"
+    },
+    {
+      "id": "trap-snare",
+      "name": "Snare 05 - Trap.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 650,
+      "peaks": "ecffeccbbaaa968677555544",
+      "category": "snare",
+      "source": "legacy:trap-snare",
+      "title": "Snare",
+      "rr": [
+        {
+          "id": "trap-snare-rr2",
+          "name": "PF_TrapFoundations_Snare_01_Tight.wav",
+          "by": "nbmusic098 / PhaseForge",
+          "license": "CC0",
+          "url": "https://freesound.org/people/nbmusic098/sounds/399747/",
+          "ms": 122,
+          "peaks": "8eefbe99a875442100000000",
+          "category": "snare",
+          "source": "pf-74"
+        }
+      ]
+    },
+    {
+      "id": "trap-hat",
+      "name": "Hat 08 - Closed Trap.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 179,
+      "peaks": "faa886533321211111000000",
+      "category": "hat",
+      "source": "legacy:trap-hat",
+      "choke": "hat",
+      "title": "Hi-hat",
+      "rr": [
+        {
+          "id": "trap-hat-rr2",
+          "name": "PF_TrapFoundations_Hat_01_Tight.wav",
+          "by": "catawake / PhaseForge",
+          "license": "CC0",
+          "url": "https://freesound.org/people/catawake/sounds/497237/",
+          "ms": 164,
+          "peaks": "cdfdcb987765432221100000",
+          "category": "hat",
+          "source": "pf-72"
+        }
+      ]
+    },
+    {
+      "id": "trap-open",
+      "name": "Open Hat 05 - Open Bright.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 680,
+      "peaks": "efddbb899866554434332222",
+      "category": "open-hat",
+      "source": "legacy:trap-open",
+      "choke": "hat",
+      "title": "Open hat"
+    },
+    {
+      "id": "trap-clap",
+      "name": "Clap 03 - Wide.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 550,
+      "peaks": "88dfba887767554333332221",
+      "category": "clap",
+      "source": "legacy:trap-clap",
+      "title": "Clap"
+    },
+    {
+      "id": "trap-bell",
+      "name": "Cowbell.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 478,
+      "peaks": "fb7554433222221111111110",
+      "category": "perc",
+      "source": "legacy:trap-bell",
+      "title": "Cowbell"
+    },
+    {
+      "id": "trap-f",
+      "name": "808 - F1.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 1700,
+      "peaks": "feeeddccbbaa988776655444",
+      "category": "bass",
+      "source": "legacy:trap-f",
+      "title": "808 F"
+    },
+    {
+      "id": "trap-c",
+      "name": "808 - C2.wav",
+      "by": "Clipabay",
+      "license": "CC0",
+      "url": "https://clipabay.com/free-drum-kit",
+      "ms": 1700,
+      "peaks": "feeeddccbbaa988776655444",
+      "category": "bass",
+      "source": "legacy:trap-c",
+      "title": "808 C"
+    },
+    {
+      "id": "trap-8",
+      "title": "High tom",
+      "kit": "Trap",
+      "drum": 8,
+      "ms": 380,
+      "category": "tom"
+    },
+    {
+      "id": "trap-9",
+      "title": "Mid tom",
+      "kit": "Trap",
+      "drum": 9,
+      "ms": 450,
+      "category": "tom"
+    },
+    {
+      "id": "trap-10",
+      "title": "Floor tom",
+      "kit": "Trap",
+      "drum": 10,
+      "ms": 560,
+      "category": "tom"
+    },
+    {
+      "id": "trap-11",
+      "name": "PF_ReggaetonLatinTrap_Perc_01_Bright.wav",
+      "by": "Sajmund / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Sajmund/sounds/132417/",
+      "ms": 480,
+      "peaks": "f11110000000000000000000",
+      "category": "shaker",
+      "source": "pf-57",
+      "title": "Shaker"
+    },
+    {
+      "id": "trap-12",
+      "title": "Clave",
+      "kit": "Trap",
+      "drum": 12,
+      "ms": 140,
+      "category": "clave"
+    },
+    {
+      "id": "trap-13",
+      "name": "PF_MemphisPhonkKit_PercLive_01_Crisp.wav",
+      "by": "virtuosity_drums / PhaseForge",
+      "license": "CC0",
+      "url": "https://github.com/sfzinstruments/virtuosity_drums",
+      "ms": 900,
+      "peaks": "f64322111111100000000000",
+      "category": "perc",
+      "source": "pf-45",
+      "title": "Perc"
+    },
+    {
+      "id": "trap-14",
+      "title": "Ride",
+      "kit": "Trap",
+      "drum": 14,
+      "ms": 1200,
+      "category": "ride"
+    },
+    {
+      "id": "trap-15",
+      "name": "PF_SubterraneanDrops_SubDrop_07_Deep.wav",
+      "by": "uzerx / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/uzerx/sounds/63138/",
+      "ms": 1100,
+      "peaks": "feeeededeedddddddddddddd",
+      "category": "fx",
+      "source": "pf-65",
+      "title": "Sub drop"
+    }
+  ],
+  "Acid House": [
+    {
+      "id": "acid-house-0",
+      "name": "PF_HouseFoundations_Kick_01_Hard.wav",
+      "by": "Hard3eat / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Hard3eat/sounds/266783/",
+      "ms": 334,
+      "peaks": "eeeffeeedddccc8751000000",
+      "category": "kick",
+      "source": "pf-37",
+      "title": "Kick"
+    },
+    {
+      "id": "acid-house-1",
+      "name": "PF_SnareClapSpecialist_Snare_01_Bright.wav",
+      "by": "hookhead / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/hookhead/sounds/13750/",
+      "ms": 367,
+      "peaks": "fef764232111110000000000",
+      "category": "snare",
+      "source": "pf-61",
+      "title": "Snare"
+    },
+    {
+      "id": "acid-house-2",
+      "name": "PF_HouseFoundations_Hat_01_Tight.wav",
+      "by": "waveplaySFX / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/waveplaySFX/sounds/250530/",
+      "ms": 118,
+      "peaks": "bcfda9977553332111000000",
+      "category": "hat",
+      "source": "pf-36",
+      "choke": "hat",
+      "title": "Hi-hat"
+    },
+    {
+      "id": "acid-house-3",
+      "name": "PF_AmapianoSessions_Hat_01_Bright.wav",
+      "by": "minorr / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/minorr/sounds/104225/",
+      "ms": 800,
+      "peaks": "fdcbb9886433322222211111",
+      "category": "open-hat",
+      "source": "pf-2",
+      "choke": "hat",
+      "title": "Open hat"
+    },
+    {
+      "id": "acid-house-4",
+      "name": "PF_HouseFoundations_Clap_01_Tight.wav",
+      "by": "deleted_user_2906614 / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/deleted_user_2906614/sounds/239906/",
+      "ms": 211,
+      "peaks": "3bfa9d763321111111000000",
+      "category": "clap",
+      "source": "pf-35",
+      "title": "Clap",
+      "rr": [
+        {
+          "id": "acid-house-4-rr2",
+          "name": "PF_ProgressiveHouseBigRoomEDM_Clap_01_Tight.wav",
+          "by": "Hard3eat / PhaseForge",
+          "license": "CC0",
+          "url": "https://freesound.org/people/Hard3eat/sounds/336657/",
+          "ms": 151,
+          "peaks": "ddeeeefdd655432110000000",
+          "category": "clap",
+          "source": "pf-51"
+        }
+      ]
+    },
+    {
+      "id": "acid-house-5",
+      "title": "Rim",
+      "kit": "Acid House",
+      "drum": 5,
+      "ms": 150,
+      "category": "rim"
+    },
+    {
+      "id": "acid-house-6",
+      "name": "PF_AmapianoSessions_Bass_01_Deep.wav",
+      "by": "Chameon / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Chameon/sounds/413423/",
+      "ms": 427,
+      "peaks": "fbceca877765443221111000",
+      "category": "bass",
+      "source": "pf-0",
+      "title": "Sub"
+    },
+    {
+      "id": "acid-house-7",
+      "title": "Crash",
+      "kit": "Acid House",
+      "drum": 7,
+      "ms": 1400,
+      "category": "crash"
+    },
+    {
+      "id": "acid-house-8",
+      "title": "High tom",
+      "kit": "Acid House",
+      "drum": 8,
+      "ms": 320,
+      "category": "tom"
+    },
+    {
+      "id": "acid-house-9",
+      "title": "Mid tom",
+      "kit": "Acid House",
+      "drum": 9,
+      "ms": 360,
+      "category": "tom"
+    },
+    {
+      "id": "acid-house-10",
+      "title": "Floor tom",
+      "kit": "Acid House",
+      "drum": 10,
+      "ms": 440,
+      "category": "tom"
+    },
+    {
+      "id": "acid-house-11",
+      "name": "PF_HouseFoundations_PercLive_01_Bright.wav",
+      "by": "Karoryfer Samples / PhaseForge",
+      "license": "CC0",
+      "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+      "ms": 420,
+      "peaks": "ff7533221111100000000000",
+      "category": "shaker",
+      "source": "pf-38",
+      "title": "Shaker"
+    },
+    {
+      "id": "acid-house-12",
+      "name": "PF_MinimalDarkMinimalTechno_Perc_01_Tight.wav",
+      "by": "dayvonjersen / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/dayvonjersen/sounds/156249/",
+      "ms": 211,
+      "peaks": "bfdbbdddcedcddbb85321000",
+      "category": "clave",
+      "source": "pf-49",
+      "title": "Clave"
+    },
+    {
+      "id": "acid-house-13",
+      "name": "PF_MelodicHouseDeepHouse_Synth_01_Crisp.wav",
+      "by": "deadrobotmusic / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/deadrobotmusic/sounds/703691/",
+      "ms": 650,
+      "peaks": "16cbfbd9babb8867667799a7",
+      "category": "bell",
+      "source": "pf-41",
+      "title": "Stab"
+    },
+    {
+      "id": "acid-house-14",
+      "title": "Ride",
+      "kit": "Acid House",
+      "drum": 14,
+      "ms": 1100,
+      "category": "ride"
+    },
+    {
+      "id": "acid-house-15",
+      "name": "PF_ProgressiveHouseBigRoomEDM_FX_01_Dark.wav",
+      "by": "Stereo Surgeon / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Stereo%20Surgeon/sounds/261334/",
+      "ms": 1200,
+      "peaks": "f54333322222221111111111",
+      "category": "fx",
+      "source": "pf-52",
+      "title": "Sweep"
+    }
+  ],
+  "Warehouse": [
+    {
+      "id": "warehouse-0",
+      "name": "PF_TechnoFoundry_Kick_10_Tight.wav",
+      "by": "Mr_LaRo / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Mr_LaRo/sounds/238817/",
+      "ms": 177,
+      "peaks": "aeffddddccccbbbbb8311000",
+      "category": "kick",
+      "source": "pf-70",
+      "title": "Kick"
+    },
+    {
+      "id": "warehouse-1",
+      "name": "PF_MemphisPhonkKit_Snare_01_Tight.wav",
+      "by": "Sorinious_Genious / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Sorinious_Genious/sounds/561529/",
+      "ms": 256,
+      "peaks": "ffeab7744432211100000000",
+      "category": "snare",
+      "source": "pf-46",
+      "title": "Snare"
+    },
+    {
+      "id": "warehouse-2",
+      "name": "PF_MinimalDarkMinimalTechno_Hat_01_Tight.wav",
+      "by": "Logicogonist / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Logicogonist/sounds/804581/",
+      "ms": 141,
+      "peaks": "a7fb86756643332211100000",
+      "category": "hat",
+      "source": "pf-47",
+      "choke": "hat",
+      "title": "Hi-hat"
+    },
+    {
+      "id": "warehouse-3",
+      "name": "PF_DrumBassNeuroDnBArsenal_LiveHat_01_Crisp.wav",
+      "by": "Karoryfer Samples / PhaseForge",
+      "license": "CC0",
+      "url": "https://github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "ms": 650,
+      "peaks": "1f6311110000000000000000",
+      "category": "open-hat",
+      "source": "pf-21",
+      "choke": "hat",
+      "title": "Open hat"
+    },
+    {
+      "id": "warehouse-4",
+      "name": "PF_ProgressiveHouseBigRoomEDM_Clap_01_Tight.wav",
+      "by": "Hard3eat / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Hard3eat/sounds/336657/",
+      "ms": 151,
+      "peaks": "ddeeeefdd655432110000000",
+      "category": "clap",
+      "source": "pf-51",
+      "title": "Clap"
+    },
+    {
+      "id": "warehouse-5",
+      "title": "Rim",
+      "kit": "Warehouse",
+      "drum": 5,
+      "ms": 150,
+      "category": "rim"
+    },
+    {
+      "id": "warehouse-6",
+      "name": "PF_DrumBassNeuroDnBArsenal_Bass_01_Deep.wav",
+      "by": "the_semen_incident / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/the_semen_incident/sounds/39303/",
+      "ms": 1500,
+      "peaks": "fba865433322111111111100",
+      "category": "bass",
+      "source": "pf-19",
+      "title": "Sub"
+    },
+    {
+      "id": "warehouse-7",
+      "title": "Crash",
+      "kit": "Warehouse",
+      "drum": 7,
+      "ms": 1500,
+      "category": "crash"
+    },
+    {
+      "id": "warehouse-8",
+      "title": "High tom",
+      "kit": "Warehouse",
+      "drum": 8,
+      "ms": 330,
+      "category": "tom"
+    },
+    {
+      "id": "warehouse-9",
+      "title": "Mid tom",
+      "kit": "Warehouse",
+      "drum": 9,
+      "ms": 380,
+      "category": "tom"
+    },
+    {
+      "id": "warehouse-10",
+      "title": "Floor tom",
+      "kit": "Warehouse",
+      "drum": 10,
+      "ms": 460,
+      "category": "tom"
+    },
+    {
+      "id": "warehouse-11",
+      "name": "PF_MinimalDarkMinimalTechno_Perc_01_Tight.wav",
+      "by": "dayvonjersen / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/dayvonjersen/sounds/156249/",
+      "ms": 211,
+      "peaks": "accbacccbcbbdeaf84311000",
+      "category": "shaker",
+      "source": "pf-49",
+      "title": "Perc"
+    },
+    {
+      "id": "warehouse-12",
+      "title": "Clave",
+      "kit": "Warehouse",
+      "drum": 12,
+      "ms": 140,
+      "category": "clave"
+    },
+    {
+      "id": "warehouse-13",
+      "name": "PF_MinimalDarkMinimalTechno_Synth_01_Dark.wav",
+      "by": "Stereo Surgeon / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Stereo%20Surgeon/sounds/262349/",
+      "ms": 800,
+      "peaks": "adddecbbaaadeff411111111",
+      "category": "bell",
+      "source": "pf-50",
+      "title": "Stab"
+    },
+    {
+      "id": "warehouse-14",
+      "title": "Ride",
+      "kit": "Warehouse",
+      "drum": 14,
+      "ms": 1200,
+      "category": "ride"
+    },
+    {
+      "id": "warehouse-15",
+      "name": "PF_SubterraneanDrops_Impact_19_Punchy.wav",
+      "by": "cabled_mess / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/cabled_mess/sounds/339694/",
+      "ms": 1000,
+      "peaks": "fc8877543453323222111111",
+      "category": "fx",
+      "source": "pf-64",
+      "title": "Impact"
+    }
+  ],
+  "Jungle": [
+    {
+      "id": "jungle-0",
+      "name": "PF_DrumBassNeuroDnBArsenal_Kick_01_Tight.wav",
+      "by": "kopreusz / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/kopreusz/sounds/512175/",
+      "ms": 262,
+      "peaks": "67ceffcc9665233122111000",
+      "category": "kick",
+      "source": "pf-20",
+      "title": "Kick"
+    },
+    {
+      "id": "jungle-1",
+      "name": "PF_DrumBassNeuroDnBArsenal_Snare_01_Bright.wav + PF_DubstepBassArsenal_Snare_01_Crisp.wav",
+      "by": "n1ghthawk + nahmandub / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/n1ghthawk/sounds/172122/",
+      "ms": 483,
+      "peaks": "feeb87663321110000000000",
+      "category": "snare",
+      "source": [
+        "pf-22",
+        "pf-26"
+      ],
+      "credits": [
+        {
+          "name": "PF_DrumBassNeuroDnBArsenal_Snare_01_Bright.wav",
+          "by": "n1ghthawk / PhaseForge",
+          "license": "CC0",
+          "url": "https://freesound.org/people/n1ghthawk/sounds/172122/",
+          "source": "pf-22"
+        },
+        {
+          "name": "PF_DubstepBassArsenal_Snare_01_Crisp.wav",
+          "by": "nahmandub / PhaseForge",
+          "license": "CC0",
+          "url": "https://freesound.org/people/nahmandub/sounds/131363/",
+          "source": "pf-26"
+        }
+      ],
+      "title": "Snare"
+    },
+    {
+      "id": "jungle-2",
+      "name": "PF_DrumBassNeuroDnBArsenal_LiveHat_01_Crisp.wav",
+      "by": "Karoryfer Samples / PhaseForge",
+      "license": "CC0",
+      "url": "https://github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "ms": 260,
+      "peaks": "1111f6533211111111010000",
+      "category": "hat",
+      "source": "pf-21",
+      "choke": "hat",
+      "title": "Hi-hat"
+    },
+    {
+      "id": "jungle-3",
+      "title": "Open hat",
+      "kit": "Jungle",
+      "drum": 3,
+      "ms": 600,
+      "category": "open-hat",
+      "choke": "hat"
+    },
+    {
+      "id": "jungle-4",
+      "name": "PF_SnareClapSpecialist_Clap_01_Crisp.wav",
+      "by": "Frederik_Sunne / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Frederik_Sunne/sounds/438968/",
+      "ms": 232,
+      "peaks": "ef4211000000000000000000",
+      "category": "clap",
+      "source": "pf-59",
+      "title": "Clap"
+    },
+    {
+      "id": "jungle-5",
+      "title": "Rim",
+      "kit": "Jungle",
+      "drum": 5,
+      "ms": 150,
+      "category": "rim"
+    },
+    {
+      "id": "jungle-6",
+      "name": "PF_DubstepBassArsenal_Bass_02_Deep.wav",
+      "by": "DozyPilchard / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/DozyPilchard/sounds/518232/",
+      "ms": 1500,
+      "peaks": "111123479abbcddeffffffff",
+      "category": "bass",
+      "source": "pf-24",
+      "title": "Sub"
+    },
+    {
+      "id": "jungle-7",
+      "title": "Crash",
+      "kit": "Jungle",
+      "drum": 7,
+      "ms": 1400,
+      "category": "crash"
+    },
+    {
+      "id": "jungle-8",
+      "title": "High tom",
+      "kit": "Jungle",
+      "drum": 8,
+      "ms": 300,
+      "category": "tom"
+    },
+    {
+      "id": "jungle-9",
+      "title": "Mid tom",
+      "kit": "Jungle",
+      "drum": 9,
+      "ms": 340,
+      "category": "tom"
+    },
+    {
+      "id": "jungle-10",
+      "title": "Floor tom",
+      "kit": "Jungle",
+      "drum": 10,
+      "ms": 420,
+      "category": "tom"
+    },
+    {
+      "id": "jungle-11",
+      "name": "PF_ReggaetonLatinTrap_HandPerc_01_Crisp.wav",
+      "by": "menegass / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/menegass/sounds/99754/",
+      "ms": 400,
+      "peaks": "fda876432211100000000000",
+      "category": "shaker",
+      "source": "pf-55",
+      "title": "Shaker"
+    },
+    {
+      "id": "jungle-12",
+      "title": "Clave",
+      "kit": "Jungle",
+      "drum": 12,
+      "ms": 130,
+      "category": "clave"
+    },
+    {
+      "id": "jungle-13",
+      "name": "PF_FutureBassWave_Synth_01_Dark.wav",
+      "by": "gmortizwavs / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/gmortizwavs/sounds/655222/",
+      "ms": 700,
+      "peaks": "ffeeddccbaa9988877766664",
+      "category": "bell",
+      "source": "pf-29",
+      "title": "Stab"
+    },
+    {
+      "id": "jungle-14",
+      "title": "Ride",
+      "kit": "Jungle",
+      "drum": 14,
+      "ms": 1300,
+      "category": "ride"
+    },
+    {
+      "id": "jungle-15",
+      "name": "PF_SubterraneanDrops_Impact_04_Hard.wav",
+      "by": "Breviceps / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Breviceps/sounds/464839/",
+      "ms": 1000,
+      "peaks": "58bdcfeb59caeda98a200000",
+      "category": "fx",
+      "source": "pf-63",
+      "title": "Zap"
+    }
+  ],
+  "Dusty Vinyl": [
+    {
+      "id": "dusty-vinyl-0",
+      "name": "PF_BoomBapLoFiHipHop_Kick_01_Hard.wav",
+      "by": "Uberproduktion / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Uberproduktion/sounds/563667/",
+      "ms": 377,
+      "peaks": "fb9b89876533115411010000",
+      "category": "kick",
+      "source": "pf-13",
+      "title": "Kick"
+    },
+    {
+      "id": "dusty-vinyl-1",
+      "name": "PF_BoomBapLoFiHipHop_Snare_01_Crisp.wav",
+      "by": "YellowTree / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/YellowTree/sounds/449870/",
+      "ms": 416,
+      "peaks": "f84211111000000000000000",
+      "category": "snare",
+      "source": "pf-14",
+      "title": "Snare",
+      "layers": [
+        {
+          "id": "dusty-vinyl-1-soft",
+          "name": "PF_SnareClapSpecialist_LiveSnare_01_Bright.wav",
+          "by": "Karoryfer Samples / PhaseForge",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/karoryfer.big-rusty-drums",
+          "ms": 900,
+          "peaks": "f32111000000000000000000",
+          "category": "snare",
+          "source": "pf-60",
+          "max": 0.62
+        }
+      ]
+    },
+    {
+      "id": "dusty-vinyl-2",
+      "name": "PF_BoomBapLoFiHipHop_Hat_02_Tight.wav",
+      "by": "Sami_Kullström / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Sami_Kullstr%C3%B6m/sounds/523173/",
+      "ms": 143,
+      "peaks": "efcec9878554332211100000",
+      "category": "hat",
+      "source": "pf-12",
+      "choke": "hat",
+      "title": "Hi-hat",
+      "rr": [
+        {
+          "id": "dusty-vinyl-2-rr2",
+          "name": "lofi_hh_closed_vl3_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_closed_vl3_rr2.flac",
+          "ms": 661,
+          "peaks": "f75221100000000000000000",
+          "category": "hat",
+          "source": "vd:lofi/hh/lofi_hh_closed_vl3_rr2.flac"
+        }
+      ]
+    },
+    {
+      "id": "dusty-vinyl-3",
+      "name": "lofi_hh_open_vl3_rr1.flac",
+      "by": "Versilian Studios",
+      "license": "CC0",
+      "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_open_vl3_rr1.flac",
+      "ms": 1950,
+      "peaks": "fa9987554533332232221111",
+      "category": "open-hat",
+      "source": "vd:lofi/hh/lofi_hh_open_vl3_rr1.flac",
+      "choke": "hat",
+      "title": "Open hat",
+      "rr": [
+        {
+          "id": "dusty-vinyl-3-rr2",
+          "name": "lofi_hh_open_vl3_rr2.flac",
+          "by": "Versilian Studios",
+          "license": "CC0",
+          "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/hh/lofi_hh_open_vl3_rr2.flac",
+          "ms": 1950,
+          "peaks": "fdaa8a786555443333222222",
+          "category": "open-hat",
+          "source": "vd:lofi/hh/lofi_hh_open_vl3_rr2.flac"
+        }
+      ]
+    },
+    {
+      "id": "dusty-vinyl-4",
+      "name": "PF_BoomBapLoFiHipHop_Clap_01_Crisp.wav",
+      "by": "Sound1A / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Sound1A/sounds/146353/",
+      "ms": 1082,
+      "peaks": "f200000000000000000f1000",
+      "category": "clap",
+      "source": "pf-11",
+      "title": "Clap"
+    },
+    {
+      "id": "dusty-vinyl-5",
+      "name": "PF_MinimalDarkMinimalTechno_Perc_01_Tight.wav",
+      "by": "dayvonjersen / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/dayvonjersen/sounds/156249/",
+      "ms": 211,
+      "peaks": "accbacccbcbbdeaf84311000",
+      "category": "rim",
+      "source": "pf-49",
+      "title": "Rim"
+    },
+    {
+      "id": "dusty-vinyl-6",
+      "name": "PF_MemphisPhonkKit_Bass_01_Deep.wav",
+      "by": "Rippleys_Circus / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Rippleys_Circus/sounds/542812/",
+      "ms": 1300,
+      "peaks": "ffeddccbbaa9988777665544",
+      "category": "bass",
+      "source": "pf-43",
+      "title": "Sub"
+    },
+    {
+      "id": "dusty-vinyl-7",
+      "name": "lofi_crash_crash_vl2_rr1.flac",
+      "by": "Versilian Studios",
+      "license": "CC0",
+      "url": "https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/lofi/crash/lofi_crash_crash_vl2_rr1.flac",
+      "ms": 1950,
+      "peaks": "8defeedcb998867555444333",
+      "category": "crash",
+      "source": "vd:lofi/crash/lofi_crash_crash_vl2_rr1.flac",
+      "title": "Crash"
+    },
+    {
+      "id": "dusty-vinyl-8",
+      "title": "High tom",
+      "kit": "Dusty Vinyl",
+      "drum": 8,
+      "ms": 340,
+      "category": "tom"
+    },
+    {
+      "id": "dusty-vinyl-9",
+      "title": "Mid tom",
+      "kit": "Dusty Vinyl",
+      "drum": 9,
+      "ms": 400,
+      "category": "tom"
+    },
+    {
+      "id": "dusty-vinyl-10",
+      "title": "Floor tom",
+      "kit": "Dusty Vinyl",
+      "drum": 10,
+      "ms": 480,
+      "category": "tom"
+    },
+    {
+      "id": "dusty-vinyl-11",
+      "name": "PF_ReggaetonLatinTrap_HandPerc_01_Crisp.wav",
+      "by": "menegass / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/menegass/sounds/99754/",
+      "ms": 450,
+      "peaks": "fda865422111000000000000",
+      "category": "shaker",
+      "source": "pf-55",
+      "title": "Shaker"
+    },
+    {
+      "id": "dusty-vinyl-12",
+      "name": "PF_ReggaetonLatinTrap_Perc_01_Bright.wav",
+      "by": "Sajmund / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Sajmund/sounds/132417/",
+      "ms": 400,
+      "peaks": "f21110000000000000000000",
+      "category": "clave",
+      "source": "pf-57",
+      "title": "Clave"
+    },
+    {
+      "id": "dusty-vinyl-13",
+      "title": "Bell",
+      "kit": "Dusty Vinyl",
+      "drum": 13,
+      "ms": 500,
+      "category": "bell"
+    },
+    {
+      "id": "dusty-vinyl-14",
+      "title": "Ride",
+      "kit": "Dusty Vinyl",
+      "drum": 14,
+      "ms": 1200,
+      "category": "ride"
+    },
+    {
+      "id": "dusty-vinyl-15",
+      "name": "PF_AmbientTexturesCinematicFX_Texture_40_Dark.wav",
+      "by": "eurekaliza94 / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/eurekaliza94/sounds/362297/",
+      "ms": 1400,
+      "peaks": "01122234465898aacecdfdce",
+      "category": "fx",
+      "source": "pf-6",
+      "title": "Texture"
+    }
+  ],
+  "Miami Bass": [
+    {
+      "id": "miami-bass-0",
+      "name": "PF_MemphisPhonkKit_Kick_01_Deep.wav",
+      "by": "CAT-FOX_ALEX / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/860394/",
+      "ms": 901,
+      "peaks": "dfeddc954435453222111100",
+      "category": "kick",
+      "source": "pf-44",
+      "title": "Kick"
+    },
+    {
+      "id": "miami-bass-1",
+      "name": "PF_FutureBassWave_Snare_01_Bright.wav",
+      "by": "mikobuntu / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/mikobuntu/sounds/475170/",
+      "ms": 419,
+      "peaks": "fe6443332222111111110000",
+      "category": "snare",
+      "source": "pf-28",
+      "title": "Snare"
+    },
+    {
+      "id": "miami-bass-2",
+      "name": "PF_UKDrillKit_Hat_01_Tight.wav",
+      "by": "Rippleys_Circus / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Rippleys_Circus/sounds/542796/",
+      "ms": 101,
+      "peaks": "bfc766322211111100000000",
+      "category": "hat",
+      "source": "pf-76",
+      "choke": "hat",
+      "title": "Hi-hat"
+    },
+    {
+      "id": "miami-bass-3",
+      "title": "Open hat",
+      "kit": "Miami Bass",
+      "drum": 3,
+      "ms": 520,
+      "category": "open-hat",
+      "choke": "hat"
+    },
+    {
+      "id": "miami-bass-4",
+      "name": "PF_MelodicHouseDeepHouse_LiveClap_01_Bright.wav",
+      "by": "Karoryfer Samples / PhaseForge",
+      "license": "CC0",
+      "url": "https://github.com/sfzinstruments/karoryfer.frankensnare",
+      "ms": 800,
+      "peaks": "f22111000000000000000000",
+      "category": "clap",
+      "source": "pf-40",
+      "title": "Clap"
+    },
+    {
+      "id": "miami-bass-5",
+      "title": "Rim",
+      "kit": "Miami Bass",
+      "drum": 5,
+      "ms": 140,
+      "category": "rim"
+    },
+    {
+      "id": "miami-bass-6",
+      "name": "PF_TrapFoundations_Bass_01_Deep.wav",
+      "by": "reathance / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/reathance/sounds/503774/",
+      "ms": 1600,
+      "peaks": "fcbbaaa99988887777766666",
+      "category": "bass",
+      "source": "pf-71",
+      "title": "Sub"
+    },
+    {
+      "id": "miami-bass-7",
+      "title": "Crash",
+      "kit": "Miami Bass",
+      "drum": 7,
+      "ms": 1300,
+      "category": "crash"
+    },
+    {
+      "id": "miami-bass-8",
+      "title": "High tom",
+      "kit": "Miami Bass",
+      "drum": 8,
+      "ms": 330,
+      "category": "tom"
+    },
+    {
+      "id": "miami-bass-9",
+      "title": "Mid tom",
+      "kit": "Miami Bass",
+      "drum": 9,
+      "ms": 380,
+      "category": "tom"
+    },
+    {
+      "id": "miami-bass-10",
+      "title": "Floor tom",
+      "kit": "Miami Bass",
+      "drum": 10,
+      "ms": 460,
+      "category": "tom"
+    },
+    {
+      "id": "miami-bass-11",
+      "name": "PF_HouseFoundations_PercLive_01_Bright.wav",
+      "by": "Karoryfer Samples / PhaseForge",
+      "license": "CC0",
+      "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+      "ms": 350,
+      "peaks": "ff8543322111111000000000",
+      "category": "shaker",
+      "source": "pf-38",
+      "title": "Shaker"
+    },
+    {
+      "id": "miami-bass-12",
+      "name": "PF_MinimalDarkMinimalTechno_Perc_01_Tight.wav",
+      "by": "dayvonjersen / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/dayvonjersen/sounds/156249/",
+      "ms": 211,
+      "peaks": "bfdbbdddcedcddbb85321000",
+      "category": "clave",
+      "source": "pf-49",
+      "title": "Clave"
+    },
+    {
+      "id": "miami-bass-13",
+      "name": "PF_MelodicHouseDeepHouse_Synth_01_Crisp.wav",
+      "by": "deadrobotmusic / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/deadrobotmusic/sounds/703691/",
+      "ms": 650,
+      "peaks": "16cbfbd9babb8867667799a7",
+      "category": "bell",
+      "source": "pf-41",
+      "title": "Stab"
+    },
+    {
+      "id": "miami-bass-14",
+      "title": "Ride",
+      "kit": "Miami Bass",
+      "drum": 14,
+      "ms": 1100,
+      "category": "ride"
+    },
+    {
+      "id": "miami-bass-15",
+      "name": "PF_FutureBassWave_Synth_02_Crisp.wav",
+      "by": "JoshuaPomeroy / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/JoshuaPomeroy/sounds/662961/",
+      "ms": 900,
+      "peaks": "fdfba98d9d9b66889a654444",
+      "category": "fx",
+      "source": "pf-30",
+      "title": "Zap"
+    }
+  ],
+  "UK Garage": [
+    {
+      "id": "uk-garage-0",
+      "name": "PF_MelodicHouseDeepHouse_Kick_01_Tight.wav",
+      "by": "ErrorCell / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/ErrorCell/sounds/36535/",
+      "ms": 248,
+      "peaks": "feecb9866544444333321000",
+      "category": "kick",
+      "source": "pf-39",
+      "title": "Kick"
+    },
+    {
+      "id": "uk-garage-1",
+      "name": "PF_UKDrillKit_Snare_01_Tight.wav",
+      "by": "Teyloh / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Teyloh/sounds/731558/",
+      "ms": 178,
+      "peaks": "cdfdb9863321111000000000",
+      "category": "snare",
+      "source": "pf-78",
+      "title": "Snare",
+      "layers": [
+        {
+          "id": "uk-garage-1-soft",
+          "name": "PF_ReggaetonLatinTrap_Snare_01_Crisp.wav",
+          "by": "Sorinious_Genious / PhaseForge",
+          "license": "CC0",
+          "url": "https://freesound.org/people/Sorinious_Genious/sounds/561518/",
+          "ms": 275,
+          "peaks": "af9545323222111100000000",
+          "category": "snare",
+          "source": "pf-58",
+          "max": 0.62
+        }
+      ]
+    },
+    {
+      "id": "uk-garage-2",
+      "name": "PF_TrapFoundations_Hat_01_Tight.wav",
+      "by": "catawake / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/catawake/sounds/497237/",
+      "ms": 164,
+      "peaks": "cdfdcb987765432221100000",
+      "category": "hat",
+      "source": "pf-72",
+      "choke": "hat",
+      "title": "Hi-hat"
+    },
+    {
+      "id": "uk-garage-3",
+      "name": "PF_AmapianoSessions_Hat_01_Bright.wav",
+      "by": "minorr / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/minorr/sounds/104225/",
+      "ms": 650,
+      "peaks": "fcba89767663323222121111",
+      "category": "open-hat",
+      "source": "pf-2",
+      "choke": "hat",
+      "title": "Open hat"
+    },
+    {
+      "id": "uk-garage-4",
+      "name": "PF_SnareClapSpecialist_Clap_01_Crisp.wav",
+      "by": "Frederik_Sunne / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Frederik_Sunne/sounds/438968/",
+      "ms": 232,
+      "peaks": "ef4211000000000000000000",
+      "category": "clap",
+      "source": "pf-59",
+      "title": "Clap"
+    },
+    {
+      "id": "uk-garage-5",
+      "name": "PF_ReggaetonLatinTrap_Perc_01_Bright.wav",
+      "by": "Sajmund / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Sajmund/sounds/132417/",
+      "ms": 350,
+      "peaks": "f21111000000000000000000",
+      "category": "rim",
+      "source": "pf-57",
+      "title": "Rim"
+    },
+    {
+      "id": "uk-garage-6",
+      "name": "PF_UKDrillKit_Bass_01_Deep.wav",
+      "by": "reathance / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/reathance/sounds/503467/",
+      "ms": 1500,
+      "peaks": "fdcccccccccccbbbbbbbbbbb",
+      "category": "bass",
+      "source": "pf-75",
+      "title": "Sub"
+    },
+    {
+      "id": "uk-garage-7",
+      "title": "Crash",
+      "kit": "UK Garage",
+      "drum": 7,
+      "ms": 1400,
+      "category": "crash"
+    },
+    {
+      "id": "uk-garage-8",
+      "title": "High tom",
+      "kit": "UK Garage",
+      "drum": 8,
+      "ms": 300,
+      "category": "tom"
+    },
+    {
+      "id": "uk-garage-9",
+      "title": "Mid tom",
+      "kit": "UK Garage",
+      "drum": 9,
+      "ms": 340,
+      "category": "tom"
+    },
+    {
+      "id": "uk-garage-10",
+      "title": "Floor tom",
+      "kit": "UK Garage",
+      "drum": 10,
+      "ms": 420,
+      "category": "tom"
+    },
+    {
+      "id": "uk-garage-11",
+      "name": "PF_ReggaetonLatinTrap_HandPerc_01_Crisp.wav",
+      "by": "menegass / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/menegass/sounds/99754/",
+      "ms": 400,
+      "peaks": "fda876432211100000000000",
+      "category": "shaker",
+      "source": "pf-55",
+      "title": "Shaker"
+    },
+    {
+      "id": "uk-garage-12",
+      "name": "PF_MinimalDarkMinimalTechno_Perc_01_Tight.wav",
+      "by": "dayvonjersen / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/dayvonjersen/sounds/156249/",
+      "ms": 211,
+      "peaks": "bfdbbdddcedcddbb85321000",
+      "category": "clave",
+      "source": "pf-49",
+      "title": "Clave"
+    },
+    {
+      "id": "uk-garage-13",
+      "title": "Bell",
+      "kit": "UK Garage",
+      "drum": 13,
+      "ms": 500,
+      "category": "bell"
+    },
+    {
+      "id": "uk-garage-14",
+      "title": "Ride",
+      "kit": "UK Garage",
+      "drum": 14,
+      "ms": 1100,
+      "category": "ride"
+    },
+    {
+      "id": "uk-garage-15",
+      "name": "PF_AscensionRisers_Riser_07_Bright.wav",
+      "by": "slag777 / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/slag777/sounds/208533/",
+      "ms": 1500,
+      "peaks": "3486566a9bbba9fbccbcdbbd",
+      "category": "fx",
+      "source": "pf-8",
+      "title": "Riser"
+    }
+  ],
+  "Dub Space": [
+    {
+      "id": "dub-space-0",
+      "name": "PF_ProgressiveHouseBigRoomEDM_Kick_01_Deep.wav",
+      "by": "xKPL_Klawz / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/xKPL_Klawz/sounds/265320/",
+      "ms": 502,
+      "peaks": "eddeffffffeeda9743211100",
+      "category": "kick",
+      "source": "pf-53",
+      "title": "Kick"
+    },
+    {
+      "id": "dub-space-1",
+      "name": "PF_SnareClapSpecialist_LiveSnare_01_Bright.wav",
+      "by": "Karoryfer Samples / PhaseForge",
+      "license": "CC0",
+      "url": "https://github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "ms": 983,
+      "peaks": "f32110000000000000000000",
+      "category": "snare",
+      "source": "pf-60",
+      "title": "Snare"
+    },
+    {
+      "id": "dub-space-2",
+      "title": "Hi-hat",
+      "kit": "Dub Space",
+      "drum": 2,
+      "ms": 120,
+      "category": "hat",
+      "choke": "hat"
+    },
+    {
+      "id": "dub-space-3",
+      "title": "Open hat",
+      "kit": "Dub Space",
+      "drum": 3,
+      "ms": 700,
+      "category": "open-hat",
+      "choke": "hat"
+    },
+    {
+      "id": "dub-space-4",
+      "name": "PF_HouseFoundations_Clap_01_Tight.wav",
+      "by": "deleted_user_2906614 / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/deleted_user_2906614/sounds/239906/",
+      "ms": 211,
+      "peaks": "3bfa9d763321111111000000",
+      "category": "clap",
+      "source": "pf-35",
+      "title": "Clap"
+    },
+    {
+      "id": "dub-space-5",
+      "title": "Rim",
+      "kit": "Dub Space",
+      "drum": 5,
+      "ms": 220,
+      "category": "rim"
+    },
+    {
+      "id": "dub-space-6",
+      "name": "PF_DubstepBassArsenal_Bass_01_Deep.wav",
+      "by": "JarredGibb / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/JarredGibb/sounds/263892/",
+      "ms": 1650,
+      "peaks": "feddcba99877655444333222",
+      "category": "bass",
+      "source": "pf-23",
+      "title": "Sub"
+    },
+    {
+      "id": "dub-space-7",
+      "title": "Crash",
+      "kit": "Dub Space",
+      "drum": 7,
+      "ms": 1500,
+      "category": "crash"
+    },
+    {
+      "id": "dub-space-8",
+      "title": "High tom",
+      "kit": "Dub Space",
+      "drum": 8,
+      "ms": 420,
+      "category": "tom"
+    },
+    {
+      "id": "dub-space-9",
+      "title": "Mid tom",
+      "kit": "Dub Space",
+      "drum": 9,
+      "ms": 500,
+      "category": "tom"
+    },
+    {
+      "id": "dub-space-10",
+      "title": "Floor tom",
+      "kit": "Dub Space",
+      "drum": 10,
+      "ms": 600,
+      "category": "tom"
+    },
+    {
+      "id": "dub-space-11",
+      "name": "PF_HouseFoundations_PercLive_01_Bright.wav",
+      "by": "Karoryfer Samples / PhaseForge",
+      "license": "CC0",
+      "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums",
+      "ms": 400,
+      "peaks": "ff7533221111100000000000",
+      "category": "shaker",
+      "source": "pf-38",
+      "title": "Shaker"
+    },
+    {
+      "id": "dub-space-12",
+      "name": "PF_MinimalDarkMinimalTechno_Perc_01_Tight.wav",
+      "by": "dayvonjersen / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/dayvonjersen/sounds/156249/",
+      "ms": 211,
+      "peaks": "bfdbbdddcedcddbb85321000",
+      "category": "clave",
+      "source": "pf-49",
+      "title": "Clave"
+    },
+    {
+      "id": "dub-space-13",
+      "name": "PF_ProgressiveHouseBigRoomEDM_Synth_01_Dark_F4.wav",
+      "by": "CAT-FOX_ALEX / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/845410/",
+      "ms": 800,
+      "peaks": "f532110000002f4322142221",
+      "category": "bell",
+      "source": "pf-54",
+      "title": "Chord"
+    },
+    {
+      "id": "dub-space-14",
+      "title": "Ride",
+      "kit": "Dub Space",
+      "drum": 14,
+      "ms": 1400,
+      "category": "ride"
+    },
+    {
+      "id": "dub-space-15",
+      "name": "PF_AscensionRisers_Riser_36_Dark.wav",
+      "by": "Guy_Personface / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Guy_Personface/sounds/832474/",
+      "ms": 1900,
+      "peaks": "122223443466786999cbfdbb",
+      "category": "fx",
+      "source": "pf-10",
+      "title": "Riser"
+    }
+  ],
+  "Neon Disco": [
+    {
+      "id": "neon-disco-0",
+      "name": "PF_TechnoFoundry_Kick_01_Deep.wav",
+      "by": "waveplaySFX / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/waveplaySFX/sounds/183891/",
+      "ms": 668,
+      "peaks": "f7a6bb989975645243110000",
+      "category": "kick",
+      "source": "pf-67",
+      "title": "Kick"
+    },
+    {
+      "id": "neon-disco-1",
+      "name": "PF_SnareClapSpecialist_StudioSnare_01_Bright.wav",
+      "by": "Karoryfer Samples / PhaseForge",
+      "license": "CC0",
+      "url": "https://github.com/sfzinstruments/karoryfer.frankensnare",
+      "ms": 638,
+      "peaks": "fb4432211000000000000000",
+      "category": "snare",
+      "source": "pf-62",
+      "title": "Snare"
+    },
+    {
+      "id": "neon-disco-2",
+      "title": "Hi-hat",
+      "kit": "Neon Disco",
+      "drum": 2,
+      "ms": 120,
+      "category": "hat",
+      "choke": "hat"
+    },
+    {
+      "id": "neon-disco-3",
+      "name": "PF_AmapianoSessions_Hat_01_Bright.wav",
+      "by": "minorr / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/minorr/sounds/104225/",
+      "ms": 650,
+      "peaks": "fcba89767663323222121111",
+      "category": "open-hat",
+      "source": "pf-2",
+      "choke": "hat",
+      "title": "Open hat"
+    },
+    {
+      "id": "neon-disco-4",
+      "name": "PF_ProgressiveHouseBigRoomEDM_Clap_01_Tight.wav",
+      "by": "Hard3eat / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Hard3eat/sounds/336657/",
+      "ms": 151,
+      "peaks": "ddeeeefdd655432110000000",
+      "category": "clap",
+      "source": "pf-51",
+      "title": "Clap"
+    },
+    {
+      "id": "neon-disco-5",
+      "title": "Rim",
+      "kit": "Neon Disco",
+      "drum": 5,
+      "ms": 150,
+      "category": "rim"
+    },
+    {
+      "id": "neon-disco-6",
+      "title": "Sub",
+      "kit": "Neon Disco",
+      "drum": 6,
+      "ms": 900,
+      "category": "bass"
+    },
+    {
+      "id": "neon-disco-7",
+      "title": "Crash",
+      "kit": "Neon Disco",
+      "drum": 7,
+      "ms": 1500,
+      "category": "crash"
+    },
+    {
+      "id": "neon-disco-8",
+      "title": "High tom",
+      "kit": "Neon Disco",
+      "drum": 8,
+      "ms": 300,
+      "category": "tom"
+    },
+    {
+      "id": "neon-disco-9",
+      "title": "Mid tom",
+      "kit": "Neon Disco",
+      "drum": 9,
+      "ms": 340,
+      "category": "tom"
+    },
+    {
+      "id": "neon-disco-10",
+      "title": "Floor tom",
+      "kit": "Neon Disco",
+      "drum": 10,
+      "ms": 420,
+      "category": "tom"
+    },
+    {
+      "id": "neon-disco-11",
+      "name": "PF_ReggaetonLatinTrap_Perc_01_Bright.wav",
+      "by": "Sajmund / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Sajmund/sounds/132417/",
+      "ms": 420,
+      "peaks": "f21110000000000000000000",
+      "category": "shaker",
+      "source": "pf-57",
+      "title": "Shaker"
+    },
+    {
+      "id": "neon-disco-12",
+      "title": "Clave",
+      "kit": "Neon Disco",
+      "drum": 12,
+      "ms": 130,
+      "category": "clave"
+    },
+    {
+      "id": "neon-disco-13",
+      "name": "PF_MelodicHouseDeepHouse_Synth_02_Dark.wav",
+      "by": "voxlab / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/voxlab/sounds/592266/",
+      "ms": 800,
+      "peaks": "6775687897a8976a9bddcfc9",
+      "category": "bell",
+      "source": "pf-42",
+      "title": "Stab"
+    },
+    {
+      "id": "neon-disco-14",
+      "title": "Ride",
+      "kit": "Neon Disco",
+      "drum": 14,
+      "ms": 1200,
+      "category": "ride"
+    },
+    {
+      "id": "neon-disco-15",
+      "title": "Zap",
+      "kit": "Neon Disco",
+      "drum": 15,
+      "ms": 340,
+      "category": "fx"
+    }
+  ],
+  "Hardcore": [
+    {
+      "id": "hardcore-0",
+      "name": "PF_HardstyleDominion_Kick_01_Tight.wav",
+      "by": "Saltbearer / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Saltbearer/sounds/533580/",
+      "ms": 165,
+      "peaks": "57efadbdcaba678853110000",
+      "category": "kick",
+      "source": "pf-31",
+      "title": "Kick",
+      "rr": [
+        {
+          "id": "hardcore-0-rr2",
+          "name": "PF_HardstyleDominion_Kick_02_Tight.wav",
+          "by": "Sorinious_Genious / PhaseForge",
+          "license": "CC0",
+          "url": "https://freesound.org/people/Sorinious_Genious/sounds/561149/",
+          "ms": 199,
+          "peaks": "effeffefdb53211000000000",
+          "category": "kick",
+          "source": "pf-32"
+        }
+      ]
+    },
+    {
+      "id": "hardcore-1",
+      "name": "PF_HardstyleDominion_Snare_01_Crisp.wav",
+      "by": "vanishedHSO / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/vanishedHSO/sounds/324080/",
+      "ms": 926,
+      "peaks": "eefdfa976432111000000000",
+      "category": "snare",
+      "source": "pf-33",
+      "title": "Snare"
+    },
+    {
+      "id": "hardcore-2",
+      "title": "Hi-hat",
+      "kit": "Hardcore",
+      "drum": 2,
+      "ms": 100,
+      "category": "hat",
+      "choke": "hat"
+    },
+    {
+      "id": "hardcore-3",
+      "title": "Open hat",
+      "kit": "Hardcore",
+      "drum": 3,
+      "ms": 450,
+      "category": "open-hat",
+      "choke": "hat"
+    },
+    {
+      "id": "hardcore-4",
+      "name": "PF_ProgressiveHouseBigRoomEDM_Clap_01_Tight.wav",
+      "by": "Hard3eat / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Hard3eat/sounds/336657/",
+      "ms": 151,
+      "peaks": "ddeeeefdd655432110000000",
+      "category": "clap",
+      "source": "pf-51",
+      "title": "Clap"
+    },
+    {
+      "id": "hardcore-5",
+      "title": "Rim",
+      "kit": "Hardcore",
+      "drum": 5,
+      "ms": 130,
+      "category": "rim"
+    },
+    {
+      "id": "hardcore-6",
+      "title": "Sub",
+      "kit": "Hardcore",
+      "drum": 6,
+      "ms": 700,
+      "category": "bass"
+    },
+    {
+      "id": "hardcore-7",
+      "title": "Crash",
+      "kit": "Hardcore",
+      "drum": 7,
+      "ms": 1300,
+      "category": "crash"
+    },
+    {
+      "id": "hardcore-8",
+      "title": "High tom",
+      "kit": "Hardcore",
+      "drum": 8,
+      "ms": 260,
+      "category": "tom"
+    },
+    {
+      "id": "hardcore-9",
+      "title": "Mid tom",
+      "kit": "Hardcore",
+      "drum": 9,
+      "ms": 300,
+      "category": "tom"
+    },
+    {
+      "id": "hardcore-10",
+      "title": "Floor tom",
+      "kit": "Hardcore",
+      "drum": 10,
+      "ms": 380,
+      "category": "tom"
+    },
+    {
+      "id": "hardcore-11",
+      "name": "PF_MinimalDarkMinimalTechno_Perc_01_Tight.wav",
+      "by": "dayvonjersen / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/dayvonjersen/sounds/156249/",
+      "ms": 211,
+      "peaks": "accbacccbcbbdeaf84311000",
+      "category": "shaker",
+      "source": "pf-49",
+      "title": "Perc"
+    },
+    {
+      "id": "hardcore-12",
+      "title": "Clave",
+      "kit": "Hardcore",
+      "drum": 12,
+      "ms": 120,
+      "category": "clave"
+    },
+    {
+      "id": "hardcore-13",
+      "name": "PF_HardstyleDominion_Synth_01_Crisp.wav",
+      "by": "Chameon / PhaseForge",
+      "license": "CC0",
+      "url": "https://freesound.org/people/Chameon/sounds/399542/",
+      "ms": 800,
+      "peaks": "bcd9e9bfaabaceeecba8aabc",
+      "category": "bell",
+      "source": "pf-34",
+      "title": "Stab"
+    },
+    {
+      "id": "hardcore-14",
+      "title": "Ride",
+      "kit": "Hardcore",
+      "drum": 14,
+      "ms": 1100,
+      "category": "ride"
+    },
+    {
+      "id": "hardcore-15",
+      "title": "Zap",
+      "kit": "Hardcore",
+      "drum": 15,
+      "ms": 300,
+      "category": "fx"
     }
   ]
 }

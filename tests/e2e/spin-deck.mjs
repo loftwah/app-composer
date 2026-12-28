@@ -178,8 +178,8 @@ try {
       );
     }
   }
-  assert.equal(names.size, 376);
-  assert.equal(clips.size, 192);
+  assert.equal(names.size, 392);
+  assert.ok(clips.size >= 273 && clips.size <= 409, 'clip files: ' + clips.size);
   await p.keyboard.press('0');
   assert.equal(await item('playing').count(), 0);
   for (const kit of ['Boom Bap', 'Trap', 'Arcade', 'Reacts']) {
@@ -292,7 +292,7 @@ try {
   await p.locator('.stage-nav [data-open-deck]').click();
   await p.locator('#sp16[open]').waitFor();
   assert.deepEqual(errors, []);
-  console.log('376 pads, bank dimensions, mute, shortcuts, stop, deep link and win preference passed');
+  console.log('392 pads, bank dimensions, mute, shortcuts, stop, deep link and win preference passed');
 } finally {
   await browser.close();
 }

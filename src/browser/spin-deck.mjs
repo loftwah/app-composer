@@ -4,6 +4,7 @@ import { mountRecorder } from './spin-recorder.mjs';
 import { grooves, renderBeat } from './spin-beats.mjs';
 import { playPad } from './spin-audio.mjs';
 import { banks, padKeys, sounds, soundLink } from '../lib/spin-sounds.mjs';
+import { allVoices, chooseVariant, velocityGain } from '../lib/spin-voice.mjs';
 const find = (id) => sounds.find((s) => s.id === id);
 function read(key) {
   try {
@@ -130,7 +131,9 @@ export function mountDeck(root, connect, audioRunning) {
   let master,
     epoch = 0;
   const voices = new Map(),
-    buffers = new Map();
+    buffers = new Map(),
+    strikeCounts = new Map(),
+    driveCurves = new Map();
   let decoder,
     visible = false;
   quickVolume.value = volume.value = read('volume') ?? '75';
@@ -142,40 +145,59 @@ export function mountDeck(root, connect, audioRunning) {
     () => canPlay(deck.open ? status : get('pad-status')),
     (index) => flash(backingPad(index)),
   );
-  // Two full kits are enough for a quick switch back. Playing voices hold
-  // their own buffers, so eviction never cuts a sound short.
+  const BUFFER_LIMIT = 96;
+  function touch(id, value) {
+    buffers.delete(id);
+    buffers.set(id, value);
+    return value;
+  }
+  function loadSample(id) {
+    if (buffers.has(id)) return touch(id, buffers.get(id));
+    if (buffers.size >= BUFFER_LIMIT) buffers.delete(buffers.keys().next().value);
+    const pending = fetch('/spin-brand/sounds/' + id + '.mp3')
+      .then((response) => {
+        if (!response.ok) throw new Error('Audio unavailable');
+        return response.arrayBuffer();
+      })
+      .then((data) => {
+        decoder ??= new OfflineAudioContext(1, 1, 44100);
+        return decoder.decodeAudioData(data);
+      })
+      .catch((error) => {
+        if (buffers.get(id) === pending) buffers.delete(id);
+        throw error;
+      });
+    buffers.set(id, pending);
+    return pending;
+  }
   function load(sound) {
-    if (buffers.has(sound.id)) {
-      const cached = buffers.get(sound.id);
-      buffers.delete(sound.id);
-      buffers.set(sound.id, cached);
-      return cached;
-    }
-    if (buffers.size >= 32) buffers.delete(buffers.keys().next().value);
+    if (buffers.has(sound.id)) return touch(sound.id, buffers.get(sound.id));
+    if (buffers.size >= BUFFER_LIMIT) buffers.delete(buffers.keys().next().value);
     if (sound.kit) {
       decoder ??= new OfflineAudioContext(1, 1, 44100);
       buffers.set(sound.id, Promise.resolve(synthDrum(decoder, sound)));
-    } else {
-      const pending = fetch('/spin-brand/sounds/' + sound.id + '.mp3')
-        .then((response) => {
-          if (!response.ok) throw new Error('Audio unavailable');
-          return response.arrayBuffer();
-        })
-        .then((data) => {
-          // Decode before the gesture without starting a live audio device.
-          decoder ??= new OfflineAudioContext(1, 1, 44100);
-          return decoder.decodeAudioData(data);
-        })
-        .catch((error) => {
-          if (buffers.get(sound.id) === pending) buffers.delete(sound.id);
-          throw error;
-        });
-      buffers.set(sound.id, pending);
-    }
+    } else loadSample(sound.id);
     return buffers.get(sound.id);
   }
+  function loadVariant(pad, variant) {
+    if (!variant || variant.id === pad.id || 'kit' in pad || 'index' in pad) return load(pad);
+    return loadSample(variant.id);
+  }
   function warm(group) {
-    for (const pad of group) if (pad.peaks || pad.kit) void load(pad).catch(() => {});
+    const extras = [];
+    for (const pad of group) {
+      if (!(pad.peaks || pad.kit)) continue;
+      void load(pad).catch(() => {});
+      for (const variant of allVoices(pad)) {
+        if (variant === pad || variant.id === pad.id) continue;
+        extras.push(() => loadVariant(pad, variant).catch(() => {}));
+      }
+    }
+    if (extras.length) {
+      setTimeout(() => {
+        for (const run of extras) void run();
+      }, 90);
+    }
   }
   function showPlayback() {
     for (const button of modes)
@@ -211,14 +233,16 @@ export function mountDeck(root, connect, audioRunning) {
     const list = document.createDocumentFragment();
     for (const pad of sounds) {
       if (!pad.url) continue;
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = pad.url;
-      link.target = '_blank';
-      link.rel = 'noreferrer';
-      link.textContent = pad.title + ' · ' + pad.name;
-      item.append(link, ' by ' + pad.by + ' (' + pad.license + ')');
-      list.append(item);
+      for (const credit of pad.credits?.length ? pad.credits : [pad]) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = credit.url;
+        link.target = '_blank';
+        link.rel = 'noreferrer';
+        link.textContent = pad.title + ' · ' + credit.name;
+        item.append(link, ' by ' + credit.by + ' (' + credit.license + ')');
+        list.append(item);
+      }
     }
     credits.append(list);
   });
@@ -305,9 +329,20 @@ export function mountDeck(root, connect, audioRunning) {
     const { out, source } = voice;
     const now = Math.max(when ?? 0, out.context.currentTime);
     out.gain.setValueAtTime(out.gain.value, now);
-    out.gain.linearRampToValueAtTime(0, now + 0.004);
-    source?.stop(now + 0.004);
-    setTimeout(() => out.disconnect(), 30 + (now - out.context.currentTime) * 1000);
+    out.gain.linearRampToValueAtTime(0, now + 0.006);
+    if (source) {
+      try {
+        source.stop(now + 0.006);
+      } catch {}
+    }
+    setTimeout(() => {
+      out.disconnect();
+      for (const node of voice.nodes ?? []) {
+        try {
+          node.disconnect();
+        } catch {}
+      }
+    }, 40 + Math.max(0, now - out.context.currentTime) * 1000);
   }
   function discard(id, when) {
     const voice = voices.get(id);
@@ -360,11 +395,23 @@ export function mountDeck(root, connect, audioRunning) {
     if (master?.context !== audio) {
       master = audio.createGain();
       master.gain.value = Number(volume.value) / 100;
-      const limiter = audio.createDynamicsCompressor();
-      limiter.threshold.value = -10;
-      limiter.ratio.value = 10;
-      limiter.attack.value = 0.002;
-      master.connect(limiter).connect(mix);
+      const glue = audio.createDynamicsCompressor();
+      glue.threshold.value = -13;
+      glue.knee.value = 10;
+      glue.ratio.value = 2.5;
+      glue.attack.value = 0.005;
+      glue.release.value = 0.14;
+      const limiter = audio.createWaveShaper();
+      const curve = new Float32Array(2049);
+      for (let i = 0; i < curve.length; i++) {
+        const x = (i / (curve.length - 1)) * 2 - 1;
+        curve[i] = Math.tanh(x * 1.35) * 0.92;
+      }
+      limiter.curve = curve;
+      try {
+        limiter.oversample = '4x';
+      } catch {}
+      master.connect(glue).connect(limiter).connect(mix);
     }
     return audio;
   }
@@ -385,9 +432,15 @@ export function mountDeck(root, connect, audioRunning) {
   function redrawBeat() {
     showPlayback();
     if (!beat?.audio) return;
-    const { audio, clips } = beat;
+    const { audio, clips, pads, bufferMaps } = beat;
     const source = audio.createBufferSource();
-    source.buffer = renderBeat(audio, groove, clips);
+    const pick = (padIndex, level, hit) => {
+      const pad = pads[padIndex];
+      if (!pad) return clips[padIndex];
+      const variant = chooseVariant(pad, level, hit);
+      return bufferMaps[padIndex]?.get(variant.id) ?? clips[padIndex];
+    };
+    source.buffer = renderBeat(audio, groove, clips, { pads, pick });
     source.loop = true;
     if (beat.source) release(beat);
     beat.out = audio.createGain();
@@ -404,13 +457,28 @@ export function mountDeck(root, connect, audioRunning) {
       beat = request;
       showPlayback();
       try {
-        const [audio, clips] = await Promise.all([
+        const pads = current.map((_, i) => current[backingPad(i)]);
+        const [audio, clips, bufferMaps] = await Promise.all([
           prepare(),
-          Promise.all(current.map((_, i) => load(current[backingPad(i)]))),
+          Promise.all(pads.map((pad) => load(pad))),
+          Promise.all(
+            pads.map(async (pad) => {
+              const map = new Map([[pad.id, await load(pad)]]);
+              for (const variant of allVoices(pad)) {
+                if (variant === pad || variant.id === pad.id) continue;
+                try {
+                  map.set(variant.id, await loadVariant(pad, variant));
+                } catch {}
+              }
+              return map;
+            }),
+          ),
         ]);
         if (beat !== request) return;
         request.audio = audio;
         request.clips = clips;
+        request.pads = pads;
+        request.bufferMaps = bufferMaps;
         recorder.sync(audio);
         redrawBeat();
         let previous = -1;
@@ -430,6 +498,19 @@ export function mountDeck(root, connect, audioRunning) {
         feedback.textContent = 'Couldn’t play the beat. Tap to retry.';
       }
     };
+  function driveCurve(amount) {
+    const key = Math.round(amount * 100);
+    if (driveCurves.has(key)) return driveCurves.get(key);
+    const curve = new Float32Array(1025);
+    const k = 1 + amount * 9;
+    const norm = Math.tanh(k);
+    for (let i = 0; i < curve.length; i++) {
+      const x = (i / (curve.length - 1)) * 2 - 1;
+      curve[i] = Math.tanh(x * k) / norm;
+    }
+    driveCurves.set(key, curve);
+    return curve;
+  }
   async function play(pad, { fallback, preview, level = 1, when, index } = {}) {
     const feedback = preview ?? (deck.open ? status : get('pad-status'));
     if (!canPlay(feedback)) return;
@@ -443,26 +524,15 @@ export function mountDeck(root, connect, audioRunning) {
     }
     const generation = liveGeneration;
     const id = drums ? Symbol() : pad.id;
+    const strike = strikeCounts.get(pad.id) ?? 0;
+    strikeCounts.set(pad.id, strike + 1);
+    const variant = chooseVariant(pad, level, strike);
     try {
       const audio = await prepare();
       if ((live && generation !== liveGeneration) || ticket !== epoch || muted || (preview && pad !== win))
         return;
       if (index !== undefined && drums) recorder.note(audio, index, level);
       if (!drums) discard(id);
-      if (
-        drums &&
-        /hat/i.test(current[drumOffset + 3].title) &&
-        (pad === current[drumOffset + 2] || pad === current[drumOffset + 3])
-      ) {
-        for (const [key, voice] of voices) {
-          if (
-            voice.live === live &&
-            (voice.pad === current[drumOffset + 2] || voice.pad === current[drumOffset + 3]) &&
-            (voice.when ?? 0) <= (when ?? audio.currentTime)
-          )
-            discard(key, when);
-        }
-      }
       while (voices.size >= (drums ? 32 : 4)) discard(voices.keys().next().value);
       const voice = { out: audio.createGain(), preview, pad, when, live };
       voice.out.gain.value = level;
@@ -482,6 +552,11 @@ export function mountDeck(root, connect, audioRunning) {
         if (voices.get(id) !== voice) return;
         voices.delete(id);
         voice.out.disconnect();
+        for (const node of voice.nodes ?? []) {
+          try {
+            node.disconnect();
+          } catch {}
+        }
         updatePlaying(pad);
       };
       if ('index' in pad) {
@@ -494,13 +569,68 @@ export function mountDeck(root, connect, audioRunning) {
         else fire();
       } else {
         try {
-          const buffer = await load(pad);
+          let buffer;
+          try {
+            buffer = await loadVariant(pad, variant);
+          } catch (variantError) {
+            if (variant.id === pad.id) throw variantError;
+            buffer = await load(pad);
+          }
           if (voices.get(id) !== voice) return;
+          const scheduleTime = when ?? audio.currentTime;
+          if (drums && pad.choke) {
+            for (const [key, other] of voices) {
+              if (
+                other !== voice &&
+                other.choke === pad.choke &&
+                other.live === live &&
+                (other.when ?? 0) <= scheduleTime
+              )
+                discard(key, scheduleTime);
+            }
+          }
+          voice.choke = pad.choke;
+          voice.when = scheduleTime;
+          const liveGain = 'index' in pad ? level : velocityGain(pad, level) * Number(pad.gain ?? 1);
+          voice.out.gain.value = liveGain;
           const source = (voice.source = audio.createBufferSource());
           source.buffer = buffer;
+          const tune = Number(variant.tune ?? pad.tune ?? 0);
+          if (tune) source.playbackRate.value = 2 ** (tune / 12);
+          const nodes = (voice.nodes = []);
+          let tail = source;
+          if (Number(pad.drive) > 0 && audio.createWaveShaper) {
+            const shaper = audio.createWaveShaper();
+            shaper.curve = driveCurve(Math.min(1, Math.max(0, Number(pad.drive))));
+            tail.connect(shaper);
+            tail = shaper;
+            nodes.push(shaper);
+          }
+          if (pad.filter && audio.createBiquadFilter) {
+            const filter = audio.createBiquadFilter();
+            filter.type = pad.filter.type ?? 'lowpass';
+            filter.frequency.value = pad.filter.freq ?? pad.filter.frequency ?? 1200;
+            filter.Q.value = pad.filter.q ?? pad.filter.Q ?? 0.7;
+            if (pad.filter.gain !== undefined) filter.gain.value = pad.filter.gain;
+            tail.connect(filter);
+            tail = filter;
+            nodes.push(filter);
+          }
+          if (Number(pad.pan) && audio.createStereoPanner) {
+            const panner = audio.createStereoPanner();
+            panner.pan.value = Math.max(-1, Math.min(1, Number(pad.pan)));
+            tail.connect(panner);
+            tail = panner;
+            nodes.push(panner);
+          }
+          tail.connect(voice.out);
           source.onended = finish;
-          source.connect(voice.out);
-          source.start(when ?? 0);
+          const startSec = Math.max(0, Number(variant.start ?? pad.start ?? 0));
+          const endSec = variant.end ?? pad.end;
+          const duration = endSec !== undefined && Number(endSec) > startSec ? Number(endSec) - startSec : undefined;
+          if (duration !== undefined) source.start(scheduleTime, startSec, duration);
+          else if (startSec) source.start(scheduleTime, startSec);
+          else source.start(scheduleTime);
           started();
         } catch (error) {
           if (voices.get(id) !== voice) return;
@@ -601,6 +731,7 @@ export function mountDeck(root, connect, audioRunning) {
   for (const picker of pickers)
     picker.onchange = () => {
       bank(picker.value);
+      warmBank();
       (deck.open ? keys : pads)[0].focus({ preventScroll: true });
     };
   for (const button of root.querySelectorAll('[data-bank-step]'))
@@ -608,6 +739,7 @@ export function mountDeck(root, connect, audioRunning) {
       const names = Object.keys(banks);
       const next = names.indexOf(pickers[0].value) + Number(button.dataset.bankStep);
       bank(names[(next + names.length) % names.length]);
+      warmBank();
     };
   // Fire on contact, retaining click for keyboards and assistive technology.
   function bindPad(button, index) {
