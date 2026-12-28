@@ -76,17 +76,17 @@ const questions = [
    </div>
    {lessons.map((lesson,index)=><article id={lesson.id} class="lesson" data-lesson={lesson.id} aria-labelledby={lesson.id+'-title'}>
     <div class="lesson-heading"><span class="lesson-number" aria-hidden="true">{index+1}</span><div><h2 id={lesson.id+'-title'} tabindex="-1">{lesson.title}</h2><p>{lesson.result}</p></div></div>
-    <section class="lesson-rationale" aria-labelledby={lesson.id+'-why'}>
-     <h3 id={lesson.id+'-why'}>{rationale[lesson.id as keyof typeof rationale].title}</h3>
+    <details class="lesson-rationale">
+     <summary id={lesson.id+'-why'}>{rationale[lesson.id as keyof typeof rationale].title}</summary>
      <p>{rationale[lesson.id as keyof typeof rationale].benefit}</p>
      <dl><div><dt>Useful when</dt><dd>{rationale[lesson.id as keyof typeof rationale].when}</dd></div><div><dt>The trade-off</dt><dd>{rationale[lesson.id as keyof typeof rationale].tradeoff}</dd></div></dl>
-    </section>
+    </details>
 
     {lesson.id==='workspace'&&<>
-     <p>You decide what you want to make. Your coding agent works in your project folder: it inspects files, handles routine setup, builds and checks the result. You handle account sign-in and decisions about permissions or spending.</p>
-     <p class="small">You can read this guide on any device. Automated starter setup supports Codex on an Apple Silicon Mac with Node 22, 24 or 26 and Git; exact machine and client coverage stays in the release evidence. Ask your agent to check support first on another setup.</p>
      <h3>Try this</h3><ol><li>Open your coding agent and select a project folder. An empty folder is fine.</li><li>Ask it to inspect the folder before changing anything. If it contains work already, ask it to preserve that work.</li><li>Read its response: it should identify the actual folder, available tools and the next useful step.</li></ol>
      <div class="agent-request"><h3>Ask your agent</h3><p data-agent-prompt="workspace">Inspect this selected project folder without changing it. Explain what is already here, what tools you can actually use and the smallest next step for Maestro Get Ready. Preserve existing work. Do not install, create repositories, change accounts or deploy during this inspection. Keep credentials and private files out of the response.</p><button class="secondary" data-copy-prompt="workspace" hidden><Copy size={16} aria-hidden="true"/>Copy inspection request</button><p role="status" data-copy-status="workspace"></p></div>
+     <p>You decide what you want to make. Your coding agent works in your project folder: it inspects files, handles routine setup, builds and checks the result. You handle account sign-in and decisions about permissions or spending.</p>
+     <p class="small">You can read this guide on any device. Automated starter setup supports Codex on an Apple Silicon Mac with Node 22, 24 or 26 and Git; exact machine and client coverage stays in the release evidence. Ask your agent to check support first on another setup.</p>
      <h3>What a useful result looks like</h3><p>The agent can explain what it inspected and distinguish a missing tool from a missing login. “Everything looks good” without those checks is a reason to ask for the evidence.</p>
      <h3>Give future tasks a useful starting point</h3>
      <p><code>AGENTS.md</code> holds project-specific working instructions: purpose, real build commands, what to preserve and how to verify a change. A <strong>skill</strong> holds a reusable workflow, often in a folder containing <code>SKILL.md</code>. A <strong>tool or MCP connection</strong> gives the agent an actual capability. They solve different problems; instructions alone do not connect accounts or enforce permissions.</p>

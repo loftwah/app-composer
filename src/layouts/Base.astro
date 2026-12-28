@@ -1,4 +1,5 @@
 ---
+import ManualIndex from "../components/ManualIndex.astro";
 import cabinet from "../../config/display-cabinet.json";
 import "../styles/global.css";
 import "../styles/loading.css";
@@ -70,7 +71,8 @@ const composerNavigation = [
   { path: "/projects", label: "Projects" },
 ];
 // Only static reading pages opt in. Interactive apps own their URL fragments.
-const sectionLinks = ["/guide", "/manage", "/story"].includes(Astro.url.pathname.replace(/\/$/, ""));
+const manual = ["/architecture", "/diagrams", "/create", "/building", "/benchmarks", "/media-studio", "/platform", "/release", "/docs/how-it-works"].includes(Astro.url.pathname.replace(/\/$/, ""));
+const sectionLinks = manual || ["/guide", "/manage", "/story"].includes(Astro.url.pathname.replace(/\/$/, ""));
 const printsPagePath = Astro.url.pathname.replace(/^\/prints-desktop(?=\/|$)/, "");
 const siteName = spinProduct ? spinDiscovery.name : printsProduct ? "Prints Desktop" : "Maestro";
 const pageTitle = spinProduct || printsProduct
@@ -347,6 +349,7 @@ Astro.csp?.insertScriptResource(
     </header>
     <main id="main">
       {!printsProduct && !focusedExperience && <BuilderContext />}
+      {manual && <ManualIndex />}
       <slot />
       <slot name="page-share" />
       {Astro.locals.user?.role === 50 && !printsProduct && !spinProduct && !focusedExperience &&

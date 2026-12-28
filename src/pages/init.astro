@@ -37,14 +37,16 @@ const deviceExamples = [
 ---
 <Base title={platformSelected ? 'Init: request an approved application' : 'Init: make it yours'} description={platformSelected ? 'Open your authorised platform workspace to request a maintained synthetic preview application and inspect its exact policy, source and target before execution.' : 'Configure independent mini-apps and export one portable specification with a complete agent handoff.'}>
  <div class="init-heading">
-  <h1>{platformSelected ? 'Request an approved application.' : 'Give your app some shape.'}</h1>
-  <p class="lede">{platformSelected ? 'Use the recipes and standing policy your operator has prepared. Your team’s requests, decisions, application resources and operating links stay together in My apps.' : <>Choose what the app should do, fill in the few details that matter, then send the request to your agent. <a href={'/ready'+agentQuery}>Get Ready</a> checks the environment before anything is deployed.</>}</p>
+  <h1>{platformSelected ? 'Request an approved application.' : 'Plan your app'}</h1>
+  <p class="lede">{platformSelected ? 'Use the recipes and standing policy your operator has prepared. Your team’s requests, decisions, application resources and operating links stay together in My apps.' : <>Pick a goal to preview a starting point. You can change it before sending a brief to your agent. <a href={'/ready'+agentQuery}>Get Ready</a> checks the environment before anything is deployed.</>}</p>
  </div>
+ <details class="other-paths" open={platformSelected}><summary>Team workspace and platform setup</summary>
  <nav class="build-paths" aria-label="Choose your application path">
   <a href="/init" aria-current={!platformSelected ? 'page' : undefined}><strong>My app</strong><span>Shape your independent app.</span></a>
   <a href="/me"><strong>My team</strong><span>Open your existing workspace and access.</span></a>
   <a href={platformSelf} aria-current={platformSelected ? 'page' : undefined}><strong>Internal platform</strong><span>Request an approved application in your workspace.</span></a>
  </nav>
+ </details>
  {platformSelected ? (
   <div class="platform-request-entry">
    <section class="platform-request-next" aria-labelledby="platform-request-heading">
@@ -74,6 +76,7 @@ const deviceExamples = [
   </div>
  ) : (<>
 <p id="init-wait" role="status">Opening the editor… If the form stays unavailable, check your connection and <a href={'/init'+Astro.url.search}>try opening it again</a>. Your saved draft stays on this device.</p>
+<section id="starting-point" class="init-recommendation" data-init-recommendation><div><h2>What should the app do?</h2><label>Your goal<select data-recommendation-goal disabled>{questions.find(q=>q.id==='goal')!.options.map(([id,label])=><option value={id}>{label}</option>)}</select></label><p data-recommendation-reason></p><p data-recommendation-limit class="small"></p><p data-assistance-guided class="small">Choose an outcome. Your agent handles the technical setup. You can inspect another starting point before applying it. Your title, introduction, appearance, address and shared app settings are preserved where they apply.</p><details data-assistance-detail><summary>Apps and source contracts</summary><div data-recommendation-sources></div></details></div><div class="recommendation-visual"><p class="preview-caption">Recommendation preview · fictional content</p><div data-recommendation-preview></div></div><div class="recommendation-actions"><button data-recommendation-use type="button" disabled>Use this starting point</button><p data-recommendation-message role="status" aria-live="polite"></p></div></section>
 <TaskKeys mode="field" label="Jump to a draft control" keys={[
   ['#init-form [name=title]','App name'], ['#init-form [name=theme]','Appearance'],
   ['#init-form [name=deviceTarget]','Devices'], ['#init-form [name=target]','Deployment'],
@@ -91,7 +94,7 @@ const deviceExamples = [
  <details id="migration-details" hidden><summary>Check file hashes and full handoff</summary><pre id="migration-preview"></pre></details>
  <div class="actions"><button type="button" id="migration-apply" hidden>Attach summary to this brief</button><button type="button" class="secondary" id="migration-clear" hidden>Clear plan</button></div>
 </details>
-<section id="starting-point" class="init-recommendation" data-init-recommendation><div><h2>What should the app do?</h2><label>Your goal<select data-recommendation-goal disabled>{questions.find(q=>q.id==='goal')!.options.map(([id,label])=><option value={id}>{label}</option>)}</select></label><p data-recommendation-reason></p><p data-recommendation-limit class="small"></p><p data-assistance-guided class="small">Choose an outcome. Your agent handles the technical setup. You can inspect another starting point before applying it. Your title, introduction, appearance, address and shared app settings are preserved where they apply.</p><details data-assistance-detail><summary>Apps and source contracts</summary><div data-recommendation-sources></div></details></div><div class="recommendation-visual"><p class="preview-caption">Recommendation preview · fictional content</p><div data-recommendation-preview></div></div><div class="recommendation-actions"><button data-recommendation-use type="button" disabled>Use this starting point</button><p data-recommendation-message role="status" aria-live="polite"></p></div></section><div class="init-setup"><InitReadiness readyHref={'/ready'+agentQuery}/><p class="init-alternatives"><a href={'/init/website'+agentQuery}>Try a new website with Astro and Markdown</a><a href={'/init/paperwork'+agentQuery}>Configure Paperwork, the browser-local PDF editor</a><a href={'/init/content'+agentQuery+(agentQuery?'&':'?')+'pattern=programmes#model-try'}>Make a gig poster and running order</a><a href={'/init/content'+agentQuery}>Design an EmDash content model and try its form</a><a href="#receipt-check">Check a release with TypeScript or Effect</a></p></div>
+<div class="init-setup"><InitReadiness readyHref={'/ready'+agentQuery}/><p class="init-alternatives"><a href={'/init/website'+agentQuery}>Try a new website with Astro and Markdown</a><a href={'/init/paperwork'+agentQuery}>Configure Paperwork, the browser-local PDF editor</a><a href={'/init/content'+agentQuery+(agentQuery?'&':'?')+'pattern=programmes#model-try'}>Make a gig poster and running order</a><a href={'/init/content'+agentQuery}>Design an EmDash content model and try its form</a><a href="#receipt-check">Check a release with TypeScript or Effect</a></p></div>
 <details id="receipt-check" class="receipt-starter">
  <summary>Start a release checker</summary>
  <p>Did every page get the expected version? Try a missing reply before you trust the result. Each ZIP contains one Worker, tests and a local tool check. Your app draft stays here.</p>
@@ -110,6 +113,7 @@ const deviceExamples = [
   window.addEventListener('hashchange',revealReceipt);
  </script>
 <style>
+ .other-paths summary {min-height:44px;align-content:center;cursor:pointer;color:var(--color-accent);font-weight:600}
  #migration-handoff{scroll-margin-top:6rem;overflow-wrap:anywhere}
  #migration-handoff input{max-width:100%}
  #migration-handoff pre{white-space:pre-wrap;overflow-wrap:anywhere}

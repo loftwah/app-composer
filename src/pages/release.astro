@@ -17,7 +17,11 @@ const owner = Astro.locals.user;
 const signIn = delivery && '/_emdash/admin/login?' + new URLSearchParams({ redirect: delivery.path });
 const lockDate = new Date(composition.reviewed + 'T00:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
 ---
-<Base ownerFeedback={!delivery} title="Verified release evidence" description="Actual source identities, deployed outcomes and remaining App Composer acceptance gates. Preparation and production are distinct."><h1>Release evidence and current status</h1><p class="lede">{release.state}</p><p>This Composer build is source <code>{build.commit}</code>.</p>
+<Base ownerFeedback={!delivery} title="Verified release evidence" description="Actual source identities, deployed outcomes and remaining App Composer acceptance gates. Preparation and production are distinct.">
+<header>
+  <h1>Release checks</h1>
+  <p>Serving <a href={'https://github.com/loftwah/app-composer/commit/'+build.commit}><code>{build.commit.slice(0,12)}</code></a> · <a href="#sources">Check installed apps</a> · <a href="#open-gates">What still needs checking</a></p>
+</header>
 {delivery && (
   <section id="delivery-feedback" class="section" aria-labelledby="delivery-feedback-heading">
     <h2 id="delivery-feedback-heading">Private feedback on this delivery</h2>
@@ -100,5 +104,5 @@ const lockDate = new Date(composition.reviewed + 'T00:00:00Z').toLocaleDateStrin
     });
   }
 </script>
-<section class="section"><h2>Verified outcomes</h2><p class="small">Each entry keeps its review date, even when a later release ships.</p><ul>{release.verified.map(v=><li>{v}</li>)}</ul><p class="small">Historical verification reviewed {release.reviewed}.</p></section>
-<section class="section"><h2>Open gates</h2><ul>{release.remaining.map(v=><li>{v}</li>)}</ul><p>The canonical issue evidence is maintained in <a href="https://github.com/loftwah/app-composer/issues/11">GitHub #11</a>. Current Worker identity is returned at <a href="/build.json">build.json</a>. Tests do not prove a physical device, commercial demand or a public multi-tenant security certification.</p></section></Base>
+<section class="section" id="outcomes"><h2>Verified outcomes</h2><p>{release.reviewed} · {release.state}</p><p class="small">Each entry keeps its review date, even when a later release ships.</p><ul>{release.verified.map(v=><li>{v}</li>)}</ul><p class="small">Historical verification reviewed {release.reviewed}.</p></section>
+<section class="section" id="open-gates"><h2>Open gates</h2><ul>{release.remaining.map(v=><li>{v}</li>)}</ul><p>The canonical issue evidence is maintained in <a href="https://github.com/loftwah/app-composer/issues/11">GitHub #11</a>. Current Worker identity is returned at <a href="/build.json">build.json</a>. Tests do not prove a physical device, commercial demand or a public multi-tenant security certification.</p></section></Base>

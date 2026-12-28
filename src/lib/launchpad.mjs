@@ -1,4 +1,5 @@
 import { appConfiguration, selectedSources } from "./app-settings.mjs";
+import { reviewPairUpgrade } from "./init-pair-recovery.mjs";
 import { validateSpec } from "./spec.mjs";
 
 // The public /demo sandbox. Everything here stays in the visitor's browser:
@@ -427,7 +428,9 @@ export function launchpadSpec(state) {
  * @param {Launchpad} current
  */
 export function specToLaunchpad(input, current) {
-  const spec = validateSpec(input);
+  // Preview only. Match a complete known pair before validating against today's contracts.
+  const upgrade = reviewPairUpgrade(input);
+  const spec = validateSpec(upgrade?.candidate ?? input);
   if (!["composition", "showcase", "guestbook"].includes(spec.preset)) {
     throw new Error(`The sandbox cannot preview the ${spec.preset} blueprint. Open it in Init.`);
   }
@@ -450,6 +453,7 @@ export function specToLaunchpad(input, current) {
     "Accent colour is not part of the blueprint and was kept as it is.",
     "Pending and hidden contributions are browser-only and were kept as they are.",
   ];
+  if (upgrade) notCarried.push("This preview uses the current app versions. The downloaded blueprint will use them too. Your original file is unchanged.");
   if (current.blocks.gallery)
     notCarried.push("The preview-only Media Studio gallery was turned off.");
   return { state: next, carried, notCarried };

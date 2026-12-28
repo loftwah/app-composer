@@ -407,6 +407,7 @@ export function mountShareGallery(wall: HTMLElement) {
     sheet.addEventListener("click", () => {
       const enabled = grid.toggleAttribute("data-sheet-view");
       sheet.setAttribute("aria-pressed", String(enabled));
+      sheet.textContent = enabled ? "✓ Compact view" : "Compact view";
       resize();
     });
   }

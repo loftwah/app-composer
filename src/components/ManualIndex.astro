@@ -1,0 +1,73 @@
+<details class="manual-index" hidden>
+  <summary>Find on this page <span></span></summary>
+  <div>
+    <input type="search" aria-label="Find a section" placeholder="Find a section" autocomplete="off" />
+    <p role="status"></p>
+    <nav aria-label="Matching sections"></nav>
+  </div>
+</details>
+<script>
+  const index = document.querySelector<HTMLDetailsElement>('.manual-index');
+  if (index) {
+    const summary = index.querySelector('summary')!;
+    const input = index.querySelector('input')!;
+    const nav = index.querySelector('nav')!;
+    const status = index.querySelector('p')!;
+    const entries = Array.from(document.querySelectorAll<HTMLElement>('#main h2, #main h3')).flatMap(heading => {
+      if (heading.closest('dialog,nav,aside,[hidden],[inert],details:not([open])')) return [];
+      const section = heading.closest<HTMLElement>('section[id],article[id],li[id]');
+      const target = heading.id ? heading : section?.querySelector('h2,h3') === heading ? section : null;
+      if (!target || !heading.textContent?.trim()) return [];
+      const link = document.createElement('a');
+      link.href = '#' + encodeURIComponent(target.id);
+      link.textContent = heading.textContent.trim();
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        index.open = false;
+        if (!heading.hasAttribute('tabindex')) {
+          heading.tabIndex = -1;
+          heading.addEventListener('blur', () => heading.removeAttribute('tabindex'), {once:true});
+        }
+        heading.focus({preventScroll:true});
+      });
+      nav.append(link);
+      const text = [link.textContent, target.id, section?.querySelector('p')?.textContent ?? ''].join(' ').toLowerCase();
+      return [{link, text}];
+    });
+    if (entries.length >= 3) {
+      index.hidden = false;
+      summary.querySelector('span')!.textContent = String(entries.length);
+      input.addEventListener('input', () => {
+        const words = input.value.toLowerCase().trim().split(/\s+/);
+        let count = 0;
+        for (const {link,text} of entries) {
+          link.hidden = !words.every(word => text.includes(word));
+          if (!link.hidden) count++;
+        }
+        status.textContent = count ? count + (count === 1 ? ' match' : ' matches') : 'No matching sections. Try a shorter search.';
+        nav.scrollTop = 0;
+      });
+      index.addEventListener('toggle', () => { if (index.open) input.focus({preventScroll:true}); });
+      index.addEventListener('keydown', event => {
+        if (event.isComposing) return;
+        if (event.key === 'Escape' && index.open) {
+          event.preventDefault();
+          index.open = false;
+          summary.focus();
+        } else if (event.key === 'Enter' && event.target === input) {
+          event.preventDefault();
+          nav.querySelector<HTMLAnchorElement>('a:not([hidden])')?.click();
+        }
+      });
+    }
+  }
+</script>
+<style>
+  .manual-index {max-width:72rem;margin:0 auto 1rem;border-block:1px solid var(--color-border)}
+  summary {min-height:44px;align-content:center;cursor:pointer;font-weight:650}
+  summary span {float:right;color:var(--color-muted);font-variant-numeric:tabular-nums}
+  input {width:100%;min-height:46px;font:inherit;font-size:1rem;background:var(--color-field);color:inherit;border:1px solid var(--color-control-border);border-radius:.5rem;padding:.65rem}
+  p {margin:.4rem 0;font-size:.9rem}
+  nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));max-height:45dvh;overflow:auto;gap:0 1rem;padding:.35rem}
+  nav a:not([hidden]) {display:flex;align-items:center;min-height:44px;padding:.45rem 0;border-top:1px solid var(--color-border);overflow-wrap:anywhere}
+</style>

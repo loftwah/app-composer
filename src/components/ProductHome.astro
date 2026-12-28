@@ -59,7 +59,7 @@ const questions = [
     href: "/articles/picking-release-art", link: "See the Prints workflow",
   },
 ];
-const starterPrompt = `I want to use ${maestroPublicOrigin}/ for this project. Read the agent guide and tell me where to start.`;
+const starterPrompt = `I want to use ${maestroPublicOrigin}/ for this project. Read the agent guide. Help me make a night market noticeboard.`;
 const starters = [
   ["Starter", starterPrompt],
   ["Noticeboard", `Use ${maestroPublicOrigin}/jobs/first-app to plan a club noticeboard. Show me how to post a meeting date and check it on my phone.`],
@@ -86,7 +86,7 @@ const siteSchema = {
         <div class="campaign-copy">
           <h1 id="home-heading">Make an app<br />
             <span>you own.</span></h1>
-          <p>Try a night market noticeboard in your browser. Build your own app with a coding agent and run it on your Cloudflare account.</p>
+          <p>Edit a noticeboard here. Build your own app with a coding agent and run it on Cloudflare.</p>
           <div class="home-agent-start" data-home-agent-start>
             <a class="home-button" href="/jobs/first-app#try">Try the noticeboard <ChevronRight size={16} aria-hidden="true" /></a>
             <a class="home-text-link" href="/ready">Set up my first app <ArrowRight size={17} aria-hidden="true" /></a>

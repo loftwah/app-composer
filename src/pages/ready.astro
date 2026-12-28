@@ -65,12 +65,14 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
    </div>
   )}
  </div>
+ <details class="other-paths" open={platformSelected}><summary>Team workspace and platform setup</summary>
  <nav class="build-paths" aria-label="Choose your application path">
   <a href={platformSelected ? '/ready#agent-start' : '#agent-start'} aria-current={!platformSelected ? 'page' : undefined}><strong>My app</strong><span>Prepare your environment and start building.</span></a>
   <a href="/me"><strong>My profile &amp; apps</strong><span>Invitation-only: your profile, workspace and shared app tools.</span></a>
   <a href={platformSelf} aria-current={platformSelected ? 'page' : undefined}><strong>Internal platform</strong><span>Give teams approved ways to build, release and run.</span></a>
   <a href="/docs/how-it-works#run-your-own-composer"><strong>Run my own Maestro</strong><span>See what a separate installation involves.</span></a>
  </nav>
+ </details>
  {platformSelected ? (
   <div class="platform-preparation">
    <ReadyPlatform client:load workspace={workspace} invalidSelection={invalidSelection} source={build.commit}/>
@@ -135,6 +137,7 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
  </>)}
 </Base>
 <style>
+ .other-paths summary {min-height:44px;align-content:center;cursor:pointer;color:var(--color-accent);font-weight:600}
  .workspace-heading [hidden] {display:none}
  .workspace-heading .setup-support {margin:12px 0 0;max-width:64ch}
  .setup-options :is(a, summary) {display:block;min-height:44px;padding-block:10px}

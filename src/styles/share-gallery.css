@@ -1397,3 +1397,12 @@ html[data-composer-public] #main .share-gallery {
     & .gallery-results {flex:1 0 100%}
   }
 }
+
+/* In a contact sheet the print opens the full set of controls. */
+html[data-composer-public] #main .gallery-grid[data-sheet-view] .gallery-tile-reactions {display:none}
+@container (max-width: 16rem) {
+  html[data-composer-public] #main .gallery-grid:not([data-sheet-view]) .gallery-tile-reactions :is(button,a):not([hidden]) {
+    flex:1 0 44px;
+    min-height:44px;
+  }
+}

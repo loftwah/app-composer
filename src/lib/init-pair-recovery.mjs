@@ -1,10 +1,12 @@
-// Init import only. Handlers and agents still require an exact current spec.
+// Local Init and sandbox imports only. Handlers and agents still require an exact current spec.
 // Each row is a complete pair from composition.lock.json. Never infer a pair
 // from two separately known commits, or from a digest supplied by a file.
 import { selectedSources } from "./app-settings.mjs";
 import { validateSpec } from "./spec.mjs";
 
 const pairs = [
+  // Installed together at cea4dc15.
+  ["a332a106a8193a1b7381c8c871d0c165e21f3199", "4e50acd9654ded0b296bdb91adf17294417b5f20"],
   // Installed together at 7b455e56.
   ["f550d44c3bde4491631d14a57cab46a19881ab07", "6277948a22b82b9760ee6b9a53e49240ec2a1bd2"],
   // Installed together at 0e2e6e1b.

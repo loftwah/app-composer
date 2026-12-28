@@ -96,6 +96,7 @@ for (const [engine, width] of [
     assert.equal(new URL(help.url()).searchParams.get("view"), "reference");
     assert.ok(!help.url().includes("example.test"));
     await help.close();
+    await page.locator("details:has([data-ready-browser-task-link]) > summary").click();
     await page.locator("[data-ready-browser-task-link]").click();
     assert.equal(
       await page.locator("[data-browser-check-link] a").getAttribute("target"),
