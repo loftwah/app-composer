@@ -1,0 +1,188 @@
+{
+  "scope": "Public GitHub-hosted Academy exercise. Manual local CLI checks during development. No investigator model or automatic timer.",
+  "target": {
+    "workspace": "local",
+    "repository": "loftwah/depot-educator-lab",
+    "ref": "lab/tenant-check",
+    "workflow": "tenant-counts.yml",
+    "name": "tenant-counts"
+  },
+  "stepName": "Check both workspaces",
+  "observations": [
+    {
+      "checkedAt": "2026-12-28T03:45:15.297Z",
+      "result": "healthy",
+      "reason": null,
+      "hold": null,
+      "observed": {
+        "run": 52219128767,
+        "jobId": 161480651686,
+        "sha": "49ab4114d1616de763a683e625f390cf359ed5ab",
+        "attempt": 1
+      },
+      "metadata": "anonymous",
+      "calls": 4,
+      "logReads": 0,
+      "newRequests": 0,
+      "modelCalls": 0,
+      "ms": 3660
+    },
+    {
+      "checkedAt": "2026-12-28T03:45:40.495Z",
+      "result": "unknown",
+      "reason": "missing",
+      "hold": null,
+      "observed": null,
+      "previousJobId": 161480651686,
+      "metadata": "anonymous",
+      "calls": 4,
+      "logReads": 0,
+      "newRequests": 0,
+      "modelCalls": 0,
+      "ms": 3150
+    },
+    {
+      "checkedAt": "2026-12-28T03:45:43.858Z",
+      "result": "backoff",
+      "reason": "missing",
+      "hold": null,
+      "observed": null,
+      "previousJobId": 161480651686,
+      "metadata": "anonymous",
+      "calls": 0,
+      "logReads": 0,
+      "newRequests": 0,
+      "modelCalls": 0,
+      "ms": 0
+    },
+    {
+      "checkedAt": "2026-12-28T03:50:42.791Z",
+      "result": "investigate",
+      "reason": null,
+      "hold": "89b324846a1594ab03e0075d7e31197414dea705",
+      "observed": {
+        "run": 52219186933,
+        "jobId": 161480820530,
+        "sha": "89b324846a1594ab03e0075d7e31197414dea705",
+        "attempt": 1
+      },
+      "metadata": "anonymous",
+      "calls": 4,
+      "logReads": 1,
+      "logBytes": 2947,
+      "newRequests": 1,
+      "modelCalls": 0,
+      "ms": 3155
+    },
+    {
+      "checkedAt": "2026-12-28T03:50:46.142Z",
+      "result": "repeat",
+      "reason": null,
+      "hold": "89b324846a1594ab03e0075d7e31197414dea705",
+      "observed": {
+        "run": 52219186933,
+        "jobId": 161480820530,
+        "sha": "89b324846a1594ab03e0075d7e31197414dea705",
+        "attempt": 1
+      },
+      "metadata": "anonymous",
+      "calls": 4,
+      "logReads": 0,
+      "newRequests": 0,
+      "modelCalls": 0,
+      "ms": 265
+    },
+    {
+      "checkedAt": "2026-12-28T03:51:15.929Z",
+      "result": "repeat",
+      "reason": null,
+      "hold": "89b324846a1594ab03e0075d7e31197414dea705",
+      "observed": {
+        "run": 52219186933,
+        "jobId": 161480820530,
+        "sha": "89b324846a1594ab03e0075d7e31197414dea705",
+        "attempt": 1
+      },
+      "metadata": "anonymous",
+      "calls": 4,
+      "logReads": 0,
+      "newRequests": 0,
+      "modelCalls": 0,
+      "ms": 260
+    },
+    {
+      "checkedAt": "2026-12-28T03:52:25.243Z",
+      "result": "recovered",
+      "reason": null,
+      "hold": null,
+      "observed": {
+        "run": 52219824614,
+        "jobId": 161482876831,
+        "sha": "292faed323e2f832514f4447e17fb849544e2aa8",
+        "attempt": 1
+      },
+      "metadata": "gh",
+      "calls": 7,
+      "logReads": 0,
+      "newRequests": 0,
+      "modelCalls": 0,
+      "ms": 4166
+    },
+    {
+      "checkedAt": "2026-12-28T03:52:29.500Z",
+      "result": "healthy",
+      "reason": null,
+      "hold": null,
+      "observed": {
+        "run": 52219824614,
+        "jobId": 161482876831,
+        "sha": "292faed323e2f832514f4447e17fb849544e2aa8",
+        "attempt": 1
+      },
+      "metadata": "gh",
+      "calls": 5,
+      "logReads": 0,
+      "newRequests": 0,
+      "modelCalls": 0,
+      "ms": 2877
+    },
+    {
+      "checkedAt": "2026-12-28T03:52:32.603Z",
+      "result": "paused",
+      "reason": null,
+      "hold": null,
+      "observed": null,
+      "metadata": "gh",
+      "calls": 0,
+      "logReads": 0,
+      "newRequests": 0,
+      "modelCalls": 0,
+      "ms": 0
+    }
+  ],
+  "brief": {
+    "run": 52219186933,
+    "jobId": 161480820530,
+    "sha": "89b324846a1594ab03e0075d7e31197414dea705",
+    "attempt": 1,
+    "step": 3,
+    "lastGood": "49ab4114d1616de763a683e625f390cf359ed5ab",
+    "excerpt": "FAIL Fern: 2 (expected 2) · Moss: 0 (expected 1)",
+    "hypothesis": "Moss lost a click. Check whether Fern and Moss share an event ID and whether the counter ignores the workspace.",
+    "verify": "Replay the same event ID twice for Fern and once for Moss in both workspace orders. Expect one click each. Try a second Fern event to check that distinct clicks still count."
+  },
+  "recovery": {
+    "repository": "loftwah/depot-educator-lab",
+    "ref": "lab/tenant-check",
+    "workflow": "tenant-counts.yml",
+    "name": "tenant-counts",
+    "head": "292faed323e2f832514f4447e17fb849544e2aa8",
+    "sha": "292faed323e2f832514f4447e17fb849544e2aa8",
+    "run": 52219824614,
+    "attempt": 1,
+    "jobId": 161482876831,
+    "status": "pass",
+    "successorOf": "89b324846a1594ab03e0075d7e31197414dea705"
+  },
+  "readyAfterPause": false
+}

@@ -257,6 +257,10 @@ does not establish that someone applied.
 
 ## Check a public GitHub job from this computer
 
+[Try two recorded incidents and prepare a local command](https://composer.loftwah.com/benchmarks/watch-ci).
+The replay uses public job histories. The branch and job you type into the
+command builder stay in your browser. The page cannot read your local inbox.
+
 Choose one public repository, branch, workflow filename and required job.
 Use the spelling on GitHub. The following example checks the formatting job
 in Rustlings. Run it in a prepared Composer checkout with Node 26.
@@ -271,27 +275,56 @@ type `inspect`. The watch stays paused across restarts. Use `resume` to
 enable the next check. Only one desk needs to be open. Missed intervals
 are skipped. A check older than ten minutes is flagged.
 
-For a single JSON response replace `desk` with `run`, `inspect`, `pause` or
-`resume`. For an existing local agent, use the same command with `mcp`.
+For a single JSON response replace `desk` with `run`, `inspect`, `investigate`,
+`tick`, `pause` or `resume`. A manual `run` checks now unless paused, busy or
+waiting for a retry. A `tick` checks only when due. The next eligible time
+survives a restart. Two hosts sharing that file can call `tick` without
+starting two checks. Keep one timer. A closed desk never schedules work.
+
+For an existing local agent, use the same command with `mcp` instead of `desk`.
 The stdio tool `watch_ci` takes one action from that list. The launch
 arguments fix its scope. Ask the agent to inspect the latest inbox entry,
 state who was affected and suggest a test that could disprove its diagnosis.
-Confirm the run and revision before deciding whether to change anything.
+Use `{"action":"investigate"}` to retrieve only the current case and a
+suggested test. It reads the local file without contacting GitHub. A paused,
+stale, interrupted or recovered check has no actionable brief. A matching
+failure on a later attempt keeps the original request and shows the latest
+observation separately. Confirm the run and revision before deciding
+whether to change anything.
 
 The reader checks the branch tip twice and requires a matching push run
 and exactly one named job. A normal pass takes four public requests.
+Clearing a hold takes six. The reader checks commit ancestry and verifies
+that the latest completed run and attempt still match before lifting the
+hold. A superseding attempt leaves the result unconfirmed.
 Missing jobs, incomplete pages, inaccessible data and a changed head
 leave the result unconfirmed. A failure stays on hold until a passing
 descendant is verified. Repeating the same failure cannot add another
 copy of the same investigation. After a rate limit the desk waits at
 least five minutes and honours a later reset.
 
+The default metadata reader shares the anonymous GitHub request limit
+with other users of the same network. For repeated checks, append
+`--gh-metadata` to use an existing GitHub CLI login. Each active check
+then spends one extra request to confirm the exact repository is public
+and isn’t a fork. If that check fails, the watch stops before reading any
+branch or jobs. This option adds no permissions and never falls back
+to anonymous access.
+
 By default a failed job stays on hold without a log read. To allow a log
 read with an existing GitHub CLI login, append `--gh-logs` at launch.
-Only use this on a repository you can inspect. The reader examines up
-to the first 8 KiB of the failed job log. Only a recognised Fern and Moss
-assertion can enter the inbox. Other logs produce a metadata-only request.
-This reader cannot attribute a matching line to a particular step.
+Only use this on a repository you can inspect. A private pipe accepts
+one complete log of up to 2 MiB within twelve seconds. The reader drops
+terminal formatting and keeps only marker counts and a fixed label or
+a recognised Fern and Moss assertion. The evidence limit is 8 KiB.
+A matching line could come from another step. An empty or partial read
+leaves the failure on hold. Check GitHub access and log size before retrying.
+
+When the branch changes between reads the receipt shows `headChanged`.
+Missing or unverified checks leave the observed IDs blank. The previous
+job under `state.latest` is historical. The `stale` flag measures time since
+the last observation. Check `verification` separately. A missed observation
+can show `unconfirmed` seconds after a pass. A stale pass cannot lift a hold.
 
 The local SQLite file `~/.composer/watch-ci/local.sqlite` keeps each
 watch, its last 200 checks and the inbox used to prevent repeats. Inspect

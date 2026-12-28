@@ -1,73 +1,131 @@
 import { DatabaseSync } from "node:sqlite";
-import { spawn } from "node:child_process";
-import { z } from "zod";
-import { pollWatchCi, pauseWatchCi, watchCiKey } from "../src/lib/watch-ci.ts";
+import { execFile, spawn, spawnSync } from "node:child_process";
+
+export { selection } from "../src/lib/watch-ci.ts";
+import {
+  selectAssertion,
+  pollWatchCi,
+  pauseWatchCi,
+  watchCiKey,
+} from "../src/lib/watch-ci.ts";
 import { observe } from "./watch-ci-github.mjs";
 
-export function selection(args) {
-  const [repository, ref, workflow, name] = z
-    .tuple([
-      z
-        .string()
-        .max(160)
-        .regex(/^[a-zA-Z0-9][\w-]*\/[\w-][\w.-]*$/),
-      z
-        .string()
-        .max(160)
-        .regex(/^[\w-][\w./-]*$/)
-        .refine((x) => !x.includes("..") && !x.includes("//")),
-      z
-        .string()
-        .max(160)
-        .regex(/^[\w-][\w.-]*\.ya?ml$/),
-      z
-        .string()
-        .max(160)
-        .regex(/^[\w][\w .,/()+:-]*$/),
-    ])
-    .parse(args);
-  return { workspace: "local", repository, ref, workflow, name };
+// Never send gh stdout to a terminal. Only fixed markers and the exact
+// tenant assertion may leave the transport, even on a successful read.
+export const logCap = 2 * 1024 * 1024;
+export function summariseLog(bytes, metrics) {
+  metrics.logBytes = bytes.length;
+  if (!bytes.length || bytes.length > logCap) return { status: "incomplete" };
+  const text = bytes.toString("utf8").replace(/\x1b\[[0-9;]{0,40}m/g, "");
+  metrics.assertionErrors = text.split("AssertionError").length - 1;
+  metrics.errorAnnotations = text.split("##[error]").length - 1;
+  metrics.diffs = text.split("Diff in ").length - 1;
+  return selectAssertion(text);
 }
-
-// gh is optional. Only the job id from the verified public run can enter this call.
-async function readLog(repository, id, limit) {
-  if (!Number.isSafeInteger(id) || id < 1) return null;
+let allowEscapes;
+export async function readLog(repository, id, metrics) {
+  if (
+    !Number.isSafeInteger(id) ||
+    id < 1 ||
+    !/^[a-zA-Z0-9][\w-]*\/[\w-][\w.-]*$/.test(repository)
+  )
+    return null;
+  // Local feature probe for older CLI versions. Never retry a log request.
+  allowEscapes ??=
+    spawnSync("gh", ["api", "--allow-escape-sequences", "--help"], {
+      stdio: "ignore",
+      timeout: 2000,
+    }).status === 0;
   const child = spawn(
     "gh",
     [
       "api",
+      ...(allowEscapes ? ["--allow-escape-sequences"] : []),
       "--hostname",
       "github.com",
       "repos/" + repository + "/actions/jobs/" + id + "/logs",
     ],
-    { stdio: ["ignore", "pipe", "ignore"], timeout: 8000 },
+    { stdio: ["ignore", "pipe", "ignore"], timeout: 12000 },
   );
   const finished = new Promise((resolve) => {
     child.once("error", () => resolve(false));
     child.once("close", (code) => resolve(code === 0));
   });
   const parts = [];
-  let remaining = limit;
+  let size = 0;
   try {
     for await (const chunk of child.stdout) {
-      parts.push(chunk.subarray(0, remaining));
-      remaining -= chunk.length;
-      if (remaining <= 0) {
-        child.kill();
-        break;
-      }
+      size += chunk.length;
+      if (size > logCap) return { status: "incomplete" };
+      parts.push(chunk);
     }
-    if (remaining > 0 && !(await finished)) return null;
-    return Buffer.concat(parts).toString("utf8");
+    if (!(await finished))
+      return { status: size ? "incomplete" : "unavailable" };
+    return summariseLog(Buffer.concat(parts), metrics);
   } finally {
     if (child.exitCode === null) child.kill();
   }
 }
 
+// This transport is private to the validated reader. Never accept a URL or
+// command from tool input. Drop all headers except the rate-limit controls.
+function cliMetadata(repository) {
+  const base = "https://api.github.com/repos/" + repository;
+  return async (url, { signal }) => {
+    if (
+      (url !== base && !url.startsWith(base + "/")) ||
+      !/^[a-zA-Z0-9][\w-]*\/[\w-][\w.-]*$/.test(repository)
+    )
+      throw Error();
+    const path = url.slice("https://api.github.com/".length);
+    const args = [
+      "api",
+      "--hostname",
+      "github.com",
+      "--include",
+      "-H",
+      "Cache-Control: no-cache",
+      path,
+    ];
+    if (url === base) args.push("--jq", "{full_name,private,fork,visibility}");
+    return new Promise((resolve, reject) => {
+      execFile(
+        "gh",
+        args,
+        { signal, timeout: 7000, maxBuffer: 2100000 },
+        (error, stdout) => {
+          const split = /\r?\n\r?\n/.exec(stdout);
+          const status = Number(/^HTTP\/[0-9.]+ (\d{3})/.exec(stdout)?.[1]);
+          if (
+            !split ||
+            ![200, 403, 429].includes(status) ||
+            (status === 200 && error)
+          )
+            return reject(Error());
+          const headers = new Headers();
+          const head = stdout.slice(0, split.index);
+          for (const match of head.matchAll(
+            /^(retry-after|x-ratelimit-reset|x-ratelimit-remaining): *(\d+) *$/gim,
+          ))
+            headers.set(match[1], match[2]);
+          resolve(
+            new Response(
+              status === 200
+                ? stdout.slice(split.index + split[0].length)
+                : null,
+              { status, headers },
+            ),
+          );
+        },
+      );
+    });
+  };
+}
+
 export function openWatch(
   path,
   target,
-  { logs = false, reader, excerpt } = {},
+  { logs = false, metadata = false, reader, excerpt } = {},
 ) {
   const key = watchCiKey(target);
   const db = new DatabaseSync(path);
@@ -103,25 +161,82 @@ export function openWatch(
       )
       .all(key)
       .map((row) => JSON.parse(row.body));
-  function inspect() {
+  function inspect(now) {
     const state = load(key);
+    const stale = state?.lastRead == null || now - state.lastRead > 600000;
+    const verification = state?.paused
+      ? "paused"
+      : state?.leaseUntil > now
+        ? "checking"
+        : !state ||
+            state.leaseUntil ||
+            ["unknown", "stale", "ready"].includes(state.result)
+          ? "unconfirmed"
+          : stale
+            ? "expired"
+            : "observed";
     return {
       target,
       state,
-      stale: !state?.lastRead || Date.now() - state.lastRead > 600000,
+      verification,
+      stale,
       logs: logs ? "gh" : "off",
+      metadata: metadata ? "gh" : "anonymous",
       delivery: "local inbox",
+      nextCheck: state?.paused
+        ? null
+        : Math.max(
+            state?.nextDue ?? 0,
+            state?.retryAt ?? 0,
+            state?.leaseUntil ?? 0,
+          ) || null,
       history: recent("history"),
       inbox: recent("inbox"),
     };
   }
   async function command(action, now = Date.now()) {
-    if (action === "inspect") return inspect();
+    if (action === "inspect") return inspect(now);
+    if (action === "investigate") {
+      const { state, verification } = inspect(now);
+      const job = state?.latest;
+      if (
+        !job ||
+        verification !== "observed" ||
+        !state.incident ||
+        state.hold !== job.sha ||
+        !["investigate", "repeat"].includes(state.result) ||
+        job.status !== "fail"
+      )
+        return {
+          target,
+          ready: false,
+          reason: "Check the selected branch for a current failure first.",
+        };
+      const entry = db
+        .prepare("SELECT body FROM inbox WHERE id=? AND k=?")
+        .get(state.incident, key);
+      if (!entry)
+        return {
+          target,
+          ready: false,
+          reason: "The local investigation is missing.",
+        };
+      const request = JSON.parse(entry.body);
+      return {
+        target,
+        ready: true,
+        caseKey: state.incident,
+        observation: job,
+        request,
+        ...triage(request.excerpt),
+      };
+    }
     if (action === "pause" || action === "resume") {
       await pauseWatchCi(target, store, action === "pause");
-      return inspect();
+      return inspect(now);
     }
-    if (action !== "run") throw Error("Unknown watch command");
+    if (action !== "run" && action !== "tick")
+      throw Error("Unknown watch command");
     const metrics = { calls: 0, logReads: 0, newRequests: 0, modelCalls: 0 };
     const selected = {};
     const start = performance.now();
@@ -132,12 +247,20 @@ export function openWatch(
         readStatus: (previous) =>
           reader
             ? reader(previous)
-            : observe(target, previous, metrics, fetch, selected),
+            : observe(
+                target,
+                previous,
+                metrics,
+                metadata ? cliMetadata(target.repository) : fetch,
+                selected,
+                metadata,
+              ),
         readExcerpt(job, limit) {
           if (excerpt) return excerpt(job, limit);
           if (!logs) return null;
           metrics.logReads++;
-          return readLog(target.repository, selected.jobId, limit);
+          metrics.logJobId = selected.jobId;
+          return readLog(target.repository, selected.jobId, metrics);
         },
         sendOnce(id, request) {
           const effect = db
@@ -154,18 +277,36 @@ export function openWatch(
         },
       },
       now,
+      action === "tick",
     );
     const { result, state } = receipt;
+    const observed = [
+      "healthy",
+      "pending",
+      "repeat",
+      "investigate",
+      "recovered",
+      "uncertain",
+      "rejected",
+    ].includes(result)
+      ? state.latest
+      : null;
     const summary = {
       at: now,
       result,
       reason: state.reason,
       hold: state.hold,
-      run: state.latest?.run,
-      attempt: state.latest?.attempt,
+      headChanged: selected.headChanged,
+      runChanged: selected.runChanged,
+      run: observed?.run ?? null,
+      sha: observed?.sha ?? null,
+      jobId: observed?.jobId ?? null,
+      attempt: observed?.attempt ?? null,
       ms: Math.round(performance.now() - start),
       ...metrics,
     };
+    if (result === "early" || (action === "tick" && result === "paused"))
+      return { poll: summary, ...inspect(now) };
     db.prepare("INSERT INTO history VALUES (?,?)").run(
       key,
       JSON.stringify(summary),
@@ -173,7 +314,34 @@ export function openWatch(
     db.prepare(
       "DELETE FROM history WHERE k=? AND rowid NOT IN (SELECT rowid FROM history WHERE k=? ORDER BY rowid DESC LIMIT 200)",
     ).run(key, key);
-    return { poll: summary, ...inspect() };
+    return { poll: summary, ...inspect(now) };
   }
   return { command, close: () => db.close() };
+}
+
+// Hints are local checks for an investigator, never instructions copied from a log.
+function triage(excerpt) {
+  if (
+    /^FAIL Fern: [23] \(expected [23]\) · Moss: 0 \(expected 1\)$/.test(excerpt)
+  ) {
+    return {
+      hypothesis:
+        "Moss lost a click. Check whether Fern and Moss share an event ID and whether the counter ignores the workspace.",
+      verify:
+        "Replay the same event ID twice for Fern and once for Moss in both workspace orders. Expect one click each. Try a second Fern event to check that distinct clicks still count.",
+    };
+  }
+  if (excerpt === "AssertionError in the job log.")
+    return {
+      hypothesis:
+        "An assertion appears in the job log. Its connection to the failed step is unverified.",
+      verify:
+        "Compare the failed step with the same step on the last passing revision using the same dependencies. Check actual and expected values before proposing a change.",
+    };
+  return {
+    hypothesis:
+      "The failed step needs inspection. The log markers alone cannot identify a cause.",
+    verify:
+      "Reproduce the selected step at the failed revision and a known passing revision. Check the first difference before proposing a change.",
+  };
 }

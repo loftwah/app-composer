@@ -1,0 +1,85 @@
+{
+  "observed": "2026-12-28T03:42:07.752Z",
+  "node": "v26.14.0",
+  "gh": "gh version 2.108.0 (2026-12-16)",
+  "observations": [
+    {
+      "item": {
+        "target": {
+          "workspace": "local",
+          "repository": "emdash-cms/emdash",
+          "ref": "main",
+          "workflow": "ci.yml",
+          "name": "Browser Tests"
+        },
+        "source": "emdash-cms/emdash",
+        "event": "push",
+        "step": "Test admin UI (1/2)",
+        "failure": [
+          51042080482,
+          157593180961,
+          "7d83924ada44ad4025a676bf99577b8af33c1934"
+        ],
+        "success": [
+          51048699675,
+          157616737174,
+          "3bccb42a5ee4e2744acfd7f487b87078e8b7e815"
+        ]
+      },
+      "steps": [
+        11,
+        11
+      ],
+      "ahead": 6,
+      "counts": {
+        "metadata": 5,
+        "logs": 1,
+        "logBytes": 1192651,
+        "assertionErrors": 2,
+        "errorAnnotations": 2,
+        "diffs": 0
+      },
+      "marker": "AssertionError in the job log.",
+      "elapsedMs": 8872
+    },
+    {
+      "item": {
+        "target": {
+          "workspace": "local",
+          "repository": "rust-lang/rustlings",
+          "ref": "docs_link",
+          "workflow": "rust.yml",
+          "name": "fmt"
+        },
+        "source": "Iurig/rustlings",
+        "event": "pull_request",
+        "step": "rustfmt",
+        "failure": [
+          49137856184,
+          151155665604,
+          "0bb64157270f76554c8f7ba114823f87b540e8bc"
+        ],
+        "success": [
+          49138051438,
+          151156287443,
+          "18f1e6642d757349b296f399ada1fa5092011346"
+        ]
+      },
+      "steps": [
+        3,
+        3
+      ],
+      "ahead": 1,
+      "counts": {
+        "metadata": 5,
+        "logs": 1,
+        "logBytes": 16161,
+        "assertionErrors": 0,
+        "errorAnnotations": 1,
+        "diffs": 0
+      },
+      "marker": "##[error] annotation in the job log.",
+      "elapsedMs": 4865
+    }
+  ]
+}

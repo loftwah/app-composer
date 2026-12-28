@@ -1,0 +1,197 @@
+---
+import Base from "../../layouts/Base.astro";
+import BenchmarksNav from "../../components/BenchmarksNav.astro";
+import archive from "../../../benchmarks/watch-ci/observations.json";
+import triage from "../../../benchmarks/watch-ci/triage.json";
+import academy from "../../../benchmarks/watch-ci/academy.json";
+const events = ["Passed","Couldn’t verify","Waiting to retry","Opened one case","Same failure","Still seeing the older revision","Verified recovery","Passed again","Paused"];
+const tokens = triage.runs.reduce((sum, run)=>sum + run.inputTokens, 0);
+const ms = triage.runs.reduce((sum, run)=>sum + run.elapsedMs, 0);
+const source = "https://github.com/loftwah/app-composer/tree/main/benchmarks/watch-ci";
+---
+<Base title="Watch CI · Benchmarks" description="Replay two public build failures. See when a branch watch should ask for help, wait or lift a hold.">
+  <article class="watch">
+    <BenchmarksNav current="recorded" />
+    <h1>When should CI ask for help?</h1>
+    <p class="lead">A build fails. Five minutes later it’s still red. The engineer needs one investigation. A later green build needs a check of its own. Does it include the failing revision?</p>
+    <section class="demo" id="academy">
+      <h2>Where did Moss’s click go?</h2>
+      <p>Fern and Moss both sent event A. Linkarooie counted the ID once across both workspaces. Fern kept two clicks. Moss got zero instead of one.</p>
+      <p><strong>One log read · One local case · No model calls</strong></p>
+      <p>GitHub hosted this Academy exercise with fictional data. We ran each check manually from the command line. The first read after the failure was inconclusive. The watch waited five minutes before trying again.</p>
+      <details>
+        <summary>Follow all nine checks</summary>
+        <ol class="checks">
+          {academy.observations.map((row,i)=><li>
+            <strong>{events[i]}</strong>
+            <span>{row.checkedAt.slice(11,19)} UTC · {row.calls} metadata requests</span>
+            {row.observed&&<a href={"https://github.com/"+academy.target.repository+"/actions/runs/"+row.observed.run+"/job/"+row.observed.jobId}>Job at {row.observed.sha.slice(0,8)}</a>}
+          </li>)}
+        </ol>
+        <p>Step {academy.brief.step} · {academy.stepName}</p>
+        <code>{academy.brief.excerpt}</code>
+        <p>{academy.brief.verify}</p>
+      </details>
+      <p>Counting each ID once per workspace passed all 72 local event orders. The first check after the fix still saw the old failure. The next verified a passing descendant and lifted the hold. Pausing stopped further reads.</p>
+      <div class="actions">
+        <a href={"https://github.com/"+academy.target.repository+"/actions/runs/"+academy.recovery.run+"/job/"+academy.recovery.jobId}>Check the passing job</a>
+        <a href="/benchmarks/watch-ci.json" download>Download receipts</a>
+      </div>
+    </section>
+    <section class="demo" data-demo hidden>
+      <h2>Replay two other failures</h2>
+      <label>Recorded job
+        <select data-case>{archive.observations.map(({item},i)=><option value={i}>{item.target.name} · {item.target.repository}</option>)}</select>
+      </label>
+      <p>Historical jobs with simulated five-minute checks, a pause and a missing ancestry check. This replay stays in your browser.</p>
+      <div role="status" aria-atomic="true">
+        <strong data-score></strong>
+        <p data-state></p>
+        <p data-marker></p>
+      </div>
+      <div class="actions"><button data-next>Check failure</button><button data-reset>Start again</button></div>
+      <ol data-steps></ol>
+    </section>
+    <h2>What GitHub recorded</h2>
+    <p>Each pair took five metadata requests and one failed job log. The reader kept counts and a short label. A marker anywhere in a job can come from a different step. Neither history establishes what fixed the failure.</p>
+    {archive.observations.map(({item,counts,elapsedMs,ahead})=>{
+      const base="https://github.com/"+item.target.repository+"/actions/runs/";
+      return <section class="record">
+        <h3>{item.target.repository} · {item.target.name}</h3>
+        <p>{item.event==="push"?"Push":"Pull request from "+item.source} · {item.step} · {(elapsedMs/1000).toFixed(3)} s to read</p>
+        <p>{counts.logBytes.toLocaleString("en-US")} bytes · {counts.assertionErrors} AssertionError markers · {counts.errorAnnotations} error annotations</p>
+        <div class="actions">{[item.failure,item.success].map(([run,job,sha],i)=><a href={base+run+"/job/"+job}>{i?"Passed":"Failed"} · {String(sha).slice(0,8)}</a>)}<span>{ahead} {ahead===1?"commit":"commits"} ahead</span></div>
+      </section>;
+    })}
+    <p>On each recorded trace a counted reviewer received one request for the new failure. Prompting on every active check took six requests. Both tests used the same rules and a fake reviewer. The counts measure calls only. No model calls or tokens. Runner and scheduler costs are unknown.</p>
+    <h2>Did a second opinion help?</h2>
+    <p>In a separate test, Clef Flash reviewed the two failed jobs in both orders. It recommended inspecting both steps, just as the rules did. It missed the EmDash assertion marker twice. The watch keeps the rules and makes no model calls.</p>
+    <p>Two requests added {ms} ms of model request time, {tokens.toLocaleString("en-US")} input tokens and zero output tokens. Both fit the free allowance. <a href={"https://github.com/loftwah/app-composer/blob/main/benchmarks/watch-ci/triage.json"}>Check the answers</a>.</p>
+    <p>Captured {archive.observed.slice(0,10)} with Node {archive.node} and {archive.gh}. <a href={source}>Reproduce both trials</a>.</p>
+    <section class="demo" data-recipe hidden>
+      <h2>Check your own public branch</h2>
+      <p>Prepare a command here, then run it in an App Composer checkout with Node 26. This page can’t read your local status. Choose Inspect to see the saved result in your terminal.</p>
+      <div class="fields">
+        {["Repository","Branch","Workflow filename","Required job"].map((title,i)=><label>{title}<input maxlength="160" spellcheck="false" value={["rust-lang/rustlings","main","rust.yml","fmt"][i]} /></label>)}
+      </div>
+      <label>Action<select data-mode>{Object.entries({inspect:"Inspect",desk:"Open local desk",run:"Check now",tick:"Check if due",investigate:"Investigate",pause:"Pause",resume:"Resume",mcp:"Connect local agent"}).map(([key,label])=><option value={key}>{label}</option>)}</select></label>
+      <label class="logs"><input type="checkbox" data-metadata /><span>Use GitHub CLI for metadata. The reader checks that the repository is public and excludes forks.</span></label>
+      <label class="logs"><input type="checkbox" data-logs /><span>Let GitHub CLI read a failed job log on this computer</span></label>
+      <code data-command></code>
+      <button data-copy>Copy command</button> <span role="status" data-notice></span>
+      <p>The desk checks every five minutes while open. Type <code>run</code> to check now. A failed job stays on hold without a log. Use <code>investigate</code> for a current failure and <code>pause</code> to stop checks.</p>
+      <p>Connect a local agent by using the MCP command as its stdio server. Ask it to call <code>watch_ci</code> with <code>{"{\"action\":\"inspect\"}"}</code>. The agent can only use the target you set at launch. <a href="https://github.com/loftwah/app-composer/blob/main/docs/workflows.md#check-a-public-github-job-from-this-computer">Read about access and recovery</a>.</p>
+    </section>
+    <noscript>Enable JavaScript for the local replay and command builder.</noscript>
+  </article>
+</Base>
+<script>
+import {pollWatchCi,pauseWatchCi,selection,type WatchState} from "../../lib/watch-ci";
+import archive from "../../../benchmarks/watch-ci/observations.json";
+import {traceFor} from "../../../benchmarks/watch-ci/trace.mjs";
+const el=<T extends HTMLElement=HTMLElement>(name:string)=>document.querySelector<T>("[data-"+name+"]")!;
+const select=el<HTMLSelectElement>("case");
+const next=el<HTMLButtonElement>("next");
+const actions=["Check failure","Check again","Test a pause","Try an unverified pass","Recheck failure","Verify successor","Check once more"];
+const explanations:Record<string,string>={
+  investigate:"The required job failed. One case opened for the engineer.",
+  repeat:"The same revision and failure are still on hold. No new case.",
+  paused:"The watch skipped the read while paused. The next check resumes the watch.",
+  stale:"The passing run lacks ancestry evidence in this exercise. Keep the hold.",
+  recovered:"The passing commit descends from the failed one. Lift the hold.",
+  healthy:"The job still passes. Nothing to send."
+};
+let state:WatchState|null=null;
+let index=0,reads=0;
+const cases=new Set<string>();
+const store={async load(){return state;},async compareAndSwap(_key:string,rev:number,value:WatchState){
+  if((state?.revision??0)!==rev)return false;
+  state=value;
+  return true;
+}};
+function reset(){
+  cases.clear();
+  state=null;
+  index=reads=0;
+  el("steps").replaceChildren();
+  el("score").textContent="Ready for the first check";
+  el("state").textContent=el("marker").textContent="";
+  next.textContent=actions[0];
+  next.disabled=false;
+}
+select.onchange=reset;
+el("reset").onclick=reset;
+next.onclick=async()=>{
+  next.disabled=true;
+  const receipt=archive.observations[Number(select.value)];
+  const {trace}=traceFor(receipt);
+  const [,row,expected]=trace[index];
+  const target=receipt.item.target;
+  if(expected==="paused")await pauseWatchCi(target,store,true);
+  const {result,state:after}=await pollWatchCi(target,store,{
+    async readStatus(){reads++;return row;},
+    async readExcerpt(){return receipt.marker;},
+    async sendOnce(key){cases.add(key);return "accepted";}
+  },(index+1)*300000,true);
+  if(expected==="paused")await pauseWatchCi(target,store,false);
+  el("score").textContent=[after.hold?"On hold":"Clear","Active checks "+reads,"Cases "+cases.size].join(" · ");
+  el("state").textContent=explanations[result]??"Check incomplete. Restart the replay.";
+  el("marker").textContent=after.hold?receipt.marker:"";
+  const li=document.createElement("li");
+  li.textContent=actions[index]+" · "+result;
+  el("steps").append(li);
+  index++;
+  next.textContent=actions[index]??"Replay complete";
+  next.disabled=index===trace.length;
+};
+reset();
+el("demo").hidden=false;
+const recipe=el("recipe");
+const copy=el<HTMLButtonElement>("copy");
+const notice=el("notice");
+const command=el("command");
+function prepare(){
+  notice.textContent="";
+  const values=Array.from(recipe.querySelectorAll<HTMLInputElement>(".fields input"),field=>field.value);
+  try {
+    selection(values);
+    const action=el<HTMLSelectElement>("mode").value;
+    command.textContent=["node scripts/watch-ci.mjs",action,...values.map(v=>"'"+v+"'"),...(el<HTMLInputElement>("metadata").checked?["--gh-metadata"]:[]),...(el<HTMLInputElement>("logs").checked?["--gh-logs"]:[])].join(" ");
+    copy.disabled=false;
+  } catch {
+    command.textContent="Check the repository, branch, workflow filename and job. Use plain names without shell commands.";
+    copy.disabled=true;
+  }
+}
+copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(command.textContent??"");notice.textContent="Copied.";}
+  catch{notice.textContent="Select the command to copy it manually.";}
+};
+recipe.oninput=prepare;
+prepare();
+recipe.hidden=false;
+</script>
+<style>
+summary{cursor:pointer;font-weight:650;min-height:44px;align-content:center}
+.checks{padding-inline-start:1.5rem}
+.checks li{padding-block:.65rem;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.checks strong,.checks span{display:block}
+.checks a{display:inline-block;min-height:44px;align-content:center}
+.watch{max-width:50rem;margin:auto;overflow-wrap:anywhere}
+h2{margin-top:2rem}
+.lead{font-size:1.24rem}
+.demo{border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:1rem;padding:clamp(1rem,3vw,2rem);margin-block:2rem}
+.demo h2,.record h3{margin-top:0}
+.record{border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);padding-block:1.2rem}
+.actions{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+.actions a{min-height:44px;align-content:center}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));column-gap:1rem}
+label{display:block;font-weight:600;margin-bottom:.8rem;min-width:0}
+button,input,select{font:inherit;color:inherit;background:var(--color-surface);border:1px solid currentColor;border-radius:.55rem;padding:.65rem;min-height:44px}
+button,select{cursor:pointer}
+button:disabled{cursor:default;opacity:.6}
+button:hover:not(:disabled){outline:2px solid currentColor}
+select,.fields input{display:block;margin-top:.35rem;width:100%;min-width:0}
+.logs{display:flex;gap:.6rem;align-items:flex-start}input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0;flex:none}
+[data-command]{display:block;white-space:pre-wrap;line-height:1.6;padding:1rem;margin-bottom:1rem;border-left:3px solid currentColor}
+</style>
