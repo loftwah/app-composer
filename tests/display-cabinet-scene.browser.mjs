@@ -106,7 +106,10 @@ try {
   );
   await plain.goto(url);
   await plain.locator("a[data-work]").first().click();
-  assert.equal(await plain.locator(".piece img").isVisible(), true);
+  const artwork = plain.locator(".piece img");
+  await artwork.waitFor({ state: "visible" });
+  await plain.waitForLoadState("load");
+  assert.ok(await artwork.evaluate((img) => img.complete && img.naturalWidth > 0));
   console.log("No-JavaScript detail passed");
 } finally {
   await browser.close();
