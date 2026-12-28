@@ -58,6 +58,21 @@
             autocomplete="off"
           ></textarea>
         </label>
+        <p>
+          WordPress imports include published posts and pages without passwords.
+          To include another type, confirm its links are public and enter its
+          key before choosing the file.
+        </p>
+        <label
+          >Public custom types for this import (optional)
+          <input
+            id="types"
+            maxlength="200"
+            placeholder="event, product"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </label>
         <div class="buttons">
           <button id="load">Review pasted CSV</button
           ><label class="file"
@@ -70,10 +85,9 @@
         <p>
           Up to 200 entries. CSV up to 512 KiB, JSON or WordPress WXR up to 2
           MiB. A new inventory replaces the current list after confirmation. WXR
-          1.2 includes only published, unprotected posts and pages with explicit
-          links on the same site. The limit counts all items, including drafts
-          and attachments. Check missing pages, media, SEO settings and redirect
-          rules separately.
+          1.2 needs explicit links on the same site. The limit counts all items,
+          including drafts and attachments. Check missing pages, media, SEO
+          settings and redirect rules separately.
         </p>
         <button id="cancel" hidden>Cancel import</button>
       </details>

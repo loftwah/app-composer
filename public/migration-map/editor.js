@@ -1,4 +1,4 @@
-import { readWxr } from "./wxr.mjs";
+import { inspectWxr } from "./wxr.mjs";
 import { analyse, bulk, checkPlan, columns, example, maxBytes, maxRows, parseCSV, row, version, } from "./plan.js";
 const get = (id) => document.getElementById(id);
 const field = (id) => get(id);
@@ -179,6 +179,7 @@ function replace(candidate, name, ask = true) {
     get("origin").textContent = name;
     filter.value = "all";
     field("paste").value = "";
+    field("types").value = "";
     select(0);
     notice();
     get("import").open = false;
@@ -235,26 +236,23 @@ async function load(input) {
             name = "CSV inventory";
         }
         else if (kind === "xml" || kind === "wxr") {
-            let links;
+            let inventory;
             try {
-                links = readWxr(text);
+                inventory = inspectWxr(text, field("types").value);
             }
             catch (error) {
                 message = error.message;
                 throw error;
             }
-            if (!links.length || links.length > maxRows) {
-                message = "Choose a WordPress export with 1 to 200 eligible links.";
-                throw Error();
-            }
-            const site = new URL(links[0]).origin;
+            const { entries, summary } = inventory;
+            const site = new URL(entries[0].link).origin;
             candidate = {
                 version,
                 oldSite: site,
                 newSite: site,
-                rows: links.map((url, i) => row(i + 1, url, "", "review", "", "WordPress WXR 1.2 · public link")),
+                rows: entries.map(({ link, type }, i) => row(i + 1, link, "", "review", "", "WordPress WXR 1.2 · published " + type + " link")),
             };
-            name = "WordPress links · Review every destination";
+            name = "WordPress links · " + summary;
         }
         else
             throw Error();
@@ -270,6 +268,10 @@ async function load(input) {
             button("cancel").hidden = true;
     }
 }
+field("types").oninput = () => {
+    if (!button("cancel").hidden)
+        button("cancel").click();
+};
 fileInput.onchange = () => {
     const file = fileInput.files?.[0];
     fileInput.value = "";

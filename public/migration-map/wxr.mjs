@@ -45,6 +45,25 @@ function address(raw) {
  * @returns {string[]}
  */
 export function readWxr(xml) {
+  return inspectWxr(xml).entries.map((entry) => entry.link);
+}
+
+/** @param {string} xml @param {string} custom */
+export function inspectWxr(xml, custom = "") {
+  const types = new Set(
+    custom.trim() ? custom.split(",").map((s) => s.trim()) : [],
+  );
+  for (const type of types) {
+    if (
+      !/^[a-z0-9_-]{1,20}$/.test(type) ||
+      /^(wp_|nav_menu_item$|revision$|attachment$|post$|page$|custom_css$|customize_changeset$|oembed_cache$|user_request$)/.test(
+        type,
+      )
+    )
+      throw new Error(
+        "Use custom type keys such as event or product. Leave out built-in types and separate keys with commas.",
+      );
+  }
   if (xml.length > 2097152 || new TextEncoder().encode(xml).length > 2097152)
     throw new Error("Choose a WordPress export up to 2 MiB.");
   if (
@@ -74,22 +93,55 @@ export function readWxr(xml) {
     throw new Error(
       "Export up to 200 items at a time, including drafts and attachments.",
     );
-  const links = [];
+  const entries = [];
+  const excluded = {
+    attachments: 0,
+    drafts: 0,
+    private: 0,
+    scheduled: 0,
+    pending: 0,
+    protected: 0,
+    other: 0,
+  };
   for (const item of items) {
-    if (
-      !["post", "page"].includes(field(item, "post_type")) ||
-      field(item, "status") !== "publish" ||
-      field(item, "post_password") !== ""
-    )
-      continue;
-    const link = field(item, "link", null);
-    if (address(link).origin !== home.origin)
-      throw new Error(
-        "Check the site address. A published link belongs to another origin.",
-      );
-    links.push(link);
+    const type = field(item, "post_type");
+    const status = field(item, "status");
+    if (type === "attachment") excluded.attachments++;
+    else if (status === "draft") excluded.drafts++;
+    else if (status === "private") excluded.private++;
+    else if (status === "future") excluded.scheduled++;
+    else if (status === "pending") excluded.pending++;
+    else if (status !== "publish") excluded.other++;
+    else if (field(item, "post_password") !== "") excluded.protected++;
+    else if (type !== "post" && type !== "page" && !types.has(type))
+      excluded.other++;
+    else {
+      const link = field(item, "link", null);
+      if (address(link).origin !== home.origin)
+        throw new Error(
+          "Check the site address. A published link belongs to another origin.",
+        );
+      entries.push({ link, type });
+    }
   }
-  if (!links.length)
-    throw new Error("No unprotected published posts or pages found.");
-  return links;
+  const counts = Object.entries(excluded)
+    .filter(([, n]) => n)
+    .map(([label, n]) => label + " " + n)
+    .join(" · ");
+  const summary =
+    entries.length +
+    " of " +
+    items.length +
+    " items selected" +
+    (counts ? ". Left out — " + counts : "");
+  if (!entries.length)
+    throw new Error(
+      summary +
+        ". Check the export or specify a public custom type before choosing the file again.",
+    );
+  if ([...types].some((type) => !entries.some((entry) => entry.type === type)))
+    throw new Error(
+      "A selected type has no unprotected published links. Check the type keys or clear them and choose the file again.",
+    );
+  return { entries, summary };
 }

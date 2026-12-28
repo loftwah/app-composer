@@ -142,6 +142,39 @@ for (const [engine, width, scheme, scale] of [
       assert(await id("bulk").isDisabled());
       await fits();
     }
+    const item = (type, status, slug, password = "") =>
+      `<item><wp:post_type>${type}</wp:post_type><wp:status>${status}</wp:status><wp:post_password>${password}</wp:post_password><link>https://fiction.example/${slug}/</link></item>`;
+    const custom = `<rss xmlns:wp="http://wordpress.org/export/1.2/"><channel><wp:wxr_version>1.2</wp:wxr_version><wp:base_blog_url>https://fiction.example</wp:base_blog_url>
+    ${item("event", "publish", "festival")}${item("event", "private", "hidden")}${item("event", "publish", "secret", "locked")}${item("attachment", "inherit", "hidden-file")}
+    </channel></rss>`;
+    await id("reason").fill("Keep this unsaved edit");
+    await id("import").locator("summary").click();
+    for (const types of ["", "attachment", "event, missing"]) {
+      await id("types").fill(types);
+      await upload("events.xml", custom);
+      await id("notice").filter({ hasText: "unchanged" }).waitFor();
+      assert.equal(await id("reason").inputValue(), "Keep this unsaved edit");
+    }
+    await id("types").fill("event");
+    await upload("events.xml", custom);
+    await id("origin").filter({ hasText: "1 of 4 items selected" }).waitFor();
+    assert.match(
+      await id("origin").innerText(),
+      /attachments 1 · private 1 · protected 1/,
+    );
+    const chosen = await download("plan");
+    assert.doesNotMatch(chosen, /hidden|secret|locked/);
+    assert.match(chosen, /published event link/);
+    assert.equal(
+      JSON.parse(chosen).rows[0].current.from,
+      "https://fiction.example/festival/",
+    );
+    assert.equal(await id("types").inputValue(), "");
+    await fits();
+    if (process.env.REVIEW)
+      await page.screenshot({
+        path: process.env.REVIEW + width + "-custom.png",
+      });
     assert.deepEqual(errors, []);
     assert.equal(requests.length, baseline);
     console.log(
