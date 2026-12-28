@@ -1,3 +1,4 @@
+import {runScheduledCI} from "./lib/watch-ci-workflow.ts";
 import type {D1Database,RateLimit,ExecutionContext,ScheduledController} from '@cloudflare/workers-types';
 import handler, { createScheduledHandler, PluginBridge } from '@emdash-cms/cloudflare/worker';
 import {protectAdministration,type AccessRuntime} from './lib/access-boundary.mjs';
@@ -74,6 +75,9 @@ const guardedFetch=async(request:Request,runtime:Runtime,context:ExecutionContex
 const cmsScheduled=createScheduledHandler();
 export default {...handler,fetch:guardedFetch,scheduled:async(controller:ScheduledController,runtime:Runtime,context:ExecutionContext)=>{
  const date=new Date(controller.scheduledTime);
+ if(runtime.PUBLIC_ORIGIN==='https://composer.loftwah.com')context.waitUntil(runScheduledCI(runtime.DB,controller.scheduledTime).catch(()=>{
+  console.error('CI watch interrupted');
+ }));
  if(runtime.PUBLIC_ORIGIN==='https://composer.loftwah.com'&&date.getUTCMinutes()%15===0) {
   if(date.getUTCHours()===0&&date.getUTCMinutes()===0)context.waitUntil(purgeQuestions(runtime.DB).catch(()=>{console.error("Question retention unavailable");}));
   context.waitUntil(collectProjectChecks(runtime.DB,controller.scheduledTime).catch(()=>{

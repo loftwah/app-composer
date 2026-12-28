@@ -1,3 +1,4 @@
+import { watchWorkflow } from "./watch-ci-workflow.ts";
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
@@ -537,6 +538,12 @@ export async function manageWorkflows(ctx: Context, runtime: Runtime) {
         "Open workflows from Composer administration.",
         403,
       );
+    if ((ctx.input as {action?:string})?.action === "watch-ci") {
+      if (ctx.request.headers.has("authorization") || new URL(ctx.request.url).origin !== origin ||
+          writing && !/^application\/json(?:;|$)/i.test(ctx.request.headers.get("Content-Type")??""))
+        throw new StackError("FORBIDDEN","Open Watch CI in your owner session.",403);
+      return {...await watchWorkflow(runtime.DB,ctx.user.id,ctx.input,writing),canOpenDecisions:ctx.user.role===50};
+    }
     const target = selectedTarget(runtime),
       db = runtime.DB,
       user = ctx.user;
