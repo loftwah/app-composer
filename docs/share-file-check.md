@@ -60,3 +60,22 @@ node scripts/share-release-changes.mjs ~/Downloads/earlier.json ~/Downloads/curr
 ```
 
 The comparison groups changes by project and path. A file can change both status and contents. Unchanged digests and status do not establish that credits, permissions or remote contents stayed the same. Keep the output private.
+
+## Check served watch files
+
+To find out whether a film, poster or caption still matches its release, run this in a clean App Composer checkout at the served commit. Choose one project ID from the release JSON. Owners and local agents use the same command.
+
+```sh
+umask 077
+node --experimental-strip-types scripts/share-watch-report.mjs composer-media-studio > ~/watch-first.json
+node --experimental-strip-types scripts/share-watch-report.mjs composer-media-studio \
+  --previous ~/watch-first.json > ~/watch-next.json
+```
+
+Open **Compare a project report** in [Release files](https://composer.loftwah.com/share/library/coverage). Choose the second file and filter by **Changed since last check**. Expand **Compare fingerprints and credits** for the earlier and served SHA-256, the expected digest when available and the current credits. The browser reads the report locally. It uses the current release to check gallery visibility and ignores credits and links saved in a report.
+
+The command checks Composer’s build before and after reading public watch routes. It reads only routes in the checkout’s watch registry with a visible Share use or a committed public file. A hidden entry or a path from an earlier report cannot add a destination. The check streams up to 128 MiB per file and 256 MiB per project, with a 64-route limit and a 90-second media budget. It saves no media and uses no login.
+
+In the JSON, inspect `findings`. A match compares the served bytes with the committed public file or a declared release digest. Without an expected digest, `observed` gives you a baseline. A later replacement can show up even when the filename stays the same. `copies` lists matching bytes in that project. A match says nothing about reuse rights.
+
+Exit code 2 means a file changed, was missing or could not be checked. Keep that report. A retry with `--previous` retains the last successful fingerprint. A hidden listing and a route returning 404 are separate findings. Neither proves deletion from storage. If the build changed during the check, keep the earlier report and retry from the new release checkout. This check excludes private originals and bucket objects outside the selected routes.
