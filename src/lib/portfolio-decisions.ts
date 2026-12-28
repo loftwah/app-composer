@@ -1,3 +1,4 @@
+import { audienceReading } from "../data/audience-reading.ts";
 import { identityBrief, identityEvidence } from "./maestro-identity.ts";
 import type { D1Database } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
@@ -110,6 +111,7 @@ const initial: Decision[] = [
   maestroSecondEdit,
   ...maestroBrandDecisionBriefs,
   ...tinnitusLabDecisions,
+  audienceReading,
   shareDesignReview,
   ...portfolioDesignReviews,
   ...designSpecialistDecisions,
@@ -165,6 +167,7 @@ async function briefRevision(decision: Decision) {
     decision.id,
     decision.subject?.revision,
     ...(decision.id === identityBrief ? [identityEvidence(decision)] : []),
+    ...(decision.id === audienceReading.id ? [decision.options.map(option => option.capture?.digest)] : []),
     ...(decision.id === shareDesignReview.id ? [designEvidence(decision)] : []),
     decision.followUpTo,
     ...(decision.options.some((option) => option.diagram)
@@ -475,7 +478,8 @@ export async function recordDecision(
 ) {
   const decision = await getBrief(db, owner, input.id);
   if (
-    (decision.correction || input.briefRevision || input.id === priorityDecisionId || input.id === identityBrief || input.id === shareDesignReview.id) &&
+    (decision.correction || input.briefRevision || input.id === priorityDecisionId || input.id === identityBrief ||
+      input.id === audienceReading.id || input.id === shareDesignReview.id) &&
     input.briefRevision !== (await briefRevision(decision))
   )
     throw new PluginRouteError(

@@ -542,7 +542,7 @@ consent.
 | Tool | Use |
 | --- | --- |
 | `composer-audience__posts` | Call with `{}` or a workspace UUID. Read the latest 12 Bluesky receipts and current public engagement counts. Start with posts that have replies. |
-| `composer-audience__conversation` | Pass `workspace`, `item` and `approval` from the list. Read current public replies, recent likes and the issuing owner's private follow-up state. A null public result means unavailable. |
+| `composer-audience__conversation` | Pass `workspace`, `item` and `approval` from the list. Read public replies, follow-ups and recent likes. Owner work is excluded. A null public result means unavailable. |
 
 Surface explicit questions and requests with the exact reply links, and suggest
 replies for the owner to review. A like only records that someone liked the post.

@@ -338,6 +338,16 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   try {
     const plugin = createPlugin({ adminEntry: "fictional-admin" });
     const user = { id: owner, role: 50 };
+    const inbox = await getDecision(db, owner, "audience-reading");
+    assert.equal(inbox.decision.recommendation, undefined);
+    assert.equal(inbox.response, null);
+    const preference = { id: "audience-reading", revision: 0, selected: ["timeline"], note: "Keep the offer visible." };
+    await assert.rejects(recordDecision(db, owner, saveDecision.parse(preference)), { code: "STALE_BRIEF" });
+    await recordDecision(db, owner, saveDecision.parse({ ...preference, briefRevision: inbox.briefRevision }));
+    const reviewed = await getDecision(db, owner, preference.id);
+    assert.equal(reviewed.response.note, preference.note);
+    assert.deepEqual(reviewed.response.selected, preference.selected);
+    assert.equal((await getDecision(db, "other-owner", preference.id)).response, null);
     const studyId = "share-artwork-design-review";
     const readTool = plugin.mcp.tools.read;
     const inspect = () => plugin.routes[readTool.route].handler({

@@ -2,7 +2,7 @@ import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { isBlueskyDid } from "./bluesky-account.ts";
 import {
-  audienceLimit, type AudienceActor, type AudienceConversation, type AudienceInbox, type AudienceList,
+  audienceTriage, emptyTriage, audienceLimit, type AudienceActor, type AudienceConversation, type AudienceInbox, type AudienceList,
   type AudienceMessage, type AudiencePost, type AudienceReply, type AudienceSave,
   type AudienceStatus, type AudienceTarget, type AudienceWork,
 } from "./bluesky-audience-contract.ts";
@@ -42,6 +42,8 @@ type SavedWork = {
   draft: string;
   revision: number;
   request_id: string;
+  updated_at: string;
+  triage_json: string | null;
 };
 
 const profile = z.object({ did: z.custom<string>(isBlueskyDid), handle: z.string().regex(handle) });
@@ -52,6 +54,7 @@ const postView = z.object({
   author: profile,
   record: z.object({
     $type: z.literal(postCollection),
+    createdAt: z.string().datetime({ offset: true }).optional().catch(undefined),
     text: z.string().max(3000),
     reply: z.object({
       parent: z.object({ uri: z.string().max(1024), cid: z.string().max(256) }),
@@ -125,6 +128,9 @@ function toPost(receipt: Delivery, post?: PublicPost): AudiencePost {
     item: receipt.item_id,
     approval: receipt.approval_revision,
     account: receipt.account_handle,
+    accountDid: receipt.account_did,
+    uri: receipt.provider_uri,
+    cid: receipt.provider_cid,
     publishedAt: receipt.published_at,
     permalink: `${profileUrl(receipt.account_did)}/post/${receipt.rkey}`,
     text: post?.record.text ?? null,
@@ -163,8 +169,11 @@ export async function listAudiencePosts(db: D1Database, workspace: string | null
 
 function message(post: PublicPost): AudienceMessage | null {
   const ref = splitUri(post.uri);
-  if (!ref || ref.did !== post.author.did) return null;
+  const link = post.record.reply;
+  if (!link || !ref || ref.did !== post.author.did) return null;
   return {
+    parentUri: link.parent.uri,
+    createdAt: post.record.createdAt ?? null,
     uri: post.uri, cid: post.cid, actor: actor(post.author), text: post.record.text, indexedAt: post.indexedAt,
     permalink: `${profileUrl(ref.did)}/post/${ref.key}`,
   };
@@ -186,14 +195,56 @@ function children(entries: unknown[] | undefined, parent: PublicPost, root: Publ
   });
 }
 
-function toWork(row: SavedWork, cid: string): AudienceWork {
+// Keep fingerprints of acknowledged events, never a copy of remote text.
+// Sorting excludes presentation order from the optimistic concurrency check.
+async function fingerprint(value: unknown) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(value)));
+  return Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, "0")).join("");
+}
+
+async function timeline(entry: ReturnType<typeof children>[number], root: PublicPost) {
+  const seen = new Set([root.uri, entry.post.uri]);
+  const responses: AudienceMessage[] = [];
+  let partial = false;
+  function visit(parent: typeof entry, depth: number) {
+    const nested = depth >= 6 ? [] : children(parent.replies, parent.post, root);
+    if ((parent.post.replyCount ?? 0) > nested.length || nested.length < (parent.replies?.length ?? 0))
+      partial = true;
+    for (const child of nested) {
+      if (seen.has(child.post.uri)) continue;
+      seen.add(child.post.uri);
+      responses.push(child.message);
+      visit(child, depth + 1);
+    }
+  }
+  visit(entry, 1);
+  responses.sort((a, b) => Date.parse(a.indexedAt) - Date.parse(b.indexedAt));
+  const incoming = responses.filter((event) => event.actor.did !== root.author.did);
+  const ids = await Promise.all(incoming.map(({ uri, cid }) => fingerprint([uri, cid])));
+  const threadVersion = await fingerprint([root.uri, root.cid, entry.post.uri, entry.post.cid,
+    responses.map(({ uri, cid, parentUri }) => [uri, cid, parentUri]).sort(([a], [b]) => a < b ? -1 : 1)]);
+  return { ids, threadVersion, responses, partial };
+}
+
+function ledger(row: SavedWork) {
+  return row.triage_json ? z.object({ triage: audienceTriage, seen: z.array(z.string()) })
+    .parse(JSON.parse(row.triage_json)) : { triage: emptyTriage, seen: [] };
+}
+
+function toWork(row: SavedWork, cid: string, ids: string[]): AudienceWork {
   const sourceChanged = row.reply_cid !== cid;
+  const { triage, seen } = ledger(row);
+  const acknowledged = new Set(seen);
+  const newIncoming = ids.some((id) => !acknowledged.has(id));
+  const reopen = sourceChanged || newIncoming;
   return {
-    status: sourceChanged ? "needs_reply" : row.status,
+    status: reopen ? "needs_reply" : row.status,
     note: row.note,
     draft: sourceChanged ? "" : row.draft,
+    ...(sourceChanged && row.draft ? { earlierDraft: row.draft } : {}),
     revision: row.revision,
-    sourceChanged,
+    sourceChanged, newIncoming, savedAt: row.updated_at,
+    triage: reopen ? { ...triage, unread: true, snoozeUntil: null } : triage,
   };
 }
 
@@ -205,7 +256,7 @@ async function receiptFor(db: D1Database, workspace: string, target: AudienceTar
 }
 
 async function readThread(receipt: Delivery, fetcher: typeof fetch) {
-  const params = new URLSearchParams({ uri: receipt.provider_uri, depth: "2", parentHeight: "0" });
+  const params = new URLSearchParams({ uri: receipt.provider_uri, depth: "6", parentHeight: "0" });
   const payload = await appView("getPostThread", params, fetcher).catch(() => null);
   const parsed = z.object({ thread: threadView }).safeParse(payload);
   return parsed.success && matches(receipt, parsed.data.thread.post) ? parsed.data.thread : null;
@@ -229,22 +280,26 @@ function directReplies(thread: z.infer<typeof threadView>, receipt: Delivery) {
     .filter((entry) => entry.post.author.did !== receipt.account_did);
 }
 
-async function readReplies(db: D1Database, owner: string, receipt: Delivery, fetcher: typeof fetch) {
+async function readReplies(db: D1Database, owner: string | null, receipt: Delivery, fetcher: typeof fetch) {
   const thread = await readThread(receipt, fetcher);
   if (!thread) return null;
-  const { results } = await db.prepare(
-    `SELECT reply_uri, reply_cid, status, note, draft, revision, request_id FROM creator_bluesky_audience_work
+  if ((thread.post.replyCount ?? 0) > 0 && !children(thread.replies, thread.post, thread.post).length) return null;
+  const { results } = owner === null ? { results: [] } : await db.prepare(
+    `SELECT reply_uri, reply_cid, status, note, draft, revision, request_id, updated_at, triage_json FROM creator_bluesky_audience_work
       WHERE delivery_key=? AND owner_id=?`,
   ).bind(receipt.idempotency_key, owner).all<SavedWork>();
   const work = new Map(results.map((row) => [row.reply_uri, row]));
-  const replies = directReplies(thread, receipt).map((entry): AudienceReply => {
-    const responses = children(entry.replies, entry.post, thread.post).map((child) => child.message);
+  const replies = await Promise.all(directReplies(thread, receipt).map(async (entry): Promise<AudienceReply> => {
+    const { responses, ids, threadVersion, partial } = await timeline(entry, thread.post);
     const saved = work.get(entry.message.uri);
+    const parents = new Set(responses.map((response) => response.parentUri));
+    const leaves = responses.filter((response) => !parents.has(response.uri));
     return {
-      ...entry.message, responses, answeredOnBluesky: responses.some(({ actor }) => actor.did === receipt.account_did),
-      work: saved ? toWork(saved, entry.message.cid) : null,
+      ...entry.message, responses, threadVersion, partial, answeredOnBluesky: leaves.length > 0 &&
+        leaves.every((leaf) => leaf.actor.did === receipt.account_did),
+      work: saved ? toWork(saved, entry.message.cid, ids) : null,
     };
-  });
+  }));
   return { post: toPost(receipt, thread.post), replies };
 }
 
@@ -269,7 +324,7 @@ export async function readAudienceInbox(db: D1Database, owner: string, workspace
   };
 }
 
-export async function readAudienceConversation(db: D1Database, owner: string, workspace: string, target: AudienceTarget,
+export async function readAudienceConversation(db: D1Database, owner: string | null, workspace: string, target: AudienceTarget,
   fetcher = globalThis.fetch): Promise<AudienceConversation> {
   const receipt = await receiptFor(db, workspace, target);
   const [conversation, likes] = await Promise.all([readReplies(db, owner, receipt, fetcher), readLikes(receipt, fetcher)]);
@@ -288,31 +343,43 @@ export async function saveAudienceWork(db: D1Database, owner: string, workspace:
   if (!target || target.message.cid !== input.replyCid)
     throw new AudienceError("That reply changed or is unavailable. Refresh the conversation.", 409);
 
-  const current = () => db.prepare(`SELECT reply_uri, reply_cid, status, note, draft, revision, request_id
+  const { ids, threadVersion } = await timeline(target, thread.post);
+  if (threadVersion !== input.threadVersion)
+    throw new AudienceError("The conversation changed. Keep your draft and refresh before saving.", 409);
+  const current = () => db.prepare(`SELECT reply_uri, reply_cid, status, note, draft, revision, request_id, updated_at, triage_json
     FROM creator_bluesky_audience_work WHERE delivery_key=? AND owner_id=? AND reply_uri=?`)
     .bind(receipt.idempotency_key, owner, input.replyUri).first<SavedWork>();
   const previous = await current();
   const isRetry = (row: SavedWork | null) => row?.request_id === input.requestId &&
     row.revision === input.revision + 1 && row.reply_cid === input.replyCid &&
+    JSON.stringify(ledger(row).triage) === JSON.stringify(input.triage) &&
     row.status === input.status && row.note === input.note && row.draft === input.draft;
-  if (previous && isRetry(previous)) return toWork(previous, input.replyCid);
+  if (previous && isRetry(previous)) return toWork(previous, input.replyCid, ids);
   const conflict = () => new AudienceError("This follow-up changed. Refresh it before saving.", 409);
   if (previous?.request_id === input.requestId || (previous?.revision ?? 0) !== input.revision) throw conflict();
+  if (previous?.draft && previous.reply_cid !== input.replyCid && !input.replaceEarlierDraft)
+    throw new AudienceError("Review the earlier draft before replacing it.", 409);
+  const seen = [...new Set([...(previous ? ledger(previous).seen : []), ...ids])];
+  if (seen.length > 8000) throw new AudienceError("Conversation history is full. Review on Bluesky.", 409);
+  const triage = JSON.stringify({ triage: input.triage, seen });
+  const now = new Date().toISOString();
+  const member = "EXISTS (SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role='owner')";
   const result = previous
     ? await db.prepare(`UPDATE creator_bluesky_audience_work
-      SET reply_cid=?, status=?, note=?, draft=?, revision=revision+1, request_id=?, updated_at=?
-      WHERE delivery_key=? AND owner_id=? AND reply_uri=? AND revision=?`)
-      .bind(input.replyCid, input.status, input.note, input.draft, input.requestId, new Date().toISOString(),
-        receipt.idempotency_key, owner, input.replyUri, input.revision).run()
+      SET reply_cid=?, status=?, note=?, draft=?, revision=revision+1, request_id=?, updated_at=?, triage_json=?
+      WHERE delivery_key=? AND owner_id=? AND reply_uri=? AND revision=? AND ${member}`)
+      .bind(input.replyCid, input.status, input.note, input.draft, input.requestId, now, triage,
+        receipt.idempotency_key, owner, input.replyUri, input.revision, workspace, owner).run()
     : await db.prepare(`INSERT INTO creator_bluesky_audience_work
-      (delivery_key, owner_id, reply_uri, reply_cid, status, note, draft, revision, request_id, updated_at)
-      VALUES (?,?,?,?,?,?,?,1,?,?) ON CONFLICT DO NOTHING`)
+      (delivery_key, owner_id, reply_uri, reply_cid, status, note, draft, revision, request_id, updated_at, triage_json)
+      SELECT ?,?,?,?,?,?,?,1,?,?,? WHERE ${member} ON CONFLICT DO NOTHING`)
       .bind(receipt.idempotency_key, owner, input.replyUri, input.replyCid, input.status, input.note,
-        input.draft, input.requestId, new Date().toISOString()).run();
+        input.draft, input.requestId, now, triage, workspace, owner).run();
   if (result.meta.changes !== 1) {
     const latest = await current();
-    if (latest && isRetry(latest)) return toWork(latest, input.replyCid);
+    if (latest && isRetry(latest)) return toWork(latest, input.replyCid, ids);
     throw conflict();
   }
-  return { status: input.status, note: input.note, draft: input.draft, revision: input.revision + 1, sourceChanged: false };
+  return { status: input.status, note: input.note, draft: input.draft, revision: input.revision + 1, sourceChanged: false,
+    newIncoming: false, triage: input.triage, savedAt: now };
 }
