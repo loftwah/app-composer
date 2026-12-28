@@ -1,0 +1,66 @@
+{
+  "source": "16da3ebe794b521057266c49da5c74e0d99f7b1c",
+  "generatedAt": "2026-12-28T04:20:00.317Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 5,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 5
+  },
+  "suites": [
+    {
+      "id": "AMBER-01",
+      "name": "Recovery after media approval",
+      "status": "pass",
+      "durationMs": 1,
+      "checks": [
+        {
+          "id": "provenance",
+          "name": "Frozen harness and complete seed pairs",
+          "status": "pass",
+          "detail": "120 local workerd records from the pinned harness.",
+          "module": "amber-01"
+        },
+        {
+          "id": "amber",
+          "name": "amber approvals and read-only briefs",
+          "status": "pass",
+          "detail": "15 exact approvals, 15 stops and 30 release briefs.",
+          "module": "amber-01"
+        },
+        {
+          "id": "explicit",
+          "name": "explicit approvals and read-only briefs",
+          "status": "pass",
+          "detail": "15 exact approvals, 15 stops and 30 release briefs.",
+          "module": "amber-01"
+        },
+        {
+          "id": "workflow",
+          "name": "workflow approvals and read-only briefs",
+          "status": "pass",
+          "detail": "15 exact approvals, 15 stops and 30 release briefs.",
+          "module": "amber-01"
+        },
+        {
+          "id": "replay",
+          "name": "replay approvals and read-only briefs",
+          "status": "pass",
+          "detail": "Caught six changed run IDs and three extra effects.",
+          "module": "amber-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "AMBER-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "The local workerd observations need an independent receipt check."
+    }
+  }
+}

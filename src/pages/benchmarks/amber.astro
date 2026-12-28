@@ -1,0 +1,107 @@
+---
+import Base from "../../layouts/Base.astro";
+import BenchmarksNav from "../../components/BenchmarksNav.astro";
+import data from "../../../benchmarks/amber/observations.json";
+const lanes = {explicit:"Explicit job",workflow:"Workflow",amber:"Amber",replay:"Broken replay"};
+const scenarios = [
+  ["No interruption","The receiver records one receipt for the approved asset."],
+  ["Worker killed at the hold","Each local Worker process was killed and restarted on the same storage. The reviewer answered after restart."],
+  ["Interrupted before writing","A simulated interruption lands just before the receipt. Replay makes a new run ID. Even a single receipt can be wrong."],
+  ["Acknowledgement lost","The receiver has already written the receipt. The caller retries. A stable key lets the receiver return the original result."],
+  ["Permission revoked","Permission changed after the job prepared a write. The job checked again. A separate attempt at the receiver was refused too."],
+  ["Job cancelled","The test cancelled the job after approving the proof. The job stopped before writing."],
+  ["Permission expired","The test moved the deadline into the past. The next check stopped the job."],
+  ["Wrong workspace","An approval for a different tenant could not release this asset."],
+  ["Mismatched revision","The test supplied a different revision and denied the request before release."],
+  ["Callback delayed","The mock waited 40 ms. The job took the first valid callback and ignored the duplicate."]
+];
+const quantile=(values:number[],p:number)=>values.sort((a,b)=>a-b)[Math.ceil(p*values.length)-1];
+const source="https://github.com/loftwah/app-composer/tree/main/benchmarks/amber";
+---
+<Base title="Can a retry publish twice? · Benchmarks" description="Follow an approved mock media job across a Worker restart or a lost acknowledgement. Compare four local recovery paths.">
+ <article class="trial">
+  <BenchmarksNav current="recorded" />
+  <h1>Can a retry publish twice?</h1>
+  <p class="lead">You approve a cover. The receiver records the release, but the reply never reaches the job. If it retries, how many releases do you get?</p>
+  <p><strong>One with a stable receipt key. Two in the broken replay.</strong> All writes here went to a local mock. No asset was published.</p>
+  <section class="lab">
+   <h2>Follow the same approval</h2>
+   <div class="inputs">
+    <label>What happened?
+     <select id="fault">{scenarios.map(([title],i)=><option selected={i===3} value={i}>{title}</option>)}</select>
+    </label>
+    <label>Repeat
+     <select id="repeat">{[1,2,3].map(n=><option value={n}>{n} of 3</option>)}</select>
+    </label>
+   </div>
+   <div id="comparison" aria-live="polite" aria-atomic="true">
+    {scenarios.map(([,note],i)=><p data-description={i} hidden={i!==3}>{note}</p>)}
+    {data.rows.map(row=><div class="reading" data-seed={row.seed} hidden={row.seed!==4}>
+      <div><strong>{lanes[row.lane as keyof typeof lanes]}</strong>
+       <span>{row.completed?(row.match?"Approved result":"Run ID changed"):"Stopped before release"}</span>
+      </div>
+      <div>
+       <strong class:list={{wrong:row.completed&&!row.match}}>{row.effects} {row.effects===1?"receipt":"receipts"}</strong>
+       <span>{row.attempts} {row.attempts===1?"attempt":"attempts"} · {row.resumeMs} ms</span>
+      </div>
+      <details>
+       <summary>Timing and storage</summary>
+       <p>Seed {row.seed} · {row.prepareMs} ms to hold · {row.idleMs} ms idle · {row.resumeMs} ms after review began · {row.wallMs} ms overall</p>
+       <p>{row.stored.toLocaleString("en-US")} bytes in the local job database at the end. {row.snapshot?`The approval snapshot took ${row.snapshot.toLocaleString("en-US")} bytes.`:"No interpreter snapshot."} {row.rebootMs?`Restart took ${row.rebootMs} ms during idle time.`:""}</p>
+      </details>
+    </div>)}
+   </div>
+   <p>These are recorded local workerd runs. Choosing a case makes no external requests.</p>
+  </section>
+  <h2>What survived?</h2>
+  <p>The explicit job, Workflow and Amber each kept all 15 approved results and stopped all 15 invalid or withdrawn cases. The broken replay changed six run IDs and wrote three extra receipts. All four paths returned 30 correct release briefs. Amber ran a separate read-only program and tried a second answer in a fork. The other paths assembled each brief directly from the same mock facts.</p>
+  <h2>How long did recovery take?</h2>
+  <p>Time from review request to result across nine interrupted jobs per path. This excludes time waiting for a reviewer and restarting the process. With nine samples, the 95th percentile is the slowest result.</p>
+  <div class="times">
+   {Object.entries(lanes).map(([key,name])=>{
+    const times=data.rows.filter(row=>row.lane===key&&["restart","beforeWrite","afterEffect"].includes(row.scenario)).map(r=>r.resumeMs);
+    const median=quantile(times,.5);
+    return <div><strong>{name}</strong><span>{median} ms median · {quantile(times,.95)} ms p95</span>
+     <meter aria-label={name+" median in milliseconds"} min="0" max="100" value={median}></meter></div>
+   })}
+  </div>
+  <p>The Workflow client checked every 25 ms. Its time includes polling. The explicit job models a Composer approval in a local Durable Object. The receiver shares that object. These timings can’t predict performance with a remote publisher.</p>
+  <h2>Keep the explicit job</h2>
+  <p>Amber restored a generated loop and its original run ID. That could help when the steps only become known at runtime. For this fixed approval, the simpler job kept the same guarantees without saving an interpreter snapshot.</p>
+  <p>We tested one agent-written media program and a separate read-only brief. The runner made zero model calls and spent $0 on providers. We didn’t measure the cost of writing the programs. Hosted recovery and real publishing remain untested. Amber stays disabled.</p>
+  <nav aria-label="Evidence"><a href="/benchmarks/amber.json" download>Download all 120 records</a><a href={source}>Reproduce the trial</a><a href="/benchmarks/suites">Find AMBER-01</a></nav>
+ </article>
+</Base>
+<script>
+ const fault=document.querySelector<HTMLSelectElement>("#fault")!;
+ const repeat=document.querySelector<HTMLSelectElement>("#repeat")!;
+ function show(){
+   const seed=String(Number(fault.value)+1+10*(Number(repeat.value)-1));
+   document.querySelectorAll<HTMLElement>("[data-seed]").forEach(el=>{el.hidden=el.dataset.seed!==seed});
+   document.querySelectorAll<HTMLElement>("[data-description]").forEach(el=>{el.hidden=el.dataset.description!==fault.value});
+ }
+ fault.addEventListener("change",show);
+ repeat.addEventListener("change",show);
+ show();
+</script>
+<style>
+ .trial{max-width:48rem;margin:auto;overflow-wrap:anywhere}
+ h2{margin-top:2rem}
+ .lead{font-size:1.22rem}
+ .lab{border:1px solid color-mix(in srgb,currentColor 32%,transparent);border-radius:1rem;padding:clamp(1rem,3vw,2rem);margin-block:2rem}
+ .lab h2{margin-top:0}
+ .inputs,.reading:not([hidden]){display:grid;gap:.5rem 1rem;grid-template-columns:1.5fr 1fr}
+ .reading{border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);padding-top:1rem}
+ label,summary{font-weight:600}
+ select{font:inherit;background:var(--color-surface);color:inherit;border:1px solid currentColor;border-radius:.55rem;padding:.5rem;min-height:44px;width:100%;display:block;margin-top:.4rem}
+ label,.reading div{min-width:0}
+ summary,select{cursor:pointer}
+ summary,nav a{min-height:44px;align-content:center}
+ details{grid-column:1/-1}
+ span,meter{display:block}
+ meter{width:100%;height:1rem}
+ .wrong{text-decoration:underline wavy;text-underline-offset:4px}
+ .times{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:1rem}
+ nav{display:flex;flex-wrap:wrap;column-gap:1rem}
+ @media(max-width:520px){.inputs,.reading:not([hidden]){grid-template-columns:1fr}}
+</style>

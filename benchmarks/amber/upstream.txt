@@ -1,0 +1,33 @@
+
+ RUN  v5.0.5 <checkout>
+
+ ✓  library  test/durability.test.ts (2 tests) 48ms
+ ✓  library  test/transitions.test.ts (4 tests) 95ms
+ ✓  library  test/ergonomics.test.ts (7 tests) 138ms
+ ✓  library  test/completion.test.ts (19 tests) 141ms
+ ✓  library  test/inspect.test.ts (4 tests) 143ms
+ ✓  library  test/semantics.test.ts (19 tests) 230ms
+stdout | test/preflight.test.ts > latency > a check takes milliseconds
+tsrs preflight latency over 20 checks: min 4.3 ms, median 5.8 ms, p95 7.6 ms
+
+ ✓  library  test/preflight.test.ts (19 tests) 409ms
+stdout | test/fuzz.test.ts > kill fuzz: 70 seeds x 4 scripts x sync+async storage, crashes at every boundary, mid-tool and around async storage calls
+{"modes":["sync","async"],"runs":560,"restartsBeforeFirstCommit":54,"timeouts":122,"kills":7346,"recoveries":7346,"repeatedWrites":937,"conflictingRepeats":0,"mismatches":[],"byScript":{"approvals/sync":{"runs":70,"kills":372},"webhook/sync":{"runs":70,"kills":295},"gated/sync":{"runs":70,"kills":118},"loop/sync":{"runs":70,"kills":318},"approvals/async":{"runs":70,"kills":1735},"webhook/async":{"runs":70,"kills":1451},"gated/async":{"runs":70,"kills":1732},"loop/async":{"runs":70,"kills":1325}}}
+
+ ✓  library  test/fuzz.test.ts (1 test) 90608ms
+   ✓ kill fuzz: 70 seeds x 4 scripts x sync+async storage, crashes at every boundary, mid-tool and around async storage calls 90607ms
+
+ Test Files  8 passed (8)
+      Tests  75 passed (75)
+   Start at  15:15:56
+   Duration  90.81s (tests 99%, import 1%)
+
+ok - run pauses at the first ask_human
+ok - SIGKILLed workerd and restarted it on the same storage
+ok - program finished: {"_tag":"Finished","result":{"runId":"johsfz","closed":[41,43]}}
+ok - closed exactly the approved issues
+ok - Math.random() runId stayed the same across every kill
+ok - each close_issue side effect was recorded once, with its own idempotency key
+ok - ctx.abort() before two answers and a full SIGKILL before the third
+ok - answering a finished program is refused
+e2e passed

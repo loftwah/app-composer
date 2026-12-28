@@ -1,0 +1,11 @@
+{
+  "name": "local-amber-comparison",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "durable_objects": { "bindings": [{ "name": "JOB", "class_name": "Job" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Job"] }],
+  "workflows": [{"name":"local-amber-control","binding":"FLOW","class_name":"Control"}],
+  "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true }]
+}
