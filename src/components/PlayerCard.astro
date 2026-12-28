@@ -1,0 +1,22 @@
+---
+interface Props { game:"guess-year"|"arcade-wars" }
+const {game}=Astro.props;
+---
+<aside hidden data-player-card={game} aria-label="Player card">
+  <div class="bar">
+    <strong aria-live="polite" data-player-label>{game==="arcade-wars"?"Player 1 · Guest":"Guest"}</strong>
+    <button type="button" class="secondary" data-player-action>Link player card</button>
+  </div>
+  <p aria-live="polite" data-player-note></p>
+</aside>
+<style>
+  aside{margin:12px 0;padding:10px 14px;border:1px solid var(--color-border);border-radius:14px;overflow-wrap:anywhere}
+  aside[hidden],p:empty{display:none}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+  strong{font-size:.96rem}button{min-height:44px;cursor:pointer}
+  p{line-height:1.45;font-size:.94rem;margin:8px 0 0;color:var(--color-muted)}
+</style>
+<script>
+  import { mountPlayer } from "../browser/player-card.ts";
+  for(const root of document.querySelectorAll<HTMLElement>("[data-player-card]")) mountPlayer(root);
+</script>

@@ -47,6 +47,7 @@ export function mountWars(root: HTMLElement) {
         : second
           ? "Player 2"
           : "Player 1";
+    get("[data-player-display]").hidden = waiting || second || finished;
     get("#meter").textContent = finished
       ? "5 rounds"
       : waiting

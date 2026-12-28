@@ -1,0 +1,25 @@
+{
+  "contract": 1,
+  "id": "player",
+  "name": "Player",
+  "description": "Share a fictional player card with one game at a time in this browser.",
+  "repository": "https://github.com/loftwah/app-composer-player",
+  "version": "1.0.0",
+  "dataVersion": 1,
+  "runtime": "static-assets",
+  "entry": "index.html",
+  "routes": ["/player"],
+  "capabilities": [],
+  "configuration": {},
+  "deviceSupport": { "version": 1, "target": "both", "activities": {} },
+  "interaction": {
+    "protocol": "player-card/1",
+    "storage": "device-local",
+    "consumerOrigin": "https://composer.loftwah.com",
+    "games": ["guess-year", "arcade-wars"],
+    "fields": ["id", "name"],
+    "sessionSeconds": 900,
+    "permission": "display-only",
+    "consent": "per-window"
+  }
+}
