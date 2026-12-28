@@ -108,3 +108,15 @@ test("Nearby caption fragments retain cue times, and never become poster evidenc
   assert.equal(findCue("video")[0].cue.start, 2);
   assert.equal(findCue("image").length, 0);
 });
+
+test("Common exclusions never offer the very Spin artwork a search rejects", () => {
+  for (const phrase of [
+    "excluding tram", "omitting tram", "tram-free", "tram free",
+    "EXCLUDED tram", "avoid tram", "avoiding tram", "skip tram",
+    "minus tram", "without tram", "don’t include tram", "isn't a tram",
+    "non-tram", "except for tram", "no tram", "royalty-free tram",
+  ]) {
+    const result = find("Moss Pippa " + phrase, { near: "1" });
+    assert.equal(result.suggestions.length, 0, phrase);
+  }
+});

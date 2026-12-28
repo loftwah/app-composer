@@ -1,8 +1,8 @@
 import type { Media } from "./share-library.ts";
 import type { CaptionCue } from "./share-captions.ts";
 
-// Keep a conservative boundary around short, ordinary descriptions. Never
-// use a weaker match to interpret a URL, a negative constraint or a selector.
+// Keep a conservative boundary around short, ordinary descriptions.
+// These are lexical guards for common exclusions, not a language parser.
 const common = new Set(
   "and for the that with from into some this these those about where your their near beside".split(
     " ",
@@ -15,6 +15,17 @@ const tokens = (text: string) =>
     .match(/[\p{L}\p{N}]+/gu) ?? [];
 const termsFor = (text: string) => [...new Set(tokens(text))];
 
+// Tokenisation folds apostrophes and separates hyphens. This catches
+// “don’t”, “non-tram” and “tram-free” without matching inside a name.
+const exclusions = new Set([
+  "not", "except", "excepting", "excluding", "exclude", "excludes", "excluded",
+  "omit", "omits", "omitted", "omitting", "avoid", "avoids", "avoiding", "avoided",
+  "skip", "skips", "skipping", "skipped", "without", "minus", "neither", "never",
+  "no", "none", "non", "nor", "or", "free", "but", "rather", "instead", "unwanted",
+  "dont", "doesnt", "didnt", "isnt", "arent", "wasnt", "werent", "wont",
+  "cant", "cannot", "shouldnt", "mustnt", "couldnt", "wouldnt",
+]);
+
 export function closeMatches(
   candidates: Media[],
   query: string,
@@ -24,12 +35,11 @@ export function closeMatches(
 ): Media[] {
   if (
     !/^[\p{L}\p{N}][\p{L}\p{N} ’'-]{2,119}$/u.test(query) ||
-    /(?:^|\s)-|\b(?:not|except|avoid|without|exclude|never|no|or|nor|don['’]?t)\b/i.test(
-      query,
-    )
+    /(?:^|\s)-|\bother +than\b/i.test(query)
   )
     return [];
   const terms = termsFor(query);
+  if (terms.some((term) => exclusions.has(term))) return [];
   const core = terms.filter((word) => word.length >= 3 && !common.has(word));
   if (core.length < 2 || terms.length > 12) return [];
   const required = Math.max(2, Math.ceil((core.length * 2) / 3));
