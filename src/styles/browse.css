@@ -69,6 +69,12 @@ html[data-composer-public] #main {
     & .entry-title img {display:none;}
     & .directory-tools > span {font-size:.82rem;}
   }
+  @media (max-width:400px) {
+    & .directory-entry {grid-template-columns:clamp(3rem,18vw,4.5rem) minmax(0,1fr);column-gap:.5rem;}
+    & .entry-cover {display:grid;align-items:center;min-height:44px;}
+    & .entry-title {gap:.4rem;}
+    & .entry-title h2 {font-size:1.16rem;}
+  }
   &:has(.compact-view[aria-pressed=true]) .directory {
     grid-template-columns:minmax(0,1fr);
     gap:.65rem;

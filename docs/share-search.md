@@ -57,3 +57,27 @@ Use a disposable build. Keep the original Spin record and set its visibility to 
 Any change to the original 21 contributors invalidates the full Spin archive. The Worker checks current membership and archive bytes on direct requests. The build also removes stale archive bytes from the generated static tree. Recheck direct and encoded paths at the public host after deployment. Earlier copies on other hosts, old browser caches and saved downloads cannot be recalled by the catalogue.
 
 The local replay changed only the disposable copy of `composer-spin-arcade-wide`. Spin dropped from 68 to 67 results and from 67 to 66 social results. The old selection and preview disappeared. The artwork, API download, kit ZIP and manifest returned 404. Applying the generated asset check also returned 404 for all four sizes, the wide thumbnail and the old full archive, including encoded requests for the wide image and archive. Restoration returned the same kit edition. Run `node --experimental-strip-types --test tests/share-release-kit.test.mjs` and `node tests/share-release-kit.browser.mjs http://localhost:4965` against a local build with the public asset binding.
+
+## Compare public images
+
+Start with [the tram at Essendon](https://composer.loftwah.com/share/library/visual/e43e8043aa32a542d408bafb794cbc70dd76029e34dbdebdfdf490394d406675) or open **More like this** on a measured image in the library. The first comparison with South Yarra had 74% colour overlap. Change the ranking to see which images put light in the same places. Add either image to your selection or follow the artwork link to leave feedback. Check permission before reuse.
+
+In the [library response](https://composer.loftwah.com/share/library?format=json&project=spin&kind=image&q=Melbourne+tram), follow an item's `visual.json`. Use `by=both` (default), `colour` or `light` and `scope=all` (default) or `project`. The count covers distinct alternative files. The response includes up to six, with a link to compare each pair. Append `&format=json` to that link to check the selected pair again. A withdrawn or changed original, or a pinned alternative outside the current six, returns 404. An unpinned link always starts at the closest current result.
+
+The [offline indexer](../scripts/share-visual.py) needs a listed release receipt and a current public native placement with matching tracked bytes. The comparison checks current public identity again at request time and skips identical files. It ranks by mean brightness difference over 36 tiles divided by 255 plus half the fraction of colour that does not overlap. Single measures can rank separately. No subject, lettering or reuse judgement enters this score. Text search still works independently.
+
+### Local regression evidence
+
+The fixture for #2413 contained 30 familiar text requests and 71 candidates, including 69 images. None of the requests supplied an image. English Tesseract 5.5.6 with page segmentation mode 11 and all query words required returned nothing on the first ten requests. On the remaining twenty it abstained nineteen times and returned one wrong first result for a request with a known target. All five requests without a target returned nothing. This baseline missed even the image targets. Keep reviewed lettering and timed captions in search.
+
+A separate image test used 66 distinct Spin thumbnails to find their originals among 68 Spin images. The combined score and brightness alone each placed 66 originals first. Colour alone placed 61 first and all 66 in the first three. The combined score exceeded the 90% first and 95% top-three targets. Finding the original of a familiar thumbnail says little about whether people like the other images. Subject relevance and owner preference remain unmeasured.
+
+To replay locally, set `RECEIPT` to the approved release JSON and `FROZEN` to the private regression fixture with SHA-256 `b042afd3fc5fed9c6c69da4583b6375923512f8d15eb7ca8a0e04b8982640526`. Use a private temporary directory for trial output. Only the reviewed numeric index belongs in the site. With Node 22, Python, Pillow 11.3, NumPy and Tesseract installed, run
+
+```sh
+PRIVATE=$(mktemp -d)
+python3 scripts/share-visual.py "$RECEIPT" > "$PRIVATE/index.json"
+cmp "$PRIVATE/index.json" src/data/share-visual.json
+python3 scripts/share-visual.py "$RECEIPT" --trial "$FROZEN" > "$PRIVATE/trial.json"
+node --experimental-strip-types scripts/share-visual-regression.mjs "$FROZEN" "$PRIVATE/trial.json"
+```

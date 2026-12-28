@@ -3,6 +3,8 @@ import {env} from 'cloudflare:workers';
 import type {D1Database} from '@cloudflare/workers-types';
 import {Grid2X2,List,Play,AudioLines,Link2,ArrowUpRight} from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
+import {visualLink} from "../../lib/share-visual.ts";
+import MediaSelection from "../../components/MediaSelection.astro";
 import ShareReleaseKit from "../../components/ShareReleaseKit.astro";
 import {releaseKits,withReleaseKits} from "../../lib/share-release-kit.ts";
 import ShareReleaseMatch from "../../components/ShareReleaseMatch.astro";
@@ -49,6 +51,7 @@ const items=nearby?suggestions:exactItems;
 const selected=kits.get(get("release")||(get("project")==="spin"?"spin-arcade-wide":get("project")));
 const release=selected&&selected.project===get("project")&&all!==files&&(get("release")||items.some(m=>m.release===selected))?selected:null;
 const keys=await Promise.all(items.map(m=>m.category==="Web files"?null:choiceId(m,digests)));
+const visual=items.map((m,i)=>visualLink(keys[i]??null,m));
 const list=get('view')==='list';
 const facets=(key:'project'|'category')=>[...new Set(all.map(m=>m[key]))].sort();
 function href(change:Record<string,string>){
@@ -63,7 +66,7 @@ const cueIds=items.map((m,i)=>!nearby&&m.cue&&keys[i]?keys[i]+"-"+Math.round(m.c
 const moments=cueIds.map(moment=>moment?href({source:"published",page:String(page),moment}):undefined);
 if(json){
   const rows=items.map((m,i)=>({
-      id:keys[i],overlap:m.overlap,title:m.title,project:m.project,kind:m.kind,category:m.category,
+      id:keys[i],visual:visual[i],overlap:m.overlap,title:m.title,project:m.project,kind:m.kind,category:m.category,
       tags:m.tags,description:m.detail,credit:m.credit,width:m.width,height:m.height,seconds:m.seconds,
       href:m.href,file:m.file,captions:m.captions,transcript:m.transcript,
       properties:fileProperties(m),sha256:m.sha256,alphaMasters:m.alphaMasters,lettering:m.lettering,
@@ -132,24 +135,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
       {(!owner || get('source')==='published') && (total>0||nearby) && <button type="button" class="copy-results" data-copy={href({source:"published",page:String(page)})}><Link2 size={16}/>Copy results link</button>}
     </nav>
   </div>
-  <details class="selection" data-selection hidden>
-    <summary>My selection · <span data-count>0</span></summary>
-    <p>Keep up to 24 public items together in this tab. Download the list to open it in another browser. The file includes your tags and private caption drafts. Nothing is posted. Check the original for reuse rights.</p>
-    <div class="tags">
-      <button data-export-list>Download list</button>
-      <button data-load-list>Open list</button>
-      <input hidden type="file" accept=".json" data-list-file/>
-      <button data-undo-list>Undo</button>
-    </div>
-    <p role="status" data-list-status></p>
-    <ol data-picks></ol>
-    <form data-label-list>
-      <input maxlength="32" placeholder="Tag for all items" aria-label="Tag for all items" required/>
-      <button>Preview tag</button>
-      <button type="button" data-apply-tag hidden>Apply tag</button>
-    </form>
-    <p data-tag-preview aria-live="polite"></p>
-  </details>
+  <MediaSelection />
   {release?<ShareReleaseKit kit={release} expanded={!!get("release")}/>:get("release")&&<p id="release" role="status">This kit is unavailable. <a href={href({})}>Browse current files</a></p>}
   <input hidden readonly aria-label="Copy this link" class="manual-copy"/>
   {get("moment")&&!cueIds.includes(get("moment"))&&<p role="status">That moment is no longer in these results. <a href={href({})}>Search again</a></p>}
@@ -160,7 +146,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   </section>:!total && <p>No files match these filters. {get("where")&&<a href={href({where:""})}>Search all text</a>} <a href="/share/library">Show all media</a></p>}
   <div class:list={["results",{list}]}>
     {items.map((m,i)=><article>
-      <a class="preview" href={m.href} data-file={m.file} data-kind={m.kind} data-captions={m.captions} data-start={m.cue?.start} data-moment={cueIds[i]} data-description={m.detail} aria-label={m.title}>
+      <a class="preview" href={m.href} data-visual={visual[i]?.href} data-file={m.file} data-kind={m.kind} data-captions={m.captions} data-start={m.cue?.start} data-moment={cueIds[i]} data-description={m.detail} aria-label={m.title}>
         {m.thumb && <img src={m.thumb} alt={m.alt||''} loading="lazy" decoding="async"/>}
         {m.kind==='video'&&<Play size={34} fill="currentColor"/>}
         {m.kind==='audio'&&<AudioLines size={48}/>}
@@ -178,6 +164,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
         {moments[i]&&(!owner||get("source")==="published")&&<button type="button" data-copy={moments[i]} class="moment"><Link2 size={16}/>Copy link to this moment</button>}
         {list&&<p>{m.detail}</p>}
         {keys[i] && <button hidden type="button" data-pick={keys[i]} data-name={m.title} aria-pressed="false">Add to selection</button>}
+        {visual[i]&&<a class="related" href={visual[i]!.href}>More like this</a>}
         {m.release&&<a class="related" href={m.release.review}>{m.project==="spin"?"Poster and demo kit":"Films and cover guide"} ↗</a>}
         <details><summary>Details</summary>
           {!list&&<p>{m.detail}</p>}
@@ -213,13 +200,13 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
     <div class="feedback"><span role="status"></span> <button hidden data-retry>Try again</button></div>
     <h2 aria-live="polite" id="viewer-title"></h2>
     <p class="description"></p>
-    <div class="destinations"><a class="open">Open original page</a><a class="file">Open file</a><a class="captions">View captions</a></div>
+    <div class="destinations"><a class="open">Open original page</a><a class="file">Open file</a><a class="captions">View captions</a><a class="similar" hidden>More like this</a></div>
   </dialog>
   <output hidden></output>
 </div>
 </Base>
 <script>
-  import "../../browser/media-selection.ts";
+
   const status=document.querySelector<HTMLOutputElement>('.library output')!;
   let timeout:number;
   for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')){
@@ -302,6 +289,9 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
     const raw=viewer.querySelector<HTMLAnchorElement>('.file')!;
     raw.href=file!;
     raw.hidden=raw.href===open.href;
+    const similar=viewer.querySelector<HTMLAnchorElement>(".similar")!;
+    similar.hidden=!link.dataset.visual;
+    if(link.dataset.visual)similar.href=link.dataset.visual;else similar.removeAttribute("href");
     const transcript=viewer.querySelector<HTMLAnchorElement>('.captions')!;
     transcript.hidden=!captions;
     transcript.href=captions||'';
@@ -373,19 +363,9 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
 </script>
 <style>
   a.related{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.2em}
-.selection{border-block:1px solid var(--color-border);margin:0;padding:.3rem 0;overflow-wrap:anywhere}
-.selection summary{font-weight:700;font-size:1rem;padding:.65rem 0;color:inherit}
-.selection button,button[data-pick],.selection :global(li button){background:var(--color-surface);color:inherit;border:1px solid var(--color-border);padding:.55rem .8rem;min-height:44px;border-radius:.6rem;font:inherit;font-size:.9rem;cursor:pointer}
-.selection button:disabled{opacity:.55;cursor:default}
-button[data-pick]{margin-top:.4rem}
-button[data-pick][aria-pressed=true],.selection [data-apply-tag]{background:var(--color-foreground);color:var(--color-background)}
-.selection ol{list-style:none;padding:0}
-.selection :global(li){display:grid;grid-template-columns:1fr auto;align-items:center;gap:.7rem;border-top:1px solid var(--color-border);padding:.55rem 0}
-.selection :global(li label){grid-column:1/-1;min-width:0;font-size:.9rem}
-.selection :global(li textarea){display:block;box-sizing:border-box;margin-top:.35rem;width:100%;max-width:100%;padding:.65rem;border:1px solid var(--color-border);border-radius:.6rem;background:var(--color-surface);color:inherit;font:inherit;font-size:1rem;resize:vertical}
-.selection :global(li span){min-width:0}
-.selection form input{min-width:0;max-width:100%}
-.selection [hidden],button[data-pick][hidden],.selection[hidden]{display:none}
+button[data-pick]{margin-top:.4rem;background:var(--color-surface);color:inherit;border:1px solid var(--color-border);padding:.55rem .8rem;min-height:44px;border-radius:.6rem;font:inherit;font-size:.9rem;cursor:pointer}
+button[data-pick][aria-pressed=true]{background:var(--color-foreground);color:var(--color-background)}
+button[data-pick][hidden]{display:none}
 
 .library{max-width:1520px;margin:auto;display:grid;gap:1rem;min-width:0}
 .library>*{min-width:0}
@@ -448,6 +428,8 @@ dialog .controls{display:flex;gap:.5rem;margin-bottom:.75rem}
 .frame :global(img),.frame :global(video){width:100%;height:60dvh;object-fit:contain}
 .frame :global(audio){width:min(100%,32rem)}
 .frame :global(video::cue){background:#08090d;color:white}
+.frame :global(img){height:auto;max-height:56dvh}
+.destinations a:not([hidden]){display:inline-flex;align-items:center;min-height:44px}
 dialog h2{margin-top:1rem;font-size:1.25rem}
 dialog a{color:#a7d9ff;text-decoration:underline}
 @media(max-width:620px){

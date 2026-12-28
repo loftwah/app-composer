@@ -1,0 +1,134 @@
+---
+import MediaSelection from "../../../../components/MediaSelection.astro";
+import Base from "../../../../layouts/Base.astro";
+import {nativeShareArtwork} from "../../../../lib/share-catalogue-asset.ts";
+import {artworkLabel} from "../../../../lib/share-gallery.ts";
+import {publishedMedia} from "../../../../lib/share-library.ts";
+import {releaseEvidence} from "../../../../lib/share-file-evidence.ts";
+import {releaseKits,withReleaseKits} from "../../../../lib/share-release-kit.ts";
+import {verifiedWorkshopCut} from "../../../../lib/creator-hub-films.ts";
+import {visualComparison} from "../../../../lib/share-visual.ts";
+import paths,{coverage} from "virtual:share-web-files";
+const headers={"Cache-Control":"private, no-store","X-Robots-Tag":"noindex"};
+for(const [name,value] of Object.entries(headers))Astro.response.headers.set(name,value);
+const art=nativeShareArtwork();
+const digests=new Map(paths.map((p,i)=>[p,coverage.digests[i]!]));
+const extras=new Map(coverage.extras);
+const visible=releaseEvidence(publishedMedia(art,[]).filter(m=>!m.cut||verifiedWorkshopCut(m,digests,extras)),digests);
+const kits=await releaseKits(visible,art,digests,extras);
+const media=withReleaseKits(visible,kits);
+const result=await visualComparison(media,digests,Astro.params.id??"",Astro.url.searchParams);
+const library="/share/library?source=published&kind=image";
+if(!result)Astro.response.status=404;
+if(Astro.url.searchParams.get("format")==="json")return Response.json(result??{error:"comparison_unavailable",library},{headers,status:result?200:404});
+const current=result?.items.find(m=>m.id===result.selected);
+const order={both:"Both",colour:"Colour",light:"Light and dark"} as const;
+const scope={all:"All projects",project:"This project"} as const;
+---
+<Base title="More like this · Maestro Share" description="Compare colours, light and dark areas in public artwork." noindex>
+<div class="visual">
+<a href={library}>← Media library</a>
+<MediaSelection />
+{!result?<><h1>Comparison unavailable</h1><p>One of the images or the comparison has changed. <a href={library}>Choose a current image</a>.</p></>:
+<>
+<h1>More like this</h1>
+<p hidden role="status" data-rechecking>Checking these images… <a href={result.href}>Reload the comparison</a></p>
+<div data-comparison={result.href}>
+<div class="toolbar">
+<nav aria-label="Compare by">{(Object.keys(order) as Array<keyof typeof order>).map(key=><a href={result.actions[key]} aria-current={result.mode===key?"page":undefined}>{order[key]}</a>)}</nav>
+<nav aria-label="Project scope">{(Object.keys(scope) as Array<keyof typeof scope>).map(key=><a href={result.actions[key]} aria-current={result.scope===key?"page":undefined}>{scope[key]}</a>)}</nav>
+</div>
+<div class="pair" id="pair">
+{[result.original,...(current?[current]:[])].map((m,i)=><div>
+<span class="meta">{i?"Match "+(result.items.indexOf(current!)+1):"Starting image"}</span>
+<a class="picture" href={m.file} aria-label={"Open "+m.title}><img src={m.file} width={m.width} height={m.height} alt={m.alt} decoding="async" /></a>
+<h2><a href={m.href}>{m.title}</a></h2>
+<p class="meta">{m.width} × {m.height} · {artworkLabel(m.project)}</p>
+<ul aria-label="Main colours">{m.palette.map(c=><li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill={c.swatch} stroke="currentColor" stroke-opacity=".45"/></svg>{c.name} {c.percent}%</li>)}</ul>
+<div class="pick"><button class="secondary" hidden type="button" data-pick={m.id} data-name={m.title} aria-pressed="false">Add to selection</button>
+{m.feedback&&<a href={m.feedback}>Feedback</a>}</div>
+</div>)}
+</div>
+{current?<><div class="evidence">
+<p><strong>{current.colourOverlap}% colour overlap</strong> · Mean light difference {current.meanLightDifference} / 255</p>
+<p>{current.difference}</p>
+</div>
+<h2>Closest images</h2>
+<nav class="rail" aria-label="Choose an image to compare">
+{result.items.map((m,i)=><a href={m.compare+"#pair"} aria-current={m.id===current.id?"page":undefined}><img src={m.file} width={m.width} height={m.height} loading="lazy" alt=""/><span>{i+1}. {m.title}</span></a>)}
+</nav>
+<div class="actions">
+<a class="button" href={current.visual.href}>Use this match as the start</a>
+<a href={current.href}>Open {current.poster?"film":"artwork"}</a>
+{current.kit&&<a href={current.kit}>Review kit</a>}
+</div>
+<p>{current.description}</p>
+{current.lettering&&<p>Reviewed lettering · {current.lettering}</p>}
+</>:<p>No other measured images here. <a href={result.actions.all}>Compare across projects</a>.</p>}
+<p>{result.reuse}</p>
+<details><summary>How the comparison works</summary>
+<p>{result.count} other distinct images measured in this view. {result.method}</p>
+<p>Colour overlap counts how much of each image falls into the same colour and brightness groups. The dots show the most common colour families. Light and dark compares the average brightness in each part of a six by six grid. Words and subjects have no effect on the order.</p>
+<p>Only verified public images with measurements can appear. Nearby colours can belong to different subjects. <a href={result.href+"&format=json"}>Read the comparison as JSON</a>.</p>
+</details>
+</div>
+</>}
+</div>
+</Base>
+<script>
+  const pair=document.querySelector<HTMLElement>("[data-comparison]");
+  const notice=document.querySelector<HTMLElement>("[data-rechecking]");
+  addEventListener("pagehide",()=>{if(pair)pair.hidden=true});
+  addEventListener("pageshow",async event=>{
+    if(!event.persisted||!pair||!notice)return;
+    notice.hidden=false;
+    try{
+      const response=await fetch(pair.dataset.comparison+"&format=json",{cache:"no-store",credentials:"omit"});
+      if(!response.ok)throw Error();
+      const latest=await response.json();
+      const rail=Array.from(pair.querySelectorAll<HTMLAnchorElement>(".rail a"),a=>a.pathname+a.search);
+      if(latest.href!==pair.dataset.comparison||JSON.stringify(rail)!==JSON.stringify(latest.items.map((item:{compare:string})=>item.compare)))throw Error();
+      pair.hidden=false;notice.hidden=true;
+    }catch{notice.firstChild!.textContent="The comparison changed or could not be verified. ";}
+  });
+</script>
+<style>
+.visual{margin:auto;max-width:68rem;padding-bottom:4rem;overflow-wrap:anywhere}
+h1,h2,p,ul{margin:0}h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.055em;line-height:1.07;margin-block:16px}
+h2{font-size:clamp(1.06rem,2vw,1.45rem);line-height:1.15;margin-block:12px 6px;letter-spacing:-.02em}
+p{line-height:1.45}p+p{margin-top:.35rem}
+a:not(.button){text-decoration:underline;text-underline-offset:.2em}
+.toolbar,nav,.actions,ul,li{display:flex;flex-wrap:wrap;align-items:center}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px;font-size:.94rem}
+.pick button{border:1px solid var(--color-border);border-radius:10px;padding:6px 10px;min-height:44px;color:inherit;background:var(--color-field);cursor:pointer}
+.pick [aria-pressed=true]{background:var(--color-foreground);color:var(--color-background)}
+.pick a{display:inline-flex;align-items:center;min-height:44px}
+.toolbar{margin-top:14px;justify-content:space-between;gap:12px;margin-bottom:18px}
+nav{gap:6px}
+nav a{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--color-border);border-radius:12px;padding:8px 14px;font:inherit;font-weight:650}
+nav a:not(.button){text-decoration:none}
+nav a[aria-current],nav a:hover{background:var(--color-field);border-color:currentColor}
+.pair,.rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;scroll-margin-top:5rem}
+.picture{display:block;margin-top:6px}
+img{display:block;width:100%;aspect-ratio:1.65;height:auto;object-fit:contain;background:#131521;border-radius:10px}
+.meta,li{font-size:.92rem;color:var(--color-muted)}
+ul{list-style:none;padding:0;gap:4px 14px;margin-top:6px}li,li+li{gap:6px;margin:0;padding:0;line-height:1.45}
+.evidence{margin-block:20px;padding:14px 16px;border-left:3px solid var(--color-brand);background:var(--color-field);border-radius:0 10px 10px 0}
+.rail{margin-top:12px;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:stretch}
+.rail a{display:block;padding:5px;font-size:.89rem;line-height:1.25}
+.rail span{display:block;padding:6px 3px}
+.rail img{border-radius:7px}
+.actions{gap:6px 20px;margin-block:20px}
+.actions a,summary{display:inline-flex;align-items:center;min-height:44px}
+summary{cursor:pointer;font-weight:650;display:list-item;line-height:44px}
+details{margin-top:16px;border-top:1px solid var(--color-border)}
+@media(max-width:760px){
+.rail{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pair{gap:12px}nav a{font-size:.9rem;padding:7px 10px}
+.toolbar{gap:6px;margin-bottom:12px}
+li,.meta{font-size:.85rem}
+.rail a{font-size:.82rem}
+.evidence{margin-block:14px;padding:10px 12px}
+}
+@media(max-width:365px){.rail{grid-template-columns:repeat(2,minmax(0,1fr))}nav a{padding-inline:8px}}
+</style>
