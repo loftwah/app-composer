@@ -27,6 +27,7 @@ function fixture({ role = "owner", finalRole = role, notificationError = false, 
     ["SELECT COUNT(*) AS n FROM creator_platform_requests", "platform-check", { n: 0 }, "first"],
     ["FROM creator_platform_requests", "platform", [{ id: "platform-fixture", plan_json: JSON.stringify({ target }), ...dates }]],
     ["FROM creator_workflow_runs", "workflows", [{ id: "workflow-fixture", recipe: "check", source_id: "fixture", ...dates }]],
+    ["FROM creator_enquiry_workflow_runs", "receipts", []],
     ["app='guestbook'", "resource-rows", []],
     ["FROM creator_stack_resource_bindings", "resource-bindings", []],
     ["FROM creator_resource_operations", "resource-operations", []],
@@ -134,7 +135,7 @@ test("a rejected inventory read leaves capacity for the remaining source group",
 test("Workspace home checks the latest 30 notifications per ready resource before filtering failures", async (t) => {
   const db = new DatabaseSync(":memory:");
   t.after(() => db.close());
-  for (const file of ["0003_stacks.sql", "0006_stack_resources.sql", "0013_enquiry_notifications.sql"])
+  for (const file of ["0003_stacks.sql", "0006_stack_resources.sql", "0013_enquiry_notifications.sql","0017_inbox_journey.sql"])
     db.exec(migration(file));
   db.prepare("INSERT INTO creator_workspaces(id,name) VALUES(?,?),('other','Other')")
     .run(workspace.id, workspace.name);

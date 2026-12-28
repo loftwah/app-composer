@@ -740,3 +740,17 @@
     min-width: 0;
   }
 }
+
+.ce-inbox .ce-return {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-block: 0 1rem;
+}
+.ce-inbox .ce-return a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+}
+.ce-linked #enquiry-review { scroll-margin-top: 5rem; }

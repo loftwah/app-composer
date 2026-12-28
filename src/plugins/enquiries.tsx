@@ -1,3 +1,4 @@
+import { parseScopeSelection } from "../lib/admin-scope";
 import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
@@ -135,9 +136,12 @@ export function EnquiriesPage() {
   return <WorkspaceEnquiries key={search} search={search} />;
 }
 function WorkspaceEnquiries({ search }: { search: string }) {
+  const params = new URLSearchParams(search);
+  const linked = params.has("item") || params.has("resource");
+  const linkedItem = params.get("item") ?? "";
   const [options, setOptions] = useState<Options>(),
     [resource, setResource] = useState(""),
-    [status, setStatus] = useState("pending"),
+    [status, setStatus] = useState(linkedItem ? "all" : "pending"),
     [page, setPage] = useState(1),
     [inbox, setInbox] = useState<EnquiryInbox>(),
     [selected, setSelected] = useState(""),
@@ -210,6 +214,24 @@ function WorkspaceEnquiries({ search }: { search: string }) {
       await call("list", requested ? { workspace: requested } : {}),
     );
     if (!live.current || n !== generation.current) return;
+    if (linked) {
+      const scope = parseScopeSelection(search);
+      const values = params.getAll("resource");
+      if (
+        !scope.workspace ||
+        (scope.app && scope.app !== "guestbook") ||
+        values.length !== 1 ||
+        !reply.resources.some(
+          (r) => r.id === values[0] && r.state === "ready",
+        ) ||
+        (params.has("item") &&
+          (params.getAll("item").length !== 1 ||
+            !enquiryID.safeParse(linkedItem).success))
+      )
+        throw Error(
+          "This link no longer identifies an available visitor book and brief. Open Inbox again to choose one.",
+        );
+    }
     setOptions(reply);
     setResource(
       (current) =>
@@ -226,6 +248,7 @@ function WorkspaceEnquiries({ search }: { search: string }) {
         reply.resources.find((row) => row.state === "ready")?.id ||
         "",
     );
+    let blocked = false;
     try {
       const saved = JSON.parse(
         sessionStorage.getItem(
@@ -243,16 +266,26 @@ function WorkspaceEnquiries({ search }: { search: string }) {
         .strict()
         .safeParse(saved);
       if (parsed.success) {
-        heldRef.current = parsed.data;
-        setHeld(parsed.data);
-        setResource(parsed.data.resource);
-        setMessage(
-          "An earlier private change may have happened. Check its receipt before making another change.",
-        );
+        if (linked) {
+          blocked = true;
+          setResource("");
+          setOptions(undefined);
+        } else {
+          heldRef.current = parsed.data;
+          setHeld(parsed.data);
+          setResource(parsed.data.resource);
+          setMessage(
+            "An earlier private change may have happened. Check its receipt before making another change.",
+          );
+        }
       }
     } catch {
       /* No enquiry body is persisted in browser storage. */
     }
+    if (blocked)
+      throw Error(
+        "An earlier change needs a receipt check. Browse Inbox to resolve it, then reopen this link.",
+      );
   }
   async function loadInbox(
     selectedResource = resource,
@@ -278,6 +311,9 @@ function WorkspaceEnquiries({ search }: { search: string }) {
     if (
       reply.inbox.resource.id !== selectedResource ||
       reply.inbox.resource.workspace_id !== reply.workspace.id ||
+      (linked &&
+        params.has("environment") &&
+        params.get("environment") !== reply.inbox.resource.environment) ||
       reply.inbox.status !== filter ||
       reply.inbox.page !== selectedPage
     )
@@ -285,7 +321,12 @@ function WorkspaceEnquiries({ search }: { search: string }) {
     if (!live.current || n !== generation.current) return;
     setInbox(reply.inbox);
     setSelected((current) => {
+      if (linkedItem && selectedResource === params.get("resource")) {
+        // Journey loads the exact retained brief independently of list pagination.
+        return linkedItem;
+      }
       if (reply.inbox.items.some((item) => item.id === current)) return current;
+      if (linked) return "";
       const requested = new URLSearchParams(search).getAll("item");
       const exact =
         requested.length === 1 &&
@@ -315,6 +356,9 @@ function WorkspaceEnquiries({ search }: { search: string }) {
         .parse(raw);
       if (
         reply.summary.resource.id !== selectedResource ||
+        (linked &&
+          params.has("environment") &&
+          params.get("environment") !== reply.summary.resource.environment) ||
         reply.summary.resource.workspace_id !== workspace
       )
         throw Error("The app summarised another visitor book.");
@@ -345,6 +389,11 @@ function WorkspaceEnquiries({ search }: { search: string }) {
   useEffect(() => {
     if (options && resource && !heldRef.current) void run(() => loadInbox());
   }, [resource, status, page, options?.workspace.id]);
+  useEffect(() => {
+    if (linkedItem && selected === linkedItem && inbox && !heldRef.current) {
+      document.getElementById("enquiry-review")?.focus();
+    }
+  }, [selected, inbox?.resource.id]);
   async function mutate(command: Record<string, unknown>) {
     if (!inbox || !workspace || heldRef.current) return;
     const exact = enquiryCommand.parse({
@@ -661,12 +710,43 @@ function WorkspaceEnquiries({ search }: { search: string }) {
               : lead.kind === "book"
                 ? lead.book.label
                 : "";
-  const feedback = new URLSearchParams(window.location.search).get("feedback");
+  const feedback = linked ? null : params.get("feedback");
   return (
     <div className="ce-inbox">
       <h1>Inbox</h1>
-      {!feedback && <InboxPriorityLink />}
-      <OwnerFeedbackInbox selected={feedback} />
+      {linked && (
+        <p className="ce-return">
+          <a
+            href={
+              "/_emdash/admin/plugins/composer-stacks/enquiries" +
+              (options
+                ? "?workspace=" + options.workspace.id
+                : params.getAll("workspace").length === 1
+                  ? "?workspace=" + encodeURIComponent(params.get("workspace")!)
+                  : "")
+            }
+          >
+            Browse Inbox
+          </a>
+          {options && params.has("environment") && (
+            <a
+              href={
+                "/_emdash/admin/plugins/composer-stacks/overview?" +
+                new URLSearchParams({
+                  workspace: options.workspace.id,
+                  environment: params.get("environment")!,
+                  resource: params.get("resource")!,
+                  app: "guestbook",
+                })
+              }
+            >
+              Back to Workspace home
+            </a>
+          )}
+        </p>
+      )}
+      {!feedback && !linked && <InboxPriorityLink />}
+      {!linked && <OwnerFeedbackInbox selected={feedback} />}
       {!feedback && <div
       className="ce-inbox"
       aria-busy={busy || detailBusy || (!options && !error)}
@@ -735,7 +815,7 @@ function WorkspaceEnquiries({ search }: { search: string }) {
           </p>
         </section>
       )}
-      {options && lead.kind !== "loading" && (
+      {!linked && options && lead.kind !== "loading" && (
         <section className="ce-lead" aria-labelledby="ce-lead-title">
           <p className="ce-lead-kicker">Next</p>
           <h2 id="ce-lead-title">{leadTitle}</h2>
@@ -888,7 +968,7 @@ function WorkspaceEnquiries({ search }: { search: string }) {
           Visitor book
           <select
             value={resource}
-            disabled={busy || detailBusy || Boolean(held)}
+            disabled={linked || busy || detailBusy || Boolean(held)}
             onChange={(event) => {
               summaryGeneration.current++;
               setResource(event.target.value);
@@ -917,7 +997,7 @@ function WorkspaceEnquiries({ search }: { search: string }) {
           Review state
           <select
             value={status}
-            disabled={busy || detailBusy || Boolean(held)}
+            disabled={linked || busy || detailBusy || Boolean(held)}
             onChange={(event) => {
               setStatus(event.target.value);
               setSelected("");
@@ -961,8 +1041,8 @@ function WorkspaceEnquiries({ search }: { search: string }) {
         inbox.resource.id === resource &&
         inbox.status === status &&
         inbox.page === page && (
-          <div className="ce-inbox-layout">
-            <section className="ce-list" aria-labelledby="ce-list-title">
+          <div className={linkedItem ? "ce-linked" : "ce-inbox-layout"}>
+            {!linkedItem && <section className="ce-list" aria-labelledby="ce-list-title">
               <div className="ce-heading">
                 <h2 id="ce-list-title">
                   {status === "all"
@@ -1040,8 +1120,8 @@ function WorkspaceEnquiries({ search }: { search: string }) {
                   Next
                 </button>
               </nav>
-            </section>
-            <div className="ce-detail-slot" id="enquiry-review">
+            </section>}
+            <div tabIndex={-1} className="ce-detail-slot" id="enquiry-review">
               {selected ? (
                 <InboxJourneyPanel
                   key={selected + ":" + inbox.resource.version}

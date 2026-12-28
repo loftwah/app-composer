@@ -1,3 +1,4 @@
+import { savedBook, recentEnquiries } from "./overview-recovery.ts";
 import { z } from "zod";
 const id = z.string().regex(/^[a-z0-9-]{6,64}$/);
 const scopeId = z.string().regex(/^[a-z0-9-]{1,40}$/);
@@ -58,6 +59,8 @@ export const overviewSnapshot = z
           .max(20),
       })
       .strict(),
+    books: z.array(savedBook).max(40).optional(),
+    enquiries: recentEnquiries.nullable().optional(),
     checkedAt: z.iso.datetime(),
     rechecked: z
       .object({ source: z.enum(overviewSources), at: z.iso.datetime() })

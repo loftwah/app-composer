@@ -95,3 +95,13 @@
     min-width: 30rem;
   }
 }
+.ca-maintenance .ca-disclosure textarea {
+  display:block;
+  width:100%;
+  min-width:0;
+  padding:1rem;
+  margin-block:1rem;
+  overflow-wrap:anywhere;
+  font: .875rem/1.4 ui-monospace,monospace;
+  border:1px solid currentColor;
+}

@@ -635,7 +635,7 @@ test("the scoped MCP endpoint exposes three proposal-only tools and refuses afte
     local.db,
     {
       workspace: "ws-fiction-trail",
-      app: "trail-notes",
+      app: "guestbook",
       environment: ENVIRONMENT,
       rolePack: "programmer",
       agent: AGENT,
@@ -655,6 +655,28 @@ test("the scoped MCP endpoint exposes three proposal-only tools and refuses afte
     },
     { now: NOW },
   );
+  const { reviewPackets } = await import("../src/lib/maintenance-review.ts");
+  const workspace = "ws-fiction-trail";
+  const grants = await listAgentGrants(local.db, { workspace }, { now: NOW });
+  const [review] = reviewPackets(
+    { grants, workspace: { id: workspace, role: "owner" }, self: "fictional-owner-0001" },
+    workspace,
+    {
+      stack: "fictional-stack", revision: 3, instance: "visitor-book", resource: "book-one",
+      checkedAt: NOW, outcome: "stale",
+      expected: { account: ENVIRONMENT.account, environment: ENVIRONMENT.id, source: "a".repeat(40), version: 1 },
+      actual: { account: ENVIRONMENT.account, environment: ENVIRONMENT.id, source: "a".repeat(40), version: 2 },
+    },
+    Date.parse(NOW),
+  );
+  const { scope: selected, brief: { evidence } } = JSON.parse(review.packet);
+  assert.equal(selected.grant, grant.id);
+  assert.equal(selected.workspace, workspace);
+  const change = {
+    kind: "actions",
+    summary: "Check the saved resource version before preparing a copy.",
+    actions: [{ op: "verify", target: "book-one", detail: "Compare Guestbook and the saved confirmation. Stop if they differ." }],
+  };
   writeFileSync(join(root, "finding.md"), "A bounded fictional finding.\n");
   writeFileSync(join(root, "evidence.json"), JSON.stringify(evidence));
 
@@ -674,7 +696,7 @@ test("the scoped MCP endpoint exposes three proposal-only tools and refuses afte
       "--now",
       NOW,
     ],
-    env: { ...process.env, COMPOSER_AGENT_TOKEN: issued.connection.token },
+    env: { COMPOSER_AGENT_TOKEN: issued.connection.token },
     stderr: "pipe",
   });
   t.after(async () => {
@@ -719,7 +741,7 @@ test("the scoped MCP endpoint exposes three proposal-only tools and refuses afte
     arguments: {
       briefing: JSON.parse(briefText).briefing.id,
       source: { kind: "local-path", path: "finding.md" },
-      evidence: ["ev-01"],
+      evidence: [evidence[0].id],
       risk: "medium",
       change,
     },
@@ -752,7 +774,7 @@ test("the scoped MCP endpoint exposes three proposal-only tools and refuses afte
     arguments: {
       briefing: JSON.parse(briefText).briefing.id,
       source: { kind: "local-path", path: "finding.md" },
-      evidence: ["ev-01"],
+      evidence: [evidence[0].id],
       risk: "medium",
       change,
     },

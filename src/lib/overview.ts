@@ -1,3 +1,5 @@
+import { workspacePublications } from "./stacks.mjs";
+import { publicFacts, readEnquiryReceipts } from "./overview-recovery.ts";
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
@@ -370,7 +372,9 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
         }),
       );
     });
+    let books: OverviewSnapshot["books"];
     const readResources = () => collect("resources", async () => {
+      if (selectedApp && selectedApp !== "guestbook") return [];
       // Use the same records as App resources, then select actionable work
       // for Workspace home.
       const inventory = await readResourceInventory(db, {
@@ -384,7 +388,14 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
           .parse(appSettings.guestbook?.source?.commit ?? null),
         now: Date.now(),
       });
-      return inventory.resources
+      const matching = inventory.resources.filter(
+        (r) => r.account === target.account && r.environment === environment,
+      );
+      const publications = matching.length
+        ? await workspacePublications(db, workspace.id).catch(() => null)
+        : [];
+      books = matching.map((book) => publicFacts(book, publications));
+      return matching
         .filter((resource) => resource.status !== "in-step")
         .flatMap((resource) => {
           const findings = workspaceResourceFindings(resource, inventory.bindingsAndOperationsComplete);
@@ -417,9 +428,12 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
         const found = await readOrderAttention(db, {
           workspace: workspace.id,
           account: target.account,
-          environment: target.environment,
+          environment,
         });
-        return found.map((item) => ({
+        const focused = found.filter(
+          (item) => !selectedApp || !item.app || item.app === selectedApp,
+        );
+        return focused.map((item) => ({
           id: "orders:" + item.id,
           source: "orders" as const,
           app: item.app,
@@ -441,12 +455,13 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
           "Private Inbox signals require current owner or editor access.",
         );
       return collect("notifications", async () => {
+        if (selectedApp && selectedApp !== "guestbook") return [];
         const rows = await db
           .prepare(
             // Keep resources outermost. Look up just their latest 30 rowids
             // before filtering status. NOT INDEXED on n keeps SQLite from
             // rescanning each resource's history instead of probing by rowid.
-            `SELECT n.id,n.event_id,n.resource_id,r.app AS app,n.created_at,n.updated_at
+            `SELECT n.id,n.item_id,n.resource_id,r.app AS app,n.created_at,n.updated_at
              FROM creator_app_resources r
              CROSS JOIN creator_enquiry_notification_outbox n NOT INDEXED
              WHERE r.workspace_id=? AND r.account_id=? AND r.environment=? AND r.app=? AND r.state='ready'
@@ -480,7 +495,7 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
               "enquiries",
               "notification-" + row.id,
               (row as BaseRow & { resource_id: string }).resource_id,
-              (row as BaseRow & { event_id: string }).event_id,
+              (row as BaseRow & { item_id: string | null }).item_id ?? undefined,
             ),
           }),
           (row) => (row as BaseRow & { app: string }).app,
@@ -572,6 +587,16 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
     ];
     const sources = collected.map(({ source }) => source);
     const items = collected.flatMap(({ items }) => items);
+    const enquiries =
+      workspace.role !== "viewer" &&
+      (!selectedApp || selectedApp === "guestbook")
+        ? await readEnquiryReceipts(
+            db,
+            workspace.id,
+            target.account,
+            environment,
+          ).catch(() => null)
+        : undefined;
     const currentRole = await membership(db, workspace.id, user.id);
     requireCapability(currentRole, "read");
     if (currentRole === "viewer" && workspace.role !== "viewer")
@@ -604,6 +629,8 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
       selection: { app: selectedApp },
       available: { workspaces, environments, apps },
       checkedAt,
+      books,
+      enquiries,
       sources,
       items: items.sort((a, b) => b.lastObserved.localeCompare(a.lastObserved)),
     });

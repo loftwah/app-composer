@@ -2,7 +2,19 @@
 
 The native **Workspace maintenance** page reads a saved Guestbook instance through the current authenticated Creator workspace. Check its connection, then prepare an approved-content file when the app's exact pinned source supports it. Owners and editors may export private app-owned content; viewers may inspect connection metadata and retain the existing stack-configuration export. Workspace membership never grants global mini-app administration.
 
-A check compares the fixed server connection's source, account, environment and target with the app-owned resource and active configuration. Saved revision, binding and current membership are checked again after remote reads. It does not change the saved draft, publication, resource confirmation or operation journal. Unresolved operations, changed confirmations, unsupported contracts and failed reads remain explicit; reconnect/reconcile stays in Creator stacks. Checks show their timestamp and expire in the UI after five minutes. They are observations, not ongoing health guarantees.
+A check compares the fixed server connection's source, account, environment and target with the app-owned resource and active configuration. Saved revision, binding and current membership are checked again after remote reads. It does not change the saved draft, publication, resource confirmation or operation journal. A missing or changed confirmation keeps the export locked. Checks show their timestamp and expire in the UI after five minutes. They are observations, not ongoing health guarantees.
+
+## From Workspace home
+
+Select the workspace, environment and Guestbook. **Recent enquiries** shows up to five workflow receipts for ready visitor books in that account and environment. A receipt can outlive the brief. Open it to check the exact item in Inbox, even when it falls outside the first page. Older receipts can identify just the visitor book. If another change in the same tab still needs a receipt, use **Browse Inbox** to check it first and then reopen the link. The overview includes no brief text or address.
+
+**Guestbook maintenance** shows saved operation and configuration details. Public links use visible instances in the latest 50 published snapshots, with the publication and configuration revisions side by side. A saved link cannot verify that a Worker is responding. Follow **Check** for the intended stack and instance, then **Check current connection**. Returning to Workspace home preserves the visitor book. A missing selection requires another choice.
+
+For a stack with one owned Guestbook, an owner or editor can choose **Refresh saved confirmation** after a difference or outstanding change. Confirm the named stack and instance. Creator stacks checks the existing operation and reads the current resource without submitting the original request again. The saved confirmation and stack revision can advance. Maintenance checks the new revision before enabling an export. If the response is lost, refresh saved apps and check again. Use Creator stacks to investigate partial outcomes, multiple books and shared bindings.
+
+Owners with an existing [proposal connection](agent-proposals.md) can ask an agent to review a local or preview check. Inspect the proposed identifiers and evidence, then **Recheck and copy request**. Copying checks access and compares the result again. The agent must confirm its scope before submitting a proposal. Review the result in Agent proposals. Production, revoked access and other targets do not qualify for this handoff. A proposal cannot repair a connection or publish a page.
+
+## What can travel
 
 Exact identities appear in a disclosure. Worker deployment IDs, total media coverage, metrics and costs are unavailable through this contract and are never inferred from a successful build-status response. Other apps have no owned-resource maintenance or approved-content export here. No provider account, policy, credential or runtime setting is created or changed.
 
@@ -13,3 +25,9 @@ The independent Guestbook app's supported server API restores only into fresh pr
 A file alone cannot revive eligibility. This dependent portability path cannot restore a lost source database, work offline, or cross accounts/environments. Code rollback does not restore app data/media. No complete backup, point-in-time recovery, retention, zero-loss, downtime, capacity or cost-cap guarantee is made. Downloaded files outside controlled app routes cannot be recalled. The app's D1 receipt and private R2 media have separate commit boundaries; unknown restore outcomes require operation reconciliation before retry and may retain inaccessible private objects for investigation.
 
 Required release evidence remains exact source/pin, forward Guestbook migration `0003_portability_lineage.sql`, native host interaction and app-owned Worker/D1/R2 restore/revocation proof. Local fixtures and a successful build do not establish a production restore, full account recovery, physical-device acceptance or permission to restore owner records. Use fictional isolated resources only for qualification.
+
+## Repeat the recovery checks
+
+Run `node --experimental-strip-types --test tests/overview-recovery.test.mjs tests/agent-grants.test.mjs` with the repository dependencies installed. The resource fixture changes the app version, refreshes the confirmation, checks draft and publication bytes and refuses a concurrent pending operation. The separate local MCP process takes a fictional preview finding through proposal submission and refusal after revocation.
+
+For the native rehearsal, use an isolated installation and a fictional published visitor book. Submit two private briefs, open the older receipt, mark it reviewed and return. Check that the second brief remains pending. Compare the stored draft, publication and retained briefs before and after refreshing the confirmation. The stack revision can change while those records stay identical. With no approved contributions the file should report zero of zero. Check the app’s restore and media-denial tests separately.
