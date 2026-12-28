@@ -1,6 +1,10 @@
 import { inspectWxr } from "./wxr.mjs";
 import {
   analyse,
+  assignOrigin,
+  exactKeeps,
+  evidenceTemplate,
+  assessEvidence,
   bulk,
   checkPlan,
   columns,
@@ -8,6 +12,9 @@ import {
   maxBytes,
   maxRows,
   parseCSV,
+  parseInventory,
+  comparePlans,
+  inventoryVersion,
   row,
   version,
   type Plan,
@@ -29,6 +36,7 @@ let plan = example(),
   active = 0,
   dirty = false,
   generation = 0;
+let previous: Plan | undefined;
 const filter = field("filter");
 const fileInput = get<HTMLInputElement>("file");
 const notice = (text = "", error = false) => {
@@ -49,16 +57,98 @@ function describe(r: Route) {
     ? r.status + " → " + (r.to || "Choose a destination")
     : labels[r.action];
 }
+let proof: ReturnType<typeof assessEvidence> | undefined;
+function resetProof() {
+  proof = undefined;
+  get("receiptWarning").textContent = "";
+  get("findings").replaceChildren();
+}
 function edit() {
+  resetProof();
   generation++;
+  button("cancelCompare").hidden = true;
   button("cancel").hidden = true;
   dirty = true;
   notice();
 }
 function draw() {
-  const { rows, counts, blocked, ready } = analyse(plan);
+  const { rows, counts, blocked, ready, destinations } = analyse(plan);
+  const prior = previous ? comparePlans(plan, previous) : undefined;
+  const diff = prior?.rows[active];
+  get("summary").hidden = !destinations && !prior;
+  get("matches").textContent = destinations
+    ? [
+        destinations.total + " destinations",
+        destinations.matched + " matching entries",
+        destinations.issues + " destination issues",
+        destinations.unused.length + " unused",
+      ].join(" · ")
+    : "";
+  get("changes").textContent = prior
+    ? [
+        "Earlier plan",
+        ...["same", "changed", "new", "ambiguous"].map(
+          (state) =>
+            prior.rows.filter((x) => x.state === state).length + " " + state,
+        ),
+        prior.removed.length + " missing",
+      ].join(" · ")
+    : "";
+  get("unused").hidden = !destinations?.unused.length;
+  get("unusedList").replaceChildren(
+    ...(destinations?.unused ?? []).map((d) =>
+      element("li", d.url + " · " + d.kind),
+    ),
+  );
+  get("removed").hidden = !prior?.removed.length;
+  get("removedList").replaceChildren(
+    ...(prior?.removed ?? []).map((x) =>
+      element(
+        "li",
+        "Earlier entry " + x.id + " · " + (x.source ?? "Invalid address"),
+      ),
+    ),
+  );
+  button("removeInventory").disabled = !destinations;
+  const keepable = exactKeeps(plan);
+  button("keepMatches").disabled = !keepable.length;
+  button("keepMatches").textContent =
+    "Keep " +
+    keepable.length +
+    " exact " +
+    (keepable.length === 1 ? "match" : "matches");
+  button("template").disabled = !!blocked || counts.exclude === rows.length;
+  button("removePrevious").disabled = !prior;
+  get("previous").hidden = !diff;
+  get("earlierStatus").textContent = diff ? "Earlier plan · " + diff.state : "";
+  const earlier = diff?.prior?.decision;
+  get("earlierDecision").textContent = earlier
+    ? [describe(earlier), earlier.query, earlier.locale, earlier.reason]
+        .filter(Boolean)
+        .join(" · ")
+    : diff?.state === "ambiguous"
+      ? "Several entries share this address. Resolve duplicates before copying."
+      : "No exact match.";
+  button("adopt").disabled = !earlier || diff?.state !== "changed";
+  get("choose").hidden = !destinations;
+  const pick = get<HTMLSelectElement>("pick");
+  pick.replaceChildren(
+    new Option("Select a page or asset", ""),
+    ...(plan.destinations ?? [])
+      .filter((d) => ["page", "asset"].includes(d.kind))
+      .map(
+        (d) => new Option(d.url + (d.locale ? " · " + d.locale : ""), d.url),
+      ),
+  );
   const current = plan.rows[active].current,
     result = rows[active];
+  if (
+    result.destination &&
+    current.action === "move" &&
+    result.target === new URL(result.destination.url).href &&
+    ["page", "asset"].includes(result.destination.kind)
+  )
+    pick.value = result.destination.url;
   get("counts").textContent =
     rows.length +
     (rows.length === 1 ? " entry · " : " entries · ") +
@@ -98,6 +188,19 @@ function draw() {
         ? current.status + " → " + (result.target ?? "Check the destination")
         : describe(current),
     ),
+    ...(result.destination
+      ? [
+          element(
+            "p",
+            "Inventory · " +
+              result.destination.kind +
+              " · " +
+              (result.destination.locale || "language unknown") +
+              " · " +
+              result.destination.url,
+          ),
+        ]
+      : []),
     ...result.errors.map((e) => element("p", e, "blocked")),
     ...result.warnings.map((e) => element("p", e, "risk")),
   );
@@ -108,6 +211,13 @@ function draw() {
   const buttons = plan.rows.flatMap(({ id, current: r }, i) => {
     const line = rows[i];
     if (
+      (filter.value === "destinations" &&
+        !line.collision &&
+        !["missing", "language mismatch", "unusable"].includes(
+          line.inventory,
+        )) ||
+      (filter.value === "changes" &&
+        (!prior || prior.rows[i].state === "same")) ||
       (filter.value === "errors" && !line.errors.length) ||
       (filter.value === "warnings" && !line.warnings.length) ||
       (filter.value === "moves" && r.action !== "move") ||
@@ -120,6 +230,8 @@ function draw() {
       element("strong", id + " · " + (r.from || "Add a source")),
       element("span", describe(r)),
     );
+    if (prior)
+      item.append(element("small", "Earlier plan · " + prior.rows[i].state));
     if (line.errors.length)
       item.append(element("small", "Blocked · " + line.errors[0], "blocked"));
     else if (line.warnings.length)
@@ -209,8 +321,13 @@ function replace(candidate: Plan, name: string, ask = true) {
     return;
   }
   generation++;
+  button("cancelCompare").hidden = true;
   button("cancel").hidden = true;
   plan = candidate;
+  resetProof();
+  previous = undefined;
+  field("addresses").value = "";
+  get("comparisonNotice").textContent = "";
   dirty = ask;
   for (const key of ["oldSite", "newSite"] as const)
     field(key).value = plan[key];
@@ -218,6 +335,7 @@ function replace(candidate: Plan, name: string, ask = true) {
   filter.value = "all";
   field("paste").value = "";
   field("types").value = "";
+  field("wxrHost").value = "";
   select(0);
   notice();
   get<HTMLDetailsElement>("import").open = false;
@@ -226,11 +344,13 @@ button("sample").onclick = () =>
   replace(example(), "Fictional sample · Macedon Weekender");
 button("cancel").onclick = () => {
   generation++;
+  button("cancelCompare").hidden = true;
   button("cancel").hidden = true;
   notice("Import cancelled. Your plan is unchanged.");
 };
 async function load(input: File | string) {
   const ticket = ++generation;
+  button("cancelCompare").hidden = true;
   button("cancel").hidden = false;
   notice("Reading locally…");
   let message = "Choose a UTF-8 CSV, WordPress XML or saved JSON plan.";
@@ -295,6 +415,15 @@ async function load(input: File | string) {
           ),
         ),
       };
+      if (field("wxrHost").value) {
+        try {
+          candidate = assignOrigin(candidate, field("wxrHost").value);
+        } catch {
+          message =
+            "Use one public HTTPS site for an export from a single origin.";
+          throw Error();
+        }
+      }
       name = "WordPress links · " + summary;
     } else throw Error();
     if (ticket === generation) replace(candidate, name);
@@ -305,7 +434,7 @@ async function load(input: File | string) {
     if (ticket === generation) button("cancel").hidden = true;
   }
 }
-field("types").oninput = () => {
+field("wxrHost").oninput = field("types").oninput = () => {
   if (!button("cancel").hidden) button("cancel").click();
 };
 fileInput.onchange = () => {
@@ -321,9 +450,162 @@ document.addEventListener("drop", (e) => {
   if (!e.dataTransfer?.types.includes("Files")) return;
   e.preventDefault();
   const files = e.dataTransfer.files;
-  if (files.length === 1) void load(files[0]);
+  if (
+    files.length === 1 &&
+    e.target instanceof Element &&
+    e.target.closest("#compare")
+  ) {
+    void compare(files[0], files[0].name.toLowerCase().endsWith(".json"));
+  } else if (files.length === 1) void load(files[0]);
   else notice("Choose one file at a time.", true);
 });
+function feedback(message: string, error = false) {
+  const node = get("comparisonNotice");
+  node.textContent = message;
+  node.toggleAttribute("data-error", error);
+}
+button("cancelCompare").onclick = () => {
+  generation++;
+  button("cancelCompare").hidden = true;
+  feedback("Comparison cancelled. Your plan is unchanged.");
+};
+field("addresses").oninput = () => {
+  if (!button("cancelCompare").hidden) button("cancelCompare").click();
+};
+async function compare(input: string | File, earlier = false) {
+  const ticket = ++generation;
+  button("cancel").hidden = true;
+  button("cancelCompare").hidden = false;
+  let message = "Choose a valid UTF-8 file within the size limit.";
+  try {
+    if (typeof input !== "string" && input.size > (earlier ? maxBytes : 524288))
+      throw Error();
+    const text =
+      typeof input === "string"
+        ? input
+        : new TextDecoder("utf-8", { fatal: true }).decode(
+            await input.arrayBuffer(),
+          );
+    if (ticket !== generation) return;
+    if (earlier) {
+      message = "Choose a saved JSON plan.";
+      const candidate: unknown = JSON.parse(text);
+      checkPlan(candidate);
+      previous = candidate;
+      feedback("Earlier plan loaded. Your entries are unchanged.");
+    } else {
+      const destinations = parseInventory(text);
+      const candidate = { ...plan, version: inventoryVersion, destinations };
+      checkPlan(candidate);
+      if (new TextEncoder().encode(JSON.stringify(candidate)).length > maxBytes)
+        throw Error("The combined plan exceeds 2 MiB. Split the inventory.");
+      if (
+        plan.destinations &&
+        !confirm("Replace the supplied destination list?")
+      )
+        return;
+      edit();
+      plan = candidate;
+      field("addresses").value = "";
+      feedback("Destination list added. Save the private plan to keep it.");
+    }
+    filter.value = "all";
+    draw();
+  } catch (error) {
+    if (ticket !== generation) return;
+    if (error instanceof Error && error.constructor === Error)
+      message = error.message;
+    feedback(message + " Your plan is unchanged.", true);
+  } finally {
+    if (ticket === generation) button("cancelCompare").hidden = true;
+  }
+}
+for (const id of ["destinationFile", "earlierFile"]) {
+  const input = get<HTMLInputElement>(id);
+  input.onchange = () => {
+    const file = input.files?.[0];
+    input.value = "";
+    if (file) void compare(file, id === "earlierFile");
+  };
+}
+button("apply").onclick = () => void compare(field("addresses").value);
+button("try").onclick = () =>
+  void compare(
+    "url,locale,kind\nhttps://weekender.example/about/,,page\nhttps://weekender.example/weekend-guide/,,page\nhttps://weekender.example/about/editorial-policy/,,page",
+  );
+button("keepMatches").onclick = () => {
+  const ids = exactKeeps(plan);
+  if (
+    !ids.length ||
+    !confirm(
+      "Keep these exact public addresses? Review entry numbers " +
+        ids.join(", ") +
+        ". No redirect will be generated for these entries.",
+    )
+  )
+    return;
+  edit();
+  for (const item of plan.rows)
+    if (ids.includes(item.id)) item.current.action = "keep";
+  feedback(
+    "Recorded " +
+      ids.length +
+      " keeps. The original rows are available in the editor.",
+  );
+  select(active);
+};
+button("removeInventory").onclick = () => {
+  if (!confirm("Remove the destination list? Export will check format only."))
+    return;
+  edit();
+  delete plan.destinations;
+  plan.version = version;
+  filter.value = "all";
+  feedback("Destination checks removed.");
+  draw();
+};
+button("removePrevious").onclick = () => {
+  previous = undefined;
+  generation++;
+  button("cancelCompare").hidden = button("cancel").hidden = true;
+  filter.value = "all";
+  feedback("Earlier comparison cleared. Copied decisions stay in your plan.");
+  draw();
+};
+button("adopt").onclick = () => {
+  if (!previous) return;
+  const earlier = comparePlans(plan, previous).rows[active].prior?.decision;
+  if (
+    !earlier ||
+    !confirm(
+      "Replace this decision, reason and language? Keep the current source address and evidence.",
+    )
+  )
+    return;
+  const item = plan.rows[active];
+  const current = {
+    ...earlier,
+    from: item.current.from,
+    evidence: item.current.evidence,
+  };
+  if (current.to.length > 2048) {
+    feedback(
+      "Enter this destination manually. Its full address is too long.",
+      true,
+    );
+    return;
+  }
+  edit();
+  item.current = current;
+  select(active, true);
+};
+field("pick").onchange = () => {
+  const target = field("pick").value;
+  if (!target) return;
+  edit();
+  plan.rows[active].current.to = target;
+  select(active);
+};
 function download(name: string, text: string, type: string) {
   const blob = new Blob([text], { type });
   if (name === "migration-plan.json" && blob.size > maxBytes) {
@@ -344,7 +626,105 @@ button("plan").onclick = () => {
 };
 button("bulk").onclick = () =>
   download("bulk-redirects.csv", bulk(plan), "text/csv;charset=utf-8");
+async function digest(text: string) {
+  if (!crypto.subtle)
+    throw Error("Use HTTPS or localhost to calculate the file hash.");
+  const hash = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(text),
+  );
+  return Array.from(new Uint8Array(hash), (n) =>
+    n.toString(16).padStart(2, "0"),
+  ).join("");
+}
+button("template").onclick = async () => {
+  const ticket = generation;
+  try {
+    const hash = await digest(JSON.stringify(plan));
+    if (ticket !== generation) return;
+    download(
+      "route-observations.json",
+      JSON.stringify(evidenceTemplate(plan, hash), null, 2),
+      "application/json",
+    );
+  } catch {
+    get("findings").textContent = "Check the plan and use HTTPS or localhost.";
+  }
+};
+button("removeReceipt").onclick = () => {
+  generation++;
+  button("cancelCompare").hidden = button("cancel").hidden = true;
+  resetProof();
+};
+const receiptInput = get<HTMLInputElement>("receipt");
+receiptInput.onchange = async () => {
+  const file = receiptInput.files?.[0];
+  receiptInput.value = "";
+  if (!file) return;
+  const ticket = ++generation;
+  button("cancel").hidden = button("cancelCompare").hidden = true;
+  let message = "Choose a completed UTF-8 JSON receipt up to 2 MiB.";
+  try {
+    if (file.size > maxBytes) throw Error();
+    const raw = JSON.parse(
+      new TextDecoder("utf-8", { fatal: true }).decode(
+        await file.arrayBuffer(),
+      ),
+    );
+    const hash = await digest(JSON.stringify(plan));
+    if (ticket !== generation) return;
+    try {
+      proof = assessEvidence(plan, hash, raw);
+    } catch (error) {
+      message = (error as Error).message;
+      throw error;
+    }
+    get("receiptWarning").textContent = "";
+    const failures = proof.results.filter((r) => r.errors.length);
+    get("findings").replaceChildren(
+      element(
+        "p",
+        [proof.environment, proof.release, proof.checkedAt].join(" · "),
+      ),
+      element(
+        "strong",
+        proof.results.length -
+          failures.length +
+          " consistent · " +
+          failures.length +
+          " failed · " +
+          proof.missing.length +
+          " untested",
+      ),
+      ...proof.results.map((r) =>
+        element(
+          "p",
+          "Entry " +
+            r.id +
+            " · " +
+            r.statuses.join(" → ") +
+            " · " +
+            (r.errors.join(" ") || "Consistent with plan"),
+          r.errors.length ? "blocked" : "",
+        ),
+      ),
+      ...(proof.missing.length
+        ? [element("p", "Missing entries · " + proof.missing.join(", "))]
+        : []),
+      element(
+        "p",
+        "The private report includes these findings. Editing the plan clears them.",
+      ),
+    );
+  } catch {
+    if (ticket === generation) {
+      get("receiptWarning").textContent =
+        message + (proof ? " The previous receipt stays attached." : "");
+    }
+  }
+};
 button("report").onclick = async () => {
+  const ticket = generation;
   const snapshot = structuredClone(plan);
   if (!crypto.subtle) {
     notice(
@@ -353,11 +733,10 @@ button("report").onclick = async () => {
     );
     return;
   }
-  const bytes = new TextEncoder().encode(JSON.stringify(snapshot));
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
-  const sha256 = Array.from(new Uint8Array(hash), (n) =>
-    n.toString(16).padStart(2, "0"),
-  ).join("");
+  const sha256 = await digest(JSON.stringify(snapshot));
+  const review = analyse(snapshot);
+  const csvSHA256 = review.ready ? await digest(bulk(snapshot)) : null;
+  if (ticket !== generation) return;
   download(
     "migration-review.json",
     JSON.stringify(
@@ -365,7 +744,23 @@ button("report").onclick = async () => {
         format: "maestro.bulk-review/1",
         planSHA256: sha256,
         plan: snapshot,
-        review: analyse(snapshot),
+        review,
+        csvSHA256,
+        previous: previous ? comparePlans(snapshot, previous) : null,
+        suppliedChecks: proof ?? null,
+        execution: {
+          format: "cloudflare-bulk-exact/1",
+          activated: "unknown",
+          precedence: "unknown",
+          quota: "unknown",
+          proxy: "unknown",
+          oldDomainAndTLS: "retain",
+          onlyMoveIds: review.ready
+            ? review.rows
+                .filter((r) => r.disposition === "move")
+                .map((r) => r.id)
+            : [],
+        },
         scope:
           "Only the supplied entries. Exact Bulk Redirects, incoming queries dropped. No subdomains, subpaths or suffix matching.",
         state: "Offline review only. No activation or live verification.",

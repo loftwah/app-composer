@@ -1,5 +1,7 @@
 // No DOM, storage, provider or network access. All input remains untrusted.
 export const version = "maestro.migration-map/1";
+export const inventoryVersion = "maestro.migration-map/2";
+export type Destination = { url: string; locale: string; kind: string };
 export const actions = [
   "review",
   "keep",
@@ -24,7 +26,8 @@ export const maxBytes = 2 * 1024 * 1024;
 export type Route = Record<(typeof columns)[number], string>;
 export type Row = { id: number; original: Route; current: Route };
 export type Plan = {
-  version: typeof version;
+  version: typeof version | typeof inventoryVersion;
+  destinations?: Destination[];
   oldSite: string;
   newSite: string;
   rows: Row[];
@@ -136,8 +139,18 @@ function checkRoute(route: unknown): asserts route is Route {
 }
 export function checkPlan(data: unknown): asserts data is Plan {
   if (
-    !record(data, ["version", "oldSite", "newSite", "rows"]) ||
-    data.version !== version ||
+    !(
+      (record(data, ["version", "oldSite", "newSite", "rows"]) &&
+        data.version === version) ||
+      (record(data, [
+        "version",
+        "oldSite",
+        "newSite",
+        "rows",
+        "destinations",
+      ]) &&
+        data.version === inventoryVersion)
+    ) ||
     ![data.oldSite, data.newSite].every(
       (x) => typeof x === "string" && x.length <= 512 && !/[\r\n]/.test(x),
     ) ||
@@ -145,7 +158,8 @@ export function checkPlan(data: unknown): asserts data is Plan {
     !data.rows.length ||
     data.rows.length > maxRows
   )
-    throw Error("Open a version 1 Migration Map plan with 1 to 200 rows.");
+    throw Error("Open a version 1 or 2 Migration Map plan with 1 to 200 rows.");
+  if (data.version === inventoryVersion) checkInventory(data.destinations);
   const ids = new Set<number>();
   for (const item of data.rows) {
     if (
@@ -164,7 +178,7 @@ export function checkPlan(data: unknown): asserts data is Plan {
 }
 // Commas, CRLF, embedded newlines and doubled quotes. Reject stray quoting
 // rather than guessing which column carries a decision.
-export function parseCSV(text: string, oldSite: string, newSite: string): Plan {
+function readCells(text: string) {
   if (text.length > 524288 || bytes(text) > 524288)
     fail("Choose a CSV no larger than 512 KiB.");
   const records: string[][] = [];
@@ -212,6 +226,10 @@ export function parseCSV(text: string, oldSite: string, newSite: string): Plan {
   }
   if (inQuotes) fail("Close the last quoted cell.");
   if (cells.length || value || closed) end();
+  return records;
+}
+export function parseCSV(text: string, oldSite: string, newSite: string): Plan {
+  const records = readCells(text);
   const names = records.shift();
   const header = names?.join(",");
   if (names?.some((name) => name.includes(",")))
@@ -277,6 +295,18 @@ function address(raw: string, site?: string): URL | null {
     return null;
   }
 }
+function hasPrivateParameters(url: URL) {
+  return [
+    ...url.searchParams.keys(),
+    ...new URLSearchParams(url.hash.slice(1)).keys(),
+  ].some((k) =>
+    /pass|token|auth|secret|preview|nonce|signature|^key$|^code$/i.test(k),
+  );
+}
+function safeObservationURL(raw: string) {
+  const url = raw.length <= 32768 ? address(raw) : null;
+  return url && !hasPrivateParameters(url);
+}
 function base(raw: string) {
   const url = address(raw);
   return url && url.pathname === "/" && !/[?#]/.test(raw) ? url.origin : null;
@@ -301,10 +331,112 @@ function group(map: Map<string, number[]>, key: string, id: number) {
   list.push(id);
   map.set(key, list);
 }
+function checkInventory(items: unknown): asserts items is Destination[] {
+  if (!Array.isArray(items) || !items.length || items.length > maxRows)
+    throw Error("Supply 1 to 200 destination addresses.");
+  const seen = new Set<string>();
+  for (const [i, entry] of items.entries()) {
+    if (
+      !record(entry, ["url", "locale", "kind"]) ||
+      typeof entry.url !== "string" ||
+      entry.url.length > 2048 ||
+      typeof entry.locale !== "string" ||
+      !/^([a-z]{2,8}(-[a-z0-9]{1,8})*)?$/i.test(entry.locale) ||
+      entry.locale.length > 64 ||
+      typeof entry.kind !== "string" ||
+      !["page", "asset", "redirect", "error", "protected"].includes(entry.kind)
+    )
+      throw Error(
+        "Check the language and page type on destination " + (i + 1) + ".",
+      );
+    const url = address(entry.url);
+    if (!url || url.protocol !== "https:" || /[?#]/.test(entry.url))
+      throw Error(
+        "Use a full HTTPS address without a query or fragment on destination " +
+          (i + 1) +
+          ".",
+      );
+    if (seen.has(key(url)))
+      throw Error(
+        "Destination " +
+          (i + 1) +
+          " repeats an address. Keep one record per page.",
+      );
+    seen.add(key(url));
+  }
+}
+
+export function parseInventory(text: string): Destination[] {
+  const [header, ...items] = readCells(text);
+  if (header?.length !== 3 || header.join(",") !== "url,locale,kind")
+    throw Error("Start the destination CSV with url,locale,kind.");
+  const result = items.map((cells, i) => {
+    if (cells.length !== 3)
+      throw Error("Use three columns on destination " + (i + 1) + ".");
+    return { url: cells[0], locale: cells[1], kind: cells[2] };
+  });
+  checkInventory(result);
+  return result;
+}
+
+export function comparePlans(current: Plan, previous: Plan) {
+  checkPlan(current);
+  checkPlan(previous);
+  const index = (plan: Plan) =>
+    plan.rows.map(({ id, current: r }) => {
+      const source = address(r.from, base(plan.oldSite) ?? undefined);
+      const target = address(r.to, base(plan.newSite) ?? undefined);
+      return {
+        id,
+        source: source?.href ?? null,
+        decision: {
+          ...r,
+          from: source?.href ?? r.from,
+          to: target?.href ?? r.to,
+        },
+      };
+    });
+  const before = index(previous),
+    after = index(current);
+  const rows = after.map((entry) => {
+    const earlier = before.filter(
+      (other) => entry.source && entry.source === other.source,
+    );
+    const prior = earlier[0];
+    if (!prior) return { id: entry.id, state: "new", prior: null };
+    if (
+      earlier.length !== 1 ||
+      after.filter((other) => other.source === entry.source).length !== 1
+    )
+      return { id: entry.id, state: "ambiguous", prior: null };
+    const changed = columns.some(
+      (key) => entry.decision[key] !== prior.decision[key],
+    );
+    return { id: entry.id, state: changed ? "changed" : "same", prior };
+  });
+  return {
+    rows,
+    removed: before
+      .filter(
+        (old) =>
+          !old.source || !after.some((entry) => entry.source === old.source),
+      )
+      .map(({ id, source }) => ({ id, source })),
+  };
+}
+
 export function analyse(plan: Plan) {
   checkPlan(plan);
   const old = base(plan.oldSite),
     next = base(plan.newSite);
+  const inventory = new Map(
+    (plan.destinations ?? []).map((item) => [key(new URL(item.url)), item]),
+  );
+  const variantsByAddress = new Map<string, number[]>();
+  plan.destinations?.forEach((entry, i) =>
+    group(variantsByAddress, variant(new URL(entry.url)), i),
+  );
+  const used = new Set<Destination>();
   const sources = new Map<string, number[]>(),
     targets = new Map<string, number[]>(),
     variants = new Map<string, number[]>();
@@ -321,6 +453,9 @@ export function analyse(plan: Plan) {
       disposition: r.action,
       locale: r.locale || null,
       verification: "unverified",
+      collision: false,
+      inventory: plan.destinations ? "not applicable" : "not supplied",
+      destination: null as Destination | null,
       mode:
         r.action === "move"
           ? "bulk-exact"
@@ -361,6 +496,63 @@ export function analyse(plan: Plan) {
         group(variants, variant(from), i);
       }
     }
+    if (plan.destinations && (r.action === "move" || r.action === "keep")) {
+      const final = r.action === "move" ? to : from;
+      const entry = final ? inventory.get(key(final)) : undefined;
+      result.destination = entry ?? null;
+      result.inventory = "missing";
+      if (!entry) {
+        const alternatives = final
+          ? (variantsByAddress.get(variant(final)) ?? [])
+          : [];
+        errors.push(
+          alternatives.length === 1
+            ? "No exact destination. Check this variant before editing: " +
+                plan.destinations[alternatives[0]].url
+            : "The final address is missing from the supplied destinations. Check its host, spelling and slash.",
+        );
+      } else {
+        used.add(entry);
+        result.inventory = "matched";
+        if (entry.kind !== "page" && entry.kind !== "asset") {
+          result.inventory = "unusable";
+          errors.push(
+            "The supplied destination is marked " +
+              entry.kind +
+              ". Choose a final public page or asset.",
+          );
+        }
+        if (r.locale && entry.locale.toLowerCase() !== r.locale.toLowerCase()) {
+          result.inventory = "language mismatch";
+          errors.push(
+            "Check the equivalent language page. Inventory language: " +
+              (entry.locale || "unknown") +
+              ".",
+          );
+        }
+        if (!r.locale && entry.locale)
+          warnings.push(
+            "Confirm the source language against " + entry.locale + ".",
+          );
+        if (final?.search || final?.hash)
+          warnings.push(
+            "Only the page address matched. Check the query or fragment separately.",
+          );
+      }
+    }
+    if (
+      plan.destinations &&
+      from &&
+      (r.action === "404" || r.action === "410" || r.action === "move")
+    ) {
+      const existing = inventory.get(key(from));
+      if (existing && ["page", "asset", "protected"].includes(existing.kind)) {
+        result.collision = true;
+        errors.push(
+          "This address is still listed as a destination. Resolve the collision before moving or retiring it.",
+        );
+      }
+    }
     if (!r.evidence.trim()) errors.push("Record where you found this address.");
     if (r.action === "review")
       errors.push("Choose whether this address stays, moves or retires.");
@@ -379,13 +571,7 @@ export function analyse(plan: Plan) {
           errors.push(
             "Find the equivalent page instead of redirecting missing content to the homepage.",
           );
-        if (
-          [...to.searchParams.keys()].some((k) =>
-            /pass|token|auth|secret|preview|nonce|signature|^key$|^code$/i.test(
-              k,
-            ),
-          )
-        )
+        if (hasPrivateParameters(to))
           errors.push(
             "Remove preview links and private parameters from the destination.",
           );
@@ -483,7 +669,29 @@ export function analyse(plan: Plan) {
     ]),
   );
   const blocked = rows.filter((r) => r.errors.length).length;
-  return { rows, counts, blocked, ready: !blocked && counts.move > 0 };
+  const destinations = plan.destinations
+    ? {
+        total: inventory.size,
+        matched: rows.filter(
+          (item) => item.inventory === "matched" && !item.collision,
+        ).length,
+        issues: rows.filter(
+          (item) =>
+            item.collision ||
+            ["missing", "language mismatch", "unusable"].includes(
+              item.inventory,
+            ),
+        ).length,
+        unused: plan.destinations.filter((item) => !used.has(item)),
+      }
+    : null;
+  return {
+    destinations,
+    rows,
+    counts,
+    blocked,
+    ready: !blocked && counts.move > 0,
+  };
 }
 const quote = (url: string) => '"' + url.replaceAll('"', '""') + '"';
 export function bulk(plan: Plan) {
@@ -510,4 +718,222 @@ export function bulk(plan: Plan) {
       })
       .join("\r\n") + "\r\n"
   );
+}
+
+// The owner can supply the public origin of a local WordPress export.
+// Keep original links and reject cross-site or ambiguous rewrites as a group.
+export function assignOrigin(plan: Plan, raw: string): Plan {
+  checkPlan(plan);
+  const origin = base(raw);
+  if (!origin || !origin.startsWith("https://"))
+    throw Error("Enter a public HTTPS origin without a path.");
+  const candidate = structuredClone(plan);
+  for (const item of candidate.rows) {
+    const value = item.original.from;
+    const match = value.match(/^https?:\/\/[^/?#\\@\s]+(\/[^#]*)?$/i);
+    if (!match || new URL(value).origin !== plan.oldSite)
+      throw Error(
+        "Check the export. Assign a public origin only to links from one site.",
+      );
+    const updated = origin + (match[1] || "/");
+    if (!address(updated) || updated.length > 2048)
+      throw Error(
+        "A link cannot be assigned safely to this origin. Check each path separately.",
+      );
+    item.current.from = updated;
+    item.current.evidence += " · owner-supplied public origin";
+  }
+  candidate.oldSite = origin;
+  candidate.newSite = origin;
+  checkPlan(candidate);
+  return candidate;
+}
+
+export function exactKeeps(plan: Plan) {
+  if (!plan.destinations) return [];
+  const proposed = structuredClone(plan);
+  for (const { current: r } of proposed.rows) {
+    if (r.action === "review" && !r.to && !r.reason) r.action = "keep";
+  }
+  const { rows } = analyse(proposed);
+  return rows.flatMap((r, i) =>
+    plan.rows[i].current.action === "review" &&
+    r.disposition === "keep" &&
+    r.inventory === "matched" &&
+    !r.errors.length &&
+    !r.warnings.length &&
+    r.source === new URL(r.destination!.url).href
+      ? [r.id]
+      : [],
+  );
+}
+
+export function evidenceTemplate(plan: Plan, planSHA256: string) {
+  const review = analyse(plan);
+  if (review.blocked)
+    throw Error("Resolve blocked entries before preparing a routing check.");
+  const routes = review.rows.filter((r) => r.disposition !== "exclude");
+  if (!routes.length) throw Error("Include at least one address in the plan.");
+  return {
+    format: "maestro.route-observations/1",
+    planSHA256,
+    account: "",
+    environment: "",
+    release: "",
+    checkedAt: "",
+    routes: routes.map((r) => ({
+      id: r.id,
+      source: r.source,
+      hops: [
+        { url: r.source, status: null },
+        ...(r.disposition === "move" ? [{ url: r.target, status: null }] : []),
+      ],
+      content: "",
+      canonical: "",
+      locale: "",
+    })),
+  };
+}
+export function assessEvidence(plan: Plan, planSHA256: string, input: unknown) {
+  if (
+    !record(input, [
+      "format",
+      "planSHA256",
+      "account",
+      "environment",
+      "release",
+      "checkedAt",
+      "routes",
+    ]) ||
+    input.format !== "maestro.route-observations/1" ||
+    input.planSHA256 !== planSHA256
+  )
+    throw Error(
+      "Use a route receipt for this exact saved plan. Edits and reordering change the hash.",
+    );
+  if (
+    ![input.account, input.environment, input.release].every(
+      (s) => typeof s === "string" && /^[\w.-][\w. -]{0,119}$/.test(s),
+    ) ||
+    typeof input.checkedAt !== "string" ||
+    !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{3})?Z$/.test(input.checkedAt) ||
+    !Number.isFinite(Date.parse(input.checkedAt)) ||
+    new Date(input.checkedAt).toISOString() !==
+      input.checkedAt.replace(/(?<!\.\d{3})Z$/, ".000Z") ||
+    Date.parse(input.checkedAt) > Date.now() ||
+    !Array.isArray(input.routes) ||
+    !input.routes.length ||
+    input.routes.length > maxRows
+  )
+    throw Error(
+      "Supply account, environment, release, UTC check time and 1 to 200 tested routes.",
+    );
+  const expected = evidenceTemplate(plan, planSHA256);
+  const review = analyse(plan);
+  const seen = new Set<number>();
+  const results = input.routes.map((item) => {
+    if (
+      !record(item, [
+        "id",
+        "source",
+        "hops",
+        "content",
+        "canonical",
+        "locale",
+      ]) ||
+      typeof item.id !== "number" ||
+      seen.has(item.id) ||
+      !Array.isArray(item.hops) ||
+      !item.hops.length ||
+      item.hops.length > 10 ||
+      typeof item.locale !== "string" ||
+      item.locale.length > 64 ||
+      !/^([a-z]{2,8}(-[a-z0-9]{1,8})*)?$/i.test(item.locale) ||
+      typeof item.canonical !== "string" ||
+      typeof item.content !== "string" ||
+      !["equivalent", "absent", "error", "unrelated", "unknown"].includes(
+        item.content,
+      )
+    )
+      throw Error(
+        "Use one observation per entry, with content, locale, canonical and up to ten responses.",
+      );
+    const id = item.id;
+    seen.add(id);
+    const route = expected.routes.find((r) => r.id === id);
+    const entry = plan.rows.find((r) => r.id === id)?.current;
+    if (
+      !route ||
+      !entry ||
+      route.source !== item.source ||
+      item.hops[0]?.url !== route.source
+    )
+      throw Error(
+        "Check the tested source and entry number against your plan.",
+      );
+    const statuses = item.hops.map((h) => {
+      if (
+        !record(h, ["url", "status"]) ||
+        typeof h.url !== "string" ||
+        !safeObservationURL(h.url) ||
+        typeof h.status !== "number" ||
+        !Number.isInteger(h.status) ||
+        h.status < 100 ||
+        h.status > 599
+      )
+        throw Error(
+          "Each response needs an absolute address and numeric HTTP status.",
+        );
+      return h.status;
+    });
+    const errors: string[] = [];
+    const moved = entry.action === "move";
+    const retired = entry.action === "404" || entry.action === "410";
+    const final = route.hops.at(-1)!.url!;
+    if (statuses.length !== route.hops.length)
+      errors.push("Unexpected number of responses.");
+    if (
+      moved &&
+      (statuses[0] !== Number(entry.status) ||
+        ![301, 308].includes(statuses[0]))
+    )
+      errors.push("Expected one permanent redirect with the planned status.");
+    if (item.hops.at(-1).url !== final) errors.push("Final address differs.");
+    if (statuses.at(-1) !== (retired ? Number(entry.action) : 200))
+      errors.push("Final HTTP status differs.");
+    if (item.content !== (retired ? "absent" : "equivalent"))
+      errors.push("Page content differs or is unconfirmed.");
+    const destination = review.rows.find((r) => r.id === id)?.destination;
+    const expectedLocale = entry.locale || destination?.locale;
+    if (item.canonical !== "" && !safeObservationURL(item.canonical))
+      throw Error("Check the reported canonical URL.");
+    if (
+      !(destination?.kind === "asset" && !item.canonical) &&
+      item.canonical !== (retired ? "" : final)
+    )
+      errors.push("Canonical differs.");
+    if (
+      expectedLocale &&
+      expectedLocale.toLowerCase() !== item.locale.toLowerCase()
+    )
+      errors.push("Language differs.");
+    return {
+      id,
+      statuses,
+      errors,
+      source: item.source,
+      hops: item.hops,
+      content: item.content,
+      canonical: item.canonical,
+      locale: item.locale,
+    };
+  });
+  return {
+    account: input.account,
+    environment: input.environment,
+    release: input.release,
+    checkedAt: input.checkedAt,
+    results,
+    missing: expected.routes.filter((r) => !seen.has(r.id)).map((r) => r.id),
+  };
 }
