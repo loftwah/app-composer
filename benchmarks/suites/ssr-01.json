@@ -1,0 +1,23 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "SSR-01",
+  "name": "Would you make friends sign up to see a quiz result?",
+  "description": "The longest quiz hid the result behind sign-up. Two scoring methods ranked it first in both rounds. Replay the comparison of four fictional Friday night quizzes before using a score to drop an idea.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "checks": [
+    { "module": "ssr-01", "id": "coverage" },
+    { "module": "ssr-01", "id": "control" },
+    { "module": "ssr-01", "id": "order" },
+    { "module": "ssr-01", "id": "decision" }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "Awaiting the first committed replay of the frozen comparison."
+  },
+  "limits": [
+    "The checks reproduce a failed ranking trial. Nobody took a survey or made a purchase.",
+    "The replay reads recorded scores locally. It makes no model requests."
+  ]
+}

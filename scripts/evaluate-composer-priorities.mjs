@@ -489,22 +489,28 @@ export async function runFreeClefPair({
   fetcher = fetch,
   env = process.env,
   clock = () => new Date().toISOString(),
+  modelId = model,
   makeRequest,
   readResult,
 }) {
+  if (modelId !== model && modelId !== "@cf/cloudflare/clef")
+    throw Error("Unsupported decision model.");
+  const flash = modelId === model;
+  const limit = flash ? contextLimit : 65_536;
+  const rate = flash ? neuronsPerMillion : 21_818;
   const credentials = await readWorkersAccount(env);
   const runs = [];
   let reserved = 0;
   for (const order of ["original", "reverse"]) {
     const payload = makeRequest(order);
-    const label = "Workers AI Clef-flash";
+    const label = flash ? "Workers AI Clef-flash" : "Workers AI Clef";
     const startedAt = clock();
-    await checkFreeAllowance(fetcher, credentials, startedAt, reserved);
+    await checkFreeAllowance(fetcher, credentials, startedAt, reserved, Math.ceil(2 * limit * rate / 1_000_000));
     const started = performance.now();
     const reply = await json(
       await request(
         fetcher,
-        cloudflare + `/accounts/${credentials.account}/ai/run/${model}`,
+        cloudflare + `/accounts/${credentials.account}/ai/run/${modelId}`,
         label,
         {
           method: "POST",
@@ -518,11 +524,11 @@ export async function runFreeClefPair({
     if (!reply.success)
       throw Error("Workers AI did not return a successful Clef result.");
     const inputTokens = reply.result?.usage?.input_tokens;
-    if (!Number.isSafeInteger(inputTokens) || inputTokens < 1 || inputTokens > contextLimit)
+    if (!Number.isSafeInteger(inputTokens) || inputTokens < 1 || inputTokens > limit)
       throw Error("Workers AI returned invalid Clef input usage.");
     const elapsedMs = Math.round(performance.now() - started);
     const run = readResult({ order, payload, result: reply.result, startedAt, elapsedMs });
-    reserved += Math.ceil((inputTokens * neuronsPerMillion) / 1_000_000);
+    reserved += Math.ceil((inputTokens * rate) / 1_000_000);
     runs.push(run);
   }
   return runs;
