@@ -175,6 +175,19 @@ function draw() {
     counts.move +
     " to move";
   button("bulk").disabled = assets || !ready;
+  const nextBlocked = button("nextBlocked");
+  nextBlocked.disabled = !blocked;
+  nextBlocked.textContent = blocked ? "Next blocked entry · " + blocked : "No blocked entries";
+  nextBlocked.onclick = () => {
+    const after = rows.findIndex((line, i) => i > active && line.errors.length);
+    const index = after >= 0 ? after : rows.findIndex((line) => line.errors.length);
+    if (index < 0) return;
+    if (filter.value !== "errors") filter.value = "all";
+    select(index);
+    get("list").querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+    const current = plan.rows[index].current;
+    field(current.action === "move" && !current.to ? "to" : "from").focus();
+  };
   button("add").disabled = rows.length >= maxRows;
   button("up").disabled = active === 0;
   button("down").disabled = active + 1 === rows.length;

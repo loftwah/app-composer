@@ -1,6 +1,6 @@
 :root {
   color-scheme: light dark;
-  --paper: #f7f6f0;
+  --paper: #f5f6f7;
   --ink: #182825;
   --muted: #475955;
   --line: #bbc7bf;
@@ -200,6 +200,15 @@ summary {
   max-height: 42rem;
   overflow: auto;
   padding: 6px;
+}
+#nextBlocked:enabled {
+  color: var(--bad);
+  border-color: currentColor;
+  border-inline-start-width: 5px;
+  font-variant-numeric: tabular-nums;
+}
+#list button[aria-current="true"] {
+  box-shadow: inset 4px 0 var(--accent);
 }
 #list button {
   text-align: left;

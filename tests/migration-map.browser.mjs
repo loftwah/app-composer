@@ -96,14 +96,20 @@ for (const [engine, width, scheme, scale] of [
         path: process.env.REVIEW + width + "-before.png",
         fullPage: true,
       });
-    await act(id("list").getByRole("button").nth(2));
+    await id("filter").selectOption("warnings");
+    await act(id("nextBlocked"));
+    assert.equal(await id("from").inputValue(), "/policy/");
+    assert(await id("to").evaluate((el) => el === document.activeElement));
+    assert.equal(await id("filter").inputValue(), "all");
     await id("to").fill("/about/editorial-policy/");
     assert(await id("to").evaluate((el) => el === document.activeElement));
-    await act(id("list").getByRole("button").nth(3));
+    await act(id("nextBlocked"));
+    assert.equal(await id("from").inputValue(), "/?p=123");
     await id("action").selectOption("exclude");
     await id("reason").fill("Handle the WordPress ID in the Worker.");
     await act(id("up"));
     assert(await id("bulk").isEnabled());
+    assert(await id("nextBlocked").isDisabled());
     const csv = await download("bulk");
     assert.equal(csv.split("\r\n").length, 3);
     assert(csv.includes("/about/editorial-policy/"));
