@@ -335,6 +335,8 @@ function mount(root) {
   const filter = get('lineup-search');
   const applyLineup = get('lineup-apply');
   const includeAll = get('lineup-all');
+  const toggleMatches = get('lineup-matches');
+  let matchingRows = [];
   const lineupActions = get('lineup-actions');
   let rows = [];
   function countLineup() {
@@ -347,14 +349,18 @@ function mount(root) {
       (lineupActions.hidden ? '' : count < 2 ? ' · Keep at least two' : !valid ? ' · Repeated names' :
         ' · ' + new Intl.NumberFormat('en-AU', { style: 'percent', maximumFractionDigits: 2 }).format(1 / count) + ' each');
     includeAll.disabled = count === rows.length;
+    toggleMatches.hidden = !found || matches < 2 || matches === rows.length;
+    toggleMatches.textContent = (matchingRows.every(row => row.enabled) ? 'Exclude ' : 'Include ') + matches + ' matches';
     applyLineup.disabled = !valid || !rows.some(row => row.enabled !== row.wasEnabled);
     applyLineup.textContent = 'Use ' + count + ' choices';
   }
   function filterLineup() {
     const q = filter.value.trim().toLowerCase();
     const list = get('lineup-list');
+    matchingRows = [];
     const matches = rows.flatMap((row, index) => {
       if (!row.label.toLowerCase().includes(q)) return [];
+      matchingRows.push(row);
       const item = document.createElement('li');
       item.value = index + 1;
       if (lineupActions.hidden) item.textContent = row.label;
@@ -388,6 +394,11 @@ function mount(root) {
     filterLineup();
     lineup.showModal();
     if (matchMedia('(pointer:fine)').matches) filter.focus();
+  };
+  toggleMatches.onclick = () => {
+    const enabled = !matchingRows.every(row => row.enabled);
+    matchingRows.forEach(row => { row.enabled = enabled; });
+    filterLineup();
   };
   includeAll.onclick = () => {
     rows.forEach(row => { row.enabled = true; });

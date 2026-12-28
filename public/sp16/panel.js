@@ -12,7 +12,7 @@ const fader = (key, name) =>
   `<div><button data-mix="${key}" aria-label="Mute ${name}" title="Mute or restore ${name}">${name}</button><output></output><input aria-label="${name} volume" type="range" data-var="${key}" min="0" max="1" step=".01"></div>`;
 export const panel = `
 <div class="sp-head"><b>LOFTWAH <i>FM</i> /// SP-16 <small>Portable Rhythm Machine</small></b>
-${btn("board", "Quick pads")}${tab("jam", "Play along")}${tab("library", "Sound library")}${tab("beats", "My beats")}${tab("share", "Share")}${btn("expand", "Expand")}${btn("hide", "Wheel ↗")}</div>
+<button data-do="perform" aria-pressed="false">Perform</button>${btn("board", "Quick pads")}${tab("jam", "Play along")}${tab("library", "Sound library")}${tab("beats", "My beats")}${tab("share", "Share")}${btn("expand", "Expand")}${btn("hide", "Wheel ↗")}</div>
 <div class="sp-top"><div id="sp-lcd"><strong></strong><div></div><span></span> <canvas id="sp-meter" width="144" height="8" aria-label="Instrument peak · −48 to 0 dBFS"></canvas><em></em></div>
 ${dial("bpm", "BPM", 240, 40, 0.1)}${dial("volume", "Master", 1, 0, 0.01)}${btn("panic", "STOP ALL")}</div>
 <div class="sp-mix">${fader("drumVolume", "Drums")}${fader("clickVolume", "Click")}${fader("bandVolume", "Backing")}</div>

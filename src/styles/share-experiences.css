@@ -713,7 +713,31 @@
   gap: 4px;
   font-variant-numeric: tabular-nums;
 }
-.nine-workspace[data-nine-recipient] .nine-transport { display: none; }
+.nine-workspace[data-nine-recipient] .nine-transport,
+.nine-transport:has([data-nine-swap]:disabled),
+.nine-canvas:has([data-nine-swap]:disabled) [data-nine-arrange] { display: none; }
+.nine-workspace:not([data-nine-recipient]) .nine-canvas:has([data-nine-swap]:disabled) .nine-preview-cell:first-child .nine-tile-edit {
+  display: grid;
+  place-content: center;
+  gap: .3rem;
+  background: #144bb8;
+  color: white;
+  font-size: clamp(.8rem, 3.5vw, 1.1rem);
+  line-height: 1.2;
+  font-weight: 750;
+  outline-color: white;
+}
+.nine-canvas:has([data-nine-swap]:disabled) .nine-preview-cell:first-child .nine-tile-edit::before {
+  content: "";
+  width: 1.5rem;
+  height: 1.5rem;
+  justify-self: center;
+  background: linear-gradient(currentColor 0 0) center / 100% 3px no-repeat,
+    linear-gradient(currentColor 0 0) center / 3px 100% no-repeat;
+}
+.nine-canvas .nine-preview-cell:not([data-filled]) .nine-tile-edit:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 3px currentColor;
+}
 .nine-canvas .nine-transport button {
   padding: .35rem .15rem;
   min-width: 0;

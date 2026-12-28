@@ -497,6 +497,7 @@ html:has(.spin .lineup[open]) {
 .spin[data-spin] .lineup-actions:not([hidden]) {
   display:grid; grid-template-columns: 1fr 1.35fr; gap:8px;
 }
+.spin[data-spin] [data-lineup-matches] { grid-column: 1 / -1; }
 .spin[data-spin] .lineup-actions button[type] {
   min-height:44px; padding:5px; font-size:.9rem;
   border:1px solid #ffffff55; border-radius:8px;
@@ -505,6 +506,11 @@ html:has(.spin .lineup[open]) {
 .spin[data-spin] .lineup-actions [data-lineup-apply]:enabled {
   background:var(--ice); color:var(--ink);
   box-shadow:inset 0 -3px #0003;
+}
+.spin[data-spin] .lineup .lineup-actions button[type]:enabled:is(:hover, :focus-visible),
+.spin[data-spin] .lineup form button[type]:enabled:is(:hover, :focus-visible) {
+  background: white;
+  color: var(--ink);
 }
 .spin[data-spin] .lineup-actions button:disabled {opacity:.68}
 .spin[data-spin] .lineup li:has(label) {list-style:none; padding:0}

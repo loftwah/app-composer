@@ -387,7 +387,8 @@ export async function mount(host) {
       root.scrollTop = 0;
       root.focus({ preventScroll: true });
     }
-    root.classList.remove("compact", "stream");
+    root.classList.remove("compact", "stream", "perform");
+    on("perform", false);
     viewPage(params.get("sp16") === "jam" && !root.dataset.seen ? "jam" : view);
     root.dataset.seen = "1";
     draw();
@@ -1990,6 +1991,15 @@ export async function mount(host) {
             },
             val("when"),
           );
+          return;
+        }
+        case "perform": {
+          // Retain the editor, pad selection and transport in place. A layout
+          // change must never write the project or restart the audio clock.
+          layouts.cancel();
+          const performing = root.classList.toggle("perform");
+          on("perform", performing);
+          root.scrollTop = 0;
           return;
         }
         case "expand":

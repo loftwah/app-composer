@@ -993,12 +993,13 @@ function mountNine(
       const edit = cell.querySelector<HTMLButtonElement>("[data-nine-edit-slot]");
       if (edit) {
         const action = origin === index ? "Deselect" : origin === null ? "Choose" : "Swap with";
-        edit.setAttribute("aria-label", arranging ? `${action} tile ${index + 1}, ${label || "empty"}`
+        edit.setAttribute("aria-label", swapMode.disabled && index === 0 ? "Start here, add item 1" : arranging ? `${action} tile ${index + 1}, ${label || "empty"}`
           : label ? `Edit item ${index + 1}: ${label}` : `Add item ${index + 1}`);
         if (arranging) edit.setAttribute("aria-pressed", String(index === origin));
         else edit.removeAttribute("aria-pressed");
         const mark = edit.querySelector("[data-nine-slot-mark]");
-        if (mark) mark.textContent = arranging ? String(index + 1).padStart(2, "0") : label ? "Edit" : "+";
+        if (mark) mark.textContent = arranging ? String(index + 1).padStart(2, "0")
+          : label ? "Edit" : swapMode.disabled && index === 0 ? "Start here" : "+";
       }
       // A manually attached page makes the board title itself an ordinary
       // outbound link. No page means no href, so the caption stays plain text.
@@ -2163,6 +2164,18 @@ function mountNine(
     });
   });
   tiles.forEach((button, index) => {
+    button.addEventListener("keydown", event => {
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const col = index % 3;
+      const next = event.key === "ArrowLeft" && col > 0 ? index - 1
+        : event.key === "ArrowRight" && col < 2 ? index + 1
+        : event.key === "ArrowUp" ? index - 3
+        : event.key === "ArrowDown" ? index + 3
+        : event.key === "Home" ? 0 : event.key === "End" ? tiles.length - 1 : null;
+      if (next === null) return;
+      event.preventDefault();
+      tiles[next]?.focus();
+    });
     button.addEventListener("click", () => {
       if (arranging) {
         if (origin === index) setArrangement(true);

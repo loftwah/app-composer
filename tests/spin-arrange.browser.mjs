@@ -35,6 +35,20 @@ for (const [engine, width] of [
     const checks = el("lineup-list").locator("input");
     const total = await checks.count();
     assert(total > 2);
+    await el("lineup-search").fill("a");
+    const matches = await checks.count();
+    assert(matches > 1 && matches < total);
+    await use(el("lineup-matches"));
+    assert.equal(await el("lineup-list").locator("input:checked").count(), 0);
+    const readable = await el("lineup-matches").evaluate(button => {
+      const style = getComputedStyle(button);
+      return style.color !== style.backgroundColor;
+    });
+    assert(readable);
+    await shot("matches");
+    await el("lineup-search").fill("");
+    assert.equal(await el("lineup-list").locator("input:checked").count(), total - matches);
+    await use(el("lineup-all"));
     await checks.last().uncheck();
     await checks.last().check();
     await checks.first().uncheck();
@@ -58,6 +72,15 @@ for (const [engine, width] of [
         .locator('#sp-steps [aria-pressed="true"]')
         .evaluateAll((keys) => keys.map((key) => +key.dataset.step));
     const original = await steps();
+    await act("perform");
+    assert(await p.locator("#sp-steps").isHidden());
+    assert(await p.locator('#sp16 [data-do="panic"]').isVisible());
+    const pads = p.locator("#sp-pads button");
+    assert.equal(await pads.count(), 16);
+    await shot("perform");
+    await act("perform");
+    assert(await p.locator("#sp-steps").isVisible());
+    assert.deepEqual(await steps(), original);
     await act("spread");
     assert.deepEqual(await steps(), [0, 2, 4, 6, 9, 11, 13]);
     await act("earlier");
@@ -85,6 +108,14 @@ for (const [engine, width] of [
       "Up",
     ];
     assert(await el("nine-swap").isDisabled());
+    assert(await el("nine-swap").isHidden());
+    await shot("empty");
+    const empty = el("nine-edit-slot");
+    await empty.first().press("ArrowDown");
+    await p.keyboard.press("ArrowRight");
+    assert(await empty.nth(4).evaluate(node => node === document.activeElement));
+    await p.keyboard.press("Home");
+    assert(await empty.first().evaluate(node => node === document.activeElement));
     await use(el("nine-paste-shortcut"));
     await el("list-text").waitFor();
     await el("list-text").fill(labels.join("\n"));
