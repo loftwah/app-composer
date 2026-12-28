@@ -68,7 +68,9 @@ export function publicChoices(published: Media[]) {
   for (const m of published)
     if (m.kind === "video" && m.thumb && m.category !== "Web files")
       choices.push({
-        ...m,
+        project: m.project, category: m.category, tags: m.tags,
+        detail: m.detail, href: m.href, thumb: m.thumb,
+        ...m.posterEvidence,
         title: m.title + " · Poster",
         kind: "image",
         poster: true,

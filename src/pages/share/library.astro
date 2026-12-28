@@ -3,6 +3,8 @@ import {env} from 'cloudflare:workers';
 import type {D1Database} from '@cloudflare/workers-types';
 import {Grid2X2,List,Play,AudioLines,Link2,ArrowUpRight} from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
+import ShareReleaseKit from "../../components/ShareReleaseKit.astro";
+import {releaseKits,withReleaseKits} from "../../lib/share-release-kit.ts";
 import ShareReleaseMatch from "../../components/ShareReleaseMatch.astro";
 import ShareSections from '../../components/ShareSections.astro';
 import {listShareArtwork,nativeShareArtwork,SHARE_CATALOGUE_ORIGIN} from '../../lib/share-catalogue-asset.ts';
@@ -24,7 +26,9 @@ const [art,edits]=await Promise.all([listShareArtwork(),readArtworkCuration((env
 const artwork=art??nativeShareArtwork();
 const digests=new Map(paths.map((path,i)=>[path,coverage.digests[i]!]));
 const attached=new Map(coverage.extras);
-const published=releaseEvidence(publishedMedia(artwork,edits).filter(m=>!m.cut||verifiedWorkshopCut(m,digests,attached)),digests);
+const visible=releaseEvidence(publishedMedia(artwork,edits).filter(m=>!m.cut||verifiedWorkshopCut(m,digests,attached)),digests);
+const kits=await releaseKits(visible,artwork,digests,attached);
+const published=withReleaseKits(visible,kits);
 // This branch must never see private Web files. Imported references resolve
 // against a fresh public catalogue, never an address provided by a file.
 if(get("selection")==="public"){
@@ -42,6 +46,8 @@ const all=json?published:owner && (get("source")==="files" || (get("category")==
 const {items:exactItems,total,counts,pages,page,suggestions}=mediaPage(all,params,captionIndex);
 const nearby=get("near")==="1" && suggestions.length>0;
 const items=nearby?suggestions:exactItems;
+const selected=kits.get(get("release")||(get("project")==="spin"?"spin-arcade-wide":get("project")));
+const release=selected&&selected.project===get("project")&&all!==files&&(get("release")||items.some(m=>m.release===selected))?selected:null;
 const keys=await Promise.all(items.map(m=>m.category==="Web files"?null:choiceId(m,digests)));
 const list=get('view')==='list';
 const facets=(key:'project'|'category')=>[...new Set(all.map(m=>m[key]))].sort();
@@ -62,13 +68,13 @@ if(json){
       href:m.href,file:m.file,captions:m.captions,transcript:m.transcript,
       properties:fileProperties(m),sha256:m.sha256,alphaMasters:m.alphaMasters,lettering:m.lettering,
       match:m.match&&{...m.match,parts:matchParts(m.match.text,get("q"),!m.overlap&&m.match.basis==="metadata")},
-      cue:m.cue,moment:moments[i],kit:m.kit,recipe:m.recipe,
+      cue:m.cue,moment:moments[i],kit:m.kit,release:m.release&&{reason:m.release.reason,review:m.release.review,manifest:m.release.manifest},recipe:m.recipe,
       sourceLicence:m.sourceLicence,sourceManifest:m.sourceManifest
     }));
   return Response.json({
     scope:"published",catalogue:art?"available":"native-only",
-    total,counts,page,pages,
-    results:href({source:"published",page:String(page)}),
+    total,counts,page,pages,release:release??undefined,
+    results:release&&get("release")?release.review:href({source:"published",page:String(page)}),
     next:page<pages?href({source:"published",page:String(page+1),format:"json"}):null,
     items:nearby?[]:rows,
     suggestions:nearby?rows:[],
@@ -144,6 +150,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
     </form>
     <p data-tag-preview aria-live="polite"></p>
   </details>
+  {release?<ShareReleaseKit kit={release} expanded={!!get("release")}/>:get("release")&&<p id="release" role="status">This kit is unavailable. <a href={href({})}>Browse current files</a></p>}
   <input hidden readonly aria-label="Copy this link" class="manual-copy"/>
   {get("moment")&&!cueIds.includes(get("moment"))&&<p role="status">That moment is no longer in these results. <a href={href({})}>Search again</a></p>}
   {suggestions.length>0 ? <section class="close-results" aria-label="Close matches" id="close-results">
@@ -171,6 +178,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
         {moments[i]&&(!owner||get("source")==="published")&&<button type="button" data-copy={moments[i]} class="moment"><Link2 size={16}/>Copy link to this moment</button>}
         {list&&<p>{m.detail}</p>}
         {keys[i] && <button hidden type="button" data-pick={keys[i]} data-name={m.title} aria-pressed="false">Add to selection</button>}
+        {m.release&&<a class="related" href={m.release.review}>{m.project==="spin"?"Poster and demo kit":"Films and cover guide"} ↗</a>}
         <details><summary>Details</summary>
           {!list&&<p>{m.detail}</p>}
           {m.lettering&&<p>Reviewed lettering · {m.lettering}</p>}
@@ -184,7 +192,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
             {m.transcript && <a href={m.transcript}>Read transcript</a>}
             {m.credit && <span>{m.credit}</span>}
             {m.captions && <a href={m.captions}>Captions</a>}
-            {m.kit && <a href={m.kit}>Download kit</a>}
+            {m.kit && !m.release && <a href={m.kit}>Download kit</a>}
 
             {m.sourceManifest && <a href={m.sourceManifest}>{m.sourceLicence}</a>}
           </div>
@@ -364,6 +372,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   }));
 </script>
 <style>
+  a.related{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.2em}
 .selection{border-block:1px solid var(--color-border);margin:0;padding:.3rem 0;overflow-wrap:anywhere}
 .selection summary{font-weight:700;font-size:1rem;padding:.65rem 0;color:inherit}
 .selection button,button[data-pick],.selection :global(li button){background:var(--color-surface);color:inherit;border:1px solid var(--color-border);padding:.55rem .8rem;min-height:44px;border-radius:.6rem;font:inherit;font-size:.9rem;cursor:pointer}

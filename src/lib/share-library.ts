@@ -35,6 +35,7 @@ import splice from "../data/broadcast-kit-edit-splice.json" with { type: "json" 
 import playbackFacts from "../data/share-playback.json" with { type: "json" };
 
 export interface Media {
+  release?: import("./share-release-kit.ts").ReleaseKit;
   transparency?: "opaque" | "transparent";
   posterEvidence?: import("./share-file-evidence.ts").ImageEvidence;
   lettering?: string;
@@ -607,6 +608,7 @@ export function mediaPage(
     if (m.kind !== "video" || m.category === "Web files" || !m.thumb) continue;
     const image = measured({
       poster: true,
+      release: m.release, kit: m.release?.download,
       title: m.title + " · Poster",
       project: m.project,
       category: m.category,
