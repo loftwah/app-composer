@@ -24,6 +24,14 @@ test('release archive installs independently, retains exact input provenance and
   const proof=JSON.parse(readFileSync(join(installed,'SOURCE.json'),'utf8'));for(const [name,hash] of Object.entries(proof.files))assert.equal(createHash('sha256').update(readFileSync(join(installed,name))).digest('hex'),hash,name);
   assert.match(readFileSync(join(installed,'LICENSE'),'utf8'),/MIT License/);
   const cli=join(installed,'cli.mjs'),help=execFileSync(join(consumer,'node_modules/.bin/get-ready'),['--help'],{cwd:consumer,env,encoding:'utf8'});assert.match(help,/shared App Composer environment engine/);
+  for (const [topic,flag] of [['inspect','--inspect-domain'],['setup','--prepare-site-skills'],['reports','--check-model'],['recover','--resolve-interrupted-upload']]) {
+   const text = execFileSync(join(consumer,'node_modules/.bin/get-ready'), ['--help',topic], {cwd:consumer,env,encoding:'utf8'});
+   assert.ok(text.includes(flag));
+  }
+  const invalidTopic = spawnSync(join(consumer,'node_modules/.bin/get-ready'), ['--help','invalid'], {cwd:consumer,env,encoding:'utf8'});
+  assert.equal(invalidTopic.status,1);
+  assert.equal(invalidTopic.stdout,'');
+  assert.match(invalidTopic.stderr,/Choose inspect/);
   const api=execFileSync(process.execPath,['--input-type=module','-e',"import {recipe,createReadinessSession,runReadinessSession,readinessReport,diagnoseDomain,inspectDomainReport} from '@loftwah/get-ready'; if(typeof diagnoseDomain!=='function'||typeof inspectDomainReport!=='function')throw Error('Installed domain API missing');const s=await runReadinessSession(createReadinessSession({workspace:process.cwd()}),{checks:recipe.checks.map(id=>({id,label:id,verify:async()=>({fictional:true})}))});console.log(JSON.stringify(readinessReport(s)));"],{cwd:consumer,env,encoding:'utf8'});assert.equal(JSON.parse(api).state,'verified');assert.doesNotMatch(api,/fictional|receipt|workspace/);
   const invalid=spawnSync(process.execPath,[cli,'--workspace',consumer,'--clone-reference',join(root,'never-created'),'--deploy-reference'],{cwd:consumer,env,encoding:'utf8'});assert.notEqual(invalid.status,0);assert.equal(existsSync(join(consumer,'.private')),false);assert.equal(existsSync(join(root,'never-created')),false);
   const altered=JSON.parse(readFileSync(join(source,'package.json'),'utf8'));altered.scripts={prepack:'touch '+join(root,'should-not-execute')};writeFileSync(join(source,'package.json'),JSON.stringify(altered));assert.throws(()=>packageGetReady({directory:source,sourceBoundary:root,destinationBoundary:root,destination:output}),/lifecycle/);assert.equal(existsSync(join(root,'should-not-execute')),false);

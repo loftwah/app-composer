@@ -6,7 +6,7 @@
 `plugins:manage` routes keep their gates. The member surface requires the same
 site Origin on writes and `X-EmDash-Request: 1` on every request.
 
-The installed runtime is EmDash 1.7.0. The maintained official contracts are
+The installed runtime is EmDash 1.8.0. The maintained official contracts are
 [authentication](https://docs.emdashcms.com/guides/authentication/) and
 [plugin routes](https://docs.emdashcms.com/plugins/creating-plugins/api-routes/).
 On private plugin requests, production external authentication revalidates

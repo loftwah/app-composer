@@ -71,7 +71,7 @@ const composerNavigation = [
   { path: "/projects", label: "Projects" },
 ];
 // Only static reading pages opt in. Interactive apps own their URL fragments.
-const manual = ["/architecture", "/diagrams", "/create", "/building", "/benchmarks", "/media-studio", "/platform", "/release", "/docs/how-it-works"].includes(Astro.url.pathname.replace(/\/$/, ""));
+const manual = ["/projects", "/architecture", "/diagrams", "/create", "/building", "/benchmarks", "/media-studio", "/platform", "/release", "/docs/how-it-works"].includes(Astro.url.pathname.replace(/\/$/, ""));
 const sectionLinks = manual || ["/guide", "/manage", "/story"].includes(Astro.url.pathname.replace(/\/$/, ""));
 const printsPagePath = Astro.url.pathname.replace(/^\/prints-desktop(?=\/|$)/, "");
 const siteName = spinProduct ? spinDiscovery.name : printsProduct ? "Prints Desktop" : "Maestro";

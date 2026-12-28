@@ -24,7 +24,7 @@ const risky = [
 export async function auditPublication(origin, options = {}) {
   const first = await inspectPublication(origin, options);
   if (first.ok || !first.findings.every(f => f.label === "missing Astro asset")) return first;
-  await delay(options.propagationDelay ?? 2000);
+  await delay(options.propagationDelay ?? 12000);
   const next = await inspectPublication(origin, options);
   if (!next.ok) return { ...next, initialFindings: first.findings };
   const final = await inspectPublication(origin, options);

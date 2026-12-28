@@ -24,7 +24,7 @@ MP directs; agents implement, verify and recover. Reviewed 18 October 2026. MIT.
 
 ## Supported implementation
 
-Maestro uses Astro 7.5.1, EmDash 1.7.0, the Cloudflare adapter 15.0.0 and Cloudflare CLI 1.1.0. The lockfile pins the tested Cloudflare Vite integration and Workers runtime. EmDash manages the published catalogue through isolated D1/R2. It is a real query-backed CMS boundary; customer mini-apps are independent Workers, not forced into CMS plugins.
+Maestro uses Astro 7.5.1, EmDash 1.8.0, the Cloudflare adapter 15.0.0 and Cloudflare CLI 1.1.0. The lockfile pins the tested Cloudflare Vite integration and Workers runtime. EmDash manages the published catalogue through isolated D1/R2. It is a real query-backed CMS boundary; customer mini-apps are independent Workers, not forced into CMS plugins.
 
 - [Photo Guestbook](https://github.com/loftwah/app-composer-guestbook), standalone at https://guestbook.loftwah.com.
 - [Linkarooie](https://github.com/loftwah/app-composer-showcase), standalone at https://showcase.loftwah.com.

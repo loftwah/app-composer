@@ -6,15 +6,18 @@ The current local adapter verifies active Codex, Git/GitHub CLI/pnpm, the select
 
 ## Install the reviewed archive
 
-Download the archive and matching JSON manifest from https://composer.loftwah.com/docs#standalone-get-ready. Check its SHA-256 against that manifest and review `SOURCE.json` and the source. The checksum detects a mismatch; it is not an independent signature. Download and retain the files together. This is a release archive, not a claim of npm registry publication.
+Download the archive and matching JSON manifest from https://composer.loftwah.com/docs/how-it-works#standalone-get-ready. Check its SHA-256 against that manifest and review `SOURCE.json` and the source. The checksum detects a mismatch; it is not an independent signature. Download and retain the files together. This is a release archive, not a claim of npm registry publication.
 
 In a local project chosen for this integration:
 
 ```sh
 npm install --ignore-scripts --no-audit --no-fund ./get-ready-core.tgz
 ./node_modules/.bin/get-ready --help
+./node_modules/.bin/get-ready --inspect-project "$PWD"
 ./node_modules/.bin/get-ready --workspace /absolute/authorised/workspace --report
 ```
+
+Use `--help inspect` to check a project, agent or domain. Use `--help recover` before retrying an interrupted upload.
 
 The last command runs checks and saves private progress inside the selected workspace. It can return a nonzero status with a redacted JSON report when setup is incomplete. It does not retry setup automatically. Run it from an authorised active agent runtime; credentials stay with local GitHub/Wrangler tooling or the approved Cloudflare runtime. Never put credentials in the package, report or chat.
 

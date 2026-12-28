@@ -31,7 +31,7 @@
         heading.focus({preventScroll:true});
       });
       nav.append(link);
-      const text = [link.textContent, target.id, section?.querySelector('p')?.textContent ?? ''].join(' ').toLowerCase();
+      const text = [link.textContent, target.id, target.closest('li[id]')?.textContent ?? section?.textContent ?? ''].join(' ').toLowerCase();
       return [{link, text}];
     });
     if (entries.length >= 3) {

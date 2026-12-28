@@ -17,13 +17,10 @@ const day = (value: string | null | undefined) => {
  <header class="family-intro">
   <div class="family-copy">
    <h1>Projects<span>.</span></h1>
-   <p class="lede">See what people make with Maestro. Pick a working app, then give your agent a brief for your own version.</p>
+   <p class="lede">Try a working project, browse its artwork or see how it was built.</p>
    <div class="family-actions">
-    <a class="button" href="/prompts#build">Build with your agent <ChevronRight size={16} aria-hidden="true" /></a>
-    <a class="button secondary" href="/blueprints">Explore blueprints <ChevronRight size={16} aria-hidden="true" /></a>
-    <a href="https://media.loftwah.com/tools/images" data-image-tools>Try Image Tools <ArrowRight size={16} aria-hidden="true"/></a>
+    <a class="button" href="#tier-showcased">Browse the portfolio <ChevronRight size={16} aria-hidden="true" /></a>
     <a href="/apps">App library <ArrowRight size={16} aria-hidden="true"/></a>
-    <a href="/games">Game Studio <ArrowRight size={16} aria-hidden="true"/></a>
    </div>
   </div>
   <div class="project-reel" role="group" aria-label="Preview a project">
@@ -42,6 +39,14 @@ const day = (value: string | null | undefined) => {
   </div>
  </header>
 
+ <details class="project-tools"><summary>Build your own version</summary>
+   <div class="family-actions">
+    <a class="button" href="/prompts#build">Build with your agent <ChevronRight size={16} aria-hidden="true" /></a>
+    <a class="button secondary" href="/blueprints">Explore blueprints <ChevronRight size={16} aria-hidden="true" /></a>
+    <a href="https://media.loftwah.com/tools/images" data-image-tools>Try Image Tools <ArrowRight size={16} aria-hidden="true"/></a>
+    <a href="/games">Game Studio <ArrowRight size={16} aria-hidden="true"/></a>
+   </div>
+ </details>
  <nav class="family-jump" aria-label="On this page">
   <a href="#flagship">Media Studio</a>
   <a href="#prints-desktop-project">Prints Desktop</a>
@@ -183,6 +188,7 @@ const day = (value: string | null | undefined) => {
  </details>
 </Base>
 <style>
+ .project-tools summary {min-height:44px;align-content:center;cursor:pointer;font-weight:650}
  .family-intro{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:0 28px}
  .family-copy h1{font-size:clamp(3rem,7vw,6rem);line-height:1.02;letter-spacing:-.04em;max-width:12ch;margin:12px 0 20px}
  .family-copy .lede{max-width:49ch}
