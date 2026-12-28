@@ -426,3 +426,95 @@ test("Routing evidence never carries preview or credential parameters into the c
   route.hops[1].url += "#access_token=private";
   assert.throws(() => assessEvidence(p, snapshot.planSHA256, snapshot));
 });
+
+import {
+  staticRules,
+  parseStaticRules,
+  staticExample,
+  sourceOffExample,
+  tutorialReceipt,
+} from "../public/migration-map/plan.js";
+test("a static plan preserves path-only moves and reproduces the independent Weekender receipt", () => {
+  const p = staticExample(),
+    rules = staticRules(p);
+  assert.equal(
+    rules,
+    "/weekender-demo/guide/ /weekender-demo/weekend-guide/?via=archive 301\n/weekender-demo/policy/ /weekender-demo/about/editorial-policy/?via=archive 308\n",
+  );
+  assert.throws(() => bulk(p));
+  assert.throws(() => staticRules(example()));
+  assert.throws(() => checkPlan({ ...p, mode: "bulk" }));
+  const hash = (s) => createHash("sha256").update(s).digest("hex");
+  const text = JSON.stringify(p);
+  assert.equal(hash(text), tutorialReceipt.planSHA256);
+  const checks = assessEvidence(p, hash(text), tutorialReceipt);
+  assert.deepEqual(
+    checks.results.map((r) => r.errors),
+    [[], []],
+  );
+  const report = (rules) =>
+    JSON.stringify({
+      plan: p,
+      format: "maestro.static-review/1",
+      review: analyse(p),
+      execution: { format: "workers-static-exact/1", onlyMoveIds: [1, 2] },
+      planSHA256: hash(text),
+      rulesSHA256: hash(rules),
+      suppliedChecks: checks,
+    });
+  assert.equal(verifyExport(text, report(rules), rules).moves, 2);
+  for (const changed of [
+    rules.replace("301", "302"),
+    rules.replace("archive", "leak"),
+    rules.trim(),
+    rules + rules,
+    rules.replace("/guide/", "/guide/*"),
+  ])
+    assert.throws(() => verifyExport(text, report(changed), changed));
+  const keeps = analyse(sourceOffExample());
+  assert.equal(keeps.counts.keep, 7);
+  assert.equal(keeps.blocked, 0);
+});
+test("Workers rejects unsafe or ambiguous forwarding and distinguishes status defaults from Bulk", () => {
+  for (const patch of [
+    { to: "/new/" },
+    { to: "/new/?" },
+    { to: "/new/?preview=demo" },
+    { to: "/new/?via=archive#anything" },
+    { from: "/?p=123" },
+    { from: "/old/:id" },
+    { from: "/old/*" },
+    { from: "/a%20b" },
+    { from: "https://www.example.com/old/" },
+    { from: "http://app-composer-migration-map.loftwah.workers.dev/guide/" },
+    { query: "preserve" },
+    { from: "/" + "a".repeat(990) },
+  ]) {
+    const p = staticExample();
+    delete p.destinations;
+    Object.assign(p.rows[0].current, patch);
+    assert.throws(() => staticRules(p), undefined, JSON.stringify(patch));
+  }
+  for (const status of ["301", "302", "303", "307", "308"]) {
+    const p = staticExample();
+    p.rows[0].current.status = status;
+    assert.equal(parseStaticRules(staticRules(p))[0].status, status);
+  }
+  assert.equal(parseStaticRules("/old /new?via=archive")[0].status, "302");
+  assert.throws(() =>
+    parseStaticRules(
+      "/old /new?via=archive 301\n/old /other?via=archive 302\n",
+    ),
+  );
+  const limit = "/a /new?via=archive 301";
+  const sized = (n) => limit.replace("/a", "/a" + "b".repeat(n - limit.length));
+  assert.equal(parseStaticRules(sized(1000)).length, 1);
+  assert.throws(() => parseStaticRules(sized(1001)));
+  const list = (n) =>
+    Array.from(
+      { length: n },
+      (_, i) => "/a" + i + " /new?via=archive 301",
+    ).join("\n");
+  assert.equal(parseStaticRules(list(2000)).length, 2000);
+  assert.throws(() => parseStaticRules(list(2001)));
+});

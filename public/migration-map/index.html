@@ -11,7 +11,7 @@
     <title>Migration Map · Check links before moving a site</title>
     <meta
       name="description"
-      content="Compare old and new addresses, catch redirect loops and download a private route plan or Cloudflare Bulk Redirects CSV in your browser."
+      content="Compare old and new addresses, catch redirect loops and download a private route plan or Cloudflare Bulk CSV or Workers static rules in your browser."
     />
     <link rel="stylesheet" href="/migration-map/map.css" />
     <script type="module" src="/migration-map/editor.js"></script>
@@ -36,6 +36,31 @@
         <span id="origin">Fictional sample · Macedon Weekender</span
         ><button id="sample">Reload sample</button>
       </div>
+      <details id="exercises">
+        <summary>Try two Weekender migrations</summary>
+        <p>
+          The fictional WordPress publisher kept seven public addresses. After
+          WordPress stopped, seven pages returned 200, four nonpublic records
+          returned 404 and three media files remained available. The sample uses
+          the original public paths with an example host. It contains no private
+          records.
+        </p>
+        <button id="sourceOff">Inspect seven kept addresses</button>
+        <p>
+          In a separate static exercise, two old links move. A recorded check of
+          the standalone site found one redirect per link, then the correct
+          English page. Try the saved observations against this exact plan.
+        </p>
+        <div class="buttons">
+          <button id="staticExample">Open two static moves</button>
+          <a
+            href="https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/"
+            target="_blank"
+            rel="noreferrer"
+            >Follow the public examples</a
+          >
+        </div>
+      </details>
       <details id="import">
         <summary>Open a plan or import CSV or WordPress XML</summary>
         <p>
@@ -105,6 +130,26 @@
         </p>
         <button id="cancel" hidden>Cancel import</button>
       </details>
+      <label
+        >Where will the redirects run?
+        <select id="execution">
+          <option value="bulk">Cloudflare Bulk Redirects · CSV</option>
+          <option value="static">Workers static assets · _redirects</option>
+        </select>
+      </label>
+      <p id="staticHelp" hidden>
+        Use one HTTPS host and literal paths served by static assets. For each
+        destination set a fixed public label such as
+        <code>/new/?via=archive</code> so incoming queries cannot pass through.
+        Use 1–32 lowercase letters, digits or hyphens after <code>?via=</code>.
+        A Worker or earlier rule can answer first.
+        <a
+          href="https://developers.cloudflare.com/workers/static-assets/redirects/"
+          target="_blank"
+          rel="noreferrer"
+          >Check Workers limits</a
+        >.
+      </p>
       <div id="notice" role="status"></div>
       <div class="sites">
         <label
@@ -151,8 +196,8 @@
         </div>
         <p>
           Up to 200 addresses. The list travels with your private plan. Missing
-          pages, language mismatches and collisions block the Bulk file. This
-          checks your list without visiting the site.
+          pages, language mismatches and collisions block the redirect file.
+          This checks your list without visiting the site.
         </p>
         <button id="keepMatches" disabled>Keep exact matches</button>
         <button id="removeInventory" disabled>Remove destinations</button>
@@ -247,6 +292,9 @@
                 <option value="301">301 · Permanent</option>
                 <option value="308">308 · Permanent</option>
                 <option value="302">302 · Temporary</option>
+                <option id="seeOther" value="303" hidden>
+                  303 · See other
+                </option>
                 <option value="307">307 · Temporary</option>
               </select></label
             >
@@ -295,20 +343,43 @@
         <p id="scope"></p>
         <div class="buttons">
           <button class="primary" id="bulk" disabled>Download Bulk CSV</button>
+          <button class="primary" id="staticDownload" hidden disabled>
+            Download _redirects
+          </button>
           <button id="plan">Save private plan</button>
           <button id="report">Download review report</button>
         </div>
         <p>
+          To include the plan digest and counts in your app brief, save the
+          private plan and open
+          <a
+            href="https://composer.loftwah.com/init#migration-handoff"
+            target="_blank"
+            rel="noreferrer"
+            >Init</a
+          >. Choose the file there and review the summary before attaching it.
+        </p>
+        <p id="bulkExplanation">
           Reopen the JSON plan here. The separate report includes original
           entries and reasons. Keep both files private. The CSV contains only
           moves with exact source matches. It drops incoming queries and leaves
           subdomain, subpath and suffix matching off.
         </p>
+        <p id="staticExplanation" hidden>
+          The file contains exact moves only. It replaces incoming queries, sets
+          every status explicitly and does not create 404 or 410 pages. This
+          editor handles 200 rows. Workers allows 2,000 static rules and 100
+          dynamic rules, with 1,000 characters per rule. Review existing rules
+          before merging. No account settings were checked.
+        </p>
+        <button id="tutorialReceipt" hidden>
+          Compare the recorded Weekender check
+        </button>
         <details id="proof">
           <summary>Check a separate routing receipt</summary>
           <p>
             Save the private plan before testing. The review report identifies
-            it by SHA-256 and lists the Bulk CSV digest when available. A
+            it by SHA-256 and lists the redirect file digest when available. A
             separate tester can record the actual responses in this template.
             Keep the addresses private.
           </p>

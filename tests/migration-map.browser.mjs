@@ -13,6 +13,10 @@ for (const [engine, width, scheme, scale] of [
   [webkit, 390, "dark", 1],
   [chromium, 320, "dark", 2],
   [webkit, 1280, "light", 2],
+  [chromium, 1440, "dark", 1],
+  [webkit, 390, "light", 1],
+  [chromium, 320, "light", 2],
+  [webkit, 1280, "dark", 2],
 ]) {
   const browser = await engine.launch();
   try {
@@ -295,6 +299,31 @@ for (const [engine, width, scheme, scale] of [
       await page.screenshot({
         path: process.env.REVIEW + width + "-custom.png",
       });
+    await id("exercises").locator("summary").click();
+    await act(id("sourceOff"));
+    await id("scope").filter({ hasText: "7 kept" }).waitFor();
+    assert.equal(JSON.parse(await download("report")).review.blocked, 0);
+    await act(id("staticExample"));
+    assert(await id("bulk").isHidden());
+    await act(id("tutorialReceipt"));
+    await id("findings").filter({ hasText: "2 consistent" }).waitFor();
+    const rules = await download("staticDownload");
+    assert.match(rules, /\?via=archive 308\n$/);
+    const staticText = await download("plan");
+    const reviewed = JSON.parse(await download("report"));
+    assert.equal(reviewed.suppliedChecks.results.length, 2);
+    assert.equal(
+      reviewed.rulesSHA256,
+      createHash("sha256").update(rules).digest("hex"),
+    );
+    await id("to").fill("/bare");
+    assert(await id("staticDownload").isDisabled());
+    assert.equal((await id("findings").innerText()).trim(), "");
+    await id("import").locator("summary").click();
+    await upload("static.json", staticText);
+    await page.locator("#staticDownload:enabled").waitFor();
+    assert.equal(await download("staticDownload"), rules);
+    await fits();
     assert.deepEqual(errors, []);
     assert.equal(requests.length, baseline);
     console.log(
