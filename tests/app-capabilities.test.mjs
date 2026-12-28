@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {apps} from '../src/lib/apps.ts';
+import {apps,topNine} from '../src/lib/apps.ts';
 import {
   appCapabilities,
   capabilitiesReviewed,
@@ -14,7 +14,7 @@ test('the shipped capability catalogue is valid and follows the app library', ()
   assert.match(capabilitiesReviewed, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(new Set(appCapabilities.map(app => app.id)).size, appCapabilities.length);
   for (const app of appCapabilities)
-    assert.ok(apps.some(entry => entry.id === app.id), `${app.id} must exist in the app library`);
+    assert.ok([...apps,topNine].some(entry => entry.id === app.id), `${app.id} must exist in the app library`);
   for (const app of appCapabilities) {
     assert.equal(new Set(app.operations.map(op => op.name)).size, app.operations.length);
     for (const operation of app.operations) {

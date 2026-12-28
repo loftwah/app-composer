@@ -148,6 +148,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   }
   response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("Cache-Control", "no-store");
+  response.headers.set("Cache-Control", context.url.pathname.startsWith("/share/top-nine/")
+    ? "private, no-store, no-transform"
+    : "no-store");
   return response;
 });

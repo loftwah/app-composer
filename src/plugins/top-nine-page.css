@@ -1,0 +1,110 @@
+.nine-publishing {
+  max-width: 48rem;
+  margin: auto;
+  padding: clamp(0.8rem, 3vw, 2rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.nine-publishing :is(h1, h2, h3, legend) {
+  font-weight: 700;
+  line-height: 1.15;
+  margin-block: 1rem 0.75rem;
+}
+.nine-publishing h1 {
+  font-size: 2rem;
+}
+.nine-publishing :is(h2, h3, legend) {
+  font-size: 1.35rem;
+}
+.nine-publishing :is(p, label) {
+  display: block;
+  margin-block: 0.8rem;
+}
+.nine-publishing a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nine-publishing :is(button, select, input[type="file"]) {
+  display: block;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.45rem;
+  color: inherit;
+  font: inherit;
+}
+.nine-publishing button:enabled {
+  cursor: pointer;
+}
+.nine-publishing button:disabled {
+  opacity: 0.55;
+}
+.nine-publishing input[type="checkbox"] {
+  height: 20px;
+  width: 20px;
+  vertical-align: middle;
+}
+.nine-publishing fieldset {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid currentColor;
+}
+.nine-publishing .nine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+.nine-publishing .nine-actions label {
+  min-width: 0;
+}
+.nine-publishing [data-theme] {
+  padding: 1rem;
+  color: white;
+  background: #361c60;
+}
+.nine-publishing [data-theme="1"] {
+  color: #f3be78;
+  background: #25202a;
+  font-family: Georgia, serif;
+}
+.nine-publishing [data-theme="2"] {
+  color: #e4f1ff;
+  background: #141f2c;
+  font-family: monospace;
+}
+.nine-publishing ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+.nine-publishing li {
+  padding: 0.45rem;
+  border: 1px solid currentColor;
+  font-weight: bold;
+  line-height: 1.2;
+}
+.nine-publishing li small {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+.nine-publishing :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .nine-publishing fieldset {
+    padding: 0.65rem;
+  }
+  .nine-publishing [data-theme] {
+    padding: 0.55rem;
+  }
+  .nine-publishing li {
+    padding: 0.3rem;
+    font-size: 0.9rem;
+  }
+}

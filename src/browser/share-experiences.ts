@@ -7596,7 +7596,19 @@ export function mountShareExperience(root: HTMLElement) {
       });
     }
   }
-  controller.resumeDraft?.(Boolean(shared.snapshot));
+  // A public edition passes only presentation choices. Keep the recipient's
+  // device draft available through Open saved draft without applying it.
+  const template = new URLSearchParams(location.search);
+  const freshBoard = game === "top-nine" && template.get("fresh") === "1" && !shared.snapshot;
+  if (freshBoard) {
+    const style = template.get("style");
+    chooseSkin.value = style && /^[012]$/.test(style) ? style : "0";
+    pickSkin();
+    const ranked = root.querySelector<HTMLInputElement>("[data-nine-ranked]")!;
+    ranked.checked = template.get("rank") === "1";
+    ranked.dispatchEvent(new Event("change"));
+  }
+  controller.resumeDraft?.(Boolean(shared.snapshot) || freshBoard);
   update();
   controller.activate?.();
 
