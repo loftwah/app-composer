@@ -116,6 +116,7 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
           {backCueMatch && <p><a href="/share/broadcast-kit#back-cue">Play Back Cue from Broadcast Kit</a></p>}
           {talkbackMatch && <p><a href="/share/broadcast-kit#talkback-out">Play Talkback Out from Broadcast Kit</a></p>}
           {broadcastMatch && <p><a href="/share/broadcast-kit#womp-womp">Play Womp womp from Broadcast Kit</a></p>}
+          {(brandStudies || params.size===0) && <p><a href="/share/compare/identity">Try the Maestro marks on a record sleeve</a></p>}
           {brandStudies && <p><a href="/campaign/maestro-brand-20261203/maestro-social-pack.zip" download>Download the Maestro social pack</a></p>}
         </Fragment>
       </ShareArtwork>

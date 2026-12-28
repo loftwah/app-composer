@@ -1,0 +1,115 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { adminDecisions } from "../../../lib/portfolio-decision-contract";
+import { initial, marks, artworks, preview, rights } from "../../../lib/identity-kit.mjs";
+import "../../../styles/identity-kit.css";
+const settings = initial(Astro.url.searchParams);
+const reference = settings.mark==="ink"?"cue":"ink";
+const owner=Astro.locals.user?.role===50;
+---
+<Base title="Maestro sleeve studio" description="Try a Maestro mark at 16 pixels, on a profile and on a record sleeve. Download the editable artwork." noindex ownerFeedback={false}>
+  <div class="sleeve-kit" data-sleeve-kit>
+    <nav aria-label="Identity studies">
+      <a href="/share?tag=maestro-brand">← Share collection</a>
+      <a href="/benchmarks/maestro-identity">Evaluation results ↗</a>
+      {owner && <a href={adminDecisions+"?id=maestro-brand-logo"}>Review the December logos privately ↗</a>}
+    </nav>
+    <header>
+      <h1>Sleeve studio</h1>
+      <p>Which mark still feels like Maestro when the sleeve shrinks to a tab?</p>
+    </header>
+    <noscript>Turn on JavaScript to edit or reopen a sleeve.</noscript>
+    <div class="sk-worktable">
+      <section class="sk-editor" aria-label="Edit your sleeve">
+        <fieldset>
+          <legend>Choose your mark</legend>
+          <div class="sk-options">
+          {Object.entries(marks).map(([id,mark])=>
+            <label>
+              <input type="radio" name="sk-mark" aria-label={mark.name} value={id} checked={id===settings.mark}/>
+              <img src={mark.path} alt="" width="42" height="42"/>
+              <span>{id==="blocks"?"Blocks":id==="letterpress"?"Press":mark.name}</span>
+            </label>)}
+          </div>
+        </fieldset>
+        <label class="sk-art">Artwork
+          <select data-key="art">
+            {Object.entries(artworks).map(([id,name])=><option value={id}>{name}</option>)}
+          </select>
+        </label>
+        <fieldset class="sk-paper">
+          <legend>Paper</legend>
+          <label><input type="radio" name="sk-theme" value="dark" checked={settings.theme==="dark"}/> Midnight</label>
+          <label><input type="radio" name="sk-theme" value="light" checked={settings.theme==="light"}/> Silver</label>
+        </fieldset>
+        <div class="sk-lettering">
+          <label>Name<input autocomplete="off" spellcheck="false" maxlength="18" data-key="name" value={settings.name}/></label>
+          <label>Title<input autocomplete="off" spellcheck="false" maxlength="25" data-key="title" value={settings.title}/></label>
+          <label>Byline<input autocomplete="off" spellcheck="false" maxlength="28" data-key="credit" value={settings.credit}/></label>
+          <button type="button" class="secondary" data-preview>See both sleeves ↑</button>
+        </div>
+      </section>
+      <section class="sk-proof" aria-label="Compare both designs">
+        <div class="sk-match" id="sleeves" tabindex="-1" data-paper={settings.theme}>
+          {[reference,settings.mark].map((id,i)=>
+            <div class="sk-side">
+              <h2><span>{i?"Your sleeve":"Compare"}</span><strong data-mark>{marks[id].name}</strong></h2>
+              <div class="sk-print" set:html={preview({...settings,mark:id},i?"trial":"reference")}/>
+              <div class="sk-uses">
+                <div class="sk-tab"><img src={marks[id].path} alt="" width="16" height="16"/><span data-name>{settings.name}</span></div>
+                <div class="sk-profile"><img src={marks[id].path} alt="" width="56" height="56"/><div><strong data-name>{settings.name}</strong><span data-credit>{settings.credit}</span></div></div>
+                <div class="sk-product">
+                  <img src={marks[id].path} alt="" width="28" height="28"/>
+                  <a href="/discover">Discover</a><a href="/share">Share</a>
+                </div>
+              </div>
+            </div>)}
+        </div>
+        <div class="sk-reading">
+          <button class="secondary" type="button" data-beat>Try a beat</button>
+          <span>16 px tab · 56 px profile · 28 px navigation</span>
+        </div>
+        <p data-critique aria-live="polite"></p>
+      </section>
+    </div>
+    <section class="sk-save" aria-label="Keep your work">
+      <div>
+        <h2>Keep your sleeve</h2>
+        <p>Your 1200 × 1200 SVG includes your lettering and credit. Anyone with the file can read them. Save before leaving.</p>
+      </div>
+      <div>
+        <div class="sk-actions">
+          <button type="button" data-save>Download SVG</button>
+          <button type="button" class="secondary" data-open>Reopen SVG</button>
+          <input type="file" accept=".svg,image/svg+xml" hidden data-file/>
+          <button type="button" class="secondary" data-reset>Reset</button>
+          <button type="button" class="secondary" data-undo hidden>Undo</button>
+        </div>
+        <details class="sk-device">
+          <summary>Keep a draft in this browser</summary>
+          <p>Save one copy on this device. Anyone using this browser profile can restore it. Further edits stay in this tab until you save again.</p>
+          <div class="sk-actions">
+            <button type="button" class="secondary" data-keep>Save draft</button>
+            <button type="button" class="secondary" data-restore>Restore draft</button>
+            <button type="button" class="secondary" data-erase>Erase draft</button>
+          </div>
+        </details>
+        <p role="status" data-status></p>
+      </div>
+    </section>
+    <details>
+      <summary>Sources, credits and rights</summary>
+      <p>{rights}. Check permission before publishing. Ink is in use. The orange blocks belong to the 3 December 2026 comparison. Cue and Octave are new studies outside that evaluation.</p>
+      <p>Open the downloaded SVG in a vector editor to change its layers. Keep an untouched copy for reopening here. The five December symbols are embedded raster previews. The other marks and sleeve artwork are vectors.</p>
+      <nav aria-label="Artwork sources">
+        <a data-original href={marks[settings.mark].path}>Original mark</a>
+        <a href="/campaign/maestro-brand-20261203/sources.json">December source record</a>
+        <a href="https://github.com/loftwah/app-composer/blob/main/src/lib/identity-kit.mjs">Sleeve source</a>
+      </nav>
+      <p class="sk-digest">Mark SHA-256 <code data-digest>{marks[settings.mark].hash}</code></p>
+    </details>
+  </div>
+</Base>
+<script>
+  import "../../../scripts/identity-kit.mjs";
+</script>

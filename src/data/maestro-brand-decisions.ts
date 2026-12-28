@@ -46,12 +46,12 @@ export const maestroBrandDecisions = {
     baseline: "current-mark",
     id: "maestro-brand-logo",
     question: "Which symbol should people recognise as Maestro?",
-    context: "Compare the marks at full size and in a browser tab or a circular avatar. Pick up to two to develop. If the shape feels familiar for the wrong reason, tell us what it reminds you of.",
+    context: "These are the 3 December studies. The live mark now uses Ink blue. Compare the original shapes at full size, in a tab and in a circular avatar. Pick up to two to develop. If the shape feels familiar for the wrong reason, tell us what it reminds you of.",
     category: "Creative review",
     maxSelections: 2,
     sources: [brandSource],
     options: [
-      visual("current-mark", "Merging Blocks", "The current orange icon.", "Keep the existing shape in the next round.", "Already recognisable where Maestro is installed.", "The musical connection comes from the name and surrounding work."),
+      visual("current-mark", "Merging Blocks", "The orange icon used in the December 2026 study.", "Compare the original blocks with the musical symbols.", "Already recognisable where Maestro is installed.", "The musical connection comes from the name and surrounding work."),
       visual("logo-downbeat", "Downbeat", "An ivory M with a small orange cue.", "Develop a conductor-led mark for the product.", "Connects the name with a gesture people can recognise.", "The small orange stroke needs to survive favicon size."),
       visual("logo-accent", "Accent", "An abstract arrangement mark on signature orange.", "Develop a symbol independent of the letter M.", "Strong at a glance on a square canvas.", "Takes longer to associate with the name."),
       visual("logo-baton", "Baton", "A folded orange M with a moving tip.", "Keep a hint of the original forward motion.", "Keeps the colour and directional shape familiar.", "Can read as a release arrow more than a musical gesture."),
@@ -68,7 +68,7 @@ export const maestroBrandDecisions = {
     sources: [brandSource],
     options: [
       visual("avatar-print", "Light Print", "Orange on paper white.", "Use the simplest light avatar.", "The mark stays sharp at small sizes.", "Can blend into a light feed."),
-      visual("avatar-enamel", "Enamel", "A white badge on an orange instrument panel.", "Use a physical finish with the current colours.", "Easy to spot in a mixed feed.", "The enamel detail disappears at small sizes."),
+      visual("avatar-enamel", "Enamel", "A white badge on an orange instrument panel.", "Use a physical finish with the original campaign colours.", "Easy to spot in a mixed feed.", "The enamel detail disappears at small sizes."),
       visual("avatar-ember", "Ember", "A dark equipment finish with a warm edge.", "Use the darker treatment across social profiles.", "Closer to the workshop imagery.", "Needs a clear edge against a dark feed."),
       visual("logo-downbeat", "Downbeat", "The new conductor-inspired monogram.", "Try a new shape as the account avatar.", "Links the profile to Maestro’s musical character.", "It takes time to build recognition for a new symbol."),
     ],
@@ -83,7 +83,7 @@ export const maestroBrandDecisions = {
     sources: [brandSource],
     options: [
       visual("card-wordmark", "Concert lettering", "An ivory serif wordmark on ink with one orange cue.", "Make the name itself carry the musical identity.", "Legible enough to use by itself on a cover.", "Requires a compact lockup for tight product headers."),
-      visual("banner-workbench", "Workshop lettering", "The current heavy sans on a dark workshop cover.", "Keep the direct wordmark with more expressive artwork.", "Reads quickly in dense surfaces.", "Shares a voice with a lot of software brands."),
+      visual("banner-workbench", "Workshop lettering", "The original heavy sans on a dark workshop cover.", "Keep the direct wordmark with more expressive artwork.", "Reads quickly in dense surfaces.", "Shares a voice with a lot of software brands."),
       visual("banner-paper-studio", "Editorial lettering", "Black type and a bright orange mark on paper.", "Build around a lighter, print-inspired treatment.", "Keeps the creator credit readable.", "Depends more on composition for musical character."),
     ],
   },
