@@ -193,3 +193,17 @@ verification command — is
 context produced a valid new recipe from that page alone; the output and its
 limits are in
 [the evidence receipt](evidence/appearance-skin-20261115/README.md).
+
+## Point to a change
+
+Open **Point to a change** under **Try the saved draft**. Choose a screen and size for each note. In the preview wait for the selection banner, then choose one element. Escape cancels. If the window opens at the wrong size, the page changes, or the target sits in a frame, canvas or shadow tree, choose one of nine screen regions and describe the target. Keyboard and touch users can use the region buttons directly. A manual region describes the intended viewport. It does not verify the browser dimensions.
+
+Choose a public Composer reference if it helps. Write only what the named agent may read. The picker records the tag, visible box, scroll position and theme where available. It never copies DOM text or takes a screenshot. Each request allows up to eight notes and 8 KB including metadata. Review the notes and save privately. The latest 25 requests for your account, environment and reviewer appear below the editor. If a save is interrupted, refresh history first. Retrying the same unsaved batch uses the same ID.
+
+Copy the saved request into the chosen agent. You handle delivery. The agent receives a proposal brief with no new permission. If the agent is offline or cannot inspect the preview, keep the request and try later. For a supported return use **Paste an agent return** in the same browser. Confirm the differences before saving a new private version. Reopen the batch for original and returned links per note. These links preserve appearance settings. Live workspace content can change. A changed build or draft needs fresh targeting. **Start follow-up** preserves the earlier request and can record a rejection or a result you want to keep. Only the separate publishing controls change the shared appearance.
+
+### Scope and local checks
+
+Brand Studio uses the existing `brandRead` and `brandWrite` plugin routes, the `composer.admin-brand-return/1` import and the same D1 appearance history. Migration 0069 attaches the original human request to its saved version. A successful return links a new version in the same transaction. Project scope is the configured Composer account, app, origin and environment. This supports native admin screens and the six existing appearance fields. Generated sites, arbitrary component edits, private reference uploads, automatic agent delivery and release tracking remain outside this path.
+
+Run `node --test tests/admin-brand-skin.test.mjs tests/brand-preview-review.test.mjs`. For WPSF-C03 use a disposable administrator and a fictional Workflows draft. Seed a misspelled site name and footer, compact spacing, standard type and Workshop press at pressure 4. Select the site name after loading, check the footer below the fold and include phone spacing, phone text and desktop edge weight in the same request. Save, reload, copy and import the corrected labels, comfortable spacing, large text and pressure 1. Confirm both versions at 1280 × 900 and 390 × 844. Check root type, Workflows padding and press weight along with the unchanged mark, palette, skin, screen heading and publication. Keep any targeting error in history and reselect in a follow-up. This exercises the mechanics. A reviewer still decides whether they like the result.

@@ -12,7 +12,7 @@ import {
   type BrandSnapshot,
 } from "../lib/admin-brand-contract";
 
-const savedRequestKey = "composer:brand-preview-return:1";
+export const savedRequestKey = "composer:brand-preview-return:1";
 export function rememberedBrandPreviewRequest(): unknown {
   try {
     return JSON.parse(window.localStorage.getItem(savedRequestKey) ?? "null");

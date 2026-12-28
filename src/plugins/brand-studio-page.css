@@ -579,3 +579,63 @@
     margin-top: 20px;
   }
 }
+.bs-batch {
+  padding-inline: 12px;
+  margin-block: 1rem;
+  border-block: 1px solid var(--color-kumo-line, currentColor);
+  padding-block: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.bs-batch fieldset,
+.bs-batch-fields,
+.bs-batch-grid {
+  display: grid;
+  gap: 0.8rem;
+}
+.bs-batch fieldset {
+  margin-block: 1rem;
+}
+.bs-batch-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+.bs-batch-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+.composer-brand-studio .bs-batch button {
+  white-space: normal;
+  min-height: 44px;
+  height: auto;
+  padding: 0.65rem 0.5rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.bs-batch-grid [aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+  text-decoration: underline;
+  font-weight: 700;
+}
+.bs-batch select,
+.bs-batch input {
+  max-width: 100%;
+  min-width: 0;
+}
+.bs-note {
+  padding: 1rem;
+  margin-block: 1rem;
+  border: 1px solid var(--color-kumo-line, currentColor);
+  border-radius: 12px;
+}
+.bs-review-target {
+  margin-block: 1rem;
+}
+.bs-review-target p {
+  white-space: pre-wrap;
+}
+.bs-review-target a {
+  display: inline-block;
+  padding-block: 0.75rem;
+  margin-inline-end: 1rem;
+  text-decoration: underline;
+}

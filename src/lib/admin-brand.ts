@@ -1,6 +1,12 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import type { APIContext } from "astro";
 import { z } from "zod";
+import {
+  reviewList,
+  reviewSave,
+  reviewHistory,
+  reviewData,
+} from "./brand-preview-review.ts";
 import build from "./build.json" with { type: "json" };
 import {
   adminBrandConfig,
@@ -33,6 +39,8 @@ export interface BrandContext {
 }
 const version = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const command = z.discriminatedUnion("action", [
+  reviewList,
+  reviewSave,
   z.object({ action: z.literal("read") }).strict(),
   z.strictObject({
     action: z.literal("preview-handoff"),
@@ -49,6 +57,7 @@ const command = z.discriminatedUnion("action", [
       action: z.literal("save"),
       expectedRevision: z.number().int().min(0),
       expectedBuild: brandBuildRevision.optional(),
+      reviewId: z.uuidv4().optional(),
       config: adminBrandConfig,
     })
     .strict(),
@@ -206,7 +215,57 @@ export async function manageAdminBrand(
     )
       throw new BrandError("INVALID", "Choose each appearance operation once.");
     const input = command.parse(ctx.input);
+    const actor = ctx.user!.id;
+    const selectedScope = scopeOf(target);
+    const owner =
+      "EXISTS (SELECT 1 FROM users WHERE id=? AND role=50 AND disabled=0)";
+    const reviewId = input.action === "save" ? input.reviewId : undefined;
+    if (
+      input.action === "preview-review" ||
+      input.action === "preview-history" ||
+      reviewId
+    ) {
+      if (
+        !actor ||
+        ctx.request.headers.has("Authorization") ||
+        (ctx.request.headers.has("Origin") &&
+          ctx.request.headers.get("Origin") !== requestUrl.origin) ||
+        !(await db
+          .prepare("SELECT 1 FROM users WHERE id=? AND role=50 AND disabled=0")
+          .bind(actor)
+          .first())
+      )
+        throw new BrandError(
+          "FORBIDDEN",
+          "Open preview notes as the signed-in administrator.",
+        );
+    }
+    const reviewScope = [selectedScope, actor, requestUrl.origin];
+    const history = async () => {
+      const rows = await db
+        .prepare(
+          `SELECT payload, returned_version,created_at FROM composer_brand_preview_reviews
+        WHERE scope=? AND actor_id=? AND origin=? AND ${owner}
+        ORDER BY created_at DESC,rowid DESC LIMIT 25`,
+        )
+        .bind(...reviewScope, actor)
+        .all<{
+          payload: string;
+          returned_version: number | null;
+          created_at: string;
+        }>();
+      return reviewHistory.parse({
+        ok: true,
+        actor,
+        reviews: rows.results.map((row) => ({
+          ...reviewData.parse(JSON.parse(row.payload)),
+          returned: row.returned_version,
+          created: row.created_at,
+        })),
+      });
+    };
     if (ctx.request.method === "GET") {
+      if (input.action === "preview-history") return await history();
       if (input.action === "preview-handoff") {
         const current = await state(db, target);
         if (
@@ -246,7 +305,67 @@ export async function manageAdminBrand(
         "FORBIDDEN",
         "Save appearance from the signed-in administration form.",
       );
-    if (input.action === "read" || input.action === "preview-handoff")
+    if (input.action === "preview-review") {
+      const { review } = input;
+      if (
+        input.actor !== actor ||
+        review.origin !== requestUrl.origin ||
+        scopeOf(review.target) !== selectedScope ||
+        requestUrl.search
+      )
+        throw new BrandError(
+          "FORBIDDEN",
+          "This request belongs to another reviewer or project.",
+        );
+      const payload = JSON.stringify(review);
+      const getReview = async (id: string) =>
+        db
+          .prepare(
+            `SELECT payload FROM composer_brand_preview_reviews WHERE scope=? AND actor_id=? AND origin=? AND review_id=? AND ${owner}`,
+          )
+          .bind(...reviewScope, id, actor)
+          .first<{ payload: string }>();
+      const existing = await getReview(review.id);
+      if (existing?.payload === payload) return await history();
+      if (
+        existing ||
+        review.build !== build.commit ||
+        (review.previous && !(await getReview(review.previous))) ||
+        !(await previewConfig(db, target, review.revision))
+      )
+        throw new BrandError(
+          "CONFLICT",
+          "The original review or preview changed. Reload the saved version before starting a new request.",
+        );
+      await db
+        .prepare(
+          `INSERT INTO composer_brand_preview_reviews(scope,actor_id,origin,review_id,version,build,payload)
+      SELECT ?,?,?,?,?,?,? FROM composer_admin_brands WHERE scope=? AND revision=? AND ${owner}
+      ON CONFLICT(scope,actor_id,review_id) DO NOTHING`,
+        )
+        .bind(
+          ...reviewScope,
+          review.id,
+          review.revision,
+          review.build,
+          payload,
+          selectedScope,
+          review.revision,
+          actor,
+        )
+        .run();
+      if ((await getReview(review.id))?.payload !== payload)
+        throw new BrandError(
+          "CONFLICT",
+          "This draft or request changed. Keep your notes and check the saved version.",
+        );
+      return await history();
+    }
+    if (
+      input.action === "read" ||
+      input.action === "preview-handoff" ||
+      input.action === "preview-history"
+    )
       throw new BrandError("INVALID", "Use the read-only appearance route.");
     if (
       input.action === "save" &&
@@ -286,13 +405,26 @@ export async function manageAdminBrand(
       json = JSON.stringify(config);
     const published =
       input.action === "save" ? (before?.published_version ?? null) : revision;
+    const guard = reviewId
+      ? ` AND ${owner} AND EXISTS (SELECT 1 FROM composer_brand_preview_reviews WHERE scope=? AND actor_id=? AND origin=? AND review_id=? AND version=? AND build=? AND json_extract(payload,'$.judgement')='Request changes' AND returned_version IS NULL)`
+      : "";
+    if (
+      reviewId &&
+      (input.action !== "save" ||
+        input.expectedBuild !== build.commit ||
+        !before)
+    )
+      throw new BrandError(
+        "CONFLICT",
+        "Recheck the original preview before saving this return.",
+      );
     await db.batch([
       db
         .prepare(
-          `INSERT INTO composer_admin_brands (scope,revision,draft_json,published_version,operation_id) VALUES (?,?,?,?,?)
+          `INSERT INTO composer_admin_brands (scope,revision,draft_json,published_version,operation_id) ${reviewId ? "SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM composer_admin_brands WHERE scope=?)" : "VALUES (?,?,?,?,?)"}
         ON CONFLICT(scope) DO UPDATE SET revision=excluded.revision,draft_json=excluded.draft_json,
         published_version=excluded.published_version,operation_id=excluded.operation_id
-        WHERE composer_admin_brands.revision=?`,
+        WHERE composer_admin_brands.revision=?${guard}`,
         )
         .bind(
           scope,
@@ -300,7 +432,17 @@ export async function manageAdminBrand(
           json,
           published,
           operation,
+          ...(reviewId ? [scope] : []),
           input.expectedRevision,
+          ...(reviewId
+            ? [
+                actor,
+                ...reviewScope,
+                reviewId,
+                input.expectedRevision,
+                build.commit,
+              ]
+            : []),
         ),
       db
         .prepare(
@@ -313,6 +455,15 @@ export async function manageAdminBrand(
           scope,
           operation,
         ),
+      ...(reviewId
+        ? [
+            db
+              .prepare(
+                `UPDATE composer_brand_preview_reviews SET returned_version=? WHERE scope=? AND actor_id=? AND origin=? AND review_id=? AND returned_version IS NULL AND EXISTS (SELECT 1 FROM composer_admin_brands WHERE scope=? AND operation_id=?)`,
+              )
+              .bind(revision, ...reviewScope, reviewId, scope, operation),
+          ]
+        : []),
     ]);
     const after = await state(db, target);
     if (after?.operation_id !== operation)
@@ -394,6 +545,7 @@ export interface BrandPresentation {
   version: number;
   preview: boolean;
   stylesheet: string;
+  selecting?: boolean;
 }
 export async function prepareAdminBrand(
   context: Pick<APIContext, "request" | "url" | "locals">,
@@ -459,6 +611,9 @@ export async function prepareAdminBrand(
     return {
       version: selected,
       preview,
+      ...(preview && context.url.searchParams.get("pick") === "1"
+        ? { selecting: true }
+        : {}),
       stylesheet: `/_emdash/composer-admin-brand.css?version=${selected}${preview ? "&preview=1" : ""}`,
     };
   } catch {
@@ -476,16 +631,24 @@ export async function brandAdminResponse(
   )
     return response;
   const html = await response.text();
-  const link = `<link rel="stylesheet" href="${presentation.stylesheet.replaceAll("&", "&amp;")}" data-composer-brand-version="${presentation.version}">`;
-  const note = presentation.preview
-    ? `<div role="status" class="composer-brand-preview">Saved appearance preview · version ${presentation.version}. Publishing is a separate action in Brand Studio.</div>`
-    : "";
+  const link = `<link rel="stylesheet" href="${presentation.stylesheet.replaceAll("&", "&amp;")}" data-composer-brand-version="${presentation.version}" data-composer-build="${build.commit}">`;
+  const note = presentation.selecting
+    ? `<div role="status" class="composer-brand-preview">Preparing element selection. Close this window if it stays inactive.</div>`
+    : presentation.preview
+      ? `<div role="status" class="composer-brand-preview">Saved appearance preview · version ${presentation.version}. Publishing is a separate action in Brand Studio.</div>`
+      : "";
   const headers = new Headers(response.headers);
   headers.delete("Content-Length");
   return new Response(
     html
       .replace("</head>", link + "</head>")
-      .replace(/(<body\b[^>]*>)/, "$1" + note),
+      .replace(
+        /(<body\b[^>]*>)/,
+        (match) =>
+          (presentation.selecting
+            ? match.replace("<body", "<body inert data-brand-selecting")
+            : match) + note,
+      ),
     { status: response.status, headers },
   );
 }
