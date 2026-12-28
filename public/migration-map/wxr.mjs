@@ -93,6 +93,7 @@ export function inspectWxr(xml, custom = "") {
     throw new Error(
       "Export up to 200 items at a time, including drafts and attachments.",
     );
+  /** @type {{ link: string, type: string }[]} */
   const entries = [];
   const excluded = {
     attachments: 0,

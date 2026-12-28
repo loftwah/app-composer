@@ -188,6 +188,17 @@ function draw() {
     const current = plan.rows[index].current;
     field(current.action === "move" && !current.to ? "to" : "from").focus();
   };
+  const meter = get("checkedRows") as HTMLProgressElement;
+  meter.max = Math.max(rows.length, 1);
+  meter.value = rows.length - blocked;
+  get("reviewTrack").hidden = !rows.length;
+  get("reviewProgress").textContent = meter.value + " of " + rows.length + " addresses pass the plan checks";
+  const proceed = button("continueReview");
+  proceed.textContent = blocked ? "Resolve a blocked address" : ready ? "Review export options" : "Review saved plan options";
+  proceed.onclick = () => {
+    if (blocked) nextBlocked.click();
+    else button(ready ? (assets ? "staticDownload" : "bulk") : "plan").focus();
+  };
   button("add").disabled = rows.length >= maxRows;
   button("up").disabled = active === 0;
   button("down").disabled = active + 1 === rows.length;
