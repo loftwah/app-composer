@@ -257,12 +257,12 @@ Astro.csp?.insertScriptResource(
               {cabinet.enabled && <a href={composerHref(cabinet.path)}>{cabinet.name}</a>}
               <a href={composerHref("/articles/why-we-built-spin")}>How Spin checks a result</a>
             </div> : <>
-            <div class="section-picker" hidden>
-                <label for="page-section">On this page</label>
-                <select id="page-section"></select>
-                <button type="button" aria-label="Go to section">Go</button>
-              </div>
-              <div class="site-menu-quick compact-only">
+          <div class="section-picker" hidden>
+              <label for="page-section">On this page</label>
+              <select id="page-section"></select>
+              <button type="button" aria-label="Go to section">Go</button>
+            </div>
+            <div class="site-menu-quick compact-only">
               <a class="nav-prompts-compact" href={composerHref("/prompts")} aria-current={currentPage("/prompts")}>Prompts</a>
               <a href={composerHref("/projects")} aria-current={currentPage("/projects")}>Projects</a>
               <a href={composerHref("/learn")} aria-current={currentPage("/learn")}>Learn</a>

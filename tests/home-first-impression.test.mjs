@@ -39,7 +39,7 @@ test('the shared header leads with Prompts and preserves setup, mobile and app n
   const nav = base.slice(start, base.indexOf('</nav>', start))
     .replace(/href=\{composerHref\("([^"]+)"\)\}/g, 'href="$1"');
   const peers = [...nav.matchAll(/class="nav-direct[^"]*" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => `${m[2]}:${m[1]}`);
-  assert.deepEqual(peers, ['Prompts:/prompts', 'Projects:/projects', 'Learn:/learn', 'Media Studio:/media-studio'], 'Prompts leads the desktop peers');
+  assert.deepEqual(peers, ['Prompts:/prompts', 'Projects:/projects', 'Learn:/learn', 'Studio story:/media-studio'], 'Prompts leads the desktop peers');
   assert.equal([...nav.matchAll(/href="\/ready"/g)].length, 1, 'one setup link in the shared navigation');
 
   assert.match(
