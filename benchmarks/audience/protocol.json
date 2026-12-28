@@ -1,0 +1,33 @@
+{
+  "id":"SSR-01",
+  "version":1,
+  "decision":"Which Friday night quiz would be worth showing to people first?",
+  "scope":"Fictional text only. No customer cohort, purchase forecast, product launch or consent to recruit.",
+  "concepts":{
+    "A":"Answer 18 questions about Friday night. Sign up to see a generic summary. There is no preview or share link.",
+    "B":"Answer three Friday night questions. Preview a personal invitation, edit the text and copy a link for friends. No account required.",
+    "C":"Pick five Friday night activities. Friends vote on your shortlist with a link. Anyone with the link can see the votes.",
+    "D":"Build a quiet Friday night in three untimed choices. Get a screen-reader friendly plan you can keep offline. There is no share link."
+  },
+  "futureComparison":"Do not use these four development cards for validation. Freeze a separate, unpublished set with a consenting survey partner before any future comparison. No access to responses in this pilot.",
+  "jobs":["I organise weekly get-togethers in a group chat.","I avoid sending personal answers to friends.","I need a plan I can use without a connection.","I use a screen reader and dislike time limits.","I want quick votes from friends without creating accounts."],
+  "contexts":["I have a minute on my phone.","I'm planning next week at my desk.","I am deciding before my friends arrive."],
+  "seed":280122,
+  "repeats":2,
+  "order":"Shuffle 60 cells with a seeded Python Random. Reverse the run for repeat two. Individual prompts contain one card only. Append each control on the first job and context for each card in both rounds.",
+  "controls":{"anonymous":"omit job and context","name":"The quiz is called Laneway.","price":"It costs $4 to see the result.","conflict":"I need a public result that nobody else can see.","novel":"The quiz uses a zindle dial."},
+  "model":"mlx-community/SmolLM2-360M-Instruct@5d5e6fee5beb5d4d4d85e2203ef23e1230a9aac7",
+  "judge":"mlx-community/SmolLM2-135M-Instruct@422de227b90002f443a21a58b1087f6ee7632731",
+  "embedding":"BAAI/bge-base-en-v1.5@a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+  "method":"pymc-labs/semantic-similarity-rating@3b18dccb9bca1973ee7b63e32ef4c689dde86833",
+  "inference":"MLX. Score single digits 1 to 5 by conditional next-token softmax. Sample a reaction at temperature 0.7 with up to 36 new tokens. Score the identical text with a second model and with ONNX CPU CLS cosine, shifted minimum, epsilon zero, two equally weighted distributions. Abstain on empty text or a flat similarity vector.",
+  "scale":"1 definitely would not try, 2 unlikely, 3 unsure, 4 likely, 5 definitely would try.",
+  "direct":"How likely are you to try this quiz? Reply with a single digit.",
+  "reaction":"Would you try this quiz? Give your reaction in one short first-person sentence, including a reason. Do not give a number.",
+  "judgePrompt":"From this reaction alone, how likely is the writer to try the quiz? Reply with a single digit.",
+  "anchors":[["I would never try this quiz.","I probably would not try this quiz.","I am undecided about trying this quiz.","I would probably try this quiz.","I would definitely try this quiz."],["I will skip it.","I lean towards skipping it.","I am on the fence.","I am interested enough to give it a go.","I am ready to start it now."]],
+  "cheapBaseline":"Rank by no signup barrier, short length and a private option before group exposure. B then D then C then A. A product heuristic, not an owner verdict.",
+  "decisionRule":"Keep brainstorming-only unless stronger evidence emerges. Reject ranking if any method puts A first, top choice changes between repeats or fewer than 90% of reactions have usable scores. Even a stable ranking requires a separate consented holdout with at least 60 independent responses, at least 75% pair agreement, and a positive lower 95% respondent-bootstrap bound on improvement over the heuristic before adoption. No subgroup claims.",
+  "challengers":"Subject to existing grant and verified free allocation only. Clef-flash and Clef on all four cards with first job and context and separately the corresponding first reactions. Compare normal and reversed question and choice order. Use unknown for insufficient evidence. No Jev or external embeddings without separate authorisation.",
+  "budget":"160 local reactions maximum, zero paid requests, no retries, at most eight free decision-model batches. Use fixed generated public-safe inputs only."
+}
