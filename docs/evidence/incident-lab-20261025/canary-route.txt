@@ -1,14 +1,23 @@
 // TEMPORARY LAB COPY ONLY. Deliberately contains the missing-caption defect.
 import { env } from "cloudflare:workers";
 export const prerender = false;
-export async function GET({ params }: { params: { path?: string } }) {
+export async function GET({ params, request }: { request: Request; params: { path?: string } }) {
+  const id=request.headers.get("X-OBS-Request");
+  const log=(stage:string,revision:number)=>{
+    if (id && /^[0-9a-f]{16}$/.test(id)) console.info(`OBS01:${id}:${params.path}:${stage}:${revision}:`);
+  };
   const headers = { "Cache-Control": "no-store", "X-Composer-Incident-Lab": "fictional-local-only" };
-  if (params.path === "health") return Response.json({ health: "ok", depth: "shallow" }, { headers });
+  if (params.path === "health") {log("ok",0); return Response.json({ health: "ok", depth: "shallow" }, { headers });}
   if (!["page", "data", "control"].includes(params.path ?? "")) return new Response("Not found", { status: 404, headers });
   const team = params.path === "control" ? "fictional-team-b" : "fictional-team-a";
   const row = await env.DB.prepare("SELECT caption,revision FROM incident_lab_canary WHERE team=?").bind(team).first();
-  if (params.path === "data") return Response.json({ team, ...row }, { headers });
+  const revision=Number(row?.revision);
+  log("read",revision);
+  if (params.path === "data") {log("ok",revision);return Response.json({ team, ...row }, { headers });}
   // Intentional drill defect: assumes optional data is always a string.
-  const caption = (row!.caption as string).trim();
+  let caption:string;
+  try {caption = (row!.caption as string).trim();}
+  catch(error){log("failure",revision);throw error;}
+  log("ok",revision);
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Fictional local canary</title><h1>${team}</h1><p>${caption}</p><p>Isolated localhost drill; no production service.</p></html>`, { headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
 }

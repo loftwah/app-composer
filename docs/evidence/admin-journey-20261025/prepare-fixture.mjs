@@ -34,7 +34,10 @@ import { createServer } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { ownedNativeDevPid } from "../../../scripts/lib/native-fixture-process.mjs";
+import {
+  nativeFixtureEnv,
+  ownedNativeDevPid,
+} from "../../../scripts/lib/native-fixture-process.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const arg = (name, fallback) => {
@@ -65,7 +68,7 @@ if (process.argv.includes("--clean")) {
     spawnSync(
       process.execPath,
       [join(app, "node_modules/astro/bin/astro.mjs"), "dev", "stop"],
-      { cwd: app, stdio: "ignore", env: process.env },
+      { cwd: app, stdio: "ignore", env: nativeFixtureEnv() },
     );
   rmSync(app, { recursive: true, force: true });
   rmSync(guard, { recursive: true, force: true });
@@ -79,7 +82,7 @@ if (ownedNativeDevPid(app))
   spawnSync(
     process.execPath,
     [join(app, "node_modules/astro/bin/astro.mjs"), "dev", "stop"],
-    { cwd: app, stdio: "ignore", env: process.env },
+    { cwd: app, stdio: "ignore", env: nativeFixtureEnv() },
   );
 for (let attempt = 0; attempt < 10; attempt++) {
   try {
@@ -92,9 +95,9 @@ for (let attempt = 0; attempt < 10; attempt++) {
 }
 // APFS clone keeps the fixture cheap; the fallback is a plain copy.
 try {
-  execFileSync("cp", ["-cR", source, app], { stdio: "ignore" });
+  execFileSync("cp", ["-cRP", source, app], { stdio: "ignore" });
 } catch {
-  execFileSync("cp", ["-R", source, app], { stdio: "ignore" });
+  execFileSync("cp", ["-RP", source, app], { stdio: "ignore" });
 }
 // Fresh worktrees do not carry ignored build.json. Generate the ordinary source
 // identity while the cloned Git pointer still exists, before bare Astro startup.
@@ -105,6 +108,9 @@ execFileSync(process.execPath, [join(app, "scripts/identity.mjs")], {
 rmSync(join(app, ".git"), { recursive: true, force: true });
 // Daemon locks and generated dev state belong to the original checkout.
 rmSync(join(app, ".astro"), { recursive: true, force: true });
+rmSync(join(app, ".cloudflare"), { recursive: true, force: true });
+for (const f of readdirSync(app))
+  if (/^\.(env|dev\.vars)(\.|$)/.test(f)) rmSync(join(app, f), { force: true });
 rmSync(join(app, ".wrangler"), { recursive: true, force: true });
 rmSync(join(app, "dist"), { recursive: true, force: true });
 rmSync(join(app, "output"), { recursive: true, force: true });
@@ -196,6 +202,14 @@ if (incidentDesk) {
   }
 }
 if (incidentLab) {
+  // Chrome requests this when the first document is an API response.
+  writeFileSync(
+    join(app, "public/favicon.ico"),
+    readFileSync(join(app, "public/brand/favicon-20261022b.ico")),
+  );
+  seams["local favicon"] = {
+    note: "Use the existing icon for the bare API document.",
+  };
   const route = readFileSync(
     join(source, "docs/evidence/incident-lab-20261025/canary-route.txt"),
     "utf8",
@@ -234,6 +248,30 @@ writeFileSync(
     "import handler, { PluginBridge } from '@emdash-cms/cloudflare/worker';\n" +
     "export { PluginBridge };\n" +
     "export default handler;\n",
+);
+// The production cf adapter reconstructs bindings and scheduled triggers
+// from the inventory. This disposable lab must use only the local inventory.
+writeFileSync(
+  join(app, "cloudflare.config.ts"),
+  `
+import {bindings,defineConfig} from "cf/config";
+import {readFileSync} from "node:fs";
+const target=JSON.parse(readFileSync(new URL("./wrangler.jsonc",import.meta.url),"utf8"));
+export default defineConfig({worker:{
+  name:target.name,entrypoint:target.main,
+  compatibilityDate:target.compatibility_date,compatibilityFlags:target.compatibility_flags,
+  workersDev:false,previewUrls:false,
+  env:{
+    DB:bindings.d1({name:target.d1_databases[0].database_name,id:target.d1_databases[0].database_id}),
+    MEDIA:bindings.r2({name:target.r2_buckets[0].bucket_name}),
+    SESSION:bindings.kv({id:target.kv_namespaces[0].id}),
+    ASSETS:bindings.assets(),
+    PUBLIC_ORIGIN:bindings.text(target.vars.PUBLIC_ORIGIN),
+    RESOURCE_ACCOUNT_ID:bindings.text(target.vars.RESOURCE_ACCOUNT_ID),
+    RESOURCE_ENVIRONMENT:bindings.text(target.vars.RESOURCE_ENVIRONMENT),
+  }
+}});
+`,
 );
 const wrangler = JSON.parse(readFileSync(join(app, "wrangler.jsonc"), "utf8"));
 wrangler.name = "composer-admin-journey-fixture";
@@ -280,23 +318,47 @@ const dev = spawn(
     "--port",
     port,
   ],
-  { cwd: app, stdio: ["ignore", "pipe", "pipe"], env: process.env },
+  { cwd: app, stdio: ["ignore", "pipe", "pipe"], env: nativeFixtureEnv() },
 );
-let devOutput = "";
-for (const stream of [dev.stdout, dev.stderr])
-  stream.on("data", (chunk) => (devOutput = (devOutput + chunk).slice(-8000)));
+// Retain only structured fictional canary markers from workerd. Never
+// copy raw dev output, requests or exception stacks into the evidence.
+const markers = [];
+for (const stream of [dev.stdout, dev.stderr]) {
+  let tail = "";
+  stream.on("data", (chunk) => {
+    if (!incidentLab || markers.length >= 48) return;
+    const text = tail + chunk.toString("utf8");
+    let end = 0;
+    for (const match of text.matchAll(
+      /OBS01:[a-f0-9]{16}:(?:page|control|data|health):(?:read|failure|ok):[0-9]{1,4}:/g,
+    )) {
+      if (markers.length >= 48) break;
+      markers.push({ marker: match[0], at: Date.now() });
+      end = match.index + match[0].length;
+    }
+    tail = text.slice(end).slice(-64);
+    if (end)
+      writeFileSync(join(root, "obs-markers.json"), JSON.stringify(markers), {
+        mode: 0o600,
+      });
+  });
+}
 
 // The first request compiles the whole Astro app, so each attempt gets a real
 // budget instead of cancelling the server's own work.
 async function waitFor(url, attempts = 40) {
   for (let attempt = 0; attempt < attempts; attempt++) {
+    if (dev.exitCode || dev.signalCode)
+      throw Error(
+        "Local Astro startup failed. Check the local fixture configuration.",
+      );
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(60000) });
       if (response.status < 500) return response;
     } catch {}
     await new Promise((yes) => setTimeout(yes, 1000));
   }
-  throw Error("The fixture server did not answer: " + devOutput.slice(-1200));
+  throw Error("The local fixture server did not answer.");
 }
 await waitFor(origin + "/");
 await waitFor(origin + "/_emdash/api/auth/mode");
@@ -306,7 +368,7 @@ const runner = (file, args) =>
   spawnSync(process.execPath, [join(app, file), ...args], {
     cwd: app,
     encoding: "utf8",
-    env: process.env,
+    env: nativeFixtureEnv(),
   });
 const migrate = runner("node_modules/wrangler/bin/wrangler.js", [
   "d1",
@@ -314,6 +376,8 @@ const migrate = runner("node_modules/wrangler/bin/wrangler.js", [
   "apply",
   "DB",
   "--local",
+  "--persist-to",
+  ".cloudflare/state",
   "--config",
   "wrangler.jsonc",
 ]);
@@ -324,11 +388,11 @@ if (migrate.status !== 0)
   );
 
 const databases = readdirSync(
-  join(app, ".wrangler/state/v3/d1/miniflare-D1DatabaseObject"),
+  join(app, ".cloudflare/state/v3/d1/miniflare-D1DatabaseObject"),
 )
   .filter((file) => file.endsWith(".sqlite") && file !== "metadata.sqlite")
   .map((file) =>
-    join(app, ".wrangler/state/v3/d1/miniflare-D1DatabaseObject", file),
+    join(app, ".cloudflare/state/v3/d1/miniflare-D1DatabaseObject", file),
   );
 if (databases.length !== 1)
   throw Error(

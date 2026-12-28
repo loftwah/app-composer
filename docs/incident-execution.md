@@ -69,3 +69,21 @@ physical-device, MFA and mail coverage remain explicit in the receipt.
 not restore records or media, and why revocations and deletions must survive a
 restore. Cloudflare D1/R2 restoration, production actions, configured email and
 PagerDuty remain separate acceptance gates under #8/#9/#215/#367/#117.
+
+## Check what the Worker recorded
+
+A successful Worker invocation can still return HTTP 500 to a visitor. Run this from App Composer with existing read access to Workers Logs.
+
+```sh
+node benchmarks/operations/obs-read.mjs
+```
+
+This is a live, read-only check on the production App Composer Worker. It uses the installed Cloudflare CLI to request up to 12 groups from the preceding minute. Compare HTTP status and Worker outcome inside each Worker version. Match the version to the deployment receipt before attributing a failure to a source revision. Inspect the affected journey separately.
+
+The report excludes event bodies, request URLs, exception text and account identifiers. Keep the aggregate report private. Counts are provider estimates when sampled. An empty, incomplete, denied or unavailable read exits with code 2. Retry with a fresh window after checking the account and read access. The query cannot establish loss, cost, retention, application health or recovery.
+
+## Rehearse with a known fault
+
+Run the native lab above to inspect a failure in Incident Desk. The local canary emits a small marker for each sampled request and its data revision. Compare the matching request ID and observation time in the incident with the local receipt. The shallow health check has no data revision. Three subsequent responses must match the healthy page and the second team must stay unaffected. No production fault is introduced.
+
+This drill and the four offline checks in `node benchmarks/runner.mjs --suite OBS-01` use fictional data. Neither demonstrates that the hosted Worker delivered a trace or grouped a production exception.
