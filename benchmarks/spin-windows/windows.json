@@ -1,0 +1,98 @@
+[
+  {
+    "channel": "msedge",
+    "rev": "c640e78dadf312bdb6a7078887aa8a33dd069286",
+    "version": "159.0.4402.78",
+    "ready": 579,
+    "response": 89,
+    "bytes": 1506485,
+    "stats": {
+      "dom": 433.39999985694885,
+      "heap": 9782145,
+      "longTasks": 1,
+      "maxTask": 55,
+      "idle95": 16.700000000000273
+    },
+    "reopened": true
+  },
+  {
+    "channel": "chrome",
+    "rev": "c640e78dadf312bdb6a7078887aa8a33dd069286",
+    "version": "159.0.8154.113",
+    "ready": 524,
+    "response": 91,
+    "bytes": 1506485,
+    "stats": {
+      "dom": 389.39999985694885,
+      "heap": 10528328,
+      "longTasks": 2,
+      "maxTask": 56,
+      "idle95": 16.700000000000273
+    },
+    "reopened": true
+  },
+  {
+    "channel": "msedge",
+    "rev": "c640e78dadf312bdb6a7078887aa8a33dd069286",
+    "version": "159.0.4402.78",
+    "ready": 516,
+    "response": 96,
+    "bytes": 1506485,
+    "stats": {
+      "dom": 364.5,
+      "heap": 9813925,
+      "longTasks": 2,
+      "maxTask": 55,
+      "idle95": 16.799999999999727
+    },
+    "reopened": true
+  },
+  {
+    "channel": "chrome",
+    "rev": "c640e78dadf312bdb6a7078887aa8a33dd069286",
+    "version": "159.0.8154.113",
+    "ready": 528,
+    "response": 81,
+    "bytes": 1506485,
+    "stats": {
+      "dom": 377,
+      "heap": 8692863,
+      "longTasks": 1,
+      "maxTask": 51,
+      "idle95": 16.700000000000273
+    },
+    "reopened": true
+  },
+  {
+    "channel": "msedge",
+    "rev": "c640e78dadf312bdb6a7078887aa8a33dd069286",
+    "version": "159.0.4402.78",
+    "ready": 519,
+    "response": 98,
+    "bytes": 1506485,
+    "stats": {
+      "dom": 384.90000009536743,
+      "heap": 10342064,
+      "longTasks": 1,
+      "maxTask": 58,
+      "idle95": 16.700000000000273
+    },
+    "reopened": true
+  },
+  {
+    "channel": "chrome",
+    "rev": "c640e78dadf312bdb6a7078887aa8a33dd069286",
+    "version": "159.0.8154.113",
+    "ready": 532,
+    "response": 159,
+    "bytes": 1506485,
+    "stats": {
+      "dom": 369.7999999523163,
+      "heap": 10063749,
+      "longTasks": 3,
+      "maxTask": 97,
+      "idle95": 16.800000000000182
+    },
+    "reopened": true
+  }
+]

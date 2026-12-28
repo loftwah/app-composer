@@ -1,0 +1,25 @@
+{
+  "env": {
+    "cpu": "Apple M4 Pro \u00b7 10P+4E",
+    "l3_groups": [],
+    "logical_cpus": 14,
+    "on_battery": false,
+    "os": "macOS 26.6.2 (25G83)",
+    "power_plan": "automatic (Low Power Mode off)",
+    "reduced_motion": false,
+    "strobe": "0.44.1",
+    "virtual_machine": null
+  },
+  "valid": false,
+  "problems": [
+    "background load 31% of all CPUs",
+    "trace_processor not downloaded yet (strobe up, or on first use)",
+    "no calibration yet (strobe up)"
+  ],
+  "busy": 0.30501653233401593,
+  "cycle_clock": {
+    "detail": "ns: Mach time charged at every context switch",
+    "refused": null
+  },
+  "bun_version": "1.4.3"
+}

@@ -1,3 +1,4 @@
+import { windowsPerformance } from "./windows-performance-decision.ts";
 import { audienceReading } from "../data/audience-reading.ts";
 import { identityBrief, identityEvidence } from "./maestro-identity.ts";
 import type { D1Database } from "@cloudflare/workers-types";
@@ -112,6 +113,7 @@ const initial: Decision[] = [
   ...maestroBrandDecisionBriefs,
   ...tinnitusLabDecisions,
   audienceReading,
+  windowsPerformance,
   shareDesignReview,
   ...portfolioDesignReviews,
   ...designSpecialistDecisions,
@@ -479,7 +481,7 @@ export async function recordDecision(
   const decision = await getBrief(db, owner, input.id);
   if (
     (decision.correction || input.briefRevision || input.id === priorityDecisionId || input.id === identityBrief ||
-      input.id === audienceReading.id || input.id === shareDesignReview.id) &&
+      input.id === windowsPerformance.id || input.id === audienceReading.id || input.id === shareDesignReview.id) &&
     input.briefRevision !== (await briefRevision(decision))
   )
     throw new PluginRouteError(

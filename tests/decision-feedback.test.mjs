@@ -348,6 +348,15 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
     assert.equal(reviewed.response.note, preference.note);
     assert.deepEqual(reviewed.response.selected, preference.selected);
     assert.equal((await getDecision(db, "other-owner", preference.id)).response, null);
+    const perf = await getDecision(db, owner, "windows-perf-next");
+    assert.equal(perf.response, null);
+    assert.equal(perf.decision.recommendation, undefined);
+    assert.match(perf.decision.sources[0].url, /benchmarks\/spin-windows$/);
+    const nextTest = {id: perf.decision.id, selected:["prints"], note:"Fictional package priority", revision:0};
+    await assert.rejects(recordDecision(db, owner, saveDecision.parse(nextTest)), {code:"STALE_BRIEF"});
+    await recordDecision(db, owner, saveDecision.parse({...nextTest,briefRevision:perf.briefRevision}));
+    assert.deepEqual((await getDecision(db, owner, nextTest.id)).response.selected, ["prints"]);
+    assert.equal((await getDecision(db, "different-owner", nextTest.id)).response, null);
     const studyId = "share-artwork-design-review";
     const readTool = plugin.mcp.tools.read;
     const inspect = () => plugin.routes[readTool.route].handler({

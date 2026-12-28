@@ -1,0 +1,147 @@
+{
+  "args": {
+    "command": "bench",
+    "flags": {
+      "check": "true",
+      "head": "cmd:node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "json": "true",
+      "pin": "none",
+      "power": "keep",
+      "reserve-cpus": "off",
+      "seed": "1723547805"
+    },
+    "pos": [
+      "[local path removed]"
+    ]
+  },
+  "batch": null,
+  "created": "2026-12-28T05:59:54Z",
+  "env": {
+    "cpu": "Apple M4 Pro · 10P+4E",
+    "l3_groups": [],
+    "logical_cpus": 14,
+    "on_battery": false,
+    "os": "macOS 26.6.2 (25G83)",
+    "power_plan": "automatic (Low Power Mode off)",
+    "reduced_motion": false,
+    "strobe": "0.44.1",
+    "virtual_machine": null
+  },
+  "file": "[local path removed]",
+  "id": "exp_4854f2",
+  "kind": "check",
+  "parity": null,
+  "passed": true,
+  "plan": {
+    "seed": 1723547805,
+    "used_random": false
+  },
+  "result": "[local path removed]",
+  "series": [
+    {
+      "actions": {
+        "count": 1,
+        "failed": false,
+        "path": "[local path removed]"
+      },
+      "adapted": null,
+      "attribution": null,
+      "attribution_sampling": null,
+      "case": "run",
+      "decided": true,
+      "declared": [
+        "cpu.work",
+        "run.duration"
+      ],
+      "display": null,
+      "elapsed_ms": 15088.443292000002,
+      "emulate": null,
+      "engine": null,
+      "error": null,
+      "gpu_cache": null,
+      "headless": false,
+      "hint": null,
+      "input": null,
+      "journey": "run",
+      "kind": "check",
+      "label": "run · command",
+      "log": [],
+      "log_path": "[local path removed]",
+      "measured_run": 0,
+      "mobile": null,
+      "motion": null,
+      "ops": {},
+      "overhead": {
+        "runner_pct": 0.11911504044131484,
+        "strobe_pct": 0.050633650628273984
+      },
+      "params": {},
+      "passed": true,
+      "primary": {
+        "metric": "cpu.work"
+      },
+      "recording": null,
+      "refusal": null,
+      "refused": {},
+      "reset": false,
+      "runs": 1,
+      "same": {},
+      "screen": null,
+      "session_locked": false,
+      "shown": {},
+      "side_name": "command",
+      "spread": null,
+      "state": "pass",
+      "target": "command",
+      "target_kind": "cli",
+      "until": null,
+      "untimed": null,
+      "values": {
+        "cli.launch": 0.313125,
+        "cpu.app.total": 29.706414568300307,
+        "cpu.process.total": 29.706414568300307,
+        "cpu.wakes": 3665.1321200483662,
+        "cpu.work": 4475.416,
+        "frames.interval.n": 0.0,
+        "frames.n": 0.0,
+        "frames.split.n": 0.0,
+        "memory.peak": 332.890625,
+        "run.duration": 15065.486916
+      },
+      "video": null,
+      "window": null,
+      "windowless": true
+    }
+  ],
+  "stopped": null,
+  "text": "head node tests/spin-material.browser.mjs https://spin.loftwah.com/\n\npass  run · command  cpu.work 4,475,416 µs · run.duration 15,065,487 µs · memory.peak 333 MB  15.1 s\n      self  strobe 0.05% · runner 0.12% of a core\n\n1 of 1 cases passed (one cold run each, no warmup: values include first-run work such as a cold start's file reads; nothing compared)\n! Background              27% of all CPUs were busy before the run; close heavy apps for tighter intervals\ni PowerPlan               automatic (Low Power Mode off) (kept: --power keep)\ni CommandPath             run · command: resolved `[local path removed]`\n\nexp_4854f2\n",
+  "variants": [
+    {
+      "commit": null,
+      "dirty": false,
+      "kind": "cmd",
+      "label": "node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "name": "node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "role": "head",
+      "spec": "cmd:node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "target": null
+    }
+  ],
+  "warnings": [
+    {
+      "id": "Background",
+      "level": "warn",
+      "text": "27% of all CPUs were busy before the run; close heavy apps for tighter intervals"
+    },
+    {
+      "id": "PowerPlan",
+      "level": "info",
+      "text": "automatic (Low Power Mode off) (kept: --power keep)"
+    },
+    {
+      "id": "CommandPath",
+      "level": "info",
+      "text": "run · command: resolved `[local path removed]`"
+    }
+  ]
+}
