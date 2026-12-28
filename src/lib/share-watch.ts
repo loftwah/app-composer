@@ -11,7 +11,8 @@ export const watchLabels = {
   skipped: "Over limit",
   withdrawn: "Hidden from gallery",
   absent: "Outside current check",
-  copies: "Identical files",
+  copies: "Identical served files",
+  gitCopies: "Matching Git files",
 };
 type Finding = keyof typeof watchLabels;
 type Sample = {
@@ -120,6 +121,7 @@ export function compareWatch(input: unknown, release: Release) {
   const report = watchReport(input);
   const rows = release.rows.filter((r) => r.project === report.project);
   const byPath = new Map(rows.map((r) => [r.path, r]));
+  const checkedPaths = new Set(report.observations.map((row) => row.path));
   const stale = report.revision !== release.revision;
   const files = report.observations.map(
     ({ path, status, current, previous }) => {
@@ -160,15 +162,17 @@ export function compareWatch(input: unknown, release: Release) {
                   : "changed";
       const flags: Finding[] = [state];
       const copies = new Set<string>();
+      const gitCopies = new Set<string>();
       if (current && active) {
         if (previous && previous.sha !== current.sha) flags.push("replaced");
         for (const other of rows)
           if (
-            other.path !== path &&
-            other.state !== "withdrawn" &&
+            !checkedPaths.has(other.path) &&
+            ["listed", "changed", "unlisted"].includes(other.state) &&
             other.sha === current.sha
           )
-            copies.add(other.path);
+            gitCopies.add(other.path);
+        if (gitCopies.size) flags.push("gitCopies");
         for (const other of report.observations) {
           const match = byPath.get(other.path);
           if (
@@ -190,6 +194,7 @@ export function compareWatch(input: unknown, release: Release) {
         current,
         previous,
         copies: [...copies],
+        gitCopies: [...gitCopies],
       };
     },
   );

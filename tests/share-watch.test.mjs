@@ -84,7 +84,8 @@ test("separate manifest, Git copies and last successful observation across a fai
   };
   const first = await read(source);
   assert.equal(first.findings[0].state, "matched");
-  assert.deepEqual(first.findings[0].copies, ["/other.vtt"]);
+  assert.deepEqual(first.findings[0].copies, []);
+  assert.deepEqual(first.findings[0].gitCopies, ["/other.vtt"]);
   const retry = await read(
     source,
     first,
@@ -161,4 +162,37 @@ test("imports discard saved findings, validate scope and reject duplicate rows",
   );
   first.observations[0].path = "https://fiction.invalid";
   assert.throws(() => watchReport(first));
+});
+test("a Git match never overrides different, missing or unavailable served bytes", async () => {
+  const other = "/media-studio/watch/overview.vtt";
+  const data = {
+    revision,
+    rows: [
+      { ...row, sha, state: "listed" },
+      { ...row, sha, path: other, state: "listed" },
+    ],
+  };
+  for (const [expected, second] of [
+    ["changed", () => vtt("different")],
+    ["missing", () => new Response(null, { status: 404 })],
+    ["unavailable", () => new Response(null, { status: 403 })],
+    ["matched", () => vtt()],
+  ]) {
+    let count = 0;
+    const output = await read(data, null, () =>
+      count++ === 0 ? vtt() : second(),
+    );
+    assert.equal(output.findings[1].state, expected);
+    assert.deepEqual(
+      output.findings[0].copies,
+      expected === "matched" ? [other] : [],
+    );
+    assert.deepEqual(output.findings[0].gitCopies, []);
+    const hidden = compareWatch(output, {
+      revision,
+      rows: [data.rows[0], { ...data.rows[1], state: "withdrawn" }],
+    });
+    assert.deepEqual(hidden.files[0].copies, []);
+    assert.deepEqual(hidden.files[0].gitCopies, []);
+  }
 });

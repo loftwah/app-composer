@@ -92,7 +92,8 @@ function renderWatch(check:ReturnType<typeof compareWatch>){
     for(const sha of f.expected)detail.append(node("p","Expected in this release"),node("code",sha));
     if(f.previous)detail.append(node("p","Previous check · "+f.previous.checkedAt+" · "+f.previous.revision),node("code",f.previous.sha));
     for(const u of f.uses)detail.append(node("p",[u.title,u.role,u.version,u.credit].filter(Boolean).join(" · ")));
-    for(const path of f.copies)detail.append(node("p","Same bytes · "+path));
+    for(const path of f.copies)detail.append(node("p","Same served bytes · "+path));
+    for(const path of f.gitCopies)detail.append(node("p","Same bytes in Git · Delivery unchecked · "+path));
     card.append(detail);
     list.append(card);
   }
