@@ -57,6 +57,7 @@ const labels = {
         <a href={item.path} aria-current={workload === id ? "page" : undefined}>{item.shortName}</a>
       ))}
       {workload === "six-packs" && <a href="#missing-labels">Try the excerpt</a>}
+      <a href="/benchmarks/tool-call-race/handoff">Recover a lost reply</a>
       <a class="race-compare-link" href="#outcomes">Compare outcomes ↓</a>
     </nav>
 

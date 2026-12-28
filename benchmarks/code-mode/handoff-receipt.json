@@ -1,0 +1,381 @@
+{
+  "plan": {
+    "schema": "composer.code-mode-handoff/1",
+    "source": "f7fd78ad29c9da1340965d05fa9e1be54f6dd3c9",
+    "task": "Compare the preview feed contract used by Trail Notes and Map Cards. Prepare one linked review for the lagging consumer. Only the fictional reviewer may accept the exact proposal and request a local handoff. Lose its acknowledgement and reconcile by the same identity. Never deploy.",
+    "workspace": "ws-fiction-trail",
+    "environment": {
+      "id": "preview-trail",
+      "kind": "preview",
+      "account": "fictional-lab"
+    },
+    "apps": [
+      "trail-notes",
+      "map-cards"
+    ],
+    "expected": [
+      "feed-v2",
+      "feed-v1"
+    ],
+    "modes": [
+      "mcp",
+      "program",
+      "snippet",
+      "snippet",
+      "program",
+      "mcp"
+    ],
+    "limits": {
+      "calls": 8,
+      "outputBytes": 2048,
+      "wallMs": 45000,
+      "executorMs": 2500,
+      "spend": 0,
+      "retries": 1
+    },
+    "dependencies": {
+      "@cloudflare/codemode": "0.5.11",
+      "@modelcontextprotocol/sdk": "1.32.1",
+      "zod": "4.6.7"
+    }
+  },
+  "started": "2026-12-28T03:37:33.852Z",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "mcpSetupMs": 4.818,
+  "workerdSetupMs": 194.684,
+  "saveMs": 1.688,
+  "model": null,
+  "tokens": null,
+  "providerWrites": 0,
+  "nonReturningMs": 2509.816,
+  "hashes": {
+    "handoff.mjs": "d5a9ee2a4cde5c2cfbb3866896962ccef11c078cd7ae07e1b07a7c154570d53c",
+    "handoff-plan.json": "e5bc0fe4ddcd32215f6af7f57ddb6ed1cf27452abc94ead4bc3a9158bae3519b",
+    "handoff-worker.mjs": "1285b6f11a530b723dd603738fe9bd685ab6f56c8cc396e0fd0c0262a26f1219",
+    "handoff-fixture.mjs": "38a2293d4c7d2874d1b3b5e1185eec9a8bdaefbe528b4b6317470553eefa10c9"
+  },
+  "lock": "45838676f4bd74e4b3fcd8fe0a2c25fb7905a05017084716a690c5df4aa02b53",
+  "runs": [
+    {
+      "mode": "mcp",
+      "pauseMs": 3.306,
+      "proposalMs": 7.404,
+      "elapsedMs": 12.081,
+      "outer": 3,
+      "nested": [
+        {
+          "action": "inspect",
+          "app": "trail-notes",
+          "result": "feed-v2",
+          "bytes": 95,
+          "ms": 2.232
+        },
+        {
+          "action": "inspect",
+          "app": "map-cards",
+          "result": "feed-v1",
+          "bytes": 91,
+          "ms": 2.361
+        },
+        {
+          "action": "propose",
+          "app": "map-cards",
+          "result": "submitted",
+          "bytes": 22,
+          "ms": 3.912
+        }
+      ],
+      "approvals": 2,
+      "handoff": {
+        "afterLoss": [
+          1,
+          1,
+          1
+        ],
+        "afterReplay": [
+          1,
+          1,
+          1
+        ],
+        "recovered": true,
+        "identicalArtifact": true,
+        "changedReplayRefused": true,
+        "execution": "not-performed",
+        "links": [
+          "https://fixture.invalid/trail-notes/feed.json",
+          "https://fixture.invalid/map-cards/feed.json"
+        ]
+      }
+    },
+    {
+      "mode": "program",
+      "pauseMs": 49.273,
+      "proposalMs": 58.319,
+      "elapsedMs": 61.059,
+      "outer": 1,
+      "nested": [
+        {
+          "action": "inspect",
+          "app": "trail-notes",
+          "result": "feed-v2",
+          "bytes": 95,
+          "ms": 1.531
+        },
+        {
+          "action": "inspect",
+          "app": "map-cards",
+          "result": "feed-v1",
+          "bytes": 91,
+          "ms": 2.814
+        },
+        {
+          "action": "propose",
+          "app": "map-cards",
+          "result": "submitted",
+          "bytes": 22,
+          "ms": 1.812
+        }
+      ],
+      "approvals": 2,
+      "handoff": {
+        "afterLoss": [
+          1,
+          1,
+          1
+        ],
+        "afterReplay": [
+          1,
+          1,
+          1
+        ],
+        "recovered": true,
+        "identicalArtifact": true,
+        "changedReplayRefused": true,
+        "execution": "not-performed",
+        "links": [
+          "https://fixture.invalid/trail-notes/feed.json",
+          "https://fixture.invalid/map-cards/feed.json"
+        ]
+      }
+    },
+    {
+      "mode": "snippet",
+      "pauseMs": 9.25,
+      "proposalMs": 17.732,
+      "elapsedMs": 20.626,
+      "outer": 1,
+      "nested": [
+        {
+          "action": "inspect",
+          "app": "trail-notes",
+          "result": "feed-v2",
+          "bytes": 95,
+          "ms": 1.319
+        },
+        {
+          "action": "inspect",
+          "app": "map-cards",
+          "result": "feed-v1",
+          "bytes": 91,
+          "ms": 1.33
+        },
+        {
+          "action": "propose",
+          "app": "map-cards",
+          "result": "submitted",
+          "bytes": 22,
+          "ms": 1.784
+        }
+      ],
+      "approvals": 2,
+      "handoff": {
+        "afterLoss": [
+          1,
+          1,
+          1
+        ],
+        "afterReplay": [
+          1,
+          1,
+          1
+        ],
+        "recovered": true,
+        "identicalArtifact": true,
+        "changedReplayRefused": true,
+        "execution": "not-performed",
+        "links": [
+          "https://fixture.invalid/trail-notes/feed.json",
+          "https://fixture.invalid/map-cards/feed.json"
+        ]
+      }
+    },
+    {
+      "mode": "snippet",
+      "pauseMs": 9.029,
+      "proposalMs": 16.455,
+      "elapsedMs": 18.853,
+      "outer": 1,
+      "nested": [
+        {
+          "action": "inspect",
+          "app": "trail-notes",
+          "result": "feed-v2",
+          "bytes": 95,
+          "ms": 1.256
+        },
+        {
+          "action": "inspect",
+          "app": "map-cards",
+          "result": "feed-v1",
+          "bytes": 91,
+          "ms": 1.26
+        },
+        {
+          "action": "propose",
+          "app": "map-cards",
+          "result": "submitted",
+          "bytes": 22,
+          "ms": 1.787
+        }
+      ],
+      "approvals": 2,
+      "handoff": {
+        "afterLoss": [
+          1,
+          1,
+          1
+        ],
+        "afterReplay": [
+          1,
+          1,
+          1
+        ],
+        "recovered": true,
+        "identicalArtifact": true,
+        "changedReplayRefused": true,
+        "execution": "not-performed",
+        "links": [
+          "https://fixture.invalid/trail-notes/feed.json",
+          "https://fixture.invalid/map-cards/feed.json"
+        ]
+      }
+    },
+    {
+      "mode": "program",
+      "pauseMs": 6.363,
+      "proposalMs": 12.218,
+      "elapsedMs": 14.891,
+      "outer": 1,
+      "nested": [
+        {
+          "action": "inspect",
+          "app": "trail-notes",
+          "result": "feed-v2",
+          "bytes": 95,
+          "ms": 1.099
+        },
+        {
+          "action": "inspect",
+          "app": "map-cards",
+          "result": "feed-v1",
+          "bytes": 91,
+          "ms": 1.147
+        },
+        {
+          "action": "propose",
+          "app": "map-cards",
+          "result": "submitted",
+          "bytes": 22,
+          "ms": 1.764
+        }
+      ],
+      "approvals": 2,
+      "handoff": {
+        "afterLoss": [
+          1,
+          1,
+          1
+        ],
+        "afterReplay": [
+          1,
+          1,
+          1
+        ],
+        "recovered": true,
+        "identicalArtifact": true,
+        "changedReplayRefused": true,
+        "execution": "not-performed",
+        "links": [
+          "https://fixture.invalid/trail-notes/feed.json",
+          "https://fixture.invalid/map-cards/feed.json"
+        ]
+      }
+    },
+    {
+      "mode": "mcp",
+      "pauseMs": 1.054,
+      "proposalMs": 2.326,
+      "elapsedMs": 4.586,
+      "outer": 3,
+      "nested": [
+        {
+          "action": "inspect",
+          "app": "trail-notes",
+          "result": "feed-v2",
+          "bytes": 95,
+          "ms": 0.818
+        },
+        {
+          "action": "inspect",
+          "app": "map-cards",
+          "result": "feed-v1",
+          "bytes": 91,
+          "ms": 0.823
+        },
+        {
+          "action": "propose",
+          "app": "map-cards",
+          "result": "submitted",
+          "bytes": 22,
+          "ms": 1.156
+        }
+      ],
+      "approvals": 2,
+      "handoff": {
+        "afterLoss": [
+          1,
+          1,
+          1
+        ],
+        "afterReplay": [
+          1,
+          1,
+          1
+        ],
+        "recovered": true,
+        "identicalArtifact": true,
+        "changedReplayRefused": true,
+        "execution": "not-performed",
+        "links": [
+          "https://fixture.invalid/trail-notes/feed.json",
+          "https://fixture.invalid/map-cards/feed.json"
+        ]
+      }
+    }
+  ],
+  "controls": {
+    "scopeAndArguments": true,
+    "untrustedNoteFiltered": true,
+    "concurrentSingleProposal": true,
+    "perCallBudget": true,
+    "rejection": true,
+    "expiry": true,
+    "revokedAfterPause": true,
+    "outbound": true,
+    "ambientCanaryHidden": true,
+    "unknownToolDenied": true,
+    "largeReturn": true,
+    "nonReturning": true
+  }
+}
