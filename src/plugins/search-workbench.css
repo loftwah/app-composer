@@ -1,0 +1,89 @@
+.search-workbench {
+  max-width: 57rem;
+  padding-block: 0.5rem 1rem;
+  overflow-wrap: anywhere;
+}
+.search-workbench h3 {
+  margin-top: 1.25rem;
+}
+.search-workbench details {
+  margin-block: 0.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--pa-line);
+  border-radius: 0.7rem;
+}
+.search-workbench details[open] {
+  padding-bottom: 1rem;
+}
+.search-workbench :is(input, select, button, textarea) {
+  color: inherit;
+  background: var(--pa-surface);
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--pa-line);
+  border-radius: 0.55rem;
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+}
+.search-workbench label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  margin: 0.625rem 0;
+}
+.search-workbench textarea {
+  width: 100%;
+  display: block;
+  margin-bottom: 0.75rem;
+  font: 0.9rem/1.45 monospace;
+}
+.search-workbench button {
+  font-weight: 600;
+  cursor: pointer;
+}
+.search-workbench button:hover {
+  border-color: var(--pa-accent);
+}
+.search-workbench button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.search-workbench .sw-go {
+  color: var(--pa-key-ink);
+  background: var(--pa-key-fill);
+}
+.search-workbench [role="alert"] {
+  color: var(--pa-attention);
+}
+.sw-actions {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.sw-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  background: var(--pa-inset);
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 0.65rem;
+}
+.sw-strip b {
+  display: block;
+  font-size: 1.5rem;
+}
+.search-workbench li {
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--pa-line);
+}
+.search-workbench :is(ol, ul) {
+  margin: 0.75rem 0;
+  padding-inline-start: 1.25rem;
+}
+.search-workbench ins {
+  color: var(--pa-positive);
+}
+.search-workbench del {
+  color: var(--pa-muted);
+}

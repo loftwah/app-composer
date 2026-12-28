@@ -11,24 +11,24 @@ export const name =
 const canonical = (path) => `<link rel="canonical" href="${site}${path}">`;
 const desc = '<meta name="description" content="Short description">';
 const corpus = {
-  "/ok": [200, canonical("/ok") + desc, []],
-  "/missing": [200, "", ["missing-description", "missing-canonical"]],
-  "/conflict": [
+  "/learn": [200, canonical("/learn") + desc, []],
+  "/apps": [200, "", ["missing-description", "missing-canonical"]],
+  "/explore": [
     200,
-    canonical("/conflict") + canonical("/other") + desc + desc,
+    canonical("/explore") + canonical("/other") + desc + desc,
     ["multiple-canonicals", "multiple-descriptions"],
   ],
-  "/excluded": [
+  "/review": [
     200,
-    canonical("/excluded") + desc + '<meta name="robots" content="noindex">',
+    canonical("/review") + desc + '<meta name="robots" content="noindex">',
     ["sitemap-noindex"],
   ],
-  "/redirect": [302, "", ["page-unreachable"]],
-  "/slow": [429, "", ["page-unavailable"]],
-  "/offline": [503, "", ["page-unavailable"]],
-  "/render": [
+  "/roles": [302, "", ["page-unreachable"]],
+  "/diagrams": [429, "", ["page-unavailable"]],
+  "/studio": [503, "", ["page-unavailable"]],
+  "/guide": [
     200,
-    canonical("/render") + '<script>document.title="Client title"</script>',
+    canonical("/guide") + '<script>document.title="Client title"</script>',
     ["missing-description"],
   ],
 };
@@ -93,7 +93,7 @@ export async function run() {
             ...Object.keys(corpus),
             "/robots.txt",
             "/sitemap.xml",
-            "/ok",
+            "/learn",
           ].map((p) => site + p),
         ]);
         assert.equal(
@@ -109,8 +109,8 @@ export async function run() {
       assert.equal(missing.checkedPages, 0);
       assert.ok([bounded, missing, report].every((r) => !r.complete));
       assert.equal(
-        report.pages.find((p) => p.url === site + "/render").title,
-        "/render",
+        report.pages.find((p) => p.url === site + "/guide").title,
+        "/guide",
       );
       return "Server HTML only. No browser rendering, ranking or traffic measurement.";
     }),

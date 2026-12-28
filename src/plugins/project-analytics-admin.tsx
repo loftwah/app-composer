@@ -2,6 +2,7 @@ import CloudflareRecipe from "../components/CloudflareRecipe";
 import "../styles/loading.css";
 import { withFinder } from "./admin-finder";
 import {
+  lazy, Suspense,
   useEffect,
   useState,
   type MouseEvent,
@@ -34,6 +35,7 @@ import {
 import { Explain } from "../components/Explain";
 import "./project-analytics-admin.css";
 
+const SearchWorkbench = lazy(() => import("./search-workbench").then(m => ({default:m.SearchWorkbench})));
 const dayMs = 86_400_000;
 const fullDate = new Intl.DateTimeFormat("en-AU", {
   dateStyle: "medium",
@@ -1206,6 +1208,7 @@ function AnalyticsReport({
   });
   const [report, setReport] = useState<Report>();
   const [error, setError] = useState("");
+  const [openedSearch, openSearch] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(true);
   const [linkStatus, setLinkStatus] = useState("");
@@ -1413,6 +1416,12 @@ function AnalyticsReport({
           Refresh
         </Button>
       </div>
+      {!selection.project && report && !error && (
+        <details className="sw-root" onToggle={e => {if(e.currentTarget.open)openSearch(true)}}>
+          <summary>Search visibility · Check my site</summary>
+          {openedSearch && <Suspense fallback={<p role="status">Opening public page checks…</p>}><SearchWorkbench /></Suspense>}
+        </details>
+      )}
       {error && (
         <p className="pa-error" role="alert">
           {error}{" "}
