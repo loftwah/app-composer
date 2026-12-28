@@ -12,7 +12,10 @@ import {
 import { join, resolve } from "node:path";
 import { createServer } from "node:net";
 import { fileURLToPath } from "node:url";
-import { ownedNativeDevPid } from "../../../scripts/lib/native-fixture-process.mjs";
+import {
+  nativeFixtureEnv,
+  ownedNativeDevPid,
+} from "../../../scripts/lib/native-fixture-process.mjs";
 
 const source = fileURLToPath(new URL("../../../", import.meta.url));
 const output = resolve(
@@ -52,7 +55,7 @@ try {
       "--origin",
       origin,
     ],
-    { cwd: source, stdio: ["ignore", "pipe", "pipe"] },
+    { cwd: source, env: nativeFixtureEnv(), stdio: ["ignore", "pipe", "pipe"] },
   );
   let log = "";
   for (const stream of [prepare.stdout, prepare.stderr])
@@ -78,7 +81,7 @@ try {
       root,
       output,
     ],
-    { cwd: source, stdio: "inherit", timeout: 300000 },
+    { cwd: source, env: nativeFixtureEnv(), stdio: "inherit", timeout: 300000 },
   );
   if (result.status !== 0)
     throw Error("Incident lab browser journey failed: " + result.status);
@@ -88,7 +91,7 @@ try {
     const logs = spawnSync(
       process.execPath,
       [join(source, "node_modules/astro/bin/astro.mjs"), "dev", "logs"],
-      { cwd: app, encoding: "utf8" },
+      { cwd: app, env: nativeFixtureEnv(), encoding: "utf8" },
     );
     writeFileSync(
       join(output, "native.log"),
@@ -97,7 +100,7 @@ try {
     spawnSync(
       process.execPath,
       [join(source, "node_modules/astro/bin/astro.mjs"), "dev", "stop"],
-      { cwd: app, stdio: "ignore" },
+      { cwd: app, env: nativeFixtureEnv(), stdio: "ignore" },
     );
   }
   const gather = (pid) => {

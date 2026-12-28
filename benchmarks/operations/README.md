@@ -18,7 +18,7 @@ The [improvement-mandate comparison](../../labs/fresh-agent/README.md#compare-im
 ## Existing components: do not fork
 
 - [#601](https://github.com/loftwah/app-composer/issues/601) owns the evaluation/result contract, [#935](https://github.com/loftwah/app-composer/issues/935) qualified execution, [#933](https://github.com/loftwah/app-composer/issues/933) discovery/history and [#613](https://github.com/loftwah/app-composer/issues/613) optional approved public proof.
-- [#987 OBS-01](https://github.com/loftwah/app-composer/issues/987) already contains an **offline** known-answer incident fixture and the independent live readback/diagnosis milestone; reuse its telemetry evidence rather than creating a second collector.
+- [#987 OBS-01](https://github.com/loftwah/app-composer/issues/987) has four offline checks. [Read production Worker aggregates or run the native Incident Desk drill](../../docs/incident-execution.md#check-what-the-worker-recorded). The local drill cannot establish a hosted recovery.
 - [#289](https://github.com/loftwah/app-composer/issues/289) owns scheduled/event workflows, [#311](https://github.com/loftwah/app-composer/issues/311) selected-agent proposals and approvals, [#597](https://github.com/loftwah/app-composer/issues/597) portable handoff and [#215](https://github.com/loftwah/app-composer/issues/215) response authority.
 - The existing `benchmark-suite/v1` JSON packs are **offline deterministic check references only**, not a remote task runner. These protocols **must not** be misrepresented as provider-free recorded results or forced into that schema before matching checks exist.
 

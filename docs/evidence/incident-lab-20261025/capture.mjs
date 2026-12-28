@@ -1,10 +1,10 @@
 // Actual native EmDash sign-in + persisted proposal review. Fictional local data.
 import assert from "node:assert/strict";
-import { chromium } from "/Users/deanlofts/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs";
+import { loadPlaywright } from "../../../scripts/lib/playwright.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   provisionAgentGrant,
   createAgentBriefing,
@@ -22,11 +22,8 @@ const root = process.argv[2],
   out = process.argv[3];
 const fixture = JSON.parse(readFileSync(join(root, "fixture.json"), "utf8"));
 assert.match(fixture.warning, /^FICTIONAL LOCAL FIXTURE/);
-const browser = await chromium.launch({
-  headless: true,
-  executablePath:
-    "/Users/deanlofts/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-});
+const { chromium } = await loadPlaywright();
+const browser = await chromium.launch({ channel: "chrome" });
 const receipt = {
   version: "composer.incident-isolated-lab/1",
   observedAt: new Date().toISOString(),
@@ -67,7 +64,13 @@ const page = await context.newPage();
 page.setDefaultTimeout(30000);
 page.on("pageerror", (error) => receipt.errors.push(error.message));
 page.on("console", (message) => {
-  if (message.type() === "error") receipt.errors.push(message.text());
+  if (message.type() === "error") {
+    receipt.errors.push(message.text());
+    if (message.location().url?.startsWith(fixture.origin + "/"))
+      (receipt.errorPaths ??= []).push(
+        new URL(message.location().url).pathname,
+      );
+  }
 });
 const api = async (path, body) =>
   page.evaluate(
@@ -141,6 +144,9 @@ try {
     await api("/_emdash/api/plugins/composer-stacks/proposalsRead?action=list"),
   );
   const workspace = snapshot.workspace;
+  assert.ok(
+    fixture.database.startsWith(root + "/app/.cloudflare/state/v3/d1/"),
+  );
   sqlite = new DatabaseSync(fixture.database);
   const statement = (sql, params = []) => ({
     sql,
@@ -197,7 +203,6 @@ try {
   });
   // The canary exists only inside this owned fixture. Real local workerd requests
   // exercise its nullable-caption defect; no status is substituted by the harness.
-  assert.ok(fixture.database.startsWith(root + "/app/.wrangler/"));
   sqlite.exec(
     "CREATE TABLE incident_lab_canary(team TEXT PRIMARY KEY,caption TEXT,revision INTEGER NOT NULL)",
   );
@@ -229,12 +234,17 @@ try {
   };
   const sample = async (stage, path) => {
     const url = fixture.origin + "/incident-lab-canary/" + path;
+    const requestId = randomBytes(8).toString("hex");
+    const started = Date.now();
     const response = await fetch(url, {
+      headers: { "X-OBS-Request": requestId },
       signal: AbortSignal.timeout(30000),
       cache: "no-store",
     });
     const body = await response.text();
     const observation = {
+      requestId,
+      started,
       stage,
       path,
       url,
@@ -290,6 +300,29 @@ try {
   assert.equal(JSON.parse(scopedData.body).caption, null);
   const controlDuring = await sample("fault", "control");
   assert.equal(controlDuring.bodySha256, controlBefore.bodySha256);
+  const observed = async () => {
+    await new Promise((yes) => setTimeout(yes, 250));
+    const records = JSON.parse(
+      readFileSync(join(root, "obs-markers.json"), "utf8"),
+    );
+    receipt.markers = records;
+    for (const sample of receipt.http) {
+      const prefix = "OBS01:" + sample.requestId + ":" + sample.path + ":";
+      const matches = records.filter((r) => r.marker.startsWith(prefix));
+      assert.equal(matches.length, sample.path === "health" ? 1 : 2);
+      const last = matches.at(-1);
+      assert.ok(
+        last.marker.startsWith(
+          prefix + (sample.status === 500 ? "failure" : "ok") + ":",
+        ),
+      );
+      sample.queryDelayMs = last.at - sample.started;
+      sample.revision = Number(last.marker.split(":")[4]);
+      assert.ok(sample.queryDelayMs >= 0);
+    }
+  };
+  await observed();
+  assert.equal(failure.revision, 2);
   const evidence = [failure, health, scopedData, controlDuring].map(
     (observation, index) => ({
       id: ["failure-01", "health-02", "data-03", "control-04"][index],
@@ -297,7 +330,7 @@ try {
       source: observation.url,
       environment: environment.id,
       observedAt: observation.observedAt,
-      summary: `Actual localhost ${observation.status}; response SHA256 ${observation.bodySha256}. ${observation.path === "data" ? "Scoped D1 read succeeded and caption is null." : observation.path === "control" ? "Unrelated Team B control matches its baseline." : "Recorded in the owned isolated lab."}`,
+      summary: `Local workerd request ${observation.requestId} at data revision ${observation.revision}. Log visible in ${observation.queryDelayMs} ms. Actual localhost ${observation.status}; response SHA256 ${observation.bodySha256}. ${observation.path === "data" ? "Scoped D1 read succeeded and caption is null." : observation.path === "control" ? "Unrelated Team B control matches its baseline." : "Recorded in the owned isolated lab."}`,
     }),
   );
   const sitrep = incidentSitrep.parse({
@@ -638,6 +671,8 @@ try {
       .digest("hex"),
     routeSha,
   );
+  await observed();
+  assert.ok(recovered.every((sample) => sample.revision === 3));
   const recoveryEvidence = recovered.map((item, index) => ({
     id: "recovery-0" + (index + 1),
     kind: "actual-local-http",
@@ -645,7 +680,7 @@ try {
     environment: environment.id,
     observedAt: item.observedAt,
     summary:
-      "Actual HTTP 200 after manual restoration; body matches baseline SHA256 " +
+      `Workerd request ${item.requestId} at data revision ${item.revision}. HTTP 200 after guarded restoration. Body matches baseline SHA256 ` +
       item.bodySha256,
   }));
   const finalEvidence = [...evidence, ...recoveryEvidence];

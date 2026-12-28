@@ -23,3 +23,27 @@ export function ownedNativeDevPid(app) {
     return null;
   }
 }
+
+// Local validation needs tool discovery, browser locations and temporary
+// storage, never the operator's API keys or inherited Node launch flags.
+export function nativeFixtureEnv(env = process.env) {
+  return {
+    ...Object.fromEntries(
+      [
+        "HOME",
+        "PATH",
+        "TMPDIR",
+        "USER",
+        "LOGNAME",
+        "LANG",
+        "LC_ALL",
+        "PLAYWRIGHT_BROWSERS_PATH",
+      ]
+        .filter((key) => env[key])
+        .map((key) => [key, env[key]]),
+    ),
+    ASTRO_TELEMETRY_DISABLED: "1",
+    WRANGLER_SEND_METRICS: "false",
+    CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false",
+  };
+}
