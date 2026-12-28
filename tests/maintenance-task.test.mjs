@@ -346,3 +346,32 @@ test("portable inspection prompts have all required context and no edit authorit
     }
   assert.match(workshopReview, /SHA-256 [a-f0-9]{64}/);
 });
+
+test("an interrupted notification acknowledgement reuses the original incident evidence", async (t) => {
+  const { v, config, write, read, poll, advance, offline, sqlite } =
+    await setup(t);
+  const saved = await write(v, "save", {
+    config: { ...config, cadence: "release" },
+  });
+  await write(saved, "enable");
+  offline(true);
+  sqlite.exec(`CREATE TRIGGER lose_ack BEFORE UPDATE ON composer_maintenance_tasks
+ WHEN json_extract(NEW.record,'$.notified')=1 BEGIN SELECT RAISE(ABORT,'interrupted after storing brief');END`);
+  advance(900000);
+  await poll();
+  const failed = await read();
+  assert.ok(failed.decision);
+  assert.equal(failed.notified, false);
+  const briefs = () =>
+    sqlite.prepare("SELECT brief FROM composer_decision_briefs").all();
+  const original = briefs();
+  assert.equal(original.length, 1);
+  sqlite.exec("DROP TRIGGER lose_ack");
+  advance(900000);
+  await poll();
+  const recovered = await read();
+  assert.ok(recovered.latest.at > failed.latest.at);
+  assert.equal(recovered.decision, failed.decision);
+  assert.equal(recovered.notified, true);
+  assert.deepEqual(briefs(), original);
+});
