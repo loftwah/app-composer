@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>Cue · Maestro identity study</title>
+  <desc>A white M on midnight blue. The last stroke lifts towards a silver beat.</desc>
+  <rect id="ground" width="128" height="128" rx="24" fill="#101c32"/>
+  <path id="letter" fill="#f4f7fa" d="M14 97 32 33l16-3 16 43 28-42 14 9-3 44q0 7 10 7l-2 6H81l5-42-28 42h-6L35 54l-6 30q-1 7 10 7l-2 6Z"/>
+  <circle id="beat" cx="104" cy="24" r="10" fill="#a7c9e9"/>
+</svg>

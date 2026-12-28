@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>Octave · Maestro identity study</title>
+  <desc>Five ivory organ pipes make an M inside a deep blue square.</desc>
+  <rect id="ground" width="128" height="128" rx="24" fill="#203e60"/>
+  <g id="pipes" fill="#fafbfc">
+    <path id="left" d="M16 35 32 23v70l-16 12Z"/>
+    <path id="rise" d="m36 23 16 14v48L36 97Z"/>
+    <path id="heart" d="m56 42 8 7 8-7v31L56 85Z"/>
+    <path id="fall" d="m76 37 16-14v74L76 85Z"/>
+    <path id="right" d="m96 23 16 12v70L96 93Z"/>
+  </g>
+</svg>
