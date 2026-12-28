@@ -25,6 +25,9 @@ try {
     await prompt.fill(custom);
     const examples = page.locator('[data-example-prompt]');
     const height = await prompt.evaluate(el => el.offsetHeight);
+    assert(await examples.first().evaluate(el => el.hasAttribute('data-edited')));
+    await prompt.press('Control+Enter');
+    assert.equal(await page.evaluate(() => window.lastCopy), custom);
     await examples.nth(1).click();
     assert.match(await prompt.inputValue(), /noticeboard/);
     await prompt.fill("My club");
@@ -39,6 +42,7 @@ try {
     assert.equal(await page.evaluate(() => window.lastCopy), custom);
     await reset.click();
     assert.equal(await prompt.inputValue(), original);
+    assert.equal(await examples.first().getAttribute('data-edited'), null);
     await reset.click();
     assert.equal(await prompt.inputValue(), custom);
     await prompt.fill('  ');
@@ -76,6 +80,14 @@ try {
     assert(links.every(item => item.height >= 44));
     await page.keyboard.press('Escape');
     assert(await menu.evaluate(item => item === document.activeElement));
+    await menu.click();
+    const picker = page.locator('#page-section');
+    await picker.waitFor();
+    const count = await picker.locator('option').count();
+    assert(count >= 3);
+    await picker.selectOption({ index: count - 1 });
+    await page.locator('.section-picker button').click();
+    assert(await page.evaluate(() => document.activeElement.matches('#main h2') && !document.querySelector('.site-menu').open));
     if (width < 761) {
       const group = page.locator('.home-resource-index details').first();
       assert.equal(await group.evaluate(item => item.open), false);

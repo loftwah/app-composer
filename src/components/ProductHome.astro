@@ -3,7 +3,7 @@ import MaestroSculpture from "./MaestroSculpture.astro";
 import Base from "../layouts/Base.astro";
 import MaestroReviewPrompt from "./MaestroReviewPrompt.astro";
 import { portfolioProjects } from "../lib/portfolio-projects";
-import { Clapperboard, LayoutGrid, Link2, Images, ArrowRight, ArrowUpRight, Copy, RotateCcw, ChevronDown, PencilLine, Gamepad2, BookOpen, Plus, Wrench, ChevronRight } from "@lucide/astro";
+import { Clapperboard, LayoutGrid, Link2, Images, ArrowRight, ArrowUpRight, Copy, RotateCcw, ChevronDown, PencilLine, ChevronRight } from "@lucide/astro";
 import { apps } from "../lib/apps";
 import { maestroPublicOrigin, publicPageCanonical } from "../lib/public-pages.mjs";
 import instance from "../../config/instance.json";
@@ -92,14 +92,13 @@ const siteSchema = {
             <a class="home-text-link" href="/ready">Set up my first app <ArrowRight size={17} aria-hidden="true" /></a>
           </div>
         </div>
-        <MaestroSculpture />
         <div class="starter-desk">
           <div class="home-starter">
               <p id="starter-status" class="home-starter-status" role="status"></p>
-              <label for="starter-prompt"><PencilLine size={17} aria-hidden="true" /> Or edit this starter</label>
+              <label for="starter-prompt"><PencilLine size={17} aria-hidden="true" /> Edit a starter prompt</label>
               <div class="starter-choices" role="group" aria-label="Example prompts" hidden>
                 {starters.map(([label, text], index) =>
-                  <button type="button" class="secondary" data-example-prompt={text} aria-pressed={index === 0 ? "true" : "false"}>{label}</button>
+                  <button type="button" class="secondary" data-example-prompt={text} data-label={label} aria-pressed={index === 0 ? "true" : "false"}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{label}</button>
                 )}
               </div>
               <textarea id="starter-prompt" data-home-starter-text rows="4" autocomplete="off" spellcheck="false" aria-describedby="starter-status">{starterPrompt}</textarea>
@@ -113,12 +112,17 @@ const siteSchema = {
               </div>
             </div>
         </div>
+        <MaestroSculpture />
         <div class="campaign-links">
           <nav class="home-prompt-jobs" aria-label="Starter prompts and guide">
-            <a class="home-text-link" href="/prompts#build"><Plus size={17} aria-hidden="true" /> Build an app</a>
-            <a class="home-text-link" href="/prompts#change"><Wrench size={17} aria-hidden="true" /> Change an app</a>
-            <a class="home-text-link" href="/games"><Gamepad2 size={17} aria-hidden="true" /> Make a game</a>
-            <a class="home-text-link" href="/agent"><BookOpen size={17} aria-hidden="true" /> Agent guide</a>
+            <a class="home-text-link" href="/prompts#build">
+              <svg viewBox="0 0 30 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h23v21H3zM3 11h23M7 8.5h1M11 8.5h1"/><path class="key-ink" d="M15 15v8M11 19h8"/></svg> Build an app</a>
+            <a class="home-text-link" href="/prompts#change">
+              <svg viewBox="0 0 30 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h8m5 0h11M3 16h14m5 0h5M3 24h4m5 0h15"/><path class="key-ink" d="M11 5v6m11 2v6M7 21v6"/></svg> Change an app</a>
+            <a class="home-text-link" href="/games">
+              <svg viewBox="0 0 30 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 25v-9h3v-4h4V8h8v4h4v4h3v9h-4v-4H8v4zM9 5l3 3m9-3-3 3"/><path class="key-ink" d="M11 16h1m6 0h1"/></svg> Make a game</a>
+            <a class="home-text-link" href="/agent">
+              <svg viewBox="0 0 30 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h9l3 3 3-3h9v18h-9l-3 3-3-3H3zM15 10v16"/><path class="key-ink" d="m7 12 3 3-3 3m12 0h4"/></svg> Agent guide</a>
           </nav>
           <nav class="home-opening-actions" aria-label="Start exploring">
             <a class="home-text-link" href="/jobs/first-app#try">Try the noticeboard <ArrowRight size={17} aria-hidden="true" /></a>
@@ -249,6 +253,9 @@ const siteSchema = {
       reset.hidden = previous === undefined && prompt.value === prompt.defaultValue;
       resetLabel.textContent = previous === undefined ? "Reset" : "Undo";
       copy.disabled = !prompt.value.trim();
+      const edited = prompt.value !== prompt.defaultValue;
+      active.toggleAttribute("data-edited", edited);
+      active.setAttribute("aria-label", active.dataset.label + (edited ? ", edited" : ""));
     };
     const choices = starter.querySelector<HTMLElement>(".starter-choices")!;
     const buttons = choices.querySelectorAll<HTMLButtonElement>("[data-example-prompt]");
@@ -296,6 +303,10 @@ const siteSchema = {
         examples.forEach((button, index) => {
           if (saved.edits[index]) drafts.set(button, saved.edits[index]);
           button.setAttribute("aria-pressed", String(index === saved.selected));
+          if (saved.edits[index] && saved.edits[index].text !== defaults[index]) {
+            button.toggleAttribute("data-edited", true);
+            button.setAttribute("aria-label", button.dataset.label + ", edited");
+          }
         });
         active = examples[saved.selected];
         prompt.defaultValue = active.dataset.examplePrompt!;
@@ -335,6 +346,13 @@ const siteSchema = {
       refresh();
       save();
       prompt.focus();
+    });
+    copy.setAttribute("aria-keyshortcuts", "Control+Enter Meta+Enter");
+    copy.title = "Copy starter prompt (Ctrl or ⌘ + Enter)";
+    prompt.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || event.isComposing) return;
+      event.preventDefault();
+      if (!event.repeat) copy.click();
     });
     copy.addEventListener("click", async () => {
       const requested = ++revision;

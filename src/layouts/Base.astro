@@ -7,6 +7,7 @@ import "../styles/prints-theme.css";
 import "../styles/liquid-glass.css";
 import "../styles/spectrum.css";
 import "../styles/browse.css";
+import "../styles/instrument.css";
 import { UserRound, ChevronDown, ChevronRight, Copy } from "@lucide/astro";
 import instance from "../../config/instance.json";
 import AppLauncher from "../components/AppLauncher.astro";
@@ -256,7 +257,12 @@ Astro.csp?.insertScriptResource(
               {cabinet.enabled && <a href={composerHref(cabinet.path)}>{cabinet.name}</a>}
               <a href={composerHref("/articles/why-we-built-spin")}>How Spin checks a result</a>
             </div> : <>
-            <div class="site-menu-quick compact-only">
+            <div class="section-picker" hidden>
+                <label for="page-section">On this page</label>
+                <select id="page-section"></select>
+                <button type="button" aria-label="Go to section">Go</button>
+              </div>
+              <div class="site-menu-quick compact-only">
               <a class="nav-prompts-compact" href={composerHref("/prompts")} aria-current={currentPage("/prompts")}>Prompts</a>
               <a href={composerHref("/projects")} aria-current={currentPage("/projects")}>Projects</a>
               <a href={composerHref("/learn")} aria-current={currentPage("/learn")}>Learn</a>
@@ -418,6 +424,35 @@ Astro.csp?.insertScriptResource(
       });
       const siteMenu = document.querySelector<HTMLDetailsElement>(".site-menu, .prints-menu");
       if (siteMenu) {
+        const picker = siteMenu.querySelector<HTMLElement>(".section-picker");
+        if (picker) {
+          const select = picker.querySelector("select")!;
+          let sections: HTMLElement[] = [];
+          // Rebuild on open so filtered pages and collapsed lessons stay in sync.
+          siteMenu.addEventListener("toggle", () => {
+            if (!siteMenu.open) return;
+            sections = Array.from(document.querySelectorAll<HTMLElement>("#main h2")).filter(
+              heading => heading.getClientRects().length && heading.innerText.trim() &&
+                !heading.closest('dialog, [inert], [aria-hidden="true"], nav, aside, [hidden]'),
+            );
+            picker.hidden = sections.length < 3;
+            if (picker.hidden) return;
+            select.replaceChildren(...sections.map((heading, index) =>
+              new Option(String(index + 1).padStart(2, "0") + "  " + heading.innerText.trim(), String(index)),
+            ));
+          });
+          picker.querySelector("button")!.addEventListener("click", () => {
+            const heading = sections[select.selectedIndex];
+            if (!heading?.isConnected) return;
+            siteMenu.open = false;
+            if (!heading.hasAttribute("tabindex")) {
+              heading.tabIndex = -1;
+              heading.addEventListener("blur", () => heading.removeAttribute("tabindex"), { once: true });
+            }
+            heading.focus({ preventScroll: true });
+            heading.scrollIntoView({ block: "center", behavior: "instant" });
+          });
+        }
         const menuSummary = siteMenu.querySelector("summary")!;
         document.addEventListener("keydown", (event) => {
           if (event.key === "Escape" && siteMenu.open) {

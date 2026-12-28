@@ -51,9 +51,9 @@ import { RefreshCw } from '@lucide/astro';
   }
   .maestro-sculpture span {
     display:flex; align-items:center; gap:8px; min-height:44px; padding:.4rem .95rem;
-    border-radius:2rem; background:#140930e8; color:white; box-shadow:var(--glass-depth);
+    border-radius:6px; background:var(--color-surface); color:var(--color-foreground); box-shadow:var(--key-depth);
   }
-  .maestro-sculpture button:is(:hover,:focus-visible) span { background:#4c21ac; }
+  .maestro-sculpture button:is(:hover,:focus-visible) span { background:var(--color-action); color:var(--color-on-action); }
   @media(prefers-reduced-motion:no-preference) {
     [aria-busy] svg { animation: preparing .65s linear infinite; }
     @keyframes preparing { to { transform: rotate(360deg); } }

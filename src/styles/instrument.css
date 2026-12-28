@@ -1,0 +1,101 @@
+/* Maestro controls. Leave dedicated products, the editor and embedded demos
+   in charge of their own materials and interaction states. */
+.site-menu-panel .section-picker:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+.section-picker label, .site-menu-panel .site-menu-heading {
+  font: 650 .75rem/1.35 ui-monospace, monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.section-picker label { grid-column: 1 / -1; margin: 0 8px; }
+.section-picker :is(select,button) { min-height: 44px; margin: 0; font-size: 1rem; }
+.section-picker select { min-width: 0; width: 100%; text-overflow: ellipsis; padding: 6px; }
+.section-picker button { padding: 8px 16px; }
+
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference) {
+  html[data-composer-public]:not([data-product]) body:not(.focused-experience) {
+    --deck: color-mix(in srgb,var(--color-foreground) 8%,var(--color-background));
+    --cap: color-mix(in srgb,var(--color-foreground) 5%,var(--color-surface));
+    --rim: color-mix(in srgb,var(--color-foreground) 22%,transparent);
+    --key-depth: inset 0 1px 0 #ffffff29, 0 2px 0 var(--rim), 0 3px 3px #0001;
+    --well: inset 0 1px 3px #0003, inset 0 0 0 1px var(--rim);
+
+
+    & > .site-header {
+      background: var(--color-background);
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+    & > .site-header::before { background:var(--color-background); backdrop-filter:none; box-shadow:none; }
+    & .site-header .brand img { rotate: none; box-shadow: none; }
+    & .site-header :is(.nav-direct, .site-menu > summary, .site-menu-panel a) {
+      border-radius: 6px;
+      font-weight: 650;
+    }
+    & .site-header :is(a[aria-current=page], .site-menu[open] > summary) {
+      background: var(--deck);
+      color: var(--color-foreground);
+      box-shadow: inset 0 -3px var(--color-accent);
+    }
+    & .site-header :is(.site-menu-panel, #app-navigation) {
+      background: var(--color-surface);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px #0003, 0 0 0 1px var(--rim);
+      backdrop-filter: none;
+    }
+    & .site-header :is(.site-account, .apps-trigger, .theme-toggle, .section-picker button, .launcher-filters button),
+    & #main :is(a.button,button.secondary,[data-copy-completed],.home-button,.discover-action,.compact-view):not(
+      [data-material=solid] *,[data-material=solid],[aria-invalid=true],[role=switch],[role=checkbox],[role=radio],:disabled,[aria-disabled=true]) {
+      border-radius: 6px;
+      background-image: none;
+      box-shadow: var(--key-depth);
+      translate: none;
+      transition: background-color .1s, box-shadow .1s;
+      &:active, &[aria-pressed=true], &[aria-selected=true] {
+        box-shadow: var(--well);
+      }
+    }
+    & .site-header :is(.header-utilities > .theme-toggle,.site-account,.apps-trigger) {
+      background: var(--deck);
+      color: var(--color-foreground);
+      &:hover { background: var(--color-selected); }
+    }
+    & #main :is(.composer-control-material:not([data-material=solid]),.directory-tools,.library-controls,
+      .gallery-lightbox-bar,.lesson-toolbar,.editor-bar,.model-toolbar,.portfolio-controls,.games-controls,
+      .report-bar,.care-toolbar,.draft-toolbar,.replay-tools,.family-jump,.manage-jump,.analytics-app-bar,
+      .gallery-filters,.article-search,.article-chapters,.job-navigation,.discovery-heading),
+    & .composer-home :is(.home-starter,.campaign-links,.campaign-destinations) {
+      border-radius: 12px;
+      background: var(--deck);
+      backdrop-filter: none;
+      box-shadow: inset 0 1px 0 #ffffff12;
+    }
+    & #main :is(.directory-entry,.project-card,.articles [data-article-entry],.home-features article,
+      .discovery-pick,.guide-start,.home-case,.guide-flow,.agent-request,.guide-support,.prompt-preview) {
+      background: var(--color-surface);
+      box-shadow: none;
+      border-radius: 10px;
+      translate: none;
+      backdrop-filter: none;
+    }
+    & #main :is(.directory-search,.article-search,.gallery-filters,.prompt-desk,.home-starter,.agent-request,
+      .draft-toolbar,.model-toolbar,.lesson-toolbar,.portfolio-controls,.games-controls) :is(input[type=search],input[type=text],select,textarea):not([data-material=solid] *,[aria-invalid=true]),
+    & .site-header :is(#app-navigation input,.section-picker select) {
+      background-color: var(--color-background);
+      color: var(--color-foreground);
+      border-radius: 5px;
+      box-shadow: var(--well);
+    }
+    & .site-header :is(a,summary,button,select,input):focus-visible,
+    & #main :is(.button,.home-button,.home-starter button,.home-starter textarea):focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 3px;
+    }
+  }
+}
