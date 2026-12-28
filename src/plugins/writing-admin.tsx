@@ -5,7 +5,7 @@ import { Button } from "@cloudflare/kumo";
 import { useRouter } from "@tanstack/react-router";
 import type { PluginAdminExports } from "emdash";
 import {
-  creatorDeskPage, prepareWritingRun, writingDraftLinks, writingRead, writingDeskRoute, writingDeskScope, writingFormats, writingLanes, writingModes,
+  creatorDeskPage, filterWritingDrafts, prepareWritingRun, writingDraftLinks, writingRead, writingDeskRoute, writingDeskScope, writingFormats, writingLanes, writingModes,
   type WritingBrief, type WritingDeskList, type WritingPlanInput, type WritingRecord,
 } from "../lib/writing-desk";
 import { OpportunityPicker } from "./opportunity-picker";
@@ -120,6 +120,10 @@ function WritingDeskPage() {
   const [drafts, setDrafts] = useState<WritingDeskList>();
   const [brief, setBrief] = useState<WritingBrief>(blank);
   const [current, setCurrent] = useState<WritingRecord>();
+  const [query, setQuery] = useState("");
+  const [discarded, setDiscarded] = useState<WritingBrief>();
+  const matches = drafts && filterWritingDrafts(drafts.items, query);
+  const wordCount = brief.text.match(/\S+/g)?.length ?? 0;
   const [selected, setSelected] = useState<string>();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -162,7 +166,18 @@ function WritingDeskPage() {
     setAttempt((value) => value + 1);
   }
 
+  useEffect(() => {
+    if (!changed) return;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [changed]);
+
   function edit<K extends keyof WritingBrief>(key: K, value: WritingBrief[K]) {
+    setDiscarded(undefined);
     setBrief((previous) => ({ ...previous, [key]: value }));
     setStatus("");
   }
@@ -181,6 +196,7 @@ function WritingDeskPage() {
     try {
       const result = await callDesk<WritingRecord>("read", { id });
       setCurrent(result);
+      setDiscarded(undefined);
       setBrief(result.brief);
       setStatus("");
       setSelected(result.id);
@@ -209,6 +225,7 @@ function WritingDeskPage() {
         id, requestId: writeKey.current.requestId, revision, brief,
       });
       setCurrent(result);
+      setDiscarded(undefined);
       setBrief(result.brief);
       setStatus(`Saved revision ${result.revision}.`);
       updateDraftAddress(result.id);
@@ -255,12 +272,14 @@ function WritingDeskPage() {
     updateDraftAddress(null);
     setSelected(undefined);
     setCurrent(undefined);
+    setDiscarded(undefined);
     setBrief(blank);
     setStatus("");
     setError("");
   }
 
   function discardEdits() {
+    setDiscarded(brief);
     setBrief(current?.brief ?? blank);
     setStatus("Unsaved edits discarded.");
     draftText.current?.focus();
@@ -284,12 +303,23 @@ function WritingDeskPage() {
           <Button type="button" variant="secondary" disabled={busy || changed} onClick={startOver}>New draft</Button>
           {loading && <p role="status" data-skeleton={drafts ? undefined : "rows"}>Loading drafts…</p>}
           {drafts && drafts.items.length === 0 && <p>Save your first brief to find it here.</p>}
-          <ul>{drafts?.items.map((draft) => (
+          {drafts && drafts.items.length > 0 && <>
+            <label className="wd-search">Search loaded drafts
+              <input type="search" autoComplete="off" value={query} maxLength={160} placeholder="Project or purpose"
+                onChange={(event) => setQuery(event.target.value)} />
+            </label>
+            <p className="wd-total" role="status">
+              {matches?.length ? `${matches.length} of ${drafts.items.length} loaded` : "No matches in loaded drafts."}
+              {drafts.cursor && " · More available"}
+            </p>
+          </>}
+          <ul>{matches?.map((draft) => (
             <li key={draft.id}>
               <button type="button" aria-current={current?.id === draft.id ? "true" : undefined}
                 disabled={busy || changed} onClick={() => void open(draft.id)}>
                 <strong>{draft.project}</strong>
-                <span>{draft.format} · {draft.reviewed ? "Reviewed" : "In progress"}</span>
+                <span className="wd-outcome">{draft.outcome}</span>
+                <span>{draft.format} · R{draft.revision} · {draft.reviewed ? "Reviewed" : "In progress"}</span>
               </button>
             </li>
           ))}</ul>
@@ -310,6 +340,7 @@ function WritingDeskPage() {
             <fieldset disabled={busy}>
               {!current && !changed && !busy && !loading && drafts && !error &&
                 <OpportunityPicker onUse={(value) => {
+                  setDiscarded(undefined);
                   setBrief(value);
                   setStatus("Listing copied into this brief. Check the sources before saving.");
                   draftText.current?.focus();
@@ -329,6 +360,10 @@ function WritingDeskPage() {
                 <small>Add named Markdown links for sources you want to open during review.</small>
               </label>
               <label>Draft text<textarea ref={draftText} rows={7} maxLength={12000} value={brief.text} onChange={(e) => edit("text", e.target.value)} /></label>
+              <div className="wd-meter">
+                <strong>{changed ? "Unsaved edits" : current ? "Saved" : "New draft"}</strong>
+                <span>{wordCount.toLocaleString()} {wordCount === 1 ? "word" : "words"} · {brief.text.length.toLocaleString()} / 12,000 characters</span>
+              </div>
               <details className="wd-draft-preview">
                 <summary>Read draft</summary>
                 <div className="wd-preview-paper" role="region" aria-label="Draft reading preview">
@@ -340,10 +375,17 @@ function WritingDeskPage() {
               <div className="wd-actions">
                 <Button type="submit" variant="primary" disabled={busy || !changed}>Save draft</Button>
                 {changed && <Button type="button" variant="secondary" disabled={busy} onClick={discardEdits}>Discard unsaved edits</Button>}
+                {discarded && !changed && <Button type="button" variant="secondary" disabled={busy}
+                  onClick={() => {
+                    setBrief(discarded);
+                    setDiscarded(undefined);
+                    setStatus("Unsaved edits restored.");
+                    draftText.current?.focus();
+                  }}>Undo discard</Button>}
                 {current && !current.reviewed && <Button type="button" variant="secondary" disabled={busy || changed}
                   onClick={() => void review()}>Mark revision reviewed</Button>}
               </div>
-              <p role="status">{status || (current?.reviewed ? "This revision is reviewed." : "")}</p>
+              <p role="status">{status || (!changed && current?.reviewed ? "This revision is reviewed." : "")}</p>
             </fieldset>
           </form>
         </section>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { writingPlugin } from "../src/plugins/writing.ts";
-import { prepareWritingRun, writingDraftLinks, writingDeskScope } from "../src/lib/writing-desk.ts";
+import { filterWritingDrafts, prepareWritingRun, writingDraftLinks, writingDeskScope } from "../src/lib/writing-desk.ts";
 
 const id = "50fa47b7-4329-4fa0-85c5-e36f2c8d0861";
 const brief = {
@@ -300,4 +300,15 @@ test("X intake rejects outside URLs and accepts a bounded direct post", async ()
   });
   assert.equal(result.draft.revision, 1);
   assert.equal((await call("list", {})).items.length, 1);
+});
+
+test("draft search combines visible summary fields and preserves queue order", () => {
+  const first = { project: "Studio", outcome: "Explain the trim", format: "tutorial", reviewed: false };
+  const second = { ...first, outcome: "Explain playback", reviewed: true };
+  const items = [first, second];
+  assert.deepEqual(filterWritingDrafts(items, "   "), items);
+  assert.deepEqual(filterWritingDrafts(items, "Tutorial   STUDIO"), items);
+  assert.deepEqual(filterWritingDrafts(items, "trim in progress"), [first]);
+  assert.deepEqual(filterWritingDrafts(items, "reviewed play"), [second]);
+  assert.deepEqual(filterWritingDrafts(items, "trim reviewed"), []);
 });

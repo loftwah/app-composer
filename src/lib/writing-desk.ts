@@ -96,6 +96,16 @@ export interface WritingDeskList {
   cursor?: string;
 }
 
+export function filterWritingDrafts(items: WritingSummary[], query: string) {
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  if (!terms[0]) return items;
+  return items.filter((item) => {
+    const fields = [item.project, item.outcome, item.format, item.reviewed ? "reviewed" : "in progress"];
+    const summary = fields.join(" ").toLowerCase();
+    return terms.every((term) => summary.includes(term));
+  });
+}
+
 export const writingPlan = z.strictObject({
   lane: z.enum(writingLanes),
   words: z.number().int().min(0).max(100_000).optional(),
