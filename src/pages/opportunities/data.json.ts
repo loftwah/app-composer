@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { opportunityAction, opportunityResults, opportunityPath, opportunityStatus, participationGuide, staleOpportunity, validOpportunityScope, selectionError } from '../../lib/opportunities.ts';
+import { preparationPack, opportunityAction, opportunityResults, opportunityPath, opportunityStatus, participationGuide, staleOpportunity, validOpportunityScope, selectionError } from '../../lib/opportunities.ts';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 function boundedNumber(value: string | null, fallback: number, maximum: number) {
@@ -12,6 +12,9 @@ export const GET: APIRoute = ({ url }) => {
   }
   const now = Date.now();
   const matches = opportunityResults(url.searchParams, now);
+  // Keep collection reads small. Only a single unambiguous listing can supply a draft.
+  const detail = url.searchParams.getAll('id').length === 1 && matches.length === 1;
+  const pack = detail ? preparationPack(matches[0], now) : null;
   const offset = boundedNumber(url.searchParams.get('offset'), 0, 100_000);
   const limit = Math.max(1, boundedNumber(url.searchParams.get('limit'), 20, 50));
   // Publish only the same editorial fields readers can find in the directory.
@@ -36,6 +39,9 @@ export const GET: APIRoute = ({ url }) => {
     timeZone: 'Australia/Melbourne',
     firstListedOn: item.firstListedOn,
     change: item.change ?? null,
+    draft: !detail ? undefined : pack ? {
+      format: 'composer.opportunity-draft/1', listing: item.id, checked: item.verifiedOn, text: pack.text,
+    } : null,
     proof: participationGuide(item, now),
     verifiedOn: item.verifiedOn,
     updatedOn: item.updatedOn,

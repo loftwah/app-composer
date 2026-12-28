@@ -42,6 +42,13 @@ await Promise.all(
           () => !document.querySelector("#open-plan").disabled,
         );
       };
+      const response = await p.request.get(origin + "/opportunities/data.json?id=twilio-voice-ai&show=all");
+      const [listing] = (await response.json()).items;
+      assert.deepEqual(listing.draft, await read("#download-plan"));
+      await load({ ...listing.draft, text: "Agent suggestion for a fictional pitch" });
+      assert.equal(await other.inputValue(), "Agent suggestion for a fictional pitch");
+      assert.equal(await draft.inputValue(), listing.draft.text);
+      await open();
       const old = {
         ...(await read("#download-plan")),
         text: "Fictional first pitch",

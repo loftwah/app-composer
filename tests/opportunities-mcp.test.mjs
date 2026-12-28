@@ -155,3 +155,35 @@ test("wrong IDs, unsupported filters, stale pagination and unavailable data neve
     0,
   );
 });
+
+test("the public detail supplies a browser draft tied to this listing and source check", async (t) => {
+  const { GET } = await import("../src/pages/opportunities/data.json.ts");
+  const { opportunities, preparationPack } = await import("../src/lib/opportunities.ts");
+  const now = Date.parse("2026-12-28T00:00Z");
+  t.mock.timers.enable({ apis: ["Date"], now });
+  let patch = {};
+  const c = await reader(t, async (url) => {
+    const page = await GET({ url }).json();
+    const row = page.items[0];
+    if (row?.draft) Object.assign(row.draft, patch);
+    return Response.json(page);
+  });
+  const id = "twilio-voice-ai";
+  const detail = () => call(c, "opportunity_detail", { id });
+  const record = opportunities().find((row) => row.id === id);
+  const draft = (await detail()).structuredContent.items[0].draft;
+  assert.deepEqual(draft, {
+    format: "composer.opportunity-draft/1", listing: id,
+    checked: record.verifiedOn, text: preparationPack(record, now).text,
+  });
+  const page = await call(c, "opportunities_search", { q: "twilio" });
+  assert.equal(page.structuredContent.items[0].draft, undefined);
+  for (patch of [{ listing: "other" }, { checked: "2026-01-02" }, { format: "unknown" }]) {
+    assert.equal((await detail()).isError, true);
+  }
+  patch = {};
+  t.mock.timers.setTime(Date.parse("2027-01-21T00:00Z"));
+  assert.equal((await detail()).structuredContent.items[0].draft, null);
+  t.mock.timers.setTime(Date.parse("2027-01-28T00:00Z"));
+  assert.equal((await detail()).structuredContent.items[0].draft, null);
+});
