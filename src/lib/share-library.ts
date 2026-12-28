@@ -1,3 +1,4 @@
+import { captionMatch, type CaptionCue } from "./share-captions.ts";
 import { workshop } from "./creator-hub-films.ts";
 import {
   artworkCategories,
@@ -37,6 +38,7 @@ export interface Media {
   height?: number;
   seconds?: number;
   poster?: boolean;
+  cue?: CaptionCue;
   recipe?: string;
   sourceLicence?: string;
   sourceManifest?: string;
@@ -379,7 +381,9 @@ export function webFile(path: string): Media {
 }
 
 const words = (s: string) => s.toLowerCase().replace(/[-_./]+/g, " ");
-export function mediaPage(all: Media[], params: URLSearchParams) {
+export function mediaPage(all: Media[], params: URLSearchParams, captions?: ReadonlyMap<string, CaptionCue[]>) {
+  const hits = new Map<Media, CaptionCue>();
+  const captionOnly = new Set<Media>();
   const get = (key: string) => (params.get(key) ?? "").trim().slice(0, 120);
   const query = words(get("q")).split(/\s+/).filter(Boolean);
   const project = get("project"),
@@ -424,9 +428,16 @@ export function mediaPage(all: Media[], params: URLSearchParams) {
         m.social ? "social" : "",
       ].join(" "),
     );
-    return query.every((w) => text.includes(w));
+    if (m.kind === "video" && m.category !== "Web files" && m.captions && m.file) {
+      const cues = captions?.get(m.captions);
+      const cue = cues && captionMatch(cues, get("q"));
+      if (cue) hits.set(m, cue);
+    }
+    if (query.every((w) => text.includes(w))) return true;
+    if (hits.has(m)) captionOnly.add(m);
+    return hits.has(m);
   });
-  const matches = candidates.filter(properties);
+  const matches = candidates.filter(properties).map(m => hits.has(m) ? { ...m, cue: hits.get(m) } : m);
   const counts = {
     all: matches.length,
     image: 0,
@@ -447,6 +458,7 @@ export function mediaPage(all: Media[], params: URLSearchParams) {
       m.kind !== "video" ||
       m.category === "Web files" ||
       !m.thumb ||
+      captionOnly.has(m) ||
       known.has(m.thumb)
     )
       continue;

@@ -1,3 +1,4 @@
+import { captionCues } from "./src/lib/share-captions.ts";
 import { releaseFiles } from "./scripts/share-release-files.mjs";
 
 // Only committed web assets. Local exports and untracked files stay off the index.
@@ -6,8 +7,10 @@ const shareFiles = {
   resolveId(id) { if (id === "virtual:share-web-files") return "\0" + id; },
   load(id) {
     if (id !== "\0virtual:share-web-files") return;
-    const {paths,digests,extras,revision} = releaseFiles();
+    const cues = [];
+    const {paths,digests,extras,revision} = releaseFiles(process.cwd(), (path, text) => cues.push([path, captionCues(text)]));
     return `export default ${JSON.stringify(paths)};
+      export const captionIndex = new Map(${JSON.stringify(cues)});
       export const coverage = ${JSON.stringify({digests,extras,revision})};`;
   },
 };

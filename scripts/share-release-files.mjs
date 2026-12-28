@@ -27,7 +27,7 @@ export const reportAttachment = (path) =>
   companions.has(path) ||
   /\.(?:zip|vtt|srt|ass|pdf|docx|pptx|excalidraw|d2|mmd)$/i.test(path);
 
-export function releaseFiles(cwd = process.cwd()) {
+export function releaseFiles(cwd = process.cwd(), onCaption) {
   const git = (...args) =>
     execFileSync("git", args, {
       cwd,
@@ -56,7 +56,9 @@ export function releaseFiles(cwd = process.cwd()) {
       continue;
     const file = join(cwd, path);
     if (!lstatSync(file, { throwIfNoEntry: false })?.isFile()) continue;
-    const digest = hash("sha256", readFileSync(file), "base64");
+    const bytes = readFileSync(file);
+    if (onCaption && path.endsWith(".vtt")) onCaption(path.slice(6), bytes.toString("utf8"));
+    const digest = hash("sha256", bytes, "base64");
     if (reportOnly) extras.push([path.slice(6), digest]);
     else {
       paths.push(path.slice(6));
