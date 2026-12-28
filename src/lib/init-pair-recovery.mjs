@@ -5,6 +5,8 @@ import { selectedSources } from "./app-settings.mjs";
 import { validateSpec } from "./spec.mjs";
 
 const pairs = [
+  // Installed together at 0e2e6e1b.
+  ["bf065b4378fd6a31e73316449534c639cd4acec5", "6277948a22b82b9760ee6b9a53e49240ec2a1bd2"],
   // Installed together at d594a2f4.
   ["16871d2bdeddeccafb879a4028a97544ab809d2e", "4940f6924b2de4b2fab6cef3a3c398652c031acd"],
   // Installed together at 9e6556d0.
