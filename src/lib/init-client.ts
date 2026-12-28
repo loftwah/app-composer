@@ -1,3 +1,4 @@
+import {bindMigrationSummary} from "./init-migration";
 import {bindVersions,type SavedVersion} from './init-versions';
 import { reviewPairUpgrade } from './init-pair-recovery.mjs';
 import {drawPicture} from './pocket-picture';
@@ -102,8 +103,13 @@ shareButton.hidden = typeof navigator.share !== 'function';
 copyButton.classList.toggle('secondary', !shareButton.hidden);
 const selectedAgent = handoffAgentFromParams(new URLSearchParams(location.search));
 const maintenancePrompt=initMaintenance(form,selectedAgent);
+const migrationSummaryFor=bindMigrationSummary(()=>JSON.stringify([revision,read()]),()=>{
+ exportAttempt++;
+ clearHandoffStatus();
+ show();
+});
 function initAgentHandoff(spec: ReturnType<typeof read>) {
- return withHandoffAgent(assistedHandoff(spec, currentAssistance()), selectedAgent);
+ return withHandoffAgent(assistedHandoff(spec, currentAssistance()), selectedAgent)+migrationSummaryFor(JSON.stringify([revision,spec]));
 }
 let decisions:Record<string,string>={},displayedPreset='composition';
 let importedStudioSource: ReturnType<typeof validateSpec>['sources'][number] | undefined;

@@ -75,6 +75,14 @@ const deviceExamples = [
 <p>Already have an app? <a href="#maintenance-field">Check it with your agent</a> without building a new one.</p>
 <p>Making a game? <a href="/init/dock-drop">Remix Dock Drop</a> and play with your own rules.</p>
 <WorkspaceSources />
+<details id="migration-handoff" class="receipt-starter">
+ <summary>Bring a Migration Map plan into this brief</summary>
+ <p>Save your private plan in <a href="/migration-map/" target="_blank" rel="noreferrer">Migration Map</a>. Select it here to check the counts and file digest before including them in the agent brief. Addresses, notes and the file stay on your device. Nothing is attached to your saved app or installed.</p>
+ <label>Private plan and optional matching review report <input type="file" multiple id="migration-file" accept=".json,application/json"/></label>
+ <p id="migration-status" role="status"></p>
+ <pre id="migration-preview" hidden></pre>
+ <div class="actions"><button type="button" id="migration-apply" hidden>Attach summary to this brief</button><button type="button" class="secondary" id="migration-clear" hidden>Clear plan</button></div>
+</details>
 <section id="starting-point" class="init-recommendation" data-init-recommendation><div><h2>What should the app do?</h2><label>Your goal<select data-recommendation-goal disabled>{questions.find(q=>q.id==='goal')!.options.map(([id,label])=><option value={id}>{label}</option>)}</select></label><p data-recommendation-reason></p><p data-recommendation-limit class="small"></p><p data-assistance-guided class="small">Choose an outcome. Your agent handles the technical setup. You can inspect another starting point before applying it. Your title, introduction, appearance, address and shared app settings are preserved where they apply.</p><details data-assistance-detail><summary>Apps and source contracts</summary><div data-recommendation-sources></div></details></div><div class="recommendation-visual"><p class="preview-caption">Recommendation preview · fictional content</p><div data-recommendation-preview></div></div><div class="recommendation-actions"><button data-recommendation-use type="button" disabled>Use this starting point</button><p data-recommendation-message role="status" aria-live="polite"></p></div></section><div class="init-setup"><InitReadiness readyHref={'/ready'+agentQuery}/><p class="init-alternatives"><a href={'/init/website'+agentQuery}>Try a new website with Astro and Markdown</a><a href={'/init/paperwork'+agentQuery}>Configure Paperwork, the browser-local PDF editor</a><a href={'/init/content'+agentQuery+(agentQuery?'&':'?')+'pattern=programmes#model-try'}>Make a gig poster and running order</a><a href={'/init/content'+agentQuery}>Design an EmDash content model and try its form</a><a href="#receipt-check">Check a release with TypeScript or Effect</a></p></div>
 <details id="receipt-check" class="receipt-starter">
  <summary>Start a release checker</summary>
@@ -93,7 +101,12 @@ const deviceExamples = [
   revealReceipt();
   window.addEventListener('hashchange',revealReceipt);
  </script>
-<style>.receipt-starter{margin-block:1rem;padding:1rem;overflow-wrap:anywhere}.receipt-starter summary{cursor:pointer;font-weight:700}.receipt-starter li{margin-block:.85rem}.receipt-starter:target{outline:2px solid currentColor;outline-offset:2px}</style>
+<style>
+ #migration-handoff{scroll-margin-top:6rem;overflow-wrap:anywhere}
+ #migration-handoff input{max-width:100%}
+ #migration-handoff pre{white-space:pre-wrap;overflow-wrap:anywhere}
+ #migration-handoff [hidden]{display:none}
+.receipt-starter{margin-block:1rem;padding:1rem;overflow-wrap:anywhere}.receipt-starter summary{cursor:pointer;font-weight:700}.receipt-starter li{margin-block:.85rem}.receipt-starter:target{outline:2px solid currentColor;outline-offset:2px}</style>
 <AssistanceControl/><section class="draft-toolbar" aria-label="Draft actions"><div><strong id="draft-status" role="status" aria-live="polite">Loading the draft editor…</strong><p class="small">Save draft keeps project settings in this browser. For Hello or Linkarooie, download an editable copy to keep a picture or clues too.</p><p id="validation-message" class="small" role="status" aria-live="polite"></p></div><button type="submit" form="init-form" id="save-draft" disabled><Save size={16} aria-hidden="true" /> Save draft</button><nav class="jump-links" aria-label="Draft shortcuts"><a class="jump-link" href="#draft-preview">Preview &amp; export</a></nav></section>
 <details id="init-versions">
  <summary>Keep or reopen a version</summary>
@@ -206,6 +219,10 @@ const deviceExamples = [
  <script>
   if (document.querySelector('#init-form')) void import('../lib/init-client');
  </script>
+<script>
+ const section=document.querySelector<HTMLDetailsElement>("#migration-handoff");
+ if(section&&location.hash==="#migration-handoff")section.open=true;
+</script>
 </Base>
 
 <style>

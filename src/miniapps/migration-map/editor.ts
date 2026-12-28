@@ -6,6 +6,11 @@ import {
   evidenceTemplate,
   assessEvidence,
   bulk,
+  staticRules,
+  staticVersion,
+  staticExample,
+  sourceOffExample,
+  tutorialReceipt,
   checkPlan,
   columns,
   example,
@@ -73,6 +78,19 @@ function edit() {
 }
 function draw() {
   const { rows, counts, blocked, ready, destinations } = analyse(plan);
+  const assets = plan.version === staticVersion;
+  field("execution").value = assets ? "static" : "bulk";
+  for (const id of [
+    "seeOther",
+    "staticHelp",
+    "staticDownload",
+    "staticExplanation",
+  ])
+    get(id).hidden = !assets;
+  for (const id of ["bulk", "bulkExplanation"]) get(id).hidden = assets;
+  get("tutorialReceipt").hidden =
+    !assets || JSON.stringify(plan) !== JSON.stringify(staticExample());
+  button("staticDownload").disabled = !assets || !ready;
   const prior = previous ? comparePlans(plan, previous) : undefined;
   const diff = prior?.rows[active];
   get("summary").hidden = !destinations && !prior;
@@ -156,7 +174,7 @@ function draw() {
     " blocked · " +
     counts.move +
     " to move";
-  button("bulk").disabled = !ready;
+  button("bulk").disabled = assets || !ready;
   button("add").disabled = rows.length >= maxRows;
   button("up").disabled = active === 0;
   button("down").disabled = active + 1 === rows.length;
@@ -172,10 +190,12 @@ function draw() {
     counts.review +
     " undecided. " +
     (blocked
-      ? "Resolve each blocked row before downloading the CSV."
+      ? "Resolve each blocked row before downloading the redirect file."
       : !ready
         ? "No moves to export."
-        : "The CSV will contain " +
+        : (assets
+            ? "The _redirects file will contain "
+            : "The CSV will contain ") +
           counts.move +
           (counts.move === 1 ? " move." : " moves."));
   get("rowTitle").textContent = "Entry " + result.id;
@@ -340,6 +360,38 @@ function replace(candidate: Plan, name: string, ask = true) {
   notice();
   get<HTMLDetailsElement>("import").open = false;
 }
+button("sourceOff").onclick = () =>
+  replace(
+    sourceOffExample(),
+    "Weekender · seven public paths from the source-off exercise",
+  );
+button("staticExample").onclick = () =>
+  replace(staticExample(), "Weekender · two static moves");
+field("execution").onchange = () => {
+  const assets = field("execution").value === "static";
+  if (
+    !assets &&
+    plan.rows.some(
+      (r) => r.current.status === "303" || r.original.status === "303",
+    )
+  ) {
+    notice(
+      "Bulk cannot use 303. Change that status or import a compatible plan.",
+      true,
+    );
+    draw();
+    return;
+  }
+  edit();
+  if (assets) {
+    plan.version = staticVersion;
+    plan.mode = "workers-static";
+  } else {
+    delete plan.mode;
+    plan.version = plan.destinations ? inventoryVersion : version;
+  }
+  draw();
+};
 button("sample").onclick = () =>
   replace(example(), "Fictional sample · Macedon Weekender");
 button("cancel").onclick = () => {
@@ -495,7 +547,11 @@ async function compare(input: string | File, earlier = false) {
       feedback("Earlier plan loaded. Your entries are unchanged.");
     } else {
       const destinations = parseInventory(text);
-      const candidate = { ...plan, version: inventoryVersion, destinations };
+      const candidate = {
+        ...plan,
+        version: plan.mode ? staticVersion : inventoryVersion,
+        destinations,
+      };
       checkPlan(candidate);
       if (new TextEncoder().encode(JSON.stringify(candidate)).length > maxBytes)
         throw Error("The combined plan exceeds 2 MiB. Split the inventory.");
@@ -559,7 +615,7 @@ button("removeInventory").onclick = () => {
     return;
   edit();
   delete plan.destinations;
-  plan.version = version;
+  if (!plan.mode) plan.version = version;
   filter.value = "all";
   feedback("Destination checks removed.");
   draw();
@@ -588,6 +644,10 @@ button("adopt").onclick = () => {
     from: item.current.from,
     evidence: item.current.evidence,
   };
+  if (current.status === "303" && !plan.mode) {
+    feedback("Choose Workers static assets to use 303.", true);
+    return;
+  }
   if (current.to.length > 2048) {
     feedback(
       "Enter this destination manually. Its full address is too long.",
@@ -624,6 +684,8 @@ button("plan").onclick = () => {
   checkPlan(plan);
   download("migration-plan.json", JSON.stringify(plan), "application/json");
 };
+button("staticDownload").onclick = () =>
+  download("_redirects", staticRules(plan), "text/plain;charset=utf-8");
 button("bulk").onclick = () =>
   download("bulk-redirects.csv", bulk(plan), "text/csv;charset=utf-8");
 async function digest(text: string) {
@@ -679,48 +741,68 @@ receiptInput.onchange = async () => {
       message = (error as Error).message;
       throw error;
     }
-    get("receiptWarning").textContent = "";
-    const failures = proof.results.filter((r) => r.errors.length);
-    get("findings").replaceChildren(
-      element(
-        "p",
-        [proof.environment, proof.release, proof.checkedAt].join(" · "),
-      ),
-      element(
-        "strong",
-        proof.results.length -
-          failures.length +
-          " consistent · " +
-          failures.length +
-          " failed · " +
-          proof.missing.length +
-          " untested",
-      ),
-      ...proof.results.map((r) =>
-        element(
-          "p",
-          "Entry " +
-            r.id +
-            " · " +
-            r.statuses.join(" → ") +
-            " · " +
-            (r.errors.join(" ") || "Consistent with plan"),
-          r.errors.length ? "blocked" : "",
-        ),
-      ),
-      ...(proof.missing.length
-        ? [element("p", "Missing entries · " + proof.missing.join(", "))]
-        : []),
-      element(
-        "p",
-        "The private report includes these findings. Editing the plan clears them.",
-      ),
-    );
+    showEvidence();
   } catch {
     if (ticket === generation) {
       get("receiptWarning").textContent =
         message + (proof ? " The previous receipt stays attached." : "");
     }
+  }
+};
+function showEvidence() {
+  if (!proof) return;
+  get("receiptWarning").textContent = "";
+  const failures = proof.results.filter((r) => r.errors.length);
+  get("findings").replaceChildren(
+    element(
+      "p",
+      [proof.environment, proof.release, proof.checkedAt].join(" · "),
+    ),
+    element(
+      "strong",
+      proof.results.length -
+        failures.length +
+        " consistent · " +
+        failures.length +
+        " failed · " +
+        proof.missing.length +
+        " untested",
+    ),
+    ...proof.results.map((r) =>
+      element(
+        "p",
+        "Entry " +
+          r.id +
+          " · " +
+          r.statuses.join(" → ") +
+          " · " +
+          (r.errors.join(" ") || "Consistent with plan"),
+        r.errors.length ? "blocked" : "",
+      ),
+    ),
+    ...(proof.missing.length
+      ? [element("p", "Missing entries · " + proof.missing.join(", "))]
+      : []),
+    element(
+      "p",
+      "The private report includes these findings. Editing the plan clears them.",
+    ),
+  );
+}
+button("tutorialReceipt").onclick = async () => {
+  const ticket = generation;
+  try {
+    const hash = await digest(JSON.stringify(plan));
+    if (ticket !== generation) return;
+    proof = assessEvidence(plan, hash, tutorialReceipt);
+    showEvidence();
+    get<HTMLDetailsElement>("proof").open = true;
+    get("findings").scrollIntoView({ block: "nearest" });
+  } catch {
+    notice(
+      "This receipt needs the exact two-move exercise, HTTPS or localhost, and a current device clock.",
+      true,
+    );
   }
 };
 button("report").onclick = async () => {
@@ -735,21 +817,24 @@ button("report").onclick = async () => {
   }
   const sha256 = await digest(JSON.stringify(snapshot));
   const review = analyse(snapshot);
-  const csvSHA256 = review.ready ? await digest(bulk(snapshot)) : null;
+  const assets = snapshot.version === staticVersion;
+  const fileHash = review.ready
+    ? await digest(assets ? staticRules(snapshot) : bulk(snapshot))
+    : null;
   if (ticket !== generation) return;
   download(
     "migration-review.json",
     JSON.stringify(
       {
-        format: "maestro.bulk-review/1",
+        format: assets ? "maestro.static-review/1" : "maestro.bulk-review/1",
         planSHA256: sha256,
         plan: snapshot,
         review,
-        csvSHA256,
+        ...(assets ? { rulesSHA256: fileHash } : { csvSHA256: fileHash }),
         previous: previous ? comparePlans(snapshot, previous) : null,
         suppliedChecks: proof ?? null,
         execution: {
-          format: "cloudflare-bulk-exact/1",
+          format: assets ? "workers-static-exact/1" : "cloudflare-bulk-exact/1",
           activated: "unknown",
           precedence: "unknown",
           quota: "unknown",
@@ -761,8 +846,9 @@ button("report").onclick = async () => {
                 .map((r) => r.id)
             : [],
         },
-        scope:
-          "Only the supplied entries. Exact Bulk Redirects, incoming queries dropped. No subdomains, subpaths or suffix matching.",
+        scope: assets
+          ? "Exact static paths only. Incoming queries replaced with fixed public labels. Worker handling, file order and zone precedence need independent checks."
+          : "Only the supplied entries. Exact Bulk Redirects, incoming queries dropped. No subdomains, subpaths or suffix matching.",
         state: "Offline review only. No activation or live verification.",
         handoff: [
           "Verify old domain ownership, TLS retention, proxying, quota and earlier rules.",

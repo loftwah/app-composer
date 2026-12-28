@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import { pathToFileURL } from "node:url";
 import {
   analyse,
+  staticVersion,
   assessEvidence,
   maxBytes,
 } from "../public/migration-map/plan.js";
@@ -13,8 +14,10 @@ export function verifyExport(planText, reportText, csv) {
   const plan = JSON.parse(planText);
   const report = JSON.parse(reportText);
   const review = analyse(plan);
+  const assets = plan.version === staticVersion;
   if (
-    report.format !== "maestro.bulk-review/1" ||
+    report.format !==
+      (assets ? "maestro.static-review/1" : "maestro.bulk-review/1") ||
     report.planSHA256 !== hash(planText) ||
     !isDeepStrictEqual(plan, report.plan) ||
     !isDeepStrictEqual(review, report.review) ||
@@ -29,12 +32,42 @@ export function verifyExport(planText, reportText, csv) {
       report.execution?.onlyMoveIds,
       expected.map((r) => r.id),
     ) ||
-    report.execution?.format !== "cloudflare-bulk-exact/1"
+    report.execution?.format !==
+      (assets ? "workers-static-exact/1" : "cloudflare-bulk-exact/1")
   )
     throw Error("The export scope differs from the planned moves.");
   // Independent reader for the narrow seven-column profile. The writer quotes both
   // URLs and emits CRLF. Valid addresses cannot contain a literal double quote.
-  if (expected.length) {
+  if (assets) {
+    if (!expected.length) {
+      if (csv !== undefined || report.rulesSHA256 !== null)
+        throw Error("There are no moves in this plan.");
+    } else {
+      if (!csv || hash(csv) !== report.rulesSHA256)
+        throw Error("Check the static file digest.");
+      const lines = csv.split("\n");
+      if (lines.pop() !== "" || lines.length !== expected.length)
+        throw Error("Check the static file row count.");
+      lines.forEach((line, i) => {
+        const row = expected[i],
+          source = new URL(row.source),
+          target = new URL(row.target);
+        const match =
+          /^(\/[a-zA-Z0-9_./~-]*) (\/[a-zA-Z0-9_./~-]*\?via=[a-z0-9-]{1,32}) (301|302|303|307|308)$/.exec(
+            line,
+          );
+        if (
+          !match ||
+          line.length > 1000 ||
+          match[1] !== source.pathname ||
+          match[2] !== target.pathname + target.search ||
+          match[3] !== row.response ||
+          target.origin !== source.origin
+        )
+          throw Error("Static paths, status or order do not match.");
+      });
+    }
+  } else if (expected.length) {
     if (!csv || hash(csv) !== report.csvSHA256)
       throw Error("Check that the Bulk CSV came from the same plan.");
     const lines = csv.split("\r\n");
@@ -74,6 +107,7 @@ export function verifyExport(planText, reportText, csv) {
     );
     const checks = assessEvidence(plan, report.planSHA256, {
       format: "maestro.route-observations/1",
+      planSHA256: report.planSHA256,
       account,
       environment,
       release,
@@ -117,7 +151,7 @@ if (
     console.log(JSON.stringify(verifyExport(...files), null, 2));
   } catch {
     console.error(
-      "Check the saved plan, matching private report and Bulk CSV. Omit the CSV only if the plan contains no moves.",
+      "Check the saved plan, matching private report and redirect file. Omit the redirect file only if the plan contains no moves.",
     );
     process.exitCode = 1;
   }

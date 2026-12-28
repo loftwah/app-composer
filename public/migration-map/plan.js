@@ -1,5 +1,6 @@
 // No DOM, storage, provider or network access. All input remains untrusted.
 export const version = "maestro.migration-map/1";
+export const staticVersion = "maestro.migration-map/3";
 export const inventoryVersion = "maestro.migration-map/2";
 export const actions = [
     "review",
@@ -60,7 +61,7 @@ export function example() {
         ],
     };
 }
-function checkRoute(route) {
+function checkRoute(route, assets = false) {
     if (!record(route, columns) ||
         columns.some((k) => typeof route[k] !== "string" ||
             route[k].length > (k === "from" || k === "to" ? 2048 : 400)))
@@ -69,7 +70,7 @@ function checkRoute(route) {
     if (/[\r\n]/.test(r.from + r.to + r.locale))
         fail("Keep addresses and language labels on one line.");
     if (!validChoice(actions, r.action) ||
-        !validChoice(statuses, r.status) ||
+        !(validChoice(statuses, r.status) || (assets && r.status === "303")) ||
         !validChoice(["drop", "preserve"], r.query))
         fail("Check the decision, status and query columns. Unknown values were not imported.");
 }
@@ -83,13 +84,24 @@ export function checkPlan(data) {
             "rows",
             "destinations",
         ]) &&
-            data.version === inventoryVersion)) ||
+            data.version === inventoryVersion) ||
+        ((record(data, ["version", "oldSite", "newSite", "rows", "mode"]) ||
+            record(data, [
+                "version",
+                "oldSite",
+                "newSite",
+                "rows",
+                "mode",
+                "destinations",
+            ])) &&
+            data.version === staticVersion &&
+            data.mode === "workers-static")) ||
         ![data.oldSite, data.newSite].every((x) => typeof x === "string" && x.length <= 512 && !/[\r\n]/.test(x)) ||
         !Array.isArray(data.rows) ||
         !data.rows.length ||
         data.rows.length > maxRows)
-        throw Error("Open a version 1 or 2 Migration Map plan with 1 to 200 rows.");
-    if (data.version === inventoryVersion)
+        throw Error("Open a version 1, 2 or 3 Migration Map plan with 1 to 200 rows.");
+    if ("destinations" in data)
         checkInventory(data.destinations);
     const ids = new Set();
     for (const item of data.rows) {
@@ -101,8 +113,8 @@ export function checkPlan(data) {
             ids.has(item.id))
             throw Error("Use a different positive number for every row.");
         ids.add(item.id);
-        checkRoute(item.original);
-        checkRoute(item.current);
+        checkRoute(item.original, data.version === staticVersion);
+        checkRoute(item.current, data.version === staticVersion);
     }
 }
 // Commas, CRLF, embedded newlines and doubled quotes. Reject stray quoting
@@ -323,6 +335,7 @@ export function comparePlans(current, previous) {
 }
 export function analyse(plan) {
     checkPlan(plan);
+    const assets = plan.version === staticVersion;
     const old = base(plan.oldSite), next = base(plan.newSite);
     const inventory = new Map((plan.destinations ?? []).map((item) => [key(new URL(item.url)), item]));
     const variantsByAddress = new Map();
@@ -344,7 +357,9 @@ export function analyse(plan) {
             inventory: plan.destinations ? "not applicable" : "not supplied",
             destination: null,
             mode: r.action === "move"
-                ? "bulk-exact"
+                ? assets
+                    ? "workers-static"
+                    : "bulk-exact"
                 : r.action === "404" || r.action === "410"
                     ? "origin-or-worker"
                     : null,
@@ -367,7 +382,8 @@ export function analyse(plan) {
             errors.push("Enter a source path or HTTP(S) address without a port, credentials, wildcard or ambiguous encoding.");
         else {
             if (/[?#]/.test(r.from))
-                errors.push("Bulk cannot match a source query or fragment. Assign query routes to a Worker or exclude with a reason.");
+                errors.push((assets ? "Static assets" : "Bulk") +
+                    " cannot match a source query or fragment. Assign query routes to a Worker or exclude with a reason.");
             if (!/[?#]/.test(r.from)) {
                 group(sources, key(from), i);
                 group(variants, variant(from), i);
@@ -440,8 +456,27 @@ export function analyse(plan) {
                     warnings.push("Check ownership, proxying and TLS for both hosts.");
             }
             if (r.query === "preserve")
-                errors.push("Bulk would forward every query, including preview tokens. Use a Worker to allow only necessary parameters or choose Drop.");
-            if (["302", "307"].includes(r.status))
+                errors.push((assets ? "Static assets" : "Bulk") +
+                    " would forward every query, including preview tokens. Use a Worker to allow only necessary parameters or choose Drop.");
+            if (assets && from && to) {
+                if (!old ||
+                    old !== next ||
+                    from.origin !== old ||
+                    to.origin !== old ||
+                    from.protocol !== "https:")
+                    errors.push("Static rules cannot match a source host. Use one HTTPS origin for both sites and all moves, or use a Worker.");
+                if (!staticPath(from.pathname) ||
+                    !staticPath(to.pathname) ||
+                    to.hash ||
+                    r.to.includes("#"))
+                    errors.push("Use literal ASCII paths. Resolve encoded paths, placeholders, fragments and wildcards with a Worker.");
+                if (!fixedQuery.test(to.search))
+                    errors.push("A bare static destination forwards incoming queries. Set a fixed public query such as ?via=archive or choose Bulk to drop queries.");
+                if (staticLine(from, to, r.status).length > 1000)
+                    errors.push("This rule exceeds the 1,000 character static limit.");
+                warnings.push("Check that static assets serve this path. Earlier zone rules and Worker code can answer first.");
+            }
+            if (["302", "303", "307"].includes(r.status))
                 warnings.push("Temporary redirect. Choose 301 or 308 for a permanent move.");
         }
         else if (r.action !== "review") {
@@ -452,7 +487,7 @@ export function analyse(plan) {
             if (r.action !== "keep")
                 warnings.push("Serve " +
                     r.action +
-                    " at the origin or Worker. Bulk cannot return it.");
+                    " at the origin or Worker. This redirect file cannot return it.");
         }
         return result;
     });
@@ -529,6 +564,8 @@ export function analyse(plan) {
 }
 const quote = (url) => '"' + url.replaceAll('"', '""') + '"';
 export function bulk(plan) {
+    if (plan.version === staticVersion)
+        throw Error("Choose Bulk before exporting a CSV.");
     const report = analyse(plan);
     if (!report.ready)
         throw Error("Resolve every blocked row and include at least one move.");
@@ -709,7 +746,12 @@ export function assessEvidence(plan, planSHA256, input) {
         if (item.canonical !== "" && !safeObservationURL(item.canonical))
             throw Error("Check the reported canonical URL.");
         if (!(destination?.kind === "asset" && !item.canonical) &&
-            item.canonical !== (retired ? "" : final))
+            item.canonical !==
+                (retired
+                    ? ""
+                    : moved && plan.version === staticVersion
+                        ? final.split("?")[0]
+                        : final))
             errors.push("Canonical differs.");
         if (expectedLocale &&
             expectedLocale.toLowerCase() !== item.locale.toLowerCase())
@@ -734,3 +776,135 @@ export function assessEvidence(plan, planSHA256, input) {
         missing: expected.routes.filter((r) => !seen.has(r.id)).map((r) => r.id),
     };
 }
+// Deliberately narrow Workers profile. A query-free target inherits the full
+// request query. This profile always replaces it with an explicit public label.
+const fixedQuery = /^\?via=[a-z0-9-]{1,32}$/;
+const staticPath = (path) => /^\/[a-zA-Z0-9._~/-]*$/.test(path) &&
+    !path.includes("//") &&
+    !/(?:^|\/)\.{1,2}(?:\/|$)/.test(path);
+const staticLine = (from, to, status) => from.pathname + " " + to.pathname + to.search + " " + status;
+export function parseStaticRules(text) {
+    if (bytes(text) > maxBytes)
+        throw Error("Use a static file up to 2 MiB.");
+    const raw = text.replace(/\r\n/g, "\n").split("\n");
+    if (raw.at(-1) === "")
+        raw.pop();
+    if (!raw.length || raw.length > 2000)
+        throw Error("Use 1 to 2,000 exact static rules.");
+    const seen = new Set();
+    return raw.map((line, i) => {
+        const [source, destination, status = "302", ...extra] = line.split(" ");
+        const [path, query, ...rest] = (destination ?? "").split("?");
+        if (line.length > 1000 ||
+            extra.length ||
+            rest.length ||
+            !staticPath(source) ||
+            !staticPath(path) ||
+            !fixedQuery.test("?" + query) ||
+            !["301", "302", "303", "307", "308"].includes(status) ||
+            seen.has(source) ||
+            source === path)
+            throw Error("Unsupported, duplicate or unsafe static rule on line " + (i + 1) + ".");
+        seen.add(source);
+        return { source, destination, status };
+    });
+}
+export function staticRules(plan) {
+    const result = analyse(plan);
+    if (plan.version !== staticVersion || !result.ready)
+        throw Error("Resolve all blocked static moves first.");
+    const text = result.rows
+        .filter((r) => r.disposition === "move")
+        .map((r) => staticLine(new URL(r.source), new URL(r.target), r.response))
+        .join("\n") + "\n";
+    parseStaticRules(text);
+    return text;
+}
+export function staticExample() {
+    const site = "https://app-composer-migration-map.loftwah.workers.dev";
+    const prefix = "/weekender-demo/";
+    return {
+        version: staticVersion,
+        mode: "workers-static",
+        oldSite: site,
+        newSite: site,
+        rows: [
+            row(1, prefix + "guide/", prefix + "weekend-guide/?via=archive", "move", "Readers saved the previous guide link.", "Weekender tutorial", "301", "drop", "en"),
+            row(2, prefix + "policy/", prefix + "about/editorial-policy/?via=archive", "move", "The editorial policy moved under About.", "Weekender tutorial", "308", "drop", "en"),
+        ],
+        destinations: ["weekend-guide/", "about/editorial-policy/"].map((path) => ({
+            url: site + prefix + path,
+            locale: "en",
+            kind: "page",
+        })),
+    };
+}
+// Public paths only, derived from the fictional source fixture. The origin is
+// illustrative. The four unpublished record identifiers never enter this plan.
+export function sourceOffExample() {
+    const site = "https://weekender.example";
+    const paths = [
+        "leave-room-for-a-slow-morning",
+        "a-table-beside-the-garden",
+        "field-notes-for-the-walk-home",
+        "pack-an-unhurried-weekend",
+    ]
+        .map((slug) => "/2026/09/" + slug + "/")
+        .concat("/about/", "/weekend-guide/", "/about/editorial-policy/");
+    return {
+        version: inventoryVersion,
+        oldSite: site,
+        newSite: site,
+        rows: paths.map((path, i) => row(i + 1, path, "", "keep", "Keep the original reader address.", "Macedon Weekender · fictional WordPress fixture", "301", "drop", "en")),
+        destinations: paths.map((path) => ({
+            url: site + path,
+            locale: "en",
+            kind: "page",
+        })),
+    };
+}
+// Independent public observations. Never infer a receipt from edited inputs.
+export const tutorialReceipt = {
+    format: "maestro.route-observations/1",
+    planSHA256: "9588413cf6a702b746b356694f41e1a067d3779cca3ec3f54a4753964fe644b2",
+    account: "loftwah",
+    environment: "workers.dev",
+    release: "093226cd85a2fcc62326b1e13789f69bcf38305c",
+    checkedAt: "2026-12-28T05:06:13.963Z",
+    routes: [
+        {
+            id: 1,
+            source: "https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/guide/",
+            hops: [
+                {
+                    url: "https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/guide/",
+                    status: 301,
+                },
+                {
+                    url: "https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/weekend-guide/?via=archive",
+                    status: 200,
+                },
+            ],
+            content: "equivalent",
+            canonical: "https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/weekend-guide/",
+            locale: "en",
+        },
+        {
+            id: 2,
+            source: "https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/policy/",
+            hops: [
+                {
+                    url: "https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/policy/",
+                    status: 308,
+                },
+                {
+                    url: "https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/about/editorial-policy/?via=archive",
+                    status: 200,
+                },
+            ],
+            content: "equivalent",
+            canonical: "https://app-composer-migration-map.loftwah.workers.dev/weekender-demo/about/editorial-policy/",
+            locale: "en",
+        },
+    ],
+};
