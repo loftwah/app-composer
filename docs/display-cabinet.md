@@ -2,6 +2,10 @@
 
 [Pool Room](/pool-room) is Maestro’s installation. Open a print, film or project from the gallery. The detail address includes a stable exhibit ID. A title search stays in the URL through Previous and Next. Browse all clears the filter. Back to Composer returns to the front door.
 
+Select a frame or use its numbered link below the room. Back returns focus to the frame’s link or to the gallery card you used. Choose [Gallery view](/pool-room?view=gallery) to skip the 3D download. You can still follow the same links if JavaScript or WebGL is unavailable.
+
+The room loads Three.js when it enters the viewport. It displays up to three thumbnails at a time. On a phone, the two side frames sit below the centre frame to give the first exhibit more space. Reduced motion skips the short camera move. Rendering stops when the camera settles, when you scroll past it or when you switch tabs. No film plays in the room.
+
 ## Curate the room
 
 In EmDash, choose **Publishing → Pool Room** or follow **Manage exhibits** in the room. The collection serves the whole installation. Like Share artwork, it requires an active installation administrator with `plugins:manage`. Workspace editors and Studio grants alone give no right to change it. They can still visit the public collection.
@@ -25,4 +29,4 @@ Start from [the installation file](../config/display-cabinet.json). Set a distin
 
 Start with `initial: []` or reviewed placements whose version matches the source digest or media and poster validators. The installation defaults apply until the first edit. Apply [migration 0071](../migrations/0071_display_cabinet.sql) and release with the installation. Retain its key through later releases to keep curation. Setting `enabled` to false removes the public route and navigation and disables the handlers without deleting curation. Linkarooie remains at its existing route and stores its own work independently.
 
-Run `node --experimental-strip-types --test tests/display-cabinet.test.mjs` for the role, revision, visibility and source checks. Run `node tests/display-cabinet.browser.mjs http://localhost:4321` with installed Playwright engines for the gallery journey. Use an isolated signed-in fixture for changes. The public checks need no authorisation.
+Run `node --experimental-strip-types --test tests/display-cabinet.test.mjs` for the role, revision, visibility and source checks. Run `node tests/display-cabinet.browser.mjs http://localhost:4321` with installed Playwright engines for the gallery journey. Run `node tests/display-cabinet-scene.browser.mjs http://localhost:4321` against the default installation to check frame selection, keyboard navigation, Back, WebGL context loss and the gallery without JavaScript. Use an isolated signed-in fixture for changes. The public checks need no authorisation.
