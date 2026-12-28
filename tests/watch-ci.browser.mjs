@@ -58,7 +58,7 @@ for (const engine of [chromium, webkit]) {
       }
       await page.locator("[data-reset]").click();
       assert.equal(await page.locator("[data-steps] li").count(), 0);
-      const branch = page.getByLabel("Branch", { exact: true });
+      const branch = page.getByLabel("Branch or PR (#42)", { exact: true });
       await branch.fill("main'; echo bad");
       assert.equal(await page.locator("[data-copy]").isDisabled(), true);
       await branch.fill("lab/tenant-check");

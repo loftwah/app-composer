@@ -1,7 +1,7 @@
 // Disposable local EmDash only. The public Rustlings check uses anonymous reads.
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-const [root, engine = "chromium", width = "390", output,workspace] =
+const [root, engine = "chromium", width = "390", output, workspace] =
   process.argv.slice(2);
 if (
   !root?.includes("/opencode/") ||
@@ -30,7 +30,7 @@ try {
   await p.goto(
     origin +
       "/_emdash/admin/plugins/composer-stacks/workflows" +
-      (workspace ? "?workspace="+encodeURIComponent(workspace) : "") +
+      (workspace ? "?workspace=" + encodeURIComponent(workspace) : "") +
       "#watch-ci",
   );
   const panel = p.locator("#watch-ci");
@@ -71,7 +71,10 @@ try {
     await panel.getByLabel("Public GitHub repository").inputValue(),
     "rust-lang/rustlings",
   );
-  assert.match(await p.locator("body").innerText(), /Workspace Fictional .* · owner/);
+  assert.match(
+    await p.locator("body").innerText(),
+    /Workspace Fictional .* · owner/,
+  );
   await shot("form");
   await save.press("Enter");
   await button("Check once now").click();
