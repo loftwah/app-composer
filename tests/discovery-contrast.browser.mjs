@@ -46,6 +46,7 @@ async function check(browser, width, [path, selectors]) {
   try {
     page.setDefaultTimeout(12000);
     const response = await page.goto(process.argv[2] + path, { waitUntil: "domcontentloaded" });
+    if (path === "/share") await page.click(".gallery-more > summary");
     assert.equal(response.status(), 200, path);
     if (path === "/get-ready") assert.equal(new URL(page.url()).pathname, "/ready");
     await page.evaluate(() => document.fonts.ready);

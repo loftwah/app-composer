@@ -44,7 +44,7 @@ const facets = [
 ].filter(facet => facet.label);
 const noSubjectMatches = Boolean(related && catalogue?.relatedTitle && facets.length === 1 && !liked);
 const ranked = sort === 'clef' || sort === 'clef-variety';
-const facetCount = [category, orientation !== 'any', tag].filter(Boolean).length;
+const facetCount = [project, category, orientation !== 'any', tag].filter(Boolean).length;
 const artworkFirst = !liked && !legacy && !facets.length && (sort === defaultArtworkSort || sort === 'newest' || sort === 'random');
 const starts = [
   { title: 'Make a poster', href: '/prints-desktop/make#brief' },
@@ -60,52 +60,25 @@ const options = {
 <section class:list={["share-gallery", { "gallery-artwork-first": artworkFirst }]} aria-labelledby="artwork-heading" data-share-artwork data-share-drafts={showDrafts || undefined}>
   <header class="gallery-heading">
     <h1 id="artwork-heading">{liked ? 'Liked artwork' : <>Share<span>.</span></>}</h1>
-    <div class="gallery-intro">
-      {filters.fromDiscovery && <a href="/discover#from-share"><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>}
-      <slot name="intro" />
-      {liked && <p>Artwork you’ve given a thumbs-up in private feedback.</p>}
-      {signedIn ? <p class="gallery-account-state">Signed in as {accountLabel}. Reactions save privately.</p> :
-        !liked && <p class="gallery-account-state">Signed out. <a href={signIn}>Sign in to save your reactions</a></p>}
-      <ShareSections current={liked ? 'liked' : 'artwork'} showLiked={signedIn || liked} showCollections={false} />
-    </div>
     {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle</a> : null}
   </header>
 
-  <details class="saved-boards" data-material="solid">
-    <summary>Saved shortlists</summary>
-    <p data-shelf-help>Saved lists need JavaScript. You can still browse and open artwork below.</p>
-    <div data-shelf-tools hidden>
-    <p>Saved in this browser. Anyone using this profile can read the notes. Open a list to check the current artwork.</p>
-    <div class="review-list"></div>
-    <button type="button" data-save-file>Download lists and notes</button>
-    <label>Import shortlists <input type="file" accept=".json,application/json" data-read-file /></label>
-    <p role="status"></p>
-    </div>
-  </details>
-  {catalogue && !related && !liked && !facets.length && <nav class="gallery-picks" aria-label="Artwork collections">
-    <a href="/share" aria-current={sort === 'featured' ? 'page' : undefined}>Project mix</a>
-    <a href="/share?sort=newest" aria-current={sort === 'newest' ? 'page' : undefined}>Latest</a>
-    <a href="/share?category=posters">Posters</a>
-    <a href="/share?category=illustration">Illustrations</a>
-    <a href="/share?category=icons">Icons</a>
-    <a href="/share?tag=maestro-brand">Maestro kit</a>
-    <a href="/share?sort=clef-variety">Clef’s picks</a>
-  </nav>}
   {catalogue && <form class="gallery-controls" method="get" action="/share" role="search" aria-label="Browse artwork">
     <label class="gallery-search">
       <Search size={18} aria-hidden="true" />
       <input type="search" aria-label="Search artwork" name="art" placeholder="Find artwork" value={query} maxlength={SHARE_CATALOGUE_QUERY_MAX} />
     </label>
-    <div class="gallery-sort gallery-project">
+    <details class="gallery-filter-menu">
+      <summary>Filters{facetCount > 0 && ` (${facetCount})`} <ChevronDown size={14} aria-hidden="true" /></summary>
+      <div class="gallery-filters">
+    <div class="project-choice">
       <label for="gallery-project">Project</label>
       <select id="gallery-project" name="project">
         <option value="">All projects</option>
         {options.projects.map(value => <option value={value} selected={value === project}>{artworkLabel(value)}</option>)}
       </select>
     </div>
-    <details class="gallery-filter-menu">
-      <summary>Filters{facetCount > 0 && ` (${facetCount})`} <ChevronDown size={14} aria-hidden="true" /></summary>
-      <div class="gallery-filters">
+
         <div>
           <label for="gallery-sort">Sort</label>
           <select id="gallery-sort" name="sort">
@@ -164,8 +137,38 @@ const options = {
       {subjectHref && <a href={subjectHref}><ArrowLeft size={14} aria-hidden="true" /> Back to original artwork</a>}
     </div>
     {catalogue && catalogue.items.length > 1 && <button type="button" class="secondary" data-density hidden aria-pressed="false">Compact view</button>}
-    <details class="gallery-more">
-      <summary>More from Share</summary>
+    <details class="gallery-more" open={Boolean(Astro.url.searchParams.has("board") || filters.fromDiscovery || liked)}>
+      <summary>Collections &amp; more</summary>
+    <div class="gallery-intro">
+      {filters.fromDiscovery && <a href="/discover#from-share"><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>}
+      <slot name="intro" />
+      {liked && <p>Artwork you’ve given a thumbs-up in private feedback.</p>}
+      {signedIn ? <p class="gallery-account-state">Signed in as {accountLabel}. Reactions save privately.</p> :
+        !liked && <p class="gallery-account-state">Signed out. <a href={signIn}>Sign in to save your reactions</a></p>}
+      <ShareSections current={liked ? 'liked' : 'artwork'} showLiked={signedIn || liked} showCollections={false} />
+    </div>
+  <details class="saved-boards" data-material="solid">
+    <summary>Saved shortlists</summary>
+    <p data-shelf-help>Saved lists need JavaScript. You can still browse and open artwork below.</p>
+    <div data-shelf-tools hidden>
+    <p>Saved in this browser. Anyone using this profile can read the notes. Open a list to check the current artwork.</p>
+    <div class="review-list"></div>
+    <button type="button" data-save-file>Download lists and notes</button>
+    <label>Import shortlists <input type="file" accept=".json,application/json" data-read-file /></label>
+    <p role="status"></p>
+    </div>
+  </details>
+  {catalogue && !related && !liked && !facets.length && <nav class="gallery-picks" aria-label="Artwork collections">
+    <a href="/share" aria-current={sort === 'featured' ? 'page' : undefined}>Project mix</a>
+    <a href="/share?sort=newest" aria-current={sort === 'newest' ? 'page' : undefined}>Latest</a>
+    <a href="/share?category=posters">Posters</a>
+    <a href="/share?category=illustration">Illustrations</a>
+    <a href="/share?category=icons">Icons</a>
+    <a href="/share?tag=maestro-brand">Maestro kit</a>
+    <a href="/share?sort=clef-variety">Clef’s picks</a>
+  </nav>}
+
+
       <nav class="gallery-related" aria-label="More to explore">
         <ShareCollectionLinks />
         {starts.map(({ title, href: toolHref }) => <a href={toolHref}>{title} <ArrowUpRight size={13} aria-hidden="true" /></a>)}

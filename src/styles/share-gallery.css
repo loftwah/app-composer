@@ -1374,3 +1374,26 @@ html:has(.art-board[open]) {overflow:hidden}
   html[data-composer-public] #main .gallery-artwork-first .gallery-controls > * {grid-area:auto;}
   .gallery-controls .gallery-filters {padding:.5rem;grid-template-columns:minmax(0,1fr);}
 }
+
+/* Keep the print in reach while the collection drawer is closed. */
+html[data-composer-public] #main .share-gallery {
+  & .gallery-heading {grid-template-areas:"title shuffle";margin-bottom:.6rem}
+  & .gallery-controls {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.4rem;margin:0}
+  & .gallery-controls .gallery-search {grid-area:1/1}
+  & .gallery-controls .gallery-filter-menu {grid-area:1/2}
+  & .gallery-controls .gallery-apply {grid-area:1/3}
+  & .gallery-readout {gap:.5rem;margin:.4rem 0 .75rem;align-items:center}
+  & .gallery-more[open] {flex:1 0 100%;width:100%;min-width:0}
+  & .gallery-more[open] .gallery-related {position:static;width:100%;max-height:none}
+  & .gallery-more .gallery-intro {margin-block:1rem}
+  & .gallery-more summary {min-height:44px;align-content:center}
+  @media(max-width:36rem) {
+    & .gallery-controls {grid-template-columns:minmax(0,1fr) auto}
+    & .gallery-controls .gallery-search {grid-area:1/1/2/-1}
+    & .gallery-controls .gallery-filter-menu {grid-area:2/1}
+    & .gallery-controls .gallery-apply {grid-area:2/2}
+    & .gallery-controls .gallery-filter-menu[open] {grid-area:3/1/4/-1}
+    & .gallery-readout {justify-content:space-between;font-size:.87rem}
+    & .gallery-results {flex:1 0 100%}
+  }
+}

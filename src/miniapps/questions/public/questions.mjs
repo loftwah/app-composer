@@ -617,18 +617,27 @@ export async function mountQuestions(root) {
       root.className =
         "questions q-" + room.config.theme + " q-" + room.config.layout;
       root.append(hero(room.config));
-      if (room.accepting) root.append(ask(room));
-      else root.append(text("Submissions are closed."));
       const selected = params.has("item") || params.has("revision");
+      const compose = room.accepting ? ask(room) : text("Submissions are closed.");
+      const answers = el("h2", { tabindex: -1 });
+      if (!selected) {
+        if (room.accepting && room.items.length)
+          root.append(btn("Read answers · " + room.items.length, () => {
+            answers.focus({ preventScroll: true });
+            answers.scrollIntoView({ block: "start" });
+          }));
+        root.append(compose);
+      }
       const rows = room.items.filter(
         (i) =>
           !selected ||
           (params.get("item") === i.id &&
             params.get("revision") === String(i.revision)),
       );
+      answers.textContent = selected ? "Shared answer" : "Answers · " + rows.length;
       root.append(
         actions(
-          el("h2", {}, selected ? "Shared answer" : "Answers · " + rows.length),
+          answers,
           btn("Refresh", () => load()),
         ),
       );
@@ -692,6 +701,7 @@ export async function mountQuestions(root) {
         }
         root.append(card);
       }
+      if (selected) root.append(compose);
     } catch {
       if (serial !== generation) return;
       root.append(

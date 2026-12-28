@@ -81,7 +81,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
 
   <div class="directory-tools" data-library-controls hidden>
     <label class="directory-search"><Search size={19} aria-hidden="true" />
-      <input type="search" id="app-search" aria-label="Find an app" placeholder="Find an app by name or purpose" />
+      <input type="search" id="app-search" aria-label="Find an app" placeholder="Name or task" />
     </label>
     <div class="device-keys" role="group" aria-label="Show apps supported on a device">
       <small>Confirmed support</small>
@@ -296,13 +296,14 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
       const id = key.dataset.support!;
       const count = totals.get(id) ?? 0;
       key.setAttribute('aria-pressed', String(device.value === id));
-      key.setAttribute('aria-label', key.firstElementChild!.textContent + ' supported, ' + count);
-      key.lastElementChild!.textContent = String(count).padStart(2, '0');
+      key.disabled = !count && device.value !== id;
+      key.setAttribute('aria-label', key.firstElementChild!.textContent + (count ? ' supported, ' + count : ', no confirmed matches'));
+      key.lastElementChild!.textContent = count ? String(count).padStart(2, '0') : 'None';
     }
     const filters = [category.value, device.value].filter(Boolean).length;
-    reset.hidden = !filters && !search.value;
-    examples.hidden = !reset.hidden;
-    favourites.hidden = !reset.hidden || !starred.size;
+    reset.hidden = !count || (!filters && !search.value);
+    examples.hidden = !count || !reset.hidden;
+    favourites.hidden = !count || !reset.hidden || !starred.size;
     controls.querySelector('#filter-count')!.textContent = device.value
       ? ' · ' + device.selectedOptions[0].textContent + (category.value ? ' + 1' : '')
       : filters ? ' (' + filters + ')' : '';

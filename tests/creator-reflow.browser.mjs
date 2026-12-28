@@ -32,6 +32,8 @@ for (const engine of [chromium, webkit]) {
         await page.waitForFunction(
           () => document.querySelector(".gallery-tile").offsetWidth > 180,
         );
+        assert((await page.locator(".gallery-thumbnail").first().boundingBox()).y < 490);
+        await page.click(".gallery-filter-menu summary");
         for (const width of [320, 390, 881, 900, 1024]) {
           await page.setViewportSize({ width, height: 720 });
           for (const control of [".gallery-search input", "#gallery-project"]) {
@@ -43,6 +45,7 @@ for (const engine of [chromium, webkit]) {
           }
         }
         await page.setViewportSize({ width: 320, height: 720 });
+        await page.click(".gallery-filter-menu summary");
         const filters = page.locator(".gallery-filter-menu summary");
         await filters.press("Enter");
         await page.locator("#gallery-sort").waitFor();

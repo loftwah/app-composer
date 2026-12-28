@@ -97,7 +97,7 @@ test("Questions standalone pin covers every served file, manifest and licence", 
   const { source, sha256 } = JSON.parse(
     readFileSync(new URL("source.json", dir)),
   );
-  assert.equal(source, "d8bbaf33c7c976ea962315e646397c5bb32a8735");
+  assert.equal(source, "5dc810e1ac34bbd9571c3ccc4f03e01a9a6fd7a0");
   for (const target of [
     "app.manifest.json",
     "LICENSE",
