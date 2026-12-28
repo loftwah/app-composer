@@ -1,0 +1,59 @@
+{
+  "source": "ab891d38c19ed4a855958670604c8c365f2f36c3",
+  "generatedAt": "2026-12-28T02:55:20.281Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 4,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 4
+  },
+  "suites": [
+    {
+      "id": "SSR-01",
+      "name": "Would you make friends sign up to see a quiz result?",
+      "status": "pass",
+      "durationMs": 6,
+      "checks": [
+        {
+          "id": "coverage",
+          "name": "Separate complete replies from replies cut short",
+          "status": "pass",
+          "detail": "99 of 120 main replies finished within 36 tokens. Another 40 trials tested changes in wording and context.",
+          "module": "ssr-01"
+        },
+        {
+          "id": "control",
+          "name": "Check whether the deliberately awkward quiz came first",
+          "status": "pass",
+          "detail": "Direct ratings and both sets of reference sentences put A first twice. The second model switched from B to D.",
+          "module": "ssr-01"
+        },
+        {
+          "id": "order",
+          "name": "Reverse the options and compare the same four quizzes",
+          "status": "pass",
+          "detail": "Clef-flash switched from B to C on the cards. Both models chose C when given just the reactions.",
+          "module": "ssr-01"
+        },
+        {
+          "id": "decision",
+          "name": "Keep the failed controls separate from customer evidence",
+          "status": "pass",
+          "detail": "Reject automatic ranking. No human comparison. A passing replay confirms the failure was reproduced.",
+          "module": "ssr-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "SSR-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "Awaiting the first committed replay of the frozen comparison."
+    }
+  }
+}
