@@ -5,6 +5,22 @@ import { unzip } from "../lib/launch-kit/archive.mjs";
 import { loadPlaywright } from "../scripts/lib/playwright.mjs";
 const { chromium, webkit } = await loadPlaywright();
 const origin = new URL(process.argv[2] ?? "http://localhost:4321").origin;
+const bioText = "A fictional guide to footpaths.";
+const draftText = "Unsaved edit";
+const invalidText = "not a file";
+const identityName = "identity.json";
+const uploadName = "stripes.png";
+const altText = "Blue and green stripes";
+const permissionText = "Fictional test";
+const privateFields = [
+  bioText,
+  draftText,
+  invalidText,
+  identityName,
+  uploadName,
+  altText,
+  permissionText,
+];
 for (const [engine, width] of [
   [webkit, 390],
   [chromium, 1440],
@@ -19,13 +35,38 @@ for (const [engine, width] of [
     });
     p.setDefaultTimeout(10000);
     const sent = [];
+    let blockedCdn = 0;
+    const exposed = new Set();
     await p.route("**/*", (r) => {
       const req = r.request();
+      const url = new URL(req.url());
+      const content = [
+        req.url(),
+        JSON.stringify(req.headers()),
+        req.postDataBuffer()?.toString("utf8") ?? "",
+      ].join("\n");
+      for (const field of privateFields) {
+        const encoded = encodeURIComponent(field);
+        if (
+          [field, encoded, encoded.replaceAll("%20", "+")].some((value) =>
+            content.includes(value),
+          )
+        )
+          exposed.add(field);
+      }
       if (req.method() !== "GET") {
-        sent.push(req.method());
+        if (
+          req.method() === "POST" &&
+          url.origin === origin &&
+          url.pathname.startsWith("/cdn-cgi/challenge-platform/")
+        ) {
+          blockedCdn++;
+        } else {
+          sent.push(req.method());
+        }
         return r.abort();
       }
-      return new URL(req.url()).origin === origin ? r.continue() : r.abort();
+      return url.origin === origin ? r.continue() : r.abort();
     });
     await p.goto(origin + "/init?assistance=easy");
     await p.waitForSelector("#init-form:not([inert])");
@@ -37,7 +78,7 @@ for (const [engine, width] of [
       .click();
     await panel.getByText("Bio, colours and sharing", { exact: true }).click();
     const bio = panel.getByLabel("Longer bio");
-    await bio.fill("A fictional guide to footpaths.");
+    await bio.fill(bioText);
     const download = async (name) => {
       const [file] = await Promise.all([
         p.waitForEvent("download"),
@@ -46,22 +87,20 @@ for (const [engine, width] of [
       return readFile(await file.path());
     };
     const data = await download("Download identity details");
-    await bio.fill("Unsaved edit");
+    await bio.fill(draftText);
     const choose = (buffer) =>
-      panel
-        .getByLabel("Review identity file")
-        .setInputFiles({
-          name: "identity.json",
-          mimeType: "application/json",
-          buffer,
-        });
-    await choose(Buffer.from("not a file"));
+      panel.getByLabel("Review identity file").setInputFiles({
+        name: identityName,
+        mimeType: "application/json",
+        buffer,
+      });
+    await choose(Buffer.from(invalidText));
     await panel.getByText(/Nothing changed/).waitFor();
-    assert.equal(await bio.inputValue(), "Unsaved edit");
+    assert.equal(await bio.inputValue(), draftText);
     await choose(data);
     await panel.getByText(/Review the fields below/).waitFor();
     await panel.getByRole("button", { name: /Use these details/ }).click();
-    assert.equal(await bio.inputValue(), "A fictional guide to footpaths.");
+    assert.equal(await bio.inputValue(), bioText);
     await panel
       .getByText("Crop a portrait or banner on this device", { exact: true })
       .click();
@@ -75,20 +114,16 @@ for (const [engine, width] of [
       raster.data[i + 2] = 120;
       raster.data[i + 3] = 255;
     }
-    await panel
-      .getByLabel("Original picture")
-      .setInputFiles({
-        name: "stripes.png",
-        mimeType: "image/png",
-        buffer: PNG.sync.write(raster),
-      });
-    await panel
-      .getByLabel("Describe this picture")
-      .fill("Blue and green stripes");
+    await panel.getByLabel("Original picture").setInputFiles({
+      name: uploadName,
+      mimeType: "image/png",
+      buffer: PNG.sync.write(raster),
+    });
+    await panel.getByLabel("Describe this picture").fill(altText);
     await panel.getByLabel("Vertical focus").press("End");
     const prepare = panel.getByRole("button", { name: "Prepare variants" });
     assert(await prepare.isDisabled());
-    await panel.getByLabel("Creator and permission").fill("Fictional test");
+    await panel.getByLabel("Creator and permission").fill(permissionText);
     await prepare.click();
     const files = unzip(await download("Download both sizes and receipt"));
     const receipt = JSON.parse(
@@ -120,10 +155,16 @@ for (const [engine, width] of [
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
     );
+    assert.deepEqual(
+      [...exposed],
+      [],
+      "Test profile data reached a network request",
+    );
     assert.deepEqual(sent, []);
     console.log(
       engine.name(),
       width,
+      `blocked CDN posts: ${blockedCdn}`,
       "identity reviewed, invalid replacement retained the draft, banner hashes and dimensions checked",
     );
   } finally {

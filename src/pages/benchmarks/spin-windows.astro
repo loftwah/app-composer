@@ -1,0 +1,122 @@
+---
+import Base from "../../layouts/Base.astro";
+import BenchmarksNav from "../../components/BenchmarksNav.astro";
+import { replay, browsers, series } from "../../lib/spin-windows";
+const { primary } = series;
+const n = (v:number) => Number(v.toFixed(1));
+const percent = (v:number) => (v*100).toFixed(2)+"%";
+const units: Record<string, string> = {"run.duration":"Wall time · ms","memory.peak":"Peak memory · MB","cpu.wakes":"CPU wakes/s"};
+---
+<Base title="Spin on Windows · Benchmarks Studio" description="Inspect six real Windows browser runs and a paired Mac control for the same Spin release." noindex>
+<div class="study">
+  <BenchmarksNav current="recorded" />
+  <p class="eyebrow">28 December 2026 · Windows 11 Home</p>
+  <h1>Spin on Windows</h1>
+  <p class="lead">Six replays landed on Heads. In each run the toolbar changed, the exported image stayed identical and the setting survived a reload.</p>
+  <p>The Chrome replay took 159 ms on its third run, up from 81 ms on the second. Inspect the runs to see what else changed.</p>
+  <section>
+    <h2>How long did the replay take?</h2>
+    <p>From pressing Enter to checking the result, including automation time. Both browsers ran headless with fresh profiles.</p>
+    <div class="columns">
+    {browsers.map((b)=><article>
+      <h3>{b.name}</h3>
+      <div>{b.version}</div>
+      <ol>{b.measures[1].values.map((ms,i)=><li>
+        <span>Run {i+1}</span><svg aria-hidden="true" viewBox="0 0 160 8" preserveAspectRatio="none"><rect width="160" height="8" opacity=".14"/><rect width={ms} height="8"/></svg>
+        <strong>{ms} ms</strong>
+      </li>)}</ol>
+    </article>)}
+    </div>
+    <h3>Inspect a run</h3>
+    <fieldset hidden>
+      <legend>Show the median or one run from each browser</legend>
+      <div class="choices">{["Median","Run 1","Run 2","Run 3"].map((label,i)=><label><input name="sample" type="radio" value={i} checked={i===0}/>{label}</label>)}</div>
+    </fieldset>
+    <noscript>Individual runs are available in the measurements download.</noscript>
+    <div aria-live="polite" aria-atomic="true">
+    {["Median of three runs","First runs","Second runs","Third runs"].map((caption,i)=>
+      <table hidden={i!==0}>
+        <caption>{caption}</caption>
+        <thead><tr><th scope="col">Measure</th><th scope="col">Edge</th><th scope="col">Chrome</th></tr></thead>
+        <tbody>{browsers[0].measures.map((m,j)=><tr>
+          <th scope="row">{m.label}{m.unit && " · "+m.unit}</th>
+          {browsers.map(b=><td>{n(i===0?b.measures[j].median:b.measures[j].values[i-1])}</td>)}
+        </tr>)}</tbody>
+      </table>)}
+    </div>
+    <details><summary>What did the browser measure?</summary>
+      <p>Edge ran first each time at 1366 × 768, followed by Chrome. Both used reduced motion. Replay ready includes navigation and the wait for an enabled button. DOM loaded marks the end of DOMContentLoaded. The task observer ran through both downloads and the idle sample.</p>
+      <p>The idle figure is the 95th percentile of 60 animation callback intervals. JS heap is one browser estimate after export. Neither tells us how a visible window feels or how much memory the entire browser used.</p>
+      <p>Windows session 0 had no interactive desktop. A GTX 1070 and UHD 630 were present. The active adapter and power state are unknown. Three runs in a fixed order cannot rank these browsers.</p>
+    </details>
+  </section>
+  <section>
+    <h2>What changed on the Mac?</h2>
+    <p class="lead">We kept the build the same. Strobe still measured a {percent(primary.estimate)} increase in CPU work across five alternating pairs.</p>
+    <p><strong>Inconclusive.</strong> The {percent(primary.confidence)} interval ran from {percent(primary.lo)} to +{percent(primary.hi)}. The machine was already busy and a local build overlapped the trial.</p>
+    <table>
+      <caption>Same command twice · medians</caption>
+      <thead><tr><th scope="col">Measure</th><th scope="col">A</th><th scope="col">A again</th></tr></thead>
+      <tbody>{[primary,...series.descriptive.filter(r=>r.metric in units)].map(r=><tr>
+        <th scope="row">{units[r.metric] || "CPU work · ms"}</th>
+        <td>{n(r.base)}</td><td>{n(r.head)}</td>
+      </tr>)}</tbody>
+    </table>
+    <p>Only CPU work was tested. The measurements cover the whole replay command across three browser sizes. They cannot explain the Windows response.</p>
+    <details><summary>Read all five pairs in launch order</summary>
+      {series.blocks.map(b=><p>Pair {b.pair+1} · {b.variant==="base"?"A":"A again"} · {n(b.values["cpu.work"])} ms CPU · {n(b.values["run.duration"])} ms wall time</p>)}
+    </details>
+  </section>
+  <section>
+    <h2>Wait for the action you need</h2>
+    <p>Our first Windows script timed out waiting for a download. Opening Share can show the button before the image is ready. We waited for Save PNG to become available before pressing Enter. The next six runs each saved two identical 1080 × 1350 images.</p>
+    <p>For a visible test, keep the export check and trace the input through the next paint. For native startup, use the released <a href="https://github.com/loftwah/prints-desktop/releases/tag/v0.6.1">Prints Windows ZIP</a>. Its graphics dependencies differ from the current source.</p>
+    <nav aria-label="Next steps">
+      <a href={replay.windows.fixture}>Try the coin replay</a>
+      <a href={replay.decision}>Choose the next test in Decisions · owner</a>
+    </nav>
+    <p><a href="https://lukeparker.dev/your-app-feels-awful-on-windows/">Luke Parker’s Windows investigation</a> prompted this check. The <a href={replay.method.replace("/tree/", "/blob/")+"/sources.md"}>upstream review</a> tracks 55 pull requests against the versions we ship.</p>
+    <nav aria-label="Evidence">
+      <a href="/benchmarks/spin-windows.json" download>Download all measurements</a>
+      <a href={replay.method}>Run the checks</a>
+      <a href={"https://github.com/loftwah/app-composer/commit/"+replay.revision}>Release {replay.revision.slice(0,8)}</a>
+      <a href={replay.issue}>Follow the investigation</a>
+    </nav>
+  </section>
+</div>
+</Base>
+<script>
+document.querySelector<HTMLFieldSetElement>(".study fieldset")!.hidden=false;
+const pick=document.querySelectorAll<HTMLInputElement>(".study fieldset input");
+const tables=document.querySelectorAll<HTMLTableElement>(".study [aria-live] table");
+function update(){const selection=Array.from(pick).find(r=>r.checked);tables.forEach((t,i)=>t.hidden=i!==Number(selection?.value??0))}
+pick.forEach(r=>r.addEventListener("change",update));
+window.addEventListener("pageshow",update);
+update();
+</script>
+<style>
+.study{max-width:57rem;margin:auto;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+section{margin-block:2.5rem}
+h3{margin-bottom:.25rem}
+p{max-width:67ch}
+.lead{font-size:1.22rem;max-width:55ch}
+.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.6rem}
+article{border-top:2px solid currentColor}
+ol{padding:0}
+li{display:grid;grid-template-columns:auto 1fr 4.5em;align-items:center;gap:.75rem;margin:.6rem 0}
+li strong{text-align:right}
+li svg{width:100%;height:.75rem;fill:currentColor}
+fieldset{padding:0;border:0;min-width:0;margin:1rem 0}
+label,nav a{display:inline-flex;align-items:center;gap:.45rem;min-height:44px}
+.choices label{cursor:pointer;margin:0}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;max-width:28rem}
+@media(max-width:410px){.choices{grid-template-columns:1fr 1fr}}
+input{width:1.15rem;height:1.15rem;margin:0}
+nav{display:flex;gap:.25rem 1.75rem;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;margin:1rem 0}
+caption{text-align:left;margin-bottom:.45rem}
+th,td{text-align:right;padding:.6rem .25rem;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+th:first-child{text-align:left;padding-left:0}
+td{white-space:nowrap}
+summary{cursor:pointer;font-weight:650;min-height:44px;align-content:center}
+</style>

@@ -1,0 +1,845 @@
+{
+  "args": {
+    "command": "bench",
+    "flags": {
+      "aa": "true",
+      "head": "cmd:node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "json": "true",
+      "pairs": "5",
+      "pin": "none",
+      "power": "keep",
+      "reserve-cpus": "off",
+      "runs": "1",
+      "seed": "1723547805"
+    },
+    "pos": [
+      "[local path removed]"
+    ]
+  },
+  "browser": "",
+  "comparison": "builds",
+  "created": "2026-12-28T06:04:25Z",
+  "decided": false,
+  "env": {
+    "cpu": "Apple M4 Pro · 10P+4E",
+    "l3_groups": [],
+    "logical_cpus": 14,
+    "on_battery": false,
+    "os": "macOS 26.6.2 (25G83)",
+    "power_plan": "automatic (Low Power Mode off)",
+    "reduced_motion": false,
+    "strobe": "0.44.1",
+    "virtual_machine": null
+  },
+  "fairness": null,
+  "file": "[local path removed]",
+  "file_repo": "run.bench.ts",
+  "fixture": null,
+  "gpu": null,
+  "id": "exp_473cf5",
+  "identity": {
+    "displays": {},
+    "file": "run.bench.ts",
+    "file_hash": "dd96dcbca051",
+    "flags": {
+      "pairs": "5",
+      "pin": "none",
+      "power": "keep",
+      "reserve-cpus": "off",
+      "runs": "1"
+    },
+    "harness": "e3b0c44298fc",
+    "motion": {},
+    "os_reduced_motion": false,
+    "seed": 1723547805,
+    "series": [
+      {
+        "case": "run",
+        "label": "run · command",
+        "noworse": {},
+        "primary": "cpu.work"
+      }
+    ],
+    "used_random": false,
+    "variants": [
+      "cmd:node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "cmd:node tests/spin-material.browser.mjs https://spin.loftwah.com/"
+    ]
+  },
+  "kind": "experiment",
+  "ledger": {
+    "attempt": 1,
+    "changed": false,
+    "earlier": [],
+    "later": [],
+    "series": {
+      "run · command": {
+        "earlier": [],
+        "later": []
+      }
+    },
+    "text": null,
+    "total": 1
+  },
+  "phone": null,
+  "plan": {
+    "aa": true,
+    "alpha": 0.05,
+    "estimate": {
+      "blocks_ms": 542633.005488,
+      "blocks_unknown": 0,
+      "build_ms": -0.0,
+      "builds": [],
+      "series": [
+        {
+          "attribution_ms": 0.0,
+          "block_ms": 45219.417124,
+          "block_source": "from the --check exp_4854f2 plus warmup and 1 runs; rough: a check's block is a cold launch",
+          "bound": 0.02,
+          "case": "run",
+          "confidence": 0.95,
+          "detectable": null,
+          "detectable_at": 5,
+          "effect": 0.0,
+          "effect_source": "none expected",
+          "expect": "",
+          "family_pairs": 0,
+          "fixed": true,
+          "fixed_pairs_needed": null,
+          "from": [],
+          "holm_pairs": 7,
+          "label": "run · command",
+          "launches": 10,
+          "look": null,
+          "margin": null,
+          "mode": "two-sided",
+          "ms": 542633.005488,
+          "pairs": 5,
+          "pairs_needed": null,
+          "power": 0.8,
+          "primary": "cpu.work",
+          "relative": true,
+          "sigma": null,
+          "spread_source": "unknown: no earlier experiment measured this metric here (--pilot learns it)",
+          "target": "command",
+          "underpowered": false,
+          "warmup_blocks": 2.0,
+          "warmup_ms": 90438.834248
+        }
+      ],
+      "slot": {
+        "others": [],
+        "wait_ms_max": -0.0
+      },
+      "total_ms": 542633.005488
+    },
+    "gpu_cache": {},
+    "looks": [
+      5
+    ],
+    "pin": "unpinned",
+    "reserve": null,
+    "reserve_mode": "off",
+    "runs_per_block": 1,
+    "seed": 1723547805,
+    "trace": "lean",
+    "used_random": false
+  },
+  "refresh_hz": null,
+  "result": "[local path removed]",
+  "scoreboard": null,
+  "script_runtimes": {},
+  "series": [
+    {
+      "attribution": {},
+      "attribution_sampling": null,
+      "blocks": [
+        {
+          "background": [],
+          "display": 1,
+          "locked": false,
+          "nodes": [],
+          "overhead": {
+            "runner_pct": 0.1253330468256187,
+            "strobe_pct": 0.047420369243447696
+          },
+          "pair": 0,
+          "recording": null,
+          "run_ms": [
+            9175.159584
+          ],
+          "speed_ratio": null,
+          "steps": [
+            [
+              "setup",
+              0.206334
+            ],
+            [
+              "runs",
+              18536.022792
+            ]
+          ],
+          "values": {
+            "cli.launch": 0.30579196645755824,
+            "cpu.app.total": 46.05914438119924,
+            "cpu.process.total": 46.05914438119924,
+            "cpu.wakes": 5390.314963703197,
+            "cpu.work": 4226.0,
+            "frames.interval.n": 0.0,
+            "frames.n": 0.0,
+            "frames.split.n": 0.0,
+            "memory.peak": 339.203125,
+            "run.duration": 9175.159584
+          },
+          "variant": "base",
+          "warmup": 0
+        },
+        {
+          "background": [],
+          "display": 1,
+          "locked": false,
+          "nodes": [],
+          "overhead": {
+            "runner_pct": 0.11935025454858782,
+            "strobe_pct": 0.07171175632323828
+          },
+          "pair": 0,
+          "recording": null,
+          "run_ms": [
+            14640.363375
+          ],
+          "speed_ratio": null,
+          "steps": [
+            [
+              "setup",
+              0.152292
+            ],
+            [
+              "runs",
+              29484.474292000003
+            ]
+          ],
+          "values": {
+            "cli.launch": 0.33220799999999995,
+            "cpu.app.total": 30.13364413846046,
+            "cpu.process.total": 30.13364413846046,
+            "cpu.wakes": 3536.66085149338,
+            "cpu.work": 4411.675,
+            "frames.interval.n": 0.0,
+            "frames.n": 0.0,
+            "frames.split.n": 0.0,
+            "memory.peak": 339.109375,
+            "run.duration": 14640.363375
+          },
+          "variant": "head",
+          "warmup": 0
+        },
+        {
+          "background": [],
+          "display": 1,
+          "locked": false,
+          "nodes": [],
+          "overhead": {
+            "runner_pct": 0.007904990614680151,
+            "strobe_pct": 0.05147047832595874
+          },
+          "pair": 1,
+          "recording": null,
+          "run_ms": [
+            9413.201417
+          ],
+          "speed_ratio": null,
+          "steps": [
+            [
+              "setup",
+              0.190167
+            ],
+            [
+              "runs",
+              18614.618416999998
+            ]
+          ],
+          "values": {
+            "cli.launch": 0.3536684409722222,
+            "cpu.app.total": 44.881616921211574,
+            "cpu.process.total": 44.881616921211574,
+            "cpu.wakes": 5308.927089326724,
+            "cpu.work": 4224.797,
+            "frames.interval.n": 0.0,
+            "frames.n": 0.0,
+            "frames.split.n": 0.0,
+            "memory.peak": 340.171875,
+            "run.duration": 9413.201417
+          },
+          "variant": "head",
+          "warmup": 0
+        },
+        {
+          "background": [],
+          "display": 1,
+          "locked": false,
+          "nodes": [],
+          "overhead": {
+            "runner_pct": 0.011340819522795406,
+            "strobe_pct": 0.05050171767895814
+          },
+          "pair": 1,
+          "recording": null,
+          "run_ms": [
+            9246.082125
+          ],
+          "speed_ratio": null,
+          "steps": [
+            [
+              "setup",
+              0.125125
+            ],
+            [
+              "runs",
+              18399.7915
+            ]
+          ],
+          "values": {
+            "cli.launch": 0.3562079515169216,
+            "cpu.app.total": 46.90571575471486,
+            "cpu.process.total": 46.90571575471486,
+            "cpu.wakes": 5675.701263577084,
+            "cpu.work": 4336.941,
+            "frames.interval.n": 0.0,
+            "frames.n": 0.0,
+            "frames.split.n": 0.0,
+            "memory.peak": 342.09375,
+            "run.duration": 9246.082125
+          },
+          "variant": "base",
+          "warmup": 0
+        },
+        {
+          "background": [],
+          "display": 1,
+          "locked": false,
+          "nodes": [],
+          "overhead": {
+            "runner_pct": 0.03259189817264252,
+            "strobe_pct": 0.06337466910331342
+          },
+          "pair": 2,
+          "recording": null,
+          "run_ms": [
+            14597.687708
+          ],
+          "speed_ratio": null,
+          "steps": [
+            [
+              "setup",
+              0.158834
+            ],
+            [
+              "runs",
+              29314.817209
+            ]
+          ],
+          "values": {
+            "cli.launch": 0.36979296749210505,
+            "cpu.app.total": 30.92946698349796,
+            "cpu.process.total": 30.92946698349796,
+            "cpu.wakes": 3557.3442204508356,
+            "cpu.work": 4514.987,
+            "frames.interval.n": 0.0,
+            "frames.n": 0.0,
+            "frames.split.n": 0.0,
+            "memory.peak": 351.640625,
+            "run.duration": 14597.687708
+          },
+          "variant": "base",
+          "warmup": 0
+        },
+        {
+          "background": [],
+          "display": 1,
+          "locked": false,
+          "nodes": [],
+          "overhead": {
+            "runner_pct": 0.04870880442871551,
+            "strobe_pct": 0.057982888749507334
+          },
+          "pair": 2,
+          "recording": null,
+          "run_ms": [
+            14718.308584
+          ],
+          "speed_ratio": null,
+          "steps": [
+            [
+              "setup",
+              0.129583
+            ],
+            [
+              "runs",
+              25079.052
+            ]
+          ],
+          "values": {
+            "cli.launch": 0.3183329450926906,
+            "cpu.app.total": 30.580748965223627,
+            "cpu.process.total": 30.580748965223627,
+            "cpu.wakes": 3670.1228060078834,
+            "cpu.work": 4500.969,
+            "frames.interval.n": 0.0,
+            "frames.n": 0.0,
+            "frames.split.n": 0.0,
+            "memory.peak": 337.375,
+            "run.duration": 14718.308584
+          },
+          "variant": "head",
+          "warmup": 0
+        },
+        {
+          "background": [],
+          "display": 1,
+          "locked": false,
+          "nodes": [],
+          "overhead": {
+            "runner_pct": 0.008480204597754556,
+            "strobe_pct": 0.04958138367342727
+          },
+          "pair": 3,
+          "recording": null,
+          "run_ms": [
+            10703.737958
+          ],
+          "speed_ratio": null,
+          "steps": [
+            [
+              "setup",
+              0.177334
+            ],
+            [
+              "runs",
+              21339.894375
+            ]
+          ],
+          "values": {
+            "cli.launch": 0.36171037374663034,
+            "cpu.app.total": 39.786512120441806,
+            "cpu.process.total": 39.786512120441806,
+            "cpu.wakes": 4710.410531146898,
+            "cpu.work": 4258.644,
+            "frames.interval.n": 0.0,
+            "frames.n": 0.0,
+            "frames.split.n": 0.0,
+            "memory.peak": 332.015625,
+            "run.duration": 10703.737958
+          },
+          "variant": "head",
+          "warmup": 0
+        },
+        {
+          "background": [],
+          "display": 1,
+          "locked": false,
+          "nodes": [],
+          "overhead": {
+            "runner_pct": 0.011812227206859264,
+            "strobe_pct": 0.05313152475663846
+          },
+          "pair": 3,
+          "recording": null,
+          "run_ms": [
+            9137.394834
+          ],
+          "speed_ratio": null,
+          "steps": [
+            [
+              "setup",
+              0.130875
+            ],
+            [
+              "runs",
+              18204.594833000003
+            ]
+          ],
+          "values": {
+            "cli.launch": 0.31904094521458565,
+            "cpu.app.total": 47.444606244537376,
+            "cpu.process.total": 47.444606244537376,
+            "cpu.wakes": 5428.790251617576,
+            "cpu.work": 4335.201,
+            "frames.interval.n": 0.0,
+            "frames.n": 0.0,
+            "frames.split.n": 0.0,
+            "memory.peak": 341.328125,
+            "run.duration": 9137.394834
+          },
+          "variant": "base",
+          "warmup": 0
+        },
+        {
+          "background": [],
+          "display": 1,
+          "locked": false,
+          "nodes": [],
+          "overhead": {
+            "runner_pct": 0.023038809112857602,
+            "strobe_pct": 0.0434037063126744
+          },
+          "pair": 4,
+          "recording": null,
+          "run_ms": [
+            8005.164375
+          ],
+          "speed_ratio": null,
+          "steps": [
+            [
+              "setup",
+              0.12774999999999997
+            ],
+            [
+              "runs",
+              17112.564917
+            ]
+          ],
+          "values": {
+            "cli.launch": 0.36200183042040623,
+            "cpu.app.total": 52.864223665613366,
+            "cpu.process.total": 52.864223665613366,
+            "cpu.wakes": 6253.588015798864,
+            "cpu.work": 4231.868,
+            "frames.interval.n": 0.0,
+            "frames.n": 0.0,
+            "frames.split.n": 0.0,
+            "memory.peak": 347.734375,
+            "run.duration": 8005.164375
+          },
+          "variant": "base",
+          "warmup": 0
+        },
+        {
+          "background": [],
+          "display": 1,
+          "locked": false,
+          "nodes": [],
+          "overhead": {
+            "runner_pct": 0.010354777330454775,
+            "strobe_pct": 0.06268558047709054
+          },
+          "pair": 4,
+          "recording": null,
+          "run_ms": [
+            24928.864583
+          ],
+          "speed_ratio": null,
+          "steps": [
+            [
+              "setup",
+              0.199167
+            ],
+            [
+              "runs",
+              55705.252459
+            ]
+          ],
+          "values": {
+            "cli.launch": 0.35154197501814305,
+            "cpu.app.total": 19.77461501941683,
+            "cpu.process.total": 19.77461501941683,
+            "cpu.wakes": 2315.3481301896486,
+            "cpu.work": 4929.587,
+            "frames.interval.n": 0.0,
+            "frames.n": 0.0,
+            "frames.split.n": 0.0,
+            "memory.peak": 334.234375,
+            "run.duration": 24928.864583
+          },
+          "variant": "head",
+          "warmup": 1
+        }
+      ],
+      "bound": 0.02,
+      "browser": null,
+      "case": "run",
+      "decided": false,
+      "descriptive": [
+        {
+          "base": 9175.159584,
+          "better": "lower",
+          "bound": 0.02,
+          "confidence": 0.9375,
+          "decided": false,
+          "estimate": 0.2745559864785223,
+          "head": 14640.363375,
+          "hi": 2.1140977767867506,
+          "lo": 0.008263012499842404,
+          "metric": "run.duration",
+          "n": 5,
+          "needed_pairs": 17,
+          "p": 0.0625,
+          "relative": true,
+          "shift": {
+            "estimate": 2816.1615414999997,
+            "hi": 16923.700208,
+            "lo": 120.62087600000086,
+            "unit": "ms"
+          },
+          "verdict": "·",
+          "verdict_kind": "descriptive",
+          "words": [
+            "faster",
+            "slower"
+          ]
+        },
+        {
+          "base": 5428.790251617576,
+          "better": "lower",
+          "bound": 0.02,
+          "confidence": 0.9375,
+          "decided": false,
+          "estimate": -0.21660056762935898,
+          "head": 3670.1228060078834,
+          "hi": 0.03170302859888974,
+          "lo": -0.6297568492935213,
+          "metric": "cpu.wakes",
+          "n": 5,
+          "needed_pairs": 27,
+          "p": 0.125,
+          "relative": true,
+          "verdict": "·",
+          "verdict_kind": "descriptive",
+          "words": [
+            "fewer",
+            "more"
+          ]
+        },
+        {
+          "base": 0.3562079515169216,
+          "better": "lower",
+          "bound": 0.02,
+          "confidence": 0.9375,
+          "decided": false,
+          "estimate": -0.007129292128052689,
+          "head": 0.35154197501814305,
+          "hi": 0.13374279750627438,
+          "lo": -0.1391590076696445,
+          "metric": "cli.launch",
+          "n": 5,
+          "needed_pairs": 915,
+          "p": 1.0,
+          "relative": true,
+          "shift": {
+            "estimate": -0.0025395105446993638,
+            "hi": 0.042669428532044695,
+            "lo": -0.05146002239941444,
+            "unit": "ms"
+          },
+          "verdict": "·",
+          "verdict_kind": "descriptive",
+          "words": [
+            "less",
+            "more"
+          ]
+        },
+        {
+          "base": 46.90571575471486,
+          "better": "lower",
+          "bound": 0.02,
+          "confidence": 0.9375,
+          "decided": false,
+          "estimate": -0.20879457179359084,
+          "head": 30.580748965223627,
+          "hi": -0.011274621009808805,
+          "lo": -0.6259357719031512,
+          "metric": "cpu.app.total",
+          "n": 5,
+          "needed_pairs": 16,
+          "p": 0.0625,
+          "relative": true,
+          "verdict": "·",
+          "verdict_kind": "descriptive",
+          "words": [
+            "less",
+            "more"
+          ]
+        },
+        {
+          "base": 342.09375,
+          "better": "lower",
+          "bound": 0.02,
+          "confidence": 0.9375,
+          "decided": false,
+          "estimate": -0.022361318651299422,
+          "head": 337.375,
+          "hi": -0.0002763830669307854,
+          "lo": -0.040568762497222854,
+          "metric": "memory.peak",
+          "n": 5,
+          "needed_pairs": 6,
+          "p": 0.0625,
+          "relative": true,
+          "shift": {
+            "estimate": -7.7109375,
+            "hi": -0.09375,
+            "lo": -14.265625,
+            "unit": "MB"
+          },
+          "verdict": "·",
+          "verdict_kind": "descriptive",
+          "words": [
+            "less",
+            "more"
+          ]
+        }
+      ],
+      "discarded_bursts": [],
+      "display": null,
+      "elapsed_ms": 251957.149667,
+      "emulate": null,
+      "engine": null,
+      "halt": null,
+      "headless": false,
+      "holm_pairs": 6,
+      "input": null,
+      "kind": "runs",
+      "label": "run · command",
+      "launches": 10,
+      "mobile": null,
+      "motion": null,
+      "noworse": {},
+      "overhead": {
+        "runner_pct": 0.03989158323609663,
+        "strobe_pct": 0.05512640746442543
+      },
+      "pairs": 5,
+      "params": {},
+      "pass": null,
+      "pixels": null,
+      "primary": {
+        "base": 4335.201,
+        "better": "lower",
+        "bound": 0.02,
+        "confidence": 0.9375,
+        "decided": false,
+        "estimate": 0.012670266473397085,
+        "head": 4411.675,
+        "hi": 0.16487258109184877,
+        "lo": -0.025857856954936698,
+        "metric": "cpu.work",
+        "n": 5,
+        "needed_pairs": 35,
+        "p": 0.8125,
+        "relative": true,
+        "shift": {
+          "estimate": 54.5590000000002,
+          "hi": 697.719,
+          "lo": -112.14400000000023,
+          "unit": "ms"
+        },
+        "verdict": "underpowered: ~35 kept pairs needed for an 80% chance; rerun with --pairs 35",
+        "verdict_kind": "underpowered",
+        "words": [
+          "less",
+          "more"
+        ]
+      },
+      "primary_pairs": 5,
+      "secondaries": [],
+      "session": "unlocked",
+      "set_aside_launches": 0,
+      "shown": {},
+      "steps": [
+        [
+          "setup",
+          0.15974610000000003
+        ],
+        [
+          "runs",
+          25179.108279400003
+        ]
+      ],
+      "stopped": "max pairs",
+      "target": "command",
+      "target_cores": null,
+      "target_cpus": 14,
+      "target_kind": "cli",
+      "timing_recordings": [],
+      "until": null,
+      "untimed": null,
+      "video": null,
+      "waited_ms": 7.5715,
+      "warmup_blocks": 0,
+      "warmup_ms": 0.0,
+      "warmup_values": {},
+      "warnings": [
+        {
+          "id": "Outliers",
+          "level": "info",
+          "text": "cpu.work: 2 past the Tukey fences (1.5 × IQR): base pair 3 (4,514,987 µs), head pair 5 (4,929,587 µs); kept, the rank test is robust to them"
+        }
+      ],
+      "window": null,
+      "windowless": true
+    }
+  ],
+  "stopped": null,
+  "text": "strobe run · run · command   base node tests/spin-material.browser.mjs https://spin.loftwah.com/   head node tests/spin-material.browser.mjs https://spin.loftwah.com/\nenv    macOS 26.6.2 (25G83) · Apple M4 Pro · 10P+4E · 14 logical CPUs\nplan   unpinned · power plan automatic (Low Power Mode off) · no window, speed not checked\nblocks 5 pairs (10 fresh launches) · warmup until steady · 1 runs per block · stopped: max pairs\ntime   4.2 min · per block setup 0.0s · runs 25.2s  = 25.2s\nself   strobe 0.06% · runner 0.04% of a core (mean over the blocks' runs)\n\nmetric                   base           head     Δ  CI            verdict\n★ cpu.work       4,335,201 µs   4,411,675 µs   +1%  −3% … +16%    underpowered: ~35 kept pairs needed for an 80% chance; rerun with --pairs 35\n    shift +100,000 [−100,000 … +700,000] µs\n  · descriptive (not tested)\n  run.duration   9,175,160 µs  14,640,363 µs  +27%  +1% … +211%   ·\n    shift +3,000,000 [+100,000 … +17,000,000] µs\n  cpu.wakes            5429/s         3670/s  −22%  −63% … +3%    ·\n  cli.launch           356 µs         352 µs   −1%  −14% … +13%   ·\n    shift 0 [−50 … +40] µs\n  cpu.app.total         46.9%          30.6%  −21%  −63% … −1%    ·\n  memory.peak          342 MB         337 MB   −2%  −4% … −0.03%  ·\n    shift −8 [−14 … −0.09] MB\n\nA/A    the same build on both sides: any faster or slower is a false positive\n       primary: no false positive · no secondary was tested (the primary gates them)\n       stable counters (one value in every block): none\n\n★ primary, declared before the run · secondaries gated on the primary, Holm-corrected\n  intervals over pairs of fresh launches (Wilcoxon signed-rank, Hodges–Lehmann)\n\nwarnings\ni Outliers                cpu.work: 2 past the Tukey fences (1.5 × IQR): base pair 3 (4,514,987 µs), head pair 5 (4,929,587 µs); kept, the rank test is robust to them\n\nwarnings (the experiment's)\n! Background              24% of all CPUs were busy before the run; close heavy apps for tighter intervals\ni FewPairs                --pairs 5: below 6 pairs no interval reaches 95%, so nothing gets a verdict (a smoke run)\ni PowerPlan               automatic (Low Power Mode off) (kept: --power keep)\ni CommandPath             run · command: resolved `[local path removed]`\n\nexp_473cf5 · strobe report experiment exp_473cf5 --open\n",
+  "variants": [
+    {
+      "commit": null,
+      "dirty": false,
+      "engine": null,
+      "kind": "cmd",
+      "label": "node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "name": "node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "process_set": null,
+      "repo": null,
+      "role": "base",
+      "spec": "cmd:node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "subject": null,
+      "target": null,
+      "target_kind": null
+    },
+    {
+      "commit": null,
+      "dirty": false,
+      "engine": null,
+      "kind": "cmd",
+      "label": "node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "name": "node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "process_set": null,
+      "repo": null,
+      "role": "head",
+      "spec": "cmd:node tests/spin-material.browser.mjs https://spin.loftwah.com/",
+      "subject": null,
+      "target": null,
+      "target_kind": null
+    }
+  ],
+  "warnings": [
+    {
+      "id": "Background",
+      "level": "warn",
+      "text": "24% of all CPUs were busy before the run; close heavy apps for tighter intervals"
+    },
+    {
+      "id": "FewPairs",
+      "level": "info",
+      "text": "--pairs 5: below 6 pairs no interval reaches 95%, so nothing gets a verdict (a smoke run)"
+    },
+    {
+      "id": "PowerPlan",
+      "level": "info",
+      "text": "automatic (Low Power Mode off) (kept: --power keep)"
+    },
+    {
+      "id": "CommandPath",
+      "level": "info",
+      "text": "run · command: resolved `[local path removed]`"
+    }
+  ],
+  "window": {
+    "height": 900,
+    "scale": null,
+    "width": 1400,
+    "x": 40,
+    "y": 40
+  }
+}
