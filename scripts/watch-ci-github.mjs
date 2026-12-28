@@ -115,46 +115,53 @@ export async function observe(
   metrics,
   transport = fetch,
   selection = {},
+  requirePublic = false,
 ) {
   try {
-    return await readGitHub(
-      target,
-      previous,
-      async (path) => {
-        metrics.calls++;
-        const response = await transport("https://api.github.com" + path, {
-          signal: AbortSignal.timeout(7000),
-          redirect: "error",
-          headers: {
-            Accept: "application/vnd.github+json",
-            "User-Agent": "Composer-CI-reader",
-            "Cache-Control": "no-cache",
-          },
-        });
-        const wait = Number(response.headers.get("retry-after"));
-        if (
-          response.status === 429 ||
-          (response.status === 403 &&
-            (wait || response.headers.get("x-ratelimit-remaining") === "0"))
-        ) {
-          const reset = Number(response.headers.get("x-ratelimit-reset"));
-          throw {
-            status: "429",
-            retryAt: Math.max(Date.now() + 1000 * (wait || 60), reset * 1000),
-          };
-        }
-        if (!response.ok) throw { status: "denied" };
-        let size = 0;
-        const parts = [];
-        for await (const chunk of response.body) {
-          size += chunk.length;
-          if (size > 2000000) throw Error();
-          parts.push(chunk);
-        }
-        return JSON.parse(Buffer.concat(parts).toString());
-      },
-      selection,
-    );
+    const get = async (path) => {
+      metrics.calls++;
+      const response = await transport("https://api.github.com" + path, {
+        signal: AbortSignal.timeout(7000),
+        redirect: "error",
+        headers: {
+          Accept: "application/vnd.github+json",
+          "User-Agent": "Composer-CI-reader",
+          "Cache-Control": "no-cache",
+        },
+      });
+      const wait = Number(response.headers.get("retry-after"));
+      if (
+        response.status === 429 ||
+        (response.status === 403 &&
+          (wait || response.headers.get("x-ratelimit-remaining") === "0"))
+      ) {
+        const reset = Number(response.headers.get("x-ratelimit-reset"));
+        throw {
+          status: "429",
+          retryAt: Math.max(Date.now() + 1000 * (wait || 60), reset * 1000),
+        };
+      }
+      if (!response.ok) throw { status: "denied" };
+      let size = 0;
+      const parts = [];
+      for await (const chunk of response.body) {
+        size += chunk.length;
+        if (size > 2000000) throw Error();
+        parts.push(chunk);
+      }
+      return JSON.parse(Buffer.concat(parts).toString());
+    };
+    if (requirePublic) {
+      const repo = await get("/repos/" + target.repository);
+      if (
+        repo.full_name !== target.repository ||
+        repo.private !== false ||
+        repo.visibility !== "public" ||
+        repo.fork !== false
+      )
+        return { status: "denied" };
+    }
+    return await readGitHub(target, previous, get, selection);
   } catch (error) {
     return error?.status === "429" ? error : { status: "denied" };
   }

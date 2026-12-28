@@ -303,6 +303,14 @@ descendant is verified. Repeating the same failure cannot add another
 copy of the same investigation. After a rate limit the desk waits at
 least five minutes and honours a later reset.
 
+The default metadata reader shares the anonymous GitHub request limit
+with other users of the same network. For repeated checks, append
+`--gh-metadata` to use an existing GitHub CLI login. Each active check
+then spends one extra request to confirm the exact repository is public
+and isn’t a fork. If that check fails, the watch stops before reading any
+branch or jobs. This option adds no permissions and never falls back
+to anonymous access.
+
 By default a failed job stays on hold without a log read. To allow a log
 read with an existing GitHub CLI login, append `--gh-logs` at launch.
 Only use this on a repository you can inspect. A private pipe accepts

@@ -331,3 +331,100 @@ test("The optional judgment remains bound to two ambiguous public cases", () => 
     }
   }
 });
+
+test("Credentialled metadata checks visibility before any job access", async () => {
+  const repo = {
+    full_name: target.repository,
+    private: false,
+    visibility: "public",
+    fork: false,
+  };
+  for (const change of [
+    { private: true },
+    { full_name: "other/lab" },
+    { fork: true },
+    { visibility: "internal" },
+    { visibility: undefined },
+    {},
+  ]) {
+    const metrics = { calls: 0 };
+    const rows = [{ ...repo, ...change }, ...fixture()];
+    const paths = [];
+    const observed = await observe(
+      target,
+      {},
+      metrics,
+      async (url) => {
+        paths.push(url);
+        return Response.json(rows.shift());
+      },
+      {},
+      true,
+    );
+    assert.equal(paths[0], "https://api.github.com/repos/" + target.repository);
+    if (Object.keys(change).length) {
+      assert.equal(observed.status, "denied");
+      assert.equal(paths.length, 1);
+    } else {
+      assert.equal(observed.status, "fail");
+      assert.equal(paths.length, 5);
+    }
+  }
+});
+
+test("Replay the public Academy checks including the missing observation, retry and recovery", async (t) => {
+  const { target, observations, brief, recovery } = JSON.parse(
+    readFileSync("benchmarks/watch-ci/academy.json"),
+  );
+  let current;
+  let logs = 0;
+  const watch = openWatch(":memory:", target, {
+    reader: () => current,
+    excerpt: () => {
+      logs++;
+      return brief.excerpt;
+    },
+  });
+  t.after(() => watch.close());
+  for (const row of observations) {
+    const now = Date.parse(row.checkedAt);
+    const job = row.observed;
+    current = job
+      ? {
+          ...target,
+          ...job,
+          head: job.sha,
+          ...(row.hold
+            ? { step: brief.step, status: "fail" }
+            : { status: "pass" }),
+          ...(row.result === "recovered"
+            ? { successorOf: recovery.successorOf }
+            : {}),
+        }
+      : { status: "missing" };
+    if (row.result === "paused") await watch.command("pause", now);
+    const receipt = await watch.command("run", now);
+    assert.equal(receipt.poll.jobId, job?.jobId ?? null);
+    assert.equal(receipt.poll.result, row.result);
+    assert.equal(receipt.poll.newRequests, row.newRequests);
+    assert.equal(receipt.state.hold, row.hold);
+    if (row.result === "unknown") {
+      assert.equal(receipt.verification, "unconfirmed");
+      assert.equal(receipt.stale, false);
+      assert.equal(receipt.state.latest.jobId, row.previousJobId);
+    }
+    const detail = await watch.command("investigate", now);
+    assert.equal(detail.ready, !!row.hold);
+    if (detail.ready) {
+      assert.equal(detail.request.lastGood, brief.lastGood);
+      assert.equal(detail.hypothesis, brief.hypothesis);
+      assert.equal(detail.verify, brief.verify);
+    }
+  }
+  assert.equal(logs, 1);
+  assert.equal(
+    observations.reduce((n, row) => n + row.calls, 0),
+    32,
+  );
+  assert.equal((await watch.command("inspect")).inbox.length, 1);
+});

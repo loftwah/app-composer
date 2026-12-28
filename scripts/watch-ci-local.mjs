@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { spawn, spawnSync } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 
 export { selection } from "../src/lib/watch-ci.ts";
 import {
@@ -67,10 +67,65 @@ export async function readLog(repository, id, metrics) {
   }
 }
 
+// This transport is private to the validated reader. Never accept a URL or
+// command from tool input. Drop all headers except the rate-limit controls.
+function cliMetadata(repository) {
+  const base = "https://api.github.com/repos/" + repository;
+  return async (url, { signal }) => {
+    if (
+      (url !== base && !url.startsWith(base + "/")) ||
+      !/^[a-zA-Z0-9][\w-]*\/[\w-][\w.-]*$/.test(repository)
+    )
+      throw Error();
+    const path = url.slice("https://api.github.com/".length);
+    const args = [
+      "api",
+      "--hostname",
+      "github.com",
+      "--include",
+      "-H",
+      "Cache-Control: no-cache",
+      path,
+    ];
+    if (url === base) args.push("--jq", "{full_name,private,fork,visibility}");
+    return new Promise((resolve, reject) => {
+      execFile(
+        "gh",
+        args,
+        { signal, timeout: 7000, maxBuffer: 2100000 },
+        (error, stdout) => {
+          const split = /\r?\n\r?\n/.exec(stdout);
+          const status = Number(/^HTTP\/[0-9.]+ (\d{3})/.exec(stdout)?.[1]);
+          if (
+            !split ||
+            ![200, 403, 429].includes(status) ||
+            (status === 200 && error)
+          )
+            return reject(Error());
+          const headers = new Headers();
+          const head = stdout.slice(0, split.index);
+          for (const match of head.matchAll(
+            /^(retry-after|x-ratelimit-reset|x-ratelimit-remaining): *(\d+) *$/gim,
+          ))
+            headers.set(match[1], match[2]);
+          resolve(
+            new Response(
+              status === 200
+                ? stdout.slice(split.index + split[0].length)
+                : null,
+              { status, headers },
+            ),
+          );
+        },
+      );
+    });
+  };
+}
+
 export function openWatch(
   path,
   target,
-  { logs = false, reader, excerpt } = {},
+  { logs = false, metadata = false, reader, excerpt } = {},
 ) {
   const key = watchCiKey(target);
   const db = new DatabaseSync(path);
@@ -126,6 +181,7 @@ export function openWatch(
       verification,
       stale,
       logs: logs ? "gh" : "off",
+      metadata: metadata ? "gh" : "anonymous",
       delivery: "local inbox",
       nextCheck: state?.paused
         ? null
@@ -191,7 +247,14 @@ export function openWatch(
         readStatus: (previous) =>
           reader
             ? reader(previous)
-            : observe(target, previous, metrics, fetch, selected),
+            : observe(
+                target,
+                previous,
+                metrics,
+                metadata ? cliMetadata(target.repository) : fetch,
+                selected,
+                metadata,
+              ),
         readExcerpt(job, limit) {
           if (excerpt) return excerpt(job, limit);
           if (!logs) return null;

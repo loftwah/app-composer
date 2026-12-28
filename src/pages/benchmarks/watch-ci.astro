@@ -3,6 +3,8 @@ import Base from "../../layouts/Base.astro";
 import BenchmarksNav from "../../components/BenchmarksNav.astro";
 import archive from "../../../benchmarks/watch-ci/observations.json";
 import triage from "../../../benchmarks/watch-ci/triage.json";
+import academy from "../../../benchmarks/watch-ci/academy.json";
+const events = ["Passed","Couldn’t verify","Waiting to retry","Opened one case","Same failure","Still seeing the older revision","Verified recovery","Passed again","Paused"];
 const tokens = triage.runs.reduce((sum, run)=>sum + run.inputTokens, 0);
 const ms = triage.runs.reduce((sum, run)=>sum + run.elapsedMs, 0);
 const source = "https://github.com/loftwah/app-composer/tree/main/benchmarks/watch-ci";
@@ -12,8 +14,32 @@ const source = "https://github.com/loftwah/app-composer/tree/main/benchmarks/wat
     <BenchmarksNav current="recorded" />
     <h1>When should CI ask for help?</h1>
     <p class="lead">A build fails. Five minutes later it’s still red. The engineer needs one investigation. A later green build needs a check of its own. Does it include the failing revision?</p>
+    <section class="demo" id="academy">
+      <h2>Where did Moss’s click go?</h2>
+      <p>Fern and Moss both sent event A. Linkarooie counted the ID once across both workspaces. Fern kept two clicks. Moss got zero instead of one.</p>
+      <p><strong>One log read · One local case · No model calls</strong></p>
+      <p>GitHub hosted this Academy exercise with fictional data. We ran each check manually from the command line. The first read after the failure was inconclusive. The watch waited five minutes before trying again.</p>
+      <details>
+        <summary>Follow all nine checks</summary>
+        <ol class="checks">
+          {academy.observations.map((row,i)=><li>
+            <strong>{events[i]}</strong>
+            <span>{row.checkedAt.slice(11,19)} UTC · {row.calls} metadata requests</span>
+            {row.observed&&<a href={"https://github.com/"+academy.target.repository+"/actions/runs/"+row.observed.run+"/job/"+row.observed.jobId}>Job at {row.observed.sha.slice(0,8)}</a>}
+          </li>)}
+        </ol>
+        <p>Step {academy.brief.step} · {academy.stepName}</p>
+        <code>{academy.brief.excerpt}</code>
+        <p>{academy.brief.verify}</p>
+      </details>
+      <p>Counting each ID once per workspace passed all 72 local event orders. The first check after the fix still saw the old failure. The next verified a passing descendant and lifted the hold. Pausing stopped further reads.</p>
+      <div class="actions">
+        <a href={"https://github.com/"+academy.target.repository+"/actions/runs/"+academy.recovery.run+"/job/"+academy.recovery.jobId}>Check the passing job</a>
+        <a href="/benchmarks/watch-ci.json" download>Download receipts</a>
+      </div>
+    </section>
     <section class="demo" data-demo hidden>
-      <h2>Take the next check</h2>
+      <h2>Replay two other failures</h2>
       <label>Recorded job
         <select data-case>{archive.observations.map(({item},i)=><option value={i}>{item.target.name} · {item.target.repository}</option>)}</select>
       </label>
@@ -49,6 +75,7 @@ const source = "https://github.com/loftwah/app-composer/tree/main/benchmarks/wat
         {["Repository","Branch","Workflow filename","Required job"].map((title,i)=><label>{title}<input maxlength="160" spellcheck="false" value={["rust-lang/rustlings","main","rust.yml","fmt"][i]} /></label>)}
       </div>
       <label>Action<select data-mode>{Object.entries({inspect:"Inspect",desk:"Open local desk",run:"Check now",tick:"Check if due",investigate:"Investigate",pause:"Pause",resume:"Resume",mcp:"Connect local agent"}).map(([key,label])=><option value={key}>{label}</option>)}</select></label>
+      <label class="logs"><input type="checkbox" data-metadata /><span>Use GitHub CLI for metadata. The reader checks that the repository is public and excludes forks.</span></label>
       <label class="logs"><input type="checkbox" data-logs /><span>Let GitHub CLI read a failed job log on this computer</span></label>
       <code data-command></code>
       <button data-copy>Copy command</button> <span role="status" data-notice></span>
@@ -129,7 +156,7 @@ function prepare(){
   try {
     selection(values);
     const action=el<HTMLSelectElement>("mode").value;
-    command.textContent=["node scripts/watch-ci.mjs",action,...values.map(v=>"'"+v+"'"),...(el<HTMLInputElement>("logs").checked?["--gh-logs"]:[])].join(" ");
+    command.textContent=["node scripts/watch-ci.mjs",action,...values.map(v=>"'"+v+"'"),...(el<HTMLInputElement>("metadata").checked?["--gh-metadata"]:[]),...(el<HTMLInputElement>("logs").checked?["--gh-logs"]:[])].join(" ");
     copy.disabled=false;
   } catch {
     command.textContent="Check the repository, branch, workflow filename and job. Use plain names without shell commands.";
@@ -145,6 +172,11 @@ prepare();
 recipe.hidden=false;
 </script>
 <style>
+summary{cursor:pointer;font-weight:650;min-height:44px;align-content:center}
+.checks{padding-inline-start:1.5rem}
+.checks li{padding-block:.65rem;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.checks strong,.checks span{display:block}
+.checks a{display:inline-block;min-height:44px;align-content:center}
 .watch{max-width:50rem;margin:auto;overflow-wrap:anywhere}
 h2{margin-top:2rem}
 .lead{font-size:1.24rem}

@@ -5,11 +5,13 @@ import { createInterface } from "node:readline/promises";
 import { openWatch, selection } from "./watch-ci-local.mjs";
 
 const [mode, ...args] = process.argv.slice(2);
-const logs = args.length === 5 && args.at(-1) === "--gh-logs";
-if (logs) args.pop();
+const flags = args.splice(4);
+const logs = flags.includes("--gh-logs");
+const metadata = flags.includes("--gh-metadata");
 let target;
 try {
   if (
+    flags.length !== Number(logs) + Number(metadata) ||
     ![
       "inspect",
       "run",
@@ -25,14 +27,14 @@ try {
   target = selection(args);
 } catch {
   console.error(
-    'Usage: node scripts/watch-ci.mjs desk|inspect|run|investigate|tick|pause|resume|mcp owner/repo branch workflow.yml "job name" [--gh-logs]',
+    'Usage: node scripts/watch-ci.mjs desk|inspect|run|investigate|tick|pause|resume|mcp owner/repo branch workflow.yml "job name" [--gh-logs] [--gh-metadata]',
   );
   process.exit(2);
 }
 process.umask(0o077);
 const dir = join(homedir(), ".composer", "watch-ci");
 mkdirSync(dir, { recursive: true, mode: 0o700 });
-const watch = openWatch(join(dir, "local.sqlite"), target, { logs });
+const watch = openWatch(join(dir, "local.sqlite"), target, { logs, metadata });
 if (mode === "mcp") {
   const { McpServer } = await import("@modelcontextprotocol/server");
   const { serveStdio, StdioServerTransport } =

@@ -12,6 +12,25 @@ for (const engine of [chromium, webkit]) {
       await page.setViewportSize({ width, height: 850 });
       await page.goto(new URL("/benchmarks/watch-ci", origin).href);
       await page.locator("[data-demo]").waitFor({ timeout: 10000 });
+      await page.locator("#academy summary").click();
+      assert.equal(await page.locator(".checks li").count(), 9);
+      assert.match(await page.locator("#academy code").innerText(), /Moss: 0/);
+      assert.equal(await page.locator(".checks li a").count(), 6);
+      if (output && width === 320)
+        await page
+          .locator("#academy")
+          .screenshot({
+            path: output + "/watchci-academy-" + engine.name() + ".png",
+          });
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      const download = await page.request.get(
+        new URL("/benchmarks/watch-ci.json", origin).href,
+      );
+      assert.equal((await download.json()).academy.readyAfterPause, false);
       for (const id of ["0", "1"]) {
         await page.locator("[data-case]").selectOption(id);
         for (const result of [
@@ -44,10 +63,11 @@ for (const engine of [chromium, webkit]) {
       assert.equal(await page.locator("[data-copy]").isDisabled(), true);
       await branch.fill("lab/tenant-check");
       await page.locator("[data-logs]").check();
+      await page.locator("[data-metadata]").check();
       await page.locator("[data-mode]").selectOption("mcp");
       assert.equal(
         await page.locator("[data-command]").innerText(),
-        "node scripts/watch-ci.mjs mcp 'rust-lang/rustlings' 'lab/tenant-check' 'rust.yml' 'fmt' --gh-logs",
+        "node scripts/watch-ci.mjs mcp 'rust-lang/rustlings' 'lab/tenant-check' 'rust.yml' 'fmt' --gh-metadata --gh-logs",
       );
       assert.ok(
         await page.evaluate(
