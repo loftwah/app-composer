@@ -41,6 +41,7 @@ const cases = {
 async function drill(engine, width, height, names) {
   const browser = await engine.launch();
   const records = [];
+  const blocked = { beacon: 0, challenge: 0 };
   try {
     const p = await browser.newPage({
       viewport: { width, height },
@@ -57,10 +58,20 @@ async function drill(engine, width, height, names) {
       const target = new URL(req.url());
       // Block the production performance beacon as well. Fail if the board
       // enters an attempted request, even when the browser never sends it.
-      if (target.hostname === "static.cloudflareinsights.com" ||
-          (target.origin === origin && target.pathname.startsWith("/cdn-cgi/rum"))) {
+      const challenge =
+        target.origin === origin &&
+        target.pathname.startsWith("/cdn-cgi/challenge-platform/");
+      if (
+        challenge ||
+        target.hostname === "static.cloudflareinsights.com" ||
+        (target.origin === origin && target.pathname.startsWith("/cdn-cgi/rum"))
+      ) {
+        blocked[challenge ? "challenge" : "beacon"]++;
         const body = decodeURIComponent(req.url()) + (req.postData() || "");
-        if (/example_reader|revised_example|My nine|top-nine-story.png/.test(body)) errors.push("board in beacon");
+        if (
+          /example_reader|revised_example|My nine|top-nine-story.png/.test(body)
+        )
+          errors.push("board in beacon");
         return r.abort();
       }
       if (target.origin !== origin || req.method() !== "GET") {
@@ -272,6 +283,7 @@ async function drill(engine, width, height, names) {
   } finally {
     await browser.close();
   }
+  console.log(engine.name(), width, "blocked", blocked);
   return records;
 }
 const names = Object.keys(cases);
