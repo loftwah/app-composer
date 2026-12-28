@@ -57,6 +57,8 @@ import type { z } from "zod";
 import OwnerFeedback, { DecisionAgentOutcomes } from "../components/OwnerFeedback";
 import { DecisionResponseContent } from "./decision-response-content";
 import { Explain } from "../components/Explain";
+import { OpportunityReview, CorrectionDiff } from "./opportunity-review";
+import type { OpportunityReviewInput, ReviewQueue as OpportunityQueue } from "../lib/opportunity-review-contract";
 import { DecisionAuthor } from "./decision-author";
 import { ComposerPriorityPanel } from "./composer-priority-panel";
 import { commandCentreReturn, priorityDecisionId } from "../lib/composer-priority-decision";
@@ -115,7 +117,7 @@ const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Please try again.";
 
 async function call<T>(
-  route: "review-session" | "read" | "record" | "research" | "artwork" | "add",
+  route: "opportunity" | "review-session" | "read" | "record" | "research" | "artwork" | "add",
   payload: object,
   signal?: AbortSignal,
 ) {
@@ -879,6 +881,10 @@ function DecisionForm({
           </div>
         </section>
       )}
+      {decision.correction && <>
+        <CorrectionDiff {...decision.correction}/>
+        <a href={adminDecisions+"?view=new&opportunity="+decision.id}>Revise this correction</a>
+      </>}
       {detail.relatedWork && (
         <section className="decision-linked-work" aria-label="Linked work">
           <a href={detail.relatedWork.result}>{detail.relatedWork.title}</a>
@@ -1348,12 +1354,23 @@ function DecisionForm({
   );
 }
 
+async function opportunityRequest(input: OpportunityReviewInput, signal?: AbortSignal) {
+  if (input.action === "list") return call<OpportunityQueue>("opportunity", input, signal);
+  const { decision } = await call<{ decision: Decision }>("opportunity", input);
+  const saved = await call<DecisionDetail>("read", { id: decision.id });
+  if (!decision.correction || saved.decision.id !== decision.id ||
+      JSON.stringify(saved.decision.correction) !== JSON.stringify(decision.correction))
+    throw Error("Could not confirm the correction.");
+  return decision.id;
+}
+
 function DecisionsPage({ search }: { search: string }) {
   const params = new URLSearchParams(search);
   const view = params.get("view");
   const research = isResearchView(view) ? view : null;
   const showingPriorities = view === priorities;
   const adding = view === authoring;
+  const correction = params.get("opportunity");
   const requested =
     research ?? (view === overview || adding || showingPriorities ? view : params.get("id"));
   const router = useRouter();
@@ -1666,7 +1683,10 @@ function DecisionsPage({ search }: { search: string }) {
               </button>
             </div>
           )}
-          {!loading && !loadError && adding && (
+          {!loading && !loadError && adding && correction && (
+            <OpportunityReview key={correction} prior={correction==="new"?undefined:correction} request={opportunityRequest} done={id=>go(id)}/>
+          )}
+          {!loading && !loadError && adding && !correction && (
             <DecisionAuthor
               close={() => go(overview, false)}
               save={async (input) => {

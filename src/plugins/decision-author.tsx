@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import {
+  adminDecisions,
   decisionMediaUrl,
   newDecision,
 } from "../lib/portfolio-decision-contract";
@@ -137,6 +138,7 @@ export function DecisionAuthor({
       <p className="decision-question-meta">
         Save a private question for review. Choose Blind review to leave both options unselected.
       </p>
+      <p><a href={adminDecisions+"?view=new&opportunity=new"}>Review an opportunity</a></p>
       <form
         aria-busy={saving}
         onSubmit={(event) => void submit(event)}

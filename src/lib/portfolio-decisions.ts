@@ -1,5 +1,6 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
+import {requireCurrentListing} from "./opportunity-review.ts";
 import { maestroBrandDecisionBriefs } from "../data/maestro-brand-decisions.ts";
 import { spinCopyDecision } from "../data/spin-copy-decision.ts";
 import { scoutDecision } from "../data/scout-decision.ts";
@@ -471,7 +472,7 @@ export async function recordDecision(
 ) {
   const decision = await getBrief(db, owner, input.id);
   if (
-    (input.briefRevision || input.id === priorityDecisionId || input.id === shareDesignReview.id) &&
+    (decision.correction || input.briefRevision || input.id === priorityDecisionId || input.id === shareDesignReview.id) &&
     input.briefRevision !== (await briefRevision(decision))
   )
     throw new PluginRouteError(
@@ -490,6 +491,7 @@ export async function recordDecision(
       "This suggestion changed. Reload the question or choose your own answer.",
       409,
     );
+  if (decision.correction && input.selected.includes("approve")) await requireCurrentListing(decision.correction);
   if (decision.subject) {
     const current = await publicShareArtwork(decision.subject.assetId);
     if (current.status === 503)

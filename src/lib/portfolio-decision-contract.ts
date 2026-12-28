@@ -220,6 +220,7 @@ export const newDecision = z
   });
 
 export type Decision = {
+  correction?: import("./opportunity-review-contract.ts").CorrectionRecord;
   id: string;
   archived?: boolean;
   category?: (typeof decisionCategories)[number];
