@@ -40,6 +40,7 @@ import { CommandCentrePage } from "./command-centre-page";
 import { ImportantLinksPage } from "./important-links-page";
 import { StackStatusPage } from "./stack-status-page";
 import { ProposalsPage } from "./proposals-page";
+import { QuestionsPage } from "./questions-page";
 import { TopNinePage } from "./top-nine-page";
 import { ShareArtworkPage } from "./share-artwork-page";
 import { ShareCalendarPage } from "./share-calendar-page";
@@ -2219,6 +2220,7 @@ export const pages: PluginAdminExports["pages"] = withFinder({
   "/incidents": IncidentsPage,
   "/share-calendar": ShareCalendarPage,
   "/share-artwork": ShareArtworkPage,
+  "/questions": QuestionsPage,
   "/top-nine": TopNinePage,
   "/share-connections": ShareConnectionsPage,
 });

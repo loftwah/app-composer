@@ -1,0 +1,84 @@
+{
+  "contract": 1,
+  "id": "questions",
+  "name": "Questions",
+  "description": "Collect questions, review each one privately and publish the answers worth sharing.",
+  "repository": "https://github.com/loftwah/app-composer-questions",
+  "version": "1.0.0",
+  "dataVersion": 1,
+  "runtime": "static-assets",
+  "entry": "index.html",
+  "routes": [
+    "/questions"
+  ],
+  "capabilities": [],
+  "configuration": {
+    "title": {
+      "type": "string",
+      "default": "Behind the work",
+      "maxLength": 64
+    },
+    "intro": {
+      "type": "string",
+      "default": "Ask about a choice, a mistake or a detail you noticed.",
+      "maxLength": 180
+    },
+    "theme": {
+      "type": "select",
+      "options": [
+        "iris",
+        "tide",
+        "ink"
+      ],
+      "default": "iris"
+    },
+    "layout": {
+      "type": "select",
+      "options": [
+        "conversation",
+        "compact"
+      ],
+      "default": "conversation"
+    }
+  },
+  "deviceSupport": {
+    "version": 1,
+    "target": "both",
+    "activities": {}
+  },
+  "adapterContract": {
+    "version": 1,
+    "service": "questions/v1",
+    "storage": "owner-scoped",
+    "api": "/api/questions/:room",
+    "question": "question/v1",
+    "answer": "answer/v1",
+    "provides": [
+      "featureable-item/v1",
+      "open-item/v1"
+    ],
+    "publicByDefault": false,
+    "video": false,
+    "configuration": "questions.remix/v1"
+  },
+  "agentCapabilities": {
+    "version": 1,
+    "ui": "/questions",
+    "storage": "app-owned",
+    "operations": [
+      {
+        "name": "list-public-answers",
+        "description": "Read the current public answers in one selected Questions room.",
+        "kind": "read",
+        "method": "GET",
+        "path": "/api/questions/:room",
+        "availability": "public",
+        "requires": [
+          "none"
+        ],
+        "confirmation": false,
+        "verified": "2026-12-28"
+      }
+    ]
+  }
+}

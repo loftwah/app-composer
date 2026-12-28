@@ -1,0 +1,50 @@
+<section id="room-features" aria-labelledby="current-answers" class="composed-text">
+ <h2 id="current-answers">Shared questions and notes</h2>
+ <p>Anyone can share a link to a public Guestbook note or a room’s featured answers. Each room owner chooses their own replies. Withdrawn items disappear on the next read.</p>
+ <div class="actions"><a class="button secondary" href="/questions">Try a fictional room</a><a href="/_emdash/admin/plugins/composer-stacks/questions">Manage your room</a></div>
+ <div data-current-feature aria-live="polite"></div>
+</section>
+<script>
+ import {currentTexts} from "../lib/featured-text";
+ const root=document.querySelector<HTMLElement>("[data-current-feature]")!;
+ const search=new URLSearchParams(location.search);
+ if(search.has("room")||search.has("note")){
+  let version=0;
+  async function show(){
+   const request=++version;
+   root.textContent="Checking the source…";
+   try{
+    const {title:source,items}=await currentTexts(search,location.origin);
+    if(request!==version)return;
+    root.replaceChildren();
+    const label=document.createElement("p"); label.textContent=items.length?source:"No public feature is available for this link.";root.append(label);
+    for(const item of items){
+      const article=document.createElement("article");
+      const title=document.createElement("h3"),description=document.createElement("p"),link=document.createElement("a");
+      title.textContent=item.title;
+      description.textContent=item.description;
+      link.href=item.path;
+      link.textContent="Open the original · Version "+item.revision;
+      article.append(title,description,link);
+      root.append(article);
+    }
+   }catch{if(request!==version)return;root.textContent="Couldn’t verify this feature. Check the link or try again."}
+   const button=document.createElement("button");
+   button.type="button";button.textContent="Refresh from source";button.className="button secondary";
+   button.onclick=show;root.append(button);
+  }
+  const clear=()=>{version++;root.replaceChildren()};
+  window.addEventListener("pagehide",clear);
+  window.addEventListener("pageshow",e=>{if(e.persisted)void show()});
+  document.addEventListener("visibilitychange",()=>document.hidden?clear():void show());
+  void show();
+ }
+</script>
+<style>
+ .composed-text{padding-block:1.5rem;border-top:1px solid var(--color-border);margin-top:1.4rem;overflow-wrap:anywhere}
+ .composed-text .actions{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+ .composed-text a{min-height:44px;align-content:center}
+ [data-current-feature]:not(:empty){margin-top:1.5rem;border-inline-start:4px solid var(--color-accent);padding:1.25rem}
+ [data-current-feature] :global(button){display:block;margin-top:1rem;white-space:normal}
+ [data-current-feature] :global(article){padding-bottom:1rem}
+</style>
