@@ -399,6 +399,7 @@ export async function findSavedDecisionResponse(
 export type DecisionDetail = {
   decision: Decision;
   artworkPreview?: { thumbnailUrl: string; alt: string; url: string };
+  identityComparison?: ReturnType<typeof import("./maestro-identity.ts").identityEvidence>;
   designComparison?: ReturnType<typeof import("./share-design-comparison.ts").designEvidence>;
   openingEvidence?: { digest: string; title: string; alt: string }[];
   relatedWork?: { issue: string; result: string; title: string };
