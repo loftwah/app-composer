@@ -66,6 +66,7 @@ type Task = {
   decision?: string;
   notified?: boolean;
   incident?: string;
+  incidentAt?: number;
 };
 type Owner = { workspace: string; actor: string; scope: string };
 type Row = Owner & { revision: number; record: string };
@@ -225,7 +226,7 @@ async function notify(db: D1Database, row: Row, data: Task, now: number) {
     question: "Should we check " + target.title + " again?",
     context:
       "At " +
-      new Date(data.latest.at).toISOString() +
+      new Date(data.incidentAt ?? data.latest.at).toISOString() +
       ", " +
       (data.latest.state === "different"
         ? "the public app reported a different release"
@@ -398,8 +399,11 @@ async function run(
     delete data.decision;
     delete data.notified;
     delete data.incident;
+    delete data.incidentAt;
   } else if (data.incident !== key) {
+    // A retry after the brief was stored must reconstruct that exact brief.
     data.incident = key;
+    data.incidentAt = check.at;
     data.decision = config.notify ? "health-" + check.id : undefined;
     data.notified = false;
   }
