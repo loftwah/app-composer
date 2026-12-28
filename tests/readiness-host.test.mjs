@@ -54,3 +54,20 @@ test('a desktop Codex preview version keeps the exact suffix and distinguishes P
   assert.equal(host.bundledVersion,'0.180.0-alpha.5.1');
   assert.match(describeHost('codex','codex-cli 0.174.0',host),/versions differ/);
 });
+
+import {completeDomains} from '../lib/get-ready/local-checks.mjs';
+import {runReadinessCheck} from '../lib/get-ready/check.mjs';
+test('a partial account inventory cannot verify the reference even if it contains the requested hostname',async()=>{
+ const result=[{hostname:'pilot.example.test'}];
+ for(const result_info of [{page:2},{count:2},{total_pages:2},{total_count:2},{cursor:'private'},{cursors:{after:'private'}}]){
+   const state={checks:{}};
+   await runReadinessCheck(state,{id:'https',label:'Hello',verify:()=>completeDomains({result,result_info})},()=>{});
+   assert.equal(state.checks.https.state,'failed');
+   assert.equal(state.checks.https.issue.recovery,'agent-retry');
+   assert.match(state.checks.https.action,/part of the domain list/);
+   assert.doesNotMatch(JSON.stringify(state),/private|example.test/);
+ }
+ assert.deepEqual(completeDomains({result,result_info:{page:1,count:1,total_count:1,total_pages:1}}),result);
+ assert.deepEqual(completeDomains({result}),result);
+ assert.throws(()=>completeDomains({result:{}}),{code:'response'});
+});
