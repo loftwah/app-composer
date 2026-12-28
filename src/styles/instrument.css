@@ -10,6 +10,35 @@ html[data-section-links] { scroll-behavior: auto; }
   align-items: center;
   gap: 6px;
 }
+.section-steps:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+}
+.site-header .section-steps button {
+  display: block;
+  min-width: 0;
+  background: var(--cap, var(--color-surface));
+  color: var(--color-foreground);
+  min-height: 48px;
+  text-align: left;
+  font-weight: 600;
+  font-size: .88rem;
+  padding: .6rem;
+  border-radius: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: var(--key-depth);
+}
+.site-header .section-steps button:active { box-shadow: var(--well); }
+.site-header .section-steps button span {
+  display: block;
+  font: 650 .75rem/1.5 ui-monospace, monospace;
+  color: var(--color-accent);
+}
 .section-picker label, .site-menu-panel .site-menu-heading {
   font: 650 .75rem/1.35 ui-monospace, monospace;
   letter-spacing: .06em;

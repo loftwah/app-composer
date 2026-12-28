@@ -79,6 +79,17 @@ if (root) {
     const article = get<HTMLElement>(`[data-prompt-job="${id}"]`);
     article.querySelector<HTMLElement>('[data-prompt-preview]')!.textContent = result.text;
     article.querySelector<HTMLElement>('[data-preview-mode]')!.textContent = template ? 'Template · replace bracketed details' : result.missing.length ? 'Needs your required details' : 'Exactly what you will copy';
+    const jump = article.querySelector<HTMLButtonElement>('[data-next-detail]')!;
+    jump.textContent = result.missing.length
+      ? `Next required detail (${result.missing.length} left)`
+      : 'Read the prompt';
+    jump.onclick = () => {
+      const target = result.missing.length
+        ? article.querySelector<HTMLElement>(`textarea[name="${result.missing[0]}"]`)
+        : article.querySelector<HTMLElement>('[data-prompt-preview]');
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    };
     const manual = article.querySelector<HTMLTextAreaElement>('[data-manual] textarea')!;
     manual.value = result.text;
     return result;

@@ -52,6 +52,13 @@ const questions = [
   <div><h1>Put your first app online</h1><p class="lede">Start with a Hello page. Get it running on your Cloudflare account, change the greeting, then open your own link and check the change.</p></div>
   <div class="learn-start"><a class="button" href="#workspace" data-start>Start the tutorial <ChevronRight size={16} aria-hidden="true" /></a><p class="small">No app idea needed. Browse any lesson before setting up.</p><p class="small"><a href="/ready/start-for-free">Find the free-first guide</a></p><p class="small" data-init-resume hidden><a href="/init" data-init-resume-link>Continue your saved brief <span data-init-resume-title></span></a></p></div>
  </div>
+ <nav class="lesson-bank" aria-label="Jump to a lesson">
+   {lessons.map((lesson,index) => <a href={'#'+lesson.id} data-stop={lesson.id}>
+     <span aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
+     <b>{lesson.title}</b>
+     <small></small>
+   </a>)}
+ </nav>
  <p class="learn-purpose">Use Get Ready to check your setup and Init to write a brief your agent can open. If you already have a project, skip to the lesson you need. The tutorial also shows where a CMS or a second app might help.</p>
  <TutorialQuickStart guide={firstAppQuickStart} />
  <p class="learn-briefing"><strong>Current briefing:</strong> <a href="/php2shell">PHP2Shell and Australia's public-sector PHP footprint</a>. Two critical runtime flaws, the sites that went offline as a precaution, and why patching is still the fix. <strong>New:</strong> <a href="/building">build a real miniapp and compose it</a> in the illustrated walkthrough.</p>
@@ -202,6 +209,19 @@ const questions = [
   </script>
 <p><a href="/resources">Take the change, incident, pipeline and hook runbooks</a> · <a href="/setup">Get a complete project setup guide</a></p></Base>
 <style>
+ .lesson-bank {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:10px;background:var(--deck,var(--color-surface))}
+ .lesson-bank a {display:grid;grid-template-columns:auto 1fr;align-content:start;gap:5px;padding:12px;min-height:64px;text-decoration:none;color:var(--color-foreground);font-size:.95rem;line-height:1.2;font-weight:650;border-radius:5px;background:var(--cap,var(--color-background));box-shadow:var(--key-depth);overflow-wrap:anywhere}
+ .lesson-bank span,.lesson-bank small {font:600 .78rem/1.2 ui-monospace,monospace;color:var(--color-accent)}
+ .lesson-bank small {text-align:right}
+ .lesson-bank b {grid-column:1/-1;font-weight:inherit}
+ .lesson-bank span {grid-row:1}
+ .lesson-bank small {grid-row:1;grid-column:2}
+ .lesson-bank a[aria-current],.lesson-bank a:active {background:var(--color-accent);color:var(--color-background);box-shadow:var(--well)}
+ .lesson-bank a[aria-current] :is(span,small) {color:inherit}
+ .lesson-bank a:hover {text-decoration:underline}
+ @media(max-width:760px){.lesson-bank{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-bank a{padding:9px;font-size:.88rem}}
+ @media(forced-colors:active){.lesson-bank a[aria-current]{outline:2px solid Highlight;outline-offset:-3px}}
+
  :global(html:has([data-tutorial-enhanced])){scroll-behavior:auto}
  .lesson-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;background:var(--color-background);padding:12px 16px;margin-bottom:28px;}[data-tutorial-enhanced] .lesson-toolbar{position:sticky;top:0;z-index:2}.lesson-toolbar .lesson-context{margin:0;font-size:12px;line-height:1.5}.lesson-toolbar .button{min-height:44px;padding:8px 12px;font-size:13px}.lesson-toolbar select{display:none}.learning-progress summary{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;min-height:44px}.learning-progress summary :global(svg){flex-shrink:0}.learning-progress[open] summary :global(svg){transform:rotate(180deg)}.learning-progress summary span{margin-left:auto;font-size:12px;color:var(--color-muted)}[data-tutorial-enhanced] .lesson-index a{min-height:48px}.lesson-heading h2{scroll-margin-top:100px}
  @media(max-width:760px){[data-tutorial-enhanced] .lesson-index>h2,[data-tutorial-enhanced] .lesson-index nav{display:none}[data-tutorial-enhanced] .learn-layout{gap:8px}[data-tutorial-enhanced] .learning-progress{margin:0;padding:0;border-top:0}.lesson-toolbar{gap:8px;padding:12px 16px;margin-bottom:24px}.lesson-toolbar .lesson-context{grid-column:1/-1}.lesson-toolbar select{display:block;grid-column:1;width:100%;min-width:0;margin:0;padding:8px;font-size:16px;min-height:44px}.lesson-toolbar .button{padding:8px;min-width:44px}.lesson-toolbar .button span{display:none}}

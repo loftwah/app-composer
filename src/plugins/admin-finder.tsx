@@ -164,11 +164,13 @@ export function AdminFinder() {
   }, []);
   const [pins, setPins] = useState(readPins);
   const [query, setQuery] = useState("");
+  const [scope, setScope] = useState("All");
   const [agents, setAgents] = useState(false);
   function open(mcp = false) {
     setPages(navigation());
     setPins(readPins());
     setAgents(mcp);
+    setScope("All");
     setQuery("");
     dialog.current?.showModal();
   }
@@ -199,9 +201,15 @@ export function AdminFinder() {
   }, [pages, agents]);
   const all = [...pages, ...publicPages];
   const words = query.toLowerCase().trim().split(/\s+/);
-  const results = all.filter(([label]) =>
+  const matching = all.filter(([label]) =>
     words.every((word) => label.toLowerCase().includes(word)),
   );
+  const scopes = {
+    All: matching,
+    Workspace: matching.filter(item => pages.includes(item)),
+    Public: matching.filter(item => publicPages.includes(item)),
+  };
+  const results = scopes[scope as keyof typeof scopes];
   const unpinned = results.filter(([, href]) => !pins.includes(href));
   const admin = unpinned.filter((item) => pages.includes(item));
   const groups: [string, string[][]][] = [
@@ -299,9 +307,17 @@ export function AdminFinder() {
                 move(event);
               }}
             />
-            <div className="af-results" key={query}>
+            <div className="af-scopes" role="group" aria-label="Search in">
+              {Object.entries(scopes).map(([name, items]) => (
+                <button type="button" key={name} aria-pressed={scope === name}
+                  onClick={() => setScope(name)}>
+                  {name} <span>{items.length}</span>
+                </button>
+              ))}
+            </div>
+            <div className="af-results" key={scope + query}>
               {!results.length && (
-                <p role="status">No pages found. Try a shorter name.</p>
+                <p role="status">{matching.length ? "Try All to see matches elsewhere." : "No pages found. Try a shorter name."}</p>
               )}
               {groups.map(
                 ([name, items]) =>

@@ -31,6 +31,8 @@ function updateObservations() {
   const ids = checkIds.filter(check => check.startsWith(id+'-'));
   const count = ids.filter(check => checked.has(check)).length;
   const state = root.querySelector<HTMLElement>(`[data-lesson-state="${id}"]`)!;
+  const note = document.querySelector<HTMLElement>(`[data-stop="${id}"] small`)!;
+  note.textContent = count ? `${count}/${ids.length} noted` : '';
   state.hidden = count === 0;
   state.textContent = `${count} of ${ids.length} observations noted`;
  }
@@ -44,6 +46,10 @@ function showLesson() {
  const requested = location.hash.slice(1);
  current = lessonIds.includes(requested) ? requested : current;
  for (const lesson of lessons) lesson.hidden = lesson.dataset.lesson !== current;
+ for (const link of document.querySelectorAll<HTMLAnchorElement>('.lesson-bank a')) {
+  if (link.dataset.stop === current) link.setAttribute('aria-current','step');
+  else link.removeAttribute('aria-current');
+ }
  for (const link of root.querySelectorAll<HTMLAnchorElement>('[data-lesson-link]')) {
   if (link.dataset.lessonLink === current) link.setAttribute('aria-current','step');
   else link.removeAttribute('aria-current');

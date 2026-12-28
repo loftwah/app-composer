@@ -21,7 +21,7 @@ const url=(id?:string)=>{
  if(id)search.set("exhibit",id);
  return path+(search.size?"?"+search:"");
 };
-const link=(i:number)=>url(list[(i+list.length)%list.length].source);
+const link=(i:number)=>url(list[(i+list.length)%list.length].source)+"#exhibit";
 Astro.response.headers.set("Cache-Control","private, no-store");
 if(!result)Astro.response.status=503;
 else if(query.has("exhibit")&&(!selected||query.getAll("exhibit").length!==1))Astro.response.status=404;
@@ -40,11 +40,14 @@ else if(query.has("exhibit")&&(!selected||query.getAll("exhibit").length!==1))As
   <nav aria-label="On display">{onWall.map((work)=><a href={url(work.source)+"#exhibit"} data-item={work.source} data-picture={work.image} data-film={String(work.kind==="film")} aria-current={work.source===selected?.source?"page":undefined}><span>{String(list.indexOf(work)+1).padStart(2,"0")}</span>{work.title}</a>)}</nav>
 </div>}
 {selected?<section>
-<nav aria-label="Exhibits">
+<nav aria-label="Exhibits" class="exhibit-transport">
 {list.length>1&&<a rel="prev" href={link(index-1)}>← Previous</a>}
 <a href={url()}>Overview</a>
 {list.length>1&&<a rel="next" href={link(index+1)}>Next →</a>}
 </nav>
+{list.length>1&&<label class="exhibit-picker" hidden>Jump to an exhibit
+<select>{list.map((item,i)=><option value={link(i)} selected={index===i}>{String(i+1).padStart(2,"0")} · {item.title}</option>)}</select>
+</label>}
 <div class="piece">
 <img src={selected.image} alt={selected.alt}/>
 <div>
@@ -76,6 +79,12 @@ else if(query.has("exhibit")&&(!selected||query.getAll("exhibit").length!==1))As
 </div>
 </Base>
 <script>
+const picker=document.querySelector<HTMLElement>(".exhibit-picker");
+if(picker){
+ const select=picker.querySelector("select")!;
+ picker.hidden=false;
+ select.addEventListener("change",()=>location.assign(select.value));
+}
 const world=document.querySelector<HTMLElement>("[data-world]");
 if(world){
  const canvas=world.querySelector("canvas")!;
@@ -140,6 +149,12 @@ window.addEventListener("pageshow",e=>{
 .cabinet{max-width:76rem;margin:auto;overflow-wrap:anywhere}
 .cabinet nav,.cabinet form{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
 .cabinet nav a,.cabinet form a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+.cabinet .exhibit-picker{display:grid;gap:.4rem;margin:1rem 0;font-size:.86rem;font-weight:650}
+.cabinet .exhibit-picker[hidden]{display:none}
+.exhibit-picker select{max-width:100%;min-width:0;width:100%;min-height:44px;font-size:1rem;text-overflow:ellipsis}
+.cabinet .exhibit-transport{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.cabinet .exhibit-transport a{justify-content:center;text-align:center;font-weight:650;padding:.4rem;background:var(--cap,var(--color-surface));box-shadow:var(--key-depth);border-radius:5px;text-decoration:none}
+.cabinet .exhibit-transport a:active{box-shadow:var(--well)}
 .cabinet h1{font-size:clamp(2.2rem,6vw,5rem);margin:1rem 0}
 .cabinet h2{font-size:clamp(1.7rem,3.5vw,3rem)}
 .cabinet form{justify-content:start;align-items:end;margin-block:1rem 2rem}
