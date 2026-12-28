@@ -283,3 +283,28 @@ select {
     appearance: auto;
   }
 }
+
+#compare .buttons,
+#compare h2,
+#compare button {
+  margin-block: 0.8rem;
+}
+#summary,
+#previous {
+  border-inline-start: 4px solid var(--accent);
+  background: var(--selected);
+  padding: 1rem;
+  margin-block: 0.8rem;
+}
+#summary p {
+  margin: 0;
+}
+#comparisonNotice[data-error] {
+  color: var(--bad);
+}
+#compare ul {
+  padding-inline-start: 1.25rem;
+}
+[hidden] {
+  display: none !important;
+}

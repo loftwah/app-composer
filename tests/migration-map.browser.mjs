@@ -50,7 +50,11 @@ for (const [engine, width, scheme, scale] of [
     const id = (name) => page.locator("#" + name);
     const act = async (locator) =>
       width < 600 ? locator.tap() : locator.press("Enter");
+    let saves = 0;
     const download = async (name) => {
+      // Chromium suppresses bursts of more than ten downloads in one second.
+      if (++saves % 9 === 0)
+        await new Promise((resolve) => setTimeout(resolve, 1100));
       const [file] = await Promise.all([
         page.waitForEvent("download"),
         act(id(name)),
@@ -129,15 +133,131 @@ for (const [engine, width, scheme, scale] of [
         path: process.env.REVIEW + width + "-after.png",
         fullPage: true,
       });
+    const attach = async (field, name, body) =>
+      id(field).setInputFiles({
+        name,
+        mimeType: "text/plain",
+        buffer: Buffer.from(body),
+      });
+    await id("compare").locator("summary").first().click();
+    await act(id("try"));
+    await id("matches").filter({ hasText: "3 matching entries" }).waitFor();
+    assert.equal(await download("bulk"), csv);
+    const v2 = await download("plan");
+    assert.equal(JSON.parse(v2).version, "maestro.migration-map/2");
+    await attach(
+      "destinationFile",
+      "bad.csv",
+      "url,locale,kind\nhttps://invalid.example/?preview=1,en,page",
+    );
+    await id("comparisonNotice").filter({ hasText: "unchanged" }).waitFor();
+    assert.equal(await download("plan"), v2);
+    await attach("earlierFile", "earlier.json", saved);
+    await id("changes").filter({ hasText: "5 same" }).waitFor();
+    await id("to").fill("/missing/");
+    assert(await id("bulk").isDisabled());
+    assert.match(await id("changes").innerText(), /1 changed/);
+    await act(id("adopt"));
+    assert.equal(await download("bulk"), csv);
+    await id("pick").selectOption("https://weekender.example/weekend-guide/");
+    assert(await id("bulk").isEnabled());
+    await id("import").locator("summary").click();
+    await upload("v2.json", v2);
+    await id("previous").waitFor({ state: "hidden" });
+    assert.equal(await download("plan"), v2);
+    assert.equal(await download("bulk"), csv);
+    await id("proof").locator("summary").click();
+    const receipt = JSON.parse(await download("template"));
+    assert.equal(
+      receipt.planSHA256,
+      createHash("sha256").update(v2).digest("hex"),
+    );
+    Object.assign(receipt, {
+      account: "fictional",
+      environment: "test",
+      release: "demo",
+      checkedAt: "2026-01-01T00:00:00Z",
+    });
+    for (const item of receipt.routes) {
+      const retired = item.id === 5;
+      for (const [i, hop] of item.hops.entries())
+        hop.status = retired
+          ? 410
+          : i === 0 && item.hops.length > 1
+            ? 301
+            : 200;
+      item.canonical = retired ? "" : item.hops.at(-1).url;
+      item.content = retired ? "absent" : "equivalent";
+    }
+    await attach("receipt", "evidence.json", JSON.stringify(receipt));
+    await id("findings").filter({ hasText: "4 consistent" }).waitFor();
+    const proof = JSON.parse(await download("report"));
+    assert.equal(proof.suppliedChecks.results.length, 4);
+    assert.equal(
+      proof.csvSHA256,
+      createHash("sha256").update(csv).digest("hex"),
+    );
+    assert.deepEqual(proof.execution.onlyMoveIds, [1, 3]);
+    if (process.env.REVIEW)
+      await page.screenshot({
+        path: process.env.REVIEW + width + "-proof.png",
+        fullPage: true,
+      });
+    await id("reason").fill("Changed after the check");
+    assert.equal(await id("findings").innerText(), "");
+    await attach("receipt", "stale.json", JSON.stringify(receipt));
+    await id("receiptWarning")
+      .filter({ hasText: "exact saved plan" })
+      .waitFor();
+    await fits();
+    await id("import").locator("summary").click();
+    await upload("v1.json", saved);
+    await id("summary").waitFor({ state: "hidden" });
+    assert.equal(await download("plan"), saved);
+    await id("compare").locator("summary").first().click();
     if (process.argv[3]) {
       await id("import").locator("summary").click();
       await upload("invalid.xml", "<!DOCTYPE rss><rss/>");
       await id("notice").filter({ hasText: "unchanged" }).waitFor();
       assert.equal(await download("plan"), saved);
+      await id("wxrHost").fill("https://weekender.example");
       await upload("weekender.xml", readFileSync(process.argv[3]));
       await id("origin").filter({ hasText: "WordPress links" }).waitFor();
       const inventory = JSON.parse(await download("plan"));
       assert.equal(inventory.rows.length, 7);
+      assert(
+        inventory.rows.every(
+          (r) =>
+            r.original.from !== r.current.from &&
+            r.current.from.startsWith("https://weekender.example/"),
+        ),
+      );
+      const paths = [
+        "2026/09/leave-room-for-a-slow-morning/",
+        "2026/09/a-table-beside-the-garden/",
+        "2026/09/field-notes-for-the-walk-home/",
+        "2026/09/pack-an-unhurried-weekend/",
+        "about/",
+        "weekend-guide/",
+        "about/editorial-policy/",
+      ];
+      await id("compare").locator("summary").first().click();
+      await attach(
+        "destinationFile",
+        "pages.csv",
+        "url,locale,kind\n" +
+          paths
+            .map((p) => "https://weekender.example/" + p + ",,page")
+            .join("\n"),
+      );
+      await id("keepMatches").filter({ hasText: "7 exact" }).waitFor();
+      await act(id("keepMatches"));
+      await id("scope").filter({ hasText: "7 kept" }).waitFor();
+      const kept = JSON.parse(await download("report"));
+      assert.equal(kept.review.blocked, 0);
+      assert.equal(kept.review.destinations.unused.length, 0);
+      assert.equal(kept.csvSHA256, null);
+      await id("compare").locator("summary").first().click();
       assert(inventory.rows.every((row) => row.current.action === "review"));
       assert(await id("bulk").isDisabled());
       await fits();
