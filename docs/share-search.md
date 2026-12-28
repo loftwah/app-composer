@@ -33,3 +33,13 @@ Run the focused replay with the usual Playwright installation and a local server
 node --experimental-strip-types --test tests/share-{file-evidence,library,captions}.test.mjs tests/media-selection.test.mjs
 node tests/share-file-evidence.browser.mjs http://127.0.0.1:4321
 ```
+
+## When you remember most of a description
+
+Try [Moss and Pippa riding the tram](https://composer.loftwah.com/share/library?project=spin&kind=image&q=Moss+and+Pippa+riding+the+tram). No exact result appears. Choose **Show close matches** to see the Essendon cover. The description has “Moss”, “Pippa” and “tram”. It says they take the wheel. The missing word is “riding”.
+
+The library offers up to three suggestions only when there are no exact results. One title, description, alt text, reviewed inscription or caption line must contain at least two distinct whole content words and at least two thirds of the content words in the query. Common connectors and words under three characters do not count toward that threshold. Links, negated searches and single-word queries are excluded. Only current published records in the selected filters qualify. A new filter starts with exact search again.
+
+JSON returns a nullable `closeMatches` link. Follow it to opt in with `near=1`. The separate `suggestions` array reports `overlap.matched`, `overlap.missing` and the supporting field in `match`. Exact counts and `items` stay unchanged. Suggestions never upgrade source rights or search owner Web files.
+
+In a local replay of 30 previously inspected tasks, the option recovered both missing Spin results in the 20-case regression set. Thirteen targets already appeared first in exact results. Two were available as suggestions, and all five no-match cases stayed empty. In the ten development cases, seven targets appeared first, two no-match cases stayed empty and “dolphins by the pier” still had no suggestion. Only “dolphins” matched. These examples describe deterministic word overlap. They do not measure general relevance or human preference.

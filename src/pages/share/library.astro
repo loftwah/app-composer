@@ -39,7 +39,9 @@ if(get("selection")==="public"){
 const json=get("format")==="json";
 const files=!json&&owner?[...new Set([...paths,...watchMediaPaths])].map(webFile):[];
 const all=json?published:owner && (get("source")==="files" || (get("category")==="Web files" && get("source")!=="published"))?files:owner && get("source")!=="published"?combinedMedia(published,files):published;
-const {items,total,counts,pages,page}=mediaPage(all,params,captionIndex);
+const {items:exactItems,total,counts,pages,page,suggestions}=mediaPage(all,params,captionIndex);
+const nearby=get("near")==="1" && suggestions.length>0;
+const items=nearby?suggestions:exactItems;
 const keys=await Promise.all(items.map(m=>m.category==="Web files"?null:choiceId(m,digests)));
 const list=get('view')==='list';
 const facets=(key:'project'|'category')=>[...new Set(all.map(m=>m[key]))].sort();
@@ -47,25 +49,30 @@ function href(change:Record<string,string>){
   const next=new URLSearchParams();
   for(const key of ['project','q','category','tag','kind','sort','source','view','frame','duration','has','where','alpha','editable','rights']) if(get(key))next.set(key,get(key));
   for(const [key,value] of Object.entries(change)) if(value)next.set(key,value);else next.delete(key);
+  // Retain opt-in only for this search. A different filter or scope starts exact.
+  if(nearby&&("view" in change||"sort" in change||"page" in change))next.set("near","1");
   return '/share/library'+(next.size?'?'+next:'');
 }
-const cueIds=items.map((m,i)=>m.cue&&keys[i]?keys[i]+"-"+Math.round(m.cue.start*1000):undefined);
+const cueIds=items.map((m,i)=>!nearby&&m.cue&&keys[i]?keys[i]+"-"+Math.round(m.cue.start*1000):undefined);
 const moments=cueIds.map(moment=>moment?href({source:"published",page:String(page),moment}):undefined);
 if(json){
+  const rows=items.map((m,i)=>({
+      id:keys[i],overlap:m.overlap,title:m.title,project:m.project,kind:m.kind,category:m.category,
+      tags:m.tags,description:m.detail,credit:m.credit,width:m.width,height:m.height,seconds:m.seconds,
+      href:m.href,file:m.file,captions:m.captions,transcript:m.transcript,
+      properties:fileProperties(m),sha256:m.sha256,alphaMasters:m.alphaMasters,lettering:m.lettering,
+      match:m.match&&{...m.match,parts:matchParts(m.match.text,get("q"),!m.overlap&&m.match.basis==="metadata")},
+      cue:m.cue,moment:moments[i],kit:m.kit,recipe:m.recipe,
+      sourceLicence:m.sourceLicence,sourceManifest:m.sourceManifest
+    }));
   return Response.json({
     scope:"published",catalogue:art?"available":"native-only",
     total,counts,page,pages,
     results:href({source:"published",page:String(page)}),
     next:page<pages?href({source:"published",page:String(page+1),format:"json"}):null,
-    items:items.map((m,i)=>({
-      id:keys[i],title:m.title,project:m.project,kind:m.kind,category:m.category,
-      tags:m.tags,description:m.detail,credit:m.credit,width:m.width,height:m.height,seconds:m.seconds,
-      href:m.href,file:m.file,captions:m.captions,transcript:m.transcript,
-      properties:fileProperties(m),sha256:m.sha256,alphaMasters:m.alphaMasters,lettering:m.lettering,
-      match:m.match&&{...m.match,parts:matchParts(m.match.text,get("q"),m.match.basis==="metadata")},
-      cue:m.cue,moment:moments[i],kit:m.kit,recipe:m.recipe,
-      sourceLicence:m.sourceLicence,sourceManifest:m.sourceManifest
-    }))
+    items:nearby?[]:rows,
+    suggestions:nearby?rows:[],
+    closeMatches:suggestions.length&&!nearby?href({near:"1",source:"published",format:"json"}):null,
   },{headers:{"Cache-Control":"private, no-store","X-Robots-Tag":"noindex"}});
 }
 const filters=[
@@ -116,7 +123,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
       <a href={href({sort:get('sort')?'':'title'})} aria-current={get('sort')?'page':undefined}>A–Z</a>
       <a aria-label="Grid view" href={href({view:''})} aria-current={!list?'page':undefined}><Grid2X2 size={19}/></a>
       <a aria-label="List view" href={href({view:'list'})} aria-current={list?'page':undefined}><List size={20}/></a>
-      {(!owner || get('source')==='published') && total>0 && <button type="button" class="copy-results" data-copy={href({source:"published",page:String(page)})}><Link2 size={16}/>Copy results link</button>}
+      {(!owner || get('source')==='published') && (total>0||nearby) && <button type="button" class="copy-results" data-copy={href({source:"published",page:String(page)})}><Link2 size={16}/>Copy results link</button>}
     </nav>
   </div>
   <details class="selection" data-selection hidden>
@@ -139,7 +146,11 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   </details>
   <input hidden readonly aria-label="Copy this link" class="manual-copy"/>
   {get("moment")&&!cueIds.includes(get("moment"))&&<p role="status">That moment is no longer in these results. <a href={href({})}>Search again</a></p>}
-  {!total && <p>No files match these filters. {get("where")&&<a href={href({where:""})}>Search all text</a>} <a href="/share/library">Show all media</a></p>}
+  {suggestions.length>0 ? <section class="close-results" aria-label="Close matches" id="close-results">
+    {nearby?<><h2>Close matches</h2><p>No exact matches. These files share some of your words and keep your filters. <a href={href({near:""})}>Hide close matches</a></p></>:
+    <><h2>No exact matches</h2><p>Some files share part of your description. Keep your filters and see which words matched.</p>
+    <a class="button" href={href({near:"1"})+"#close-results"}>Show close matches ({suggestions.length})</a></>}
+  </section>:!total && <p>No files match these filters. {get("where")&&<a href={href({where:""})}>Search all text</a>} <a href="/share/library">Show all media</a></p>}
   <div class:list={["results",{list}]}>
     {items.map((m,i)=><article>
       <a class="preview" href={m.href} data-file={m.file} data-kind={m.kind} data-captions={m.captions} data-start={m.cue?.start} data-moment={cueIds[i]} data-description={m.detail} aria-label={m.title}>
@@ -149,7 +160,8 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
       </a>
       <div class="info">
         <div class="byline"><a href={href({project:m.project})}>{artworkLabel(m.project)}</a> · {m.kind}</div>
-        {m.match && <p class="reason" data-match={m.match.basis}><strong>{m.cue?"Preview at "+Math.floor(m.cue.start/60)+":"+(m.cue.start%60).toFixed(3).padStart(6,'0'):m.match.basis==="lettering"?"Image text":m.match.fields?.join(" + ")}</strong> · <q>{matchParts(m.match.text,get("q"),m.match.basis==="metadata").map(part=>part.hit?<mark>{part.text}</mark>:part.text)}</q></p>}
+        {m.overlap&&<p class="overlap"><strong>Matched</strong> {m.overlap.matched.join(", ")}<br/><strong>Missing</strong> {m.overlap.missing.join(", ")}</p>}
+        {m.match && <p class="reason" data-match={m.match.basis}><strong>{m.cue?"Preview at "+Math.floor(m.cue.start/60)+":"+(m.cue.start%60).toFixed(3).padStart(6,'0'):m.match.basis==="lettering"?"Image text":m.match.fields?.join(" + ")}</strong> · <q>{matchParts(m.match.text,get("q"),!m.overlap&&m.match.basis==="metadata").map(part=>part.hit?<mark>{part.text}</mark>:part.text)}</q></p>}
         <h2><a href={m.href}>{m.title}</a></h2>
         {(m.width || m.seconds || m.captions) && <div class="facts">{[m.width && m.height && m.width+" × "+m.height,m.seconds && Number(m.seconds.toFixed(2))+" s",m.captions && "CC"].filter(Boolean).join(" · ")}</div>}
 
@@ -184,7 +196,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   </div>
   <nav class="pages" aria-label="Results">
     {page>1&&<a class="button" href={href({page:String(page-1)})}>Previous</a>}
-    <span>{total} {total===1?"result":"results"} · Page {page} of {pages}</span>
+    {nearby?<span>{items.length} {items.length===1?"close match":"close matches"} · 0 exact matches</span>:<span>{total} {total===1?"result":"results"} · Page {page} of {pages}</span>}
     {page<pages&&<a class="button" href={href({page:String(page+1)})}>Next</a>}
   </nav>
   <dialog aria-labelledby="viewer-title">
@@ -373,6 +385,7 @@ header,.toolbar{justify-content:space-between}
 h1{font-size:clamp(2.25rem,5vw,4.4rem);letter-spacing:-.04em;line-height:1.08;margin:0}
 form input,select{min-height:46px;border:1px solid color-mix(in srgb,var(--color-foreground) 40%,transparent);border-radius:10px;background:var(--color-surface);color:inherit;font:inherit;padding:.65rem;min-width:0}
 .filters{flex-basis:100%;order:5;grid-column:1/-1;margin:0;min-width:0}
+.close-results{scroll-margin-top:5rem;border-left:3px solid currentColor;padding:.4rem 1rem;margin:.6rem 0}.close-results .button{min-height:44px}.overlap{font-size:.9rem}
 .filters summary{width:fit-content;cursor:pointer;font-weight:600;padding:.55rem 0}
 .filters>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem}
 .applied{display:flex;flex-wrap:wrap;gap:.4rem}.applied a{display:inline-flex;align-items:center;gap:.45rem;background:var(--color-surface);padding:.45rem .7rem;border-radius:.65rem;min-height:40px;color:inherit;font-size:.875rem;text-decoration:none;border:1px solid var(--color-border)}
@@ -441,7 +454,7 @@ h1{font-size:clamp(1.4rem,6vw,2rem)}
 .toolbar nav:first-child a{padding:.35rem;font-size:.8rem}
 .toolbar{gap:0}
 form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:.45rem}
-form input{grid-column:1/3}form button{grid-column:3;grid-row:1}form>select:first-of-type{grid-column:1/2}form>select:last-of-type{grid-column:2/4}
+form input{grid-column:1/3}form button{grid-column:3;grid-row:1}form[role=search]>select{grid-column:1/-1}.library form[role=search] select{appearance:none;min-height:46px;height:46px;line-height:1.25;padding-right:2rem;background-image:linear-gradient(45deg, transparent 50%, currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat;font-size:1rem}
 select{width:100%;max-width:none}
 
 .results:not(.list){grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem .65rem}

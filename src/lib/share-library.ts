@@ -1,3 +1,4 @@
+import { closeMatches } from "./share-close-matches.ts";
 import { captionMatch, type CaptionCue } from "./share-captions.ts";
 import { workshop } from "./creator-hub-films.ts";
 import {
@@ -40,6 +41,7 @@ export interface Media {
   sha256?: string;
   editable?: string;
   alphaMasters?: typeof splice.masters;
+  overlap?: { matched: string[]; missing: string[] };
   match?: {
     basis: "lettering" | "captions" | "metadata";
     text: string;
@@ -493,6 +495,26 @@ export function mediaPage(
       (!tag || m.tags.includes(tag)),
   );
   function metadata(m: Media) {
+    // Most candidates miss. Check the combined public fields before allocating
+    // display labels, token sets and exact-field explanations for a hit.
+    const combined = words(
+      [
+        m.title,
+        m.project,
+        label(m.project),
+        m.kind,
+        m.category,
+        m.detail,
+        m.credit,
+        m.alt,
+        m.file,
+        m.kind === "video" && m.thumb ? "poster " + m.thumb : "",
+        ...m.tags,
+        ...(m.filenames ?? []),
+        m.social ? "social" : "",
+      ].join(" "),
+    );
+    if (!query.every((w) => combined.includes(w))) return;
     const fields: [string, string][] = [
       ["Title", m.title],
       ["Project", m.project + " " + label(m.project)],
@@ -547,6 +569,7 @@ export function mediaPage(
   }
   const matches: Media[] = [];
   const posters: Media[] = [];
+  const posterCandidates: Media[] = [];
   for (const m of candidates) {
     const description =
       query.length && (!where || where === "metadata")
@@ -598,6 +621,7 @@ export function mediaPage(
       height: m.cut?.height,
       ...m.posterEvidence,
     });
+    posterCandidates.push(image);
     const poster = picture(
       image,
       query.length && (!where || where === "metadata")
@@ -643,7 +667,21 @@ export function mediaPage(
     found.sort((a, b) => a.title.localeCompare(b.title));
   const pages = Math.max(1, Math.ceil(found.length / 36));
   const page = Math.min(pages, Math.max(1, parseInt(get("page"), 10) || 1));
+  const suggestions =
+    found.length || !query.length || get("moment") || get("source") === "files"
+      ? []
+      : closeMatches(
+          [...candidates, ...posterCandidates],
+          get("q"),
+          where,
+          (m) =>
+            (!kind || (kind === "social" ? !!m.social : kind === m.kind)) &&
+            properties(m),
+          captions,
+        );
+  if (get("sort") === "title") suggestions.sort((a,b)=>a.title.localeCompare(b.title));
   return {
+    suggestions,
     items: found.slice((page - 1) * 36, page * 36),
     total: found.length,
     counts,
