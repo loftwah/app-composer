@@ -94,6 +94,9 @@ function d1(sqlite, after) {
 }
 
 function seed(sqlite) {
+sqlite.exec("CREATE TABLE users(id TEXT PRIMARY KEY,role INTEGER,disabled INTEGER DEFAULT 0,updated_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+  for(const account of [ownerA,ownerB,editorA,viewerB]) sqlite.prepare("INSERT INTO users(id,role) VALUES(?,?)").run(account.id,account.role);
+
   const workspace = sqlite.prepare("INSERT INTO creator_workspaces (id, name) VALUES (?, ?)");
   workspace.run(atelier, "Atelier");
   workspace.run(gallery, "Gallery");

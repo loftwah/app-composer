@@ -1,3 +1,4 @@
+import { enabledMember } from "./member-principal.ts";
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { StackError, membership } from "./stacks.mjs";
@@ -198,9 +199,17 @@ export async function requireAppGrant(
   actor(user);
   const grant = await db
     .prepare(
-      `SELECT g.* FROM creator_app_grants g JOIN creator_members m ON m.workspace_id=g.workspace_id AND m.user_id=g.user_id WHERE g.issuer=? AND g.workspace_id=? AND g.user_id=? AND g.app=? AND g.resource_id=? AND g.action=? AND g.status='active'`,
+      `SELECT g.* FROM creator_app_grants g JOIN creator_members m ON m.workspace_id=g.workspace_id AND m.user_id=g.user_id JOIN users u ON u.id=m.user_id AND u.disabled=0 AND u.role=? WHERE g.issuer=? AND g.workspace_id=? AND g.user_id=? AND g.app=? AND g.resource_id=? AND g.action=? AND g.status='active'`,
     )
-    .bind(memberIssuer, workspace, user.id, appName, resource, action)
+    .bind(
+      user.role,
+      memberIssuer,
+      workspace,
+      user.id,
+      appName,
+      resource,
+      action,
+    )
     .first<Grant>();
   if (!grant) throw forbidden();
   return grant;
@@ -221,7 +230,16 @@ export async function studioAccess(
   workspace: string,
 ) {
   actor(user);
-  const role = await membership(db, workspace, user.id);
+  // The independent Studio bridge supplies an account ID, not a native
+  // EmDash session role. Resolve both the account and delegation here.
+  const role = (
+    await db
+      .prepare(
+        "SELECT m.role FROM creator_members m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=? AND m.user_id=? AND u.disabled=0 AND u.role IN (10,20,30,40,50)",
+      )
+      .bind(workspace, user.id)
+      .first<{ role: string }>()
+  )?.role;
   if (role !== "owner" && role !== "editor" && role !== "viewer")
     throw forbidden();
   if (role === "owner") {
@@ -267,7 +285,7 @@ async function auditDispatch(
   const event = crypto.randomUUID();
   const result = await db
     .prepare(
-      `INSERT INTO creator_app_access_audit(id,issuer,workspace_id,actor_id,member_id,app,resource_id,action,event,grant_revision) SELECT ?,?,?,?,?,?,?,?,'dispatch',? WHERE EXISTS(SELECT 1 FROM creator_app_grants g JOIN creator_members m ON m.workspace_id=g.workspace_id AND m.user_id=g.user_id WHERE g.id=? AND g.issuer=? AND g.user_id=? AND g.status='active' AND g.revision=?)${guard?.sql ?? ""} RETURNING id`,
+      `INSERT INTO creator_app_access_audit(id,issuer,workspace_id,actor_id,member_id,app,resource_id,action,event,grant_revision) SELECT ?,?,?,?,?,?,?,?,'dispatch',? WHERE EXISTS(SELECT 1 FROM creator_app_grants g JOIN creator_members m ON m.workspace_id=g.workspace_id AND m.user_id=g.user_id WHERE g.id=? AND g.issuer=? AND g.user_id=? AND g.status='active' AND g.revision=? AND g.workspace_id=? AND g.app=? AND g.resource_id=? AND g.action=? AND EXISTS(SELECT 1 FROM users WHERE id=g.user_id AND disabled=0 AND role=?))${guard?.sql ?? ""} RETURNING id`,
     )
     .bind(
       event,
@@ -283,6 +301,11 @@ async function auditDispatch(
       memberIssuer,
       user.id,
       grant.revision,
+      grant.workspace_id,
+      grant.app,
+      grant.resource_id,
+      grant.action,
+      user.role,
       ...(guard?.values ?? []),
     )
     .first();
@@ -363,7 +386,7 @@ async function changeGrant(
   const result = await db.batch([
     db
       .prepare(
-        `UPDATE creator_workspaces SET access_revision=access_revision+1,access_mutation=? WHERE id=? AND access_revision=? AND EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role='owner') AND EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=?) ${input.action === "revoke" ? "AND EXISTS(SELECT 1 FROM creator_app_grants WHERE id=? AND revision=? AND status='active')" : ""} RETURNING id`,
+        `UPDATE creator_workspaces SET access_revision=access_revision+1,access_mutation=? WHERE id=? AND access_revision=? AND EXISTS(SELECT 1 FROM creator_members m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=? AND m.user_id=? AND m.role='owner' AND u.disabled=0 AND u.role=?) AND EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=?) ${input.action === "revoke" ? "AND EXISTS(SELECT 1 FROM creator_app_grants WHERE id=? AND revision=? AND status='active')" : ""} RETURNING id`,
       )
       .bind(
         nonce,
@@ -371,6 +394,7 @@ async function changeGrant(
         input.expectedRevision,
         input.workspace,
         user.id,
+        user.role,
         input.workspace,
         input.member,
         ...(input.action === "revoke"
@@ -464,7 +488,7 @@ async function bindProfile(
   const result = await db.batch([
     db
       .prepare(
-        `UPDATE creator_workspaces SET access_revision=access_revision+1,access_mutation=? WHERE id=? AND access_revision=? AND EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=?) AND ${checks} RETURNING id`,
+        `UPDATE creator_workspaces SET access_revision=access_revision+1,access_mutation=? WHERE id=? AND access_revision=? AND EXISTS(SELECT 1 FROM creator_members m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=? AND m.user_id=? AND u.disabled=0 AND u.role=?) AND ${checks} RETURNING id`,
       )
       .bind(
         nonce,
@@ -472,6 +496,7 @@ async function bindProfile(
         expected,
         workspace,
         user.id,
+        user.role,
         ...entitlements.flatMap((g) => [g.id, g.revision]),
       ),
     ...entitlements
@@ -521,6 +546,19 @@ async function bindProfile(
       403,
     );
 }
+async function confirmDispatch(db: D1Database, user: MemberUser, grant: Grant) {
+  const current = await requireAppGrant(
+    db,
+    user,
+    grant.workspace_id,
+    grant.app,
+    grant.resource_id,
+    grant.action,
+  );
+  if (current.id !== grant.id || current.revision !== grant.revision)
+    throw forbidden();
+}
+
 export async function dispatchMemberApp(
   db: D1Database,
   user: MemberUser,
@@ -670,6 +708,8 @@ export async function dispatchMemberApp(
         ? 1500000
         : 600000,
     );
+    await confirmDispatch(db, user, grant);
+    if (exportGrant) await confirmDispatch(db, user, exportGrant);
     if (input.resource && result.resource !== input.resource)
       throw new StackError(
         "UNAVAILABLE",
@@ -782,6 +822,7 @@ export async function dispatchMemberApp(
   let result = await boundedReply(
     await runtime.GUESTBOOK_MEMBERS.fetch(request),
   );
+  await confirmDispatch(db, user, grant);
   const receipt = (
     input.capability === "contribution-status"
       ? contributionStatus
@@ -861,6 +902,7 @@ export async function manageMembers(
       (ctx.request.method !== "GET" && origin !== memberIssuer)
     )
       throw forbidden();
+    if (!(await enabledMember(db, user))) throw forbidden();
     let input = ctx.input;
     if (
       input &&
@@ -889,12 +931,17 @@ export async function manageMembers(
       const { expectedActor: _, ...command } = input as Record<string, unknown>;
       input = command;
     }
-    const session = async () => ({
-      actor: { issuer: memberIssuer, subject: user.id, name: user.name },
-      operator: user.role === 50,
-      ...(await listWorkspaceAccess(db, user, Date.now(), true)),
-      grants: await memberGrantViews(db, user.id),
-    });
+    const session = async () => {
+      const access = await listWorkspaceAccess(db, user, Date.now(), true);
+      const grants = await memberGrantViews(db, user.id);
+      if (!(await enabledMember(db, user))) throw forbidden();
+      return {
+        actor: { issuer: memberIssuer, subject: user.id, name: user.name },
+        operator: user.role === 50,
+        ...access,
+        grants,
+      };
+    };
     if (ctx.request.method === "GET") {
       const parsed = reads.safeParse(input);
       if (!parsed.success)
@@ -941,7 +988,10 @@ export async function manageMembers(
             ? resource.name.slice(0, 80)
             : "Visitor book",
       }));
-      if ((await membership(db, workspace, user.id)) !== "owner")
+      if (
+        (await membership(db, workspace, user.id)) !== "owner" ||
+        !(await enabledMember(db, user))
+      )
         throw forbidden();
       return {
         ok: true,

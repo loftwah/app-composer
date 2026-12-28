@@ -91,8 +91,9 @@ export function reviewDigest(
   reviewer: string,
   expires: number,
   kind: ReviewKind,
+  authority?: string,
 ) {
-  return platformDigest({ plan, reviewer, expires, kind });
+  return platformDigest({ plan, reviewer, expires, kind, authority });
 }
 
 export type ReviewKind = "human" | "agent" | "unknown";

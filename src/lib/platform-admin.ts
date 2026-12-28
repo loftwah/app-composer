@@ -1,3 +1,4 @@
+import { enabledMember } from "./member-principal.ts";
 import { composerPageTitle } from "./site-share-artwork.mjs";
 // MIT. Governed requests reuse the existing workspace, stack and resource store.
 import { z } from "zod";
@@ -138,8 +139,56 @@ const conflict = () =>
     "The request, policy or workspace changed. Refresh before continuing.",
     409,
   );
+// Recompute for every dispatch. An EmDash disable/enable or a workspace
+// remove/rejoin must not revive a previously approved request.
+async function principalStamp(
+  db: D1Database,
+  workspace: string,
+  account: string,
+  reviewing = false,
+) {
+  const state = await db
+    .prepare(
+      "SELECT w.access_revision AS access,u.updated_at AS changed,u.role AS nativeRole,m.role AS teamRole FROM creator_members m JOIN creator_workspaces w ON w.id=m.workspace_id JOIN users u ON u.id=m.user_id WHERE m.workspace_id=? AND m.user_id=? AND u.disabled=0 AND u.role IN (10,20,30,40,50) AND m.role IN ('owner','editor')",
+    )
+    .bind(workspace, account)
+    .first<{
+      access: number;
+      changed: string;
+      nativeRole: number;
+      teamRole: string;
+    }>();
+  if (
+    !state ||
+    !state.changed ||
+    (reviewing &&
+      (state.teamRole !== "owner" || !isCreatorRole(state.nativeRole)))
+  )
+    throw new StackError(
+      "FORBIDDEN",
+      "Account or workspace access changed. Check access and revise the saved request.",
+      403,
+    );
+  return platformDigest([
+    workspace,
+    account,
+    state.access,
+    state.changed,
+    state.nativeRole,
+    state.teamRole,
+  ]);
+}
+async function authorizedPlan(
+  db: D1Database,
+  ...args: Parameters<typeof deliveryPlan>
+) {
+  return {
+    ...(await deliveryPlan(...args)),
+    authority: await principalStamp(db, args[3], args[4]),
+  };
+}
 const authority =
-  "EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role IN ('owner','editor'))";
+  "EXISTS(SELECT 1 FROM creator_members m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=? AND m.user_id=? AND m.role IN ('owner','editor') AND u.disabled=0 AND u.role IN (10,20,30,40,50))";
 export async function readPlatformProfile(
   db: D1Database,
   workspace: string,
@@ -314,6 +363,7 @@ async function requestView(db: D1Database, row: RequestRow, actor: User) {
                 row.approval_actor,
                 row.approval_expires,
                 decision.reviewKind,
+                decision.reviewAuthority,
               ))
           ? (decision.reviewKind ?? "unknown")
           : "unknown";
@@ -386,6 +436,12 @@ export async function platformSnapshot(
       : null;
   const currentRole = await membership(db, workspace.id, user.id);
   requireCapability(currentRole, "read");
+  if (currentRole !== workspace.role || !(await enabledMember(db, user)))
+    throw new StackError(
+      "FORBIDDEN",
+      "Your role changed. Reopen this workspace.",
+      403,
+    );
   return {
     ok: true as const,
     ...(alert && currentRole === "owner"
@@ -450,7 +506,7 @@ async function configure(
   const noRunning =
     "NOT EXISTS(SELECT 1 FROM creator_platform_requests WHERE workspace_id=? AND status IN ('running','verifying') AND lease_until>?)";
   const owner =
-    "EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role='owner')";
+    "EXISTS(SELECT 1 FROM creator_members m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=? AND m.user_id=? AND m.role='owner' AND u.disabled=0 AND u.role IN (20,30,40,50))";
   const result =
     command.expectedRevision === 0
       ? await db
@@ -510,7 +566,8 @@ async function submit(
   }
   const profile = await readPlatformProfile(db, workspace);
   const requestId = crypto.randomUUID();
-  const plan = await deliveryPlan(
+  const plan = await authorizedPlan(
+    db,
     command.request,
     profile,
     target(runtime),
@@ -601,7 +658,8 @@ async function revise(
       409,
     );
   const profile = await readPlatformProfile(db, command.workspace);
-  const plan = await deliveryPlan(
+  const plan = await authorizedPlan(
+    db,
     command.request,
     profile,
     target(runtime),
@@ -686,8 +744,10 @@ async function review(
     throw conflict();
   if (command.decision === "accept") {
     const candidate = JSON.parse(row.plan_json).delivery?.candidate;
-    if (!candidate) throw new StackError("CONFLICT", upgradeMessage, 409);
-    const expected = await deliveryPlan(
+    if (!candidate || !JSON.parse(row.plan_json).authority)
+      throw new StackError("CONFLICT", upgradeMessage, 409);
+    const expected = await authorizedPlan(
+      db,
       request,
       profile,
       target(runtime),
@@ -707,6 +767,12 @@ async function review(
         409,
       );
   }
+  const reviewAuthority = await principalStamp(
+    db,
+    command.workspace,
+    user.id,
+    true,
+  );
   const expires = now + 3600000;
   const accepting = command.decision === "accept";
   const reviewKind = accepting
@@ -715,17 +781,23 @@ async function review(
     : "unknown";
   const result = await db
     .prepare(
-      `UPDATE creator_platform_requests SET decision_json=?,status=?,approval_digest=?,approval_actor=?,approval_expires=?,reason=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND revision=? AND status='waiting' AND policy_revision=(SELECT revision FROM creator_platform_profiles WHERE workspace_id=?) AND EXISTS(SELECT 1 FROM creator_members WHERE workspace_id=? AND user_id=? AND role='owner') RETURNING *`,
+      `UPDATE creator_platform_requests SET decision_json=?,status=?,approval_digest=?,approval_actor=?,approval_expires=?,reason=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND revision=? AND status='waiting' AND policy_revision=(SELECT revision FROM creator_platform_profiles WHERE workspace_id=?) AND EXISTS(SELECT 1 FROM creator_members m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=? AND m.user_id=? AND m.role='owner' AND u.disabled=0 AND u.role IN (20,30,40,50)) RETURNING *`,
     )
     .bind(
-      JSON.stringify({ ...decision, reviewKind }),
+      JSON.stringify({ ...decision, reviewKind, reviewAuthority }),
       accepting
         ? "waiting"
         : command.decision === "deny"
           ? "denied"
           : "sent-back",
       accepting
-        ? await reviewDigest(row.plan_digest, user.id, expires, reviewKind)
+        ? await reviewDigest(
+            row.plan_digest,
+            user.id,
+            expires,
+            reviewKind,
+            reviewAuthority,
+          )
         : null,
       user.id,
       accepting ? expires : null,
@@ -752,6 +824,12 @@ export async function runPlatformRequest(
   runtime: PlatformRuntime,
   now = Date.now(),
 ) {
+  if (!(await enabledMember(db, user)))
+    throw new StackError(
+      "FORBIDDEN",
+      "Sign in again to check your current role.",
+      403,
+    );
   let row = await rowFor(db, workspace, requestId);
   requireCapability(await membership(db, workspace, user.id), "save");
   if (row.status === "complete") return row;
@@ -762,7 +840,10 @@ export async function runPlatformRequest(
     row.revision !== expectedRevision
   )
     throw conflict();
-  if (!JSON.parse(row.plan_json).delivery?.candidate) {
+  if (
+    !JSON.parse(row.plan_json).delivery?.candidate ||
+    !JSON.parse(row.plan_json).authority
+  ) {
     // Old operations can be observed, but must never silently inherit a grant.
     const retired = await db
       .prepare(
@@ -796,6 +877,8 @@ export async function runPlatformRequest(
   const candidate = JSON.parse(row.plan_json).delivery?.candidate;
   const progress: ReleaseProgress = { plan: row.plan_digest, candidate };
   const guard = async () => {
+    if (!(await enabledMember(db, user)))
+      throw new StackError("FORBIDDEN", "Your account access changed.", 403);
     requireCapability(await membership(db, workspace, user.id), "save");
     requireCapability(await membership(db, workspace, row.actor_id), "create");
     const current = await rowFor(db, workspace, row.id);
@@ -806,7 +889,8 @@ export async function runPlatformRequest(
       throw conflict();
     const profile = await readPlatformProfile(db, workspace);
     const request = platformRequest.parse(JSON.parse(current.request_json));
-    const plan = await deliveryPlan(
+    const plan = await authorizedPlan(
+      db,
       request,
       profile,
       target(runtime),
@@ -844,6 +928,7 @@ export async function runPlatformRequest(
             current.approval_actor,
             current.approval_expires,
             JSON.parse(current.decision_json).reviewKind,
+            await principalStamp(db, workspace, current.approval_actor, true),
           )) ||
         (current.approval_expires ?? 0) <= Date.now() ||
         current.approval_actor === current.actor_id ||
@@ -1268,6 +1353,12 @@ async function reconcilePlatformRequest(
   expected: number,
   runtime: PlatformRuntime,
 ) {
+  if (!(await enabledMember(db, user)))
+    throw new StackError(
+      "FORBIDDEN",
+      "Sign in again to check your current role.",
+      403,
+    );
   let row = await rowFor(db, workspace, requestId);
   requireCapability(await membership(db, workspace, user.id), "save");
   if (
@@ -1311,6 +1402,8 @@ async function reconcilePlatformRequest(
       ...runtime,
       GUESTBOOK: {
         async fetch(request: Request) {
+          if (!(await enabledMember(db, user)))
+            throw new StackError("FORBIDDEN", "Account access changed.", 403);
           requireCapability(await membership(db, workspace, user.id), "save");
           const current = await rowFor(db, workspace, row.id);
           if (
@@ -1511,6 +1604,8 @@ async function handlePlatform(
     return fail("FORBIDDEN", "Open this action from Composer administration.");
   try {
     const db = runtime.DB;
+    if (!(await enabledMember(db, ctx.user)))
+      return fail("FORBIDDEN", "Sign in again to check your current role.");
     if (reading) {
       const input = z
         .object({ action: z.literal("list"), workspace: id.optional() })

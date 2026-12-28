@@ -60,6 +60,13 @@ function fixture() {
         "utf8",
       ),
     );
+  sqlite.exec(
+    "CREATE TABLE users(id TEXT PRIMARY KEY,role INTEGER,disabled INTEGER DEFAULT 0,updated_at TEXT DEFAULT CURRENT_TIMESTAMP)",
+  );
+  for (const account of [owner, a, b])
+    sqlite
+      .prepare("INSERT INTO users(id,role) VALUES(?,?)")
+      .run(account.id, account.role);
   let before;
   const statement = (sql, args = []) => ({
     sql,
@@ -630,7 +637,7 @@ test("member surface rejects anonymous, foreign origin, missing CSRF and wrong i
   }
 });
 
-test("installed EmDash 1.2.0 dispatcher permits role10 member routes and refuses unrelated draft/admin routes", async () => {
+test("installed EmDash dispatcher permits role10 member routes and refuses unrelated draft/admin routes", async () => {
   const f = fixture();
   try {
     const entry = new URL(
@@ -918,4 +925,107 @@ test("collection restore rechecks export at dispatch alongside maintain", async 
   } finally {
     f.close();
   }
+});
+
+for (const edge of [
+  "disabled",
+  "role change",
+  "revoked after dispatch",
+  "disabled after dispatch",
+]) {
+  test("private profile boundary / " + edge, async (t) => {
+    const f = fixture();
+    t.after(() => f.close());
+    f.add(a);
+    const resource = "fictional-profile-a";
+    await f.grant(a, "showcase", resource, "maintain");
+    let calls = 0;
+    const change = () => {
+      if (edge.startsWith("revoked"))
+        f.sqlite.exec(
+          "UPDATE creator_app_grants SET status='revoked',revision=revision+1",
+        );
+      else
+        f.sqlite
+          .prepare(
+            "UPDATE users SET " +
+              (edge === "role change" ? "role=20" : "disabled=1") +
+              " WHERE id=?",
+          )
+          .run(a.id);
+    };
+    f.runtime.SHOWCASE = {
+      async fetch() {
+        calls++;
+        change();
+        return Response.json({
+          ok: true,
+          resource,
+          privateNote: "Private text returned late",
+        });
+      },
+    };
+    f.before((sql) => {
+      if (
+        !edge.includes("after") &&
+        sql.startsWith("INSERT INTO creator_app_access_audit")
+      )
+        change();
+    });
+    const reply = await f.call(a, {
+      action: "profile",
+      workspace,
+      operation: "read",
+      resource,
+    });
+    assert.equal(reply.code, "FORBIDDEN");
+    assert.doesNotMatch(JSON.stringify(reply), /Private text/);
+    assert.equal(calls, edge.includes("after") ? 1 : 0);
+    assert.equal(
+      f.sqlite
+        .prepare(
+          "SELECT COUNT(*) n FROM creator_app_access_audit WHERE event='dispatch'",
+        )
+        .get().n,
+      calls,
+    );
+    if (!edge.startsWith("revoked")) {
+      assert.equal(
+        (await f.call(a, { action: "session" }, true)).code,
+        "FORBIDDEN",
+      );
+      if (edge.startsWith("disabled"))
+        await assert.rejects(studioAccess(f.db, a, workspace));
+    }
+  });
+}
+
+test("People activity stays in the owner's workspace and late removal withholds its log", async (t) => {
+  const f = fixture();
+  t.after(() => f.close());
+  f.add(a);
+  await f.grant(a, "showcase", "fictional-profile-a", "maintain");
+  f.sqlite
+    .exec(`INSERT INTO creator_workspaces(id,name) VALUES('foreign-team','Other');
+   INSERT INTO creator_members(workspace_id,user_id,role) VALUES('foreign-team','fictional-member-b','owner');
+   INSERT INTO creator_app_access_audit(id,issuer,workspace_id,actor_id,member_id,app,resource_id,action,event,grant_revision)
+     VALUES('private-log','https://composer.loftwah.com','foreign-team','fictional-member-b','fictional-member-b','showcase','other-private-profile','maintain','grant',1);`);
+  const people = (actor, id = workspace) =>
+    f.call(actor, { action: "people", workspace: id }, true);
+  const own = await people(owner);
+  assert.equal(own.ok, true, JSON.stringify(own));
+  assert.deepEqual(
+    own.audit.map((row) => row.resource),
+    ["fictional-profile-a"],
+  );
+  assert.doesNotMatch(JSON.stringify(own), /other-private-profile/);
+  assert.equal((await people(b)).code, "FORBIDDEN");
+  assert.equal((await people(owner, "foreign-team")).code, "FORBIDDEN");
+  f.before((sql) => {
+    if (sql.includes("FROM creator_app_access_audit"))
+      f.sqlite.prepare("UPDATE users SET disabled=1 WHERE id=?").run(owner.id);
+  });
+  const late = await people(owner);
+  assert.equal(late.code, "FORBIDDEN");
+  assert.equal(late.audit, undefined);
 });

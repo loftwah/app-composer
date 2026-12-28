@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
-import { migration } from "./helpers/stacks-sqlite.mjs";
+import { migration, sqliteD1, stackSchema } from "./helpers/stacks-sqlite.mjs";
 
 const hooks = registerHooks({
   resolve(specifier, context, next) {
@@ -11,7 +11,7 @@ const hooks = registerHooks({
     return next(specifier, context);
   },
 });
-const { privateOutcomeReport } = await import("../src/lib/private-outcomes.ts");
+const { privateOutcomeReport, managePrivateOutcomes } = await import("../src/lib/private-outcomes.ts");
 hooks.deregister();
 
 test("a selected stack uses retained UTC days without narrowing publication history", async t => {
@@ -60,4 +60,44 @@ test("a selected stack uses retained UTC days without narrowing publication hist
   assert.equal(opens(await report({ stack: "chosen", traffic: "all" })).value, 14);
   assert.equal(opens(await report({ stack: "hidden" })).value, null);
   assert.equal(opens(await report({})).value, 20);
+});
+
+test("private app outcomes and exports keep account, workspace, stack and instance scope through response", async t => {
+  let disable = false;
+  const db = sqliteD1({
+    schema: stackSchema() + migration("0008_workspace_access.sql") + `
+      CREATE TABLE users(id TEXT PRIMARY KEY, role INTEGER, disabled INTEGER);
+      INSERT INTO users VALUES('creator-a',20,0),('creator-b',20,0);
+      INSERT INTO creator_workspaces(id,name) VALUES('team-a','River'),('team-b','Ocean');
+      INSERT INTO creator_members(workspace_id,user_id,role) VALUES('team-a','creator-a','owner'),('team-b','creator-b','owner');
+      INSERT INTO creator_stacks(id,workspace_id,slug,name,draft_json) VALUES('stack-a','team-a','river-a','River','{}'),('stack-b','team-b','ocean-b','Ocean','{}');
+      INSERT INTO creator_outcome_daily SELECT date('now'),workspace_id,id,'sample','app_open_action','touch','new_tab','demo',CASE WHEN id='stack-a' THEN 3 ELSE 86 END FROM creator_stacks;
+      INSERT INTO creator_outcome_daily VALUES(date('now'),'team-a','stack-a','second','app_open_action','touch','new_tab','demo',22);
+    `,
+    afterBatch: async () => {
+      if (disable) await db.prepare("UPDATE users SET disabled=1 WHERE id='creator-a'").run();
+    },
+  });
+  t.after(db.cleanup);
+  const origin = "https://composer.loftwah.com";
+  const read = (actor, input = {}, agent = false) => {
+    const filters = { workspace: "team-a", stack: "stack-a", instance: "sample", traffic: "demo", end: "today", ...input };
+    return managePrivateOutcomes({
+      user: { id: actor, role: 20 }, request: new Request(origin + "/_emdash/api/plugins/composer-stacks/outcomesRead"),
+      input: { action: "export", ...filters },
+    }, { DB: db, PUBLIC_ORIGIN: origin }, agent ? filters : undefined);
+  };
+  for (const agent of [false, true]) {
+    const allowed = await read("creator-a", {}, agent);
+    assert.equal(allowed.ok, true, JSON.stringify(allowed));
+    assert.equal(allowed.export.metrics.find(m => m.key === "app_open_action").value, 3);
+    assert.equal((await read("creator-b", {}, agent)).code, "FORBIDDEN");
+    assert.equal((await read("creator-a", {stack:"stack-b"}, agent)).code, "NOT_FOUND");
+    assert.equal((await read("creator-a", {actor:"creator-b"}, agent)).code, "INVALID");
+  }
+  disable = true;
+  const late = await read("creator-a");
+  assert.equal(late.code, "FORBIDDEN");
+  assert.equal(late.export, undefined);
+  assert.equal((await read("creator-a", {}, true)).code, "FORBIDDEN");
 });
