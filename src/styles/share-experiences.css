@@ -712,7 +712,7 @@
   border: 1px dashed var(--color-border);
   color: var(--color-muted);
 }
-.nine-canvas .nine-preview-cell [data-nine-preview-caption] { overflow-wrap: normal; }
+.nine-canvas .nine-preview-cell [data-nine-preview-caption] { overflow-wrap: anywhere; }
 .nine-canvas .nine-tile-edit {
   position: absolute;
   inset: 0;
@@ -728,25 +728,43 @@
 .nine-canvas .nine-tile-edit:focus-visible { outline-offset: -4px; }
 .nine-canvas .nine-preview-cell[data-filled] .nine-tile-edit span {
   position: absolute;
-  inset-inline-end: .32rem;
-  inset-block-end: .3rem;
-  padding: .05rem .28rem;
+  inset-inline-end: 4px;
+  inset-block-start: .34rem;
+  padding-block: .05rem;
   background: var(--stage-ink);
   color: var(--stage);
-  font-size: .69rem;
+  font-size: clamp(11px, .69rem, 13px);
+  padding-inline: 3px;
   line-height: 1.3;
 }
 .nine-canvas .nine-preview-cell:has(a[href]) .nine-tile-edit {
-  inset: auto 0 0 auto;
+  inset: 0 0 auto auto;
   width: 44px;
   height: 44px;
 }
 .nine-canvas .nine-preview-cell a[href] { z-index: 1; }
-.nine-canvas .nine-preview-cell[data-covered] .nine-tile-edit span {
-  inset-block-start: .3rem;
-  inset-block-end: auto;
+
+/* A linked title and Edit need separate hit areas, even on a 320px phone. */
+.nine-workspace:not([data-nine-recipient]) .nine-preview-cell[data-filled] {
+  min-block-size: max(96px, 5.8rem);
+  inline-size: 100%;
+  min-inline-size: 0;
 }
-.nine-canvas .nine-preview-cell[data-covered]:has(a[href]) .nine-tile-edit { inset-block: 0 auto; }
+.nine-workspace:not([data-nine-recipient]) .nine-preview-cell[data-filled]:not([data-covered]) [data-nine-preview-caption] {
+  inset-block: auto .4rem;
+  min-block-size: 44px;
+}
+.nine-canvas .nine-preview-cell[data-filled] [data-nine-preview-rank] {
+  font-size: clamp(10px, .68rem, 13px);
+  padding-inline: 3px;
+  inset-inline-start: 5px;
+}
+.nine-workspace .nine-reorder .exhibition-order select {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: 44px;
+  text-overflow: ellipsis;
+}
 .nine-workspace[data-nine-recipient] :is(.nine-photos,[data-add-photos]),
 .nine-photos [data-photo-note]:empty { display:none }
 .nine-photos p { margin:.45rem 0; font-size:.86rem; line-height:1.4 }
@@ -1835,3 +1853,8 @@
   text-align: center;
   border-radius: 5px;
 }
+
+.nine-workspace[data-nine-recipient] [data-nine-arrange] { display: none; }
+.nine-workspace .nine-ranking { scroll-margin-block-start: 1rem; }
+.nine-workspace .nine-board-links .nine-options-jump { text-decoration: underline; text-underline-offset: .2em; }
+.nine-workspace .nine-reorder [data-nine-back] { min-block-size: 44px; }

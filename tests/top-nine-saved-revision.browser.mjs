@@ -321,6 +321,13 @@ async function storageFailure(browser) {
     assert.equal(portable.title, 'Fictional board C');
     assert.equal(portable.items[0], 'Fixture C1');
     await titleField(page).fill('Fictional board D');
+    page.once('dialog', dialog => dialog.dismiss());
+    await page.locator('[data-draft-file]').setInputFiles({
+      name: 'composer-top-nine-draft.json', mimeType: 'application/json', buffer: file,
+    });
+    await page.waitForFunction(() => document.querySelector('[data-draft-file-status]').textContent.includes('unchanged'));
+    assert.equal(await titleField(page).inputValue(), 'Fictional board D');
+    page.once('dialog', dialog => dialog.accept());
     await page.locator('[data-draft-file]').setInputFiles({
       name: 'composer-top-nine-draft.json', mimeType: 'application/json', buffer: file,
     });

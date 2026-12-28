@@ -1,3 +1,4 @@
+import { nineFrame, nineMotif, nineText } from "./top-nine-print.ts";
 import { type ExperienceId, twentyOneQuestions } from "../lib/share-experiences.ts";
 import {
   splitTwentyOneCards, twentyOneAnswered, twentyOneCardSize, twentyOneCount, twentyOnePairs,
@@ -256,6 +257,7 @@ function signCard(
   ink: string,
   byline: string,
   detail = "",
+  prominent = false,
 ) {
   ctx.fillStyle = ink;
   if (mark) {
@@ -269,7 +271,7 @@ function signCard(
     ctx.textAlign = "right";
     const room = width - margin * 2 - 370;
     if (byline) {
-      ctx.font = `700 ${detail ? 22 : 24}px system-ui`;
+      ctx.font = `700 ${prominent ? (detail ? 28 : 36) : detail ? 22 : 24}px system-ui`;
       ctx.fillText(byline, width - margin, footer + (detail ? 16 : 26), room);
     }
     if (detail) {
@@ -1106,23 +1108,24 @@ export async function renderExperienceResult(
   const mark = result.game !== "top-nine" || showCredit
     ? await picture("/brand/composer-icon-20261022b-96.png")
     : null;
-  const footer = height - margin - 42;
-  // A portrait Top Nine hangs a true square 3×3: the header cedes the frame's
-  // extra height so each cell keeps its own width and square covers are not
-  // cropped to fill 4:5. The square export and other games keep their sizes.
-  const squareNine = format === "portrait" && result.game === "top-nine";
-  const header = wide ? 120 : squareNine ? footer - width + margin - 30 : Math.round(height * .18);
+  const nine = !wide && result.game === "top-nine" ? nineFrame(height) : null;
+  const footer = nine?.footer ?? height - margin - 42;
+  const header = wide ? 120 : Math.round(height * .18);
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = accent;
-  ctx.fillRect(margin, margin, width - 2 * margin, 3);
+  ctx.fillRect(margin, nine?.top ?? margin, width - 2 * margin, 3);
   ctx.fillStyle = ink;
   // A Top Nine may carry one optional subtitle in the same header the title
   // already uses. The subtitle sits on the header's bottom edge and the title
   // keeps the room above it, so the grid start never moves and neither line is
   // clipped. Without a subtitle this is exactly the previous draw call.
   const subtitle = result.game === "top-nine" && result.items ? (result.subtitle ?? "").trim() : "";
-  if (!subtitle) {
+  if (nine) {
+    const titleH = nine.grid - nine.top - (subtitle ? 91 : 24);
+    nineText(ctx, result.title, margin, nine.top + 9, width - 2 * margin, titleH, 97, result.skin);
+    if (subtitle) nineText(ctx, subtitle, margin, nine.grid - 77, width - 2 * margin, 64, 28, 0);
+  } else if (!subtitle) {
     drawFit(ctx, result.title, margin, margin + 12, width - 2 * margin, header - 12, wide ? 66 : 105);
   } else {
     const subtitleSize = wide ? 18 : 30;
@@ -1146,7 +1149,7 @@ export async function renderExperienceResult(
   if (result.items) {
     const cols = resultColumns(result.game, result.items.length);
     const rows = Math.ceil(result.items.length / cols);
-    const rowY = margin + header + 12;
+    const rowY = nine?.grid ?? margin + header + 12;
     // Only the private eleven-row This or That export compacts the established
     // grid. Five and nine keep their exact gap, inset and starting type size.
     const compactEleven = result.game === "this-or-that" && result.items.length === 11;
@@ -1171,7 +1174,12 @@ export async function renderExperienceResult(
       const rank = rankFor(caption, index);
       ctx.fillStyle = marked ? accent : ink;
       ctx.fillRect(x, y, cellW, cellH);
-      if (!cover) {
+      if (nine && !cover) {
+        nineMotif(ctx, result.skin, index, x, y, cellW, cellH, paper);
+        if (rank) drawRank(ctx, rank, x + inset, y + inset, rankSize, paper, accent);
+        ctx.fillStyle = paper;
+        nineText(ctx, caption || "—", x + inset, y + 68, cellW - inset * 2, cellH - 68 - inset, 44, result.skin, "bottom");
+      } else if (!cover) {
         ctx.fillStyle = paper;
         let top = y + inset;
         let room = cellH - inset * 2;
@@ -1221,7 +1229,7 @@ export async function renderExperienceResult(
         const focus = slot?.fit === "cover" ? (slot.focus ?? 50) / 100 : .5;
         ctx.drawImage(cover, x + (cellW - box.width) * focus, y + (cellH - box.height) * focus, box.width, box.height);
         ctx.restore();
-        const fit = fitText(ctx, caption || "—", cellW - inset * 2, cellH * .5, 43);
+        const fit = fitText(ctx, caption || "—", cellW - inset * 2, cellH * .5, 43, { breakWords: true });
         const captionH = fit.lines.length * fit.size * 1.14;
         const bandTop = y + cellH - captionH - inset * 1.2;
         ctx.save();
@@ -1255,7 +1263,7 @@ export async function renderExperienceResult(
     drawFit(ctx, result.subtitle ?? "", textX, textY, width - textX - margin, footer - textY - 10, wide ? 39 : 48);
   }
   const date = result.game === "top-nine" ? topNineDateLabel(result.date) : "";
-  signCard(ctx, mark, width, margin, footer, ink, result.byline, date);
+  signCard(ctx, mark, width, margin, footer, ink, result.byline, date, Boolean(nine));
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Could not export image")), "image/png");
   });

@@ -990,6 +990,7 @@ const boardHref = (board: typeof exampleBoard) =>
       <button type="button" hidden class="secondary" data-undo-photos>Undo photos</button>
     </div>
     <div class="nine-board-links">
+      <button type="button" class="secondary nine-options-jump" data-nine-arrange>Rank or reorder</button>
       <button type="button" class="secondary nine-options-jump" data-draft-save>Save draft</button>
       <button type="button" class="secondary nine-options-jump" data-nine-options-jump
         aria-controls="nine-image-options" disabled>Image and sharing options</button>
@@ -1270,6 +1271,8 @@ const boardHref = (board: typeof exampleBoard) =>
     {isNine && <div class="persona-caption" data-nine-caption>
       <button type="button" class="secondary" data-nine-caption-copy disabled aria-describedby="nine-caption-note">Copy caption</button>
       <button type="button" class="secondary" data-nine-package disabled>Download sharing ZIP</button>
+      <button type="button" data-nine-set disabled aria-describedby="nine-set-note">Save three sizes (ZIP)</button>
+      <p class="experience-note" id="nine-set-note">Square, portrait and Story include your photos and byline. Each ZIP includes a caption and image description. Share only artwork you have permission to use.</p>
       <textarea hidden readonly rows="4" aria-label="Top Nine caption text" data-nine-caption-manual></textarea>
       <p class="experience-note" id="nine-caption-note">Copies your title, optional subtitle and byline, plus an optional date, with a link to make their own.</p>
       <p class="experience-note" role="status" data-nine-caption-status></p>
@@ -1355,6 +1358,7 @@ const boardHref = (board: typeof exampleBoard) =>
         <button class="secondary" type="button" data-swap-slots disabled>Swap slots</button>
         <button class="secondary" type="button" data-undo-move disabled>Undo last move</button>
       </div>
+      <button type="button" class="secondary" data-nine-back>Back to board</button>
       <p class="experience-note">Drag an exhibit heading onto another slot to swap them. Move and Swap controls remain available for keyboard and touch.</p>
     </details>
     <details class="exhibit-pages" data-page-panel>

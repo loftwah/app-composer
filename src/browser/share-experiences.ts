@@ -977,6 +977,11 @@ function mountNine(
       const caption = cell.querySelector<HTMLAnchorElement>("[data-nine-preview-caption]")!;
       const label = objects[index].value.trim();
       caption.textContent = label;
+      const choice = (index + 1) + " · " + (label || "Empty");
+      for (const select of [order, swapTarget]) {
+        const option = select.options[index];
+        if (option && option.textContent !== choice) option.textContent = choice;
+      }
       cell.toggleAttribute("data-filled", Boolean(label));
       const edit = cell.querySelector<HTMLButtonElement>("[data-nine-edit-slot]");
       if (edit) {
@@ -2123,6 +2128,18 @@ function mountNine(
     list.text.focus({ preventScroll: true });
     list.text.scrollIntoView({ behavior: "instant", block: "nearest" });
   });
+  root.querySelector("[data-nine-arrange]")?.addEventListener("click", () => {
+    const ranking = root.querySelector<HTMLDetailsElement>(".nine-ranking")!;
+    ranking.open = true;
+    root.querySelector<HTMLDetailsElement>("[data-reorder-panel]")!.open = true;
+    root.querySelector<HTMLInputElement>("[data-nine-ranked]")!.focus({ preventScroll: true });
+    ranking.scrollIntoView({ behavior: "instant", block: "start" });
+  });
+  root.querySelector("[data-nine-back]")?.addEventListener("click", () => {
+    const board = root.querySelector<HTMLElement>("[data-nine-board-heading]")!;
+    board.focus({ preventScroll: true });
+    board.scrollIntoView({ behavior: "instant", block: "start" });
+  });
   const sharingOptions = root.querySelector<HTMLHeadingElement>("#nine-image-options");
   const sharingOptionsJump = root.querySelector<HTMLButtonElement>("[data-nine-options-jump]");
   if (sharingOptions && sharingOptionsJump) {
@@ -2582,6 +2599,16 @@ function mountNine(
     draftRevision += 1;
     draftStatus.textContent = "Saving draft on this device…";
     try {
+      // A file or shared result is independent of the device slot. Include
+      // an earlier draft still being discovered when Save was pressed.
+      if ((!savedIdentity || !openDraft.hidden) && await loadSavedDraft()) {
+        openDraft.hidden = false;
+        if (startedIdentity !== currentFingerprint(writeNineDraftFile(boardDraft()), covers) ||
+          !window.confirm("Replace the saved draft on this device with the open board? Cancel to keep both and download a private backup instead.")) {
+          draftStatus.textContent = "The saved draft is unchanged. Your open board is still here.";
+          return;
+        }
+      }
       if (deviceStore) {
         const artwork = await Promise.all(clickedSlots.map(coverForDevice));
         await writeDeviceDraft(deviceStore, { file: raw, covers: artwork });
@@ -2602,6 +2629,13 @@ function mountNine(
     }
   });
 
+  function allowBoardReplacement() {
+    const active = objects.some(item => item.value) || covers.some(Boolean) || hrefs.some(Boolean) ||
+      title.value !== title.defaultValue || subtitle.value || byline.value || dateInput.value ||
+      profile?.value || rankedBox.checked || chooseSkin.value !== "0";
+    return !active || window.confirm("Replace the open board? Unsaved edits and photos may be lost. Cancel to save a private backup first.");
+  }
+
   openDraft.addEventListener("click", async () => {
     if (draftBusy) return;
     draftBusy = true;
@@ -2616,6 +2650,10 @@ function mountNine(
       }
       if (boardSignature() !== signature) {
         draftStatus.textContent = "Your board changed while the draft opened. Choose Open saved draft to try again.";
+        return;
+      }
+      if (pendingCovers.size || !allowBoardReplacement()) {
+        draftStatus.textContent = "Your board is unchanged. Open the draft again when you’re ready.";
         return;
       }
       applyDraft(saved.board, saved.covers);
@@ -2722,6 +2760,7 @@ function mountNine(
           return;
         }
         applyDraft(backup.draft, backup.covers);
+        if (savedIdentity) openDraft.hidden = false;
         backupNote.textContent = "Backup opened. Save a draft to keep it on this device.";
         returnToBoard(0);
       };
@@ -2806,8 +2845,14 @@ function mountNine(
       }
       // The same restore path the browser's saved draft uses: covers are
       // reconciled, links and pages validated, and the preview follows.
+      if (draftBusy || pendingCovers.size || !allowBoardReplacement()) {
+        draftFileStatus.textContent = "Your board is unchanged. Choose the file again when you’re ready.";
+        return;
+      }
+      // Importing changes boardSignature. Leave device discovery active so
+      // a saved board that finishes loading later remains available.
       applyDraft(read.draft);
-      openDraft.hidden = true;
+      if (savedIdentity) openDraft.hidden = false;
       draftFileStatus.textContent = "Draft file opened. Save draft here to keep it in this browser.";
     } catch {
       if (attempt !== draftFileAttempt) return;
@@ -7085,6 +7130,7 @@ export function mountShareExperience(root: HTMLElement) {
   // One manual caption for a board that can be exported. Its text and any
   // denied-clipboard fallback belong to the heading fields they were made
   // from: an edit or a board change retires both and any write still in flight.
+  const nineSet = root.querySelector<HTMLButtonElement>("[data-nine-set]");
   const ninePackage = root.querySelector<HTMLButtonElement>("[data-nine-package]");
   const nineResultActions = root.querySelector<HTMLElement>("[data-nine-result-actions]");
   const nineFindFirst = root.querySelector<HTMLButtonElement>("[data-nine-find-first]");
@@ -7401,6 +7447,7 @@ export function mountShareExperience(root: HTMLElement) {
     if (alt) alt.disabled = !canShare || !exportable;
     nativeShare.disabled = !links || !canShare || !exportable || sharing;
     if (nineCaptionCopy) nineCaptionCopy.disabled = busy || !canShare || !exportable;
+    if (nineSet) nineSet.disabled = download.disabled;
     if (ninePackage) ninePackage.disabled = download.disabled;
     refreshPngShareControls();
     clearAltFallback();
@@ -7564,9 +7611,9 @@ export function mountShareExperience(root: HTMLElement) {
   /** The one PNG export path, shared by the main download and shortcuts.
    * Both read the same captured snapshot,
    * format, skin, byline and renderer, and the one `busy` lock covers both. */
-  const runDownload = async (action: "download" | "reveal" | "package" | "preview" = "download") => {
+  const runDownload = async (action: "download" | "reveal" | "package" | "set" | "preview" = "download") => {
     const fromReveal = action === "reveal";
-    const packageTopNine = action === "package";
+    const packageTopNine = action === "package" || action === "set";
     const previewTopNine = action === "preview";
     const revealNote = (message: string) => {
       if (fromReveal && revealDownloadNote) revealDownloadNote.textContent = message;
@@ -7588,7 +7635,7 @@ export function mountShareExperience(root: HTMLElement) {
       if (nineCaptionStatus) nineCaptionStatus.textContent = message;
     };
     if (previewTopNine && ninePreviewStatus) ninePreviewStatus.textContent = "Preparing preview…";
-    else if (packageTopNine) packageNote("Preparing your sharing ZIP…");
+    else if (packageTopNine) packageNote(action === "set" ? "Preparing square, portrait and Story…" : "Preparing your sharing ZIP…");
     else status.textContent = personaOutcome
       ? "Preparing your card…"
       : cardDownloads ? "Preparing your cards…" : "Preparing your image…";
@@ -7910,7 +7957,43 @@ export function mountShareExperience(root: HTMLElement) {
         status.textContent = cards.length === 1 ? "Your card is ready." : "Your cards are ready.";
         return;
       }
+      if (action === "set") {
+        const covers = controller.exportCovers?.() ?? undefined;
+        const credit = nineCredit?.checked ?? true;
+        const current = () => packageAttempt === pngShareVersion;
+        const { buildTopNineSet } = await import("../lib/top-nine-sharing-package.ts");
+        const archive = await buildTopNineSet({
+          render: target => renderExperienceResult(drawn, target, covers, credit),
+          dimensions: resultSizes,
+          current,
+          caption: topNineCaption(snapshot, location.origin),
+          description: topNineAltText({ ...snapshot, items: snapshot.items ?? [] }),
+          ranked: snapshot.ranked === true,
+          credit,
+        });
+        const valid = current();
+        busy = false;
+        update();
+        if (!valid || !archive) {
+          packageNote(valid ? "The three images are too large for one ZIP. Choose a format and save each PNG separately." : "Your board changed. Save all three sizes again.");
+          return;
+        }
+        const href = URL.createObjectURL(archive);
+        const link = document.createElement("a");
+        link.href = href;
+        link.download = "top-nine-three-sizes.zip";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(href), 1000);
+        packageNote("ZIP ready with three PNGs, a caption and an image description.");
+        return;
+      }
       const blob = await renderExperienceResult(drawn, size, controller.exportCovers?.() ?? undefined, nineCredit?.checked ?? true);
+      if (game === "top-nine" && packageAttempt !== pngShareVersion) {
+        busy = false;
+        update();
+        status.textContent = "Your board changed. Prepare the new image again.";
+        return;
+      }
       if (previewTopNine) {
         const href = URL.createObjectURL(blob);
         const image = new Image();
@@ -8007,6 +8090,7 @@ export function mountShareExperience(root: HTMLElement) {
   download.addEventListener("click", () => { void runDownload(); });
   revealDownload?.addEventListener("click", () => { void runDownload("reveal"); });
   ninePackage?.addEventListener("click", () => { void runDownload("package"); });
+  nineSet?.addEventListener("click", () => { void runDownload("set"); });
   ninePreviewButton?.addEventListener("click", () => { void runDownload("preview"); });
 
   // Paste the very PNG Download result renders, from the same snapshot,

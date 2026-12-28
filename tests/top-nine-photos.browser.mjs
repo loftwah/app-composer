@@ -76,6 +76,8 @@ async function verifyPhotos(engine,width) {
     await fresh.goto(origin+'/top-nine#open-backup');
     await fresh.locator('[data-nine-preview]').waitFor();
     await fresh.locator('[data-exhibition-title]').fill('Keep until confirmed');
+    await fresh.locator('[data-draft-save]').click();
+    await fresh.locator('[data-draft-revision-status]').filter({hasText:'on this device'}).waitFor();
     assert(await fresh.locator('[data-backup-open]').isVisible());
     const load = fresh.locator('[data-backup-open]');
     const replace = fresh.locator('[data-backup-replace]');
@@ -97,6 +99,14 @@ async function verifyPhotos(engine,width) {
     assert.equal(await fresh.locator('.photo-frame input').first().inputValue(),'100');
     const [restored] = await Promise.all([fresh.waitForEvent('download',{timeout:15000}),fresh.locator('[data-download]').first().click()]);
     assert((await readFile(await restored.path())).equals(await readFile(await download.path())));
+    assert(await fresh.locator('[data-draft-open]').isVisible());
+    fresh.once('dialog',dialog=>dialog.dismiss());
+    await fresh.locator('[data-draft-save]').click();
+    await fresh.locator('[data-draft-status]').filter({hasText:'saved draft is unchanged'}).waitFor();
+    fresh.once('dialog',dialog=>dialog.accept());
+    await fresh.locator('[data-draft-open]').click();
+    await fresh.waitForFunction(()=>document.querySelector('[data-exhibition-title]').value==='Keep until confirmed');
+    assert.equal(await fresh.locator('[data-covered]').count(),0);
     await fresh.close();
     await page.locator('[data-undo-photos]').click();
     assert.equal(await grid.locator('[data-covered]').count(),2);
