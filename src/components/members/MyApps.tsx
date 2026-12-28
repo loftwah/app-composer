@@ -300,6 +300,34 @@ export default function MyApps() {
           "The account or workspace changed while this operation was running. Refresh its saved state.",
         );
       }
+      if (
+        operation === "export" ||
+        (operation === "profile-settings" && command?.action === "export")
+      ) {
+        const active = (session: MemberSession) =>
+          session.grants.find(
+            (g) =>
+              g.workspace === selected &&
+              g.resource === snapshot?.resource &&
+              g.app === "showcase" &&
+              g.action === "export" &&
+              g.status !== "revoked",
+          );
+        const granted = active(principal);
+        if (
+          !granted ||
+          [before, after].some((session) => {
+            const g = active(session);
+            return g?.id !== granted.id || g.revision !== granted.revision;
+          })
+        ) {
+          setAccount(after);
+          currentAccount.current = after;
+          throw Error(
+            "Your profile export access changed. Refresh before downloading.",
+          );
+        }
+      }
       const result = response.result;
       if (
         !confirmedActor(response, principal) ||
@@ -361,6 +389,7 @@ export default function MyApps() {
       (g) =>
         g.app === "showcase" &&
         g.resource === snapshot?.resource &&
+        g.status !== "revoked" &&
         g.action === action,
     );
   const opening = status === undefined && !error;

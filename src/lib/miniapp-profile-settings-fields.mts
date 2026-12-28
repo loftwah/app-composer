@@ -86,7 +86,7 @@ export function profileConfiguration(
   if (!result.title) throw Error("Give your profile a title.");
   if (
     typeof input.theme !== "string" ||
-    !["daylight", "midnight"].includes(input.theme)
+    !["daylight", "midnight", "system"].includes(input.theme)
   )
     throw Error("Choose a supported theme.");
   if (

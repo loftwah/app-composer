@@ -1,3 +1,5 @@
+import { visibleSocials } from "../../lib/miniapp-profile-identity.mjs";
+import { IdentityTools } from "../../plugins/profile-identity-tools";
 import { CollectionRestore } from "../../plugins/collection-restore";
 import {
   ArrowUp as ArrowUpIcon,
@@ -45,6 +47,7 @@ const fieldNames = {
   x: "X",
   avatar: "Portrait image URL",
   banner: "Banner image URL",
+  shareImage: "Sharing image URL",
 };
 
 export default function ProfileEditor({
@@ -67,6 +70,7 @@ export default function ProfileEditor({
   ) => Promise<Record<string, unknown>>;
   dirtyChanged: (dirty: boolean) => void;
 }) {
+  const [listing, setListing] = useState<number>();
   const identity = useFields(snapshot.draft.config);
   const config = identity.value,
     setConfig = identity.edit;
@@ -221,6 +225,18 @@ export default function ProfileEditor({
             {identityField("handle", fieldNames.handle)}
           </div>
           {identityField("intro", fieldNames.intro)}
+          <IdentityTools
+            approve={
+              canExport
+                ? async () => {
+                    await request("profile-settings", { action: "export" });
+                  }
+                : false
+            }
+            busy={busy}
+            config={config}
+            change={setConfig}
+          />
           <div className="member-actions">
             <button
               type="submit"
@@ -274,6 +290,7 @@ export default function ProfileEditor({
                   >
                     <option value="daylight">Daylight</option>
                     <option value="midnight">Midnight</option>
+                    <option value="system">Use device setting</option>
                   </select>
                 </label>
                 <label>
@@ -304,13 +321,25 @@ export default function ProfileEditor({
               Preview ·{" "}
               {dirty
                 ? "unsaved edits · not public"
-                : snapshot.visibility === "published"
+                : snapshot.visibility === "published" &&
+                    !snapshot.hasUnpublishedChanges
                   ? "published profile · public"
                   : "saved draft · not public"}
             </p>
-            <h2>{config.title}</h2>
+            <div className="lr-sample" data-colour={config.accent || ""}>
+              <h2>{config.title}</h2>
+              <p>Accent · {config.accent || "Linkarooie"}</p>
+            </div>
+            <ol>
+              {visibleSocials(config).map((item) => (
+                <li key={item.key}>
+                  {item.label} · {item.href}
+                </li>
+              ))}
+            </ol>
             <p>@{config.handle}</p>
             <p>{config.intro}</p>
+            {config.bio && <p>{config.bio}</p>}
             <ul>
               {snapshot.draft.cards
                 .filter((c) => c.status === "published")
@@ -463,6 +492,36 @@ export default function ProfileEditor({
       <section>
         <h2>Publish your profile</h2>
         <p>
+          {snapshot.listed
+            ? "Your current profile is listed."
+            : "Your profile is outside the directory."}{" "}
+          Anyone with the published address can read it.
+        </p>
+        <label>
+          <input
+            type="checkbox"
+            disabled={busy || dirty || !canPublish}
+            checked={listing === snapshot.revision && !dirty}
+            onChange={(e) =>
+              setListing(e.target.checked ? snapshot.revision : undefined)
+            }
+          />{" "}
+          Include this publication in the creator directory
+        </label>
+        <p>
+          Leave this unchecked to publish by link only. Publishing again without
+          the tick removes any current listing.
+        </p>
+        {snapshot.publicURL && (
+          <a
+            href={new URL("../..", snapshot.publicURL).href + "directory/"}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open creator directory
+          </a>
+        )}
+        <p>
           {dirty
             ? "You have unsaved edits. Save or discard them before publishing the saved profile."
             : snapshot.hasUnpublishedChanges
@@ -477,7 +536,9 @@ export default function ProfileEditor({
               busy || dirty || !canPublish || !snapshot.draft.config.handle
             }
             onClick={() =>
-              void act("publish").then((saved) => {
+              void act("publish", {
+                listInDirectory: listing === snapshot.revision,
+              }).then((saved) => {
                 if (saved) setPreview(false);
               })
             }
