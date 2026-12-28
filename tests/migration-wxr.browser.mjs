@@ -44,7 +44,15 @@ for (const engine of [chromium, webkit]) {
       site + "/news/",
       site + "/?page_id=42",
     ]);
+    const excluded = ["attachment", "product"]
+      .map((type) => `<item><wp:post_type>${type}</wp:post_type></item>`)
+      .join("");
+    assert.deepEqual(
+      await parse(wrap(known + excluded)),
+      await parse(wrap(known)),
+    );
     const invalid = [
+      wrap(known + "<item><wp:post_type>post</wp:post_type></item>"),
       wrap(hidden),
       wrap(known).slice(0, -4),
       wrap(item("hidden?token=hidden")),

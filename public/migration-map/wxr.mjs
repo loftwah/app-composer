@@ -105,16 +105,22 @@ export function inspectWxr(xml, custom = "") {
   };
   for (const item of items) {
     const type = field(item, "post_type");
+    // Excluded types need no status, password or link to be counted.
+    if (type === "attachment") {
+      excluded.attachments++;
+      continue;
+    }
+    if (type !== "post" && type !== "page" && !types.has(type)) {
+      excluded.other++;
+      continue;
+    }
     const status = field(item, "status");
-    if (type === "attachment") excluded.attachments++;
-    else if (status === "draft") excluded.drafts++;
+    if (status === "draft") excluded.drafts++;
     else if (status === "private") excluded.private++;
     else if (status === "future") excluded.scheduled++;
     else if (status === "pending") excluded.pending++;
     else if (status !== "publish") excluded.other++;
     else if (field(item, "post_password") !== "") excluded.protected++;
-    else if (type !== "post" && type !== "page" && !types.has(type))
-      excluded.other++;
     else {
       const link = field(item, "link", null);
       if (address(link).origin !== home.origin)
