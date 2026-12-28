@@ -1,3 +1,5 @@
+import { manageCabinet } from "./display-cabinet-admin.ts";
+import cabinet from "../../config/display-cabinet.json" with {type:"json"};
 import { managePlatform } from "./platform-admin.ts";
 import { definePlugin, PluginRouteError } from "emdash";
 import { questionsDesk } from "./questions-store.ts";
@@ -126,6 +128,7 @@ export function creatorPlugin(adminEntry: string, runtime: Runtime) {
         },
         { path: "/questions", label: "Questions", icon: "chat-circle", group: "Publishing" },
         { path: "/top-nine", label: "Top Nine", icon: "palette", group: "Publishing" },
+        ...(cabinet.enabled ? [{path:"/cabinet",label:cabinet.name,icon:"palette" as const,group:"Publishing"}] : []),
         { path: "/share-artwork", label: "Share artwork", icon: "palette", group: "Publishing" },
         { path: "/incidents", label: "Incident Desk", icon: "first-aid-kit", group: "Review" },
       ],
@@ -146,6 +149,13 @@ export function creatorPlugin(adminEntry: string, runtime: Runtime) {
         methods: ["POST"], permission: creatorPermission,
         request: { body: "json", maxBytes: 8000 },
         handler: (ctx) => topNine(ctx),
+      },
+      cabinetRead: {
+        methods: ["GET"], permission: "plugins:manage", handler: (ctx) => manageCabinet(ctx, runtime),
+      },
+      cabinetWrite: {
+        methods: ["POST"], permission: "plugins:manage", request: {body:"json",maxBytes:4096},
+        handler: (ctx) => manageCabinet(ctx, runtime),
       },
       shareArtworkRead: {
         methods: ["GET"],

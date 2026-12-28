@@ -53,14 +53,14 @@ async function bridgeToken(secret: string, claim: Record<string, unknown>) {
   return payload + "." + hex;
 }
 
-let state: "signed-out" | "no-workspace" | "denied" | "unconfigured" | "open" =
+let choices: { id: string; name: string; role: string }[] = [];
+let state: "choose" | "signed-out" | "no-workspace" | "denied" | "unconfigured" | "open" =
   "signed-out";
 let workspaceName = "";
 let actions: string[] = [];
 
 // A workspace in the link is a selector, never an elevation: it must be one of
-// the signed-in account's current memberships. Without one, the owner-first
-// default stays what a single-workspace creator sees today.
+// the signed-in account’s current memberships. Never silently choose between workspaces.
 const requestedWorkspace = Astro.url.searchParams.get("workspace");
 const workspaceSelectorValid =
   requestedWorkspace === null || /^[a-z0-9-]{6,64}$/.test(requestedWorkspace);
@@ -68,27 +68,22 @@ const workspaceSelectorValid =
 if (user && runtime.DB) {
   const select = `SELECT w.id,w.name,m.role FROM creator_members m
      JOIN creator_workspaces w ON w.id=m.workspace_id`;
-  const workspace = !workspaceSelectorValid
-    ? null
-    : requestedWorkspace
-      ? await runtime.DB.prepare(`${select} WHERE m.user_id=? AND w.id=? LIMIT 1`)
-          .bind(user.id, requestedWorkspace)
-          .first<{ id: string; name: string; role: string }>()
-      : await runtime.DB.prepare(
-          `${select} WHERE m.user_id=?
-     ORDER BY CASE WHEN m.role='owner' THEN 0 ELSE 1 END, w.created_at, w.id
-     LIMIT 1`,
-        )
-          .bind(user.id)
-          .first<{ id: string; name: string; role: string }>();
-  if (requestedWorkspace !== null && !workspace) {
+  if (workspaceSelectorValid) {
+    const rows = requestedWorkspace
+      ? runtime.DB.prepare(select+" WHERE m.user_id=? AND w.id=? LIMIT 1").bind(user.id,requestedWorkspace)
+      : runtime.DB.prepare(select+" WHERE m.user_id=? ORDER BY w.name,w.id").bind(user.id);
+    choices=(await rows.all<{id:string;name:string;role:string}>()).results;
+  }
+  const workspace=choices[0];
+  if (choices.length>1) state="choose";
+  else if (requestedWorkspace !== null && !workspace) {
     state = "denied";
     workspaceName = "that workspace";
   } else if (!workspace) state = "no-workspace";
   else {
     const access = await studioAccess(
       runtime.DB,
-      { id: user.id, email: user.email ?? "", name: user.name ?? null, role: 20 },
+      { id: user.id, email: user.email ?? "", name: user.name ?? null, role: user.role },
       workspace.id,
     );
     workspaceName = workspace.name;
@@ -141,6 +136,11 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     <h1>Media Studio</h1>
     <p class="lede">Make images, video and sound. Keep your projects and takes together.</p>
 
+    {state === "choose" && <section class="entry-card">
+      <h2>Choose your workspace</h2>
+      <p>Open a workspace to check your Media Studio access.</p>
+      <div class="entry-actions">{choices.map(w=><a class="button secondary" href={"/media-studio/studio?"+new URLSearchParams({workspace:w.id,...(project?{project}:{})})}>{w.name} · {w.id}</a>)}</div>
+    </section>}
     {state === "signed-out" && (
       <section class="entry-card" aria-labelledby="entry-signed-out">
         <h2 id="entry-signed-out">Open your studio</h2>
@@ -201,6 +201,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     </section>
 
     <nav class="entry-links" aria-label="Media Studio guides">
+      <a href="/">Back to Composer</a>
       <a href="/media-studio">Read the build story</a>
       <a href="/media-studio/tutorial">Follow the tutorial</a>
     </nav>

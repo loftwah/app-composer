@@ -1,4 +1,5 @@
 ---
+import cabinet from "../../config/display-cabinet.json";
 import { playSearchEntries } from '../lib/play-search.mjs';
 import { Grid3x3, Search, FolderOpen, X, ChevronRight } from '@lucide/astro';
 import { apps } from '../lib/apps';
@@ -64,6 +65,14 @@ const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(co
      <span>{spinDiscovery.name}<small>Pick dinner, a game or a winner.</small></span>
     </a>
    </li>
+   {cabinet.enabled && <li data-destination data-local-launcher-group="apps" data-keywords="display cabinet room gallery exhibitions art films">
+     <a href={href(cabinet.path)}><span class="task-icon"><FolderOpen size={20} aria-hidden="true"/></span><span>{cabinet.name}<small>Explore the exhibits and open the original work.</small></span></a>
+   </li>}
+   {[
+     ["Studio tutorial","/media-studio/tutorial","Follow the build, chapter by chapter."],
+     ["Build your studio","/init?start=media-studio","Start a Media Studio brief in Init."],
+     member?["Studio story","/media-studio","Read how Media Studio was built."]:["Open my studio","/media-studio/studio","Sign in to open your own projects."],
+   ].map(([label,url,help])=><li data-destination data-local-launcher-group="more" data-keywords="studio guide media tutorial learn"><a href={href(url)}><span class="task-icon"><FolderOpen size={20} aria-hidden="true"/></span><span>{label}<small>{help}</small></span></a></li>)}
    {searchEntries.map(entry => (
     <li data-destination data-local-launcher-group="more" data-keywords={entry.keywords} data-project={entry.path.startsWith('/projects#') || undefined} class="launcher-project">
      <a href={href(entry.path)}><span class="task-icon"><FolderOpen size={20} aria-hidden="true"/></span><span>{entry.title}<small>{entry.description}</small></span></a>

@@ -1,3 +1,4 @@
+import cabinet from "./config/display-cabinet.json" with {type:"json"};
 import { captionCues } from "./src/lib/share-captions.ts";
 import { releaseFiles } from "./scripts/share-release-files.mjs";
 
@@ -67,6 +68,10 @@ const decisionArtRoute = {
   name: 'composer-decision-art',
   hooks: {
     'astro:config:setup': ({injectRoute}) => {
+      if (cabinet.enabled) {
+        if (!/^\/[a-z][a-z0-9-]{2,50}$/.test(cabinet.path)) throw Error('Choose one path segment for the cabinet.');
+        injectRoute({ pattern: cabinet.path, entrypoint: new URL('./src/routes/display-cabinet.astro', import.meta.url).pathname });
+      }
       injectRoute({
         pattern: '/_emdash/api/owner-feedback',
         entrypoint: new URL('./src/routes/owner-feedback.ts', import.meta.url).pathname,

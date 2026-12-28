@@ -1,3 +1,4 @@
+import { CabinetPage } from "./cabinet-page";
 import "../styles/loading.css";
 import { withFinder } from "./admin-finder";
 import {
@@ -2222,6 +2223,7 @@ export const pages: PluginAdminExports["pages"] = withFinder({
   "/brand-studio": BrandStudioPage,
   "/incidents": IncidentsPage,
   "/share-calendar": ShareCalendarPage,
+  "/cabinet": CabinetPage,
   "/share-artwork": ShareArtworkPage,
   "/questions": QuestionsPage,
   "/top-nine": TopNinePage,

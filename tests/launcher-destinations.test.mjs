@@ -242,7 +242,9 @@ test("app rows carry the shared device-support note before opening", () => {
 
 test("launcher shell adds the app and public project rows alongside server-derived viewer state", () => {
   const component = read("src/components/AppLauncher.astro");
-  assert.equal(component.match(/data-destination/g)?.length, 3);
+  assert.equal(component.match(/data-destination/g)?.length, 5);
+  assert.match(component,/cabinet.enabled && <li data-destination/);
+  for(const action of ["Open my studio","Studio story","Build your studio","Studio tutorial"]) assert.ok(component.includes(action));
   assert.match(component, /data-local-launcher-group="apps" data-keywords=\{spinDiscovery\.keywords\}/);
   assert.match(component, /\.\.\.publicProjectSearchEntries\(\)/);
   assert.match(component, /\.\.\.mossWorkshopSearchEntries, \.\.\.creationSearchEntries/);
