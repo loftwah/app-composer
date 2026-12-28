@@ -172,6 +172,16 @@ for (const [engine, width] of [
           (e) => getComputedStyle(e, "::before").backdropFilter,
         );
         assert.equal(blur === "none", mode !== "regular");
+        if (mode === "solid") {
+          const color = await p
+            .locator(".directory-tools")
+            .evaluate((e) => getComputedStyle(e).backgroundColor);
+          assert.match(
+            color,
+            /^rgb\(/,
+            "The directory controls need an opaque surface, got " + color,
+          );
+        }
         const minimum = [];
         for (const bg of ["white", "black", hostile])
           minimum.push(Math.min(...(await measure(p, header, bg))));

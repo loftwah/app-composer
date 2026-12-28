@@ -88,3 +88,23 @@ test("material checks extend every inventory group without inferring a render", 
       .states.includes("credit"),
   );
 });
+
+test("the hosted Event trays recipe remains discoverable even when its route seed is incomplete", () => {
+  const report = JSON.parse(
+    execFileSync(
+      process.execPath,
+      ["scripts/layout-census.mjs", "--materials"],
+      { encoding: "utf8" },
+    ),
+  );
+  const trays = report.materials.rows.find(
+    (r) => r.id === "src/pages/demo/examples/[...example].astro",
+  );
+  assert(
+    trays.entry.includes(
+      "https://composer.loftwah.com/demo/examples/event-trays",
+    ),
+  );
+  assert(trays.states.includes("Moss retained on reopen"));
+  assert.equal(trays.check, "benchmarks/asset-hunter/event-trays/check.mjs");
+});
