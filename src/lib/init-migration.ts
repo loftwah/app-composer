@@ -41,19 +41,7 @@ export async function migrationSummary(
       throw Error();
   }
   const { keep, move, exclude, review: undecided } = result.counts;
-  return [
-    "Migration Map · " +
-      (input.version === staticVersion
-        ? "Workers static assets"
-        : "Bulk Redirects") +
-      " · " +
-      input.version,
-    "Private plan SHA-256 " + hash,
-    review
-      ? "Review SHA-256 " +
-        (await digest(review)) +
-        ". The plan hash, entries and offline findings match."
-      : "Use only a review whose planSHA256 matches this file.",
+  const outcome = [
     result.rows.length +
       " entries · " +
       keep +
@@ -76,8 +64,24 @@ export async function migrationSummary(
         result.destinations.issues +
         " destination issues."
       : "No destination inventory supplied.",
+  ];
+  const text = [
+    "Migration Map · " +
+      (input.version === staticVersion
+        ? "Workers static assets"
+        : "Bulk Redirects") +
+      " · " +
+      input.version,
+    "Private plan SHA-256 " + hash,
+    review
+      ? "Review SHA-256 " +
+        (await digest(review)) +
+        ". The plan hash, entries and offline findings match."
+      : "Use only a review whose planSHA256 matches this file.",
+    ...outcome,
     "Offline review only. Preserve working addresses. Review blocked entries, query handling, precedence and rollback before cutover. Name the old domain owner and who renews TLS and keeps redirects running after WordPress stops. No routes, files or authority to deploy are included.",
   ].join("\n");
+  return { text, summary: outcome.join(" ") };
 }
 
 export function bindMigrationSummary(
@@ -87,6 +91,9 @@ export function bindMigrationSummary(
   const file = document.querySelector<HTMLInputElement>("#migration-file")!;
   const status = document.querySelector<HTMLElement>("#migration-status")!;
   const preview = document.querySelector<HTMLElement>("#migration-preview")!;
+  const counts = document.querySelector<HTMLElement>("#migration-counts")!;
+  const details =
+    document.querySelector<HTMLDetailsElement>("#migration-details")!;
   const apply = document.querySelector<HTMLButtonElement>("#migration-apply")!;
   const clear = document.querySelector<HTMLButtonElement>("#migration-clear")!;
   let generation = 0,
@@ -100,7 +107,9 @@ export function bindMigrationSummary(
     attached = false;
     apply.hidden = clear.hidden = true;
     preview.textContent = "";
-    preview.hidden = true;
+    counts.textContent = "";
+    details.open = false;
+    counts.hidden = details.hidden = true;
     status.textContent = message;
   }
   file.onchange = async () => {
@@ -122,7 +131,7 @@ export function bindMigrationSummary(
         );
         if (first?.format) pair.reverse();
       }
-      const text = await migrationSummary(pair[0], pair[1]);
+      const { text, summary } = await migrationSummary(pair[0], pair[1]);
       if (here !== generation) return;
       if (before !== snapshot()) {
         reset("The draft changed while reading. Choose the plan again.");
@@ -131,9 +140,11 @@ export function bindMigrationSummary(
       draft = before;
       candidate = text;
       preview.textContent = text;
-      preview.hidden = apply.hidden = false;
-      status.textContent =
-        "Check this summary. It stays out of the brief until you attach it.";
+      counts.textContent = summary;
+      counts.hidden = details.hidden = apply.hidden = false;
+      status.textContent = pair[1]
+        ? "Plan and review match. Nothing attached yet."
+        : "Plan checked. Nothing attached yet.";
     } catch {
       if (here === generation)
         reset(

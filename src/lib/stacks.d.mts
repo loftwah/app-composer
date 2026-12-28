@@ -97,6 +97,13 @@ export declare const LIMITS: {
 export declare const THEMES: string[];
 export declare const STATUSES: string[];
 export declare const BINDING_MODES: string[];
+export declare const mapSource: Readonly<{
+    id: "migration-map";
+    repository: "https://github.com/loftwah/app-composer-migration-map";
+    commit: "5e2d3db7a90e6df61dd4472fd1df30a034d769ef";
+    manifestDigest: "sha256:c4b95f614c7b789e9485a52e68576d25b4ee499096356c5f11d9843a12bc89e3";
+}>;
+export declare const mapSite = "https://app-composer-migration-map.loftwah.workers.dev/";
 export declare const STACK_APPS: Record<string, {
     name: string;
     route: string;

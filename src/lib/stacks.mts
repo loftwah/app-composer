@@ -119,6 +119,21 @@ export const LIMITS = {
 export const THEMES = ["daylight", "midnight"];
 export const STATUSES = ["draft", "published", "archived"];
 export const BINDING_MODES = ["own", "shared"];
+// This independently hosted tool is a link only. The pin records the reviewed
+// version for import comparisons. It grants no configuration or resource access.
+export const mapSource = Object.freeze({
+  id: "migration-map",
+  repository: "https://github.com/loftwah/app-composer-migration-map",
+  commit: "5e2d3db7a90e6df61dd4472fd1df30a034d769ef",
+  manifestDigest:
+    "sha256:c4b95f614c7b789e9485a52e68576d25b4ee499096356c5f11d9843a12bc89e3",
+});
+export const mapSite =
+  "https://app-composer-migration-map.loftwah.workers.dev/";
+function reviewedSource(id: string) {
+  if (id === mapSource.id) return { ...mapSource };
+  return Object.hasOwn(appSettings, id) ? { ...appSettings[id].source } : null;
+}
 // The reviewed apps a stack may reference. Keep in step with src/lib/apps.ts.
 // `purpose` is the public sentence used by the editor, the public page and
 // sharing; it describes what the software does, not how it is built.
@@ -150,6 +165,13 @@ export const STACK_APPS: Record<
     route: "https://ready.loftwah.com",
     standalone: "https://ready.loftwah.com",
     purpose: "Deploy your first app and confirm it is live.",
+  },
+  [mapSource.id]: {
+    name: "Migration Map",
+    route: mapSite,
+    standalone: mapSite,
+    purpose:
+      "Check old links and prepare redirects in your browser. Each visitor starts with a fictional example.",
   },
   state: {
     name: "Carry / forward",
@@ -630,9 +652,6 @@ export function instanceConfiguration(stack: unknown, instanceId: string) {
       "That instance is not in this stack.",
       404,
     );
-  const source = Object.hasOwn(appSettings, instance.app)
-    ? appSettings[instance.app]
-    : undefined;
   return {
     app: instance.app,
     name: STACK_APPS[instance.app].name,
@@ -641,7 +660,7 @@ export function instanceConfiguration(stack: unknown, instanceId: string) {
     declared: declaredConfig(instance.app) ?? [],
     capabilities: appCapabilities(instance.app),
     config: instance.config,
-    source: source ? { ...source.source } : null,
+    source: reviewedSource(instance.app),
   };
 }
 
@@ -680,9 +699,7 @@ function stackSources(document: ReturnType<typeof normaliseStack>) {
   return document.instances.map(({ id, app }) => ({
     instance: id,
     app,
-    source: Object.hasOwn(appSettings, app)
-      ? { ...appSettings[app].source }
-      : null,
+    source: reviewedSource(app),
     capabilities: [...appCapabilities(app)].sort(),
   }));
 }
