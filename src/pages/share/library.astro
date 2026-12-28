@@ -375,7 +375,8 @@ article{position:relative;min-width:0;overflow-wrap:anywhere}
 h2{font-size:1.08rem;line-height:1.25;margin:.3rem 0}
 h2 a,.byline a{color:inherit;text-decoration:none}
 h2 a:hover,.byline a:hover{text-decoration:underline}
-button.moment{background:none;border:1px solid currentColor;cursor:pointer;max-width:100%}
+.library article button.moment{background:var(--color-foreground);color:var(--color-background);cursor:pointer;max-width:100%}
+.library article button[data-pick][aria-pressed=false]{color:var(--color-foreground);background:var(--color-surface)}
 article button[data-copy]:not(.moment){position:absolute;right:0;bottom:auto;background:none;border:0;cursor:pointer;transform:translateY(0);top:0;background:#14151de6;color:white;border-radius:0 12px 0 10px}
 article button[data-copy]:not(.moment):hover{color:var(--color-foreground)}
 details,p,.tags{font-size:.94rem;line-height:1.5;margin:.45rem 0}
@@ -425,7 +426,7 @@ select{width:100%;max-width:none}
 .info{padding-right:0}.list .info{padding-right:2.5rem}
 h2{font-size:.96rem}.toolbar a,.toolbar .copy-results{font-size:.875rem;padding:.45rem}
 form input{flex-basis:100%}select{flex:1 1 35%}form button{width:100%}
-article:has(details[open]){grid-column:1/-1}
+.results article:only-child,article:has(details[open]){grid-column:1/-1}
 article:has(details[open]) .preview{max-height:9rem;width:100%}
 .list article:has(details[open]){grid-template-columns:1fr}
 }
