@@ -1,8 +1,8 @@
 // Local only. Use the same Worker runtime and bundler as the locked Wrangler installation.
 import { readFileSync } from "node:fs";
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-assert.equal(pkg.dependencies.emdash, "1.7.0");
-assert.equal(pkg.dependencies["@emdash-cms/cloudflare"], "1.7.0");
+assert.equal(pkg.dependencies.emdash, "1.8.0");
+assert.equal(pkg.dependencies["@emdash-cms/cloudflare"], "1.8.0");
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 const req = createRequire(import.meta.resolve("wrangler"));

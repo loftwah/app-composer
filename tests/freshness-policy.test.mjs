@@ -21,18 +21,18 @@ test("the committed freshness policy covers every declared dependency", () => {
   assert.match(formatReport(report), /Summary: \d+ ok, 0 drift, 0 unknown, 0 unresolved/);
 });
 
-test("the reviewed EmDash pair is supported only at the exact 1.7.0 pair", () => {
+test("the reviewed EmDash pair is supported only at the exact 1.8.0 pair", () => {
   const report = inspectFreshness({ root });
   for (const name of ["emdash", "@emdash-cms/cloudflare"]) {
     const row = report.packages.find((pkg) => pkg.name === name);
     assert.ok(row, `${name} is covered by the policy`);
-    assert.equal(row.declared, "1.7.0", `${name} pin is exact`);
-    assert.equal(row.current, "1.7.0", `${name} resolves to 1.7.0`);
-    assert.equal(row.supported, "1.7.0", `${name} supported range`);
-    assert.equal(row.reviewed, "1.7.0", `${name} reviewed version`);
+    assert.equal(row.declared, "1.8.0", `${name} pin is exact`);
+    assert.equal(row.current, "1.8.0", `${name} resolves to 1.8.0`);
+    assert.equal(row.supported, "1.8.0", `${name} supported range`);
+    assert.equal(row.reviewed, "1.8.0", `${name} reviewed version`);
     assert.equal(row.status, "ok", `${name} is inside its supported range`);
-    assert.equal(satisfies("1.7.0", row.supported), true, `${name} supports 1.7.0`);
-    for (const other of ["1.5.0", "1.6.0", "1.8.0"]) {
+    assert.equal(satisfies("1.8.0", row.supported), true, `${name} supports 1.8.0`);
+    for (const other of ["1.5.0", "1.6.0", "1.9.0"]) {
       assert.equal(satisfies(other, row.supported), false, `${name} refuses ${other}`);
     }
   }
