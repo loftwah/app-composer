@@ -1,3 +1,4 @@
+import { maintenanceInbox } from "./maintenance-scope.ts";
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { PluginRouteError } from "emdash";
@@ -2519,6 +2520,7 @@ async function issueNativeGrant(
 
 const ownerToolScope = z
   .object({
+    maintenance: z.literal(true).optional(),
     workspace: z.string().regex(/^[a-z0-9-]{6,64}$/),
     grant: z.string().regex(/^[a-z0-9-]{6,64}$/),
     agent: agentActor,
@@ -2622,8 +2624,8 @@ export async function manageAgentTools(
       );
     const pack = getAgentRolePack(row.role_pack);
     if (!pack) fail("INVALID", "This grant names an unknown role pack.", 400);
-    if (action === "scope")
-      return agentGrantScope.parse({
+    if (action === "scope") {
+      const scope = agentGrantScope.parse({
         ok: true,
         version: agentConnectionSuite,
         workspace: row.workspace_id,
@@ -2644,6 +2646,9 @@ export async function manageAgentTools(
         reserved: [...agentReservedActions],
         execution: "not-performed",
       });
+      if (!scopeInput?.maintenance) return scope;
+      return {...scope,maintenance:await maintenanceInbox(db,row.workspace_id,user.id,row.id,row.app,row.revision)};
+    }
     if (action === "brief") {
       const briefing = await createAgentBriefing(
         db,

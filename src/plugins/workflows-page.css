@@ -344,3 +344,9 @@
 .cw-ci section,.cw-ci li {padding-block:18px; border-top:1px solid var(--cw-rule);}
 .cw-ci pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem;}
 .cw-ci .cw-actions > button:first-child,.cw-ci form button {background:var(--cw-ink);color:var(--cw-surface);}
+#maintenance { overflow-wrap:anywhere; }
+#maintenance select { display:block; width:100%; min-height:44px; border:1px solid var(--cw-rule); border-radius:6px; padding:8px; margin-block:8px; background:var(--cw-surface);color:inherit; font:inherit; }
+#maintenance input[type=checkbox] { display:inline-block; width:1.2em; height:1.2em; vertical-align:middle; margin:0 8px 0 0; }
+#maintenance :is(label,details,.cw-actions) { margin-block:14px; }
+#maintenance .cw-ci-grid > div { min-width:0; padding-inline-start:14px; border-inline-start:3px solid var(--cw-rule); }
+#maintenance label:has(input[type=checkbox]) { padding-block:12px; }

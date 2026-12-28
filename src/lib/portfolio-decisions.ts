@@ -689,9 +689,16 @@ export async function storeDecisionBrief(
     membership: string;
     after: number;
   },
+  maintenance?: {workspace:string;revision:number;scope:string;id:string},
 ) {
   const encoded = JSON.stringify(decision);
-  const source = watch
+  const source = maintenance ? `SELECT ?,?,?,? WHERE EXISTS (
+    SELECT 1 FROM composer_maintenance_tasks t JOIN creator_members m ON m.workspace_id=t.workspace_id AND m.user_id=t.user_id
+    JOIN creator_workspaces w ON w.id=t.workspace_id JOIN users u ON u.id=t.user_id
+    WHERE t.workspace_id=? AND t.user_id=? AND t.revision=? AND t.scope=? AND m.role='owner' AND u.role=50 AND u.disabled=0
+    AND t.scope=json_array(m.created_at,w.access_revision,u.role,u.updated_at) AND json_extract(t.record,'$.decision')=?
+    AND NOT EXISTS (SELECT 1 FROM creator_platform_profiles p WHERE p.workspace_id=t.workspace_id)
+  )` : watch
     ? `SELECT ?,?,?,? WHERE EXISTS (
     SELECT 1 FROM composer_watch_ci w JOIN creator_members m
      ON w.user_id=m.user_id AND w.workspace_id=m.workspace_id AND w.membership=m.created_at
@@ -713,7 +720,7 @@ export async function storeDecisionBrief(
       decision.id,
       encoded,
       new Date().toISOString(),
-      ...(watch
+      ...(maintenance?[maintenance.workspace,owner,maintenance.revision,maintenance.scope,maintenance.id]:watch
         ? [
             watch.workspace,
             owner,

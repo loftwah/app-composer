@@ -1,3 +1,4 @@
+import { runScheduledMaintenance } from "./lib/maintenance-task.ts";
 import {runScheduledCI} from "./lib/watch-ci-workflow.ts";
 import type {D1Database,RateLimit,ExecutionContext,ScheduledController} from '@cloudflare/workers-types';
 import handler, { createScheduledHandler, PluginBridge } from '@emdash-cms/cloudflare/worker';
@@ -75,6 +76,9 @@ const guardedFetch=async(request:Request,runtime:Runtime,context:ExecutionContex
 const cmsScheduled=createScheduledHandler();
 export default {...handler,fetch:guardedFetch,scheduled:async(controller:ScheduledController,runtime:Runtime,context:ExecutionContext)=>{
  const date=new Date(controller.scheduledTime);
+ if(runtime.PUBLIC_ORIGIN==='https://composer.loftwah.com')context.waitUntil(runScheduledMaintenance(runtime.DB,controller.scheduledTime).catch(()=>{
+  console.error("App health check interrupted");
+ }));
  if(runtime.PUBLIC_ORIGIN==='https://composer.loftwah.com')context.waitUntil(runScheduledCI(runtime.DB,controller.scheduledTime).catch(()=>{
   console.error('CI watch interrupted');
  }));

@@ -1,3 +1,4 @@
+import {MaintenanceTask} from "./workflows/maintenance-task";
 import {WatchCI} from "./workflows/watch-ci";
 import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
@@ -264,6 +265,7 @@ export function Workflows({ search }: { search: string }) {
           {busy ? "Checking the saved recipe and source…" : notice}
         </p>
       )}
+      {snapshot?.workspace.role === "owner" && <MaintenanceTask key={"task-"+snapshot.workspace.id} workspace={snapshot.workspace.id}/>}
       {snapshot?.workspace.role === "owner" && <WatchCI key={snapshot.workspace.id} workspace={snapshot.workspace.id}/>}
       {snapshot && lead && (
         <section className="cw-next" aria-labelledby="cw-next-title">

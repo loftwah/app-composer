@@ -147,6 +147,14 @@ call the review route at all, and a browser session is still required for
 Accept, Request changes, Reject or handoff. A test asserts the installed rule and
 that `hasScope(["mcp:tools:composer-stacks"], "admin")` is false.
 
+### Collect a release check
+
+After a workspace owner saves a release check with a matching proposal connection, check the public app once in Workflows. Expand **Agent handoff** to find the exact arguments for `composer-stacks__agent_scope`. The optional `maintenance: true` returns the latest assigned evidence for this connection. Without that flag the tool returns the ordinary grant scope.
+
+Use the returned `run` as the local deduplication key. Submit a single finding through `composer-stacks__agent_submit` with the exact briefing, repository, commit and cited evidence ID. Follow the owner’s report or recommendation policy. A null assignment means there is nothing to collect. Paused tasks, expired evidence, changed permissions and matching proposals stop pickup. Only the latest brief stays available and it expires after 24 hours. A connection cannot prove the client is online.
+
+This route uses the existing EmDash tool consent. Check that the current tools are enabled before relying on pickup. The standalone local proposal database does not read hosted Workflows.
+
 ## Portfolio decisions in EmDash and MCP
 
 [Decisions](https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review)

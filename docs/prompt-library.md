@@ -35,6 +35,8 @@ The one-time request includes the draft title and your notes for that task.
 The saved spec and full handoff keep the task ID, revision and scope without
 the notes. Copying starts no work and creates no schedule.
 
+Workspace owners can also [check a public release in Workflows](workflows.md#check-a-public-release). This checks one part of the verify task for Guestbook or Linkarooie. Saving a portable choice never enables the check.
+
 ## Maintenance tasks
 
 The library includes the project health pass and all 22 maintenance playbook
