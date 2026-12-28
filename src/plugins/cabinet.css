@@ -1,0 +1,83 @@
+.cabinet-edit {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: clamp(16px, 4vw, 36px);
+  overflow-wrap: anywhere;
+}
+.cabinet-edit :is(h1, h2) {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.cabinet-edit fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.cabinet-edit :is(p, label) {
+  display: block;
+  margin-block: 1rem;
+}
+.cabinet-edit :is(select, input:not([type="checkbox"]), textarea, button) {
+  display: block;
+  max-width: 100%;
+  padding: 0.65rem;
+  border: 1px solid currentColor;
+  min-height: 44px;
+  font-size: 1rem;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  margin-top: 0.4rem;
+}
+.cabinet-edit :is(select, textarea) {
+  width: 100%;
+}
+.cabinet-edit button,
+.cabinet-edit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 0.6rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.cabinet-edit button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.cabinet-edit a {
+  text-decoration: underline;
+}
+.cabinet-edit option {
+  background: Canvas;
+  color: CanvasText;
+}
+.cabinet-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+  align-items: center;
+  border-block: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  padding-block: 1rem;
+}
+.cabinet-preview img {
+  max-width: 100%;
+  max-height: 17rem;
+  object-fit: contain;
+}
+
+.cabinet-edit select {
+  appearance: none;
+  min-height: 46px;
+  height: 46px;
+}
+.cabinet-edit label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+}
+.cabinet-edit input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}

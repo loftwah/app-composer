@@ -1,0 +1,99 @@
+{
+  "enabled": true,
+  "installation": "maestro",
+  "name": "Pool Room",
+  "path": "/pool-room",
+  "treatment": "billiards",
+  "studio": true,
+  "artwork": [
+    {
+      "id": "composer-spin-arcade-wide",
+      "digest": "23fe6a236b7578ac91d20b59e344ff5b81cdd0d917332b097a3200c849f15abf"
+    },
+    {
+      "id": "map-release-sleeve",
+      "digest": "c64bf572684d94d1178f240e6aba774ab88610b06726e1c5da059a8d7558650a"
+    },
+    {
+      "id": "composer-spin-arcade-essendon",
+      "digest": "39231e9e0b624ff501521ef27b884d902692ecf529be6531cfff027b2378495e"
+    },
+    {
+      "id": "composer-spin-arcade-torquay",
+      "digest": "14758dad9e1559cba99240df485053233433124e690d72c0568c4388dffab5a7"
+    },
+    {
+      "id": "map-comic-opening",
+      "digest": "9bd1be4086e057f44c89dd9d0852d90e3ab586be73664828a52d74690c1a33a7"
+    },
+    {
+      "id": "composer-club-01-friday-release",
+      "digest": "5b21fdea57f60d5d553e23ad220dba446d20f174f7086b0c6c1c5b82e9d57da2"
+    },
+    {
+      "id": "composer-spin-arcade-sunbury",
+      "digest": "116684755cd5aa27d0fb9f1cc4713d6efd9b9c06debba1ccca1b563ee8a3671e"
+    },
+    {
+      "id": "composer-spin-arcade-rockingham",
+      "digest": "81b40370a7a4dc44879f58604334a74369734a2c93664eff316dce4165d93fa8"
+    }
+  ],
+  "initial": [
+    {
+      "source": "map-release-sleeve",
+      "caption": "A red balloon above a crowd in mushroom hats. Find the same scene in the listening comic.",
+      "action": "project",
+      "position": 2,
+      "featured": true,
+      "version": "c64bf572684d94d1178f240e6aba774ab88610b06726e1c5da059a8d7558650a"
+    },
+    {
+      "source": "composer-spin-arcade-wide",
+      "caption": "One wheel, a burger and a slice of pizza. Try the dinner preset that inspired the print.",
+      "action": "project",
+      "position": 1,
+      "featured": true,
+      "version": "23fe6a236b7578ac91d20b59e344ff5b81cdd0d917332b097a3200c849f15abf"
+    },
+    {
+      "source": "studio-WWMS3shJ_pGapR_i",
+      "caption": "Watch what moves when a LoftwahFM poster becomes a short film.",
+      "action": "film",
+      "position": 3,
+      "featured": true,
+      "version": "dc90af1aae9e13ef6117dc94cf2ea12d-4f0a34307e4cbe4e43da3893ce89cf3b"
+    },
+    {
+      "source": "composer-spin-arcade-essendon",
+      "caption": "Moss and Pippa take the controls of a Melbourne tram in this Essendon edition of Spin.",
+      "action": "art",
+      "position": 4,
+      "featured": false,
+      "version": "39231e9e0b624ff501521ef27b884d902692ecf529be6531cfff027b2378495e"
+    },
+    {
+      "source": "composer-spin-arcade-torquay",
+      "caption": "See how the Spin series changes when it reaches the coast at Torquay.",
+      "action": "art",
+      "position": 5,
+      "featured": false,
+      "version": "14758dad9e1559cba99240df485053233433124e690d72c0568c4388dffab5a7"
+    }
+  ],
+  "artworkOrigin": "https://composer.loftwah.com",
+  "films": [
+    {
+      "slug": "WWMS3shJ_pGapR_i",
+      "title": "Night Signal · Studio motion",
+      "media": "dc90af1aae9e13ef6117dc94cf2ea12d",
+      "poster": "4f0a34307e4cbe4e43da3893ce89cf3b"
+    },
+    {
+      "slug": "hvhyL90Wm1EXbrAE",
+      "title": "Move the mountain · LDraw motion",
+      "media": "f18a3462d49cb58155bad3cdc5156e12",
+      "poster": "6dad45ecb4918bc554849df0c5dd657f"
+    }
+  ]
+}

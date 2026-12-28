@@ -1,4 +1,5 @@
 ---
+import cabinet from "../../config/display-cabinet.json";
 import "../styles/global.css";
 import "../styles/loading.css";
 import "../styles/header.css";
@@ -64,7 +65,7 @@ const composerNavigation = [
   { path: "/learn", label: "Learn" },
   { path: "/demo", label: "Demos" },
   { path: "/share", label: "Share" },
-  { path: "/media-studio", label: "Media Studio" },
+  { path: "/media-studio/studio", label: "Open my studio" },
   { path: "/projects", label: "Projects" },
 ];
 const printsPagePath = Astro.url.pathname.replace(/^\/prints-desktop(?=\/|$)/, "");
@@ -235,7 +236,7 @@ Astro.csp?.insertScriptResource(
         <a class="nav-direct nav-prompts" href={composerHref("/prompts")} aria-current={currentPage("/prompts")}>Prompts</a>
         <a class="nav-direct" href={composerHref("/projects")} aria-current={currentPage("/projects")}>Projects</a>
         <a class="nav-direct" href={composerHref("/learn")} aria-current={currentPage("/learn")}>Learn</a>
-        <a class="nav-direct" href={composerHref("/media-studio")} aria-current={currentPage("/media-studio")}>Media Studio</a>
+        <a class="nav-direct" href={composerHref("/media-studio")} aria-current={currentPage("/media-studio")}>Studio story</a>
         <details class="site-menu">
           <summary aria-label={spinProduct ? "Maestro navigation" : "More navigation"}>
             <span class="menu-word">{spinProduct ? 'Maestro' : 'More'}</span>
@@ -251,24 +252,28 @@ Astro.csp?.insertScriptResource(
               <a href={composerHref("/prompts")}>Prompts</a>
               <a href={composerHref("/projects")}>Projects</a>
               <a href={composerHref("/learn")}>Learn</a>
-              <a href={composerHref("/media-studio")}>Media Studio</a>
+              <a href={composerHref("/media-studio/studio")}>Open my studio</a>
+              {cabinet.enabled && <a href={composerHref(cabinet.path)}>{cabinet.name}</a>}
               <a href={composerHref("/articles/why-we-built-spin")}>How Spin checks a result</a>
             </div> : <>
             <div class="site-menu-quick compact-only">
               <a class="nav-prompts-compact" href={composerHref("/prompts")} aria-current={currentPage("/prompts")}>Prompts</a>
               <a href={composerHref("/projects")} aria-current={currentPage("/projects")}>Projects</a>
               <a href={composerHref("/learn")} aria-current={currentPage("/learn")}>Learn</a>
-              <a href={composerHref("/media-studio")} aria-current={currentPage("/media-studio")}>Media Studio</a>
+              <a href={composerHref("/media-studio")} aria-current={currentPage("/media-studio")}>Studio story</a>
             </div>
             <div class="site-menu-group">
               <p class="site-menu-heading">Build &amp; manage</p>
               <a href={composerHref("/ready")}>Get Ready</a>
               <a href={composerHref("/init")}>Create an app</a>
-              <a href={composerHref("/media-studio/studio")}>Media Studio editor</a>
+              <a href={composerHref("/media-studio/studio")}>Open my studio</a>
+              <a href={composerHref("/init?start=media-studio")}>Build your studio</a>
+              <a href={composerHref("/media-studio/tutorial")}>Studio tutorial</a>
               <a href={composerHref("/me")}>My profile and apps</a>
             </div>
             <div class="site-menu-group">
               <p class="site-menu-heading">Explore</p>
+              {cabinet.enabled && <a href={composerHref(cabinet.path)}>{cabinet.name}</a>}
               <a href={composerHref("/discover")}>Browse by task</a>
               <a href={composerHref("/play")}>Play</a>
               <a href={composerHref("/share")}>Share</a>
