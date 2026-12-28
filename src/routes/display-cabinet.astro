@@ -12,8 +12,11 @@ const list=items.filter(item=>[item.title,item.caption,item.alt].join(" ").toLow
 const id=query.get("exhibit");
 const index=query.getAll("exhibit").length===1?list.findIndex(a=>a.source===id):-1;
 const selected=list[index];
+const gallery=query.get("view")==="gallery"||!!term;
+const onWall=selected&&index>2?list.slice(index,index+3):list.slice(0,3);
 const url=(id?:string)=>{
  const search=new URLSearchParams();
+ if(query.get("view")==="gallery")search.set("view","gallery");
  if(term)search.set("q",term);
  if(id)search.set("exhibit",id);
  return path+(search.size?"?"+search:"");
@@ -26,10 +29,17 @@ else if(query.has("exhibit")&&(!selected||query.getAll("exhibit").length!==1))As
 <Base title={selected?selected.title+" · "+cabinet.name:cabinet.name} description="Browse selected prints, films and working apps. Open a piece to see its source.">
 <div class="cabinet" data-cabinet>
 <nav aria-label="Cabinet navigation"><a href="/">← Back to Composer</a>{Astro.locals.user?.role===50&&<a href={manager}>Manage exhibits</a>}</nav>
-<h1>{cabinet.name}</h1>
+<div class="heading"><h1>{cabinet.name}</h1>
+{list.length>0&&<a class="switch" href={gallery?(selected?path+"?exhibit="+selected.source:path):path+"?view=gallery"+(selected?"&exhibit="+selected.source:"")}>{gallery?"View room":"Gallery view"}</a>}</div>
 {!result?<p role="status">The collection is unavailable. <a href={path}>Try again</a>.</p>:<>
 {result.delayed&&<p role="status">We couldn’t check the Studio films. <a href={path}>Try again</a>.</p>}
-{selected?<section id="exhibit" tabindex="-1">
+<div id="exhibit" tabindex="-1" role="group" aria-label={selected?.title??"Overview"}>
+{!gallery&&onWall.length>0&&(!query.has("exhibit")||!!selected)&&<div data-world data-treatment={cabinet.treatment} data-selected={selected?.source}>
+  <canvas hidden role="img" aria-label={selected?.alt??"Framed work in the display cabinet. Choose a title below."}></canvas>
+  <p role="status" hidden>3D view unavailable. Use the gallery below.</p>
+  <nav aria-label="On display">{onWall.map((work)=><a href={url(work.source)+"#exhibit"} data-item={work.source} data-picture={work.image} data-film={String(work.kind==="film")} aria-current={work.source===selected?.source?"page":undefined}><span>{String(list.indexOf(work)+1).padStart(2,"0")}</span>{work.title}</a>)}</nav>
+</div>}
+{selected?<section>
 <nav aria-label="Exhibits">
 {list.length>1&&<a rel="prev" href={link(index-1)}>← Previous</a>}
 <a href={url()}>Overview</a>
@@ -45,10 +55,11 @@ else if(query.has("exhibit")&&(!selected||query.getAll("exhibit").length!==1))As
 {selected.action==="project"&&<p><a href={selected.href}>Artwork and credits</a></p>}
 </div></div>
 </section>:query.has("exhibit")&&<p role="status">This exhibit isn’t available in the current selection. <a href={path}>Show all exhibits</a>.</p>}
-<nav aria-label="Collection"><a href={path+"#gallery"}>Browse all</a><span>{items.length} exhibits</span></nav>
+</div>
+<nav aria-label="Collection"><a href={(gallery?path+"?view=gallery":path)+"#gallery"}>Browse all</a><span>{items.length} exhibits</span></nav>
 <section id="gallery" tabindex="-1">
 <form method="get" action={path+"#gallery"}>
-<label>Find an exhibit<input type="search" name="q" value={term} maxlength="100"/></label><button type="submit">Search</button>
+{query.get("view")==="gallery"&&<input type="hidden" name="view" value="gallery"/>}<label>Find an exhibit<input type="search" name="q" value={term} maxlength="100"/></label><button type="submit">Search</button>
 {term&&<a href={path+"#gallery"}>Clear</a>}
 </form>
 {!list.length&&<p>{term?"No exhibits match that search. Try a shorter title.":"Nothing is on display yet."}</p>}
@@ -65,9 +76,67 @@ else if(query.has("exhibit")&&(!selected||query.getAll("exhibit").length!==1))As
 </div>
 </Base>
 <script>
-window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+const world=document.querySelector<HTMLElement>("[data-world]");
+if(world){
+ const canvas=world.querySelector("canvas")!;
+ const message=world.querySelector("p")!;
+ let dispose:(()=>void)|undefined;
+ let gone=false;
+ function fallback(){
+  dispose?.();
+  canvas.hidden=true;
+  message.hidden=false;
+ }
+ const start=new IntersectionObserver(async ([entry])=>{
+  if(!entry.isIntersecting)return;
+  start.disconnect();
+  try{
+   const {hang}=await import("../browser/cabinet-scene.mjs");
+   if(gone)return;
+   canvas.hidden=false;
+   dispose=hang(canvas,Array.from(world.querySelectorAll("a")),world.dataset.selected,document.querySelector(".cabinet h1")?.textContent??"",world.dataset.treatment,fallback);
+  }catch{fallback()}
+ });
+ if(!(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)start.observe(world);
+ window.addEventListener("pagehide",()=>{gone=true;start.disconnect();dispose?.()},{once:true});
+}
+const entries=Array.from(document.querySelectorAll<HTMLAnchorElement>(".cabinet a"));
+for(const a of entries)a.addEventListener("click",event=>{
+ if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&a.pathname===location.pathname&&a.search!==location.search)
+   history.replaceState({...history.state,cabinetReturn:a.getAttribute("href"),cabinetCard:a.dataset.work??null},"");
+});
+window.addEventListener("pageshow",e=>{
+ if(e.persisted){location.reload();return}
+ const key=history.state?.cabinetReturn;
+ if(typeof key==="string"){
+  const target=entries.find(a=>a.getAttribute("href")===key&&(a.dataset.work??null)===history.state.cabinetCard);
+  target?.focus();
+  history.replaceState({...history.state,cabinetReturn:null,cabinetCard:null},"");
+ }
+});
 </script>
 <style>
+.heading{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between}
+.switch{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+#exhibit{scroll-margin-top:5rem}
+[data-world] canvas{display:block;width:100%;aspect-ratio:2/1;background:#142328;touch-action:pan-y pinch-zoom;border-radius:1rem}
+[data-world] canvas.point{cursor:pointer}
+.cabinet [data-world] nav{display:grid;grid-template-columns:repeat(3,1fr);margin:.8rem 0;gap:1rem}
+.cabinet [data-world] a{gap:.6rem;text-decoration:none;border-bottom:1px solid color-mix(in srgb,currentColor 30%,transparent);padding-block:.4rem}
+.cabinet [data-world] a:hover,.cabinet [data-world] a[aria-current]{text-decoration:underline}
+.cabinet [data-world] span{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.8rem;opacity:.85}
+[data-selected]:has(canvas[data-ready]:not([hidden]))+section .piece>img{display:none}
+[data-selected]:has(canvas[data-ready]:not([hidden]))+section .piece{display:block}
+[data-selected]:has(canvas[data-ready]:not([hidden]))+section .piece h2{font-size:1.5rem}
+@media(min-width:950px){
+ #exhibit:has([data-selected] canvas[data-ready]:not([hidden])){display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:2rem;align-items:center}
+ [data-selected] canvas{aspect-ratio:1.64}
+}
+@media(max-width:700px){
+ [data-world] canvas{aspect-ratio:1/1.08}
+ .cabinet [data-world] nav{grid-template-columns:1fr;gap:0}
+ .cabinet nav a{font-size:.9rem}
+}
 .cabinet{max-width:76rem;margin:auto;overflow-wrap:anywhere}
 .cabinet nav,.cabinet form{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
 .cabinet nav a,.cabinet form a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
