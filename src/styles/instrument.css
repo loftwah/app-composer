@@ -1,5 +1,8 @@
 /* Maestro controls. Leave dedicated products, the editor and embedded demos
    in charge of their own materials and interaction states. */
+/* A smooth Back animation can overwrite Forward's restored scroll position. */
+html[data-section-links] { scroll-behavior: auto; }
+
 .site-menu-panel .section-picker:not([hidden]) {
   grid-column: 1 / -1;
   display: grid;

@@ -23,10 +23,17 @@ try {
     const initialCopy = await copy.boundingBox();
     if (width < 761) assert(initialCopy.y + initialCopy.height <= 844, 'Copy fits the first phone screen');
     const original = await prompt.inputValue();
+    const examples = page.locator('[data-example-prompt]');
+    await examples.first().focus();
+    for (const [key, index] of [['ArrowLeft', 2], ['ArrowRight', 0], ['ArrowRight', 1], ['End', 2], ['Home', 0]]) {
+      await page.keyboard.press(key);
+      assert(await examples.nth(index).evaluate(el => el === document.activeElement && el.getAttribute('aria-pressed') === 'true'));
+      assert(await prompt.evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'The whole example is visible');
+      assert.deepEqual(await copy.boundingBox(), initialCopy, 'Switching examples keeps Copy still');
+    }
     const custom = original + '\n\nBuild a roster for our film club.';
     await prompt.fill(custom);
     assert.deepEqual(await copy.boundingBox(), initialCopy, 'Reset appears without moving Copy');
-    const examples = page.locator('[data-example-prompt]');
     const height = await prompt.evaluate(el => el.offsetHeight);
     assert(await examples.first().evaluate(el => el.hasAttribute('data-edited')));
     await prompt.press('Control+Enter');

@@ -260,7 +260,25 @@ const siteSchema = {
     const choices = starter.querySelector<HTMLElement>(".starter-choices")!;
     const buttons = choices.querySelectorAll<HTMLButtonElement>("[data-example-prompt]");
     const drafts = new Map<HTMLButtonElement, { text: string; undo?: string }>();
+    const examples = Array.from(buttons);
     let active = buttons[0];
+    choices.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+      const index = examples.indexOf(event.target as HTMLButtonElement);
+      if (index < 0) return;
+      const count = examples.length;
+      let next: number;
+      switch (event.key) {
+        case "ArrowLeft": next = (index + count - 1) % count; break;
+        case "ArrowRight": next = (index + 1) % count; break;
+        case "Home": next = 0; break;
+        case "End": next = count - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      examples[next].focus();
+      examples[next].click();
+    });
     for (const button of buttons) {
       button.addEventListener("click", () => {
         if (button === active) return;
@@ -280,7 +298,6 @@ const siteSchema = {
     // Keep drafts off disk by default. Only restore against the same examples.
     const keep = starter.querySelector<HTMLInputElement>("[data-keep-starters]")!;
     const key = "maestro:home-starters:v1";
-    const examples = Array.from(buttons);
     const defaults = examples.map(button => button.dataset.examplePrompt);
     const save = () => {
       if (!keep.checked) return;

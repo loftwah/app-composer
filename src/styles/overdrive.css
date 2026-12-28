@@ -45,6 +45,7 @@ html[data-composer-public] body.home-shell .composer-home {
   }
   & .starter-desk {grid-area:desk; min-width:0;}
   & .home-starter {
+    container:starter / inline-size;
     display:flex;
     flex-direction:column;
     align-items:stretch;
@@ -58,12 +59,22 @@ html[data-composer-public] body.home-shell .composer-home {
   }
   & .home-starter label {margin:0; color:inherit;}
   & .home-starter textarea {
-    min-height:4.75em;
-    height:4.75em;
+    /* Reserve room for the longest preset. Keep the same height on key changes. */
+    field-sizing:fixed;
+    height:calc(6lh + 1rem + 3px);
     margin:0 0 .3rem;
     color:var(--color-foreground);
     font-size:1rem;
     line-height:1.45;
+  }
+  @container starter (min-width: 310px) {
+    & .home-starter textarea {height:calc(5lh + 1rem + 3px);}
+  }
+  @container starter (min-width: 370px) {
+    & .home-starter textarea {height:calc(4lh + 1rem + 3px);}
+  }
+  @container starter (min-width: 490px) {
+    & .home-starter textarea {height:calc(3lh + 1rem + 3px);}
   }
   & .starter-choices {
     display:flex;
@@ -145,9 +156,6 @@ html[data-composer-public] body.home-shell .composer-home {
     height:1px;
   }
   & .campaign-links {padding:.6rem 1.25rem;display:grid;align-content:center;gap:1rem;align-self:stretch;}
-  @media (min-width:761px) and (max-width:1150px) {
-    & .home-starter textarea {height:6.1em;}
-  }
 
   & .home-prompt-jobs {gap:.25rem .6rem;}
   & .home-prompt-jobs a {
@@ -214,7 +222,6 @@ html[data-composer-public] body.home-shell .composer-home {
     & .campaign-copy .home-button {font-size:.97rem;min-height:48px;gap:.65rem;padding:.35rem .4rem .35rem 1rem;}
     & .campaign-copy .home-button svg {width:2.15rem;height:2.15rem;}
     & .home-starter {padding:.85rem;}
-    & .home-starter textarea {height:7.6em;field-sizing:fixed;}
     & .home-starter button {padding-inline:.35rem;}
     & .home-starter label, & .home-starter button {font-size:.8rem;}
     & .home-prompt-jobs a svg {width:1.2rem;height:1.2rem;}

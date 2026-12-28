@@ -69,6 +69,8 @@ const composerNavigation = [
   { path: "/media-studio/studio", label: "Open my studio" },
   { path: "/projects", label: "Projects" },
 ];
+// Only static reading pages opt in. Interactive apps own their URL fragments.
+const sectionLinks = ["/guide", "/manage", "/story"].includes(Astro.url.pathname.replace(/\/$/, ""));
 const printsPagePath = Astro.url.pathname.replace(/^\/prints-desktop(?=\/|$)/, "");
 const siteName = spinProduct ? spinDiscovery.name : printsProduct ? "Prints Desktop" : "Maestro";
 const pageTitle = spinProduct || printsProduct
@@ -114,7 +116,7 @@ Astro.csp?.insertScriptResource(
 ---
 
 <!doctype html>
-<html lang="en" data-composer-public data-theme={initialTheme} data-theme-key={themeKey} data-product={spinProduct ? "spin" : printsProduct ? "prints" : undefined}>
+<html lang="en" data-composer-public data-theme={initialTheme} data-section-links={sectionLinks || undefined} data-theme-key={themeKey} data-product={spinProduct ? "spin" : printsProduct ? "prints" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -428,6 +430,11 @@ Astro.csp?.insertScriptResource(
         if (picker) {
           const select = picker.querySelector("select")!;
           let sections: HTMLElement[] = [];
+          const sectionAnchor = (heading: HTMLElement) => {
+            if (!document.documentElement.hasAttribute("data-section-links")) return "";
+            const section = heading.closest("section[id]");
+            return heading.id || (section?.querySelector("h2") === heading ? section.id : "");
+          };
           // Rebuild on open so filtered pages and collapsed lessons stay in sync.
           siteMenu.addEventListener("toggle", () => {
             if (!siteMenu.open) return;
@@ -438,13 +445,18 @@ Astro.csp?.insertScriptResource(
             picker.hidden = sections.length < 3;
             if (picker.hidden) return;
             select.replaceChildren(...sections.map((heading, index) =>
-              new Option(String(index + 1).padStart(2, "0") + "  " + heading.innerText.trim(), String(index)),
+              new Option(String(index + 1).padStart(2, "0") + "  " + heading.innerText.trim(), String(index),
+                false, !!location.hash && sectionAnchor(heading) === location.hash.slice(1)),
             ));
           });
           picker.querySelector("button")!.addEventListener("click", () => {
             const heading = sections[select.selectedIndex];
             if (!heading?.isConnected) return;
             siteMenu.open = false;
+            const anchor = sectionAnchor(heading);
+            if (anchor && location.hash !== "#" + anchor) {
+              history.pushState(history.state, "", "#" + anchor);
+            }
             if (!heading.hasAttribute("tabindex")) {
               heading.tabIndex = -1;
               heading.addEventListener("blur", () => heading.removeAttribute("tabindex"), { once: true });
