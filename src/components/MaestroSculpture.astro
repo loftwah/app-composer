@@ -7,12 +7,18 @@ import { RefreshCw } from '@lucide/astro';
   <button type="button" hidden aria-label="Spin the Maestro mark" title="Spin the Maestro mark">
     <span><RefreshCw size={19} aria-hidden="true"/> Spin</span>
   </button>
+  <label>Layers <input type="range" min="0" max="100" value="0" /></label>
 </div>
 <script>
   const stage = document.querySelector<HTMLElement>("[data-sculpture]");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   if (stage && !motion.matches) {
     const button = stage.querySelector("button")!;
+    const layers = stage.querySelector("input")!;
+    layers.addEventListener("input", async () => {
+      const render = await prepare();
+      if (!motion.matches) render?.(layers.valueAsNumber / 100);
+    });
     button.hidden = false;
     const load = () => import("../scripts/maestro-sculpture.js")
       .then(({mountSculpture}) => mountSculpture(stage))
@@ -29,13 +35,14 @@ import { RefreshCw } from '@lucide/astro';
       const spin = await prepare();
       button.removeAttribute("aria-busy");
       if (motion.matches) return;
+      layers.value = "0";
       if (spin) spin();
       else stage.querySelector("img")!.animate(
         [{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }],
         { duration: 950, easing: "ease-in-out" },
       );
     });
-    motion.addEventListener("change", () => { button.hidden = motion.matches; });
+    motion.addEventListener("change", () => { layers.value = "0"; button.hidden = motion.matches; });
   }
 </script>
 <style>
@@ -44,6 +51,15 @@ import { RefreshCw } from '@lucide/astro';
   img { scale:.93; } /* Match the resting camera zoom. */
   [data-ready] img { visibility:hidden; }
   canvas { pointer-events:none; }
+  label { display:none; }
+  @media(prefers-reduced-motion:no-preference) {
+    [data-ready] label {
+      display:flex; align-items:center; position:absolute; left:3%; bottom:3%;
+      background:var(--color-surface); color:var(--color-foreground); border-radius:6px;
+      gap:8px; padding:0 10px; box-shadow:var(--key-depth); font-size:.875rem;
+    }
+    input[type=range] { width:clamp(64px, 19vw, 112px); height:44px; margin:0; padding:0; accent-color:var(--color-action); cursor:ew-resize; }
+  }
   .maestro-sculpture button[hidden] { display:none; }
   .maestro-sculpture button {
     position:absolute; inset:0; display:flex; justify-content:flex-end; align-items:flex-end;

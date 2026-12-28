@@ -118,14 +118,14 @@ export function mountSculpture(stage) {
   }
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const button=stage.querySelector("button");
-  let tx=0,ty=0,x=0,y=0,spin=0,start=-Infinity,frame=0,visible=false;
+  let tx=0,ty=0,x=0,y=0,spin=0,spread=0,start=-Infinity,frame=0,visible=false;
   function paint(now) {
     frame=0;
     x+=(tx-x)*.12; y+=(ty-y)*.12;
     const t=Math.min(1,(now-start)/1650);
-    const travel=motion.matches?0:Math.sin(Math.PI*t)**2;
+    const travel=motion.matches?0:spread || Math.sin(Math.PI*t)**2;
     phase.value=x*.9+travel*1.9+spin*.3;
-    badge.rotation.set(.19+y*.27+travel*.35,-.36+x*.46+tau*(t*t*(3-2*t)),.19+x*.09-travel*.42);
+    badge.rotation.set(.19+y*.27+travel*.35,-.36-spread*.75+x*.46+tau*(t*t*(3-2*t)),.19+x*.09-travel*.42);
     rails.rotation.set(y*.19,x*.17,.08*x+travel*.36);
     plates.forEach((part,i)=>part.position.z=[-.6,-.38,-.18,.13][i]-(3-i)*travel*.42);
     blocks.forEach((block,i)=>block.position.z=.474+travel*(i===2?.48:.86));
@@ -162,10 +162,17 @@ export function mountSculpture(stage) {
     wake();
   });
   stage.addEventListener("pointerleave",()=>{tx=ty=0;wake()});
-  motion.addEventListener("change",()=>{start=-Infinity;tx=ty=x=y=0;button.hidden=motion.matches;wake()});
+  motion.addEventListener("change",()=>{start=-Infinity;spread=0;tx=ty=x=y=0;button.hidden=motion.matches;wake()});
   canvas.addEventListener("webglcontextlost",()=>{delete stage.dataset.ready;button.hidden=true;});
   canvas.addEventListener("webglcontextrestored",()=>{resize();stage.dataset.ready="";button.hidden=motion.matches});
-  return function spinMark(){
+  /** @param {number} [amount] */
+  return function spinMark(amount){
+    spread=amount ?? 0;
+    if (amount!==undefined) {
+      start=-Infinity;
+      wake();
+      return;
+    }
     if(frame)cancelAnimationFrame(frame);
     spin=(spin+1)%7;
     start=performance.now();

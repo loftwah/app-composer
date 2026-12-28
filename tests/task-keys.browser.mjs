@@ -28,12 +28,16 @@ for (const [engine, width] of [[chromium,320],[webkit,390],[chromium,1440]]) {
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       console.log(width,path,"all keys passed");
     }
-    if (origin.startsWith("https://")) {
-      await page.goto(origin+"/activity",{waitUntil:"domcontentloaded"});
+    if (origin.startsWith("https://") || process.env.CHECK_ACTIVITY) {
+      await page.goto(origin+"/activity?days=7",{waitUntil:"domcontentloaded"});
       const hold=page.locator("[data-hold-day]:visible").first();
       await hold.click();
       const reference=page.locator("[data-reference-day]:visible").first();
       const day=await reference.innerText();
+      assert(await hold.evaluate(el=>el.offsetWidth>=90 && el.scrollWidth<=el.clientWidth+1));
+      assert(await page.locator(".trend-scale:visible span").evaluateAll(ticks=>ticks.every(t=>t.offsetHeight<24)));
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      if (process.env.REVIEW) await page.screenshot({path:process.env.REVIEW+"chart"+width+".jpg"});
       await page.locator("[data-day-range]:visible").first().press("Home");
       assert.equal(await reference.innerText(),day);
       await hold.click();
