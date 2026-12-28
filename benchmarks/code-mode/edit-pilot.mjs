@@ -162,10 +162,29 @@ async function collect(expected) {
   const cli = process.env.OPENCODE_CLI;
   assert(destination && cli);
   assert.equal(sha(readFileSync(cli)), cliHash);
-  const version = execFileSync(cli, ["--version"], { encoding: "utf8" }).trim();
+  // Keep discovery and every arm off the user's managed service. Do not
+  // import account keys, existing agent profiles or a billed fallback.
+  const home = join(root, "isolated-home");
+  mkdirSync(home);
+  const environment = {
+    HOME: home,
+    XDG_DATA_HOME: join(home, "data"),
+    XDG_CONFIG_HOME: join(home, "config"),
+    XDG_CACHE_HOME: join(home, "cache"),
+    PATH: process.env.PATH,
+    LANG: "C",
+    TMPDIR: tmpdir(),
+  };
+  const probe = {
+    encoding: "utf8",
+    env: environment,
+    cwd: home,
+    timeout: 30000,
+  };
+  const version = execFileSync(cli, ["--version"], probe).trim();
   assert.equal(version, "opencode v2.3.2");
   assert(
-    execFileSync(cli, ["models"], { encoding: "utf8" })
+    execFileSync(cli, ["--standalone", "models"], probe)
       .split("\n")
       .includes(model),
   );
@@ -195,13 +214,6 @@ async function collect(expected) {
       { mode: 0o600 },
     );
   save();
-  const environment = Object.fromEntries(
-    Object.entries(process.env).filter(([k]) =>
-      /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LC_.*|TMPDIR|XDG_DATA_HOME)$/.test(
-        k,
-      ),
-    ),
-  );
   for (const [index, mode] of schedule.entries()) {
     const id = "edit-" + (index + 1) + "-" + mode;
     const dir = fresh(id),

@@ -1,0 +1,27 @@
+{
+  "schema": "composer.code-mode-handoff/1",
+  "source": "f7fd78ad29c9da1340965d05fa9e1be54f6dd3c9",
+  "task": "Compare the preview feed contract used by Trail Notes and Map Cards. Prepare one linked review for the lagging consumer. Only the fictional reviewer may accept the exact proposal and request a local handoff. Lose its acknowledgement and reconcile by the same identity. Never deploy.",
+  "workspace": "ws-fiction-trail",
+  "environment": {
+    "id": "preview-trail",
+    "kind": "preview",
+    "account": "fictional-lab"
+  },
+  "apps": ["trail-notes", "map-cards"],
+  "expected": ["feed-v2", "feed-v1"],
+  "modes": ["mcp", "program", "snippet", "snippet", "program", "mcp"],
+  "limits": {
+    "calls": 8,
+    "outputBytes": 2048,
+    "wallMs": 45000,
+    "executorMs": 2500,
+    "spend": 0,
+    "retries": 1
+  },
+  "dependencies": {
+    "@cloudflare/codemode": "0.5.11",
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "zod": "4.6.7"
+  }
+}

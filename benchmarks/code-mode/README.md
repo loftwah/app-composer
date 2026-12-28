@@ -54,3 +54,49 @@ OPENCODE_CLI="$(command -v opencode)" node benchmarks/code-mode/edit-pilot.mjs c
 The order is direct, native, native, direct. The same prompt and fixture run in each arm. The tool policy permits only the scoped step tool and, in the native arm, execute. Each CLI process gets 120 seconds. A timeout, malformed event stream, missing steps or any step with nonzero or unknown reported cost stops further sessions. The provider controls billing. Checking reported cost after a session cannot enforce a provider spending cap.
 
 Compare median uncached input tokens and wall time only after all four runs pass every check. The proposed threshold is at least 20% lower median input or 25% lower median wall time with no quality, cost or permission regression. Report cache usage separately. Count step finishes, outer tools and underlying actions separately. This task measures orchestration of a prescribed edit. A free-form coding trial would also need to test whether the agent chooses the right edit.
+
+### Isolated replay on 28 December
+
+The [new attempt](edit-attempt.json) used the pinned public Dock Drop commit and CLI. The [OpenCode model list](https://opencode.ai/docs/console/models/#free-models) identified the free model, and [the model registry](https://models.dev/api.json) reported zero input, output and cache-read rates for its identifier. The ceiling was $0, four sessions, 120 seconds per session and 16 underlying actions per session.
+
+The initial discovery command collided with the desktop service before any trial. We changed discovery to standalone mode and isolated the home and configuration directories for discovery and execution. No credentials or paid fallback were supplied. The [pinned implementation](https://github.com/anomalyco/opencode/blob/v2.3.2/packages/core/src/codemode/fetch.ts) applies the webfetch permission to Code Mode requests. The benchmark denies every action except the fixture step and, in the native arm, execute.
+
+The first isolated direct attempt stopped after 1.908 seconds with one CLI error and no model steps or tool calls. The redacted receipt cannot identify its cause or cost. The native arm never started. The earlier free-limit error remains a separate observation. Neither attempt supports an editing speed comparison.
+
+## Recover a lost handoff reply
+
+[Try the recorded interruption](https://composer.loftwah.com/benchmarks/tool-call-race/handoff) · [Plan](handoff-plan.json) · [Six runs](handoff-receipt.json) · [Local Worker](handoff-worker.mjs)
+
+Trail Notes publishes a fictional preview feed at version two. Map Cards expects version one. The reader has a separate local proposal connection for each app. It checks the live scope of each fixture connection and reads a briefing. It exposes the feed identifier and source link, keeping raw notes and credentials out of the caller’s results. Both grants must still be active before submission.
+
+Direct MCP uses two parallel read requests and one proposal request. The other routes submit one fixed program, then pause for an approval call. The saved snippet reuses the first completed program by name. None of these routes accepts a script from a visitor. Each route also has a separate simulated owner accept the exact proposal digest through Composer’s review API. That actor is outside the connector. The handoff API stores the local artifact. The fixture drops the acknowledgement, tries an altered digest and retries the original. It checks the stored bytes before and after and compares the returned ID. The release step stays outside this exercise.
+
+| Route | Attempts in order | Median through recovery | Range |
+| --- | --- | ---: | ---: |
+| Direct MCP | 1, 6 | 8.33 ms | 4.586–12.081 ms |
+| Code Mode | 2, 5 | 37.98 ms | 14.891–61.059 ms |
+| Saved snippet | 3, 4 | 19.74 ms | 18.853–20.626 ms |
+
+Keep direct calls for this task. Every attempt recorded one proposal, one version and one identical handoff after recovery. Batching reduced outer program submissions. It left both approval gates in place. The in-memory MCP path had the lowest median here. Two observations per route cannot isolate startup, transport, cache or route order effects. The same local runtime retained the saved snippet. Each run had a fresh SQLite database. No model generated the programs. No token, hosted resource or commercial cost comparison follows.
+
+### Reproduce without inference
+
+Use Node 26.14.0 and the locked Composer dependencies. The optional tools match the [existing Cloudflare comparison](../cloudflare-composition/tooling/README.md). Install them separately, or use a previously prepared directory with the exact versions. Keep the lock beside the result. The recorded replay used the offline npm cache.
+
+```sh
+lab=$(mktemp -d)
+mkdir "$lab/home" "$lab/tmp"
+npm install --prefix "$lab/sdk" --ignore-scripts --no-fund --no-audit --save-exact \
+  @cloudflare/codemode@0.5.11 @modelcontextprotocol/sdk@1.32.1 zod@4.6.7
+env -i HOME="$lab/home" PATH="$PATH" TMPDIR="$lab/tmp" CODEMODE_CANARY=fictional \
+  node benchmarks/code-mode/handoff.mjs "$lab/sdk" > "$lab/result.json"
+node --test tests/code-mode-handoff.test.mjs
+```
+
+The unknown-tool probe writes an expected refusal to stderr. An early assumption that the runtime would hide the entire process object and omit unknown methods proved wrong. The runtime exposes a process object and a method proxy. The corrected probes check that the fictional environment variable stays unavailable and that invoking an unknown method fails. No secrets enter the fixture.
+
+The Worker disables outbound access. It requests 250 ms of CPU time, 16 subrequests and a 2.5 second executor timeout. The non-returning promise tested the timeout. It does not establish CPU preemption of a tight loop. The host bounds the returned JSON at 2,048 UTF-8 bytes and tests a multibyte result. It limits the handler to eight calls and the whole trial to 45 seconds. The checks cover expiry, denial, changed requests, revoked scope, simultaneous submission and a lost response in this local store. An external write would still need a specific reconciliation path.
+
+### SDK boundary
+
+The MIT-licensed [0.5.11 package](https://www.npmjs.com/package/@cloudflare/codemode/v/0.5.11) supplies the [dynamic executor and durable runtime](https://developers.cloudflare.com/agents/tools/codemode/how-it-works/). This exercise used a custom connector, approval, rejection, expiry, saved snippets and replay under local workerd. The package also exposes McpConnector, OpenApiConnector, browser and MCP entry points. Those exports alone establish no hosted credentials, Browser Run access or deployment. The direct route used an in-memory MCP client. The [Think source on main](https://github.com/cloudflare/agents/blob/main/docs/think/tools.md) discusses a separate Computer backend. This fixture does not qualify it, a generated-code agent, a deployed multi-service integration or a new execution endpoint.

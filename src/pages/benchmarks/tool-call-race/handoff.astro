@@ -1,0 +1,120 @@
+---
+import Base from "../../../layouts/Base.astro";
+import BenchmarksNav from "../../../components/BenchmarksNav.astro";
+import handoff from "../../../../benchmarks/code-mode/handoff-receipt.json";
+import editing from "../../../../benchmarks/code-mode/edit-attempt.json";
+const [edit]=editing.trials;
+const labels = {mcp:"Direct MCP",program:"Code Mode",snippet:"Saved snippet"};
+const routes=Object.entries(labels).map(([mode,title])=>{
+ const attempts=handoff.runs.map((r,i)=>({...r,n:i+1})).filter(r=>r.mode===mode);
+ const [a,b]=attempts.map(r=>r.elapsedMs);
+ return {title,attempts,median:(a+b)/2,range:[Math.min(a,b),Math.max(a,b)]};
+});
+const max=Math.max(...routes.map(r=>r.median));
+const source="https://github.com/loftwah/app-composer/tree/main/benchmarks/code-mode";
+const [replay]=handoff.runs;
+---
+<Base title="Recover a lost reply · Tool Call Race" description="Compare six local handoffs across direct MCP, Cloudflare Code Mode and a saved snippet. See what a retry does after a lost reply.">
+  <article class="handoff">
+    <BenchmarksNav current="recorded" />
+    <a href="/benchmarks/tool-call-race">Tool Call Race</a>
+    <h1>Did the first request work?</h1>
+    <p class="lead">Trail Notes sends version two of a feed. Map Cards still expects version one. An agent spots the mismatch and proposes a check. The reviewer accepts it, but the reply to the handoff goes missing.</p>
+    <section class="scenario" data-handoff>
+      <h2>Replay the interruption</h2>
+      <p>Fictional previews · Recorded results · No live actions</p>
+      <div class="reads">
+        {replay.nested.slice(0,2).map(s=><div><strong>{s.app}</strong><code>{s.result}</code></div>)}
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <p data-state>One proposal is ready for review. Both sources are attached.</p>
+        <strong data-count>Handoffs · 0</strong>
+      </div>
+      <div class="actions" hidden>
+        <button type="button" data-step="lost">Replay approval</button>
+        <button type="button" data-step="replay" hidden>Retry the same request</button>
+        <button type="button" data-step="changed" hidden>Try a different digest</button>
+        <button type="button" data-step="reset" hidden>Start again</button>
+      </div>
+      <details>
+        <summary>Check the stored records</summary>
+        <p>After the missing reply, the database already held {replay.handoff.afterLoss.join(" · ")}. After the identical retry it still held {replay.handoff.afterReplay.join(" · ")}. In order, those counts are proposals, versions and handoffs.</p>
+        <p>Each run returned the same saved handoff ID on retry. Changing the digest failed. The handoff carries the reviewer’s decision into the existing release process. Nothing deployed.</p>
+      </details>
+    </section>
+    <section>
+      <h2>One outer call still did three things</h2>
+      <p>All six attempts read two preview briefings, submitted one proposal, then recovered the handoff. Code Mode and its saved snippet wrapped three tool calls in one program. Direct MCP sent three tool requests. The outer count excludes the extra approval round trip in Code Mode and the saved snippet. Every route also required a separate owner review and handoff requests.</p>
+      <h3>Median time through recovery</h3>
+      <p>Two local runs per route. Open any row to check both attempts. Timing includes simulated review and retry, with setup measured separately.</p>
+      {routes.map(route=><details class="route">
+        <summary><span>{route.title}</span><b>{route.median.toFixed(2)} ms</b>
+          <meter aria-label={route.title+" median milliseconds"} min="0" max={max} value={route.median}></meter>
+          <small>{route.range.map(t=>t.toFixed(2)).join(" to ")} ms · {route.attempts[0].outer} outer {route.attempts[0].outer===1?"call":"calls"} · 3 tool actions</small>
+        </summary>
+        {route.attempts.map(run=><div>
+          <h4>Attempt {run.n} · {run.elapsedMs.toFixed(3)} ms</h4>
+          <ol>{run.nested.map(step=><li>{step.action} · {step.app} · {step.result} · {step.ms} ms</li>)}</ol>
+          <p>Ready for approval at {run.pauseMs} ms. Proposal saved at {run.proposalMs} ms. The two reads can overlap.</p>
+        </div>)}
+      </details>)}
+      <p>Keep direct calls for this task. They had the lowest median. The programs ran in a local Cloudflare Worker simulator with a fixed script and real proposal checks. No model chose tools in these six attempts. We cannot infer token savings, hosted latency or billing from this comparison.</p>
+      <details>
+        <summary>Where the time went</summary>
+        <p>In-memory MCP setup took {handoff.mcpSetupMs} ms. Bundling and starting workerd took {handoff.workerdSetupMs} ms. Saving the first program as a snippet took {handoff.saveMs} ms. Each attempt started with a fresh SQLite fixture. The Worker runtime stayed warm between attempts.</p>
+      </details>
+    </section>
+    <section>
+      <h2>What stopped the handoff?</h2>
+      <p>Rejecting the request, letting approval expire or revoking one app’s access during the pause each left zero proposals. Two simultaneous requests produced a single proposal. A note in the feed asked the agent to publish. The reader returned only the feed identifier and source.</p>
+      <p>The isolated Worker refused outbound access and an unknown tool. It could see a process object, but could not read a fictional host variable. The harness refused oversized output and a non-returning request ended after {handoff.nonReturningMs.toFixed(0)} ms.</p>
+      <h2>The editing trial stopped early</h2>
+      <p>The 20 December trial hit a free usage limit after 3.987 seconds. In a separate isolated run on 28 December, OpenCode 2.3.2 reported one error in the first direct attempt after {(edit.elapsedMs/1000).toFixed(3)} seconds. It reported zero model steps, zero tool calls and no cost figure. The cause is unknown. The native arm never started. An independent offline replay passed all eleven steps of the three-file Dock Drop edit.</p>
+      <nav aria-label="Trial evidence">
+        <a href="/benchmarks/tool-call-race/handoff.json" download>Download both receipts</a>
+        <a href={source}>Run the local fixture</a>
+        <a href="/benchmarks/tool-call-race/six-packs">Compare real model calls</a>
+      </nav>
+    </section>
+  </article>
+</Base>
+<script>
+const lab=document.querySelector<HTMLElement>("[data-handoff]")!;
+const actions=lab.querySelector<HTMLElement>(".actions")!;
+const state=lab.querySelector<HTMLElement>("[data-state]")!;
+const count=lab.querySelector<HTMLElement>("[data-count]")!;
+const stages={
+ reset:[state.textContent, count.textContent,["lost"]],
+ lost:["The request finished without a reply. You cannot tell whether the handoff was saved.","Handoffs · Unknown",["replay","changed","reset"]],
+ changed:["The digest changed. The reviewer approved only the original proposal. Retry with its exact digest.","Handoffs · Unknown",["replay","reset"]],
+ replay:["The retry returned the existing handoff. Both sources and the reviewer’s approval are intact.","Handoffs · 1",["reset"]],
+} as const;
+const buttons=Array.from(actions.querySelectorAll("button"));
+for(const button of buttons)button.addEventListener("click",()=>{
+ const [message,total,visible]=stages[button.dataset.step as keyof typeof stages];
+ state.textContent=message;
+ count.textContent=total;
+ for(const item of buttons)item.hidden=!(visible as readonly string[]).includes(item.dataset.step!);
+ buttons.find(item=>!item.hidden)?.focus();
+});
+actions.hidden=false;
+</script>
+<style>
+.handoff{max-width:52rem;margin:auto;overflow-wrap:anywhere}
+section{margin-block:2.3rem}
+.lead{font-size:1.25rem}
+.scenario{border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:1rem;padding:clamp(1rem,3vw,2rem)}
+.scenario h2{margin-top:0}
+.reads,.actions:not([hidden]),nav{display:flex;gap:1rem;flex-wrap:wrap;margin-block:1rem}
+.reads div{display:grid;flex:1;gap:.4rem;border-left:3px solid currentColor;padding-inline-start:1rem}
+button:not([hidden]),nav a,summary{min-height:44px;cursor:pointer;align-content:center}
+button{border:1px solid currentColor;background:var(--color-surface);color:inherit;font:inherit;font-weight:650;border-radius:.6rem;padding:.65rem 1rem}
+button:hover{outline:2px solid currentColor}
+summary{font-weight:650}
+.route{border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-block:1rem}
+.route b{float:right}
+meter,small{display:block;width:100%}
+meter{height:1.4rem;margin:.5rem auto}
+meter::-webkit-meter-optimum-value{background:var(--color-foreground)}
+small{font-weight:400}
+</style>
