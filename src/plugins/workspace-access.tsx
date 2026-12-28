@@ -1,3 +1,4 @@
+import { CarryTransfer } from "./workspaces/carry";
 import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
@@ -35,7 +36,9 @@ function WorkspaceAccess({ search }: { search: string }) {
   const [drafts, setDrafts] = useState<Record<string, InviteDraft>>({});
   const [roles, setRoles] = useState<Record<string, "editor" | "viewer">>({});
   const [newName, setNewName] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [working, setBusy] = useState(false);
+  const [transferring, setTransferring] = useState(false);
+  const busy = working || transferring;
   const [uncertain, setUncertain] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -383,6 +386,15 @@ function WorkspaceAccess({ search }: { search: string }) {
               )}
               {owner && (
                 <>
+                  {access.carry && (
+                    <CarryTransfer
+                      key={access.workspace.id + ":" + access.workspace.revision}
+                      workspace={access.workspace.id}
+                      access={access.workspace.revision}
+                      onPending={setTransferring}
+                      blocked={working || uncertain}
+                    />
+                  )}
                   <h3>Members</h3>
                   <p>
                     Owner roles are protected here. Ownership transfer,

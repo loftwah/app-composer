@@ -165,3 +165,16 @@ Open the signed-in proposal review to make a new decision. The local CLI
 cannot establish the identity of an approver. Production grants remain
 unsupported. Migration 0062 adds the assignment history, a view over existing
 sources and a nullable assignment version on saved reviews.
+
+## Move a fictional Carry / forward profile
+
+A signed-in site administrator who owns the workspace can open [Move a fictional profile between devices](https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/workspaces#carry-transfer). Use invented examples only. The [real-data hold](https://github.com/loftwah/app-composer/issues/31) still applies.
+
+1. In [Carry / forward](https://ai.loftwah.com/#transfer-panel), download a transfer and keep a backup. Keep the passphrase separate. Composer never asks for it.
+2. Check the selected workspace and saved transfer. Choose the downloaded file and compare the file ID and revision before saving. Only the first revision of a new transfer can start an empty slot.
+3. On the other device sign in to the same account, select the same workspace and download the copy. Reopen it in Carry / forward. Only that client can verify the encrypted contents. A successful upload confirms storage alone.
+4. After changing a note, save the next revision. If the connection drops, refresh and check the stored file before retrying. If another device got there first, keep both files. Reopen the newer copy and reapply the edits you want.
+
+The transfer uses a single D1 record per account and workspace. Version 2 accepts a canonical envelope up to 134,000 bytes with at most 100,000 bytes of encrypted content. File ID, revision, sizes and encryption settings remain visible. The server checks the format and the owner’s current access on each operation. A conditional write rejects concurrent changes. Reset removes the active copy and keeps a version and the last retired file ID. It cannot erase a device download or recover a passphrase. Older files open only in Carry / forward.
+
+For a rehearsal, run `node --test tests/carry-transfer.test.mjs tests/workspace-access.test.mjs`. Use fictional, isolated EmDash data for the two-device check. Test expiry, a conflicting edit and reset. Check for an invented marker in the storage payload, browser storage and requests. Keep profile text, file contents, passphrases and sessions out of receipts.

@@ -1,3 +1,4 @@
+import { carryTransfer } from "./carry-transfer.ts";
 import { manageCabinet } from "./display-cabinet-admin.ts";
 import cabinet from "../../config/display-cabinet.json" with {type:"json"};
 import { managePlatform } from "./platform-admin.ts";
@@ -134,6 +135,10 @@ export function creatorPlugin(adminEntry: string, runtime: Runtime) {
       ],
     },
     routes: {
+      carryTransfer: {
+        methods: ["POST"], permission: "plugins:manage", request: { body: "json", maxBytes: 140000 },
+        handler: (ctx) => carryTransfer(ctx, runtime),
+      },
       questionsRead: {
         methods: ["GET"], permission: creatorPermission, handler: (ctx) => questions(ctx),
       },
