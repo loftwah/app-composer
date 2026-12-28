@@ -136,6 +136,21 @@ if (root) {
         url(panel.dataset.metric ?? "", point.dataset.dayDate);
     };
 
+    const hold = panel.querySelector<HTMLButtonElement>("[data-hold-day]");
+    const reference = panel.querySelector<HTMLElement>("[data-reference-day]");
+    if (hold && reference && points.length > 1) {
+      hold.hidden = false;
+      hold.addEventListener("click", () => {
+        const active = hold.getAttribute("aria-pressed") !== "true";
+        hold.setAttribute("aria-pressed", String(active));
+        const index = range.valueAsNumber;
+        reference.hidden = !active;
+        reference.textContent = active ? "Held · " + rows[index].dataset.dayText : "";
+        for (const [i, point] of points.entries())
+          point.classList.toggle("is-held", active && i === index);
+      });
+    }
+
     const listen = root.querySelector<HTMLButtonElement>("[data-listen]");
     const stopAudio = listen && typeof AudioContext !== "undefined"
       ? playActivity(listen, points.map(p => p.dataset.count ? Number(p.dataset.count) : null),
@@ -163,7 +178,7 @@ if (root) {
     plot?.addEventListener("pointermove", (event) => {
       if (event.pointerType !== "mouse") return;
       const point = pointAt(event.target);
-      if (point) inspect(Number(point.dataset.dayIndex));
+      if (point && Number(point.dataset.dayIndex) !== range.valueAsNumber) inspect(Number(point.dataset.dayIndex));
     });
     plot?.addEventListener("pointerdown", (event) => {
       const point = pointAt(event.target);

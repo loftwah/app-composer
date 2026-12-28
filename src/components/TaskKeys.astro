@@ -1,0 +1,83 @@
+---
+interface Props {
+  label: string;
+  keys: readonly (readonly [string, string])[];
+  mode: 'task' | 'field';
+}
+const {label,keys,mode} = Astro.props;
+---
+<div class="task-keys" role="group" aria-label={label} data-key-mode={mode} hidden>
+  {keys.map(([key,name],i) => <button type="button" data-target={key}>
+    <span aria-hidden="true">{String(i+1).padStart(2,'0')}</span>{name}
+  </button>)}
+</div>
+<script>
+  for (const bank of document.querySelectorAll<HTMLElement>('[data-key-mode]')) {
+    const buttons = [...bank.querySelectorAll('button')];
+    const picker = document.querySelector<HTMLSelectElement>('#agent-start [data-ready-task]');
+    const task = bank.dataset.keyMode === 'task';
+    if (task && !picker) continue;
+    const current = () => {
+      if (!task || !picker) return;
+      for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.target === picker.value));
+    };
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const name = button.dataset.target!;
+        const target = task ? picker : document.querySelector<HTMLElement>(name);
+        if (!target) return;
+        if (task && picker) {
+          picker.value = name;
+          picker.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        target.focus({preventScroll: true});
+        target.scrollIntoView({block:'center',behavior:'instant'});
+      });
+    }
+    if (task && picker) {
+      picker.addEventListener('change', current);
+      picker.addEventListener('focus', current);
+      window.addEventListener('pageshow', current);
+      current();
+    }
+    bank.hidden = false;
+  }
+</script>
+<style>
+  .task-keys:not([hidden]) {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    padding:6px;
+    gap:5px;
+    background:var(--deck,var(--color-surface));
+    border-radius:9px;
+    margin:1rem 0;
+  }
+  .task-keys button {
+    display:grid;
+    align-content:start;
+    justify-content:stretch;
+    grid-template-columns:minmax(0,1fr);
+    gap:.3rem;
+    min-height:55px;
+    text-align:left;
+    padding:.65rem;
+    border-radius:5px;
+    font-size:.94rem;
+    font-weight:650;
+    line-height:1.2;
+    overflow-wrap:anywhere;
+    background:var(--cap,var(--color-background));
+    color:var(--color-foreground);
+    box-shadow:var(--key-depth);
+  }
+  .task-keys span {font:650 .78rem/1 ui-monospace,monospace;color:var(--color-accent)}
+  .task-keys button:is(:active,[aria-pressed=true]) {
+    box-shadow:var(--well);
+    background:var(--color-accent);
+    color:var(--color-background);
+  }
+  .task-keys button:is(:active,[aria-pressed=true]) span {color:inherit}
+  @media(max-width:580px){.task-keys:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(forced-colors:active){.task-keys button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}
+</style>

@@ -7,6 +7,7 @@ import ProjectDirection from '../components/ProjectDirection.astro';
 import { appDeviceSupport } from '../lib/app-device-support';
 import { deviceAssessment, deviceSummary } from '../lib/device-support.mjs';
 import { serviceOwnershipHref } from '../lib/launcher-recents';
+import TaskKeys from '../components/TaskKeys.astro';
 import Base from '../layouts/Base.astro';
 import AssistanceControl from '../components/AssistanceControl.astro';
 import { questions, deliveryModes, deliveryProfiles } from '../lib/spec.mjs';
@@ -73,6 +74,11 @@ const deviceExamples = [
   </div>
  ) : (<>
 <p id="init-wait" role="status">Opening the editor… If the form stays unavailable, check your connection and <a href={'/init'+Astro.url.search}>try opening it again</a>. Your saved draft stays on this device.</p>
+<TaskKeys mode="field" label="Jump to a draft control" keys={[
+  ['#init-form [name=title]','App name'], ['#init-form [name=theme]','Appearance'],
+  ['#init-form [name=deviceTarget]','Devices'], ['#init-form [name=target]','Deployment'],
+  ['#init-form [name=deliveryProfile]','Project checks'], ['#import','Import a draft']
+]}/>
 <p>Already have an app? <a href="#maintenance-field">Check it with your agent</a> without building a new one.</p>
 <p>Making a game? <a href="/init/dock-drop">Remix Dock Drop</a> and play with your own rules.</p>
 <WorkspaceSources />

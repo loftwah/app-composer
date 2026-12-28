@@ -1,6 +1,7 @@
 ---
 import { readyNodeLabel } from '../lib/ready-node.mjs';
 import { serviceOwnershipHref } from '../lib/launcher-recents';
+import TaskKeys from '../components/TaskKeys.astro';
 import Base from '../layouts/Base.astro';
 import AssistanceControl from '../components/AssistanceControl.astro';
 import pkg from '../../package.json';
@@ -54,6 +55,10 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
    <div class="agent-entry">
     <a href="#progress-heading" data-ready-return-action hidden>Review your report <ChevronRight size={16} aria-hidden="true" /></a>
     <a class="button" href={firstAgentGuide} data-ready-agent-link data-ready-setup-guide><span>Set up my first agent<span data-ready-guide-tab hidden> (opens in a new tab)</span></span> <ChevronRight size={16} aria-hidden="true" /></a>
+    <TaskKeys mode="task" label="Prepare a handoff" keys={[
+      ['setup','First app'], ['revise','Change an app'], ['check','Check setup'],
+      ['resume','Recheck progress'], ['research','Sourced draft'], ['browser','Browser check']
+    ]} />
     <a href="#agent-start">{browserTask ? 'I have an agent. Show the browser check' : 'I already have an agent'}</a>
     <a href="#progress-heading" data-ready-open-report hidden>Open an agent report</a>
     <a href={initHref} data-ready-agent-link data-ready-open-init>Configure an app<span data-ready-init-tab hidden> (opens in a new tab)</span></a>
