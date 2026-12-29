@@ -90,3 +90,11 @@ test("Black Glass opens the captioned film on Refined under LoftwahFM", () => {
   assert.equal(result.items[0].title, "LoftwahFM - Black Glass");
   assert.equal(result.items[0].href, "https://fm.loftwah.com/album/refined/?video=black-glass-b45df1af.mp4");
 });
+
+test("Get Weird has one Loftwah film with captions and the album player", () => {
+  const result = find("project=loftwah&kind=video&q=get+weird");
+  assert.equal(result.total, 1);
+  assert.equal(result.items[0].title, "Loftwah - Get Weird");
+  assert.equal(result.items[0].href, "https://fm.loftwah.com/album/the-good-stuff/?video=get-weird-20fdf285.mp4");
+  assert.equal(result.items[0].captions, "/share/downloads/Get-Weird.vtt");
+});

@@ -8,7 +8,7 @@ export const sections: Record<string, [string, string]> = {
   ],
   "Music-videos": [
     "Music videos",
-    "Three full films with the original soundtracks. The ZIP includes English captions and credits.",
+    "Four full films with the original soundtracks. The ZIP includes English captions and credits.",
   ],
   Reactions: [
     "Reaction shots",
@@ -36,6 +36,7 @@ export const sections: Record<string, [string, string]> = {
   ],
 };
 export const titles: Record<string, string> = {
+  "Get-Weird": "Get Weird",
   "Black-Glass": "Black Glass",
   "Change-the-Default": "Change the Default",
   "Who-Gets-the-Change": "Who Gets the Change? (Encore Cut)",
@@ -87,6 +88,11 @@ export const releases: Record<
   string,
   { artist: string; album: string; url: string }
 > = {
+  "Get-Weird": {
+    artist: "Loftwah",
+    album: "The Good Stuff",
+    url: "https://fm.loftwah.com/album/the-good-stuff/?video=get-weird-20fdf285.mp4",
+  },
   "Black-Glass": {
     artist: "LoftwahFM",
     album: "Refined",

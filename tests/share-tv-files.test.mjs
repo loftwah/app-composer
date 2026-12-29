@@ -62,12 +62,13 @@ test("resuming the full ZIP crosses section boundaries and includes its index", 
   }
 });
 
-test("all three album videos have one library entry, a playable file and matching captions", async () => {
+test("all four album videos have one library entry, a playable file and matching captions", async () => {
   const { publishedMedia } = await import("../src/lib/share-library.ts");
   const library = publishedMedia([], []);
   const films = library.filter((m) => m.tags.includes("Music videos"));
-  assert.equal(films.length, 3);
+  assert.equal(films.length, 4);
   for (const [stem, artist] of [
+    ["Get-Weird", "Loftwah"],
     ["Black-Glass", "LoftwahFM"],
     ["Change-the-Default", "Loftwah"],
     ["Who-Gets-the-Change", "Loftwah"],

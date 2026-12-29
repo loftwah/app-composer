@@ -159,7 +159,9 @@ export function publishedMedia(
       file: a.previewUrl.replace("https://composer.loftwah.com/", "/"),
       filenames: artworkFiles(a).map((f) => f.url.split("/").pop()!),
     }));
-  const glass = tvMedia.find(m => m.file === "/share/downloads/Black-Glass.mp4");
+  const albumFilms = new Map(tvMedia
+    .filter(m => m.tags.includes("Music videos") && feedbackFilms.some(f => f.href === m.href))
+    .map(m => [m.href, m] as const));
   const videos: Media[] = feedbackFilms.map((f) => ({
     title: f.title,
     project: f.id === "black-glass" ? "loftwahfm" : projectFor(f.id),
@@ -177,7 +179,7 @@ export function publishedMedia(
     captions: playback[f.id]?.[1],
     thumb: posters[f.id],
     social: f.id === "studio-social-kit",
-    ...(f.id === "black-glass" && glass ? { ...glass, title: f.title } : {}),
+    ...(albumFilms.has(f.href) ? { ...albumFilms.get(f.href), title: f.title } : {}),
   }));
   videos.unshift(
     ...machines.map(m => ({
@@ -329,7 +331,7 @@ export function publishedMedia(
     .map(({ item }) => item);
   for (let i = 0; i < videos.length; i++) mix.splice(1 + i * 6, 0, videos[i]!);
   for (let i = 0; i < audio.length; i++) mix.splice(8 + i * 15, 0, audio[i]!);
-  return [...mix, ...shorts, ...tvMedia.filter(m => m !== glass)].map(measured);
+  return [...mix, ...shorts, ...tvMedia.filter(m => !albumFilms.has(m.href))].map(measured);
 }
 
 function measured(item: Media): Media {

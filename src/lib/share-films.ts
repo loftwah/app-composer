@@ -63,6 +63,13 @@ export const shareFilms = [
   { id: "setup-to-software", title: "From setup to software", href: "https://woodhouse.loftwah.com/share/app-composer/app-composer-20261014.mp4", detail: "15 seconds · App Composer product film", revision: "d7a8d4325ea7be6bfb847e94b2eb3323922e6463635e1f5555ea87dc79be4e0e" },
   { id: "creator-hub", title: "Turn a live example into your own draft", href: "/creator-hub/social-walkthrough-20261112-1080p.mp4", detail: "22 seconds · Creator Hub", revision: "5346a34ad08abf9ed74999ede97f62f0d290782ba1e585dc67b8bb62ecc0a00d" },
   {
+    id: "get-weird",
+    title: "Loftwah - Get Weird",
+    href: "https://fm.loftwah.com/album/the-good-stuff/?video=get-weird-20fdf285.mp4",
+    detail: "4 min 39 sec · Pippa’s heard every mix. The spider has a problem with the snare. Track 14 on The Good Stuff. Explicit lyrics.",
+    revision: "20fdf28592d6fa95bad35e79704320592caceda052dbe0f2a1c1fe66d64e70d0",
+  },
+  {
     id: "black-glass",
     title: "LoftwahFM - Black Glass",
     href: "https://fm.loftwah.com/album/refined/?video=black-glass-b45df1af.mp4",
