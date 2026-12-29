@@ -8,6 +8,14 @@ it, and which authority is still missing. It supports
 metering to [#220](https://github.com/loftwah/app-composer/issues/220) and
 inventory to [#219](https://github.com/loftwah/app-composer/issues/219).
 
+## Check costs when a project moves
+
+A catalogue entry can be historical while a deployment still serves traffic. Record the old hostname, path, Worker and schedules alongside the destination. Check the deployed routes and dependencies before treating a Worker as retired.
+
+- **Dedicated Worker expected to stop** — run [Cloudflare Cost Audit](https://github.com/loftwah/cloudflare-cost-audit#check-a-project-you-thought-had-stopped) with `--expect-idle SCRIPT` for each exact name. Review fetches, cron and other events over a window that includes the scheduled run. Keep reports private. Missing access or an unmatched name leaves the check unresolved.
+- **Shared Worker or retired path** — compare requests to that path with Worker CPU across both ends. An edge redirect can handle the old URL while the destination still builds the page. Check direct access, old links and dependent assets such as embedded videos.
+- **After a change** — compare equal windows, then a full day and the next posted billing figures. Record remaining dependencies, reporting gaps and rollback steps. Get separate authority before disabling anything.
+
 ## What is implemented
 
 - `src/lib/cost-attribution.ts` — a pure, deterministic contract

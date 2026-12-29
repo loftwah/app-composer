@@ -17,8 +17,8 @@ readerStart:
     href: "https://github.com/loftwah/cloudflare-cost-audit#run-the-cli"
   promptIntro: "Copy the audit prompt into your coding agent. Keep credentials in your existing environment."
   prompt: |
-    Use Cloudflare Cost Audit v1.0.0 from
-    https://github.com/loftwah/cloudflare-cost-audit/tree/v1.0.0
+    Use Cloudflare Cost Audit v1.1.0 from
+    https://github.com/loftwah/cloudflare-cost-audit/tree/v1.1.0
     Review the skill and collector first. Confirm the account with me.
     Use only existing, authorised read access. Never ask me to paste secrets.
     Keep raw reports local. Make no changes.
@@ -27,6 +27,9 @@ readerStart:
     estimates. Tell me how current each meter is and what you couldn't read.
     Rank Workers by CPU and requests. Trace the biggest cost to a route
     if the evidence allows. Check old URLs and redirect destinations.
+    Compare projects I thought had stopped with observed traffic and scheduled
+    jobs. Use --expect-idle for known quiet Workers. Flag missing evidence and
+    check what still depends on each project before recommending cuts.
 
     Give me the safest first fix, what it could break and how to measure
     the result across both ends of the redirect. Stop before applying it.
@@ -99,5 +102,7 @@ Pick a link you sent someone a year ago. Open it. Then check which Worker did th
 There’s a good example of why the hostname matters right here. [Spin](https://spin.loftwah.com) has its own address and lets you put a few choices on a wheel. It runs on the same Worker as Maestro. A spike on that Worker alone wouldn’t tell you which app to look at.
 
 [Run the audit](https://github.com/loftwah/cloudflare-cost-audit#run-the-cli) and start with the link you’re sure nobody uses anymore.
+
+[Read the follow-up on unexpected charges and the Cloudflare wishlist](https://gist.github.com/loftwah/a8450c07fb835dfbaa1a6fe26f4155e7). It compares two full days of usage and explains why the account still went over budget.
 
 [Get the two comic covers on Maestro Share](/share?tag=cloudflare-cost-audit)
