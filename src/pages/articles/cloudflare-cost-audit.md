@@ -32,13 +32,13 @@ readerStart:
     the result across both ends of the redirect. Stop before applying it.
 ---
 
-I wanted to know why my Cloudflare bill kept going up. I had a fair bit of stuff in storage, including music, artwork and video. So I had a look at what it was costing me to keep it all there.
+I knew my Cloudflare bill was getting expensive. What I didn’t know was that I was still paying for work we’d moved on from. Every time a crawler hit the old Woodhouse gallery, a Worker built the page all over again.
 
 Here’s how the first prompt started.
 
 > Can we please figure out our cloudflare billing and usage?
 
-My 9 December invoice came to US$27.52. R2 cost me 84 cents. Workers CPU cost me US$20.78. The other US$5.90 covered the plan and requests. I could have deleted the lot and still had pretty much the same problem.
+My 9 December invoice came to US$27.52. R2 cost me 84 cents. Workers CPU cost me US$20.78. The other US$5.90 covered the plan and requests.
 
 Then I put a number on it.
 
