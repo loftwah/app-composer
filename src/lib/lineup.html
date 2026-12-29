@@ -1,0 +1,121 @@
+<div id="open-mic">
+<!--
+MIT License
+
+Copyright (c) 2026 Dean Lofts
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<style>
+#open-mic{background:white;color:#101323;border:3px solid;padding:clamp(12px,3vw,26px);font:18px/1.4 system-ui;max-width:650px;margin:24px auto;box-shadow:5px 5px #fc5b05;overflow-wrap:anywhere;color-scheme:light}
+#open-mic :is(button,textarea,input){font:inherit;max-width:100%;box-sizing:border-box;min-height:46px}
+#open-mic textarea{width:100%;padding:10px;background:#f1f4f7;border:1px solid;color:inherit}
+#open-mic button{background:#101323;color:white;padding:9px 13px;border:0;font-weight:bold;cursor:pointer;margin:5px 0}
+#open-mic button:disabled{background:#535968;cursor:default}
+#open-mic button:hover:enabled{color:#101323;background:#32efde}
+#open-mic :focus-visible{outline:3px solid #2256bb;outline-offset:2px}
+#open-mic strong{display:block;font-size:1.8em;line-height:1.1}
+#open-mic label{display:block;border-top:2px dashed;padding-top:12px;margin-top:12px}
+#open-mic input{display:block;margin-top:10px}
+#open-mic input::file-selector-button{min-height:44px}
+</style>
+<strong>Friday open mic</strong>
+<label>One act per line (2 to 30)
+<textarea rows="4" maxlength="2000">Jo B
+Moss
+Jo L
+Pippa</textarea></label>
+<button id="draw-order">Draw order</button>
+<div id="on-stage" hidden>
+<div aria-live="polite"><strong id="now-playing"></strong><span id="coming"></span></div>
+<button id="defer">Move to end</button>
+<button id="advance">Next act</button>
+<button id="save-show">Save ticket</button>
+</div>
+<label>Open a saved ticket<input type="file" accept=".json,application/json"></label>
+<div role="status"></div>
+<button id="take-home">Download this little app</button>
+<script>
+(() => {
+  const root = document.getElementById('open-mic')
+  const source = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open mic</title><main>' + root.outerHTML + '</main></html>'
+  const find = selector => root.querySelector(selector)
+  const input = find('textarea'), status = find('[role=status]')
+  let acts = [], position = 0
+  function valid(list) {
+    return Array.isArray(list) && list.length >= 2 && list.length <= 30 &&
+      list.every(x => typeof x === 'string' && x === x.trim() && x && x.length <= 60 && !/[\r\n]/.test(x)) &&
+      new Set(list.map(x => x.normalize().toLowerCase())).size === list.length
+  }
+  function display() {
+    find('#on-stage').hidden = false
+    find('#now-playing').textContent = (position+1) + '. ' + acts[position]
+    find('#coming').textContent = acts[position+1] ? 'Up next · ' + acts.slice(position+1).join(' → ') : 'Last act'
+    find('#advance').disabled = find('#defer').disabled = position === acts.length-1
+    status.textContent = ''
+  }
+  function download(name, data, type) {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([data], {type}))
+    link.download = name
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+  }
+  input.oninput = () => {
+    find('#on-stage').hidden = true
+    status.textContent = 'Draw again to use the new list.'
+  }
+  find('#draw-order').onclick = () => {
+    const list = input.value.split('\n').map(x => x.trim()).filter(Boolean)
+    if (!valid(list)) {
+      status.textContent = 'Use 2 to 30 different names of up to 60 characters. Add initials if two match.'
+      return
+    }
+    for (let i=list.length-1; i>0; i--) {
+      const j = Math.floor(Math.random()*(i+1))
+      ;[list[i], list[j]] = [list[j], list[i]]
+    }
+    acts = list
+    position = 0
+    display()
+  }
+  find('#advance').onclick = () => { position++; display() }
+  find('#defer').onclick = () => { acts.push(...acts.splice(position,1)); display() }
+  find('#save-show').onclick = () => download('open-mic.json', JSON.stringify({acts,position}), 'application/json')
+  find('#take-home').onclick = () => download('open-mic.html', source, 'text/html')
+  find('input').onchange = async event => {
+    const file = event.target.files[0]
+    if (!file) return
+    event.target.value = ''
+    try {
+      if (file.size > 20000) throw Error()
+      const ticket = JSON.parse(await file.text())
+      if (!valid(ticket.acts) || !Number.isInteger(ticket.position) || ticket.position<0 || ticket.position>=ticket.acts.length) throw Error()
+      acts = ticket.acts
+      position = ticket.position
+      input.value = acts.join('\n')
+      display()
+      status.textContent = 'Ticket restored.'
+    } catch {
+      status.textContent = 'Couldn’t read that ticket. Your list hasn’t changed.'
+    }
+  }
+})()
+</script>
+</div>

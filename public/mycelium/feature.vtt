@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.181
+You've got two people called Jo.
+
+00:00:02.206 --> 00:00:03.680
+One of them's gone to the toilet.
+
+00:00:03.680 --> 00:00:06.095
+The other one's about to get up and give a talk.
+
+00:00:06.095 --> 00:00:08.706
+Which Jo did you just put on the big screen?
+
+00:00:08.731 --> 00:00:09.961
+Give them an initial.
+
+00:00:09.961 --> 00:00:11.122
+Draw the order.
+
+00:00:11.122 --> 00:00:13.259
+Move the one who's missing to the end.
+
+00:00:13.259 --> 00:00:14.929
+Now here's the bit I like.
+
+00:00:14.954 --> 00:00:17.427
+Halfway through the night, someone else takes over.
+
+00:00:17.427 --> 00:00:20.734
+How do you get that exact same order onto their phone?
+
+00:00:20.759 --> 00:00:24.439
+If you send them the list of names and they hit the button again,
+
+00:00:24.439 --> 00:00:26.935
+you've just organised a completely different night.
+
+00:00:26.935 --> 00:00:29.093
+So Spin Draw gives you a ticket.
+
+00:00:29.234 --> 00:00:32.019
+Open it and you're up to the same person.
+
+00:00:32.044 --> 00:00:35.074
+Even if a software agent did the draw for you.
+
+00:00:35.074 --> 00:00:37.500
+You could do this with a pen and a bit of paper.
+
+00:00:37.500 --> 00:00:41.541
+And if you've got a shit computer, you might be wondering why you'd bother.
+
+00:00:41.541 --> 00:00:44.186
+Well, say you run that night every week.
+
+00:00:44.211 --> 00:00:48.100
+You want the next two acts on screen so they can get their gear ready.
+
+00:00:48.100 --> 00:00:50.596
+How many people would pay for that feature?
+
+00:00:50.596 --> 00:00:54.043
+How many would have to pay for it if you could change it yourself?
+
+00:00:54.335 --> 00:00:56.622
+We've been trying this out with Fungi.
+
+00:00:56.622 --> 00:00:59.606
+We installed eleven little apps privately.
+
+00:00:59.606 --> 00:01:01.984
+One makes icons for a website.
+
+00:01:02.009 --> 00:01:06.175
+One helps you work out where the old links should go when you move it.
+
+00:01:06.201 --> 00:01:08.395
+The interesting thing about having a computer
+
+00:01:08.395 --> 00:01:11.762
+somewhere else is you can get it to do the work.
+
+00:01:11.762 --> 00:01:16.278
+We got a computer on Fungi to run the checks on Spin Draw.
+
+00:01:16.278 --> 00:01:17.288
+They passed.
+
+00:01:17.288 --> 00:01:19.459
+Then there's getting the code into the right place
+
+00:01:19.459 --> 00:01:21.375
+so someone else can install it.
+
+00:01:21.375 --> 00:01:25.646
+We asked for access to the Git repository and the job wouldn't even start.
+
+00:01:25.671 --> 00:01:29.409
+So can you build the whole thing on an old phone for five bucks a month?
+
+00:01:29.409 --> 00:01:30.905
+We haven't proved that.
+
+00:01:30.930 --> 00:01:35.259
+Five US dollars gets you started on Cloudflare's paid Workers plan.
+
+00:01:35.284 --> 00:01:36.745
+It's a separate bill.
+
+00:01:36.828 --> 00:01:38.858
+Try the little version in the article.
+
+00:01:38.941 --> 00:01:42.401
+Get halfway through a draw, save it and close the page.
+
+00:01:42.401 --> 00:01:43.967
+Open your file again.
+
+00:01:43.992 --> 00:01:44.950
+Who's next?
