@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(LoftDrums VERSION 0.2.0 LANGUAGES C CXX)
+project(LoftDrums VERSION 0.2.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 add_subdirectory("${JUCE}" juce)
 juce_add_plugin(LoftDrums COMPANY_NAME Loftwah BUNDLE_ID com.loftwah.drums
@@ -12,3 +12,9 @@ juce_add_binary_data(Voices SOURCES "${CMAKE_CURRENT_BINARY_DIR}/bank.raw")
 target_sources(LoftDrums PRIVATE Engine.cpp)
 target_compile_definitions(LoftDrums PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(LoftDrums PRIVATE Voices juce::juce_audio_utils)
+
+# Compile the same processor with direct access to the audio and state probes.
+add_executable(DrumProbe EXCLUDE_FROM_ALL Probe.cpp)
+target_include_directories(DrumProbe PRIVATE "$<TARGET_PROPERTY:LoftDrums,INCLUDE_DIRECTORIES>")
+target_compile_definitions(DrumProbe PRIVATE "$<TARGET_PROPERTY:LoftDrums,COMPILE_DEFINITIONS>")
+target_link_libraries(DrumProbe PRIVATE LoftDrums Voices)

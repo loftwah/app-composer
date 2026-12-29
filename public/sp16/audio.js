@@ -574,9 +574,20 @@ export class Engine {
     const now = this.ctx.currentTime;
     // Resume in phase with the last queued step after a clock discontinuity.
     // Never dump all missed notes into a single buffer.
-    if (this.next < now - 0.025) this.next = now + 0.012;
+    // Let a single late step catch up without moving all subsequent beats.
+    if (this.next < now - Math.max(0.025, interval(this.read()) - 0.01))
+      this.next = now + 0.012;
     if (pulse) this.next = now + 0.006;
-    while (this.playing && this.next < now + 0.095) {
+    const ahead = this.route?.ahead() ?? 0.095;
+    while (this.playing && this.next < now + ahead) {
+      // Never enqueue the next downbeat when printing a single pass.
+      if (this.absolute >= this.endStep) {
+        if (now >= this.next) {
+          if (this.onEnd) this.onEnd();
+          else this.stop();
+        }
+        break;
+      }
       let p = this.read();
       if (this.step >= p.patterns[p.pattern].length) {
         if (p.chain?.length) {
@@ -615,10 +626,16 @@ export class Engine {
       if (pulse) break;
     }
   }
-  play(count = 0) {
+  play(count = 0, once = false) {
     this.unlock().catch(this.onError);
     if (this.playing || !this.ctx) return;
     const p = this.read();
+    this.endStep = once
+      ? (p.chain?.length ? p.chain : [p.pattern]).reduce(
+          (total, id) => total + p.patterns[id].length,
+          0,
+        )
+      : Infinity;
     this.playing = true;
     this.jump(p.chain?.[0] ?? p.pattern);
     this.history = [];

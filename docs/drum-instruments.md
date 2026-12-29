@@ -6,7 +6,7 @@ Put [Four-bars.mid](../public/drum-machines/daw/Four-bars.mid) on a drum track a
 
 Use [Spin](https://spin.loftwah.com/?sp16=1) → My beats → Import project with [Four-bars.json](../public/drum-machines/daw/Four-bars.json) to play Spare Change. The last four steps include the snare, snare, rim and snare fill. My beats → MIDI prints the audible arrangement on the output map and channel. Set those on the MIDI page before exporting. Drums on 10 matches older exports. Linear on 10 puts the snare on 37. Legacy input applies the old learned-note overrides to Linear. Custom swaps occupied notes so every pad keeps an address.
 
-For a controller, connect one input and select Instrument. Pick a pad, press Learn pad and play a key. To record Spin in a DAW, use Controller with a connected output. Both plays local drums and sends them. Turn off Send pads or Send loop to isolate a part. Thru forwards mapped incoming strikes and starts off. Keep it off if your DAW echoes input. Disconnect restores local pad sound. Port choices stay in this browser. You still need to connect after reopening.
+For a controller, connect one input and select Instrument. Pick a pad, press Learn pad and play a key. To record Spin in a DAW, use Controller with a connected output. Both plays local drums and sends them. Press Play once to print a single pass without catching the next downbeat. Turn off Send pads or Send loop to isolate a part. Thru forwards mapped incoming strikes and starts off. Keep it off if your DAW echoes input. Disconnect restores local pad sound. Port choices stay in this browser. You still need to connect after reopening.
 
 Send emits Start, six clocks per sixteenth and Stop. Follow reads Start, Continue, Stop and Song Position Pointer in sixteenths. It waits for incoming ticks and stops after 600 ms without a pulse. It leaves manual BPM alone. Restart the sender after a disconnect. Use Internal for a file transfer. Keep the tab visible when routing MIDI.
 
@@ -30,7 +30,7 @@ Standard MIDI uses 480 PPQN on export. Channels are numbered 1–16 in the UI. D
 
 Run `node scripts/drum-fixture.mjs` and `node --test tests/sp16-transfer.test.mjs` from the repository root. Expect 48 note-ons, a 64-step loop and no skipped notes. The fixture uses the published step positions with fixed velocities per role and straight timing.
 
-## Loft Drums 0.2.0 for Apple silicon
+## Loft Drums 0.2.1 for Apple silicon
 
 The local development package contains a VST3 instrument and a stereo Audio Unit with optional extra outputs. No public notarised binary is available. The builds use JUCE 9.0.7 at commit 2c30378c68f3a28774cb91b27bd2321992767d96 under [AGPLv3](https://www.gnu.org/licenses/agpl-3.0.html). The Spin voices come from this repository. Dusty 12 uses the [listed CC0 recordings](../native/drums/credits.tsv) with pitch shifts, gain and sample reduction. Get the original PhaseForge Free CC0 Collection ZIP separately. The build verifies the archive and each source file. Keep that collection out of the repository.
 
@@ -41,6 +41,8 @@ cmake -S native/drums -B output/loft-build -DCMAKE_BUILD_TYPE=Release -DJUCE="$J
 cmake --build output/loft-build --config Release -j 6
 ```
 
+For the offline checks, build the DrumProbe target with `cmake --build output/loft-build --target DrumProbe --config Release`. Run the resulting DrumProbe executable with a short mono or stereo WAV path. It exercises six sample rate and buffer pairs, all drum outputs, embedded recall, damaged state and a missing file.
+
 Close the host. Under output/loft-build/LoftDrums_artefacts/Release, sign your own local builds with your development identity or ad hoc for local testing. Copy Loft Drums.component from AU to ~/Library/Audio/Plug-Ins/Components and Loft Drums.vst3 from VST3 to ~/Library/Audio/Plug-Ins/VST3. Back up earlier bundles first. Reopen the DAW, rescan and search for Loft Drums. Run `auval -v aumu Ld16 Lftw`. If the old version persists, refresh the component timestamp and restart the host. Check architecture and signatures before retrying. Leave Gatekeeper enabled.
 
 Select Spin export for the example MIDI. MP linear expects Bank A in pad order starting at 36. Choose Dusty 12 to hear the alternate bank. Its on-screen pads stay in Spin role order. Use ZXCV, ASDF, QWER and 1234 with the editor focused. Select a pad then toggle steps 1–16. Enable Host sequencer and start playback to repeat that bar. Disable it when playing a clip. Map Drive by name because AU and VST3 indexes differ. Separate outputs sends each drum to its own enabled stereo pair with fallback to Main. Connect those pairs in the host first.
@@ -49,4 +51,4 @@ Embed WAV in session stores up to five seconds per pad, folded to mono. The sess
 
 Keep a copy of your project before updating. To roll back, close the host, replace both bundles with the earlier pair, rescan and open the earlier project copy. The older reader cannot open v2 state. To uninstall, remove just those two bundles while the host is closed and rescan.
 
-REAPER 7.86 on macOS 26.6.2 loaded AU and VST3, changed the first snare to a rim and automated Drive. A fresh 92 BPM render matched all 548,832 stereo frames at 48 kHz. The 0.2.0 build recalled the 0.1.0 project. Pluginval level 5 exercised both formats at 44.1 and 48 kHz with 64, 128 and 256 sample blocks. These are software tests. Physical latency, Logic, Live, FL Studio, Intel and Windows hosts remain unverified.
+REAPER 7.86 on macOS 26.6.2 loaded AU and VST3, changed the first snare to a rim and automated Drive. A fresh 92 BPM render matched all 548,832 stereo frames at 48 kHz. The 0.2.1 build recalled the 0.1.0 project. Pluginval level 5 exercised both formats at 44.1 and 48 kHz with 64, 128 and 256 sample blocks. These are software tests. Physical latency, Logic, Live, FL Studio, Intel and Windows hosts remain unverified.

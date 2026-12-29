@@ -110,6 +110,21 @@ for (const engine of [chromium, webkit]) {
       await page.evaluate(() => document.documentElement.scrollWidth),
       390,
     );
+    await el("sync").selectOption("Internal");
+    await page.evaluate(() => {
+      events.length = 0;
+    });
+    await el("once").click();
+    await page.waitForFunction(
+      () => document.querySelector("#sp-lcd span").textContent.includes("STOP"),
+      null,
+      { timeout: 17000 },
+    );
+    const hits = await page.evaluate(() =>
+      events.filter(([d]) => d[0] === 153),
+    );
+    assert.equal(hits.length, 48);
+    assert.deepEqual(hits.at(-1)[0], [153, 38, 102]);
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),

@@ -218,6 +218,17 @@ export async function mount(host) {
     audio,
   );
   files(el, audio, routing, () => p, openProject, download, msg);
+  audio.onEnd = () => {
+    halt();
+    draw();
+  };
+  el("once").onclick = guard(() => {
+    if (audio.external) throw Error("Choose Internal or Send for one pass.");
+    if (audio.playing || rec)
+      throw Error("Stop the transport before playing one pass.");
+    audio.play(0, true);
+    draw();
+  });
   const pads = indices(16).map((i) => q('[data-hit="' + i + '"]')),
     steps = all("[data-step]");
   const layouts = mountKeys({

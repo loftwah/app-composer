@@ -30,9 +30,12 @@ struct Engine : AudioProcessor {
       retired.clear();
   }
   bool load(int i, const File &file) {
+    auto stream = file.createInputStream();
+    if (!stream)
+      return false;
     WavAudioFormat format;
     std::unique_ptr<AudioFormatReader> r(
-        format.createReaderFor(file.createInputStream().release(), true));
+        format.createReaderFor(stream.release(), true));
     if (!r || r->sampleRate < 8000 || r->sampleRate > 192000 ||
         r->numChannels < 1 || r->numChannels > 2 || r->lengthInSamples < 2 ||
         r->lengthInSamples > r->sampleRate * 5)
@@ -387,6 +390,7 @@ struct Engine : AudioProcessor {
       setResizeLimits(600, 440, 1450, 1100);
       setSize(720, 600);
     }
+    void paint(Graphics &g) override { g.fillAll(Colour(0xff172027)); }
     void resized() override {
       auto area = getLocalBounds().reduced(8);
       auto top = area.removeFromTop(34);

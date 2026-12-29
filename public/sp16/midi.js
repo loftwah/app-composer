@@ -111,8 +111,20 @@ export function midi(
       message("MIDI output lost. Reconnect the port.");
     }
   }
-  const timestamp = (at) =>
-    performance.now() + Math.max(0, at - audio.ctx.currentTime) * 1000;
+  // Web MIDI takes performance timestamps. Pin one origin per transport run
+  // instead of adding the main thread's wake-up jitter to each individual hit.
+  let origin;
+  function timestamp(at) {
+    const now = performance.now();
+    const estimate = now - audio.ctx.currentTime * 1000;
+    if (
+      origin === undefined ||
+      Math.abs(estimate - origin) > 500 ||
+      audio.external
+    )
+      origin = estimate;
+    return Math.max(now, origin + at * 1000);
+  }
   function noteOut(i, v, when = performance.now()) {
     if (!output) return;
     const n = mapping(config.outMap)[i],
@@ -122,6 +134,7 @@ export function midi(
     activity("Out " + n);
   }
   function stop() {
+    origin = undefined;
     clearTimeout(timer);
     for (const k of held.keys()) release(k);
     try {
@@ -136,6 +149,10 @@ export function midi(
   }
   const route = {
     mapping,
+    ahead: () =>
+      output && (config.sync === "Send" || config.mode !== "Instrument")
+        ? 0.26
+        : 0.095,
     local: () => !output || config.mode !== "Controller",
     live(i, v, d) {
       if (config.mode !== "Instrument" && el("liveSend")?.checked)

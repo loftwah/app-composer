@@ -118,7 +118,7 @@ ${row(btn("connect", "Connect MIDI"), select("device", "Input"), btn("learn", "L
 ${row(select("out", "Output"), select("rx", "Receive"), select("tx", "Send"), select("mode", "Monitor"))}
 ${row(select("inMap", "Input map"), select("outMap", "Output map"), select("sync", "Clock"))}
 ${row('<label><input type="checkbox" id="sp-liveSend"> Send pads</label>', '<label><input type="checkbox" id="sp-seqSend"> Send loop</label>', '<label><input type="checkbox" id="sp-thru"> Thru</label>')}
-${row('<button id="sp-testNote">Test note</button>', '<button id="sp-resetMap">Reset learn</button>', '<output id="sp-activity"></output>')}
+${row('<button id="sp-once">Play once</button>', '<button id="sp-testNote">Test note</button>', '<button id="sp-resetMap">Reset learn</button>', '<output id="sp-activity"></output>')}
 <p>Learn assigns a note to the selected pad. Custom output uses learned notes. Keep Thru off on return paths. STOP ALL clears queued notes. Follow waits for external Start. <a href="https://composer.loftwah.com/articles/drum-machines#daw" target="_blank" rel="noopener">DAW guide</a></p>
 ${row('<label>Preview MIDI or MP-16 beat<input type="file" id="sp-smf" accept=".mid,.midi,.json"></label>', select("smfTrack", "Track / channel"), select("fileMap", "File map"))}
 <p id="sp-report" role="status"></p>
