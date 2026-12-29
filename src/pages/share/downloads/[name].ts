@@ -4,7 +4,7 @@ import type { R2Bucket } from "@cloudflare/workers-types";
 import {
   downloads,
   slices,
-  readSegments,
+  pipeSegments,
 } from "../../../lib/share-tv-files.ts";
 
 const types: Record<string, string> = {
@@ -73,19 +73,17 @@ export const GET: APIRoute = async ({ params, request, url }) => {
       return new Response(null, { status: 503 });
     }
   }
-  const bytes = readSegments(chunks, read);
-  return new Response(
-    new ReadableStream({
-      async pull(controller) {
-        const { done, value } = await bytes.next();
-        if (done) controller.close();
-        else controller.enqueue(value);
-      },
-      async cancel() {
-        await bytes.return(undefined);
-      },
-    }),
-    { headers, status },
-  );
+  const NativeStream = (
+    globalThis as unknown as {
+      FixedLengthStream: new (size: number) => {
+        readable: ReadableStream<Uint8Array>;
+        writable: WritableStream<Uint8Array>;
+      };
+    }
+  ).FixedLengthStream;
+  const stream = new NativeStream(length);
+  // An upstream failure aborts the response instead of returning a short ZIP.
+  void pipeSegments(chunks, read, stream.writable).catch(() => {});
+  return new Response(stream.readable, { headers, status });
 };
 export const HEAD = GET;

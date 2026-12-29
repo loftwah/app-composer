@@ -4,7 +4,7 @@ import {
   downloads,
   fullName,
   slices,
-  readSegments,
+  pipeSegments,
 } from "../src/lib/share-tv-files.ts";
 import tv from "../src/data/loftwah-tv.json" with { type: "json" };
 import { tvMedia } from "../src/lib/loftwah-tv.ts";
@@ -39,7 +39,22 @@ test("resuming the full ZIP crosses section boundaries and includes its index", 
     ],
   );
   const tail = slices(parts, tv.bytes - 22, tv.bytes - 1);
-  for await (const bytes of readSegments(tail, () => assert.fail())) {
+  const chunks = [];
+  await pipeSegments(
+    [...spans, ...tail],
+    async (part) => new Response(new Uint8Array(part.length)).body,
+    new WritableStream({
+      write(bytes) {
+        chunks.push(bytes);
+      },
+    }),
+  );
+  assert.deepEqual(
+    chunks.map((b) => b.length),
+    [3, 2, 22],
+  );
+  const bytes = chunks[2];
+  {
     const end = Buffer.from(bytes);
     assert.equal(end.readUInt32LE(), 0x06054b50);
     assert.equal(end.readUInt16LE(10), tv.count);

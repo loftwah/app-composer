@@ -41,24 +41,31 @@ export function slices(parts: Segment[], start: number, end: number) {
   return chunks;
 }
 
-export async function* readSegments(
+// Pipe the R2 bodies natively. Iterating every chunk in JS exhausts the
+// Worker CPU budget on large downloads. Only the ZIP directory is in memory.
+export async function pipeSegments(
   parts: Segment[],
   read: (part: Segment) => Promise<ReadableStream<Uint8Array>>,
+  output: WritableStream<Uint8Array>,
 ) {
-  for (const part of parts) {
-    if (!part.key) {
-      yield footer.subarray(part.offset, part.offset + part.length);
-      continue;
-    }
-    const reader = (await read(part)).getReader();
-    try {
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        yield value;
+  try {
+    for (const part of parts) {
+      if (part.key) {
+        await (await read(part)).pipeTo(output, { preventClose: true });
+      } else {
+        const writer = output.getWriter();
+        try {
+          await writer.write(
+            footer.subarray(part.offset, part.offset + part.length),
+          );
+        } finally {
+          writer.releaseLock();
+        }
       }
-    } finally {
-      await reader.cancel();
     }
+    await output.close();
+  } catch (error) {
+    await output.abort(error).catch(() => {});
+    throw error;
   }
 }
