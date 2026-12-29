@@ -5,11 +5,11 @@ import { fullName } from "../lib/share-tv-files.ts";
 import tv from "../data/loftwah-tv.json";
 import {shorts,shortsZip} from "../lib/share-shorts.ts";
 const size=(b:number)=>b<1e6?Math.ceil(b/1000)+" KB":Math.round(b/1e6)+" MB";
-const time=(s:number)=>s<1?Math.round(s*1000)+" ms":Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+const time=(s:number)=>s<1?Math.round(s*1000)+" ms":Math.floor(Math.round(s)/60)+":"+String(Math.round(s)%60).padStart(2,"0");
 const drop=tvPacks[0]!.clips[0]!;
 ---
 <div class="tv">
-  <p class="intro">A countdown, two comedy shorts and a box of clips for your next broadcast.</p>
+  <p class="intro">Music videos, comedy shorts, a New Year’s countdown and clips for your next broadcast.</p>
   <div class="actions">
     <a class="button" href={source+fullName} download><Download size={18}/> Download everything · {size(tv.bytes)}</a>
     <small>{tv.count} files in one ZIP</small>
@@ -51,10 +51,15 @@ const drop=tvPacks[0]!.clips[0]!;
             {p.clips.filter(t=>t.ext==="vtt" && t.stem===c.stem).map(t=><track kind="captions" src={t.file} srclang="en" label="English"/>)}
           </video>}
         <h3>{c.title}</h3>
+        {c.release && <div class="artist">{c.release.artist} · <a href={c.release.url}>{c.release.album} ↗</a></div>}
         <small>{time(c.seconds!)} · {c.audio?"Sound":"Silent"}{c.width?" · "+c.width+" × "+c.height:""}</small>
         <a href={c.file+"?download"} download aria-label={"Download "+c.title}><Download size={16}/> {c.ext.toUpperCase()} · {size(c.bytes)}</a>
       </article>)}
     </div>
+    {p.group==="Music-videos" && <>
+      <div class="actions"><b>English captions</b>{p.clips.filter(c=>c.ext==="vtt").map(c=><a href={c.file+"?download"} download>{c.title}</a>)}</div>
+      <p class="credits">Photo in <i>Who Gets the Change?</i> · <a href="https://commons.wikimedia.org/wiki/File:Gran_Via%2C_Madrid%2C_at_night.jpg">Gran Via, Madrid, at night</a> by Leonardo Angelini · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped, resized and colour graded. <a href={source+"Credits.txt?download"} download>Download credits</a></p>
+    </>}
     {p.group==="Beats" && <div class="actions"><b>Captions</b>{p.clips.filter(c=>!c.seconds).map(c=><a href={c.file+"?download"} download>{c.name}</a>)}</div>}
   </section>)}
 </div>
@@ -70,6 +75,10 @@ const drop=tvPacks[0]!.clips[0]!;
 p{margin:.55rem 0 1rem;line-height:1.55;max-width:68ch}
 .intro{font-size:1.12rem}
 a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;line-height:1.4;font-weight:650}
+.artist,.credits{font-size:.93rem}
+.credits a,.artist a{display:inline;min-height:0}
+.credits{max-width:100%}
+.artist{margin-block:.5rem}
 .actions,nav,header{display:flex;align-items:center;gap:.2rem 1rem;flex-wrap:wrap}
 .actions{margin:1rem 0}
 .button{white-space:normal;text-align:center;max-width:100%}

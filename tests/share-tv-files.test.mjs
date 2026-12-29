@@ -13,7 +13,7 @@ import { existsSync } from "node:fs";
 test("Loftwah TV exposes exactly the reviewed downloads and matching posters", () => {
   assert.equal(downloads.size, tv.count + tv.parts.length + 1);
   for (const [name, segments] of downloads) {
-    assert.match(name, /^[a-zA-Z0-9_-]+\.(mp4|wav|webm|vtt|srt|zip)$/);
+    assert.match(name, /^[a-zA-Z0-9_-]+\.(mp4|wav|webm|txt|vtt|srt|zip)$/);
     for (const s of segments)
       assert.ok(s.offset >= 0 && s.length > 0 && s.offset + s.length <= s.size);
   }
@@ -60,4 +60,26 @@ test("resuming the full ZIP crosses section boundaries and includes its index", 
     assert.equal(end.readUInt16LE(10), tv.count);
     assert.equal(end.readUInt32LE(12) + end.readUInt32LE(16) + 22, tv.bytes);
   }
+});
+
+test("all three album videos have one library entry, a playable file and matching captions", async () => {
+  const { publishedMedia } = await import("../src/lib/share-library.ts");
+  const library = publishedMedia([], []);
+  const films = library.filter((m) => m.tags.includes("Music videos"));
+  assert.equal(films.length, 3);
+  for (const [stem, artist] of [
+    ["Black-Glass", "LoftwahFM"],
+    ["Change-the-Default", "Loftwah"],
+    ["Who-Gets-the-Change", "Loftwah"],
+  ]) {
+    const film = films.find(
+      (m) => m.file === "/share/downloads/" + stem + ".mp4",
+    );
+    assert.equal(film.credit, artist);
+    assert.equal(film.captions, "/share/downloads/" + stem + ".vtt");
+    assert.ok(downloads.has(stem + ".vtt"));
+    assert.match(film.href, /^https:\/\/fm\.loftwah\.com\/album\//);
+  }
+  assert.ok(downloads.has("Credits.txt"));
+  assert.ok(downloads.has("Music-videos.zip"));
 });

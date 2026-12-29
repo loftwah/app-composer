@@ -13,6 +13,7 @@ const types: Record<string, string> = {
   webm: "video/webm",
   wav: "audio/wav",
   vtt: "text/vtt",
+  txt: "text/plain; charset=utf-8",
   srt: "application/x-subrip",
 };
 

@@ -6,6 +6,10 @@ export const sections: Record<string, [string, string]> = {
     "On air",
     "Start Barry Drop ten seconds before midnight in any time zone. Channel Hop runs for two minutes under your own music. The radio edits keep the voices and effects.",
   ],
+  "Music-videos": [
+    "Music videos",
+    "Three full films with the original soundtracks. The ZIP includes English captions and credits.",
+  ],
   Reactions: [
     "Reaction shots",
     "Give the remote to the host. Cut from the falling bloke to the cake, then give the judges a second to react. All 24 clips are silent.",
@@ -32,6 +36,9 @@ export const sections: Record<string, [string, string]> = {
   ],
 };
 export const titles: Record<string, string> = {
+  "Black-Glass": "Black Glass",
+  "Change-the-Default": "Change the Default",
+  "Who-Gets-the-Change": "Who Gets the Change? (Encore Cut)",
   "Barry-Drop": "Barry Drop",
   "Channel-Hop": "Channel Hop",
   "Barry-Radio-Edit": "Chance of Barry · no music",
@@ -76,6 +83,26 @@ export const titles: Record<string, string> = {
   tech: "Two birds, one keyboard",
   wash: "Car wash",
 };
+export const releases: Record<
+  string,
+  { artist: string; album: string; url: string }
+> = {
+  "Black-Glass": {
+    artist: "LoftwahFM",
+    album: "Refined",
+    url: "https://fm.loftwah.com/album/refined/?video=black-glass-b45df1af.mp4",
+  },
+  "Change-the-Default": {
+    artist: "Loftwah",
+    album: "Who Keeps the Map?",
+    url: "https://fm.loftwah.com/album/who-keeps-the-map/?video=change-the-default-rhythm-1becbd4f.mp4",
+  },
+  "Who-Gets-the-Change": {
+    artist: "Loftwah",
+    album: "Who Keeps the Map?",
+    url: "https://fm.loftwah.com/album/who-keeps-the-map/?video=who-gets-the-change-encore-12d59070.mp4",
+  },
+};
 export const source = "/share/downloads/";
 export const tvPacks = tv.parts.slice(1).map((pack) => ({
   ...pack,
@@ -85,6 +112,7 @@ export const tvPacks = tv.parts.slice(1).map((pack) => ({
     const [stem, ext] = item.name.split(".") as [string, string];
     return {
       ...item,
+      release: releases[stem],
       stem,
       ext,
       title: titles[stem] ?? stem.replaceAll("-", " "),
@@ -98,16 +126,18 @@ export const tvMedia: Media[] = tvPacks.flatMap((pack) =>
     .filter((c) => ["mp4", "wav", "webm"].includes(c.ext))
     .map((c): Media => ({
       title: c.title,
-      project: "loftwah",
+      project: c.release?.artist === "LoftwahFM" ? "loftwahfm" : "loftwah",
       kind: c.ext === "wav" ? "audio" : "video",
       category: "Loftwah TV",
       tags: [pack.title, c.audio ? "sound" : "silent", c.stem],
       width: c.width ?? undefined,
       height: c.height ?? undefined,
       seconds: c.seconds,
-      detail: pack.intro,
-      credit: "Loftwah",
-      href: "/share/picks/shorts#" + c.stem,
+      detail: c.release
+        ? c.release.artist + " · " + c.release.album + " · Music video"
+        : pack.intro,
+      credit: c.release?.artist ?? "Loftwah",
+      href: c.release?.url ?? "/share/picks/shorts#" + c.stem,
       file: c.file,
       thumb: c.thumb,
       captions: pack.clips.find((a) => a.stem === c.stem && a.ext === "vtt")

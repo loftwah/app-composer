@@ -18,7 +18,7 @@ parts = []
 footer = bytearray()
 offset = count = 0
 digest = hashlib.sha256()
-for group in ["Loftwah-Shorts", "Midnight", "Reactions", "After-Dark", "Beats", "Games", "Vertical", "Radio"]:
+for group in ["Loftwah-Shorts", "Midnight", "Music-videos", "Reactions", "After-Dark", "Beats", "Games", "Vertical", "Radio"]:
     path = directory / (group + ".zip")
     info = json.loads(path.with_suffix(".json").read_text()) if parts else dict(
         key="share/loftwah-shorts-v1/Loftwah-Shorts.zip", bytes=path.stat().st_size, items=[])

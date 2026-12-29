@@ -23,7 +23,7 @@ if (!items.length) Astro.response.status = 404;
 Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
 const title = featured ? "Loftwah TV" : !items.length ? "Selection unavailable" :
   items.length === 1 ? items[0]!.title : items.length + " picks from Maestro Share";
-const description = featured ? "Download Barry Drop, comedy shorts, silent reaction clips and sound effects for your broadcast." :
+const description = featured ? "Download music videos, Barry Drop, comedy shorts, reaction clips and sound effects for your broadcast." :
   items.slice(0,4).map(m=>m.title).join(" · ") || "A file may have changed or been removed.";
 const both = items.length === shorts.length && shorts.every(s=>items.some(m=>m.file===s.file));
 ---
