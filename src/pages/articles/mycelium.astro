@@ -3,6 +3,15 @@ import Base from '../../layouts/Base.astro'
 import { story } from '../../lib/mycelium.mjs'
 import { publicPageCanonical } from '../../lib/public-pages.mjs'
 import lineup from '../../lib/lineup.html?raw'
+import { createHash } from 'node:crypto'
+// The offline app is deliberately self-contained. Register only the two
+// reviewed inline blocks from the bundled file for this page's CSP.
+const blockHash = (tag: 'style' | 'script') => {
+  const block = lineup.split('<' + tag + '>')[1].split('</' + tag + '>')[0]
+  return `sha256-${createHash('sha256').update(block).digest('base64')}` as const
+}
+Astro.csp?.insertScriptHash(blockHash('script'))
+Astro.csp?.insertStyleHash(blockHash('style'))
 const url = publicPageCanonical(story.path).href
 const media = '/mycelium/'
 const films = [['feature','Who’s next?'],['spin-draw','Two people called Jo'],['top-nine','Make a Top Nine poster']]
