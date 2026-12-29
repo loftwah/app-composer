@@ -73,3 +73,21 @@ test("private caption drafts stay editable without accepting URLs or rights from
   assert.ok(Buffer.byteLength(pack(full)) <= 65536);
   assert.deepEqual(selection(pack(full)), full);
 });
+
+test("links resolve only ordered public picks and leave all annotations behind", async () => {
+  const { picksPath, resolvePicks } = await import("../src/lib/media-selection.ts");
+  const a = { title:"One", href:"/one", kind:"image" };
+  const b = { title:"Two", href:"/two", kind:"audio" };
+  const privateFile = { title:"Hidden", href:"/hidden", category:"Web files" };
+  const published = [a,b,privateFile], digests = new Map();
+  const refs = await Promise.all([b,a,privateFile].map(async m => ({
+    id:await choiceId(m,digests), tags:["secret"], draft:"private",
+  })));
+  const path = picksPath(refs.slice(0,2));
+  assert.match(path,/^\/share\/picks\/[0-9a-f]{16}-[0-9a-f]{16}$/);
+  const key = path.split("/").pop();
+  assert.deepEqual(await resolvePicks(key,published,digests),[b,a]);
+  for (const value of ["",key+"-"+key,"https://example.org",picksPath(refs).split("/").pop()])
+    assert.deepEqual(await resolvePicks(value,published,digests),[]);
+  assert.deepEqual(await resolvePicks(key,[a],digests),[]);
+});

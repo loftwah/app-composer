@@ -78,3 +78,21 @@ export function publicChoices(published: Media[]) {
       });
   return choices;
 }
+
+// Links carry ordered public references only. Never serialize local notes or tags.
+export function picksPath(items: Pick<Choice, "id">[]) {
+  return "/share/picks/" + items.map(({ id }) => id.slice(0, 16)).join("-");
+}
+
+export async function resolvePicks(key: string, published: Media[], digests: Map<string,string>) {
+  const ids = key.split("-");
+  if (ids.length > shelfLimit || ids.some(id => !/^[a-f0-9]{16}$/.test(id)) ||
+      new Set(ids).size !== ids.length) return [];
+  const index = new Map<string, Media | null>();
+  await Promise.all(publicChoices(published).map(async item => {
+    const id = (await choiceId(item, digests)).slice(0,16);
+    index.set(id, index.has(id) ? null : item);
+  }));
+  if (ids.some(id => !index.get(id))) return [];
+  return ids.map(id => index.get(id)!);
+}

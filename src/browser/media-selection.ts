@@ -1,4 +1,5 @@
 import {
+  picksPath,
   draftLimit,
   listLimit,
   pack,
@@ -50,12 +51,30 @@ type Entry = {
   kind: string;
   href: string;
 };
+const copyPicks = field<HTMLButtonElement>("copy-picks");
+const viewPicks = field<HTMLAnchorElement>("view-picks");
+const shareUrl = field<HTMLInputElement>("picks-url");
+copyPicks.onclick = async () => {
+  const url = viewPicks.href;
+  try {
+    await navigator.clipboard.writeText(url);
+    status.textContent = "Share link copied.";
+  } catch {
+    shareUrl.value = url;
+    shareUrl.hidden = false;
+    shareUrl.select();
+    status.textContent = "Copy the selected link.";
+  }
+};
 let publicIndex: Promise<Entry[]> | undefined;
 function refresh(note: string) {
   const request = ++token;
   cancel();
   count.textContent = String(items.length);
   status.textContent = note + warn();
+  copyPicks.disabled = viewPicks.hidden = shareUrl.hidden = true;
+  viewPicks.removeAttribute("href");
+  shareUrl.value = "";
   save.disabled = !items.length;
   undo.disabled = !previous;
   form.hidden = !items.length;
@@ -72,6 +91,10 @@ function refresh(note: string) {
   function render(records: Entry[], failed = false) {
     if (request !== token) return;
     const catalog = new Map(records.map((r) => [r.id, r]));
+    if (items.every(item => catalog.has(item.id))) {
+      viewPicks.href = picksPath(items);
+      copyPicks.disabled = viewPicks.hidden = false;
+    }
     for (const [i, item] of items.entries()) {
       const record = catalog.get(item.id);
       const li = document.createElement("li"),
@@ -136,7 +159,7 @@ function refresh(note: string) {
   });
   void publicIndex
     .then((records) => render(records))
-    .catch(() => render([], true));
+    .catch(() => { publicIndex = undefined; render([], true); });
 }
 function persist() {
   try {

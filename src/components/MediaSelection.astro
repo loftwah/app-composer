@@ -1,7 +1,10 @@
   <details class="selection" data-selection hidden>
     <summary>My selection · <span data-count>0</span></summary>
-    <p>Keep up to 24 public items together in this tab. Download the list to open it in another browser. The file includes your tags and private caption drafts. Nothing is posted. Check the original for reuse rights.</p>
+    <p>Keep up to 24 public items together in this tab. Copy a link to share just the public items. Only the downloaded list includes your tags and private caption drafts. Check the original for reuse rights.</p>
     <div class="tags">
+      <button class="secondary" data-copy-picks disabled>Copy share link</button>
+      <a data-view-picks hidden>Preview selection</a>
+      <input data-picks-url hidden readonly aria-label="Share link"/>
       <button class="secondary" data-export-list>Download list</button>
       <button class="secondary" data-load-list>Open list</button>
       <input hidden type="file" accept=".json" data-list-file/>

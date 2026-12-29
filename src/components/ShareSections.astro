@@ -13,6 +13,7 @@ const { current, showLiked, showCollections = true } = Astro.props;
   <a href="/share/library" aria-current={current === 'library' ? 'page' : undefined}>Media library</a>
   <a href="/share" aria-current={current === 'artwork' ? 'page' : undefined}>Artwork</a>
   <a href="/share?view=films" aria-current={current === 'films' ? 'page' : undefined}>Videos</a>
+  <a href="/share/picks/shorts">Loftwah shorts</a>
   <a href="/share/sites" aria-current={current === 'sites' ? 'page' : undefined}>Personal sites</a>
   <a href="/share/broadcast-kit" aria-current={current === 'audio' ? 'page' : undefined}>Broadcast Kit</a>
   {showLiked && <a href="/share?view=liked" aria-current={current === 'liked' ? 'page' : undefined} aria-label="Liked artwork">{showCollections ? "Liked artwork" : "Liked"}</a>}

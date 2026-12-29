@@ -1,0 +1,66 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { resolvePicks } from "../../../lib/media-selection.ts";
+import { publishedMedia } from "../../../lib/share-library.ts";
+import { shorts, shortsZip } from "../../../lib/share-shorts.ts";
+import { listShareArtwork,nativeShareArtwork,SHARE_CATALOGUE_ORIGIN } from "../../../lib/share-catalogue-asset.ts";
+import { verifiedWorkshopCut } from "../../../lib/creator-hub-films.ts";
+import paths, {coverage} from "virtual:share-web-files";
+
+const key = Astro.params.set ?? "";
+const featured = key === "shorts";
+async function selection() {
+  const digests = new Map(paths.map((path,i) => [path,coverage.digests[i]!]));
+  const attached = new Map(coverage.extras);
+  const art = await listShareArtwork();
+  const published = publishedMedia(art ?? nativeShareArtwork(), [])
+    .filter(m => !m.cut || verifiedWorkshopCut(m,digests,attached));
+  return resolvePicks(key,published,digests);
+}
+const items = featured ? shorts : await selection();
+if (!items.length) Astro.response.status = 404;
+Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
+const title = featured ? "Loftwah shorts" : !items.length ? "Selection unavailable" :
+  items.length === 1 ? items[0]!.title : items.length + " picks from Maestro Share";
+const description = featured ? "Watch Chance of Barry and The Wash Cycle or download both in 1080p." :
+  items.slice(0,4).map(m=>m.title).join(" · ") || "A file may have changed or been removed.";
+const both = items.length === shorts.length && shorts.every(s=>items.some(m=>m.file===s.file));
+---
+<Base title={title} description={description} noindex shareImage={featured ? "/share/barry.jpg" : undefined}>
+  <div class="picks">
+    <a href="/share/library?source=published">Maestro Share</a>
+    <h1>{title}</h1>
+    {!items.length && <p>A file may have changed or been removed. Ask the sender for a fresh link.</p>}
+    {both && <a class="button" href={shortsZip} download>Download both · ZIP · 143 MB</a>}
+    <div class="grid">
+      {items.map((m,i)=>{
+        const direct = m.file?.startsWith("/") && !m.file.startsWith("//");
+        return <article id={"film-"+(i+1)}>
+          {m.file && m.kind==="video" && <video controls playsinline preload="none" poster={m.thumb} src={m.file} aria-label={m.title}>
+            {m.captions && <track kind="captions" src={m.captions} srclang="en" label="English"/>}
+          </video>}
+          {m.kind==="image" && <img loading="lazy" src={m.file||m.thumb} alt={m.alt||m.title}/>}
+          {m.file && m.kind==="audio" && <audio controls preload="none" src={m.file} aria-label={m.title}/>}
+          <h2>{m.title}</h2>
+          <small>{[m.credit, m.seconds && Math.round(m.seconds)+" sec",m.width&&m.height&&m.width+" × "+m.height].filter(Boolean).join(" · ")}</small>
+          <p>{m.detail}</p>
+          {m.file && <a class="button" href={m.file.startsWith("/share/downloads/") ? m.file+"?download" : m.file} download={direct}>{direct ? "Download " + (m.file.endsWith(".mp4")?"MP4":m.kind) : "Open file"}</a>}
+          {!featured && <a class="source" href={m.href}>View original</a>}
+        </article>
+      })}
+    </div>
+  </div>
+</Base>
+<style>
+.picks{max-width:68rem;margin:2rem auto 5rem;padding-inline:1rem;overflow-wrap:anywhere}
+h1{margin:.4rem 0 1.4rem;letter-spacing:-.035em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:2.5rem 1.5rem;margin-top:2rem}
+article{min-width:0;scroll-margin:6rem}
+video,img,audio{display:block;width:100%;max-height:65vh;object-fit:contain;border-radius:.75rem}
+video{aspect-ratio:16/9;background:#111}
+h2{margin:1rem 0 .2rem}
+small{opacity:.85}
+p{margin:.6rem 0 1rem}
+.source{display:inline-block;padding:.75rem}
+.button{max-width:100%;white-space:normal;text-align:center}
+</style>
