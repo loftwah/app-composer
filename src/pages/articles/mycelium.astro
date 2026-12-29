@@ -1,0 +1,286 @@
+---
+import Base from '../../layouts/Base.astro'
+import { story } from '../../lib/mycelium.mjs'
+import { publicPageCanonical } from '../../lib/public-pages.mjs'
+import lineup from '../../lib/lineup.html?raw'
+const url = publicPageCanonical(story.path).href
+const media = '/mycelium/'
+const films = [['feature','Who’s next?'],['spin-draw','Two people called Jo'],['top-nine','Make a Top Nine poster']]
+const apps: [string, string[][]][] = [
+ ['Run a night',[
+  ['spin-draw','Spin Draw','A little piece of Spin for the person holding the mic. Save the running order, put one name on screen or split the room into teams. The agent moved River to the back. Anyone can edit a ticket, so keep it out of prize draws.'],
+  ['pass-the-phone','Pass the Phone','For the parent who wants a quiz about their own family. Change a pack, play on one screen and pass it round. We replayed a tie and the agent counted five cards. Everyone needs to be happy to hand over the phone.'],
+  ['this-or-that','This or That','Pick a venue with friends. Put your own pairs in Maestro’s two-choice game. We changed Rooftop to Back oval and reopened the blank pack in a fresh tab. The agent validated five pairs. A pack you can swap still leaves you to count the votes across phones.'],
+  ['dock-drop','Dock Drop','A player drops cargo onto a moving stack. A game maker can try the same taps on a different route. The agent replayed four timings for 45 points on one and 30 on another. That tells you the route matters. It won’t tell you which one is fun.']
+ ]],
+ ['Make something',[
+  ['top-nine','Your Top Nine','What do you love after rain? Rank nine answers and print a poster. We took the ranked text from Maestro, saved the PNG and had the agent describe the ranking for someone who can’t see it. Keep the editable list as well.'],
+  ['cut','Cut Clock','For the editor who wants to know where a shot ends before cutting footage. With shots of one, two and three seconds at 120 beats a minute, the agent put the cuts at beats two, six and twelve. You still need an editor for the film.'],
+  ['sleeve','Sleeve','Think liner notes for a collection of remixes. A curator can withdraw the original from view and keep its credit on the child. We reopened the collection and checked the relationship by agent. A credit doesn’t grant a licence.']
+ ]],
+ ['Look after a website',[
+  ['launch-kit','Launch Kit','The fiddly part of launching a site for someone who has one good image. The browser produced a ZIP with nine PNGs. The agent caught white on white. Try the smallest icon before putting the kit on your site.'],
+  ['link-check','Link Check','A shop owner pastes the head of a web page to find out why a shared link looks odd. The agent found two titles. This checks the supplied markup. Another site might still have the old preview cached.'],
+  ['migration-map','Migration Map','Moving a site? Match old addresses to new ones. Both routes produced the same two redirect rules. Check for an extra .txt on the downloaded _redirects file. You still have to deploy and test it.'],
+  ['usage-explainer','Usage Explainer','A small question from Cloudflare Cost Audit. Which counter went up? Compare two days of request counts under made-up service names. The agent reported 200 to 333 as an extra 133 and left missing to 90 unknown. Calling that an extra 90 would make for a pretty ordinary audit.']
+ ]]
+]
+const schema = {'@context':'https://schema.org','@type':'Article',headline:story.title,description:story.description,mainEntityOfPage:url,author:{'@type':'Person',name:'Dean Lofts'},datePublished:story.published,dateModified:story.published,image:new URL(story.cover,url).href,video:films.map(([id,name])=>({'@type':'VideoObject',name,uploadDate:story.published+'T00:00:00+11:00',thumbnailUrl:new URL(media+id+'.jpg',url).href,contentUrl:new URL(media+id+'.mp4',url).href}))}
+---
+<Base title={story.title} description={story.description} shareImage={story.cover} shareWidth={1200} shareHeight={630} ogType="article" shareAlt="Who’s next? A ticket flies from a battered laptop to a phone on stage.">
+<Fragment slot="head">
+<meta property="article:published_time" content={story.published}/>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</Fragment>
+<article>
+<header>
+<div class="by"><a href="/articles">Articles</a> / Operation Mycelium</div>
+<h1>{story.title}</h1>
+<p class="lead">We got eleven apps running in Fungi. The one I want to show you first saved someone’s place in a queue in 101 bytes.</p>
+<div>Dean Lofts · <time datetime={story.published}>29 December 2026</time> · 10 min read · 18 with notes</div>
+<nav aria-label="In this story">{[['try','Run a draw'],['watch','Film'],['phone','iPhone test'],['how','How it works'],['apps','Eleven apps'],['cost','Costs'],['lab','Reproduce it'],['next','What’s next']].map(([id,title])=><a href={'#'+id}>{title}</a>)}</nav>
+</header>
+<picture><source media="(max-width: 540px)" srcset="/mycelium/phone.webp" width="720" height="900"/><img src="/mycelium/wide.webp" width="1200" height="630" fetchpriority="high" alt="Who’s next? Jo’s ticket flies out of a taped-up laptop towards a hand reaching from a phone."/></picture>
+<section>
+<p>Imagine you run an open mic night. You’ve got two people called Jo. One’s gone to the toilet. The other one’s waiting for you to call their name.</p>
+<p>You can sort that out with a pen. Give them both an initial. Put the one who’s gone missing at the bottom of the page.</p>
+<p>Now I’m taking over from you. You send me the names, I open the app on my phone and hit Draw. I’ve just stuffed up the order for everybody in the room.</p>
+<p><strong>Send me the bit of paper.</strong></p>
+<p>We got the digital version of that bit of paper working on an iPhone. You can try it here for free and keep a little app of your own. Fungi lets you run apps and rent a computer over the internet to work on them. We got as far as running checks on one. We got stuck before we could install the app on the hosted service. US$5 a month buys the entry-level paid Workers plan on Cloudflare. Hosted Fungi costs extra.</p>
+<details><summary>The short version for developers</summary>
+<p>Eleven private installs across two local Oyster trials. We called all eleven via MCP. Spin Draw 0.3.1 passed source checks on a hosted Team Computer. Trellis couldn’t start a separate job requesting Git access. No independent install or Bazaar release. <a href="#lab">Build the public starter</a> or <a href="#cost">price a Worker</a>. US$5 a month covers the Workers Paid minimum. Hosted Fungi has its own meter.</p></details>
+</section>
+<section id="try">
+<h2>Give me your spot</h2>
+<p>Draw the order. Move the first act to the end. Go to the next act and remember who it is. Save the ticket, close this page and <a href="#try">come back here</a> to open it. Use made-up names. Anyone with the file can read them.</p>
+<Fragment set:html={lineup}/>
+<p><strong>Want your own copy?</strong> Download the little app as well. It’s one HTML file with the example names. The ticket holds your actual night. Disconnect from the internet, open the HTML in a desktop browser and load your ticket from there. Some phones only give you a preview of downloaded HTML.</p>
+<p>Open the HTML in a plain text editor. Replace “Friday open mic” with your school concert, change the four names under <code>textarea</code>, save and reopen. There you go. You’ve edited the software. You can copy and change this example under the <a href="https://github.com/loftwah/app-composer/blob/main/LICENSE">project licence</a>.</p>
+<p>The open mic demo is a separate example for the article. It uses its own file format. It doesn’t need Fungi, an account or a server to do the draw.</p>
+</section>
+<section id="watch">
+<h2>Who’s next?</h2>
+<video playsinline controls preload="none" width="1600" height="900" poster="/mycelium/feature.jpg" src="/mycelium/feature.mp4" aria-label="Who’s next? The open mic experiment"><track kind="captions" srclang="en" label="English" src="/mycelium/feature.vtt"/></video>
+<nav aria-label="Film"><a href="/mycelium/feature.txt">Read the transcript</a><a href="/mycelium/feature.mp4">Open the film</a></nav>
+</section>
+<section id="phone">
+<h2>River was still second</h2>
+<div class="proof">
+<figure><img loading="lazy" src="/mycelium/river.webp" width="596" height="1084" alt="Spin Draw restored on Safari. Jo, River, Pippa, Moss and Sam, with River highlighted as 02 of 05."/><figcaption>iPhone 14 · Safari via iPhone Mirroring</figcaption></figure>
+<div>
+<p>In the private Spin Draw test, Sam came out first. We moved Sam to the back and went past Jo to River. Saved the draw on the phone. Reloaded Safari.</p>
+<p><strong>Zero names.</strong></p>
+<p>Open draw, Downloads, spin-draw.json. There’s River. Second of five. Sam’s still last.</p>
+<p>About a minute and a half from opening the prepared address, including losing the connection to iPhone Mirroring twice. An experienced operator controlled a real phone from a Mac over a local test setup. We also closed the tab completely and restored River again. The Mac served the files over Wi-Fi. Nobody sat a beginner on a bus and handed them a ten-year-old phone.</p>
+</div></div>
+<p>On an iPhone 17 Simulator running iOS 26.2, the private app also split five names into teams of two, two and one. We also moved a ticket from Chromium to WebKit. Same order, same spot.</p>
+<p>We cut the internet connection in a mobile browser simulation. All six times, the open page could save a ticket. All six times, refreshing failed. Back online, a damaged file left the names we’d typed alone. The good file brought the right person back.</p>
+<details><summary>How slow did we make it?</summary>
+<p>Private Spin Draw preview, Chromium 161 on an M4 Pro, 390 × 844, cache off. Three fresh runs each. Median time from navigation to finding the names field went from 69 milliseconds locally to 2.95 seconds with sixfold CPU throttling, 150 ms latency and 1.6 Mbit/s down.</p>
+<p>Chromium reported 448,201 bytes transferred for the page, script and styles. Under throttling we saw about 5.1 MB of JavaScript heap at that point, 393 ms of renderer task time and 26 ms from the draw click to the second animation frame. That last measurement is a rough responsiveness check. It misses time waiting for the click to reach the page. None of this measures total phone memory, battery life or the full Fungi desktop.</p>
+</details>
+</section>
+<section id="how">
+<h2>Where’s the computer?</h2>
+<p>On that phone. The phone did the draw. Hiring a computer to shuffle five names would be ridiculous.</p>
+<p>The useful time to hire one is when you want to change how the app works. Say you want the next two bands on screen so they can get their gear ready. You could ask an agent to edit the code, build a new copy and test it with fake names. You still have to decide what it can access and check it got the order right. The person who wrote the app might never need that change. You need it every Thursday.</p>
+<figure class="flows">
+<figcaption>Three different jobs</figcaption>
+{[['At the gig','Phone shuffles','Ticket in Files','Open ticket to resume'],['Hosted test','Trellis starts job','Shed runs checks on Team Computer','Exit code 0'],['Self-hosting option','Browser','Oyster on Cloudflare Workers','Container for terminal and builds']].map(([name,...steps])=><div><b>{name}</b><ol>{steps.map(step=><li>{step}</li>)}</ol></div>)}
+</figure>
+<p><a href="https://docs.fungi.computer/ecosystem">Fungi</a> gives you a place to run apps and let software agents use them. Oyster is the host. You can try it locally, run your own or use a hosted Team. A Computer is a machine you can give work to. With a remote one, the terminal can be in your browser while the files and the tools that turn code into an app live elsewhere. Lose reception and you lose your view of it. Check the job before starting it again. Fungi says a model answer it funds can finish and cost you credit even after your connection drops.</p>
+<p>What happens if the person doing the draw is an agent? We gave a client permission to call Spin Draw. River, Moss, Pippa, Sam. Move River to the end. The client got a ticket back. We opened it in the browser. Moss was up. The agent didn’t have to drive a mouse or recognise a button in a screenshot.</p>
+<details><summary>What the agent actually got</summary>
+<p>We used the Model Context Protocol (MCP) to call <code>SPIN_DRAW.draw</code> directly, with a temporary grant scoped to the app. No language model needed. The method rejected Moss and moss in the same list. After revocation the client got HTTP 401. Permission to draw didn’t give it permission to publish.</p>
+<p>The browser and the method share draw logic. The ticket carries the entries, their order and the current position. The agent route sends data through the host. Logs, model providers and synced Downloads can all leave copies. Read <a href="https://docs.fungi.computer/data-retention">what Fungi keeps</a> before trying anything personal.</p>
+<p>In the <a href="https://docs.fungi.computer/build">app model</a>, ordinary pages run in sandboxed frames. The shell has more power. A backend can expose typed methods and use a per-installation SQLite database. The package declares access under <code>fungi.app</code> and its build recipe under <code>fungi.build</code>. The little download above has none of that machinery. In a separate self-hosted Oyster on Cloudflare we checked the Worker’s bindings. They included Durable Objects for state and R2 for objects. There was no direct D1 binding. That deployment is separate from the hosted Team.</p>
+</details>
+<h2>The job that didn’t start</h2>
+<p>We put the Spin Draw source on a hosted Computer. Trellis, the workflow app, ran the checks through Shed, the terminal. They passed. The catch was getting that same source into Bonsai, where Fungi keeps the history of your code.</p>
+<p>We cut the failing job down to asking Git what was in a test repository with a README in it. Even that job couldn’t start. The screen said Trellis could use Git repositories. It didn’t tell us which permission was missing.</p>
+<figure class="strip"><figcaption>Hosted release path · stopped before the first app commit</figcaption><ol>{['Bonsai commit','Make this an App','Build revision','Review access','Install privately'].map(step=><li>{step}</li>)}</ol></figure>
+<p>That’s the difference between me saying “I got it working” and you being able to go and get it. <a href="https://docs.fungi.computer/guides/list-and-sell-apps">Bazaar</a> is the gallery where you can install somebody’s release. Only free apps are available there for now. Installing a copy, getting permission to change its source and publishing your version are three separate things.</p>
+</section>
+<section id="apps">
+<h2>Which bit would you keep?</h2>
+<p>We went through a snapshot of 439 GitHub repositories. Take out forks and archived projects and there were 172 left. By the time we checked again it was 440 and 173. One of the extra things to look after was the collection we’d just made.</p>
+<p>Take <a href="/articles/why-we-built-spin">Spin</a>. If you teach a class and all you want is a fair go at speaking, why would you want the rest of an arcade in the middle of your lesson?</p>
+<p>These are the eleven private Fungi apps. Open a job to see the working screens and what we tried through the agent interface. You can’t install these editions from the gallery yet.</p>
+{apps.map(([group,items])=><details class="collection"><summary>{group} · {items.length}</summary>
+{Array.isArray(items) && items.map(([slug,name,text])=><div class="item"><div><h3>{name}</h3><p>{text}</p></div><a href={media+slug+'.webp'}><img loading="lazy" width="960" height="638" src={media+slug+'.webp'} alt={'Enlarge the '+name+' desktop preview'}/></a></div>)}</details>)}
+<div class="shorts">{films.slice(1).map(([id,name])=><figure>
+<figcaption>{name}</figcaption>
+<video controls playsinline preload="none" width="1080" height="1920" poster={media+id+'.jpg'} src={media+id+'.mp4'} aria-label={name}><track kind="captions" srclang="en" label="English" src={media+id+'.vtt'}/></video>
+<a href={media+id+'.txt'}>Read the steps</a></figure>)}</div>
+<p>Those are recordings of the private previews at phone width. You can <a href="/share/experiences/top-nine">try Maestro’s Top Nine</a> today. Make a list of things you’d miss if you moved out of your suburb. Swap lists with someone who lives around the corner.</p>
+<figure class="flows"><figcaption>What we took with us</figcaption>
+{[['Spin','Speaking order','Spin Draw'],['Maestro','Ranked text','Your Top Nine'],['Cloudflare Cost Audit','Compare days','Usage Explainer']].map(row=><ol>{row.map(step=><li>{step}</li>)}</ol>)}</figure>
+<p>App Composer is the software behind Maestro. Fungi gives us another place to try a piece of it. The <a href="/articles/drum-machines">drum machines in Spin and Spawn</a> already have places to play them. I’d take a list of shot lengths into Cut Clock long before I’d move a whole instrument or the LoftwahFM player just to time a video.</p>
+</section>
+<section id="cost">
+<h2>What does five bucks get you?</h2>
+<p>Two different things depending on where you spend it. All prices here are US dollars, checked 29 December 2026, before tax or currency conversion.</p>
+<p><a href="https://developers.cloudflare.com/workers/platform/pricing/">Cloudflare Workers</a> runs code when a request comes in. The paid minimum is $5 a month for the account. Five little sites can share it. They also share the allowance. The dashboard we checked had CPU charges alone above $5. That’s across projects. We couldn’t put that bill against this experiment.</p>
+<p>On <a href="https://docs.fungi.computer/account/billing">hosted Fungi</a>, $5 is the minimum credit top-up. Ten billed hours on the default Computer use 30 cents of credit. You haven’t bought ten hours of someone writing software for you. The model answering your questions has its own price.</p>
+<div class="meter">
+<h3>Price a month of Workers</h3>
+<p>Start with a paid account. Count only requests that invoke a Worker. CPU is the time spent doing the work, excluding time waiting for a reply.</p>
+<label>Example<select id="scenario"><option value="1,2">Five personal apps</option><option value="8,5">Community site</option><option value="50,10">Growing product</option><option value="">Custom</option></select></label>
+<label>Millions of requests<input type="number" min="0" max="100000" step="any" value="1" id="requests"/></label>
+<label>Average CPU milliseconds per request<input type="number" min="0" max="300000" step="any" value="2" id="cpu"/></label>
+<output id="amount" for="requests cpu">US$5.00</output>
+<div class="bar" aria-hidden="true"><span></span><span></span><span></span></div>
+<div id="parts">Plan $5 · Extra requests $0 · Extra CPU $0</div>
+</div>
+<p>Standard includes 10 million requests and 30 million CPU milliseconds per month. Add $0.30 per million requests and $0.02 per million CPU milliseconds over those allowances. No Workers bandwidth fee. The calculator assumes those are the only billable items on the account.</p>
+<ol class="cases">
+<li><b>Learning · $0.</b> Use the download. Or run a basic Worker 1,000 times a day at 3 ms each. Free allows 100,000 requests per day and 10 ms of CPU per invocation. That second limit applies to each call.</li>
+<li><b>Five apps · $5.</b> 200,000 requests each per month at 2 ms. You could fit on Free if the daily peaks and each call fit too.</li>
+<li><b>Community · $5.20.</b> Eight million calls at 5 ms. You’ve still got two million requests left when you’re paying extra for CPU.</li>
+<li><b>Growing product · $26.40.</b> Fifty million calls at 10 ms. That’s $5 plus $12 for requests and $9.40 for CPU. Double the work per call and try it again.</li>
+</ol>
+<details><summary>What else lands on the bill?</summary>
+<p>These are models. Serving plain static assets directly is free. A Worker in front of them can change that. The <a href="https://docs.fungi.computer/guides/run-your-own-oyster">self-hosted Cloudflare Oyster</a> needs Workers Paid. Its Computer uses a <a href="https://developers.cloudflare.com/containers/pricing/">Container</a>. Monthly allowances include 375 vCPU minutes, 25 GiB-hours of memory and 200 GB-hours of disk. Extra seconds cost $0.000020 per vCPU, $0.0000025 per GiB of memory and $0.00000007 per GB of disk. Check network charges too.</p>
+<p>For your own project on Paid, <a href="https://developers.cloudflare.com/d1/platform/pricing/">D1</a> includes 25 billion rows read and 50 million written per month, then $0.001 and $1 per million respectively. Over 5 GB, storage is $0.75 per GB-month. A query can read thousands of rows to give you one answer.</p>
+<p><a href="https://developers.cloudflare.com/r2/pricing/">R2 Standard</a> includes 10 GB-months, a million Class A operations such as writes and ten million Class B operations such as reads each month. Extra operations cost $4.50 and $0.36 per million respectively, rounded up by billing unit. Internet egress is free. Extra storage is $0.015 per GB-month. The $0.0185 rate starts 1 January 2027 for new pay-as-you-go subscriptions and 15 March for existing ones.</p>
+<p><a href="https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/">Workers Builds</a> includes 3,000 minutes a month on Free or 6,000 on Paid, then $0.005 per extra paid minute. Building on a Fungi Computer uses its meter instead. <a href="https://developers.cloudflare.com/workers-ai/platform/pricing/">Workers AI</a> includes 10,000 Neurons daily, then $0.011 per thousand on Paid. Oyster can use a Durable Object to keep a daily media total. <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Durable Objects</a> have their own usage charges.</p>
+<p>Hosted Fungi bills per second at $0.015, $0.03 or $0.06 per billed hour for Small, Default or Large. Sleep is free. Keep awake bills idle time. Pro is $20 per seat a month including $20 credit per full seat-month. Unused monthly credit expires. Purchased credit doesn’t. We used included credit. Without funding, metered work stops. Cancel Pro and it runs to the end of the paid period.</p>
+<p>Model choice and answer length matter. At the listed GPT-6 Luna base rate, a million uncached input tokens cost $0.12 and a million output tokens $0.60. Long prompts can cost more. Bring your own key and your provider can bill you. Budget separately for subscriptions, domains, extra site packs and mobile data. You don’t need any of those extras for the draw.</p>
+<p>Keep auto-refill off if you want to spend only your credit. Watch CPU and requests by service. A <a href="https://developers.cloudflare.com/workers/platform/spend-management/">Workers spending limit</a> can interrupt every Worker on the account and still leave other charges. For something that runs happily on the phone you’ve got, local wins on a train with lousy reception.</p>
+</details>
+</section>
+<section id="lab">
+<h2>Try to break it</h2>
+<p>Save a ticket in the demo. Make a copy and delete the last brace in a text editor. Try opening that copy over a different lineup. The app should refuse it and leave your list alone. Open the original. This is the test I’d do before trusting a new version with a room full of people.</p>
+<details><summary>Build and install a public Fungi example</summary>
+<p>Use Git and Node 24.2 or newer on a machine you control. Follow <a href="https://docs.fungi.computer/guides/ship-your-app">Fungi’s starter</a>. It runs a local Oyster. No hosted invite needed.</p>
+<pre><code>npm create fungi-app@latest my-app
+cd my-app
+npm run dev</code></pre>
+<p>Try Say hello. Change the greeting in the source, check it in the browser, stop the server and run <code>npm run build</code>. Keep <code>dist/release.json</code> with <code>dist/artifacts/</code>. The build snapshots saved files including uncommitted edits. Commit what you mean to ship and check for changes first.</p>
+<p>On a <a href="https://docs.fungi.computer/oyster-quickstart">trial Oyster you own</a>, set the host URL and owner key privately as the guide describes. Check the requested permissions and use a fresh installation ID.</p>
+<pre><code>npx @fungi.computer/oyster install ./dist --installation-id my-app</code></pre>
+<p>Keep the previous release. Update the same installation and check the saved work. For a remix, check the licence, credit the original and use a new identity. Keep the file you exported, but remember it won’t rebuild the program. Keep source and history separately too.</p>
+<p>We used Oyster 0.102.1 with CLI 0.34.12. Start with a <a href="https://docs.fungi.computer/reference/versions-that-work-together">matched set</a> instead. The <a href="https://docs.fungi.computer/changelog">0.180.0 release</a> pairs that Oyster with Spore 0.35.4. <a href="https://docs.fungi.computer/quickstart">Hosted beta access</a> depends on an invite.</p>
+</details>
+<details><summary>Three reports for Fungi maintainers</summary>
+<p>With a funded Team Computer, compare a manual <a href="https://docs.fungi.computer/apps/trellis">Trellis</a> job running a harmless command in Shed with one requesting read access to a <a href="https://docs.fungi.computer/apps/bonsai">Bonsai</a> test repo for <code>git ls-remote</code>. Record whether the command even starts. It would help to have the <a href="https://github.com/fungi-computer/trellis/blob/c2374c2cf6a491dfdbff7085f5f729936e954f34/src/editor/load-cause.ts#L96-L109">error message</a> name the denied permission and where to review it. We don’t know the root cause.</p>
+<p>Separately, a 120,986-byte workflow draft failed with a generic message on the Team. Locally we got HTTP 413. Two smaller requests succeeded locally. Showing payload size and the applicable limit would help. We didn’t see the hosted status code.</p>
+<p>In a disposable <a href="https://docs.fungi.computer/guides/back-up-and-restore">local restore</a> we got eight releases, a Computer file and a read grant back. The restored project launcher failed to find a module. The CLI outside that folder still started the host. Check restored permissions as well as files. A local backup won’t restore a remote deployment.</p>
+</details>
+<h2>Seven apps called Draw 1</h2>
+<p>We made a thousand pretend catalogue entries on one machine. After holds and withdrawals there were 698 to find. Seven were called Draw 1. Two of those even had the same games tag.</p>
+<figure class="chart"><figcaption>How often did the intended item come first?</figcaption>
+{[['Short prefix',6],['Exact title',178],['Title and maker',698]].map(([name,count])=><div>{name} · {count} of 698<meter min="0" max="698" value={count} aria-label={String(name)}></meter></div>)}</figure>
+<p>We sorted by normalised title then ID, searched once for each entry and took the first match. The prefix used up to two characters of the first word. Then we deliberately supplied the wrong maker, moving each ID along one place in a loop of 71. We got 654 empty results and 44 perfectly good links to the wrong thing.</p>
+<p>That’s a made-up catalogue, nothing to do with Bazaar’s search performance. It’s a good reason to send the actual link and show the maker, version and original credit. A withdrawn app can leave a remix behind. Somebody still has to check reports, store the copies and decide who fixes them.</p>
+<p>In a separate local test, four writers tried to change each of 100 records from the same starting version. The store rejected 300 stale writes. We recovered 15 damaged installations from good copies. That tells us something about our test code. We still haven’t had a stranger install one of these apps.</p>
+</section>
+<section id="next">
+<h2>The next person gets a go</h2>
+<dl>
+<dt>Here today</dt><dd>The little open mic app is yours to keep. The eleven Fungi builds passed private checks. We merged the source changes, ran CI and checked the downloaded archive against its digest.</dd>
+<dt>Stuck</dt><dd>Get a read-only Git job through on the Team. Then build the exact checked revision and open the same ticket after a private upgrade. A green source check only covers the first part of the work.</dd>
+<dt>Next test</dt><dd>With release approval, have someone else find a listing, install it in their own Team and change one rule without our help. See if they can still tell who made the original. We’ve tried a local variation ourselves. No independent human trial yet.</dd>
+<dt>Still a question</dt><dd>Can someone start on a cheap phone, change the source, build, recover from a dropped connection and give a friend a working copy without touching a laptop? That’s the test that would change what hardware I’d recommend.</dd>
+</dl>
+<p>If you’ve got an old phone, <a href="#try">try the handover</a>. If you use Fungi, try the Git comparison. Tell <a href="https://x.com/loftwah">@loftwah on X</a> the device, browser and the step where you got stuck. Leave the ticket and account details out.</p>
+<p>And if your Thursday night gig needs two names up next, have a look for <code>acts.slice(position+1)</code> in the file you downloaded. Change it to <code>acts.slice(position+1, position+3)</code>.</p>
+<p>There’s a fair chance the only people who’ll ever use your version are the five people who turn up on Thursday.</p>
+<p>That’s five people who got exactly what they wanted.</p>
+<nav aria-label="Share article"><a href={url}>Permanent link</a><button id="share-story" hidden>Share this story</button></nav>
+</section>
+</article>
+</Base>
+<script>
+import { workersCost } from '../../lib/mycelium.mjs'
+const calls = document.querySelector<HTMLInputElement>('#requests')!
+const cpu = document.querySelector<HTMLInputElement>('#cpu')!
+const example = document.querySelector<HTMLSelectElement>('#scenario')!
+const total = document.querySelector<HTMLOutputElement>('#amount')!
+function calculate() {
+  const valid = [calls,cpu].every(el => el.value !== '' && el.validity.valid)
+  const {base,requests,cpu:work} = workersCost(calls.valueAsNumber,cpu.valueAsNumber)
+  const sum = base + requests + work
+  total.textContent = valid ? 'US$'+sum.toFixed(2) : 'Check both values'
+  document.querySelector('#parts')!.textContent = valid ? 'Plan $5 · Extra requests $'+requests.toFixed(2)+' · Extra CPU $'+work.toFixed(2) : 'Enter 0–100,000 million requests and 0–300,000 ms.'
+  document.querySelectorAll<HTMLElement>('.bar span').forEach((span,i)=>span.style.width = valid ? [base,requests,work][i]/sum*100+'%' : '0')
+}
+example.onchange = () => {
+  if (!example.value) return
+  const [n,t] = example.value.split(',')
+  calls.value=n
+  cpu.value=t
+  calculate()
+}
+for (const el of [calls,cpu]) el.oninput=()=>{ example.value=''; calculate() }
+calculate()
+const share = document.querySelector<HTMLButtonElement>('#share-story')!
+share.hidden = !navigator.share
+share.onclick = async () => {
+  try { await navigator.share({title:document.title,url:location.origin+location.pathname}) }
+  catch { share.focus() }
+}
+</script>
+<style>
+article{max-width:65rem;margin:0 auto 6rem;font-size:clamp(1.05rem,1.4vw,1.22rem);line-height:1.62;overflow-wrap:anywhere}
+header,section{max-width:43rem;margin-inline:auto}
+header{padding-block:1.6rem 1rem}
+.by,figcaption,dt{font:750 .92rem/1.5 ui-monospace,monospace;letter-spacing:.025em}
+h1,h2,h3{line-height:1.05;letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:clamp(2.45rem,6vw,4.7rem);margin:.32em 0;font-weight:900}
+h2{font-size:clamp(1.95rem,4vw,3.1rem);margin:1.25em 0 .45em}
+h3{margin:.4em 0;font-size:1.45rem}
+.lead{font-size:1.18em;line-height:1.4;margin:1rem 0}
+section{scroll-margin-top:4rem;margin-top:2.2rem}
+#watch{max-width:56rem}
+nav{display:flex;gap:0 1.1rem;flex-wrap:wrap;margin-top:.6rem;font-size:1rem;font-weight:700}
+nav a,nav button{display:inline-flex;align-items:center;min-height:44px}
+nav button[hidden]{display:none}
+a{text-decoration:underline;text-underline-offset:.18em;color:inherit}
+a:hover{text-decoration-thickness:3px}
+img,video{display:block;width:100%;height:auto}
+video{background:#101323}
+figure{margin:1.6rem 0}
+figcaption{padding:.65rem 0}
+details{border-block-start:2px solid currentColor;padding:.25em 0}
+summary{font-weight:750;cursor:pointer;padding:.65em .15em}
+summary::marker{color:#fc5b05}
+.proof,.shorts,.item{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:1.5rem}
+.shorts,.item{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shorts figure{align-self:start}
+.item{font-size:1rem;padding-block:1rem;border-top:1px dotted}
+.item p{margin:.6em 0}
+.proof figure{margin:0}
+.flows,.strip,.meter,.chart{background:#111423;color:white;padding:clamp(1rem,3vw,1.7rem);border-top:6px solid #fc5b05;margin-block:1.8rem}
+.flows ol,.strip ol{padding:0;list-style:none;display:flex;align-items:stretch;margin:.6rem 0 1.1rem;gap:1.4rem}
+.flows li,.strip li{position:relative;flex:1;padding:.6em;background:#282e41;font:650 1rem/1.35 system-ui}
+.flows li:first-child,.strip li:first-child{background:#32efde;color:#101323}
+.strip li:first-child{background:#ff8955}
+.flows li+li:before,.strip li+li:before{content:'→';position:absolute;right:100%;width:1.4rem;text-align:center;color:white}
+#cost .meter :is(input,select){background:#fff!important;color:#101323!important;color-scheme:light;width:100%}
+label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:.5rem;margin:.8rem 0}
+input,select,button{padding:.5rem;font:inherit;border:1px solid currentColor;min-height:46px;max-width:100%;color:#101323;background:#fff}
+input{width:8rem}
+output{display:block;color:#32efde;font-weight:850;font-size:clamp(1.65rem,5vw,3rem)}
+.bar{display:flex;height:1rem;background:#43475a;margin:.5rem 0}
+.bar span{background:#fff}
+.bar span+span{background:#ff8041}
+.bar span:last-child{background:#32efde}
+.cases{padding-left:1.35em}
+.cases li,dd{margin:0 0 1rem}
+code{font-size:.92em}
+article #lab pre,article #lab pre code{background:#111423!important;color:#fff!important}
+pre{padding:1em;background:#111423;color:white;white-space:pre-wrap;overflow-wrap:anywhere}
+meter{display:block;width:100%;height:1.6em;margin-bottom:.6em;accent-color:#32efde}
+dt{border-top:2px solid;padding:.8rem 0 .4rem}
+@media(max-width:700px){
+.proof,.item,.shorts{display:block}
+.proof figure,.shorts figure{max-width:19rem;margin-inline:auto}
+.item img{margin-bottom:1rem}
+.flows ol,.strip ol{flex-direction:column}
+.flows li+li:before,.strip li+li:before{content:'↓';right:50%;top:-1.4rem}
+label{display:grid;grid-template-columns:minmax(0,1fr)}
+input{width:100%}
+}
+</style>

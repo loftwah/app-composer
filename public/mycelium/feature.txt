@@ -1,0 +1,25 @@
+You've got two people called Jo. One of them's gone to the toilet. The other one's about to get up and give a talk. Which Jo did you just put on the big screen?
+
+Give them an initial. Draw the order. Move the one who's missing to the end.
+
+Now here's the bit I like. Halfway through the night, someone else takes over. How do you get that exact same order onto their phone?
+
+If you send them the list of names and they hit the button again, you've just organised a completely different night.
+
+So Spin Draw gives you a ticket. Open it and you're up to the same person. Even if a software agent did the draw for you.
+
+You could do this with a pen and a bit of paper. And if you've got a shit computer, you might be wondering why you'd bother.
+
+Well, say you run that night every week. You want the next two acts on screen so they can get their gear ready. How many people would pay for that feature? How many would have to pay for it if you could change it yourself?
+
+We've been trying this out with Fungi. We installed eleven little apps privately. One makes icons for a website. One helps you work out where the old links should go when you move it.
+
+The interesting thing about having a computer somewhere else is you can get it to do the work. We got a computer on Fungi to run the checks on Spin Draw. They passed.
+
+Then there's getting the code into the right place so someone else can install it. We asked for access to the Git repository and the job wouldn't even start.
+
+So can you build the whole thing on an old phone for five bucks a month? We haven't proved that. Five US dollars gets you started on Cloudflare's paid Workers plan. It's a separate bill.
+
+Try the little version in the article. Get halfway through a draw, save it and close the page. Open your file again.
+
+Who's next?

@@ -64,6 +64,9 @@ for (const { file, bytes, sha256 } of [
 // Reviewed library and article recordings share the reviewed static range transport.
 for (const [href, bytes, sha256] of [
   ["/campaign/spin/wheel-demo-20261127e.mp4", 888945, "3c4283bab2d97fef7972f367c74cf21ba76daf7fb16fd0e4f78b6bd5c7844b9f"],
+  ["/mycelium/feature.mp4", 8744892, "f309733ac766273545502fd2122c6808f1d3889bc052717c1143b7835b6ea32e"],
+  ["/mycelium/spin-draw.mp4", 463851, "2e283a991e992ce8eee6976320b4125fdd5d756cfc67fe950692296c988ac2a6"],
+  ["/mycelium/top-nine.mp4", 649516, "d9d7716c03a6e5a0b635594ab4399c4018232c1c815f09fa1c23ecac619c0c1d"],
   ["/drum-machines/one-beat.mp4", 9906971, "d1d67f4bdc1add6ca66bce0bdb5ec26433aeef68d9da30f0005431671692265c"],
   ["/drum-machines/sp16.mp4", 2262486, "a5dc6bb39aacbe22bff87d6ab25796acf01954b496024932e7738751afdee0d6"],
   ["/drum-machines/mp16.mp4", 1956096, "6908214ca94ea4d7279af3f4acc1812e12bf3f7f063eb85ba543aeb67a4c4e37"],
