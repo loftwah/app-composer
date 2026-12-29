@@ -1,22 +1,37 @@
 import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
 import type { R2Bucket } from "@cloudflare/workers-types";
-import { shortFiles } from "../../../lib/share-shorts.ts";
+import {
+  downloads,
+  slices,
+  readSegments,
+} from "../../../lib/share-tv-files.ts";
+
+const types: Record<string, string> = {
+  zip: "application/zip",
+  mp4: "video/mp4",
+  webm: "video/webm",
+  wav: "audio/wav",
+  vtt: "text/vtt",
+  srt: "application/x-subrip",
+};
 
 export const GET: APIRoute = async ({ params, request, url }) => {
   const name = params.name ?? "";
-  const size = shortFiles.get(name);
-  if (!size) return new Response(null, { status: 404 });
-  const zip = name.endsWith(".zip");
+  const parts = downloads.get(name);
+  if (!parts) return new Response(null, { status: 404 });
+  const size = parts.reduce((sum, p) => sum + p.length, 0);
+  const ext = name.split(".").pop()!;
   const headers = new Headers({
     "Accept-Ranges": "bytes",
-    "Content-Type": zip ? "application/zip" : "video/mp4",
+    "Content-Type": types[ext]!,
     "Cache-Control": "public, max-age=3600",
     "X-Robots-Tag": "noindex",
   });
-  if (zip || url.searchParams.has("download"))
+  if (ext === "zip" || url.searchParams.has("download"))
     headers.set("Content-Disposition", `attachment; filename="${name}"`);
-  let start = 0, end = size - 1;
+  let start = 0,
+    end = size - 1;
   const range = request.method === "GET" && request.headers.get("range");
   if (range) {
     const match = /^bytes=(\d*)-(\d*)$/.exec(range);
@@ -27,16 +42,50 @@ export const GET: APIRoute = async ({ params, request, url }) => {
     headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
   }
   function unsatisfied() {
-    return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
+    return new Response(null, {
+      status: 416,
+      headers: { "Content-Range": "bytes */" + size },
+    });
   }
   const length = end - start + 1;
   const bucket = (env as unknown as { MEDIA: R2Bucket }).MEDIA;
-  const key = "share/loftwah-shorts-v1/" + name;
-  const object = request.method === "HEAD" ? await bucket.head(key)
-    : await bucket.get(key, { range: { offset: start, length } });
-  if (object?.size !== size) return new Response(null, { status: 503 });
+  const chunks = slices(parts, start, end);
+  const status = range ? 206 : 200;
   headers.set("Content-Length", String(length));
-  return new Response("body" in object ? object.body as ReadableStream : null,
-    { headers, status: range ? 206 : 200 });
+  if (request.method === "HEAD") {
+    for (const chunk of chunks)
+      if (chunk.key && (await bucket.head(chunk.key))?.size !== chunk.size)
+        return new Response(null, { status: 503 });
+    return new Response(null, { headers, status });
+  }
+  async function read(chunk: (typeof chunks)[number]) {
+    const object = await bucket.get(chunk.key, {
+      range: { offset: chunk.offset, length: chunk.length },
+    });
+    if (object?.size !== chunk.size || !("body" in object))
+      throw Error("Missing media");
+    return object.body as ReadableStream<Uint8Array>;
+  }
+  if (chunks.length === 1 && chunks[0]!.key) {
+    try {
+      return new Response(await read(chunks[0]!), { headers, status });
+    } catch {
+      return new Response(null, { status: 503 });
+    }
+  }
+  const bytes = readSegments(chunks, read);
+  return new Response(
+    new ReadableStream({
+      async pull(controller) {
+        const { done, value } = await bytes.next();
+        if (done) controller.close();
+        else controller.enqueue(value);
+      },
+      async cancel() {
+        await bytes.return(undefined);
+      },
+    }),
+    { headers, status },
+  );
 };
 export const HEAD = GET;

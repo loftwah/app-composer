@@ -1,4 +1,5 @@
 ---
+import LoftwahTV from "../../../components/LoftwahTV.astro";
 import Base from "../../../layouts/Base.astro";
 import { resolvePicks } from "../../../lib/media-selection.ts";
 import { publishedMedia } from "../../../lib/share-library.ts";
@@ -20,9 +21,9 @@ async function selection() {
 const items = featured ? shorts : await selection();
 if (!items.length) Astro.response.status = 404;
 Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
-const title = featured ? "Loftwah shorts" : !items.length ? "Selection unavailable" :
+const title = featured ? "Loftwah TV" : !items.length ? "Selection unavailable" :
   items.length === 1 ? items[0]!.title : items.length + " picks from Maestro Share";
-const description = featured ? "Watch Chance of Barry and The Wash Cycle or download both in 1080p." :
+const description = featured ? "Download Barry Drop, comedy shorts, silent reaction clips and sound effects for your broadcast." :
   items.slice(0,4).map(m=>m.title).join(" · ") || "A file may have changed or been removed.";
 const both = items.length === shorts.length && shorts.every(s=>items.some(m=>m.file===s.file));
 ---
@@ -30,6 +31,7 @@ const both = items.length === shorts.length && shorts.every(s=>items.some(m=>m.f
   <div class="picks">
     <a href="/share/library?source=published">Maestro Share</a>
     <h1>{title}</h1>
+    {featured ? <LoftwahTV/> : <>
     {!items.length && <p>A file may have changed or been removed. Ask the sender for a fresh link.</p>}
     {both && <a class="button" href={shortsZip} download>Download both · ZIP · 143 MB</a>}
     <div class="grid">
@@ -49,6 +51,7 @@ const both = items.length === shorts.length && shorts.every(s=>items.some(m=>m.f
         </article>
       })}
     </div>
+    </>}
   </div>
 </Base>
 <style>

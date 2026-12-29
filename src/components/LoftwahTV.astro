@@ -1,0 +1,94 @@
+---
+import { Download } from "@lucide/astro";
+import { tvPacks, source } from "../lib/loftwah-tv.ts";
+import { fullName } from "../lib/share-tv-files.ts";
+import tv from "../data/loftwah-tv.json";
+import {shorts,shortsZip} from "../lib/share-shorts.ts";
+const size=(b:number)=>b<1e6?Math.ceil(b/1000)+" KB":Math.round(b/1e6)+" MB";
+const time=(s:number)=>s<1?Math.round(s*1000)+" ms":Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+const drop=tvPacks[0]!.clips[0]!;
+---
+<div class="tv">
+  <p class="intro">A countdown, two comedy shorts and a box of clips for your next broadcast.</p>
+  <div class="actions">
+    <a class="button" href={source+fullName} download><Download size={18}/> Download everything · {size(tv.bytes)}</a>
+    <small>{tv.count} files in one ZIP</small>
+  </div>
+  <nav aria-label="Jump to a collection">
+    <a href="#favourites">Favourites</a>
+    {tvPacks.map(p=><a href={"#"+p.group}>{p.title}</a>)}
+  </nav>
+  <section class="feature" id="Barry-Drop">
+    <video src={drop.file} poster={drop.thumb} controls playsinline preload="none" aria-label="Barry Drop"></video>
+    <div>
+      <strong>NEW YEAR’S EVE · 14 SEC · SILENT</strong>
+      <h2>Barry Drop</h2>
+      <p>Hit play at <b>11:59:50 pm</b>. Barry hits the water at midnight. Keep the radio running.</p>
+      <a href={drop.file+"?download"} download><Download size={17}/> Download MP4 · {size(drop.bytes)}</a>
+    </div>
+  </section>
+  <section id="favourites">
+    <header><h2>Favourites</h2><a href={shortsZip} download><Download size={17}/> Both originals · 143 MB</a></header>
+    <p>Start with Barry. Both films have sound. The Wash Cycle includes swearing and cartoon blood.</p>
+    <div class="pair">
+      {shorts.map((m,i)=><article id={"film-"+(i+1)}>
+        <video src={m.file} poster={m.thumb} controls playsinline preload="none" aria-label={m.title}></video>
+        <h3>{m.title}</h3>
+        <p>{m.detail}</p>
+        <a href={m.file+"?download"} download><Download size={16}/> MP4 · 1080p · {time(m.seconds!)}</a>
+      </article>)}
+    </div>
+  </section>
+  {tvPacks.map(p=><section id={p.group}>
+    <header><h2>{p.title}</h2><a href={source+p.group+".zip"} download><Download size={17}/> {p.items.length} files · {size(p.bytes)}</a></header>
+    <p>{p.intro}</p>
+    {p.group==="Midnight" && <a href="#Barry-Drop">Barry Drop ↑</a>}
+    {p.group==="Beats" && <a href="https://spin.loftwah.com/?sp16=1&skin=shiit&groove=0">Play the SHIIT kit ↗</a>}
+    <div class="cards">
+      {p.clips.filter(c=>c!==drop && c.seconds).map(c=><article id={c.stem}>
+        {c.ext==="wav"? <audio src={c.file} controls preload="none" aria-label={c.title}/> :
+          <video controls playsinline preload="none" src={c.file} poster={c.thumb} aria-label={c.title}>
+            {p.clips.filter(t=>t.ext==="vtt" && t.stem===c.stem).map(t=><track kind="captions" src={t.file} srclang="en" label="English"/>)}
+          </video>}
+        <h3>{c.title}</h3>
+        <small>{time(c.seconds!)} · {c.audio?"Sound":"Silent"}{c.width?" · "+c.width+" × "+c.height:""}</small>
+        <a href={c.file+"?download"} download aria-label={"Download "+c.title}><Download size={16}/> {c.ext.toUpperCase()} · {size(c.bytes)}</a>
+      </article>)}
+    </div>
+    {p.group==="Beats" && <div class="actions"><b>Captions</b>{p.clips.filter(c=>!c.seconds).map(c=><a href={c.file+"?download"} download>{c.name}</a>)}</div>}
+  </section>)}
+</div>
+<script>
+  const tv=document.querySelector(".tv");
+  tv?.addEventListener("play",e=>{
+    for(const player of tv.querySelectorAll<HTMLMediaElement>("video,audio"))
+      if(player!==e.target && !player.paused) player.pause();
+  },true);
+</script>
+<style>
+.tv{--edge:var(--color-border);--gap:clamp(1rem,3vw,2rem)}
+p{margin:.55rem 0 1rem;line-height:1.55;max-width:68ch}
+.intro{font-size:1.12rem}
+a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;line-height:1.4;font-weight:650}
+.actions,nav,header{display:flex;align-items:center;gap:.2rem 1rem;flex-wrap:wrap}
+.actions{margin:1rem 0}
+.button{white-space:normal;text-align:center;max-width:100%}
+nav{padding:.45rem 0;border-block:1px solid var(--edge);font-size:.93rem}
+section,article{min-width:0;scroll-margin-top:6rem}
+section{margin:2.4rem 0;padding-top:1.65rem;border-top:1px solid var(--edge)}
+header{justify-content:space-between}
+h2,h3{margin:0;line-height:1.2;letter-spacing:-.025em}
+h2{font-size:clamp(1.6rem,3vw,2.2rem)}
+h3{font-size:1.16rem;margin:.85rem 0 .3rem}
+small{display:block;opacity:.84}
+strong{font-size:.8rem;letter-spacing:.07em;display:block;margin-bottom:.55rem}
+.feature,.pair,.cards{display:grid;gap:var(--gap);margin-top:1rem}
+.feature{grid-template-columns:1.4fr 1fr;align-items:center;border:0;padding:0;margin-top:2rem}
+.pair{grid-template-columns:1fr 1fr}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+video,audio{display:block;width:100%;border-radius:.7rem;max-width:100%}
+video{aspect-ratio:16/9;object-fit:contain;background:#101116}
+#Vertical video{aspect-ratio:9/16;max-height:65vh}
+#Reactions .cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))}
+@media(max-width:700px){.feature,.pair{grid-template-columns:1fr}.button{font-size:.91rem;padding-inline:.8rem}nav{column-gap:.85rem}.feature{margin-top:1rem}section{margin-block:1.6rem}}
+</style>

@@ -1,3 +1,4 @@
+import { tvMedia } from "./loftwah-tv.ts";
 import { shorts } from "./share-shorts.ts";
 import { closeMatches } from "./share-close-matches.ts";
 import { captionMatch, type CaptionCue } from "./share-captions.ts";
@@ -326,7 +327,7 @@ export function publishedMedia(
     .map(({ item }) => item);
   for (let i = 0; i < videos.length; i++) mix.splice(1 + i * 6, 0, videos[i]!);
   for (let i = 0; i < audio.length; i++) mix.splice(8 + i * 15, 0, audio[i]!);
-  return [...mix, ...shorts].map(measured);
+  return [...mix, ...shorts, ...tvMedia].map(measured);
 }
 
 function measured(item: Media): Media {
