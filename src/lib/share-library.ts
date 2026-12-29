@@ -159,7 +159,7 @@ export function publishedMedia(
     }));
   const videos: Media[] = feedbackFilms.map((f) => ({
     title: f.title,
-    project: projectFor(f.id),
+    project: f.id === "black-glass" ? "loftwahfm" : projectFor(f.id),
     kind: "video",
     category: "Films",
     detail:

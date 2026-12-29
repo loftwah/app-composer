@@ -83,3 +83,10 @@ test("frame, duration and source filters use properties of the selected file", (
   assert.equal(find("kind=image&has=cc0").total,0);
   assert.ok(find("has=kit").total>0);
 });
+
+test("Black Glass opens the captioned film on Refined under LoftwahFM", () => {
+  const result = find("project=loftwahfm&kind=video&q=black+glass");
+  assert.equal(result.total, 1);
+  assert.equal(result.items[0].title, "LoftwahFM - Black Glass");
+  assert.equal(result.items[0].href, "https://fm.loftwah.com/album/refined/?video=black-glass-b45df1af.mp4");
+});
