@@ -28,7 +28,7 @@ ${row(...[..."ABCD"].map((a, i) => btn("p" + i, a)), select("when", "Switch"), s
 ${row(select("track", "Pad"), select("bar", "Bar"), btn("fill"), btn("clear", "Clear pattern"))}
 <div id="sp-steps">${Array.from({ length: 16 }, (_, i) => `<button data-step="${i}">${i + 1}</button>`).join("")}</div>
 <div class="sp-orbit" role="group" aria-label="Arrange selected pad in this bar">
-<label>Hits<select id="sp-density">${Array.from({length:16}, (_,i) => `<option ${i === 3 ? "selected" : ""}>${i+1}</option>`).join("")}</select></label>
+<label>Hits<select id="sp-density">${Array.from({ length: 16 }, (_, i) => `<option ${i === 3 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label>
 <button data-do="spread" title="Replace this pad’s hits in the current bar with evenly spaced hits">Spread</button>
 <button data-do="earlier" aria-label="Rotate selected pad one step earlier in this bar">←</button>
 <button data-do="later" aria-label="Rotate selected pad one step later in this bar">→</button>
@@ -114,7 +114,15 @@ ${row(range("talkLevel", "Talk level"), range("talkFade", "Fade seconds", 5, 0.0
 <p>Capture the follower window in OBS. Keep audio on this tab. Press backquote to return from the wheel.</p></div>
 <div class="sp-page" data-page="midi" hidden>
 ${row(btn("connect", "Connect MIDI"), select("device", "Input"), btn("learn", "Learn pad"))}
-<p>Notes 36–51 play pads. CC7 adjusts volume, CC74 changes tone. Select a pad before Learn.</p></div>
+<p>Pick two different buses. Arm the first in your DAW. Return notes on the second. Choose Controller to silence local pads. CC7 sets volume and CC74 sets tone.</p>
+${row(select("out", "Output"), select("rx", "Receive"), select("tx", "Send"), select("mode", "Monitor"))}
+${row(select("inMap", "Input map"), select("outMap", "Output map"), select("sync", "Clock"))}
+${row('<label><input type="checkbox" id="sp-liveSend"> Send pads</label>', '<label><input type="checkbox" id="sp-seqSend"> Send loop</label>', '<label><input type="checkbox" id="sp-thru"> Thru</label>')}
+${row('<button id="sp-testNote">Test note</button>', '<button id="sp-resetMap">Reset learn</button>', '<output id="sp-activity"></output>')}
+<p>Learn assigns a note to the selected pad. Custom output uses learned notes. Keep Thru off on return paths. STOP ALL clears queued notes. Follow waits for external Start. <a href="https://composer.loftwah.com/articles/drum-machines#daw" target="_blank" rel="noopener">DAW guide</a></p>
+${row('<label>Preview MIDI or MP-16 beat<input type="file" id="sp-smf" accept=".mid,.midi,.json"></label>', select("smfTrack", "Track / channel"), select("fileMap", "File map"))}
+<p id="sp-report" role="status"></p>
+${row('<button id="sp-commitBeat" disabled>Replace pattern</button>', '<button id="sp-mpBeat">MP-16 notes</button>', '<button id="sp-bulk">Group WAVs + 3 s tails</button>')}</div>
 <div class="sp-page" data-page="agent" hidden><label><input type="checkbox" id="sp-capture"> Record agent hits</label><div id="sp-agent"></div></div>
 </section></div>
 <output id="sp-msg" role="status"></output>

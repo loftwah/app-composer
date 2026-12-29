@@ -20,6 +20,7 @@ import {
   decode,
 } from "./project.js";
 import { panel } from "./panel.js";
+import { files } from "./transfer.js";
 import { midi } from "./midi.js";
 import { follow } from "./follower.js";
 const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
@@ -109,6 +110,7 @@ export async function mount(host) {
     levels = false,
     repeat = false,
     latch = true,
+    pendingReplace = false,
     armed = false,
     anchor = 0,
     preview,
@@ -199,7 +201,7 @@ export async function mount(host) {
       lcd();
     },
   );
-  midi(
+  const routing = midi(
     root,
     () => p,
     (i, v, key) => {
@@ -213,7 +215,9 @@ export async function mount(host) {
     },
     msg,
     execute,
+    audio,
   );
+  files(el, audio, routing, () => p, openProject, download, msg);
   const pads = indices(16).map((i) => q('[data-hit="' + i + '"]')),
     steps = all("[data-step]");
   const layouts = mountKeys({
@@ -412,7 +416,8 @@ export async function mount(host) {
   }
   function dismiss() {
     if (root.classList.contains("perform")) button("perform").click();
-    else if (page === "grid" && !root.classList.contains("compact")) backToPads();
+    else if (page === "grid" && !root.classList.contains("compact"))
+      backToPads();
     else hide();
   }
   root.onclose = () => release();
@@ -585,7 +590,9 @@ export async function mount(host) {
     if (page === "edit") wave();
   }
   function drawSteps() {
-    const occupied = track().hits.some((h) => h.pad === sel && Math.floor(h.step / 16) === bar);
+    const occupied = track().hits.some(
+      (h) => h.pad === sel && Math.floor(h.step / 16) === bar,
+    );
     button("earlier").disabled = button("later").disabled = !occupied;
     steps.forEach((b, i) => {
       const h = track().hits.find(
@@ -604,7 +611,8 @@ export async function mount(host) {
         : "Add hit";
       if (b.title !== title) b.title = title;
       const name = `Step ${i + 1}, ${pad().name}, ${h ? "hit, velocity " + h.velocity : "empty"}`;
-      if (b.getAttribute("aria-label") !== name) b.setAttribute("aria-label", name);
+      if (b.getAttribute("aria-label") !== name)
+        b.setAttribute("aria-label", name);
     });
   }
   let refreshSteps;
@@ -638,7 +646,13 @@ export async function mount(host) {
     queue = queue.filter((v) => v.at === "winner" || absolute < v.at);
     for (const v of due) v.fn();
     step = audio.step;
-    if (step === 0 && rec === "REC" && !armed && absolute > anchor) {
+    if (
+      step === 0 &&
+      rec === "REC" &&
+      !armed &&
+      !pendingReplace &&
+      absolute > anchor
+    ) {
       rec = "DUB";
       changed();
     }
@@ -767,20 +781,18 @@ export async function mount(host) {
     rec = mode;
     armed = !audio.playing && !count;
     if (p.backing >= 0) p.loopMute = false;
-    if (mode === "REC") {
-      protect();
-      track().hits = [];
-    }
+    pendingReplace = mode === "REC";
     if (count && !audio.playing) audio.play(+val("lead") * 16);
     anchor = Math.max(0, audio.absolute);
   }
   const strikeTimers = [];
-  function hit(i, velocity = 1, agent = false, delay = 0) {
+  function hit(i, velocity = 1, agent = false, delay = 0, incoming = false) {
     if (levels && !agent) {
       velocity = (i + 1) / 16;
       i = sel;
     }
-    audio.hit(i, velocity, delay);
+    if (!incoming) routing.live(i, velocity, delay);
+    if (routing.local()) audio.hit(i, velocity, delay);
     live.wake();
     if (!agent) coach.hit(i, velocity, delay);
     if (!levels && !agent) select(i, true);
@@ -800,6 +812,11 @@ export async function mount(host) {
     }
     const t = first ? 0 : audio.position() + (delay * p.bpm) / 15;
     if (t < 0) return;
+    if (pendingReplace) {
+      protect();
+      track().hits = [];
+      pendingReplace = false;
+    }
     const step = Math.round(t) % track().length;
     const h = {
       pad: i,
@@ -913,6 +930,9 @@ export async function mount(host) {
         const begin = () => {
           if (rec) return;
           startRec("REC");
+          protect();
+          track().hits = [];
+          pendingReplace = false;
           track().length = 16 * value;
           bar = 0;
           stepEdit = null;
@@ -977,7 +997,9 @@ export async function mount(host) {
         break;
       case "export":
         download(
-          value !== "midi" ? await audio.exportWav(value) : audio.exportMidi(),
+          value !== "midi"
+            ? await audio.exportWav(value)
+            : routing.exportFile(),
           value !== "midi" ? "wav" : "mid",
           value,
         );
@@ -1777,7 +1799,9 @@ export async function mount(host) {
           snapshot();
           stepEdit = null;
           t.hits = hits;
-          msg(`${pad().name} · bar ${bar + 1} · ${a === "spread" ? val("density") + " hits" : "one step " + a}`);
+          msg(
+            `${pad().name} · bar ${bar + 1} · ${a === "spread" ? val("density") + " hits" : "one step " + a}`,
+          );
           break;
         }
         case "clear":
@@ -1945,7 +1969,7 @@ export async function mount(host) {
           );
           return;
         case "mid":
-          download(audio.exportMidi(), "mid");
+          download(routing.exportFile(), "mid");
           return;
         case "json":
           download(new Blob([JSON.stringify(validate(p))]), "json");

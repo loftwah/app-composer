@@ -32,7 +32,7 @@ export function bindPads({
   }
   function press(i, key, v) {
     if (held.has(key)) return;
-    hit(i, v);
+    hit(i, v, false, 0, String(key).startsWith("m"));
     held.set(key, null);
     if (!repeat()) return;
     let next = audio.ctx.currentTime + 240 / read().bpm / read().repeat;
@@ -40,7 +40,14 @@ export function bindPads({
       if (!held.has(key) || !repeat()) return;
       const now = audio.ctx.currentTime;
       if (now >= next - 0.024) {
-        if (now - next < 0.05) hit(i, v, false, Math.max(0, next - now));
+        if (now - next < 0.05)
+          hit(
+            i,
+            v,
+            false,
+            Math.max(0, next - now),
+            String(key).startsWith("m"),
+          );
         next = Math.max(next, now - 0.05) + 240 / read().bpm / read().repeat;
       }
       held.set(key, setTimeout(pulse, clamp((next - now) * 1000 - 22, 5, 80)));

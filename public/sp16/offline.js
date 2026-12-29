@@ -18,6 +18,7 @@ const files = [
   "studio.css",
   "offline.js",
   "midi.js",
+  "transfer.js",
   "follower.js",
   "follow.css",
   "follow.html",

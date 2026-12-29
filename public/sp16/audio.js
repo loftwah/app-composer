@@ -168,7 +168,7 @@ function events(p, step, absolute) {
   return out.sort((a, b) => a.delay - b.delay);
 }
 
-function sequence(p, withBand = false) {
+export function sequence(p, withBand = false) {
   let order = p.chain?.length ? p.chain : [p.pattern];
   if (withBand) {
     // Reach a common downbeat between the song and the selected accompaniment.
@@ -568,12 +568,14 @@ export class Engine {
     if (!last) return Math.min(0, this.history[0]?.step || 0);
     return last.step + clamp((now - last.time) / last.dt);
   }
-  tick() {
+  tick(pulse = false) {
+    if (this.external && !pulse) return;
     if (!this.playing) return;
     const now = this.ctx.currentTime;
     // Resume in phase with the last queued step after a clock discontinuity.
     // Never dump all missed notes into a single buffer.
     if (this.next < now - 0.025) this.next = now + 0.012;
+    if (pulse) this.next = now + 0.006;
     while (this.playing && this.next < now + 0.095) {
       let p = this.read();
       if (this.step >= p.patterns[p.pattern].length) {
@@ -586,13 +588,17 @@ export class Engine {
       this.onStep(this.step, this.absolute);
       if (!this.playing) return;
       p = this.read();
-      const dt = interval(p);
+      const dt = (this.external && this.externalInterval) || interval(p);
+      this.route?.clock(this.next, dt, this.absolute);
       if ((this.step < 0 || p.metro) && this.step % 4 === 0)
         this.mixer.click(this.next, this.step % 16 === 0);
       if (this.step >= 0) {
         this.mixer.band.play(this.next, this.absolute, dt, p);
         if (!this.practising)
           for (const h of events(p, this.step, this.absolute)) {
+            const at = Math.max(now, this.next + h.delay * dt);
+            this.route?.sequence(h.index, h.velocity, at);
+            if (this.route && !this.route.local()) continue;
             this.mixer.hit(
               p,
               h.index,
@@ -606,6 +612,7 @@ export class Engine {
       this.next += dt;
       this.step++;
       this.absolute++;
+      if (pulse) break;
     }
   }
   play(count = 0) {
@@ -643,6 +650,7 @@ export class Engine {
     tick();
   }
   stop() {
+    this.route?.stop();
     this.playing = false;
     this.worker?.terminate();
     this.worker = null;
@@ -660,14 +668,21 @@ export class Engine {
     this.mixer?.silence(true);
     this.mixer = null;
   }
-  async exportWav(stem, rate = 44100, bits = 16, tail = false) {
+  async exportWav(
+    stem,
+    rate = 44100,
+    bits = 16,
+    tail = false,
+    source = this.read(),
+  ) {
     if (![44100, 48000].includes(rate) || ![16, 24].includes(bits))
       throw Error("Unsupported WAV format");
     if (this.rendering) throw Error("A render is already running.");
     this.rendering = true;
     try {
-      const p = structuredClone(this.read());
-      const withBand = !Number.isInteger(stem) && !!backing[p.backing];
+      const p = structuredClone(source);
+      const withBand =
+        !Array.isArray(stem) && !Number.isInteger(stem) && !!backing[p.backing];
       if (stem === "band" && !withBand)
         throw Error("Choose an in-app backing first.");
       if (stem === "band") p.loopMute = true;
@@ -696,6 +711,7 @@ export class Engine {
             if (time >= 0) mixer.band.play(time, step, dt, p);
           }
         for (const h of list) {
+          if (Array.isArray(stem) && !stem.includes(h.index)) continue;
           if (Number.isInteger(stem) && h.index !== stem) continue;
           const time = origin / rate + h.time * dt;
           if (time < 0) continue;
@@ -710,12 +726,12 @@ export class Engine {
       this.rendering = false;
     }
   }
-  exportMidi() {
+  exportMidi(mapping, channel = 10) {
     const p = this.read(),
       { list, length } = sequence(p);
     const bpm = Math.round(interval(p) * 4000000);
     const track = [0, 255, 81, 3, bpm >> 16, bpm >> 8, bpm];
-    const notes = [
+    const notes = mapping || [
       36, 38, 42, 46, 39, 37, 45, 50, 56, 70, 49, 51, 35, 75, 76, 81,
     ];
     const messages = [];
@@ -723,8 +739,8 @@ export class Engine {
       const tick = Math.min(length * 120 - 1, Math.round(time * 120));
       const note = notes[index];
       messages.push(
-        [tick, 153, note, Math.max(1, Math.round(velocity * 127))],
-        [Math.min(length * 120, tick + 10), 137, note, 0],
+        [tick, 143 + channel, note, Math.max(1, Math.round(velocity * 127))],
+        [Math.min(length * 120, tick + 10), 127 + channel, note, 0],
       );
     }
     let last = 0;
