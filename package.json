@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "node scripts/workbench-source.mjs --check && node scripts/content-source.mjs --check && node scripts/enquiry-assets.mjs --check && node scripts/creator-source.mjs --check && node scripts/identity.mjs && node scripts/stack-status.mjs && node scripts/package-downloads.mjs && cf dev -- --host 127.0.0.1",
     "build": "pnpm source:check && node scripts/cf-build.mjs && node scripts/check-publication.mjs .cloudflare/output/v1",
@@ -112,7 +112,7 @@
     "remotion": "4.0.553",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "wrangler": "4.158.0",
+    "wrangler": "4.177.0",
     "zod": "4.6.7"
   },
   "engines": {

@@ -739,6 +739,13 @@ test('the Ready Example release workspace uses its own declared Wrangler pin', t
  writeFileSync(join(root,tool,'bin/wrangler.js'),'console.log("4.164.0")');
  assert.equal(installedWrangler(root),'4.164.0');
  assert.equal(runWorkspaceWrangler(root,['--version']),'4.164.0');
+ pkg(tool,{name:'wrangler',version:'4.177.0',bin:{wrangler:'./bin/wrangler.js'}});
+ assert.throws(()=>installedWrangler(root),ReadinessFailure);
+ pkg('cloudflare',{name:'ready-example-release',private:true,devDependencies:{wrangler:'4.177.0',cf:'1.1.0'}});
+ assert.throws(()=>installedWrangler(root),ReadinessFailure);
+ pkg('cloudflare',{name:'ready-example-release',private:true,devDependencies:{wrangler:'4.177.0',cf:'1.4.0'}});
+ assert.equal(installedWrangler(root),'4.177.0');
+ pkg('cloudflare',{name:'ready-example-release',private:true,devDependencies:{wrangler:'4.164.0',cf:'1.1.0'}});
  pkg(tool,{name:'wrangler',version:'4.158.0',bin:{wrangler:'./bin/wrangler.js'}});
  assert.throws(()=>installedWrangler(root),ReadinessFailure);
  pkg(tool,{name:'wrangler',version:'4.164.0',bin:{wrangler:'./bin/wrangler.js'}});

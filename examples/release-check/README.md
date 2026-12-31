@@ -6,7 +6,7 @@ Start with [plain TypeScript](plain/index.ts) for the small bundle. Choose [Effe
 
 ## Try one recipe
 
-Use Node 26.14.0 and pnpm 12.25.1. From this directory, choose `plain` or `effect`.
+Use Node 26.14.0 and pnpm 12.31.0. From this directory, choose `plain` or `effect`.
 
 ```sh
 cd plain
@@ -53,8 +53,8 @@ Expect `synthetic: false`, `code: review`, home matched and guide missing. Get t
 - POST accepts up to 8 KiB, one to eight unique targets and at most one receipt for each. Use 1–48 lowercase letters, digits or hyphens for names and event IDs, starting with a letter or digit. Revisions are 40 lowercase hex characters. Status is `applied`, `rejected` or `unknown`.
 - Read the report code even on HTTP 200. Each result has a target, attempts and code. Attempts count reads of the supplied records. The Worker never contacts the listed targets. GET runs scripted examples only. Try `denied`, `expired` or `duplicate` for zero reads, `partial` or `unknown` for reconciliation, `recover` for one successful retry and `failed` for a sanitised exception.
 - The example has no protected actions. The fixture’s approval and seen-event set simulate trusted inputs. Repeating POST repeats a read-only comparison. There is no persistent replay protection here. In an existing executor resolve actor, account, approval, source, event and environment against its durable journal before admitting work. Never accept credentials, permission flags, commands or fetch destinations from a receipt.
-- In [Effect 4.2.2](https://github.com/Effect-TS/effect/releases/tag/effect%404.2.2), decode with `Schema.decodeUnknownEffect`, supply a `Context.Service` through `Layer.succeed` and handle tagged failures before leaving the Worker boundary. Run at most two reads with `Effect.forEach`. Only a disconnected read gets one retry after 10 ms. Each attempt has a 250 ms deadline. Forward the `Effect.tryPromise` signal to the reader. For an acquired resource use `Effect.acquireRelease` inside `Effect.scoped`. The tests inject an interrupted reader and count cleanup before a third read can start. A fibre cannot undo an external write.
-- Keep Alchemy and deployment credentials outside these handlers. Neither recipe changes another app’s dependencies. Both lock TypeScript 6.0.3 and Wrangler 4.158.0. The [Link Check source](https://github.com/loftwah/app-composer-linkcheck/tree/9cff98b) and [recorded runs](https://composer.loftwah.com/effect) are separate examples.
+- In [Effect 4.2.3](https://github.com/Effect-TS/effect/releases/tag/effect%404.2.3), decode with `Schema.decodeUnknownEffect`, supply a `Context.Service` through `Layer.succeed` and handle tagged failures before leaving the Worker boundary. Run at most two reads with `Effect.forEach`. Only a disconnected read gets one retry after 10 ms. Each attempt has a 250 ms deadline. Forward the `Effect.tryPromise` signal to the reader. For an acquired resource use `Effect.acquireRelease` inside `Effect.scoped`. The tests inject an interrupted reader and count cleanup before a third read can start. A fibre cannot undo an external write.
+- Keep Alchemy and deployment credentials outside these handlers. Neither recipe changes another app’s dependencies. Both lock TypeScript 6.0.3 and Wrangler 4.177.0. The [Link Check source](https://github.com/loftwah/app-composer-linkcheck/tree/9cff98b) and [recorded runs](https://composer.loftwah.com/effect) are separate examples.
 
 ## Compare both
 

@@ -55,7 +55,7 @@ async function probe(channel, pin, workspace) {
     const {installedWrangler} = await import(pathToFileURL(join(temp,'package','local-checks.mjs')));
     let recognisesWrangler;
     try {
-      recognisesWrangler = installedWrangler(local.workspace) === '4.164.0';
+      recognisesWrangler = ['4.164.0','4.177.0'].includes(installedWrangler(local.workspace));
     } catch (error) {
       if (error.code !== 'configuration') throw error;
       recognisesWrangler = false;
