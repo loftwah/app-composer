@@ -1,0 +1,224 @@
+{
+  "requests": [
+    {
+      "model": "clef-flash",
+      "state": "Compare the names alone. Maestro.dev is a testing tool. UiPath Maestro is an orchestration product. The project is a creator platform. These are predictions only.",
+      "questions": {
+        "developer": {
+          "type": "choice",
+          "instructions": "Which label best distinguishes a platform for building and operating your own software from test automation and enterprise process orchestration?",
+          "criteria": {
+            "A": "Maestro",
+            "B": "Maestro by Loftwah",
+            "C": "App Composer",
+            "D": "Loftwah Maestro",
+            "E": "Loftwah Composer"
+          }
+        },
+        "creator": {
+          "type": "choice",
+          "instructions": "Which label best suits a creator making tools for games and music?",
+          "criteria": {
+            "A": "Maestro",
+            "B": "Maestro by Loftwah",
+            "C": "App Composer",
+            "D": "Loftwah Maestro",
+            "E": "Loftwah Composer"
+          }
+        },
+        "recall": {
+          "type": "choice",
+          "instructions": "Which full name has the strongest distinctive cue for later recall?",
+          "criteria": {
+            "A": "Maestro",
+            "B": "Maestro by Loftwah",
+            "C": "App Composer",
+            "D": "Loftwah Maestro",
+            "E": "Loftwah Composer"
+          }
+        },
+        "speech": {
+          "type": "choice",
+          "instructions": "Which name looks easiest to pronounce on first sight?",
+          "criteria": {
+            "A": "Maestro",
+            "B": "Maestro by Loftwah",
+            "C": "App Composer",
+            "D": "Loftwah Maestro",
+            "E": "Loftwah Composer"
+          }
+        }
+      }
+    },
+    {
+      "model": "clef-flash",
+      "state": "Compare the names alone. Maestro.dev is a testing tool. UiPath Maestro is an orchestration product. The project is a creator platform. These are predictions only.",
+      "questions": {
+        "developer": {
+          "type": "choice",
+          "instructions": "Which label best distinguishes a platform for building and operating your own software from test automation and enterprise process orchestration?",
+          "criteria": {
+            "A": "Loftwah Composer",
+            "B": "Loftwah Maestro",
+            "C": "App Composer",
+            "D": "Maestro by Loftwah",
+            "E": "Maestro"
+          }
+        },
+        "creator": {
+          "type": "choice",
+          "instructions": "Which label best suits a creator making tools for games and music?",
+          "criteria": {
+            "A": "Loftwah Composer",
+            "B": "Loftwah Maestro",
+            "C": "App Composer",
+            "D": "Maestro by Loftwah",
+            "E": "Maestro"
+          }
+        },
+        "recall": {
+          "type": "choice",
+          "instructions": "Which full name has the strongest distinctive cue for later recall?",
+          "criteria": {
+            "A": "Loftwah Composer",
+            "B": "Loftwah Maestro",
+            "C": "App Composer",
+            "D": "Maestro by Loftwah",
+            "E": "Maestro"
+          }
+        },
+        "speech": {
+          "type": "choice",
+          "instructions": "Which name looks easiest to pronounce on first sight?",
+          "criteria": {
+            "A": "Loftwah Composer",
+            "B": "Loftwah Maestro",
+            "C": "App Composer",
+            "D": "Maestro by Loftwah",
+            "E": "Maestro"
+          }
+        }
+      }
+    }
+  ],
+  "runs": [
+    {
+      "order": "original",
+      "startedAt": "2026-12-31T22:24:45.863Z",
+      "elapsedMs": 195,
+      "answers": {
+        "developer": {
+          "type": "choice",
+          "choice": "C",
+          "probabilities": {
+            "A": 0.0503,
+            "B": 0.1174,
+            "C": 0.3813,
+            "D": 0.0748,
+            "E": 0.3762
+          },
+          "confidence": 0.136
+        },
+        "creator": {
+          "type": "choice",
+          "choice": "E",
+          "probabilities": {
+            "A": 0.0936,
+            "B": 0.0262,
+            "C": 0.107,
+            "D": 0.0109,
+            "E": 0.7623
+          },
+          "confidence": 0.5026
+        },
+        "recall": {
+          "type": "choice",
+          "choice": "E",
+          "probabilities": {
+            "A": 0.0227,
+            "B": 0.0732,
+            "C": 0.4036,
+            "D": 0.056,
+            "E": 0.4445
+          },
+          "confidence": 0.2119
+        },
+        "speech": {
+          "type": "choice",
+          "choice": "A",
+          "probabilities": {
+            "A": 0.482,
+            "B": 0.0411,
+            "C": 0.3768,
+            "D": 0.0264,
+            "E": 0.0737
+          },
+          "confidence": 0.2276
+        }
+      },
+      "usage": {
+        "input_tokens": 624,
+        "output_tokens": 0
+      }
+    },
+    {
+      "order": "reverse",
+      "startedAt": "2026-12-31T22:24:46.505Z",
+      "elapsedMs": 320,
+      "answers": {
+        "developer": {
+          "type": "choice",
+          "choice": "C",
+          "probabilities": {
+            "A": 0.3603,
+            "B": 0.0369,
+            "C": 0.4011,
+            "D": 0.1238,
+            "E": 0.0779
+          },
+          "confidence": 0.1418
+        },
+        "creator": {
+          "type": "choice",
+          "choice": "A",
+          "probabilities": {
+            "A": 0.7281,
+            "B": 0.0496,
+            "C": 0.1702,
+            "D": 0.0305,
+            "E": 0.0216
+          },
+          "confidence": 0.4536
+        },
+        "recall": {
+          "type": "choice",
+          "choice": "A",
+          "probabilities": {
+            "A": 0.3951,
+            "B": 0.081,
+            "C": 0.3545,
+            "D": 0.1289,
+            "E": 0.0405
+          },
+          "confidence": 0.1332
+        },
+        "speech": {
+          "type": "choice",
+          "choice": "E",
+          "probabilities": {
+            "A": 0.0751,
+            "B": 0.0592,
+            "C": 0.336,
+            "D": 0.0539,
+            "E": 0.4758
+          },
+          "confidence": 0.1892
+        }
+      },
+      "usage": {
+        "input_tokens": 624,
+        "output_tokens": 0
+      }
+    }
+  ]
+}
