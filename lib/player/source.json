@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/loftwah/app-composer-player",
-  "commit": "acd621b733122851ebb8177c3af12f67002d267a",
+  "commit": "c3ecd9c7e9b8e4a34eb5c66586e583ce6a5186e3",
   "origin": "https://app-composer-player.loftwah.workers.dev/",
   "manifestPath": "app.manifest.json",
   "manifestFileSha256": "abbc8179ff2f43f5fa991781f0f046477ef5d162424a82e92f9b6aeceaa8fc78",
   "manifestFile": "lib/player/app.manifest.json",
-  "releaseFileSha256": "23824116126137971ce5be33a648dc74583c6410d266bfe367792a7732a6a154"
+  "releaseFileSha256": "9b5901baea458518cec73c1f53de3d1116a2e71080f098183366d4b4617b524f"
 }

@@ -116,3 +116,13 @@ test("the compiler root upgrade preserves settings and rejects a mixed pair", ()
   draft.sources[0].commit = prior.sources[0].commit;
   assert.equal(reviewPairUpgrade(draft), null);
 });
+
+test("the December toolchain refresh restores only the complete previous pair", () => {
+  const draft = creatorHubEventSpec();
+  const pins = ["a332a106a8193a1b7381c8c871d0c165e21f3199", "3e0a44223e57c54541b8cd535b4684350acacc22"];
+  draft.sources.forEach((source, i) => source.commit = pins[i]);
+  assert.deepEqual(reviewPairUpgrade(draft).candidate, creatorHubEventSpec());
+  assert.throws(() => validateSpec(draft));
+  draft.sources[0].commit = creatorHubEventSpec().sources[0].commit;
+  assert.equal(reviewPairUpgrade(draft), null);
+});
