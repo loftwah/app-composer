@@ -276,9 +276,16 @@ test("Native routes require admin and agent routes require an exact live grant",
   t.mock.method(globalThis,"fetch",async()=>new Response(null,{status:503}));
   let scopes = [analyticsMcpScope];
   let expiresAt = new Date(Date.now() + 60_000).toISOString();
+  let enabled = false;
   const workspaceSql = [];
   const db = {
     prepare: (sql) => {
+      if (sql.includes("FROM users WHERE") && sql.includes("disabled=0"))
+        return {
+          bind: (id, role) => ({
+            first: async () => enabled && id === "owner" && role === 50 ? { 1: 1 } : null,
+          }),
+        };
       if (sql.includes("creator_")) workspaceSql.push(sql);
       if (sql.includes("_emdash_api_tokens"))
         return {
@@ -337,6 +344,15 @@ test("Native routes require admin and agent routes require an exact live grant",
     (await call("agentProject", { bearer: true })).schema,
     "composer.project-analytics/1",
   );
+  await assert.rejects(
+    call("agentWorkspace", {
+      bearer: true,
+      input: { workspace: "fake-workspace" },
+    }),
+    /Your account access changed/,
+  );
+  assert.deepEqual(workspaceSql, []);
+  enabled = true;
   await assert.rejects(
     call("agentWorkspace", {
       bearer: true,

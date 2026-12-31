@@ -305,7 +305,7 @@
         if (!link.querySelector("img, .task-icon, svg")) {
             const symbol = document.createElement("span");
             symbol.className = "task-icon";
-            symbol.append(icon(taskIcons.terminal));
+            symbol.append(icon(entry.classList.contains("launcher-project") ? taskIcons.book : taskIcons.terminal));
             link.prepend(symbol);
         }
         if (!link.querySelector(".launcher-go")) {

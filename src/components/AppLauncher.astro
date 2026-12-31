@@ -24,12 +24,21 @@ const deviceNotes = Object.fromEntries([...apps.map(app => app.id), "dock-drop"]
   return [`data-launcher-device-${id}`, [deviceSummary(support), ...deviceLimitations(support)].join(" · ")];
 }));
 const TriggerIcon = siteSearch ? Search : Grid3x3;
-const searchEntries = siteSearch ? [
+const candidates = siteSearch ? [
   { title: 'Projects', path: '/projects', keywords: 'portfolio project family', description: 'Browse project records and open the live projects.' },
   { title: 'Maestro Academy', path: 'https://maestro.loftwah.com/maestro-academy/', keywords: 'education learning academy', description: '' },
   ...publicProjectSearchEntries(),
   ...[...mossWorkshopSearchEntries, ...creationSearchEntries, ...playSearchEntries, ...taskSearchEntries].map(([title, path, keywords, description]) => ({ title, path, keywords, description })),
 ] : [];
+// One link can be both a workshop example and a game. Keep both searches.
+const byPath = new Map<string, typeof candidates[number]>();
+for (const entry of candidates) {
+  const other = byPath.get(entry.path);
+  byPath.set(entry.path, other
+    ? { ...entry, keywords: [entry.keywords, other.title, other.keywords, other.description].join(' ') }
+    : entry);
+}
+const searchEntries = [...byPath.values()];
 const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(composerHome).origin === Astro.url.origin);
 ---
 <div class="app-launcher" data-site-search={siteSearch || undefined}>
@@ -76,7 +85,7 @@ const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(co
    ].map(([label,url,help])=><li data-destination data-local-launcher-group="more" data-keywords="studio guide media tutorial learn"><a href={href(url)}><span class="task-icon"><FolderOpen size={20} aria-hidden="true"/></span><span>{label}<small>{help}</small></span></a></li>)}
    {searchEntries.map(entry => (
     <li data-destination data-local-launcher-group="more" data-keywords={entry.keywords} data-project={entry.path.startsWith('/projects#') || undefined} class="launcher-project">
-     <a href={href(entry.path)}><span class="task-icon"><FolderOpen size={20} aria-hidden="true"/></span><span>{entry.title}<small>{entry.description}</small></span></a>
+     <a href={href(entry.path)}><span>{entry.title}<small>{entry.description}</small></span></a>
     </li>
    ))}
   </ul>
