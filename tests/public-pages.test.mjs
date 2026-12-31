@@ -161,3 +161,21 @@ test('only the reviewed drum demos pass through to same-origin byte range delive
   }
   assert.equal((await route('other.mp4')).status, 302);
 });
+
+test('old task directory bookmarks open Discover without forwarding query data', async () => {
+  const origin = 'https://composer.loftwah.com';
+  for (const path of ['/jobs', '/jobs/']) {
+    for (const method of ['GET', 'HEAD']) {
+      const request = host => new Request(host + path + '?draft=private', {method});
+      for (const result of [
+        publicPageRedirect(request(origin)),
+        await maestroHostnameRequest(request('https://maestro.loftwah.com'), origin),
+      ]) {
+        assert.equal(result.status, 308);
+        assert.equal(result.headers.get('Location'), 'https://maestro.loftwah.com/discover#jobs');
+      }
+    }
+  }
+  assert.equal(publicPageRedirect(new Request(origin + '/jobs/profile')), null);
+  assert.equal(publicPageRedirect(new Request(origin + '/jobs', {method:'POST'})), null);
+});

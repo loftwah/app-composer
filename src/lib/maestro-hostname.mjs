@@ -1,5 +1,5 @@
 import { publicAgentSearch, publicAgentSearchPath } from './public-agent-search.mjs';
-import { composerOrigin, maestroPublicOrigin, publicPageCanonical } from './public-pages.mjs';
+import { composerOrigin, maestroPublicOrigin, publicPageCanonical, taskDirectoryRedirect } from './public-pages.mjs';
 
 const maestroHostname = new URL(maestroPublicOrigin).hostname;
 const operationalPath = /^\/(?:_emdash[^/]*|api|cdn-cgi|mcp[^/]*|auth|oauth|id_rsa|service-account\.json)(?:\/|$)/i;
@@ -46,6 +46,8 @@ export async function maestroHostnameRequest(request, productionOrigin) {
   } catch {
     return closed(400);
   }
+  const directory = taskDirectoryRedirect(url);
+  if (directory) return directory;
   const target = publicPageCanonical(url.pathname);
   target.search = url.search;
   if (target.href === url.href) return new Request(url, { method: request.method });

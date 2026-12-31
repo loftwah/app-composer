@@ -79,10 +79,21 @@ export function academyRedirect(request) {
   });
 }
 
+// Older Discover pages linked to the directory as if it were a standalone page.
+export function taskDirectoryRedirect(url) {
+  if (url.pathname !== '/jobs' && url.pathname !== '/jobs/') return null;
+  return new Response(null, {
+    status: 308,
+    headers: { Location: maestroPublicOrigin + '/discover#jobs', 'Cache-Control': 'no-store' },
+  });
+}
+
 export function publicPageRedirect(request) {
   const url = new URL(request.url);
   if (url.origin !== composerOrigin && url.origin !== 'http://composer.loftwah.com') return null;
   if (!['GET', 'HEAD'].includes(request.method)) return null;
+  const directory = taskDirectoryRedirect(url);
+  if (directory) return directory;
   const path = preferredPath(url.pathname);
   if (!paths.has(path)) return null;
   // Normalize old paths here. The public-origin redirect runs after Astro has
