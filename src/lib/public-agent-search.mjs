@@ -1,3 +1,4 @@
+import { taskSearchEntries } from './task-search.mjs';
 import { composerOrigin, maestroPublicOrigin, publicPageCanonical } from './public-pages.mjs';
 import { story } from './mycelium.mjs';
 import { drums } from './drum-machines.mjs';
@@ -213,6 +214,7 @@ const sites = new Map([
       'Replay a postcard approval and removal across two apps, then check what happens to a saved image link.'],
     ['Read the architecture', '/architecture', 'app composer architecture emdash role storage d1 durable object r2 source separately independently owned data releases release worker database privacy trust boundary',
       'EmDash provides Composer’s administration interface. The architecture guide explains how Composer pins reviewed app releases and how each independent app keeps its own source, configuration and data.'],
+    ...taskSearchEntries.filter(([, path]) => path !== '/jobs/first-app'),
   ]],
   [printsOrigin, [
     [afterlightTitle, '/#afterlight', ...afterlightCopy],

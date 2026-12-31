@@ -1,4 +1,5 @@
 ---
+import { taskSearchEntries } from '../lib/task-search.mjs';
 import cabinet from "../../config/display-cabinet.json";
 import { playSearchEntries } from '../lib/play-search.mjs';
 import { Grid3x3, Search, FolderOpen, X, ChevronRight } from '@lucide/astro';
@@ -27,7 +28,7 @@ const searchEntries = siteSearch ? [
   { title: 'Projects', path: '/projects', keywords: 'portfolio project family', description: 'Browse project records and open the live projects.' },
   { title: 'Maestro Academy', path: 'https://maestro.loftwah.com/maestro-academy/', keywords: 'education learning academy', description: '' },
   ...publicProjectSearchEntries(),
-  ...[...mossWorkshopSearchEntries, ...creationSearchEntries, ...playSearchEntries].map(([title, path, keywords, description]) => ({ title, path, keywords, description })),
+  ...[...mossWorkshopSearchEntries, ...creationSearchEntries, ...playSearchEntries, ...taskSearchEntries].map(([title, path, keywords, description]) => ({ title, path, keywords, description })),
 ] : [];
 const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(composerHome).origin === Astro.url.origin);
 ---

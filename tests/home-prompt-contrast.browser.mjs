@@ -10,7 +10,7 @@ for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
  try{
  const page=await browser.newPage({viewport:{width,height:850},deviceScaleFactor:1});
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
- const button=page.locator('.campaign-copy a.home-button[href="/prompts"]');
+ const button=page.locator('.home-opening-actions a.home-text-link[href="/prompts"]');
  await button.waitFor();
  await page.evaluate(()=>document.fonts.ready);
  for(const theme of ['dark','light']){
@@ -32,7 +32,7 @@ for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
     const ink=await button.evaluate(e=>getComputedStyle(e).color.match(/\d+/g).map(Number));
     const bytes=await button.screenshot({animations:'disabled'});
     const png=PNG.sync.read(bytes);
-    // Sample the painted gradient below the letters and clear of the arrow.
+    // Sample the painted background beneath the prompt link.
     const ratios=[.15,.28,.42,.55,.68].map(x=>{
       const index=4*(Math.floor(png.height*.83)*png.width+Math.floor(png.width*x));
       const levels=[luminance(ink),luminance([...png.data.slice(index,index+3)])];
@@ -40,7 +40,7 @@ for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
     });
     const min=Math.min(...ratios);
     console.log(width,theme,state,min.toFixed(2));
-    assert(min>=4.5,'Prompt button contrast fell below 4.5 to 1');
+    assert(min>=4.5,'Prompt link contrast fell below 4.5 to 1');
     if(state==='pressed'){await page.mouse.move(1,1);await page.mouse.up()}
    }
  }

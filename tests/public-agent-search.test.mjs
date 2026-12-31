@@ -270,3 +270,19 @@ test('each remaining Play activity opens directly by its displayed name', async 
     assert.equal(body.match(/^Source: (.+)$/m)?.[1], composer+'/share/experiences/'+id, id);
   }
 });
+
+test('public task names resolve to their launcher destination on both hosts', async () => {
+  const { taskSearchEntries } = await import('../src/lib/task-search.mjs');
+  const { publicPageCanonical } = await import('../src/lib/public-pages.mjs');
+  const paths = new Set();
+  for (const [title, path] of taskSearchEntries) {
+    assert.ok(!paths.has(path), path);
+    paths.add(path);
+    const url = new URL(path, composer);
+    const expected = publicPageCanonical(url.pathname).href + url.search;
+    for (const origin of [composer, 'https://maestro.loftwah.com']) {
+      const body = await (await publicAgentSearch(route(origin, title))).text();
+      assert.equal(body.match(/^Source: (.+)$/m)?.[1], expected, title);
+    }
+  }
+});
