@@ -9,6 +9,12 @@ focused checks → optional preview candidate and review → authorised release 
 Maestro’s production release uses the guarded repository command. You can run
 optional project checks separately on the machine or hosted provider you choose.
 
+## Read the two clocks
+
+Set `COMPOSER_FIRST_EDIT_AT` to the UTC time of the first relevant edit and keep it through retries. The guard has its own `status`. Read `notes.firstEditToLiveStatus` for the full time to verified source. A missing start or an unverified revision leaves it unavailable. On older receipts compare the recorded first-edit duration with the applicable limit only when that duration exists.
+
+For routine work finish the affected journey inside the same 120 seconds. Reaching 120 seconds counts as an overrun. Record the observed delay and the next fix on the owning issue. A verified upload can still miss the target.
+
 ## Prerequisites
 
 - Use the repository’s pinned Node and pnpm versions and install

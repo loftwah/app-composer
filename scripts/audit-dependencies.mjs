@@ -1,4 +1,5 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { promisify } from "node:util";
+import { execFile, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -14,18 +15,18 @@ const executable = process.env.npm_execpath || "pnpm";
 const pnpmIsScript = /\.(?:c|m)?js$/.test(executable);
 const command = pnpmIsScript ? process.execPath : executable;
 const prefix = pnpmIsScript ? [executable] : [];
-const pnpm = (args, options) =>
-  execFileSync(command, [...prefix, ...args], options);
-const list = (...flags) =>
-  pnpm(["list", "picomatch", "--depth", "Infinity", "--parseable", ...flags], {
-    encoding: "utf8",
-  })
-    .trim()
-    .split("\n")
-    .sort();
+const run = promisify(execFile);
+async function list(...flags) {
+  const { stdout } = await run(
+    command,
+    [...prefix, "list", "picomatch", "--depth", "Infinity", "--parseable", ...flags],
+    { encoding: "utf8" },
+  );
+  return stdout.trim().split("\n").sort();
+}
 
-const installed = list();
-const locked = list("--lockfile-only");
+// Both inventories are read-only. Compare them before any registry request.
+const [installed, locked] = await Promise.all([list(), list("--lockfile-only")]);
 if (installed.join("\n") !== locked.join("\n")) {
   throw Error("Install the locked dependencies before running the audit.");
 }

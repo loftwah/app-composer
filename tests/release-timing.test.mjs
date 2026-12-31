@@ -847,3 +847,21 @@ test("progress uses the same strict boundary as the final delivery clock", async
     await unknown.finish({ status: "incomplete" });
   }
 });
+
+test("a one-second guard keeps the independent Composer delivery result", async (t) => {
+  for (const [ms, expected] of [[null, "unavailable"], [119999, "passed"], [120000, "over-budget"]]) {
+    const clock = fakeClock();
+    const github = fakeGitHub();
+    const run = runFor(ownedDir(t), clock, github, {
+      targetMs: 120000,
+      limitMs: 120000,
+      wallClock: () => FE_GUARD_START,
+      firstEditAt: ms === null ? null : new Date(FE_GUARD_START.getTime() - ms + 1000).toISOString(),
+    });
+    clock.advance(1000);
+    const receipt = await run.finish({liveRevision: SHA});
+    assert.equal(receipt.status, "passed");
+    assert.equal(receipt.notes.firstEditToLiveStatus, expected);
+    assert.equal(github.issues.length, ms === 120000 ? 1 : 0);
+  }
+});
