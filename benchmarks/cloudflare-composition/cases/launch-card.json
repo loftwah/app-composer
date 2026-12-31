@@ -1,0 +1,101 @@
+{
+  "collected": "2026-12-31",
+  "revision": "5ea5c7c7257f786f7c59c083ac46dcb89875e5ea",
+  "url": "https://composer-launch-kit.loftwah.workers.dev/examples/river-typography.png",
+  "columns": [
+    "status",
+    "type",
+    "bytes",
+    "seconds",
+    "http",
+    "sha256"
+  ],
+  "requests": [
+    [
+      "200",
+      "image/png",
+      "27426",
+      "0.084496",
+      "2",
+      "5678bcebe253ad255f09328cfc8a5c10d01c653e60e893f7eb024043a28e3b0f"
+    ],
+    [
+      "200",
+      "image/png",
+      "27426",
+      "0.108533",
+      "2",
+      "5678bcebe253ad255f09328cfc8a5c10d01c653e60e893f7eb024043a28e3b0f"
+    ],
+    [
+      "200",
+      "image/png",
+      "27426",
+      "0.217819",
+      "2",
+      "5678bcebe253ad255f09328cfc8a5c10d01c653e60e893f7eb024043a28e3b0f"
+    ],
+    [
+      "200",
+      "image/png",
+      "27426",
+      "0.117321",
+      "2",
+      "5678bcebe253ad255f09328cfc8a5c10d01c653e60e893f7eb024043a28e3b0f"
+    ],
+    [
+      "200",
+      "image/png",
+      "27426",
+      "0.114240",
+      "2",
+      "5678bcebe253ad255f09328cfc8a5c10d01c653e60e893f7eb024043a28e3b0f"
+    ],
+    [
+      "200",
+      "image/png",
+      "27426",
+      "0.109194",
+      "2",
+      "5678bcebe253ad255f09328cfc8a5c10d01c653e60e893f7eb024043a28e3b0f"
+    ],
+    [
+      "200",
+      "image/png",
+      "27426",
+      "0.175449",
+      "2",
+      "5678bcebe253ad255f09328cfc8a5c10d01c653e60e893f7eb024043a28e3b0f"
+    ],
+    [
+      "200",
+      "image/png",
+      "27426",
+      "0.118478",
+      "2",
+      "5678bcebe253ad255f09328cfc8a5c10d01c653e60e893f7eb024043a28e3b0f"
+    ],
+    [
+      "200",
+      "image/png",
+      "27426",
+      "0.349035",
+      "2",
+      "5678bcebe253ad255f09328cfc8a5c10d01c653e60e893f7eb024043a28e3b0f"
+    ],
+    [
+      "200",
+      "image/png",
+      "27426",
+      "0.144277",
+      "2",
+      "5678bcebe253ad255f09328cfc8a5c10d01c653e60e893f7eb024043a28e3b0f"
+    ]
+  ],
+  "priceVersion": "20261214230727",
+  "usd": {
+    "get": 4e-07,
+    "put": 5e-06,
+    "gbMonth": 0.023
+  }
+}

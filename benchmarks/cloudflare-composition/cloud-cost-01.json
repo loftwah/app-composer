@@ -1,0 +1,39 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "CLOUD-COST-01",
+  "name": "What does one Launch Kit card cost to serve?",
+  "description": "Replay ten recorded PNG requests. Compare the existing deployment with private S3 behind CloudFront and a separate Workers Static Assets deployment.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "cloud-cost",
+      "id": "observations"
+    },
+    {
+      "module": "cloud-cost",
+      "id": "scenarios"
+    },
+    {
+      "module": "cloud-cost",
+      "id": "boundary"
+    },
+    {
+      "module": "cloud-cost",
+      "id": "controls"
+    }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "No committed baseline is attached to this pack. Retain each source-pinned local output separately; fixture results do not establish completed Cloudflare journeys."
+  },
+  "limits": [
+    "Only the existing path was measured. Both alternatives use December 2026 list prices. No invoices or whole-app savings were verified.",
+    "Read benchmarks/cloudflare-composition/cloud-cost.md for the price snapshot, parity checks and recovery plan."
+  ]
+}
