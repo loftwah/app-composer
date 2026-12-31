@@ -164,3 +164,7 @@ RETURNING claim;
 ```
 
 The slot coordinates changes through the paired service preparation and root deploy commands. It does not lock standalone builds, direct provider operations or emergency rollbacks. Coordinate those separately.
+
+## Refresh the public review after promotion
+
+Run `node scripts/review-mounted-sources.mjs --record` once the mounted builds serve the new pins. Verify each result against the installed commit and review the change in `config/mounted-source-review.json`. Release that snapshot through the usual main branch workflow. Check the dates, both **Check mounted build** buttons and the active record on [Release](https://composer.loftwah.com/release). A snapshot for the previous pair leaves the dates blank.

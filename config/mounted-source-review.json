@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "composition": "56f84f95581d1771368a37056aa6dce42787508cf0143087f1a8d448313f1953",
-  "checked": "2026-12-31T21:56:40.335Z",
+  "composition": "0da4f5f6eb25e1f804fd425ba83c9befc99ef571ad55bed05a45a99b8929a7e2",
+  "checked": "2026-12-31T23:10:31.809Z",
   "apps": [
     {
       "id": "guestbook",
       "repository": "https://github.com/loftwah/app-composer-guestbook",
-      "commit": "a332a106a8193a1b7381c8c871d0c165e21f3199",
+      "commit": "f1c415f06d940e9c1954eb02abcea78366b32db9",
       "manifestDigest": "sha256:bb3292ac7df558fc76d674e47779c9f69fbb6bf4b89b5628d70ae1a97b1a169b",
-      "head": "a332a106a8193a1b7381c8c871d0c165e21f3199",
+      "head": "f1c415f06d940e9c1954eb02abcea78366b32db9",
       "result": "matched"
     },
     {
       "id": "showcase",
       "repository": "https://github.com/loftwah/app-composer-showcase",
-      "commit": "3e0a44223e57c54541b8cd535b4684350acacc22",
+      "commit": "1d2dcd271354987a41ac463cf4c9c96495561cea",
       "manifestDigest": "sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c",
-      "head": "3e0a44223e57c54541b8cd535b4684350acacc22",
+      "head": "1d2dcd271354987a41ac463cf4c9c96495561cea",
       "result": "matched"
     }
   ]
