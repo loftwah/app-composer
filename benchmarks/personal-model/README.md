@@ -367,3 +367,42 @@ Could a new threshold rescue the model? We compared the standalone score of each
 Each final adapter matched its saved step 74 checkpoint byte for byte. Each occupied 2,616,819 bytes on disk and contained 2,605,056 bytes of tensor data. Training took 70.39 seconds for genuine examples, 46.04 for synthetic and 20.77 for mixed. The original run recorded A$0 in provider fees. Peak memory, electricity cost and unrelated ability changes remain unknown. The storage check deferred new model work below the 40 GiB floor. The audit uses only existing local receipts and checkpoints.
 
 Run `python3 -B benchmarks/personal-model/routing_audit.test.py` for the fictional checks. On the original Mac, run `python3 -B benchmarks/personal-model/routing_audit.py "$PRIVATE_FACTORY_RUN"`. The script checks file sizes and digests against the local manifest and verifies the recorded class totals. It prints aggregate counts only. A matching digest checks consistency with the retained manifest. It cannot authenticate the manifest itself.
+
+### Reopening the routing adapters · 31 December 2026 UTC
+
+**Reject all three adapters for register selection.** Each one increased the
+number of corrections on genuine records. Leave the choice with the author.
+Keep the calibrated base for comparison. No production setting changed.
+
+Runs `recheck1231b` and `recheck1231c` each reopened the three step 74 adapters
+from `2026-12-05-v1`. The five arms reproduced all 720 held-out decisions per
+run, including the failures in the table above. The repeats used the same
+examples. They check reproducibility without increasing the sample size.
+
+Twelve unrelated questions covered simple arithmetic, categories and ordering.
+Each question appeared with its answers in both orders. The base and all three
+adapters scored 12/24 on both runs. The second run counted answer positions.
+Every model picked the first answer every time. This control cannot establish
+general ability. No new preference pairs qualified. Retain the original private
+lineage and checkpoints for research only. Defer preference training and the
+300 and 1,000 example runs until the judge can predict independently labelled
+choices and a smaller trial beats the base.
+
+The first attempt stopped during retrieval when free space fell below 40 GiB.
+It left a failure receipt. After space recovered, the replay limited the MLX
+cache to 128 MiB, set a 2 GiB memory target and rechecked free space before
+each batch. Both successful runs took 9.66 seconds for inference and peaked
+at 1,935,479,896 MLX bytes. The last run sampled 67,296 working bytes and
+finished with 45.26 GiB free. Provider fees were A$0. Power consumption and
+human correction time remain unmeasured.
+
+With the private source directory and its original local foundation available,
+choose an unused alphanumeric run ID. The command creates a private sibling
+directory for aggregate scores and storage receipts. Keep both local.
+Run from this directory with cached packages.
+
+```sh
+uv run --offline --no-project --python 3.12 --with mlx-lm==0.32.2 --with mlx==0.33.0 --with transformers==5.27.1 python -B reopen_routing.py "$PRIVATE_FACTORY_RUN" "$RUN_ID"
+python3 -B reopen_routing.test.py
+python3 -B routing_audit.test.py
+```
