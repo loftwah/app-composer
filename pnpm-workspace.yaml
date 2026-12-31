@@ -59,8 +59,8 @@ overrides:
   'fast-uri@>=3.0.0 <3.1.9': 3.1.9
   # GHSA-w3gc-668g-rf8f, first fixed on the current major in 7.1.1.
   'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
-  # GHSA-37g9-w4hg-h9qr, first fixed on the current major in 8.23.0.
-  'ws@>=8.0.0 <8.23.0': 8.23.0
+  # Keep the Worker and EmDash dependency trees on the same patched ws release.
+  'ws@>=8.0.0 <8.23.4': 8.23.4
   # GHSA-rfgr-cjwv-66j6, first fixed on the current major in 7.8.6.
   'semver@>=7.0.0 <7.8.6': 7.8.6
   sharp: 0.35.5
