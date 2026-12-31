@@ -4,7 +4,7 @@ import { adminDecisions } from "../../../lib/portfolio-decision-contract";
 import { initial, marks, artworks, preview, rights } from "../../../lib/identity-kit.mjs";
 import "../../../styles/identity-kit.css";
 const settings = initial(Astro.url.searchParams);
-const reference = settings.mark==="ink"?"cue":"ink";
+const reference: keyof typeof marks = settings.mark==="ink"?"cue":"ink";
 const owner=Astro.locals.user?.role===50;
 ---
 <Base title="Maestro sleeve studio" description="Try a Maestro mark at 16 pixels, on a profile and on a record sleeve. Download the editable artwork." noindex ownerFeedback={false}>
@@ -51,7 +51,7 @@ const owner=Astro.locals.user?.role===50;
       </section>
       <section class="sk-proof" aria-label="Compare both designs">
         <div class="sk-match" id="sleeves" tabindex="-1" data-paper={settings.theme}>
-          {[reference,settings.mark].map((id,i)=>
+          {([reference,settings.mark] as const).map((id,i)=>
             <div class="sk-side">
               <h2><span>{i?"Your sleeve":"Compare"}</span><strong data-mark>{marks[id].name}</strong></h2>
               <div class="sk-print" set:html={preview({...settings,mark:id},i?"trial":"reference")}/>

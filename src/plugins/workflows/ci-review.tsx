@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import type { WatchView } from "../../lib/watch-ci-workflow";
 import type { watchChoice } from "../../lib/watch-ci-decision";
@@ -15,12 +15,20 @@ export function CIReview({ watch, now }: { watch: WatchView; now: number }) {
   const [prepared, ready] = useState<{ text: string; expires: number } | null>(
     null,
   );
+  const generation = useRef(0);
+  useEffect(
+    () => () => {
+      generation.current++;
+    },
+    [],
+  );
   async function contact(
     action: "choice" | "connections",
     grant?: AgentGrantView,
     confirm?: string,
   ) {
     if (busy) return;
+    const request = ++generation.current;
     working(true);
     fail("");
     ready(null);
@@ -53,7 +61,7 @@ export function CIReview({ watch, now }: { watch: WatchView; now: number }) {
                 next.decision.id)
         )
           throw Error();
-        show(next);
+        if (request === generation.current) show(next);
       } else {
         const response = await apiFetch(
           "/_emdash/api/plugins/composer-stacks/workflowsRead?" +
@@ -73,7 +81,9 @@ export function CIReview({ watch, now }: { watch: WatchView; now: number }) {
           current.revision !== watch.revision
         )
           throw Error();
+        if (request !== generation.current) return;
         const snapshot = await grantsCall(watch.workspace);
+        if (request !== generation.current) return;
         list(matchingGrants(current, snapshot));
         if (grant)
           ready({
@@ -82,13 +92,14 @@ export function CIReview({ watch, now }: { watch: WatchView; now: number }) {
           });
       }
     } catch {
+      if (request !== generation.current) return;
       show(null);
       list(null);
       fail(
         "Could not confirm this watch and your current access. Refresh the watch and check again before retrying.",
       );
     } finally {
-      working(false);
+      if (request === generation.current) working(false);
     }
   }
   return (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import type { CheckAction, CheckReport } from "../lib/opportunity-checks";
 const date = (at: number) =>
@@ -15,8 +15,16 @@ export function SourceChecks({ choose }: { choose?: (id: string) => void }) {
   const [report, setReport] = useState<CheckReport>();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(false);
+  const generation = useRef(0);
+  useEffect(
+    () => () => {
+      generation.current++;
+    },
+    [],
+  );
   async function load(command?: CheckAction) {
     if (busy) return;
+    const request = ++generation.current;
     setBusy(true);
     setProblem(false);
     try {
@@ -30,17 +38,17 @@ export function SourceChecks({ choose }: { choose?: (id: string) => void }) {
           cache: "no-store",
         },
       );
-      setReport(
-        await parseApiResponse<CheckReport>(
-          response,
-          "Source checks unavailable.",
-        ),
+      const next = await parseApiResponse<CheckReport>(
+        response,
+        "Source checks unavailable.",
       );
+      if (request === generation.current) setReport(next);
     } catch {
+      if (request !== generation.current) return;
       setReport(undefined);
       setProblem(true);
     } finally {
-      setBusy(false);
+      if (request === generation.current) setBusy(false);
     }
   }
   return (

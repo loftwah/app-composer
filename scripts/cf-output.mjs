@@ -84,7 +84,7 @@ export function expectedOutput(cfg, mode = "production") {
       schedule,
     }));
   const config = {
-    producer: { name: "@cloudflare/vite-plugin", version: "2.0.3" },
+    producer: { name: "@cloudflare/vite-plugin", version: "2.2.3" },
     settings: { accountId: cfg.account_id },
     buildContext: { isPreview: false, mode },
   };

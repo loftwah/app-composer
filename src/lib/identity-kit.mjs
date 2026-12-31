@@ -103,7 +103,7 @@ export function initial(search) {
   const mark = search.get("mark");
   return {
     ...defaults,
-    ...(Object.hasOwn(marks, mark) && { mark }),
+    mark: /** @type {keyof typeof marks} */ (Object.hasOwn(marks, mark) ? mark : defaults.mark),
     ...(search.get("theme") === "light" && { theme: "light" }),
   };
 }

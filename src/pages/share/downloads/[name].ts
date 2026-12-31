@@ -65,7 +65,9 @@ export const GET: APIRoute = async ({ params, request, url }) => {
     });
     if (object?.size !== chunk.size || !("body" in object))
       throw Error("Missing media");
-    return object.body as ReadableStream<Uint8Array>;
+    const stream: unknown = object.body;
+    if (!(stream instanceof ReadableStream)) throw Error("Missing media stream");
+    return stream;
   }
   if (chunks.length === 1 && chunks[0]!.key) {
     try {

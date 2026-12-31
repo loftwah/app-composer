@@ -7,7 +7,7 @@ in `public/sp16/`.
 
 ## Direction and reference mapping
 
-The supplied reference was [`SOUND-LIBRARY-MAP.md`](../../just-stuff/SOUND-LIBRARY-MAP.md),
+The supplied reference was the private `SOUND-LIBRARY-MAP.md`,
 audited 27 Dec 2026, with two related records:
 
 | Reference | What it provided | Implementation decision |

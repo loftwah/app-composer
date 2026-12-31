@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
 import type { Placement, CabinetRecord, Work } from "../lib/display-cabinet";
@@ -52,6 +52,13 @@ export function CabinetPage() {
   const work = state?.works.find((w) => w.source === selected);
   const allow = () =>
     !dirty || confirm("Discard unsaved changes to this caption and placement?");
+  const generation = useRef(0);
+  useEffect(
+    () => () => {
+      generation.current++;
+    },
+    [],
+  );
   async function run(operation?: keyof typeof labels) {
     if (busy || (!operation && !allow())) return;
     if (
@@ -65,6 +72,7 @@ export function CabinetPage() {
     )
       return;
     if (operation === "discard" && !confirm("Discard the saved draft?")) return;
+    const request = ++generation.current;
     setBusy(true);
     try {
       const res = await apiFetch(
@@ -91,6 +99,7 @@ export function CabinetPage() {
         res,
         "Check your access and retry.",
       );
+      if (request !== generation.current) return;
       const id =
         selected ||
         new URLSearchParams(location.search).get("source") ||
@@ -103,12 +112,13 @@ export function CabinetPage() {
       block(false);
       say(operation ? labels[operation] : "");
     } catch {
+      if (request !== generation.current) return;
       block(true);
       say(
         "Cannot confirm the saved collection. Copy any unsaved caption, then reload and check your administrator access.",
       );
     } finally {
-      setBusy(false);
+      if (request === generation.current) setBusy(false);
     }
   }
   useEffect(() => {
