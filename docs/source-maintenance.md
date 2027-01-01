@@ -54,13 +54,12 @@ Check is read-only and exits nonzero for different bytes. Write preflights every
 
 The same explicit operation distributes `space-latin-20261018.woff2`, all five `apps/*-small-20261018.webp` identities, the existing Launch Kit icon, the app-owned Paperwork SVG, the existing Media Studio discovery thumbnail, the source-bound LDraw typographic discovery tile and `composer-icon-20261022b-96.png`. Their exact reviewed SHA-256 identities are pinned in the maintainer. Run `pnpm ui:assets --source-only` to verify the launcher, source hashes and ImgBot exclusions without selecting an app. Missing versioned files use the source bytes. Hello, Carry / forward, Here / there and Linkarooie keep their reviewed image optimisations. Each exception requires the exact package, path and digest. Any other change to versioned bytes stops the operation before it writes to any checkout. Every parent directory must already exist and be unlinked. New font/pixel content requires a new filename, source hash and consumer update. The command has no default app paths and never touches owner image settings. Link Check retains its app-owned font location under `public/`; the other apps use `public/brand/`. Active CSS/preload/launcher references remain reviewed app-owned source.
 
-Launch Kit and Paperwork use the same locally committed launcher files. Their explicit maintenance command leaves app-specific sharing/theme files alone:
-
-```sh
-pnpm ui:assets --write --launcher-only /absolute/launch-kit-checkout /absolute/paperwork-checkout
-```
-
-Check with the same paths and `--check --launcher-only`. This mode distributes only launcher JS/CSS and the reviewed font and identity assets. Shell markup must still supply the heading, search, status and illustrated destination rows below, load the local script as a classic deferred script, and define its local Space font face. Renderer-only automation pages are excluded.
+Use `--check --launcher-only` to compare the full launcher, including the
+stylesheet, palette, font and artwork. A difference can be intentional.
+The independent apps keep their own colours. Review the affected app’s
+palette contract and versioned asset hashes before distributing a new style.
+Keep each shell’s local Space font face and load the controller as a classic
+deferred script. Renderer-only automation pages have no launcher.
 
 For a controller update that keeps the installed shell and app artwork, use
 the narrower runtime scope. It checks the TypeScript output and distributes
@@ -75,15 +74,29 @@ pnpm ui:assets --write --launcher-runtime-only /absolute/app-checkout
 
 ### Launcher markup and maintenance contract
 
-LDraw keeps its native full-screen editor and Composer return link. It is a destination in the common menu, not another consumer of that menu; its source and storage remain independent. Because the independent app has no approved identity mark, the 96px menu/library tile is a Composer typographic tile: the app's own name on the canonical orange. It is not an LDraw logo, and the card still shows the real workspace capture with full provenance.
+Composer maintains the controller. Ten independent apps commit their own
+copies under `public/brand`. They are Here / there (Guestbook), Linkarooie
+(Showcase), Hello World, Ready Example, Carry / forward (State), Link Check,
+Launch Kit, Paperwork, LDraw and Dock Drop. LDraw also keeps its native
+editor and includes the launcher mark in its offline cache. Check it again
+after clearing the HTTP cache.
 
-All eight shells use the same local launcher assets. The shipped consumers are Guestbook (`public/brand`), Showcase (`public/brand`), Hello (`public/brand`), State (`public/brand`) and Link Check (`public/brand`), plus Launch Kit, Paperwork and Composer itself. Guestbook/Showcase use their existing mount prefix for both assets, so the same source serves `/guestbook/` and `/showcase/`; exact composition pins and independent app releases remain required.
+Guestbook and Showcase resolve the files under their existing mount prefixes.
+Verify both standalone releases and the exact pins at `/guestbook/` and
+`/showcase/`. New content projects capture the controller and its sources
+when generated. Media Studio maintains its own pinned copy.
 
-The markup consists of `[data-open-apps]` (a button with `aria-haspopup="dialog"`), `dialog#app-navigation` with a labelled heading, a first `[data-close-apps]` button with `autofocus`, a labelled `input[type=search]`, `[role=status]`, and `ul > li[data-destination] > a` destinations. Optional images and `span > small` supply aligned artwork and descriptions. Each shell supplies `data-composer-home` on the dialog: Composer uses `/`, and an independent app selects the Composer instance it links to. The shared controller builds the same local branded header, Composer home link, All apps footer, app ordering, task descriptions and studio shortcuts. The logo is resolved beside that shell’s local launcher script, including mounted prefixes. The controller completes the Apps section from all eight reviewed mini-apps and keeps them out of Studio shortcuts. A shell can retain its own destinations with `data-local-launcher-group="apps"` or `data-local-launcher-group="studio"`; Composer uses these for its Media Studio and Woodhouse Share entries. Original authored app destinations retain their mount prefixes; Launch Kit, Paperwork and LDraw open their standalone editors directly. Studio links resolve against the selected Composer home. Mark known current-app links with `aria-current="page"`; otherwise exact same-origin paths are detected. Missing images keep their alignment space; text-only tasks use the full row. Destinations, app access boundaries, theme storage, galleries and owner settings remain local.
+The markup consists of `[data-open-apps]` (a button with `aria-haspopup="dialog"`), `dialog#app-navigation` with a labelled heading, a first `[data-close-apps]` button with `autofocus`, a labelled `input[type=search]`, `[role=status]`, and `ul > li[data-destination] > a` destinations. Optional images and `span > small` supply aligned artwork and descriptions. Each shell supplies `data-composer-home` on the dialog: Composer uses `/`, and an independent app selects the Composer instance it links to. The shared controller builds the same local branded header, Composer home link, All apps footer, app ordering, task descriptions and studio shortcuts. The logo is resolved beside that shell’s local launcher script, including mounted prefixes. The controller fills gaps in Apps from its registry and keeps those rows out of Studio shortcuts. A shell can retain its own destinations with `data-local-launcher-group="apps"` or `data-local-launcher-group="studio"`; Composer uses these for its Media Studio and Woodhouse Share entries. Original authored app destinations retain their mount prefixes; Launch Kit, Paperwork and LDraw open their standalone editors directly. Studio links resolve against the selected Composer home. Mark known current-app links with `aria-current="page"`; otherwise exact same-origin paths are detected. Missing images keep their alignment space; text-only tasks use the full row. Destinations, app access boundaries, theme storage, galleries and owner settings remain local.
 
 Touch/click opening focuses Close without opening the keyboard. Cmd/Ctrl+K opens and focuses search, and focuses search if already open. Arrow keys, Home/End and Enter navigate the visible results; typing after arrow selection returns to search. Search matches all case/accent-normalised terms and the reviewed task aliases. IME confirmation does not activate a result. Escape closes even a nonempty search; native dialog focus and modal isolation remain in place. The fixed body lock restores page position and focus; only destination rows scroll. Geometry uses visual viewport size and offsets, safe-area padding, orientation and keyboard resize. Inputs have a computed default floor of 16px, while user zoom/text sizing remains available. This contract does not establish physical-device IME or iOS zoom acceptance.
 
-For each update: edit maintained TS/CSS, emit the controller, explicitly check/write all seven checkout paths, review each diff, check/build each independent app, and verify both mounted routes after their exact source-pin promotion. The maintenance check type-checks the controller before comparing all selected copies and refuses stale generated source. A new launcher copy is allowed only through explicit write; existing sharing/theme files and linked paths retain their safety checks.
+Run `node scripts/launcher-assets.mjs --write` after editing the TypeScript.
+Check each selected checkout, review the diff and run its own checks and build.
+The maintainer rejects stale generated code. On the released page, select All
+if the menu opens in Apps. Open Shape your content in a new tab. In the
+original tab, check that Apps regains focus, the dialog closes and the page
+scrolls. Reopen the menu and press Escape. Repeat on both mounted routes
+after promotion.
 
 ### Launcher interaction recipe
 
@@ -322,7 +335,7 @@ transport. App eligibility/content/destination decisions stay with their source.
 
 ### Composer palette propagation (`composer.palette/1`)
 
-The locally copied `launcher.css` carries the versioned `--composer-*` colour
+The independent apps’ local `launcher.css` carries the versioned `--composer-*` colour
 contract from #214: canonical identity/action `#fc5b05`, dark action ink
 `#17181b`, hover `#ff7a33`, pressed `#e85404`, text `#fc5b05` (dark) /
 `#c74400` (light), text hover `#ff7a33` / `#a63a00`, and focus `#fc5b05` / `#c74400`.
@@ -339,8 +352,9 @@ The #237 regression occurred because #214 copied the launcher while native
 styles retained hardcoded peach defaults; matching launcher bytes alone was
 insufficient. The former palette tests asserted both the
 local contract and applicable native role aliases, including identity exceptions.
-Generated content projects already copy this same launcher contract alongside
-their customisable text/action defaults. Run every app's check/build and verify
+Composer and new content sites use the Maestro palette. The content generator
+copies `maestro-palette.css` beside `launcher.css` so its relative import
+resolves without a request to the original site. Run every app's check/build and verify
 the exact independent releases before promoting composition pins.
 
 ## Public inspection report URLs
