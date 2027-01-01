@@ -1,10 +1,10 @@
-import { MAX_CUSTOM_KITS, validateStoredKit } from '../lib/spin-custom.mjs';
+import { MAX_CUSTOM_KITS, validateStoredKit } from '../lib/spin-custom.ts';
 
 const DB_NAME = 'spin-sp16';
 const STORE = 'beats';
 const KIT_PREFIX = 'spin-kit/';
 
-function openDb() {
+function openDb(): Promise<IDBDatabase> {
   if (typeof indexedDB === 'undefined') return Promise.reject(new Error('Local storage is unavailable in this browser.'));
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
@@ -16,13 +16,13 @@ function openDb() {
   });
 }
 
-async function withStore(mode, action) {
+async function withStore<T = void>(mode: IDBTransactionMode, action: (store: IDBObjectStore, done: (value: T) => void) => Pick<IDBRequest, 'onerror' | 'error'>): Promise<T> {
   const db = await openDb();
   try {
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE, mode);
       const store = tx.objectStore(STORE);
-      let result;
+      let result: T;
       const request = action(store, (value) => {
         result = value;
       });
@@ -36,36 +36,36 @@ async function withStore(mode, action) {
   }
 }
 
-export function readStore(key) {
-  return withStore('readonly', (store, done) => {
+export function readStore(key: IDBValidKey) {
+  return withStore<unknown>('readonly', (store, done) => {
     const req = store.get(key);
     req.onsuccess = () => done(req.result);
     return req;
   });
 }
 
-export function writeStore(key, value) {
+export function writeStore(key: IDBValidKey, value: unknown) {
   return withStore('readwrite', (store) => store.put(value, key));
 }
 
-export function deleteStore(key) {
+export function deleteStore(key: IDBValidKey) {
   return withStore('readwrite', (store) => store.delete(key));
 }
 
-export async function loadLocalSample(id) {
+export async function loadLocalSample(id: string) {
   const value = await readStore(id);
   if (value instanceof ArrayBuffer) return value;
   if (ArrayBuffer.isView(value)) return value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
   return null;
 }
 
-export function storeLocalSample(id, bytes) {
+export function storeLocalSample(id: string, bytes: ArrayBuffer | Uint8Array) {
   if (!(bytes instanceof ArrayBuffer)) bytes = new Uint8Array(bytes).buffer;
   return writeStore(id, bytes);
 }
 
 export async function loadCustomKits() {
-  const keys = await withStore('readonly', (store, done) => {
+  const keys = await withStore<IDBValidKey[]>('readonly', (store, done) => {
     const req = store.getAllKeys();
     req.onsuccess = () => done((req.result ?? []).filter((key) => typeof key === 'string' && key.startsWith(KIT_PREFIX)));
     return req;
@@ -80,7 +80,7 @@ export async function loadCustomKits() {
   return records;
 }
 
-export async function saveCustomKit(kit, existingCount = 0) {
+export async function saveCustomKit(kit: unknown, existingCount = 0) {
   const record = validateStoredKit(kit);
   if (!record) throw Error('That kit could not be saved.');
   if (existingCount >= MAX_CUSTOM_KITS) throw Error('Up to 20 local kits are saved here. Delete one first.');
@@ -88,6 +88,6 @@ export async function saveCustomKit(kit, existingCount = 0) {
   return record;
 }
 
-export function removeCustomKit(id) {
+export function removeCustomKit(id: string) {
   return deleteStore(KIT_PREFIX + id);
 }

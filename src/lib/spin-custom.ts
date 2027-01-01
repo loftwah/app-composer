@@ -1,3 +1,12 @@
+type ImportFile = { name: string; type?: string; webkitRelativePath?: string };
+type Pad = { id: string; local?: boolean; title?: unknown; category?: unknown; choke?: unknown; name?: unknown; mime?: unknown; ms?: unknown; peaks?: unknown };
+type Bytes = Uint8Array | ArrayBuffer;
+type Kit = { name: string; pattern?: string; pads: Pad[]; samples?: Map<string, Bytes> | Record<string, Bytes> };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
 export const CUSTOM_KIT_FORMAT = 'spin-kit';
 export const CUSTOM_KIT_VERSION = 1;
 export const MAX_CUSTOM_KITS = 20;
@@ -30,24 +39,24 @@ export const PAD_ROLES = [
   { index: 15, title: 'Zap', category: 'fx', match: /zap|sfx|\bfx\b|laser|impact|drop|noise|vinyl|scratch|riser|sweep/i },
 ];
 
-export const roleForPad = (index) =>
+export const roleForPad = (index: number) =>
   PAD_ROLES.find((role) => role.index === index) ?? PAD_ROLES[PAD_ROLES.length - 1];
 
 export const AUDIO_EXTENSION = /\.(wav|wave|mp3|flac|ogg|oga|opus|m4a|aac|aiff?|caf|webm)$/i;
 
-export function isAudioFile(file) {
+export function isAudioFile(file: ImportFile) {
   const name = String(file?.name ?? '');
   if (!name || name.startsWith('.') || /(^|\/)\._/.test(String(file?.webkitRelativePath ?? '') + '/' + name)) return false;
   return /^audio\//i.test(String(file?.type ?? '')) || AUDIO_EXTENSION.test(name);
 }
 
-export function titleFromFilename(name) {
+export function titleFromFilename(name: unknown) {
   const base = String(name ?? '').replace(/\.[^.]+$/, '').replace(/[_\-.]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!base) return 'Sound';
   return base.replace(/\b[a-z]/g, (c) => c.toUpperCase()).slice(0, 22);
 }
 
-export function pickImportFiles(files) {
+export function pickImportFiles<T extends ImportFile>(files: ArrayLike<T>) {
   const source = Array.from(files ?? []).filter(isAudioFile);
   if (!source.length) throw Error('Choose WAV, MP3, FLAC, OGG, M4A or AIFF audio files.');
   const sorted = [...source].sort((a, b) =>
@@ -55,7 +64,7 @@ export function pickImportFiles(files) {
   );
   if (sorted.length <= MAX_KIT_PADS) return { files: sorted, total: sorted.length };
   const chosen = [];
-  const used = new Set();
+  const used = new Set<T>();
   for (const role of PAD_ROLES) {
     if (chosen.length >= MAX_KIT_PADS) break;
     const hit = sorted.find((file) => !used.has(file) && role.match.test(file.name));
@@ -74,24 +83,24 @@ export function pickImportFiles(files) {
   return { files: chosen, total: sorted.length };
 }
 
-export function cleanKitName(value) {
+export function cleanKitName(value: unknown) {
   const name = String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 28);
   if (!name) throw Error('Give the kit a name.');
   return name;
 }
 
-export function cleanFilename(value) {
+export function cleanFilename(value: unknown) {
   return String(value ?? 'Local sample').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 64) || 'Local sample';
 }
 
-export function uniqueKitName(base, existingNames = []) {
+export function uniqueKitName(base: string, existingNames: Iterable<string> = []) {
   const used = new Set([...existingNames].map((name) => String(name).toLowerCase()));
   const raw = (String(base ?? 'My kit').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim() || 'My kit').slice(0, 28);
   if (!used.has(raw.toLowerCase())) return raw;
   const numbered = /^(.*) (\d+)$/.exec(raw);
   const root = numbered ? numbered[1] : raw;
-  const start = numbered ? Number(numbered[2]) + 1 : 2;
-  for (let n = start; n < start + 1000; n++) {
+  const start = numbered ? BigInt(numbered[2]) + 1n : 2n;
+  for (let n = start; n < start + 1000n; n++) {
     const suffix = ' ' + n;
     const candidate = root.slice(0, 28 - suffix.length) + suffix;
     if (!used.has(candidate.toLowerCase())) return candidate;
@@ -99,13 +108,13 @@ export function uniqueKitName(base, existingNames = []) {
   throw Error('Choose a different kit name.');
 }
 
-export function assignCustomFiles(fileNames) {
+export function assignCustomFiles(fileNames: string[]) {
   const names = Array.from(fileNames, (name) => String(name ?? ''));
   if (!names.length) throw Error('Choose audio files.');
   if (names.length > MAX_KIT_PADS) throw Error('Choose up to 16 sounds at a time.');
-  const used = new Set();
-  const assigned = [];
-  const pending = [];
+  const used = new Set<number>();
+  const assigned: [number, number][] = [];
+  const pending: number[] = [];
   names.forEach((name, fileIndex) => {
     const role = PAD_ROLES.find((entry) => entry.match.test(name));
     if (role && !used.has(role.index)) {
@@ -122,7 +131,7 @@ export function assignCustomFiles(fileNames) {
   return assigned.sort((a, b) => a[0] - b[0]);
 }
 
-export function peaksHex(samples) {
+export function peaksHex(samples: ArrayLike<number>) {
   if (!samples?.length) return '0'.repeat(24);
   let peak = 0;
   for (let i = 0; i < samples.length; i++) {
@@ -141,7 +150,7 @@ export function peaksHex(samples) {
   return out;
 }
 
-export function toBase64(bytes) {
+export function toBase64(bytes: Bytes) {
   const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   let binary = '';
   for (let i = 0; i < data.length; i += 0x8000) {
@@ -150,28 +159,31 @@ export function toBase64(bytes) {
   return btoa(binary);
 }
 
-export function fromBase64(text) {
+export function fromBase64(text: string) {
   const binary = atob(text);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes;
 }
 
-export function localPadEntry(pad) {
+export function localPadEntry(pad: Pad) {
+  return { local: true, peaks: '0'.repeat(24), ...padMetadata(pad) };
+}
+
+function padMetadata(pad: Pad) {
   return {
-    local: true,
     id: pad.id,
     title: String(pad.title ?? 'Pad').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 40) || 'Pad',
-    category: CUSTOM_CATEGORIES.includes(pad.category) ? pad.category : 'perc',
+    category: typeof pad.category === 'string' && CUSTOM_CATEGORIES.includes(pad.category) ? pad.category : 'perc',
     ...(pad.choke && /^[a-z0-9-]{1,16}$/.test(String(pad.choke)) ? { choke: String(pad.choke) } : {}),
     name: cleanFilename(pad.name || pad.title),
     mime: typeof pad.mime === 'string' ? pad.mime.slice(0, 80) : 'audio/wav',
     ms: Number.isFinite(Number(pad.ms)) ? Math.max(0, Math.round(Number(pad.ms))) : 0,
-    peaks: typeof pad.peaks === 'string' && /^[0-9a-f]{24}$/.test(pad.peaks) ? pad.peaks : '0'.repeat(24),
+    ...(typeof pad.peaks === 'string' && /^[0-9a-f]{24}$/.test(pad.peaks) ? { peaks: pad.peaks } : {}),
   };
 }
 
-export function serialiseKitFile({ name, pattern = 'Boom Bap', pads, samples = new Map() }) {
+export function serialiseKitFile({ name, pattern = 'Boom Bap', pads, samples = new Map() }: Kit) {
   const kitName = cleanKitName(name);
   if (!Array.isArray(pads) || pads.length !== MAX_KIT_PADS) throw Error('A kit needs 16 pads.');
   const outPads = [];
@@ -187,14 +199,7 @@ export function serialiseKitFile({ name, pattern = 'Boom Bap', pads, samples = n
       if (total > MAX_KIT_BYTES) throw Error('The kit is over 48 MB. Export fewer local sounds.');
       outPads.push({
         type: 'local',
-        id: pad.id,
-        title: String(pad.title ?? 'Pad').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 40) || 'Pad',
-        category: CUSTOM_CATEGORIES.includes(pad.category) ? pad.category : 'perc',
-        ...(pad.choke ? { choke: String(pad.choke).slice(0, 16) } : {}),
-        name: cleanFilename(pad.name || pad.title),
-        mime: typeof pad.mime === 'string' ? pad.mime.slice(0, 80) : 'audio/wav',
-        ...(Number.isFinite(Number(pad.ms)) ? { ms: Math.round(Number(pad.ms)) } : {}),
-        ...(typeof pad.peaks === 'string' && /^[0-9a-f]{24}$/.test(pad.peaks) ? { peaks: pad.peaks } : {}),
+        ...padMetadata(pad),
         audio: toBase64(bytes),
       });
     } else {
@@ -211,15 +216,15 @@ export function serialiseKitFile({ name, pattern = 'Boom Bap', pads, samples = n
   };
 }
 
-export function parseKitFile(text) {
+export function parseKitFile(text: unknown) {
   if (typeof text !== 'string' || !text.trim()) throw Error('Choose a Spin kit file.');
-  let data;
+  let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
     throw Error('That kit file is not valid JSON.');
   }
-  if (!data || data.format !== CUSTOM_KIT_FORMAT || data.version !== CUSTOM_KIT_VERSION)
+  if (!isRecord(data) || data.format !== CUSTOM_KIT_FORMAT || data.version !== CUSTOM_KIT_VERSION)
     throw Error('That is not a Spin kit file.');
   let name;
   try {
@@ -229,11 +234,11 @@ export function parseKitFile(text) {
   }
   if (!Array.isArray(data.pads) || data.pads.length !== MAX_KIT_PADS)
     throw Error('A Spin kit file needs 16 pads.');
-  const pads = [];
-  const samples = new Map();
+  const pads: ({ type: 'factory'; id: string } | ({ type: 'local' } & ReturnType<typeof padMetadata>))[] = [];
+  const samples = new Map<string, Uint8Array>();
   let total = 0;
   data.pads.forEach((pad, index) => {
-    if (!pad || typeof pad !== 'object') throw Error('Pad ' + (index + 1) + ' is invalid.');
+    if (!isRecord(pad)) throw Error('Pad ' + (index + 1) + ' is invalid.');
     if (pad.type === 'factory') {
       if (typeof pad.id !== 'string' || !/^[a-z0-9-]{1,80}$/.test(pad.id))
         throw Error('Pad ' + (index + 1) + ' has an invalid factory sound.');
@@ -258,18 +263,7 @@ export function parseKitFile(text) {
     total += bytes.length;
     if (total > MAX_KIT_BYTES) throw Error('The kit is over 48 MB.');
     samples.set(pad.id, bytes);
-    const title = String(pad.title ?? 'Pad').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Pad';
-    pads.push({
-      type: 'local',
-      id: pad.id,
-      title,
-      category: CUSTOM_CATEGORIES.includes(pad.category) ? pad.category : 'perc',
-      ...(pad.choke && /^[a-z0-9-]{1,16}$/.test(String(pad.choke)) ? { choke: String(pad.choke) } : {}),
-      name: cleanFilename(pad.name),
-      mime: typeof pad.mime === 'string' ? pad.mime.slice(0, 80) : 'audio/wav',
-      ...(Number.isFinite(Number(pad.ms)) ? { ms: Math.max(0, Math.round(Number(pad.ms))) } : {}),
-      ...(typeof pad.peaks === 'string' && /^[0-9a-f]{24}$/.test(pad.peaks) ? { peaks: pad.peaks } : {}),
-    });
+    pads.push({ type: 'local', ...padMetadata({ ...pad, id: pad.id }) });
   });
   return {
     name,
@@ -279,22 +273,28 @@ export function parseKitFile(text) {
   };
 }
 
-export function storedPadEntry(pad) {
+export function storedPadEntry(pad: Pad) {
   if (pad?.local || String(pad?.id ?? '').startsWith('user-')) return localPadEntry(pad);
   return { id: String(pad.id) };
 }
 
-export function validateStoredKit(record) {
-  if (!record || typeof record !== 'object') return null;
+export function validateStoredKit(record: unknown) {
+  if (!isRecord(record)) return null;
   if (typeof record.id !== 'string' || !/^kit-[a-z0-9-]{4,80}$/.test(record.id)) return null;
-  if (typeof record.name !== 'string' || !record.name.trim()) return null;
+  if (typeof record.name !== 'string') return null;
+  let name;
+  try {
+    name = cleanKitName(record.name);
+  } catch {
+    return null;
+  }
   if (!Array.isArray(record.pads) || record.pads.length !== MAX_KIT_PADS) return null;
-  const pads = [];
+  const pads: (ReturnType<typeof localPadEntry> | { id: string })[] = [];
   for (const pad of record.pads) {
     if (!pad || typeof pad !== 'object') return null;
     if (pad.local || String(pad.id ?? '').startsWith('user-')) {
       if (typeof pad.id !== 'string' || !/^user-[a-z0-9-]{4,80}$/.test(pad.id)) return null;
-      pads.push(localPadEntry(pad));
+      pads.push(localPadEntry({ ...pad, id: pad.id }));
     } else {
       if (typeof pad.id !== 'string' || !/^[a-z0-9-]{1,80}$/.test(pad.id)) return null;
       pads.push({ id: pad.id });
@@ -303,7 +303,7 @@ export function validateStoredKit(record) {
   return {
     version: 1,
     id: record.id,
-    name: cleanKitName(record.name),
+    name,
     pattern: typeof record.pattern === 'string' ? record.pattern.slice(0, 40) : 'Boom Bap',
     updatedAt: Number.isFinite(Number(record.updatedAt)) ? Number(record.updatedAt) : Date.now(),
     pads,

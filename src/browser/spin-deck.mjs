@@ -21,14 +21,14 @@ import {
   storedPadEntry,
   titleFromFilename,
   uniqueKitName,
-} from '../lib/spin-custom.mjs';
+} from '../lib/spin-custom.ts';
 import {
   loadCustomKits,
   loadLocalSample,
   removeCustomKit,
   saveCustomKit,
   storeLocalSample,
-} from './spin-custom-store.mjs';
+} from './spin-custom-store.ts';
 import { collectDroppedFiles, folderNameOf } from './spin-files.mjs';
 const find = (id) => sounds.find((s) => s.id === id);
 function read(key) {

@@ -17,7 +17,7 @@ import {
   toBase64,
   uniqueKitName,
   validateStoredKit,
-} from '../src/lib/spin-custom.mjs';
+} from '../src/lib/spin-custom.ts';
 
 const dummyBytes = new Uint8Array(256);
 for (let i = 0; i < dummyBytes.length; i++) dummyBytes[i] = (i * 37) % 256;
@@ -168,4 +168,15 @@ test('kit file parsing rejects wrong formats, foreign ids, damaged audio and ove
   const foreign = base();
   foreign.pads[0] = { type: 'url', id: 'bap-kick' };
   assert.throws(() => parseKitFile(JSON.stringify(foreign)), /unknown type/);
+});
+
+test('kit copies advance exactly beyond the safe integer limit', () => {
+  const name = 'Kit 9007199254740992';
+  assert.equal(uniqueKitName(name, [name, 'KIT 9007199254740993']), 'Kit 9007199254740994');
+});
+
+test('one damaged saved name cannot prevent loading other kits', () => {
+  const pads = Array.from({ length: 16 }, () => ({ id: 'bap-kick' }));
+  assert.equal(validateStoredKit({ id: 'kit-abcd', name: '\u0001', pads }), null);
+  assert.equal(validateStoredKit({ id: 'kit-abcd', name: 'Good', pads }).name, 'Good');
 });
