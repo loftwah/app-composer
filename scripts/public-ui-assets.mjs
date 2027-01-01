@@ -97,11 +97,59 @@ function regular(path, directory = false) {
 
 const launcherFile = name => name.startsWith('launcher.') || name === 'maestro-palette.css' || name === 'maestro-ink.svg';
 
-function checkedPublicUiSources({ launcherOnly = false, launcherRuntimeOnly = false, shareOnly = false, performanceOnly = false } = {}) {
-  if ([launcherOnly, launcherRuntimeOnly, shareOnly, performanceOnly].filter(Boolean).length > 1)
+const independentPalette = `/* composer.palette/1 — #214 semantic roles for locally copied Composer chrome.
+ * Copy through ui:assets; no host palette or owner theme is overwritten here.
+ * Primary fills always use dark ink; text has its own light-theme variant.
+ */
+:root {
+  --composer-brand: #fc5b05;
+  --composer-action: #fc5b05;
+  --composer-action-hover: #ff7a33;
+  --composer-action-pressed: #e85404;
+  --composer-on-action: #17181b;
+  --composer-accent: #fc5b05;
+  --composer-accent-hover: #ff7a33;
+  --composer-focus: #fc5b05;
+  --composer-selected: #3b2b21;
+}
+:root[data-theme="light"] {
+  --composer-accent: #c74400;
+  --composer-accent-hover: #a63a00;
+  /* The darker role clears 3:1 on elevated white or violet app surfaces too. */
+  --composer-focus: #c74400;
+  --composer-selected: #fff0e5;
+}`;
+
+function independentLauncherStyle(bytes) {
+  const root = /^@import "\.\/maestro-palette\.css";\n:root \{\n(?:  --composer-[a-z-]+: var\(--maestro-[a-z-]+\);\n)+\}$/m;
+  const css = bytes.toString('utf8');
+  const roles = block => block.match(/--composer-[a-z-]+:/g)?.join();
+  const source = css.match(root)?.[0];
+  if (!source || roles(source) !== roles(independentPalette.split('}')[0]))
+    throw Error('Review the independent launcher palette against the current Composer roles.');
+  let result = css.replace(root, independentPalette);
+  for (const [selector, selected, signal] of [
+    ['#app-navigation', '#382c25', '#fc5b05'],
+    [':root[data-theme="light"] #app-navigation', '#edddd0', '#c74400'],
+  ]) {
+    const start = result.indexOf('\n' + selector + ' {\n');
+    const end = result.indexOf('}', start);
+    const block = result.slice(start, end);
+    const pair = '  --menu-selected: var(--maestro-selected);\n  --menu-signal: var(--maestro-accent);';
+    if (start < 0 || end < 0 || !block.includes(pair))
+      throw Error('Review launcher colours for ' + selector);
+    result = result.replace(block, () => block.replace(pair, `  --menu-selected: ${selected};\n  --menu-signal: ${signal};`));
+  }
+  if (/@import|--maestro-/.test(result)) throw Error('Unexpected launcher palette dependency.');
+  return Buffer.from(result);
+}
+
+function checkedPublicUiSources({ launcherOnly = false, launcherRuntimeOnly = false, launcherStyleOnly = false, shareOnly = false, performanceOnly = false } = {}) {
+  if ([launcherOnly, launcherRuntimeOnly, launcherStyleOnly, shareOnly, performanceOnly].filter(Boolean).length > 1)
     throw Error('Choose one asset scope.');
-  if (!shareOnly && !performanceOnly) launcherAsset();
+  if (!shareOnly && !performanceOnly && !launcherStyleOnly) launcherAsset();
   const files = launcherRuntimeOnly ? ['maestro-ink.svg', 'launcher.js']
+    : launcherStyleOnly ? ['launcher.css']
     : performanceOnly ? ['page-performance.mjs', ...performanceLocks.keys()]
     : shareOnly ? shareModules : publicUiFiles;
   const sources = files.filter(name => !launcherOnly || launcherFile(name) || versionedAssets.has(name)).map(name => {
@@ -111,9 +159,9 @@ function checkedPublicUiSources({ launcherOnly = false, launcherRuntimeOnly = fa
     const expected = performanceLocks.get(name) ?? versionedAssets.get(name);
     if (expected && digest(bytes) !== expected)
       throw Error('Reviewed source identity changed; select a new version: ' + path);
-    return { name, bytes };
+    return { name, bytes: name === 'launcher.css' ? independentLauncherStyle(bytes) : bytes };
   });
-  if (launcherRuntimeOnly || shareOnly || performanceOnly) return sources;
+  if (launcherRuntimeOnly || launcherStyleOnly || shareOnly || performanceOnly) return sources;
   const { ignoredFiles } = JSON.parse(readFileSync(new URL('../.imgbotconfig', import.meta.url), 'utf8'));
   for (const name of versionedAssets.keys()) {
     if (/\.(svg|png|webp|jpe?g)$/i.test(name) && !ignoredFiles.includes(basename(name)))
@@ -122,9 +170,10 @@ function checkedPublicUiSources({ launcherOnly = false, launcherRuntimeOnly = fa
   return sources;
 }
 
-export function maintainPublicUiAssets(directories, { write = false, launcherOnly = false, launcherRuntimeOnly = false, shareOnly = false, performanceOnly = false } = {}) {
+export function maintainPublicUiAssets(directories, { write = false, ...scope } = {}) {
   if (!directories.length) throw Error('Select at least one absolute app checkout path.');
-  const sources = checkedPublicUiSources({ launcherOnly, launcherRuntimeOnly, shareOnly, performanceOnly });
+  const sources = checkedPublicUiSources(scope)
+    .filter(({ name }) => name !== 'maestro-palette.css');
   const roots = new Set();
   // Preflight every selected destination before changing any file.
   const plans = directories.flatMap(directory => {
@@ -197,18 +246,21 @@ export function maintainPublicUiAssets(directories, { write = false, launcherOnl
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const [mode, ...selected] = process.argv.slice(2);
-    const launcherOnly = selected[0] === '--launcher-only';
-    const launcherRuntimeOnly = selected[0] === '--launcher-runtime-only';
-    const shareOnly = selected[0] === '--share-only';
-    const performanceOnly = selected[0] === '--performance-only';
-    const directories = launcherOnly || launcherRuntimeOnly || shareOnly || performanceOnly ? selected.slice(1) : selected;
+    const scope = new Map([
+      ['--launcher-only', { launcherOnly: true }],
+      ['--launcher-runtime-only', { launcherRuntimeOnly: true }],
+      ['--launcher-style-only', { launcherStyleOnly: true }],
+      ['--share-only', { shareOnly: true }],
+      ['--performance-only', { performanceOnly: true }],
+    ]).get(selected[0]);
+    const directories = scope ? selected.slice(1) : selected;
     if (directories.some(path => path.startsWith('--'))) throw Error('Use one optional scope before the checkout paths.');
     if (mode === '--source-only' && !selected.length) {
       const count = checkedPublicUiSources().length + checkedPublicUiSources({ performanceOnly: true }).length;
       console.log('Checked launcher and ' + count + ' public source files.');
     } else {
       if (!['--check', '--write'].includes(mode)) throw Error('Use --source-only or specify --check or --write followed by absolute app checkout paths.');
-      const results = maintainPublicUiAssets(directories, { write: mode === '--write', launcherOnly, launcherRuntimeOnly, shareOnly, performanceOnly });
+      const results = maintainPublicUiAssets(directories, { write: mode === '--write', ...scope });
       for (const item of results) console.log((item.changed ? (mode === '--write' ? 'Updated ' : 'Differs ') : 'Matches ') + item.path);
       if (mode === '--check' && results.some(item => item.changed)) process.exitCode = 1;
     }

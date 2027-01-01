@@ -54,10 +54,22 @@ Check is read-only and exits nonzero for different bytes. Write preflights every
 
 The same explicit operation distributes `space-latin-20261018.woff2`, all five `apps/*-small-20261018.webp` identities, the existing Launch Kit icon, the app-owned Paperwork SVG, the existing Media Studio discovery thumbnail, the source-bound LDraw typographic discovery tile and `composer-icon-20261022b-96.png`. Their exact reviewed SHA-256 identities are pinned in the maintainer. Run `pnpm ui:assets --source-only` to verify the launcher, source hashes and ImgBot exclusions without selecting an app. Missing versioned files use the source bytes. Hello, Carry / forward, Here / there and Linkarooie keep their reviewed image optimisations. Each exception requires the exact package, path and digest. Any other change to versioned bytes stops the operation before it writes to any checkout. Every parent directory must already exist and be unlinked. New font/pixel content requires a new filename, source hash and consumer update. The command has no default app paths and never touches owner image settings. Link Check retains its app-owned font location under `public/`; the other apps use `public/brand/`. Active CSS/preload/launcher references remain reviewed app-owned source.
 
-Use `--check --launcher-only` to compare the full launcher, including the
-stylesheet, palette, font and artwork. A difference can be intentional.
-The independent apps keep their own colours. Review the affected app’s
-palette contract and versioned asset hashes before distributing a new style.
+Edit the shared layout in `public/brand/launcher.css`. Maestro and new
+content sites load `maestro-palette.css`. The ten independent apps use the
+same layout with the orange roles in `scripts/public-ui-assets.mjs`.
+Several apps also use these roles for controls outside the menu. The asset
+command puts their colours directly in `launcher.css` and leaves the
+Maestro palette file out of the copy.
+
+For a layout change, check the selected apps and review the differences
+before writing. Run the same check after writing.
+
+```sh
+pnpm ui:assets --check --launcher-style-only /absolute/app-checkout
+pnpm ui:assets --write --launcher-style-only /absolute/app-checkout
+```
+
+Use `--check --launcher-only` to include the controller, font and artwork.
 Keep each shell’s local Space font face and load the controller as a classic
 deferred script. Renderer-only automation pages have no launcher.
 

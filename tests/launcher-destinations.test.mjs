@@ -327,3 +327,38 @@ test("launcher runtime updates only its mark and controller after all destinatio
     assert.equal(readFileSync(file(i, "apps/launch-kit-20261023-32.png"), "utf8"), "local icon");
   }
 });
+
+test("independent launcher layout keeps the app palette in every distribution scope", t => {
+  const root = mkdtempSync(join(tmpdir(), "launcher-style-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const brand = join(root, "public/brand");
+  mkdirSync(join(brand, "apps"), { recursive: true });
+  writeFileSync(join(root, "package.json"), JSON.stringify({ name: "app-composer-hello" }));
+  const update = options => maintainPublicUiAssets([root], options);
+  const style = { launcherStyleOnly: true };
+  const css = join(brand, "launcher.css");
+  assert.throws(() => update({ ...style, launcherRuntimeOnly: true }), /one asset scope/);
+  assert.deepEqual(update(style).map(file => file.name), ["launcher.css"]);
+  assert(!existsSync(css));
+  update({ ...style, write: true });
+  const expected = readFileSync(css, "utf8");
+  assert.match(expected, /composer\.palette\/1/);
+  assert.match(expected, /--composer-action: #fc5b05;/);
+  assert.match(expected, /--menu-signal: #c74400;/);
+  assert.doesNotMatch(expected, /@import|--maestro-/);
+  const layout = sheet => sheet.slice(sheet.indexOf("#app-navigation[open]"));
+  assert.equal(layout(expected), layout(read("public/brand/launcher.css")));
+  assert(!existsSync(join(brand, "launcher.js")));
+  for (const name of ["theme-control.css", "page-share.css", "page-share.mjs", "page-share-url.mjs"])
+    writeFileSync(join(brand, name), "");
+  for (const scope of [{ launcherOnly: true }, {}]) {
+    writeFileSync(css, "drift");
+    assert(update(scope).find(file => file.name === "launcher.css").changed);
+    update({ ...scope, write: true });
+    assert.equal(readFileSync(css, "utf8"), expected);
+    assert(!existsSync(join(brand, "maestro-palette.css")));
+    assert(update(scope).every(file => !file.changed));
+  }
+  linkSync(css, join(brand, "alias.css"));
+  assert.throws(() => update({ ...style, write: true }), /linked/);
+});
