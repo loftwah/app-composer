@@ -1,8 +1,11 @@
 export const emblems = ['Bolt', 'Gem', 'Heart', 'Star'];
 export const initialMatch = () => ({ row: [0, 1, 2], hold: -1, pulls: 0, steps: 0 });
+/** @param {ReturnType<typeof initialMatch>} state */
 export const matched = ({ row }) => row.every((value) => value === row[0]);
+/** @param {ReturnType<typeof initialMatch>} state @param {number} i */
 export const held = ({ row, hold }, i) => row[i] === hold;
 
+/** @param {ReturnType<typeof initialMatch>} state */
 export function nextMatch(state, random = () => crypto.getRandomValues(new Uint8Array(1))[0] % 4, column = -1) {
   if (matched(state)) return state;
   if (state.pulls < 2) {

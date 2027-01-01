@@ -26,12 +26,14 @@ const ideas = [
 ].map(([label, tasteList]) => ({ label, tastes: tasteList.split(' ') }));
 
 const tastesById = new Map(spinTastes.map(taste => [taste.id, taste]));
-const artByLabel = new Map(ideas.map(idea => [idea.label, tastesById.get(idea.tastes[0]).art]));
+const artByLabel = new Map(ideas.map(idea => [idea.label, tastesById.get(idea.tastes[0])?.art ?? '']));
 
+/** @param {string} label */
 export function spinTasteArt(label) {
   return artByLabel.get(label) ?? '';
 }
 
+/** @param {readonly string[]} selection */
 export function recommendTakeaway(selection, limit = 6) {
   const selected = new Set(selection.filter(taste => tastesById.has(taste)));
   if (!selected.size) return [];

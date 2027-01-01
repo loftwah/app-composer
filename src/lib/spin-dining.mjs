@@ -1,6 +1,8 @@
 import { rotations } from './spin-rotation.mjs';
+/** @param {string} city @param {string} suburb */
 const guide = (city, suburb) =>
   'https://www.broadsheet.com.au/' + city + '/guides/best-restaurants-' + suburb;
+/** @param {string} id @param {string} name @param {string} state @param {string} source @param {string} spots */
 function area(id, name, state, source, spots) {
   const venues = spots.split('|').map((item) => {
     const [name, kind] = item.split('/');
@@ -194,6 +196,7 @@ const areas = [
 ];
 
 // Approximate area centres for on-device sorting. These are not venue addresses.
+/** @type {Record<string, [postcode: number, latitude: number, longitude: number]>} */
 const locations = {
   sunbury: [3429, -37.581, 144.727],
   torquay: [3228, -38.332, 144.325],
@@ -229,6 +232,7 @@ const locations = {
 // Torquay: holydayhouse.com/guides/{fish-and-chips,ice-cream}-torquay/
 // Baldivis: stockland.com.au/shopping-centres/centres/stockland-baldivis/stores
 // Kwinana: kwinanamarketplace.com.au/centre-map/
+/** @type {Record<string, Record<string, string>>} */
 const selections = {
   melbourne: {
     Cafés: 'Three Drops Coffee & Sandwich|Patricia Coffee Brewers|Prologue Cafe',
@@ -382,6 +386,7 @@ const selections = {
     'Dine in': 'Rock Pho|Kai Dining|Cucinetta|Sushi Bar Kakizaki|Cosi Bar Ristorante|Madame Yen',
   },
 };
+/** @type {Record<string, string>} */
 const kinds = {
   Cafés: 'coffee',
   Desserts: 'ice-cream-cone',
@@ -440,6 +445,7 @@ export const dining = areas
   })
   .sort((a, b) => priority.indexOf(a.id.slice(4)) - priority.indexOf(b.id.slice(4)));
 export const diningById = new Map(dining.flatMap((place) => place.menus.map((menu) => [menu.id, place])));
+/** @param {{name: string, state: string}} place @param {string} name */
 export function diningMap(place, name) {
   return (
     'https://www.google.com/maps/search/?' +
@@ -452,11 +458,12 @@ export function diningMap(place, name) {
 
 const rotationIds = new Set(rotations.flatMap(([, , rows]) => rows.map(([id]) => id)));
 export const atlasIds = new Set(['summer-beer','trip-countries','trip-food','trip-landmarks','trip-islands','trip-capitals','trip-wonders','slots']);
+/** @param {string} id */
 export function packArtwork(id, thumbnail = false) {
   if (atlasIds.has(id)) return '/campaign/spin/atlas/' + id + (thumbnail ? '.webp' : '.jpg');
   if (rotationIds.has(id)) return '/campaign/spin/rotation/' + id + (thumbnail ? '.webp' : '.jpg');
   const place = diningById.get(id);
-  const slug = place?.id.slice(4);
+  const slug = place?.id.slice(4) ?? '';
   const illustrated = [
     'rockingham',
     'baldivis',
@@ -478,19 +485,23 @@ export function packArtwork(id, thumbnail = false) {
     const menu = id.slice(place.id.length + 1);
     file = ['pizza', 'burgers'].includes(menu) ? 'takeaway' : menu;
   } else if (place && illustrated.includes(slug)) file = slug;
-  else
-    file = {
+  else {
+    /** @type {Record<string, string>} */
+    const artwork = {
       'fast-food': 'fast-food',
       dinner: 'wide',
       dessert: 'desserts',
       coffee: 'cafes',
       restaurants: 'all',
       takeaway: 'takeaway',
-    }[id];
+    };
+    if (Object.hasOwn(artwork, id)) file = artwork[id];
+  }
   if (file) return '/campaign/spin/arcade/' + file + (thumbnail ? '-thumb.webp' : '.jpg');
   return '/spin-brand/packs/' + id + (thumbnail ? '.webp' : '.jpg');
 }
 
+/** @param {{latitude: number, longitude: number}} origin @param {{lat: number, lon: number}} destination */
 export function distanceKm({ latitude, longitude }, { lat, lon }) {
   const rad = Math.PI / 180;
   const a =

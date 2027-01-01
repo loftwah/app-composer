@@ -8,8 +8,10 @@ const groups = [
   ...rotations,
   ...packs,
   ['travel','Travel',trips.map(({id,label,question,places})=>[id,label,question,places.map(p=>p.name)])],
-  ['local', 'Local restaurants', dining.flatMap(({name,state,menus})=>menus.map(({id,label,entries})=>{
-    const prompt = {Desserts:'Where should we get dessert', Cafés:'Where should we grab coffee', Takeaway:'Where should we get takeaway', Pizza:'Where should we get pizza', Burgers:'Where should we get burgers', 'Dine in':'Where should we eat out'}[label] ?? 'Where should we eat';
+  ['local', 'Local restaurants', dining.flatMap(({name,state,menus})=>menus.map(/** @returns {import("./spin-packs.mjs").Pack} */ ({id,label,entries})=>{
+    /** @type {Record<string, string>} */
+    const prompts = {Desserts:'Where should we get dessert', Cafés:'Where should we grab coffee', Takeaway:'Where should we get takeaway', Pizza:'Where should we get pizza', Burgers:'Where should we get burgers', 'Dine in':'Where should we eat out'};
+    const prompt = prompts[label] ?? 'Where should we eat';
     return [id,name+' · '+label+' · '+state,prompt+' in '+name+'?',entries];
   }))],
   ['food', 'Food & drink', [
@@ -81,8 +83,10 @@ export const spinPresetById = Object.fromEntries(spinPresetGroups.flatMap(group 
 
 export const spinDefaultPreset = 'fast-food';
 
+/** @param {string} value */
 const fold = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’']/g, '');
 const travelTerms=new Map(trips.map(t=>[t.id,[t.area,'travel holiday trip destinations',...t.places.map(p=>p.start)].join(' ')]));
+/** @type {Record<string, string[]>} */
 const collections = {
   Travel: ['travel'], 'Local restaurants':['local','food'], 'Food & drink':['food'],
   'Music & playlists':['music'], 'K-pop & Vocaloid':['music','fandom'],
@@ -92,6 +96,7 @@ const collections = {
   'Cartoons & comics':['watch','fandom'], 'Cosplay & conventions':['fandom','creative'],
   'Quick decisions':['quick'], 'Everyday life':['everyday'], 'YouTube & Tech Twitter':['watch'],
 };
+/** @type {Record<string, string[]>} */
 const extraTags = {
   'listening-night':['music'], bookshelf:['everyday'], 'weekend-show':['watch'],
   'trip-food':['food'], 'trip-wonders':['outdoors'], 'trip-islands':['outdoors'],
@@ -109,6 +114,7 @@ const wheels = spinPresetGroups.flatMap(group => group.presets
 
 export const wheelCount = wheels.length;
 
+/** @param {Pick<typeof wheels[number], "id" | "label" | "question">} wheel @param {string} query */
 export function matchingQuestion(wheel, query) {
   const label=fold(wheel.label);
   const terms=fold(query.trim()).replace(/#\w+/g,'').split(/\s+/).filter(term=>term && !label.includes(term));
@@ -133,6 +139,7 @@ export const exploreRows = [
 ];
 
 const startingOrder = new Set(exploreRows.flatMap(row => row.ids));
+/** @type {Record<string, string>} */
 const suggestions = {
   'trip-countries': 'country countries random country picker world international vacation bucket list overseas',
   'trip-landmarks': 'world wonders monuments famous locations sightseeing attractions',
@@ -169,16 +176,19 @@ const suggestions = {
 };
 const order = [...new Set([...startingOrder, ...wheels.map(wheel => wheel.id)])];
 const priority = new Map(order.map((id, index) => [id, index]));
+/** @type {Map<string, string>} */
 const index = new Map();
+/** @param {typeof wheels[number]} wheel */
 function searchText(wheel) {
-  if (!index.has(wheel.id)) {
-    index.set(wheel.id, fold([
-      wheel.id.replaceAll('-', ' '), wheel.label, wheel.question, wheel.group,
-      diningById.get(wheel.id)?.postcode, ...Object.values(packQuestions(wheel.id)),
-      travelTerms.get(wheel.id), suggestions[wheel.id], ...wheel.entries,
-    ].join(' ')));
-  }
-  return index.get(wheel.id);
+  const cached = index.get(wheel.id);
+  if (cached !== undefined) return cached;
+  const text = fold([
+    wheel.id.replaceAll('-', ' '), wheel.label, wheel.question, wheel.group,
+    diningById.get(wheel.id)?.postcode, ...Object.values(packQuestions(wheel.id)),
+    travelTerms.get(wheel.id), suggestions[wheel.id], ...wheel.entries,
+  ].join(' '));
+  index.set(wheel.id, text);
+  return text;
 }
 
 export function findWheels(query = '', group = '') {
@@ -190,6 +200,7 @@ export function findWheels(query = '', group = '') {
   const words = terms.map(term => /^[a-z0-9]+$/.test(term)
     ? new RegExp('(?:^|[^a-z0-9])' + term)
     : null);
+  /** @param {typeof wheels[number]} wheel */
   function rank(wheel) {
     const title = fold(wheel.label);
     if (title === needle || wheel.id === needle) return 0;
@@ -203,7 +214,10 @@ export function findWheels(query = '', group = '') {
     && (!needle || terms.every((term, i) => words[i] ? words[i].test(searchText(wheel)) : searchText(wheel).includes(term))));
   if ((!needle && group) || matches.length < 2) return matches;
   // Calculate relevance once per match. Priority remains the tie-breaker.
-  if (!needle) return matches.sort((a,b) => priority.get(a.id) - priority.get(b.id));
-  const ranks = new Map(matches.map(wheel => [wheel.id, rank(wheel)]));
-  return matches.sort((a,b) => ranks.get(a.id) - ranks.get(b.id) || priority.get(a.id) - priority.get(b.id));
+  /** @param {typeof wheels[number]} wheel */
+  const position = wheel => priority.get(wheel.id) ?? priority.size;
+  if (!needle) return matches.sort((a,b) => position(a) - position(b));
+  return matches.map(wheel => ({ wheel, rank: rank(wheel) }))
+    .sort((a, b) => a.rank - b.rank || position(a.wheel) - position(b.wheel))
+    .map(match => match.wheel);
 }

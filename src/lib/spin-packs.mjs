@@ -152,6 +152,8 @@ const cast = [
   'Yuki Tomoda',
   'Yuko',
 ];
+/** @typedef {[string, string, string, string[]]} Pack */
+/** @type {(id: string, label: string, question: string, names: string | string[]) => Pack} */
 const pack = (id, label, question, names) => [
   id,
   label,
@@ -159,6 +161,7 @@ const pack = (id, label, question, names) => [
   typeof names === 'string' ? names.split('|') : names,
 ];
 
+/** @type {Array<[string, string, Pack[]]>} */
 export const packs = [
   [
     'cosplay',

@@ -1,4 +1,6 @@
+/** @type {Map<string, Record<string, string>>} */
 const questions = new Map();
+/** @param {string} ids @param {Record<string, string>} options */
 function add(ids, options) {
   for (const id of ids.split(' ')) questions.set(id, { ...questions.get(id), ...options });
 }
@@ -323,6 +325,7 @@ add('first person team', {
   judge: 'Who judges the tiebreak?',
 });
 
+/** @param {string} id @returns {Record<string, string>} */
 export function packQuestions(id) {
   if (['trip-landmarks','trip-wonders','trip-countries','trip-islands','trip-food','trip-capitals'].includes(id)) return {
     photo: 'What belongs on the front of our postcard?',

@@ -28,6 +28,8 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "src/lib/public-pages.mjs",
       "src/lib/inspection-report.mjs",
       "src/lib/init-resume.mjs",
+      "src/lib/spin-dining.mjs",
+      "src/lib/spin-presets.mjs",
     ].map((path) => resolve(path)),
   );
   host.readFile = (path) => {

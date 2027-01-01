@@ -38,6 +38,7 @@ function spinSitemap() {
 }
 const robots = `User-agent: *\nAllow: /\nSitemap: ${spinOrigin}/sitemap.xml\n`;
 
+/** @param {Request} request */
 export function spinDomainRequest(request) {
   const url = new URL(request.url);
   const reading = allowRead.includes(request.method);

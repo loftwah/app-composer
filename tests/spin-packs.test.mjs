@@ -7,6 +7,13 @@ import { findWheels, spinPresetById } from '../src/lib/spin-presets.mjs';
 import { featured } from '../src/lib/spin-packs.mjs';
 import { spinChoiceIconUrl } from '../src/browser/spin-art.mjs';
 
+test('pack artwork falls back to the ordinary path for inherited object keys', () => {
+  for (const id of ['constructor', 'toString', '__proto__']) {
+    assert.equal(packArtwork(id), '/spin-brand/packs/' + id + '.jpg');
+    assert.equal(packArtwork(id, true), '/spin-brand/packs/' + id + '.webp');
+  }
+});
+
 test('exact matches outrank crossover mentions and every pack has artwork and stable links', () => {
   assert.equal(findWheels('project sekai')[0].id, 'project-sekai');
   assert.equal(findWheels('chainsaw man')[0].id, 'chainsaw-man');

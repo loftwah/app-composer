@@ -1,3 +1,4 @@
+/** @param {string} slug @param {string} label @param {string} question @param {string} area @param {string} stops */
 function route(slug, label, question, area, stops) {
   const places = stops.split('|').map((entry) => {
     const [name, start, icon] = entry.split('/');
@@ -105,6 +106,7 @@ export const trips = [
   ),
 ];
 export const travelById = new Map(trips.map((trip) => [trip.id, trip]));
+/** @param {string} id @param {string} name */
 export function destinationLinks(id, name) {
   const trip = travelById.get(id);
   if (!trip || !name) return null;

@@ -1,5 +1,6 @@
 import { spinOrigin } from './spin-origin.mjs';
 
+/** @param {string | URL} value @param {boolean} slots */
 export function displayUrl(value, slots) {
   const url = new URL(value, spinOrigin);
   if (slots) url.searchParams.set('display', 'slots');
@@ -7,13 +8,16 @@ export function displayUrl(value, slots) {
   return url.href;
 }
 
+/** @param {object} config */
 export function spinTemplate(config, slots = false) {
   return displayUrl('/#' + new URLSearchParams({ wheel: JSON.stringify(config) }), slots);
 }
 
 export const reelStops = [0.62, 0.8, 1];
+/** @param {number} index @param {number} count */
 export const wrapReel = (index, count) => ((index % count) + count) % count;
 
+/** @param {number} column @param {number} size @param {number} from @param {number} target @param {number} progress */
 export function reelPosition(column, size, from, target, progress, boost = 0) {
   const start = from < 0 ? column % size : from;
   const t = Math.max(0, Math.min(1, progress / reelStops[column]));
