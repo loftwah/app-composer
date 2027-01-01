@@ -1,6 +1,7 @@
 import { discoveryJobs, discoveryRoles, discoveryJobPath } from './role-discovery.ts';
 
-export const benchmarkKeywords = 'benchmark benchmarks evaluate model comparison test app test suites recorded runs compare results models';
+export const benchmarkAliases = ['benchmark', 'benchmarks', 'evaluate', 'model comparison', 'test app'];
+export const benchmarkKeywords = benchmarkAliases.join(' ') + ' test suites recorded runs compare results models';
 
 // Keep the public launcher and Markdown search on the same destinations.
 // The first-app guide already has deployment-specific aliases in agent search.

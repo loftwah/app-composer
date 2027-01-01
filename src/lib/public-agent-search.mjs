@@ -1,4 +1,4 @@
-import { taskSearchEntries } from './task-search.mjs';
+import { benchmarkAliases, taskSearchEntries } from './task-search.mjs';
 import { composerOrigin, maestroPublicOrigin, publicPageCanonical } from './public-pages.mjs';
 import { story } from './mycelium.mjs';
 import { drums } from './drum-machines.mjs';
@@ -255,6 +255,7 @@ function tokens(value) {
 const indexes = new Map([...sites].map(([origin, pages]) => [origin, pages.map(
   ([title, path, keywords, excerpt]) => ({
     title, source: sourceUrl(path, origin), excerpt,
+    aliases: path === '/benchmarks' ? benchmarkAliases : [],
     titleWords: new Set(tokens(title)), words: new Set(tokens(`${title} ${keywords} ${excerpt}`)),
   }),
 )]));
@@ -293,14 +294,16 @@ export function agentSearchFrontmatter(origin) {
  */
 function readQueryResults(pages, query) {
   const terms = tokens(query);
-  const exact = pages.filter(page => page.title.toLowerCase() === query.trim().toLowerCase());
+  const normalized = query.trim().toLowerCase();
+  const exact = pages.filter(page => page.title.toLowerCase() === normalized);
   if (exact.length) return exact.slice(0, 3);
   return pages.map(page => ({
     ...page,
+    aliasMatch: Number(page.aliases.includes(normalized)),
     matches: terms.filter(term => page.words.has(term)).length,
     titleMatches: terms.filter(term => page.titleWords.has(term)).length,
   })).filter(page => terms.length && page.matches === terms.length)
-    .sort((left, right) => right.titleMatches - left.titleMatches)
+    .sort((left, right) => right.aliasMatch - left.aliasMatch || right.titleMatches - left.titleMatches)
     .slice(0, 3);
 }
 

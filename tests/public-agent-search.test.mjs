@@ -286,3 +286,14 @@ test('public task names resolve to their launcher destination on both hosts', as
     }
   }
 });
+
+test('benchmark aliases lead to the studio while specific searches keep their evidence', async () => {
+  for (const origin of [composer, 'https://maestro.loftwah.com']) {
+    for (const query of ['model comparison', 'benchmark', 'benchmarks', 'evaluate', 'test app']) {
+      const body = await (await publicAgentSearch(route(origin, query))).text();
+      assert.equal(body.match(/^Source: (.+)$/m)?.[1], composer + '/benchmarks', query);
+    }
+    const detail = await (await publicAgentSearch(route(origin, 'Clef model event trays comparison'))).text();
+    assert.match(detail, /event-trays#model-readback/);
+  }
+});
