@@ -38,10 +38,7 @@ export async function installedReport(
       throw Error("Choose a mini app from /agent.md and provide its checkout.");
     return { project, cwd: resolve(cwd) };
   });
-  await confirm();
-  for (const { project, cwd } of selected) {
-    const { id, sourceRepository, delivery } = project;
-    const repo = sourceRepository.split("/")[1];
+  async function observe({ id, delivery }) {
     const observation = await read(id);
     const mounted = delivery === "standalone-and-mounted";
     if (
@@ -61,6 +58,16 @@ export async function installedReport(
           id +
           " at this release. Keep the previous report and check its build records.",
       );
+    return observation;
+  }
+  await confirm();
+  const independent = [];
+  for (const { project, cwd } of selected) {
+    const { id, sourceRepository, delivery } = project;
+    const repo = sourceRepository.split("/")[1];
+    const observation = await observe(project);
+    const mounted = delivery === "standalone-and-mounted";
+    if (delivery !== "composer") independent.push({ project, observation });
     const register = (key, record, destination) => {
       const known = sources.get(key);
       if (known && (known.cwd !== cwd || known.revision !== record.revision))
@@ -89,6 +96,19 @@ export async function installedReport(
     release,
     [...sources.values()],
     previous,
+  );
+  // Composer can stay pinned while an independent host changes release.
+  await Promise.all(
+    independent.map(async ({ project, observation }) => {
+      const current = await observe(project);
+      if (
+        current.release.revision !== observation.release.revision ||
+        current.mounted?.revision !== observation.mounted?.revision
+      )
+        throw Error(
+          "The release changed for " + project.id + ". Retry after it settles.",
+        );
+    }),
   );
   await confirm();
   return { ...result, destinations };

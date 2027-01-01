@@ -62,6 +62,21 @@ test("compare the served project and mount even when the checkout has advanced",
     joined.destinations.map((x) => x.project),
     ["app-composer-showcase", "app-composer-showcase"],
   );
+  // A standalone release may advance while Git objects are being hashed,
+  // even when Composer and the mounted revision stay put.
+  let standaloneReads = 0;
+  await assert.rejects(
+    installedReport(release, input, joined, async (id) => {
+      const result = await read(id);
+      if (id !== "showcase" || ++standaloneReads === 1) return result;
+      return {
+        ...result,
+        status: "separate-revisions",
+        release: { revision: old },
+      };
+    }),
+    /showcase/,
+  );
   let reads = 0;
   await assert.rejects(
     installedReport(release, input, joined, async (id) =>
