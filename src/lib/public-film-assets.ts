@@ -1,3 +1,4 @@
+import { fixedLengthStream, ifRangeMatches } from "./byte-range.ts";
 import { workshop } from "./creator-hub-films.ts";
 // Only the explicitly listed, reviewed public recordings use this transport. Access checks
 // run in the Worker before this helper; ordinary static/admin routing is intact.
@@ -122,15 +123,7 @@ const representationHeaders = (source: Response, bytes: number, contentType: str
 // ASSETS may omit Content-Length internally. Native FixedLengthStream enforces
 // the authored size and supplies a known-length body without buffering it.
 const fixedBody = (source: Response, bytes: number, signal: AbortSignal) => {
-  const NativeFixedLengthStream = (
-    globalThis as unknown as {
-      FixedLengthStream: new (length: number) => {
-        readable: ReadableStream<Uint8Array>;
-        writable: WritableStream<Uint8Array>;
-      };
-    }
-  ).FixedLengthStream;
-  const stream = new NativeFixedLengthStream(bytes);
+  const stream = fixedLengthStream(bytes);
   const controller = new AbortController();
   const abort = () => {
     controller.abort(signal.reason);
@@ -169,18 +162,6 @@ const failure = () =>
   });
 const cancel = async (response: Response) => {
   await response.body?.cancel().catch(() => {});
-};
-const ifRangeMatches = (value: string | null, response: Response) => {
-  if (value === null) return true;
-  if (value.startsWith('"')) return value === response.headers.get("etag");
-  const modified = response.headers.get("last-modified");
-  // A weak/missing validator never authorizes combining partial representations.
-  return (
-    modified !== null &&
-    value === modified &&
-    Number.isFinite(Date.parse(value)) &&
-    new Date(value).toUTCString() === value
-  );
 };
 const validPartial = (response: Response, bytes: number, contentType: string) => {
   const interval = response.headers

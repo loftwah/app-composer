@@ -1,3 +1,4 @@
+import { parseRange, fixedLengthStream } from "./byte-range.ts";
 import type { R2Bucket } from "@cloudflare/workers-types";
 import { downloads, slices, pipeSegments } from "./share-tv-files.ts";
 
@@ -54,25 +55,14 @@ export async function shareDownload(
   });
   if (ext === "zip" || url.searchParams.has("download"))
     headers.set("Content-Disposition", `attachment; filename="${name}"`);
-  let start = 0,
-    end = size - 1;
-  const range = request.method === "GET" && request.headers.get("range");
-  if (range) {
-    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
-    if (!match || (!match[1] && !match[2])) return unsatisfied();
-    start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
-    if (match[1] && match[2]) end = Math.min(end, Number(match[2]));
-    if (start > end) return unsatisfied();
-    headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
-  }
-  function unsatisfied() {
+  const range = parseRange(request.method === "GET" ? request.headers.get("range") : null, size);
+  if (range === "invalid")
     return new Response(null, {
       status: 416,
       headers: { "Content-Range": "bytes */" + size },
     });
-  }
-  const length = end - start + 1;
-
+  const { start, end, length } = range ?? { start: 0, end: size - 1, length: size };
+  if (range) headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
   const chunks = slices(parts, start, end);
   const status = range ? 206 : 200;
   headers.set("Content-Length", String(length));
@@ -114,15 +104,7 @@ export async function shareDownload(
       return new Response(null, { status: 503 });
     }
   }
-  const NativeStream = (
-    globalThis as unknown as {
-      FixedLengthStream: new (size: number) => {
-        readable: ReadableStream<Uint8Array>;
-        writable: WritableStream<Uint8Array>;
-      };
-    }
-  ).FixedLengthStream;
-  const stream = new NativeStream(length);
+  const stream = fixedLengthStream(length);
   // An upstream failure aborts the response instead of returning a short ZIP.
   void pipeSegments(chunks, read, stream.writable).catch(() => {});
   return new Response(stream.readable, { headers, status });

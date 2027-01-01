@@ -1,3 +1,4 @@
+import { parseRange } from "../../../lib/byte-range.ts";
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { appComposerTourMedia } from "../../../lib/app-composer-tour.mjs";
@@ -18,25 +19,6 @@ const tourAttachmentNames = new Map([
 
 function notFound() {
   return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
-}
-
-function parseRange(header: string | null, size: number) {
-  if (!header) return null;
-  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
-  if (!match) return "invalid" as const;
-  let start = match[1] ? Number(match[1]) : null;
-  let end = match[2] ? Number(match[2]) : null;
-  if (start === null && end === null) return "invalid" as const;
-  if (start === null) {
-    start = Math.max(0, size - end!);
-    end = size - 1;
-  } else if (end === null) {
-    end = size - 1;
-  }
-  end = Math.min(end, size - 1);
-  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start > end)
-    return "invalid" as const;
-  return { offset: start, length: end - start + 1, start, end };
 }
 
 /** Range-capable film delivery from the app's own bucket, so HTML video can
@@ -62,7 +44,7 @@ const watch: APIRoute = async ({ params, request }) => {
     });
   const object = request.method === "HEAD" ? { size: head.size, httpEtag: head.httpEtag, body: null } : await bucket.get(
     file.key,
-    range ? { range: { offset: range.offset, length: range.length } } : undefined,
+    range ? { range: { offset: range.start, length: range.length } } : undefined,
   );
   if (!object) return notFound();
   const headers = new Headers();

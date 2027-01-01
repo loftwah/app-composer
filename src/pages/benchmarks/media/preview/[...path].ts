@@ -1,3 +1,4 @@
+import { rangeResponse } from "../../../../lib/byte-range.ts";
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { getRunRecord } from "../../../../lib/benchmark-runs.ts";
@@ -60,7 +61,7 @@ export const GET: APIRoute = async ({ params, request }) => {
     const value = request.headers.get(name);
     if (value !== null) headers.set(name, value);
   }
-  if (request.method === "HEAD") {
+  if (request.method === "HEAD" || headers.has("if-range")) {
     headers.delete("range");
     headers.delete("if-range");
   }
@@ -89,5 +90,6 @@ export const GET: APIRoute = async ({ params, request }) => {
     return new Response(null, { status: plan.status, headers: plan.headers });
   }
   if (!source.body) return unavailable();
-  return new Response(source.body, { status: plan.status, headers: plan.headers });
+  const response = new Response(source.body, { status: plan.status, headers: plan.headers });
+  return rangeResponse(request, response, asset.bytes);
 };
