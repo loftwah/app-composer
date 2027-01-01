@@ -12,24 +12,52 @@ import {
 
 const origin = "https://composer.loftwah.com";
 const mark = new URL("./mark.svg", import.meta.url).href;
+/**
+ * @typedef {import("./model.mjs").Config} Config
+ * @typedef {ReturnType<typeof ownerView>} Desk
+ * @typedef {ReturnType<typeof publicView>} Audience
+ * @typedef {Record<string, unknown>} Command
+ * @typedef {Node | string | null} Child
+ * @typedef {{save: (command: Command, revision: number) => Promise<Desk>, refresh: () => Promise<Desk>, href?: string | null, featureHref?: string | null, local?: boolean, leave?: (() => void) | null}} OwnerOptions
+ */
+
+/** @param {unknown} error */
+const messageFor = (error) =>
+  error instanceof Error ? error.message : "Check the request and try again.";
+
+/**
+ * @template {keyof HTMLElementTagNameMap} Tag
+ * @param {Tag} name
+ * @param {Record<string, string | number | null>} [props]
+ * @param {...(Child | Child[])} children
+ */
 const el = (name, props, ...children) => {
   const element = document.createElement(name);
   for (const [key, value] of Object.entries(props || {})) {
-    if (key === "on")
-      for (const [event, fn] of Object.entries(value))
-        element.addEventListener(event, fn);
-    else if (value != null) element.setAttribute(key, value);
+    if (value != null) element.setAttribute(key, String(value));
   }
   element.append(...children.flat().filter((child) => child != null));
   return element;
 };
+/** @param {...Child} parts */
 const text = (...parts) => el("p", {}, ...parts);
-const btn = (title, fn, kind = "quiet") =>
-  el("button", { type: "button", class: kind, on: { click: fn } }, title);
+/** @param {string} title @param {(event: MouseEvent) => void} fn */
+const btn = (title, fn, kind = "quiet") => {
+  const button = el("button", { type: "button", class: kind }, title);
+  button.addEventListener("click", fn);
+  return button;
+};
+/** @param {string} name @param {string} href */
 const link = (name, href) => el("a", { href, rel: "noreferrer" }, name);
+/** @param {...Child} children */
 const actions = (...children) => el("div", { class: "q-actions" }, ...children);
+/** @param {HTMLTextAreaElement} field */
 function writingSpace(field) {
-  const capacity = el("meter", { min: 0, max: field.maxLength, "aria-label": "Characters used" });
+  const capacity = el("meter", {
+    min: 0,
+    max: field.maxLength,
+    "aria-label": "Characters used",
+  });
   const count = el("small");
   function update() {
     capacity.value = field.value.length;
@@ -40,8 +68,10 @@ function writingSpace(field) {
   return el("div", { class: "q-capacity" }, capacity, count);
 }
 const notice = () => el("p", { role: "status", class: "q-status" });
+/** @param {string} label @param {string} name @param {string} value @param {number} maxlength */
 const input = (label, name, value, maxlength) =>
   el("label", {}, label, el("input", { name, value, maxlength, required: "" }));
+/** @param {string} label @param {string} name @param {string | number} current @param {Record<string, string>} options */
 const select = (label, name, current, options) =>
   el(
     "label",
@@ -59,14 +89,22 @@ const select = (label, name, current, options) =>
       ),
     ),
   );
-const tick = (label, name, on = false) =>
+/** @param {string} label @param {string} name */
+const tick = (label, name, on = false, required = false) =>
   el(
     "label",
     { class: "q-check" },
-    el("input", { type: "checkbox", name, checked: on ? "" : null }),
+    el("input", {
+      type: "checkbox",
+      name,
+      checked: on ? "" : null,
+      required: required ? "" : null,
+    }),
     label,
   );
+/** @param {string} label */
 const tag = (label) => el("span", { class: "q-tag" }, label);
+/** @param {HTMLElement} root @param {Config} config @param {string} label */
 function shell(root, config, label) {
   root.className = "questions q-" + config.theme + " q-" + config.layout;
   root.replaceChildren(
@@ -79,6 +117,7 @@ function shell(root, config, label) {
     ),
   );
 }
+/** @param {Config} config */
 function hero(config) {
   return el(
     "div",
@@ -98,9 +137,11 @@ function hero(config) {
     ),
   );
 }
+/** @param {string} label @param {string} value */
 function copy(label, value) {
   return btn(label, async (event) => {
     const button = event.currentTarget;
+    if (!(button instanceof HTMLButtonElement)) return;
     try {
       await navigator.clipboard.writeText(value);
       button.textContent = "Copied";
@@ -109,6 +150,7 @@ function copy(label, value) {
     }
   });
 }
+/** @param {Config} config */
 function download(config) {
   const blob = new Blob(
     [JSON.stringify({ schema: "questions.remix/v1", config }, null, 2)],
@@ -119,6 +161,7 @@ function download(config) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
+/** @param {Desk} room @param {(command: Command) => void} save */
 function configForm(room, save, local = false) {
   const { config: c } = room;
   const result = notice();
@@ -165,6 +208,13 @@ function configForm(room, save, local = false) {
     ),
     result,
   );
+  const visibility = form.elements.namedItem("visible");
+  const intake = form.elements.namedItem("accepting");
+  if (
+    !(visibility instanceof HTMLInputElement) ||
+    !(intake instanceof HTMLInputElement)
+  )
+    throw Error("Missing room controls");
   const values = () => {
     const v = Object.fromEntries(new FormData(form));
     return settings({
@@ -181,13 +231,19 @@ function configForm(room, save, local = false) {
   };
   const picker = el("input", { type: "file", accept: ".json", hidden: "" });
   picker.onchange = async () => {
-    const file = picker.files[0];
+    const file = picker.files?.[0];
     if (!file) return;
     try {
       if (file.size > 4096) throw Error("Choose a remix under 4 KB.");
       const config = remix(JSON.parse(await file.text()));
-      for (const [key, value] of Object.entries(config))
-        if (form.elements[key]) form.elements[key].value = value;
+      for (const [key, value] of Object.entries(config)) {
+        const field = form.elements.namedItem(key);
+        if (
+          field instanceof HTMLInputElement ||
+          field instanceof HTMLSelectElement
+        )
+          field.value = String(value);
+      }
       result.textContent =
         "Settings loaded for review. Visibility and submissions are unchanged.";
     } catch {
@@ -204,21 +260,21 @@ function configForm(room, save, local = false) {
         try {
           download(values());
         } catch (e) {
-          result.textContent = e.message;
+          result.textContent = messageFor(e);
         }
       }),
       btn("Load remix", () => picker.click()),
     ),
   );
   form.onchange = () => {
-    if (!form.elements.visible.checked) form.elements.accepting.checked = false;
+    if (!visibility.checked) intake.checked = false;
   };
   form.onsubmit = (e) => {
     e.preventDefault();
     try {
       const config = values(),
-        visible = form.elements.visible.checked,
-        accepting = form.elements.accepting.checked;
+        visible = visibility.checked,
+        accepting = intake.checked;
       if (accepting && !visible)
         throw Error("Make the room public before accepting questions.");
       if (
@@ -234,27 +290,33 @@ function configForm(room, save, local = false) {
         return;
       save({ action: "settings", config, visible, accepting });
     } catch (error) {
-      result.textContent = error.message;
+      result.textContent = messageFor(error);
     }
   };
   return form;
 }
+/** @param {HTMLElement} root @param {Desk} initial @param {OwnerOptions} options */
 export function mountOwner(
   root,
   initial,
   { save, refresh, href, featureHref, local = false, leave },
 ) {
   let busy = false;
+  /** @param {Desk} room */
   function draw(room, message = "") {
     shell(root, room.config, local ? "Practice" : "Private desk");
     const dirty = new Set();
     root.dataset.dirty = "";
-    root.onchange = root.oninput = (e) => {
+    /** @param {Event} e */
+    const markDirty = (e) => {
+      if (!(e.target instanceof HTMLElement)) return;
       dirty.add(e.target.dataset.item || "settings");
       root.dataset.dirty = "yes";
     };
+    root.onchange = root.oninput = markDirty;
     const status = notice();
     status.textContent = message;
+    /** @param {Command} [command] */
     async function run(command) {
       if (busy) return;
       if (
@@ -273,19 +335,17 @@ export function mountOwner(
         return;
       busy = true;
       status.textContent = "Saving…";
-      const lock = root.querySelector("fieldset");
-      lock.disabled = true;
+      group.disabled = true;
       try {
         const next = command
           ? await save(command, room.revision)
           : await refresh();
-        draw(next, command ? "Saved." : "Queue refreshed.");
-        root.querySelector('[role="status"]').focus();
+        draw(next, command ? "Saved." : "Queue refreshed.").focus();
       } catch (error) {
         status.textContent =
-          error.message +
+          messageFor(error) +
           " Your draft is still here. Copy it before refreshing.";
-        lock.disabled = false;
+        group.disabled = false;
         status.focus();
       } finally {
         busy = false;
@@ -341,6 +401,7 @@ export function mountOwner(
         text("No questions yet. Open the room, then share its public link."),
       );
     for (const item of room.items) {
+      /** @param {string} title @param {string} name @param {string} [warning] */
       const action = (title, name, warning) =>
         btn(title, () => {
           if (!warning || confirm(warning))
@@ -430,6 +491,7 @@ export function mountOwner(
       group.append(card);
     }
     root.append(group);
+    return status;
   }
   draw(initial);
 }
@@ -459,6 +521,7 @@ function example() {
   }));
   return room;
 }
+/** @param {HTMLElement} root */
 export async function mountQuestions(root) {
   const params = new URLSearchParams(location.search);
   const localHost =
@@ -468,7 +531,7 @@ export async function mountQuestions(root) {
     : null;
   if (privateToken) history.replaceState(null, "", location.pathname);
   const demo = !params.has("room") && !localHost;
-  let key = params.get("room"),
+  let key = params.get("room") ?? "",
     store = example(),
     owner = false,
     token = "",
@@ -479,6 +542,7 @@ export async function mountQuestions(root) {
       ["localhost", "127.0.0.1"].includes(location.hostname))
       ? location.origin
       : origin;
+  /** @type {Set<string>} */
   const codes = new Set();
   const remember = () => {
     try {
@@ -505,14 +569,17 @@ export async function mountQuestions(root) {
             ) {
               codes.delete(value);
               remember();
-              e.currentTarget.closest("section").remove();
+              if (e.currentTarget instanceof HTMLElement)
+                e.currentTarget.closest("section")?.remove();
             }
           }),
         ),
       ),
     );
   }
+  /** @param {string} path @param {Command} [body] */
   const post = async (path, body) => {
+    /** @type {Record<string, string>} */
     const headers = {};
     if (body) headers["Content-Type"] = "application/json";
     if (path === "/owner" && privateToken)
@@ -531,7 +598,9 @@ export async function mountQuestions(root) {
     return json;
   };
   const endpoint = () => "/api/questions/" + key;
+  /** @returns {Audience | Promise<Audience>} */
   const read = () => (demo ? publicView(store, key) : post(endpoint()));
+  /** @param {Command} data */
   const send = async (data) => {
     if (!demo) return post(endpoint(), data);
     store = (await contribute(store, data)).room;
@@ -618,14 +687,18 @@ export async function mountQuestions(root) {
         "questions q-" + room.config.theme + " q-" + room.config.layout;
       root.append(hero(room.config));
       const selected = params.has("item") || params.has("revision");
-      const compose = room.accepting ? ask(room) : text("Submissions are closed.");
+      const compose = room.accepting
+        ? ask(room)
+        : text("Submissions are closed.");
       const answers = el("h2", { tabindex: -1 });
       if (!selected) {
         if (room.accepting && room.items.length)
-          root.append(btn("Read answers · " + room.items.length, () => {
-            answers.focus({ preventScroll: true });
-            answers.scrollIntoView({ block: "start" });
-          }));
+          root.append(
+            btn("Read answers · " + room.items.length, () => {
+              answers.focus({ preventScroll: true });
+              answers.scrollIntoView({ block: "start" });
+            }),
+          );
         root.append(compose);
       }
       const rows = room.items.filter(
@@ -634,7 +707,9 @@ export async function mountQuestions(root) {
           (params.get("item") === i.id &&
             params.get("revision") === String(i.revision)),
       );
-      answers.textContent = selected ? "Shared answer" : "Answers · " + rows.length;
+      answers.textContent = selected
+        ? "Shared answer"
+        : "Answers · " + rows.length;
       root.append(
         actions(
           answers,
@@ -686,7 +761,7 @@ export async function mountQuestions(root) {
                       action: "report",
                       id: row.id,
                       revision: row.revision,
-                      reason: reason.querySelector("select").value,
+                      reason: reason.querySelector("select")?.value,
                     });
                     await load("Reported for review.");
                   } catch {
@@ -730,6 +805,7 @@ export async function mountQuestions(root) {
       ),
     );
   }
+  /** @param {Audience} room */
   function ask(room) {
     const field = el("textarea", {
       name: "text",
@@ -754,9 +830,15 @@ export async function mountQuestions(root) {
         (alias ? " and my alias" : "") +
         " after review.",
       "consent",
+      false,
+      true,
     );
-    check.querySelector("input").required = true;
     const count = writingSpace(field);
+    const button = el(
+      "button",
+      { type: "submit", class: "primary" },
+      demo ? "Try a question" : "Send for review",
+    );
     const result = notice();
     const form = el(
       "form",
@@ -781,17 +863,12 @@ export async function mountQuestions(root) {
       ),
       check,
       result,
-      el(
-        "button",
-        { type: "submit", class: "primary" },
-        demo ? "Try a question" : "Send for review",
-      ),
+      button,
     );
     form.onsubmit = async (e) => {
       e.preventDefault();
       if (busy) return;
       busy = true;
-      const button = form.querySelector("button");
       button.disabled = true;
       token ||= Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
         b.toString(16).padStart(2, "0"),
@@ -820,7 +897,8 @@ export async function mountQuestions(root) {
         );
         noteFocus();
       } catch (e) {
-        result.textContent = e.message + " Save your text before refreshing.";
+        result.textContent =
+          messageFor(e) + " Save your text before refreshing.";
         if (!demo) {
           result.append(
             text("If the request arrived, you can remove it with this code."),
@@ -837,7 +915,7 @@ export async function mountQuestions(root) {
   }
   function noteFocus() {
     const note = root.querySelector('[role="status"]');
-    if (note) {
+    if (note instanceof HTMLElement) {
       note.tabIndex = -1;
       note.focus();
     }

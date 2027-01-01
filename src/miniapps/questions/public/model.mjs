@@ -1,4 +1,9 @@
 // Questions v1. Shared by the local SQLite host and Composer's owner-scoped adapter.
+/**
+ * @typedef {typeof defaults} Config
+ * @typedef {{id: string, revision: number, text: string, alias: string, stage: "pending" | "approved" | "published" | "reported", answer: string, featured: boolean, changed: number, proof?: string, reason?: string}} Item
+ * @typedef {{version: number, revision: number, policy: number, config: Config, visible: boolean, accepting: boolean, items: Item[], day: string, count: number, reports: number}} Room
+ */
 export const defaults = {
   title: "Behind the work",
   topic: "Making things",
@@ -13,11 +18,13 @@ export const defaults = {
 export const roomPattern =
   /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 export class Invalid extends Error {
+  /** @param {string} message */
   constructor(message, status = 400) {
     super(message);
     this.status = status;
   }
 }
+/** @param {unknown} ok @returns {asserts ok} */
 export function requireThat(
   ok,
   message = "Check the request and try again.",
@@ -25,6 +32,7 @@ export function requireThat(
 ) {
   if (!ok) throw new Invalid(message, status);
 }
+/** @param {unknown} value @param {string} names @returns {asserts value is Record<string, unknown>} */
 function shape(value, names) {
   requireThat(
     value &&
@@ -33,6 +41,7 @@ function shape(value, names) {
       Object.keys(value).sort().join("|") === names.split(" ").sort().join("|"),
   );
 }
+/** @param {unknown} value @param {number} max */
 function line(value, max, min = 1) {
   requireThat(
     typeof value === "string" &&
@@ -45,12 +54,17 @@ function line(value, max, min = 1) {
   );
   return value.trim();
 }
+/** @param {unknown} value @returns {Config} */
 export function settings(value) {
   shape(value, Object.keys(defaults).join(" "));
   const { title, topic, intro, rules, theme, layout, limit, identity, video } =
     value;
   requireThat(
-    ["iris", "tide", "ink"].includes(theme) &&
+    typeof theme === "string" &&
+      typeof layout === "string" &&
+      typeof limit === "number" &&
+      typeof identity === "string" &&
+      ["iris", "tide", "ink"].includes(theme) &&
       ["conversation", "compact"].includes(layout) &&
       [80, 160, 240].includes(limit) &&
       ["anonymous", "optional", "alias"].includes(identity) &&
@@ -69,6 +83,7 @@ export function settings(value) {
     video,
   };
 }
+/** @param {unknown} value */
 export function remix(value) {
   shape(value, "schema config");
   requireThat(
@@ -77,6 +92,7 @@ export function remix(value) {
   );
   return settings(value.config);
 }
+/** @returns {Room} */
 export function blank() {
   return {
     version: 1,
@@ -91,6 +107,7 @@ export function blank() {
     reports: 0,
   };
 }
+/** @param {string} text */
 export async function digest(text) {
   const bytes = new Uint8Array(
     await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)),
@@ -102,6 +119,7 @@ const conflict = () =>
   new Invalid("This version changed. Refresh and review it again.", 409);
 const retry = () =>
   new Invalid("This room has reached its limit. Try again later.", 429);
+/** @param {Room} room */
 export function active(room, now = Date.now()) {
   requireThat(
     room?.version === 1 &&
@@ -121,10 +139,12 @@ export function active(room, now = Date.now()) {
     ),
   };
 }
+/** @param {Room} room */
 export function ownerView(room, now = Date.now()) {
   const current = active(room, now);
   return { ...current, items: current.items.map(({ proof, ...item }) => item) };
 }
+/** @param {Room} room @param {string} key */
 export function publicView(
   room,
   key,
@@ -169,6 +189,7 @@ export function publicView(
       }),
   };
 }
+/** @param {Room} original @param {Record<string, unknown>} command */
 export function moderate(original, command, now = Date.now()) {
   const room = structuredClone(active(original, now));
   const op = command?.action;
@@ -233,6 +254,7 @@ export function moderate(original, command, now = Date.now()) {
   room.revision++;
   return room;
 }
+/** @param {Room} original @param {Record<string, unknown>} command */
 export async function contribute(original, command, now = Date.now()) {
   const room = structuredClone(active(original, now));
   const op = command?.action;
@@ -294,9 +316,10 @@ export async function contribute(original, command, now = Date.now()) {
   } else if (op === "report") {
     shape(command, "action id revision reason");
     requireThat(
-      ["personal details", "harassment", "spam", "other"].includes(
-        command.reason,
-      ),
+      typeof command.reason === "string" &&
+        ["personal details", "harassment", "spam", "other"].includes(
+          command.reason,
+        ),
     );
     const item = room.items.find(
       (i) => i.id === command.id && i.stage === "published",
