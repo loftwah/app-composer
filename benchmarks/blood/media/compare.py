@@ -13,13 +13,18 @@ import tempfile
 import time
 from pathlib import Path
 
-if platform.system() != "Darwin" or platform.machine() != "arm64":
-    raise SystemExit("This comparison requires macOS on Apple silicon.")
+linux = platform.system() == "Linux"
+if not linux and (platform.system(), platform.machine()) != ("Darwin", "arm64"):
+    raise SystemExit("Use Linux or Apple silicon macOS.")
+timer = shutil.which("time") if linux else "/usr/bin/time"
+if not timer:
+    raise SystemExit("Install GNU time for Linux.")
+timing = [timer, "-f", "%e real %M maximum resident set size"] if linux else [timer, "-l"]
 tools = ["bfd", "fd", "bgrep", "rg", "bjq", "jq", "bawk", "awk", "bdu", "du"]
 
 paths = {t: os.path.abspath(p) if (p := shutil.which(t)) else None for t in tools}
 report = {
-    "os": platform.mac_ver()[0],
+    "os": platform.platform() if linux else platform.mac_ver()[0],
     "architecture": platform.machine(),
     "missing": [t for t, p in paths.items() if not p],
     "versions": {},
@@ -29,11 +34,13 @@ report = {
 if report["missing"]:
     raise SystemExit("Missing local tools: " + ", ".join(report["missing"]))
 env = {"PATH": os.environ["PATH"], "LC_ALL": "C", "BLOCKSIZE": "1024"}
+if linux and os.environ.get("LD_LIBRARY_PATH"):
+    env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
 for t, p in paths.items():
     if p:
         ver = (
             platform.mac_ver()[0]
-            if t == "du"
+            if t == "du" and not linux
             else subprocess.run(
                 [p, "--version"], env=env, capture_output=True, text=True
             ).stdout.splitlines()
@@ -75,13 +82,16 @@ with tempfile.TemporaryDirectory() as wd:
     allpaths = [media, *media.rglob("*")]
     allocated = (sum(x.stat().st_blocks for x in allpaths) + 1) // 2
     apparent = (sum((x.stat().st_size + 511) // 512 for x in allpaths) + 1) // 2
+    if linux:
+        # GNU coreutils 9.7 sums regular files on this tree.
+        apparent = (sum(x.stat().st_size for x in allpaths if x.is_file()) + 1023) // 1024
     queues = {}
     report["fixture"] = {
         "jobs": 32768,
         "failed": len(ids),
         "files": len(wanted),
         "physicalKiB": allocated,
-        "darwinApparentKiB": apparent,
+        "apparentKiB": apparent,
         "sha256": hashlib.sha256(Path("jobs.ndjson").read_bytes()).hexdigest(),
     }
 
@@ -93,7 +103,7 @@ with tempfile.TemporaryDirectory() as wd:
         def run():
             start = time.perf_counter_ns()
             p = subprocess.run(
-                ["/usr/bin/time", "-l", paths[args[0]], *args[1:]],
+                [*timing, paths[args[0]], *args[1:]],
                 capture_output=True,
                 env=env,
                 timeout=30,
@@ -117,7 +127,7 @@ with tempfile.TemporaryDirectory() as wd:
             return {
                 "elapsedMs": round(ms, 3),
                 "toolWallS": float(re.search(r"([\d.]+) real", err)[1]),
-                "rssBytes": int(re.search(r"(\d+) +maximum resident set size", err)[1]),
+                "rssBytes": int(re.search(r"(\d+) +maximum resident set size", err)[1]) * (1024 if linux else 1),
             }
 
         item = {"argv": args, "expectedExit": status, "correct": True}
@@ -229,13 +239,16 @@ with tempfile.TemporaryDirectory() as wd:
             Path("tiny/sub").mkdir(parents=True)
             Path("tiny/sub/three").write_bytes(b"abc")
             check("tiny", [t, "-ask", "tiny"], lambda x: int(x.split()[0]), 1, 0, False)
+            tiny = [Path("tiny"), *Path("tiny").rglob("*")]
+            expected = (sum(x.stat().st_size for x in tiny) + 1023) // 1024
             check(
-                "tiny", ["du", "-Ask", "tiny"], lambda x: int(x.split()[0]), 2, 0, False
+                "tiny", ["du", "--apparent-size" if linux else "-A", "-sk", "tiny"],
+                lambda x: int(x.split()[0]), 1 if linux else 2, 0, False
             )
         if t == "du":
             check(
                 "apparent",
-                [t, "-Ask", "media"],
+                [t, "--apparent-size" if linux else "-A", "-sk", "media"],
                 lambda x: int(x.split()[0]),
                 apparent,
                 0,
