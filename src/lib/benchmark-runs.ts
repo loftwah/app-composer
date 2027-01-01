@@ -17,6 +17,8 @@ import type { D1Database } from "@cloudflare/workers-types";
 import recordFile from "../../benchmarks/results/compare.json" with { type: "json" };
 import mediaRecordFile from "../../benchmarks/media/run.json" with { type: "json" };
 import {
+  benchmarkPairs,
+  benchmarkRunId as runIdFor,
   routeFailures,
   summariseConfiguration,
   verdictFor,
@@ -287,37 +289,7 @@ function asArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-/** @param {string} value */
-function slug(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
-/** A deterministic non-cryptographic order key. It hides configuration order,
- * not secrets; the server alone owns the mapping. */
-function orderHash(value: string): string {
-  let hash = 2166136261;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0).toString(16).padStart(8, "0");
-}
-
-function sourceShort(value: unknown): string {
-  const source = text(value);
-  return /^[0-9a-f]{7,40}$/i.test(source) ? source.slice(0, 7) : "unrecorded";
-}
-
-/** Stable, human-readable id derived only from recorded task/source fields. */
-export function runIdFor(record: RunRecord | null | undefined): string {
-  const task = asRecord(record?.task);
-  const taskId = slug(text(task.id) || "unknown") || "unknown";
-  const version = Number.isInteger(task.version) ? String(task.version) : "unknown";
-  return `${taskId}-v${version}-${sourceShort(record?.sourceVersion)}`;
-}
+export { runIdFor };
 
 export function listRecordedRuns(): { id: string; record: RunRecord }[] {
   return committedRecords.map((record) => ({ id: runIdFor(record), record }));
@@ -389,41 +361,9 @@ export function trialsOf(record: RunRecord): RecordedTrial[] {
  * Pair order and side assignment are hash-derived so neither follows
  * configuration order. */
 export function pairsFor(record: RunRecord): Pair[] {
-  const runId = runIdFor(record);
-  const configurations = configurationsOf(record).filter(
-    (configuration) => asArray(configuration.trials).length > 0,
-  );
-  const candidates: { a: RecordedTrial; b: RecordedTrial }[] = [];
-  for (let left = 0; left < configurations.length; left += 1) {
-    for (let right = left + 1; right < configurations.length; right += 1) {
-      const first = configurations[left];
-      const second = configurations[right];
-      const firstTrials = asArray(first.trials) as RecordTrial[];
-      const secondTrials = asArray(second.trials) as RecordTrial[];
-      const count = Math.min(firstTrials.length, secondTrials.length);
-      for (let index = 0; index < count; index += 1) {
-        const a = trialWithConfiguration(first, firstTrials[index]);
-        const b = trialWithConfiguration(second, secondTrials[index]);
-        if (a && b) candidates.push({ a, b });
-      }
-    }
-  }
-  const ordered = candidates
-    .map((candidate) => ({
-      ...candidate,
-      orderKey: orderHash(`${runId}|${candidate.a.id}|${candidate.b.id}|order`),
-    }))
-    .sort((left, right) => left.orderKey.localeCompare(right.orderKey));
-  return ordered.map((candidate, index) => {
-    const swap = Number.parseInt(orderHash(`${runId}|${candidate.a.id}|${candidate.b.id}|side`), 16) % 2 === 1;
-    return {
-      id: `p${String(index + 1).padStart(2, "0")}`,
-      ordinal: index + 1,
-      trialA: swap ? candidate.b : candidate.a,
-      trialB: swap ? candidate.a : candidate.b,
-      orderKey: candidate.orderKey,
-    };
-  });
+  return benchmarkPairs(runIdFor(record), configurationsOf(record).map((configuration) =>
+    asArray(configuration.trials).map((raw) => trialWithConfiguration(configuration, raw)),
+  ));
 }
 
 function trialWithConfiguration(

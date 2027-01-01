@@ -6,11 +6,25 @@
 // model, provider, configuration or trial behind either side. The preview route
 // resolves the opaque pair/side address on the server; the browser never gets a
 // path that names a model.
-//
-// Pair order and side assignment are derived exactly as the text comparison
-// derives them (same hash, same run id), so /api/benchmark-votes can resolve a
-// media vote with the existing table and contract. A test asserts the two pair
-// implementations agree.
+
+import { benchmarkPairs, benchmarkRunId as mediaRunIdFor } from "./benchmark-compare.mjs";
+export { mediaRunIdFor };
+
+/**
+ * @typedef {{schema?: unknown, sourceVersion?: unknown, generatedAt?: unknown,
+ *   node?: unknown, platform?: unknown, inventory?: unknown, source?: unknown,
+ *   configurations?: unknown, pair?: unknown, task?: {
+ *     id?: unknown, version?: number, title?: unknown, category?: unknown, capability?: unknown,
+ *     kind?: unknown, summary?: unknown, settings?: unknown, input?: unknown, observations?: unknown,
+ *     notComparable?: unknown, prompt?: {published?: unknown, sha256?: unknown, summary?: unknown, note?: unknown}
+ *   }}} MediaRecord
+ * @typedef {ReturnType<typeof configurationsOfMedia>[number]} Configuration
+ * @typedef {ReturnType<typeof normaliseTrial>} Trial
+ * @typedef {Trial & {configuration: Configuration}} Take
+ * @typedef {ReturnType<typeof publicSubmission>} Submission
+ * @typedef {(message: string) => void} ReportFailure
+ */
+
 export const MEDIA_RECORD_SCHEMA = "benchmark-media/v1";
 export const MEDIA_TASK_SCHEMA = "benchmark-media-task/v1";
 export const MEDIA_CONFIG_SCHEMA = "benchmark-media-configurations/v1";
@@ -70,54 +84,25 @@ function asRecord(value) {
     : {};
 }
 
-/** @param {unknown} value */
+/** @param {unknown} value @returns {unknown[]} */
 function asArray(value) {
   return Array.isArray(value) ? value : [];
 }
 
-/** @param {string} value */
-function slug(value) {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
-/** Deterministic non-cryptographic order key. It hides order, not secrets. */
-function orderHash(value) {
-  let hash = 2166136261;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0).toString(16).padStart(8, "0");
-}
-
-function sourceShort(value) {
-  const source = text(value);
-  return /^[0-9a-f]{7,40}$/i.test(source) ? source.slice(0, 7) : "unrecorded";
-}
-
 /** Stable key order, so the source digest does not change with formatting. */
+/** @param {unknown} value @returns {string} */
 export function canonicalJson(value) {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
   if (value && typeof value === "object") {
     const entries = Object.keys(value)
       .sort()
-      .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`);
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(asRecord(value)[key])}`);
     return `{${entries.join(",")}}`;
   }
   return JSON.stringify(value ?? null);
 }
 
-/** The run id shape is shared with the text comparison: task-v<version>-<source>. */
-export function mediaRunIdFor(record) {
-  const task = asRecord(record?.task);
-  const taskId = slug(text(task.id) || "unknown") || "unknown";
-  const version = Number.isInteger(task.version) ? String(task.version) : "unknown";
-  return `${taskId}-v${version}-${sourceShort(record?.sourceVersion)}`;
-}
-
+/** @param {MediaRecord} record */
 export function configurationsOfMedia(record) {
   return asArray(record?.configurations).map((entry) => {
     const configuration = asRecord(entry);
@@ -137,6 +122,7 @@ export function configurationsOfMedia(record) {
   });
 }
 
+/** @param {unknown} raw */
 function normaliseTrial(raw) {
   const trial = asRecord(raw);
   return {
@@ -164,12 +150,14 @@ function normaliseTrial(raw) {
   };
 }
 
+/** @param {unknown} value */
 function numberOrNull(value) {
   if (value === null || value === undefined || value === "") return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }
 
+/** @param {unknown} raw */
 function normaliseArtifact(raw) {
   const artifact = asRecord(raw);
   return {
@@ -187,6 +175,7 @@ function normaliseArtifact(raw) {
   };
 }
 
+/** @param {unknown} raw */
 function normaliseCost(raw) {
   const cost = asRecord(raw);
   return {
@@ -201,67 +190,31 @@ function normaliseCost(raw) {
  * every other at the same trial index, ordered and side-swapped by a hash of the
  * run and trial ids. With one trial each there is one pair.
  */
+/** @param {MediaRecord} record */
 export function mediaPairs(record) {
-  const runId = mediaRunIdFor(record);
-  const configurations = configurationsOfMedia(record).filter(
-    (configuration) => configuration.trials.length > 0,
-  );
-  const candidates = [];
-  for (let left = 0; left < configurations.length; left += 1) {
-    for (let right = left + 1; right < configurations.length; right += 1) {
-      const first = configurations[left];
-      const second = configurations[right];
-      const count = Math.min(first.trials.length, second.trials.length);
-      for (let index = 0; index < count; index += 1) {
-        const trialA = trialWithConfiguration(first, first.trials[index]);
-        const trialB = trialWithConfiguration(second, second.trials[index]);
-        if (trialA && trialB) candidates.push({ trialA, trialB });
-      }
-    }
-  }
-  const ordered = candidates
-    .map((candidate) => ({
-      ...candidate,
-      orderKey: orderHash(`${runId}|${candidate.trialA.id}|${candidate.trialB.id}|order`),
-    }))
-    .sort((left, right) => left.orderKey.localeCompare(right.orderKey));
-  return ordered.map((candidate, index) => {
-    const swap =
-      Number.parseInt(
-        orderHash(`${runId}|${candidate.trialA.id}|${candidate.trialB.id}|side`),
-        16,
-      ) %
-        2 ===
-      1;
-    return {
-      id: `p${String(index + 1).padStart(2, "0")}`,
-      ordinal: index + 1,
-      trialA: swap ? candidate.trialB : candidate.trialA,
-      trialB: swap ? candidate.trialA : candidate.trialB,
-      orderKey: candidate.orderKey,
-    };
-  });
+  return benchmarkPairs(mediaRunIdFor(record), configurationsOfMedia(record).map((configuration) =>
+    configuration.trials.map((trial) => trialWithConfiguration(configuration, trial)),
+  ));
 }
 
+/** @param {Configuration} configuration @param {Trial} trial */
 function trialWithConfiguration(configuration, trial) {
   if (!trial || !trial.id || trial.id === "unknown") return null;
   return { ...trial, configuration };
 }
 
+/** @param {MediaRecord} record @param {string} pairId */
 export function mediaPair(record, pairId) {
   return mediaPairs(record).find((pair) => pair.id === pairId) ?? null;
 }
 
 /** The opaque URL a browser may fetch before a vote. */
+/** @param {string} runId @param {string} pairId @param {string} side @param {string} asset */
 export function mediaPreviewPath(runId, pairId, side, asset) {
   return `${MEDIA_PREVIEW_ROOT}/${encodeURIComponent(runId)}/${pairId}/${side}/${asset}`;
 }
 
-/**
- * Resolve one opaque media address to a committed artifact. Only the three
- * allowlisted names are accepted, and only a saved trial's own artifact is
- * returned. A failed or missing artifact resolves to null.
- */
+/** @param {MediaRecord} record @param {string} pairId @param {string} side @param {string} asset */
 export function mediaSideAsset(record, pairId, side, asset) {
   if (side !== "a" && side !== "b") return null;
   if (!MEDIA_ASSET_NAMES.includes(asset)) return null;
@@ -271,9 +224,9 @@ export function mediaSideAsset(record, pairId, side, asset) {
   if (!trial || trial.status !== "saved") return null;
   const source = asset === "clip.mp4" ? trial.artifact : trial.poster;
   if (!source || !source.path) return null;
-  if (!assetPathAllowed(source.path, pair.id, side)) return null;
+  if (!assetPathAllowed(source.path, record.task?.id, pair.id, side, asset)) return null;
   if (source.mime !== (asset === "clip.mp4" ? "video/mp4" : "image/jpeg")) return null;
-  if (!Number.isFinite(source.bytes) || source.bytes <= 0) return null;
+  if (!Number.isSafeInteger(source.bytes) || source.bytes === null || source.bytes <= 0) return null;
   return {
     publicPath: `${MEDIA_ASSET_ROOT}/${source.path}`,
     mime: source.mime,
@@ -283,10 +236,10 @@ export function mediaSideAsset(record, pairId, side, asset) {
   };
 }
 
-function assetPathAllowed(path, pairId, side) {
-  if (typeof path !== "string" || path.length === 0) return false;
-  if (path.includes("..") || path.startsWith("/") || path.includes("\\")) return false;
-  return new RegExp(`^[a-z0-9-]+/${pairId}/${side}/(clip\\.mp4|poster\\.jpg)$`).test(path);
+/** @param {string} path @param {unknown} task @param {string} pairId @param {string} side @param {string} asset */
+function assetPathAllowed(path, task, pairId, side, asset) {
+  return typeof task === "string" && /^[a-z0-9-]+$/.test(task) &&
+    path === `${task}/${pairId}/${side}/${asset}`;
 }
 
 /**
@@ -296,6 +249,7 @@ function assetPathAllowed(path, pairId, side) {
  * type for the requested file, so an HTML or SVG body can never be served as a
  * preview even if an asset changed on disk.
  */
+/** @param {{mime: string, bytes: number}} asset @param {number} sourceStatus @param {Headers} sourceHeaders */
 export function mediaResponsePlan(asset, sourceStatus, sourceHeaders, method = "GET") {
   const headers = new Headers({
     "Content-Type": asset.mime,
@@ -320,6 +274,7 @@ export function mediaResponsePlan(asset, sourceStatus, sourceHeaders, method = "
     headers.set("Content-Range", contentRange);
     return { ok: true, status: 416, headers, body: null };
   }
+  const sourceLength = sourceHeaders?.get?.("content-length");
   if (sourceStatus === 206) {
     const contentRange = sourceHeaders?.get?.("content-range") ?? "";
     const match = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(contentRange);
@@ -331,19 +286,16 @@ export function mediaResponsePlan(asset, sourceStatus, sourceHeaders, method = "
     ) {
       return { ok: false, status: 502 };
     }
+    const length = Number(match[2]) - Number(match[1]) + 1;
+    if (sourceLength != null && Number(sourceLength) !== length) return { ok: false, status: 502 };
     headers.set("Content-Range", contentRange);
-    headers.set("Content-Length", String(Number(match[2]) - Number(match[1]) + 1));
+    headers.set("Content-Length", String(length));
     return { ok: true, status: 206, headers, body: "stream" };
   }
   if (sourceStatus !== 200) {
     return { ok: false, status: sourceStatus === 404 ? 404 : 502 };
   }
-  const sourceLength = sourceHeaders?.get?.("content-length");
-  if (
-    sourceLength !== null &&
-    sourceLength !== undefined &&
-    Number(sourceLength) !== total
-  ) {
+  if (sourceLength != null && Number(sourceLength) !== total) {
     return { ok: false, status: 502 };
   }
   headers.set("Content-Length", String(total));
@@ -351,6 +303,7 @@ export function mediaResponsePlan(asset, sourceStatus, sourceHeaders, method = "
   return { ok: true, status: 200, headers, body: "stream" };
 }
 
+/** @param {MediaRecord} record @param {string} pairId @param {Take} trial @param {"a" | "b"} key */
 function sideView(record, pairId, trial, key) {
   const runId = mediaRunIdFor(record);
   const playable = Boolean(trial && trial.status === "saved" && trial.artifact);
@@ -375,6 +328,7 @@ function sideView(record, pairId, trial, key) {
  * trial or committed artifact path. Latency, cost and observed failures are
  * deliberately present: the reviewer is judging a real recorded result.
  */
+/** @param {MediaRecord} record */
 export function mediaBlindView(record) {
   const runId = mediaRunIdFor(record);
   const task = asRecord(record?.task);
@@ -465,7 +419,9 @@ export function mediaBlindView(record) {
 }
 
 /** Every recorded identity token the pre-vote state must not contain. */
+/** @param {MediaRecord} record */
 export function forbiddenMediaIdentityTokens(record) {
+  /** @type {Set<string>} */
   const tokens = new Set();
   for (const configuration of configurationsOfMedia(record)) {
     for (const value of [
@@ -496,6 +452,7 @@ export function forbiddenMediaIdentityTokens(record) {
 }
 
 /** Throw rather than ship a blind page that names a model or a direct asset path. */
+/** @param {{pairs: {sides: {clip: string | null, poster: string | null}[]}[]}} view @param {MediaRecord} record */
 export function assertMediaBlindViewIsClean(view, record) {
   const serialised = JSON.stringify(view).toLowerCase();
   const found = forbiddenMediaIdentityTokens(record).filter((token) =>
@@ -515,6 +472,7 @@ export function assertMediaBlindViewIsClean(view, record) {
     "harness",
     "model",
   ];
+  /** @type {Set<string>} */
   const keys = new Set();
   walkKeys(view, keys);
   for (const key of keys) {
@@ -542,6 +500,7 @@ export function assertMediaBlindViewIsClean(view, record) {
   }
 }
 
+/** @param {unknown} value @param {Set<string>} keys */
 function walkKeys(value, keys) {
   if (Array.isArray(value)) {
     for (const entry of value) walkKeys(entry, keys);
@@ -555,6 +514,7 @@ function walkKeys(value, keys) {
 }
 
 /** The post-vote reveal for one pair, including the exact recorded facts. */
+/** @param {MediaRecord} record @param {string} pairId */
 export function mediaRevealPair(record, pairId) {
   const pair = mediaPair(record, pairId);
   if (!pair) return null;
@@ -568,6 +528,7 @@ export function mediaRevealPair(record, pairId) {
   };
 }
 
+/** @param {Take} trial @param {"a" | "b"} key */
 function revealSide(trial, key) {
   if (!trial) return null;
   const configuration = trial.configuration;
@@ -614,6 +575,7 @@ function revealSide(trial, key) {
   };
 }
 
+/** @param {"a" | "b"} key */
 function unknownRevealSide(key) {
   return {
     key,
@@ -644,6 +606,7 @@ function unknownRevealSide(key) {
  * The revealed run view. It is built from the committed record plus the D1
  * votes, so the export and the run page share one renderer.
  */
+/** @param {MediaRecord} record @param {Submission[]} votes @param {{votesAvailable?: boolean}} options */
 export function mediaRunView(record, votes = [], options = {}) {
   const runId = mediaRunIdFor(record);
   const configurations = configurationsOfMedia(record);
@@ -652,7 +615,9 @@ export function mediaRunView(record, votes = [], options = {}) {
   const trials = configurations.flatMap((configuration) => configuration.trials);
   const saved = trials.filter((trial) => trial.status === "saved" && trial.artifact).length;
   const failedChecks = [...new Set(trials.flatMap((trial) => trial.failed))];
-  const recordedVotes = asArray(votes).filter((vote) => knownPairs.has(vote.pairId));
+  const submissions = Array.isArray(votes) ? votes : [];
+  const recordedVotes = submissions.filter((vote) => knownPairs.has(vote.pairId));
+  /** @type {Map<string, Submission[]>} */
   const submissionsByPair = new Map();
   for (const vote of recordedVotes) {
     const list = submissionsByPair.get(vote.pairId) ?? [];
@@ -675,7 +640,7 @@ export function mediaRunView(record, votes = [], options = {}) {
     inventory: text(record.inventory) || "unknown",
     task: {
       id: text(record.task?.id) || "unknown",
-      version: Number.isInteger(record.task?.version) ? record.task.version : null,
+      version: Number.isInteger(record.task?.version) ? record.task?.version ?? null : null,
       title: text(record.task?.title) || "unknown",
       category: text(record.task?.category) || "unknown",
       capability: text(record.task?.capability) || "unknown",
@@ -717,7 +682,7 @@ export function mediaRunView(record, votes = [], options = {}) {
     },
     cost: {
       estimateMicro: trials.reduce(
-        (total, trial) => total + (Number.isFinite(trial.cost?.estimateMicro) ? trial.cost.estimateMicro : 0),
+        (total, trial) => total + (trial.cost?.estimateMicro ?? 0),
         0,
       ),
       providerChargeRows: trials.filter((trial) =>
@@ -757,7 +722,7 @@ export function mediaRunView(record, votes = [], options = {}) {
       submissions: submissionsByPair.get(pair.id) ?? [],
       revealAvailable: true,
     })),
-    unmatchedVotes: asArray(votes).filter((vote) => !knownPairs.has(vote.pairId)),
+    unmatchedVotes: submissions.filter((vote) => !knownPairs.has(vote.pairId)),
     failures: failedChecks.map((id) => ({
       assertion: id,
       owner: "#601 Benchmarks Studio",
@@ -779,6 +744,7 @@ export function mediaRunView(record, votes = [], options = {}) {
   };
 }
 
+/** @param {ReturnType<typeof mediaPairs>} pairs @param {Submission[]} votes @param {string[]} failedChecks */
 function mediaVerdict(pairs, votes, failedChecks, votesAvailable = true) {
   const blind = votes.filter((vote) => vote.blind).length;
   const unblinded = votes.length - blind;
@@ -805,6 +771,7 @@ function mediaVerdict(pairs, votes, failedChecks, votesAvailable = true) {
 /** Export and reopen share this object; the page builder reads the same shape.
  * Every submission is listed oldest first. The browser token is represented by
  * its SHA-256 hash only; a raw token is never placed in the evidence. */
+/** @param {MediaRecord} record @param {unknown[]} votes @param {{votesAvailable?: boolean}} options */
 export function mediaExport(record, votes = [], options = {}) {
   const runId = mediaRunIdFor(record);
   const submissions = asArray(votes)
@@ -834,6 +801,7 @@ export function mediaExport(record, votes = [], options = {}) {
 
 /** Whitelist the published fields. This is the boundary that keeps a raw
  * reviewer token out of the export even if a caller passes a database row. */
+/** @param {unknown} vote */
 export function publicSubmission(vote) {
   const row = asRecord(vote);
   let reasons = asArray(row.reasons).filter((entry) => typeof entry === "string");
@@ -863,6 +831,7 @@ export function publicSubmission(vote) {
   };
 }
 
+/** @param {string} runId */
 export function mediaExportFilename(runId) {
   return `composer-benchmark-media-${runId}.json`;
 }
@@ -879,6 +848,7 @@ export function mediaPreferenceCopy({
   reveals = 0,
   routes = 0,
 } = {}) {
+  /** @param {number} count @param {string} one @param {string} many */
   const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
   const routeLine = `${plural(routes, "route", "routes")}`;
   if (!available) {
@@ -920,9 +890,12 @@ export function mediaPreferenceCopy({
  * runner, which has filesystem access; this function stays usable in the Worker
  * and in tests.
  */
+/** @param {MediaRecord} record @param {{expectedSourceVersion?: string}} options */
 export function validateMediaRecord(record, options = {}) {
+  /** @type {string[]} */
   const errors = [];
-  const fail = (message) => errors.push(message);
+  /** @type {ReportFailure} */
+  const fail = (message) => { errors.push(message); };
   if (asRecord(record).schema !== MEDIA_RECORD_SCHEMA) {
     fail(`record.schema must be ${MEDIA_RECORD_SCHEMA}`);
   }
@@ -1015,12 +988,9 @@ export function validateMediaRecord(record, options = {}) {
     if (canonicalJson(a.configuration.settings) !== canonicalJson(b.configuration.settings)) {
       fail(`${pair.id} settings are not matched`);
     }
-    for (const [side, trial] of [
-      ["a", a],
-      ["b", b],
-    ]) {
-      for (const artifact of [trial.artifact, trial.poster]) {
-        if (artifact?.path && !assetPathAllowed(artifact.path, pair.id, side)) {
+    for (const [side, trial] of Object.entries({ a, b })) {
+      for (const [name, artifact] of Object.entries({ "clip.mp4": trial.artifact, "poster.jpg": trial.poster })) {
+        if (artifact && !assetPathAllowed(artifact.path, task.id, pair.id, side, name)) {
           fail(`${pair.id}/${side} artifact path is not the matching side path: ${artifact.path}`);
         }
       }
@@ -1041,39 +1011,43 @@ export function validateMediaRecord(record, options = {}) {
   return { ok: errors.length === 0, errors };
 }
 
+/** @param {Trial["artifact"]} artifact @param {string} trialId @param {ReportFailure} fail */
 function validateArtifact(artifact, trialId, fail) {
   if (!artifact) {
     fail(`${trialId} is saved but has no artifact`);
     return;
   }
   if (artifact.mime !== "video/mp4") fail(`${trialId} artifact must be video/mp4`);
-  if (!Number.isFinite(artifact.bytes) || artifact.bytes <= 0) fail(`${trialId} artifact bytes must be positive`);
-  if (!Number.isFinite(artifact.width) || artifact.width <= 0) fail(`${trialId} artifact width is missing`);
-  if (!Number.isFinite(artifact.height) || artifact.height <= 0) fail(`${trialId} artifact height is missing`);
-  if (!Number.isFinite(artifact.durationMs) || artifact.durationMs <= 0) fail(`${trialId} artifact duration is missing`);
+  if (artifact.bytes === null || !Number.isSafeInteger(artifact.bytes) || artifact.bytes <= 0) fail(`${trialId} artifact bytes must be positive`);
+  if (artifact.width === null || artifact.width <= 0) fail(`${trialId} artifact width is missing`);
+  if (artifact.height === null || artifact.height <= 0) fail(`${trialId} artifact height is missing`);
+  if (artifact.durationMs === null || artifact.durationMs <= 0) fail(`${trialId} artifact duration is missing`);
   if (!/^[0-9a-f]{64}$/i.test(artifact.sha256)) fail(`${trialId} artifact sha256 is invalid`);
 }
 
+/** @param {Trial["poster"]} poster @param {string} trialId @param {ReportFailure} fail */
 function validatePoster(poster, trialId, fail) {
   if (!poster) {
     fail(`${trialId} is saved but has no poster`);
     return;
   }
   if (poster.mime !== "image/jpeg") fail(`${trialId} poster must be image/jpeg`);
-  if (!Number.isFinite(poster.bytes) || poster.bytes <= 0) fail(`${trialId} poster bytes must be positive`);
+  if (poster.bytes === null || !Number.isSafeInteger(poster.bytes) || poster.bytes <= 0) fail(`${trialId} poster bytes must be positive`);
   if (!/^[0-9a-f]{64}$/i.test(poster.sha256)) fail(`${trialId} poster sha256 is invalid`);
 }
 
+/** @param {Trial["cost"]} cost @param {string} trialId @param {ReportFailure} fail */
 function validateCost(cost, trialId, fail) {
   if (!cost) {
     fail(`${trialId} is saved but has no cost record`);
     return;
   }
-  if (!Number.isFinite(cost.estimateMicro) || cost.estimateMicro < 0) {
+  if (cost.estimateMicro === null || cost.estimateMicro < 0) {
     fail(`${trialId} cost estimate must be a non-negative number`);
   }
 }
 
+/** @param {unknown} value @returns {string[]} */
 function privateFieldErrors(value, path = "record") {
   const errors = [];
   if (Array.isArray(value)) {
@@ -1097,6 +1071,7 @@ function privateFieldErrors(value, path = "record") {
   return errors;
 }
 
+/** @param {unknown} value */
 export function parseInstant(value) {
   const raw = text(value);
   if (!raw) return null;
@@ -1104,6 +1079,7 @@ export function parseInstant(value) {
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
 
+/** @param {string} choice */
 export function mediaChoiceLabel(choice) {
   switch (choice) {
     case "a":

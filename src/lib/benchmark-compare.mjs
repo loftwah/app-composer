@@ -16,9 +16,85 @@ export const REQUIRED_TITLE = "Night Shift Radio";
 export const REQUIRED_TAGLINE = "Two hours of quiet, made on a kitchen table.";
 export const REQUIRED_FILES = ["index.html", "app.css", "app.json"];
 
-/** @param {string} value */
+/** @param {unknown} value */
 function text(value) {
   return typeof value === "string" ? value : "";
+}
+
+/** @param {string} value */
+function slug(value) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** @param {string} value */
+function orderHash(value) {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+/** @param {unknown} value */
+function sourceShort(value) {
+  const source = text(value);
+  return /^[0-9a-f]{7,40}$/i.test(source) ? source.slice(0, 7) : "unrecorded";
+}
+
+/** @param {{task?: {id?: unknown, version?: unknown}, sourceVersion?: unknown} | null | undefined} record */
+export function benchmarkRunId(record) {
+  const task = record?.task ?? {};
+  const taskId = slug(text(task.id) || "unknown") || "unknown";
+  const version = Number.isInteger(task.version) ? String(task.version) : "unknown";
+  return `${taskId}-v${version}-${sourceShort(record?.sourceVersion)}`;
+}
+
+/**
+ * Match the same trial index across configurations. Missing trials retain their slot.
+ * @template {{id: string}} T
+ * @param {string} runId
+ * @param {(T | null)[][]} configurations
+ */
+export function benchmarkPairs(runId, configurations) {
+  const candidates = [];
+  for (let left = 0; left < configurations.length; left += 1) {
+    for (let right = left + 1; right < configurations.length; right += 1) {
+      const first = configurations[left];
+      const second = configurations[right];
+      const count = Math.min(first.length, second.length);
+      for (let index = 0; index < count; index += 1) {
+        const trialA = first[index];
+        const trialB = second[index];
+        if (trialA && trialB) candidates.push({ trialA, trialB });
+      }
+    }
+  }
+  const ordered = candidates
+    .map((candidate) => ({
+      ...candidate,
+      orderKey: orderHash(`${runId}|${candidate.trialA.id}|${candidate.trialB.id}|order`),
+    }))
+    .sort((left, right) => left.orderKey.localeCompare(right.orderKey));
+  return ordered.map((candidate, index) => {
+    const swap =
+      Number.parseInt(
+        orderHash(`${runId}|${candidate.trialA.id}|${candidate.trialB.id}|side`),
+        16,
+      ) %
+        2 ===
+      1;
+    return {
+      id: `p${String(index + 1).padStart(2, "0")}`,
+      ordinal: index + 1,
+      trialA: swap ? candidate.trialB : candidate.trialA,
+      trialB: swap ? candidate.trialA : candidate.trialB,
+      orderKey: candidate.orderKey,
+    };
+  });
 }
 
 /**

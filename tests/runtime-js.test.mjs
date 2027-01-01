@@ -35,6 +35,8 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "src/lib/noticeboard-deployment.mjs",
       "src/lib/noticeboard.mjs",
       "src/lib/resend-delivery.mjs",
+      "src/lib/benchmark-media.mjs",
+      "src/lib/composer-priority-agreement.mjs",
       "src/lib/build-recipe.mjs",
       "src/lib/cloudflare-recipe.mjs",
       "src/lib/device-support.mjs",

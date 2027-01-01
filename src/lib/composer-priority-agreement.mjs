@@ -4,6 +4,7 @@
  */
 
 /** Compare two permutations of the same candidate set. */
+/** @param {string[]} firstOrder @param {string[]} secondOrder */
 export function comparePriorityOrders(firstOrder, secondOrder) {
   const secondPositions = new Map(secondOrder.map((id, index) => [id, index]));
   let matched = 0;
@@ -11,7 +12,9 @@ export function comparePriorityOrders(firstOrder, secondOrder) {
   for (let left = 0; left < firstOrder.length; left++) {
     for (let right = left + 1; right < firstOrder.length; right++) {
       compared++;
-      if (secondPositions.get(firstOrder[left]) < secondPositions.get(firstOrder[right])) matched++;
+      const a = secondPositions.get(firstOrder[left]);
+      const b = secondPositions.get(firstOrder[right]);
+      if (a !== undefined && b !== undefined && a < b) matched++;
     }
   }
   return {
@@ -56,9 +59,11 @@ export function comparePublicIssueRepeats(/** @type {IssueTrial} */ original, /*
 
 
 /** Count explicit issue links in the receipts for a saved ranking's top three. */
+/** @param {string[]} order @param {ReceiptSample["receipts"]} receipts */
 export function summarizePriorityReceiptCoverage(order, receipts) {
   const topThree = order.slice(0, 3);
   const issues = topThree.map((id) => Number(id.replace(/^issue-/, "")));
+  /** @param {ReceiptSample["receipts"]} pool */
   const count = (pool) => ({
     issuesWithReceipt: issues.filter((issue) => pool.some((receipt) => receipt.issues.includes(issue))).length,
     issuesWithVerifiedReceipt: issues.filter((issue) =>
@@ -75,6 +80,7 @@ export function summarizePriorityReceiptCoverage(order, receipts) {
 
 
 /** Apply the same coverage calculation to the baseline and both saved trial rounds. */
+/** @param {IssueTrial} original @param {IssueTrial} repeat @param {ReceiptSample["receipts"]} receipts */
 export function publicIssueReceiptRankings(original, repeat, receipts) {
   return [
     { trial: "baseline", order: null, ...summarizePriorityReceiptCoverage(original.comparison.baseline, receipts) },
@@ -84,6 +90,7 @@ export function publicIssueReceiptRankings(original, repeat, receipts) {
   ];
 }
 
+/** @param {IssueTrial} original @param {IssueTrial} repeat */
 export function nonBenchmarkReceiptWindow(original, repeat, /** @type {ReceiptSample} */ sample) {
   const [baseline, ...clef] = publicIssueReceiptRankings(original, repeat, sample.receipts);
   const shortlist = new Set([baseline, ...clef].flatMap(({ topThree }) => topThree));
@@ -99,6 +106,7 @@ export function nonBenchmarkReceiptWindow(original, repeat, /** @type {ReceiptSa
       receipts: linked.map(({ title, url, revision, stage }) => ({ title, url, revision, stage })),
     }];
   });
+  /** @param {"issuesWithReceipt" | "issuesWithVerifiedReceipt"} field */
   const clefCounts = (field) => [...new Set(clef.map(({ excludingBenchmarkWork }) =>
     excludingBenchmarkWork[field],
   ))].sort((a, b) => a - b);
@@ -119,7 +127,7 @@ export function averageRankOutcomeComparison(
   /** @type {NonNullable<ReturnType<typeof comparePublicIssueRepeats>>["candidateRanks"]} */ candidateRanks,
   /** @type {ReceiptSample[]} */ samples,
 ) {
-  return ["firstRank", "repeatRank"].map((field, index) => {
+  return /** @type {const} */ (["firstRank", "repeatRank"]).map((field, index) => {
     const ranks = candidateRanks.map(({ id, clef }) => ({
       id, averageRank: (clef[0][field] + clef[1][field]) / 2,
     })).sort((a, b) => a.averageRank - b.averageRank || a.id.localeCompare(b.id, "en"));

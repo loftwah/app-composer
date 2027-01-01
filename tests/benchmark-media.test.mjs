@@ -115,6 +115,27 @@ test("the committed record is a genuinely matched pair", () => {
   );
 });
 
+test("a missing take keeps its position when pairing different trial counts", () => {
+  const fixture = {
+    task: { id: "fixture", version: 1 },
+    sourceVersion: "0123456",
+    configurations: [
+      { id: "first", trials: [{ id: "a1" }, null, { id: "a3" }] },
+      { id: "second", trials: [{ id: "b1" }, { id: "b2" }, { id: "b3" }] },
+      { id: "third", trials: [{ id: "c1" }] },
+    ],
+  };
+  for (const pair of [mediaPairs, pairsFor]) {
+    assert.deepEqual(pair(fixture).map(({ id, trialA, trialB, orderKey }) =>
+      [id, trialA.id, trialB.id, orderKey]), [
+      ["p01", "a1", "b1", "53a60009"],
+      ["p02", "a3", "b3", "6e9a05b5"],
+      ["p03", "b1", "c1", "a9eae429"],
+      ["p04", "c1", "a1", "f41486d0"],
+    ]);
+  }
+});
+
 test("every committed artifact still matches its recorded bytes and digest", () => {
   for (const configuration of record.configurations) {
     for (const trial of configuration.trials) {
@@ -228,6 +249,25 @@ test("a model name injected into the blind view is refused", () => {
   const dirty = clone(view);
   dirty.pairs[0].sides[0].title = record.configurations[0].model;
   assert.throws(() => assertMediaBlindViewIsClean(dirty, record), /names a configuration/);
+});
+
+test("a saved clip cannot use the poster path or another task's path", () => {
+  for (const path of ["animate-a-still/p01/a/poster.jpg", "other/p01/a/clip.mp4"]) {
+    const changed = clone(record);
+    const trial = changed.configurations.flatMap((row) => row.trials)
+      .find((item) => item.artifact.path.endsWith("/a/clip.mp4"));
+    trial.artifact.path = path;
+    assert.equal(mediaSideAsset(changed, "p01", "a", "clip.mp4"), null);
+    assert.equal(validateMediaRecord(changed).ok, false);
+  }
+});
+
+test("a partial preview never claims more bytes than the source supplied", () => {
+  const asset = mediaSideAsset(record, "p01", "a", "clip.mp4");
+  const headers = new Headers({ "content-range": `bytes 0-99/${asset.bytes}`, "content-length": "99" });
+  assert.equal(mediaResponsePlan(asset, 206, headers).ok, false);
+  headers.set("content-length", "100");
+  assert.equal(mediaResponsePlan(asset, 206, headers).ok, true);
 });
 
 test("the preview route resolves only allowlisted files and enforces the byte count", () => {
