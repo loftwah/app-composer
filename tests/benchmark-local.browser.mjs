@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { benchmarkReportHash, canonicalBenchmarkReport, parseLocalBenchmarkResult } from "../src/lib/benchmark-local-result.ts";
 import { launchLayoutBrowser } from "../scripts/lib/playwright.mjs";
 
 const origin = process.argv[2] || "http://127.0.0.1:4321";
@@ -65,6 +66,30 @@ try {
     run.generatedAt = "2026-10-01T00:00:00Z";
     await open(Buffer.from(JSON.stringify(run)));
     assert.match(await comparison.innerText(), /Cannot compare/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const report = canonicalBenchmarkReport(parseLocalBenchmarkResult(JSON.parse(buffer)));
+    const privateRun = {
+      id: "12345678-1234-4234-8234-123456789abc",
+      sha256: await benchmarkReportHash(JSON.stringify(report)),
+      verification: "owner-imported",
+      importedAt: "2026-10-09T12:00:00.000Z",
+    };
+    const receipt = field("view").getByText(privateRun.id, { exact: false });
+    const loadReceipt = async () => field("file").setInputFiles({
+      name: "portable.json", mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ ...report, privateRun })),
+    });
+    await loadReceipt();
+    await receipt.waitFor();
+    assert.match(await receipt.innerText(), /owner-imported/);
+    await field("keep").click();
+    await page.reload();
+    await field("open-saved").click();
+    await receipt.waitFor();
+    report.suites[0].checks[0].detail += "changed";
+    await loadReceipt();
+    await page.getByText(/previous result is still open/).waitFor();
+    assert(await receipt.isVisible());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.close();
     console.log(width, "local benchmark recovery and comparison passed");
