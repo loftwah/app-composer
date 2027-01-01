@@ -1,6 +1,6 @@
 // Inspect a trusted local checkout. No package scripts or build hooks run.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
 
@@ -54,7 +54,8 @@ export function coverage(directory) {
   }
   const outside = [],
     suppressed = [],
-    missingImports = [];
+    missingImports = [],
+    syntaxErrors = [];
   for (const name of inputs) {
     const path = resolve(cwd, name);
     const source = readFileSync(path, "utf8");
@@ -62,16 +63,47 @@ export function coverage(directory) {
     if (/^\s*\/\/\s*@ts-nocheck\b/m.test(source)) suppressed.push(name);
     if (!/\.[cm]?jsx?$/.test(name)) continue;
     const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest);
-    for (const stmt of tree.statements) {
-      if (!(ts.isImportDeclaration(stmt) || ts.isExportDeclaration(stmt)))
-        continue;
-      const spec = stmt.moduleSpecifier?.text;
-      if (!spec || !/^\.\.?\/.*\.[cm]?js$/.test(spec)) continue;
-      // Check the requested runtime bytes. A declaration file can mask their absence.
+    for (const error of tree.parseDiagnostics) {
+      syntaxErrors.push({ name, code: error.code, offset: error.start });
+    }
+    function check(spec) {
+      if (typeof spec !== "string" || !/^\.\.?\/.*\.[cm]?js$/.test(spec))
+        return;
+      // A sibling declaration alone cannot satisfy a runtime import.
       if (!ts.sys.fileExists(resolve(path, "..", spec)))
         missingImports.push({ name, spec });
     }
+    function visit(node) {
+      if (
+        ts.isCallExpression(node) &&
+        node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+        node.arguments.length &&
+        ts.isStringLiteralLike(node.arguments[0])
+      )
+        check(node.arguments[0].text);
+      ts.forEachChild(node, visit);
+    }
+    visit(tree);
+    for (const stmt of tree.statements) {
+      if (!(ts.isImportDeclaration(stmt) || ts.isExportDeclaration(stmt)))
+        continue;
+      check(stmt.moduleSpecifier?.text);
+    }
   }
+  const pkgFile = resolve(cwd, "package.json");
+  const pkg = existsSync(pkgFile)
+    ? JSON.parse(readFileSync(pkgFile, "utf8"))
+    : {};
+  const steps = [
+    "dev",
+    "check:types",
+    "lint",
+    "format:check",
+    "test",
+    "build",
+    "check",
+    "deploy",
+  ];
   return {
     revision,
     dirty: Boolean(git("status", "--porcelain")),
@@ -80,6 +112,16 @@ export function coverage(directory) {
     outside,
     suppressed,
     missingImports,
+    syntaxErrors,
+    tooling: {
+      packageManager: pkg.packageManager ?? null,
+      node: pkg.engines?.node ?? null,
+      trackedLock: files.includes("pnpm-lock.yaml"),
+      missingScripts: steps.filter(
+        (key) =>
+          typeof pkg.scripts?.[key] !== "string" || !pkg.scripts[key].trim(),
+      ),
+    },
   };
 }
 

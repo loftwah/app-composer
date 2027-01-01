@@ -46,3 +46,41 @@ test("distinguish omitted browser code, hidden runtime gaps and broken configs",
   assert.deepEqual(after.missingImports, []);
   assert.throws(() => coverage(join(cwd, "src")), /repository root/);
 });
+
+test("report broken JavaScript and lazy imports without executing scripts", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "source-lazy-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", args, { cwd });
+  git("init", "-q");
+  mkdirSync(join(cwd, "public"));
+  writeFileSync(
+    join(cwd, "public/browser.js"),
+    'throw Error("must never execute"); import("./lazy.mjs"); import(user);',
+  );
+  writeFileSync(join(cwd, "public/bad.mjs"), "const invalid = ;");
+  writeFileSync(
+    join(cwd, "package.json"),
+    JSON.stringify({
+      scripts: { test: "exit 2", build: "  " },
+      packageManager: "pnpm@12.31.0",
+    }),
+  );
+  git("add", ".");
+  git(
+    "-c",
+    "user.name=Fixture",
+    "-c",
+    "user.email=test@example.invalid",
+    "commit",
+    "-qm",
+    "Fixture",
+  );
+  const result = coverage(cwd);
+  assert.deepEqual(result.missingImports, [
+    { name: "public/browser.js", spec: "./lazy.mjs" },
+  ]);
+  assert.equal(result.syntaxErrors[0].name, "public/bad.mjs");
+  assert(result.tooling.missingScripts.includes("build"));
+  assert(!result.tooling.missingScripts.includes("test"));
+  assert.equal(result.tooling.trackedLock, false);
+});

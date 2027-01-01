@@ -1,5 +1,44 @@
 # Runtime source and command coverage
 
+## Which code did we check on 1 January 2027?
+
+[Open the per-file inventory](runtime-source-20270101.json) for the exact clean revisions, root compiler configurations, package managers, Node ranges, omitted commands and every file outside strict root lists. The inventory covers 1,634 implementation paths across Composer, 13 mini-apps and Media Studio. All 15 repos tracked their pnpm lock. None of the scanned JavaScript files produced a syntax diagnostic. We found no line-comment `@ts-nocheck` suppressions. Two unresolved relative imports in the unassembled content-site test point to model and calendar modules supplied during generation. Both resolved in the independent project.
+
+| Owner and scope | What to run | Exceptions and checks |
+| --- | --- | --- |
+| Composer | `pnpm check:types`, then the tests for the affected feature | 46 JavaScript implementations now run through [strict checkJs](../tsconfig.runtime-js.json) with no emit. The new check includes Worker routing, draft recovery, inspection import and browser review. A fixture adds a wrong type to three implementations in memory and requires TS2322 in each. |
+| Hello and Carry / forward | `pnpm check` and `pnpm build` in each checkout | Their source programs checked three and six generated outputs respectively. Only fictional records are eligible for Carry / forward. |
+| Guestbook, Link Check and Linkarooie | Run each repo’s `node scripts/build-source.mjs --check`, then its own tests | Nine, nine and 22 distributions matched. Source maps pair compiled JavaScript with the checked authors. Guestbook owns uploads and the photo source. Linkarooie reads that source and owns the curated profile. |
+| Ready Example, Launch Kit and Dock Drop | Use their local check and build scripts | Dock Drop has no separate lint or format command. The shared launcher is a committed copy. |
+| Paperwork and LDraw | Inspect each local `check` and test the rendered result | Neither has a separate `check:types` script. LDraw still has scene JavaScript outside its strict configuration. |
+| Player, Questions and Migration Map | `pnpm check`, `pnpm build` and the owning browser or release recipe | Independent static packages use their own release commands. No root TypeScript configuration was found. Run-time checks alone leave their implementation types unresolved. |
+| Media Studio | Use its own package checks and [tracked retrofit](https://github.com/loftwah/composer-media-studio/issues/198) | Independent release and pnpm 12.19.0. Its 69 exceptions stay visible. Composer and the 13 apps use 12.31.0 at the scanned revisions. |
+
+### Reproduce the inventory
+
+Run `node scripts/source-coverage.mjs /absolute/path/to/checkout` from a prepared Composer checkout. The scan runs no package hooks. It parses tracked JS in the documented source roots and checks explicit relative imports, re-exports and literal dynamic imports. Computed imports and aliases need project-specific checks. An empty list of missing scripts establishes names only. The scan treats any file outside strict root lists as an exception even if another compiler program checks an author or emits the file.
+
+Across the 15 checkouts, 405 paths fell outside the root lists. Composer accounts for 237 of these. In two focused Node runs, 432 and 287 tests passed. The suites overlap. With `NODE_V8_COVERAGE` set to an empty temporary directory for both commands, 131 Composer exceptions appeared in a V8 result with a nonzero execution count. The inventory lists those paths separately in `composerLoadedOutside`. This measures module execution only. It cannot establish that every branch ran.
+
+```sh
+export NODE_V8_COVERAGE=$(mktemp -d)
+node --test --test-concurrency=5 tests/{access-boundary,core,device-plan,device-transaction,project-direction,project-quality,benchmark-compare,benchmark-media,benchmark-suite,inspection-report,migration-*,init-*,noticeboard,provider-inventory,public-agent-search,public-pages,readiness-*,reference-*,resend-delivery,source-coverage,source-updates,studio-job-evidence,studio-motion,studio-hero-state,wordpress-reconciliation,spin-*,sp16-*,astro-website,important-links,runtime-js,prints-site,mycelium,drum-pattern}.test.mjs
+node --test --test-concurrency=4 tests/{access-identity,blueprints,calendar-day,content-model,content-programmes,content-project,effect-provenance,launch-kit-archive,launch-kit-png,media-capability,media-selection,miniapp-boundaries,miniapp-contract,miniapp-reference-admin,platform-*,release-timing,postcard-journey,studio-diagnostic,tinnitus-*,seo-*,tutorial-quick-start,launchpad,opportunity-shortlist,role-handoff,important-links,delivery-*,share-source-report,public-source,share-coverage}.test.mjs
+unset NODE_V8_COVERAGE
+```
+
+The remaining 106 paths include independently generated templates, static workshop examples and browser-only code such as Spin and SP-16. Use the owning project’s compiler for templates. Use the named browser journeys in `tests/spin-*.browser.mjs`, `tests/sp16*.browser.mjs`, `tests/tide-pool.browser.mjs` and `tests/migration-*.browser.mjs` for affected interaction changes. The scan verifies syntax and literal import targets only on files without a stronger result. Keep these exceptions visible when planning changes.
+
+The five original apps carry [an earlier checked launcher](https://github.com/loftwah/app-composer/blob/b5695f6b35d05d3a2bbd139da07e19d98be1ebae/public/brand/launcher.js), Git blob `35c9905c8b710a9349278cea3804c7c345396abc`. The five page-performance, web-vitals and page-share-url copies matched Composer. Linkarooie’s page-share dispatches a local event after successful copy or native sharing. A blanket replacement would remove that event.
+
+### Check the actual project
+
+A fresh Hello checkout at `0a522b7a` passed its frozen install, 68 tests, build and deployment dry run. A new Community workshops site used Node 22.23.4 and pnpm 12.9.1 independently. The [project quality command](https://composer.loftwah.com/downloads/project-quality.mjs) recorded successful check and build exits. Passing the number 5 as ContentLayout’s boolean article prop failed the project check with TS2322. Restoration returned zero errors and zero warnings. The 390 px no-JavaScript test submitted a second title search and returned to the collection.
+
+Dev startup exposed a separate defect. EmDash generated `emdash-env.d.ts` after the clean build, expiring the quality report. New templates ignore only the generated root file. A second project stayed clean through the same browser journey. The regression requires a same-named file inside `src` and a new authored declaration to remain visible.
+
+[The live report-import check](https://github.com/loftwah/app-composer/issues/175#issuecomment-8269426470) covers rejection of conflicting image evidence and recovery. [The measured Worker comparison](https://github.com/loftwah/app-composer/issues/11#issuecomment-8016746224) keeps the plain release checker. [The simplification trial](../benchmarks/operations/simplicity/README.md) records both the smaller Share bundle and the larger Hello result. The portfolio relationship inventory still belongs to [the blueprint review](portfolio/blueprints.md). A catalogue entry confers no release authority.
+
 ## Decision Explorer and learning notes · 27 December 2026
 
 Astro now checks the implementations in `explorer-status.ts`,
@@ -128,6 +167,6 @@ separately. Astro templates still need Astro check.
 For a missing relative JavaScript import, check that the exact runtime file
 exists after generation. The content template's two calendar and model imports
 are supplied when the project is assembled. A declaration alone cannot satisfy
-the runtime. The scan covers static imports and re-exports with explicit JS
+the runtime. The scan covers static and literal dynamic imports and re-exports with explicit JS
 extensions. It runs no package scripts. Follow with the project's quality
 recipe and exercise the affected journey on the target revision.
