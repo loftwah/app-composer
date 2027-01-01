@@ -1,3 +1,4 @@
+import { privateSuiteExportJson } from '../src/lib/benchmark-report.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -8,7 +9,6 @@ import {
   getPrivateBenchmarkSuite,
   listPrivateBenchmarkSuiteProjects,
   listPrivateBenchmarkSuites,
-  privateSuiteExportJson,
   savePrivateBenchmarkSuite,
 } from '../src/lib/benchmark-private-suites.ts';
 import { validateBenchmarkSuite } from '../src/lib/benchmark-suite.mjs';

@@ -1,3 +1,4 @@
+import { benchmarkReportHash } from "./benchmark-report.ts";
 // Private native suite definitions are scoped to the current owner and active project.
 import type { D1Database } from "@cloudflare/workers-types";
 import { validateBenchmarkSuite } from "./benchmark-suite.mjs";
@@ -62,29 +63,6 @@ function summary(row: SummaryRow): PrivateBenchmarkSuiteSummary {
     sha256: row.sha256,
     importedAt: row.imported_at,
   };
-}
-
-async function sha256Hex(raw: string): Promise<string> {
-  const digest = await globalThis.crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(raw),
-  );
-  return [...new Uint8Array(digest)]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-/** Keep both downloads tied to the row selected before a possible replacement. */
-export async function privateSuiteExportJson(
-  selected: PrivateBenchmarkSuiteSummary,
-  saved: PrivateBenchmarkSuite,
-): Promise<string> {
-  const raw = JSON.stringify(saved.definition);
-  if (
-    saved.id !== selected.id || saved.sha256 !== selected.sha256 ||
-    (await sha256Hex(raw)) !== selected.sha256
-  ) throw new Error("This suite changed. Reopen project suites and select it again.");
-  return raw;
 }
 
 /** Real active stacks in the given workspace that this actor currently owns.
@@ -183,7 +161,7 @@ export async function savePrivateBenchmarkSuite(
   if (new TextEncoder().encode(raw).length > MAX_PRIVATE_BENCHMARK_SUITE_BYTES)
     throw new RangeError("The private benchmark suite exceeds the 32 KiB limit.");
 
-  const sha256 = await sha256Hex(raw);
+  const sha256 = await benchmarkReportHash(raw);
 
   await db
     .prepare(

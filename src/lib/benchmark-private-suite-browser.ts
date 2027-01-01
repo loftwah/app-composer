@@ -1,4 +1,4 @@
-import { privateSuiteExportJson } from './benchmark-private-suites';
+import { privateSuiteExportJson } from './benchmark-report';
 import type {
   PrivateBenchmarkSuite as PrivateBenchmarkSuiteFull,
   PrivateBenchmarkSuiteScope,
