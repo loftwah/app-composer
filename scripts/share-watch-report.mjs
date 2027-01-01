@@ -5,6 +5,8 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { downloads } from "../src/lib/share-tv-files.ts";
+import { shareDownload } from "../src/lib/share-download.ts";
 import { files } from "../src/lib/watch-files.ts";
 import { eligible, compareWatch, watchReport } from "../src/lib/share-watch.ts";
 import { shareRelease } from "./share-registration.mjs";
@@ -135,20 +137,66 @@ export async function checkWatch(release, project, previous, fetcher = fetch) {
   return { ...data, findings: compareWatch(data, release).files };
 }
 
+// A listing may be partial. A key match supplies neither a content digest
+// nor permission to publish. Keep names, validators and custom metadata local.
+export async function compareBucket(release, listing) {
+  const objects = new Map();
+  if (!Array.isArray(listing)) throw Error("Choose a bucket listing.");
+  for (const item of listing) {
+    if (
+      !item ||
+      typeof item.key !== "string" ||
+      !item.key ||
+      !Number.isSafeInteger(item.size) ||
+      item.size < 0 ||
+      typeof item.etag !== "string" ||
+      !item.etag ||
+      objects.has(item.key)
+    )
+      throw Error("Check the bucket listing for invalid or repeated entries.");
+    objects.set(item.key, { size: item.size, etag: item.etag });
+  }
+  const registry = new Set(Object.values(files).map((file) => file.key));
+  const projects = new Map();
+  for (const row of release.rows) {
+    if (!eligible(row)) continue;
+    const name = row.path.split("/").at(-1);
+    if (!Object.hasOwn(files, name)) continue;
+    const object = objects.get(files[name].key);
+    const summary = projects.get(row.project) ?? {
+      project: row.project,
+      present: 0,
+      unconfirmed: 0,
+      bytes: 0,
+    };
+    if (object?.size) {
+      summary.present++;
+      summary.bytes += object.size;
+    } else summary.unconfirmed++;
+    projects.set(row.project, summary);
+  }
+  // Apply the serving route's exact part sizes and opaque validators, including
+  // downloads assembled from more than one object. Never read a body here.
+  const bucket = { head: async (key) => objects.get(key) };
+  const request = new Request("https://local.invalid/", { method: "HEAD" });
+  let confirmed = 0;
+  for (const [name, parts] of downloads) {
+    for (const part of parts) if (part.key) registry.add(part.key);
+    if ((await shareDownload(bucket, name, request)).ok) confirmed++;
+  }
+  return {
+    revision: release.revision,
+    projects: [...projects.values()],
+    downloads: { confirmed, unconfirmed: downloads.size - confirmed },
+    outsideRegistry: [...objects.keys()].filter((key) => !registry.has(key))
+      .length,
+  };
+}
+
 if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const [project, flag, path, ...extra] = process.argv.slice(2);
-  if (
-    !project ||
-    extra.length ||
-    (flag !== undefined && (flag !== "--previous" || !path))
-  )
-    throw Error("Use project-id [--previous report.json].");
-  if (path && statSync(path).size > 2 * 1024 * 1024)
-    throw Error("Choose a smaller watch report.");
-  const previous = path ? JSON.parse(readFileSync(path, "utf8")) : undefined;
   const git = (...args) =>
     execFileSync("git", ["--no-replace-objects", ...args], {
       encoding: "utf8",
@@ -159,28 +207,59 @@ if (
   )
     throw Error("Use a clean release tree.");
   const release = shareRelease(revision);
-  const source = await report(
-    release,
-    "app-composer",
-    ".",
-    undefined,
-    revision,
-  );
-  const hashes = new Map(source.entries.map((e) => [e.path, e.sha]));
-  if (
-    release.rows.some(
-      (r) => r.project === project && r.sha && hashes.get(r.path) !== r.sha,
+  if (process.argv[2] === "--bucket") {
+    const file = process.argv[3];
+    if (process.argv.length !== 4 || statSync(file).size > 16 * 1024 * 1024)
+      throw Error(
+        "Use --bucket with a private JSON object listing up to 16 MiB.",
+      );
+    let listing;
+    try {
+      listing = JSON.parse(readFileSync(file, "utf8"));
+    } catch {
+      throw Error("Choose a readable JSON bucket listing.");
+    }
+    const summary = await compareBucket(release, listing);
+    console.log(JSON.stringify(summary));
+    if (
+      summary.downloads.unconfirmed ||
+      summary.projects.some((p) => p.unconfirmed)
     )
-  )
-    throw Error("Release inventory differs from committed public files.");
-  const result = await checkWatch(release, project, previous);
-  console.log(JSON.stringify(result));
-  if (
-    result.findings.some(
-      (f) =>
-        ["missing", "unavailable", "skipped", "changed"].includes(f.state) ||
-        f.flags.includes("replaced"),
+      process.exitCode = 2;
+  } else {
+    const [project, flag, path, ...extra] = process.argv.slice(2);
+    if (
+      !project ||
+      extra.length ||
+      (flag !== undefined && (flag !== "--previous" || !path))
     )
-  )
-    process.exitCode = 2;
+      throw Error("Use project-id [--previous report.json].");
+    if (path && statSync(path).size > 2 * 1024 * 1024)
+      throw Error("Choose a smaller watch report.");
+    const previous = path ? JSON.parse(readFileSync(path, "utf8")) : undefined;
+    const source = await report(
+      release,
+      "app-composer",
+      ".",
+      undefined,
+      revision,
+    );
+    const hashes = new Map(source.entries.map((e) => [e.path, e.sha]));
+    if (
+      release.rows.some(
+        (r) => r.project === project && r.sha && hashes.get(r.path) !== r.sha,
+      )
+    )
+      throw Error("Release inventory differs from committed public files.");
+    const result = await checkWatch(release, project, previous);
+    console.log(JSON.stringify(result));
+    if (
+      result.findings.some(
+        (f) =>
+          ["missing", "unavailable", "skipped", "changed"].includes(f.state) ||
+          f.flags.includes("replaced"),
+      )
+    )
+      process.exitCode = 2;
+  }
 }

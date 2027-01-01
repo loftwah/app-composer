@@ -196,3 +196,36 @@ test("a Git match never overrides different, missing or unavailable served bytes
     assert.deepEqual(hidden.files[0].gitCopies, []);
   }
 });
+
+test("bucket evidence counts registered references without disclosing private object names or inferring deletion", async () => {
+  const { compareBucket } = await import("../scripts/share-watch-report.mjs");
+  const { files } = await import("../src/lib/watch-files.ts");
+  const object = {
+    key: files["studio-social-kit.vtt"].key,
+    size: 12,
+    etag: "private-validator",
+  };
+  const extra = { ...object, key: "private/hidden" };
+  const result = await compareBucket(release, [object, extra]);
+  assert.deepEqual(result.projects, [
+    { project, present: 1, unconfirmed: 0, bytes: 12 },
+  ]);
+  assert.equal(result.outsideRegistry, 1);
+  assert.equal(result.downloads.confirmed, 0);
+  assert.doesNotMatch(
+    JSON.stringify(result),
+    /private|studio-social-kit|Original author/,
+  );
+  const partial = await compareBucket(release, [extra]);
+  assert.equal(partial.projects[0].unconfirmed, 1);
+  const hidden = await compareBucket(
+    { ...release, rows: [{ ...row, state: "withdrawn" }] },
+    [object],
+  );
+  assert.deepEqual(hidden.projects, []);
+  await assert.rejects(compareBucket(release, [object, object]), /listing/);
+  await assert.rejects(
+    compareBucket(release, [{ ...object, size: -1 }]),
+    /listing/,
+  );
+});

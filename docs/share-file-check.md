@@ -79,3 +79,13 @@ The command checks Composer’s build before and after reading public watch rout
 In the JSON, inspect `findings`. A match compares the served bytes with the committed public file or a declared release digest. Without an expected digest, `observed` gives you a baseline. A later replacement can show up even when the filename stays the same. `copies` lists other routes that served the same bytes during the check. `gitCopies` lists matching committed files whose delivery was outside that check. A match says nothing about reuse rights.
 
 Exit code 2 means a file changed, was missing or could not be checked. Keep that report. A retry with `--previous` retains the last successful fingerprint. A hidden listing and a route returning 404 are separate findings. Neither proves deletion from storage. If the build changed during the check, keep the earlier report and retry from the new release checkout. This check excludes private originals and bucket objects outside the selected routes.
+
+### Compare a private Composer bucket listing
+
+From the clean release checkout, run the following with a private JSON array from the Composer media bucket. Each object needs its key, byte size and opaque etag. Combine pages from the same inventory once. Keep the listing and report outside public folders.
+
+```sh
+node scripts/share-watch-report.mjs --bucket "$HOME/private/composer-objects.json"
+```
+
+The command works offline. Each project total covers eligible watch references with a nonempty object. The download count uses the same sizes and validators as the serving route, including parts shared across downloads. Exit code 2 means some references remain unconfirmed. A partial listing can cause this. Objects outside these two registries may belong to other features. Leave them in place. A key or validator match cannot establish a content digest, credit or permission to reuse the file.

@@ -72,3 +72,12 @@ test("the combined archive checks each backing revision independently", async ()
     404,
   );
 });
+
+test("private inventory and download route agree on a same-size replacement", async () => {
+  const { compareBucket } = await import("../scripts/share-watch-report.mjs");
+  const release = { revision: "a".repeat(40), rows: [] };
+  const key = "share/loftwah-shorts-v1/" + name;
+  const compare = (tag) => compareBucket(release, [{ key, size, etag: tag }]);
+  assert.equal((await compare(etag)).downloads.confirmed, 1);
+  assert.equal((await compare("replacement")).downloads.confirmed, 0);
+});
