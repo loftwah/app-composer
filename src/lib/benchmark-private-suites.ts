@@ -1,5 +1,6 @@
 // Private native suite definitions are scoped to the current owner and active project.
 import type { D1Database } from "@cloudflare/workers-types";
+import { validateBenchmarkSuite } from "./benchmark-suite.mjs";
 
 export const PRIVATE_BENCHMARK_SUITES_TABLE = "private_benchmark_suites";
 export const MAX_PRIVATE_BENCHMARK_SUITES = 20;
@@ -71,6 +72,19 @@ async function sha256Hex(raw: string): Promise<string> {
   return [...new Uint8Array(digest)]
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
+}
+
+/** Keep both downloads tied to the row selected before a possible replacement. */
+export async function privateSuiteExportJson(
+  selected: PrivateBenchmarkSuiteSummary,
+  saved: PrivateBenchmarkSuite,
+): Promise<string> {
+  const raw = JSON.stringify(saved.definition);
+  if (
+    saved.id !== selected.id || saved.sha256 !== selected.sha256 ||
+    (await sha256Hex(raw)) !== selected.sha256
+  ) throw new Error("This suite changed. Reopen project suites and select it again.");
+  return raw;
 }
 
 /** Real active stacks in the given workspace that this actor currently owns.
@@ -159,13 +173,8 @@ export async function savePrivateBenchmarkSuite(
   definition: PrivateBenchmarkSuiteDefinition,
   now = new Date(),
 ): Promise<PrivateBenchmarkSuiteSummary | null> {
-  if (
-    definition?.schema !== "benchmark-suite/v1" ||
-    typeof definition.id !== "string" ||
-    typeof definition.name !== "string" ||
-    !Array.isArray(definition.checks)
-  )
-    throw new TypeError("Save one native suite definition with id, name and checks.");
+  if (!validateBenchmarkSuite(definition).ok)
+    throw new TypeError("Choose a valid native benchmark suite definition.");
   if (definition.checks.length < 1 || definition.checks.length > 100)
     throw new RangeError("A private suite must have between 1 and 100 checks.");
 
@@ -222,14 +231,15 @@ export async function deletePrivateBenchmarkSuite(
   db: D1Database,
   scope: PrivateBenchmarkSuiteScope,
   id: string,
+  expectedDigest?: string,
 ): Promise<boolean> {
   const result = await db
     .prepare(
       `DELETE FROM ${PRIVATE_BENCHMARK_SUITES_TABLE}
        WHERE workspace_id = ?1 AND project_id = ?2 AND actor_id = ?3 AND id = ?4
-         AND ${SCOPE_GUARD}`,
+         AND (?5 IS NULL OR sha256 = ?5) AND ${SCOPE_GUARD}`,
     )
-    .bind(scope.workspaceId, scope.projectId, scope.ownerId, id)
+    .bind(scope.workspaceId, scope.projectId, scope.ownerId, id, expectedDigest ?? null)
     .run();
   return (result.meta?.changes ?? 0) > 0;
 }

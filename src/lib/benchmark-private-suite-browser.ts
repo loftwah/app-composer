@@ -1,3 +1,4 @@
+import { privateSuiteExportJson } from './benchmark-private-suites';
 import type {
   PrivateBenchmarkSuite as PrivateBenchmarkSuiteFull,
   PrivateBenchmarkSuiteScope,
@@ -156,11 +157,11 @@ export function mountPrivateBenchmarkSuites(): (definition: unknown | null) => v
       removeButton.textContent = 'Remove';
       removeButton.className = 'button secondary';
       openButton.addEventListener('click', () => void operate((token, scope) =>
-        openSavedSuite(suite.id, token, scope)));
+        downloadSavedSuite(suite, token, scope, false)));
       taskButton.addEventListener('click', () => void operate((token, scope) =>
-        downloadRunTask(suite.id, token, scope)));
+        downloadSavedSuite(suite, token, scope, true)));
       removeButton.addEventListener('click', () => void operate((token, scope) =>
-        removeSavedSuite(suite.id, token, scope)));
+        removeSavedSuite(suite, token, scope)));
       row.className = 'packs-actions';
       row.append(label, openButton, taskButton, removeButton);
       return row;
@@ -185,49 +186,35 @@ export function mountPrivateBenchmarkSuites(): (definition: unknown | null) => v
     say(data.suites.length ? 'Choose a saved definition to open or remove.' : 'No private suites saved in this project.');
   }
 
-  async function openSavedSuite(id: string, token: number, scope: Scope) {
-    say('Opening the saved native suite definition…');
+  async function downloadSavedSuite(selected: PrivateBenchmarkSuiteSummary, token: number, scope: Scope, task: boolean) {
+    say(task ? 'Preparing the native run task from the saved definition…' : 'Opening the saved native suite definition…');
+    const { id } = selected;
     const { suite } = await request<{ suite: PrivateBenchmarkSuiteFull }>({
       workspace: scope.workspaceId,
       project: scope.projectId,
       id,
     });
     if (!isCurrent(token, scope)) return;
-    const blob = new Blob([JSON.stringify(suite.definition, null, 2) + '\n'], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = suite.id.toLowerCase() + '.json';
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
-    say('Saved suite JSON downloaded.');
-  }
-
-  async function downloadRunTask(id: string, token: number, scope: Scope) {
-    say('Preparing the native run task from the saved definition…');
-    const { suite } = await request<{ suite: PrivateBenchmarkSuiteFull }>({
-      workspace: scope.workspaceId,
-      project: scope.projectId,
-      id,
-    });
+    const raw = await privateSuiteExportJson(selected, suite);
     if (!isCurrent(token, scope)) return;
-    // A definition that is not a single supported pack throws here; operate()
-    // surfaces the helper's message instead of downloading a partial task.
-    const { filename, markdown } = projectSuiteLocalTask(suite.definition, catalogue, revision);
-    const blob = new Blob([markdown], { type: 'text/markdown' });
+    const run = task ? projectSuiteLocalTask(suite.definition, catalogue, revision) : null;
+    const blob = new Blob([run?.markdown ?? raw], { type: run ? 'text/markdown' : 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = filename;
+    link.download = run?.filename ?? id.toLowerCase() + '.json';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
-    say(`Run task downloaded. Pair it with ${id}'s suite JSON from Download JSON.`);
+    say(run ? `Run task downloaded. Pair it with ${id}'s suite JSON from Download JSON.` : 'Saved suite JSON downloaded.');
   }
 
-  async function removeSavedSuite(id: string, token: number, scope: Scope) {
+  async function removeSavedSuite({ id, sha256 }: PrivateBenchmarkSuiteSummary, token: number, scope: Scope) {
     if (!window.confirm(`Remove ${id} from the selected project?`)) return;
     say('Deleting the saved definition…');
-    await request({ workspace: scope.workspaceId, project: scope.projectId, id }, { method: 'DELETE' });
+    await request({ workspace: scope.workspaceId, project: scope.projectId, id }, {
+      method: 'DELETE',
+      headers: { 'If-Match': `"${sha256}"` },
+    });
     if (!isCurrent(token, scope)) return;
     await loadSuites(token, scope);
     say('Saved definition removed from this project.');

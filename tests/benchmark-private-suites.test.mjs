@@ -8,6 +8,7 @@ import {
   getPrivateBenchmarkSuite,
   listPrivateBenchmarkSuiteProjects,
   listPrivateBenchmarkSuites,
+  privateSuiteExportJson,
   savePrivateBenchmarkSuite,
 } from '../src/lib/benchmark-private-suites.ts';
 import { validateBenchmarkSuite } from '../src/lib/benchmark-suite.mjs';
@@ -89,4 +90,39 @@ test('twenty suites can be kept, retries deduplicate, and exact deletion allows 
   assert.deepEqual(await savePrivateBenchmarkSuite(db, scope, definition), first);
   assert.equal(await deletePrivateBenchmarkSuite(db, scope, first.id), true);
   assert.ok(await savePrivateBenchmarkSuite(db, scope, newSuite));
+});
+
+test('saving a malformed or duplicate check leaves the project untouched', async t => {
+  const { db } = fixture(t);
+  for (const checks of [[null], [{}], [definition.checks[0], definition.checks[0]], [{ ...definition.checks[0], extra: true }]]) {
+    await assert.rejects(savePrivateBenchmarkSuite(db, scope, { ...definition, checks }), TypeError);
+  }
+  assert.deepEqual(await listPrivateBenchmarkSuites(db, scope), []);
+});
+
+test('a replacement under the same ID cannot be exported or removed from a stale list', async t => {
+  const { db } = fixture(t);
+  const selected = await savePrivateBenchmarkSuite(db, scope, definition);
+  assert.ok(await deletePrivateBenchmarkSuite(db, scope, selected.id, selected.sha256));
+  const replacement = await savePrivateBenchmarkSuite(db, scope, { ...definition, name: 'Replacement' });
+  const saved = await getPrivateBenchmarkSuite(db, scope, selected.id);
+  assert.equal(await deletePrivateBenchmarkSuite(db, scope, selected.id, selected.sha256), false);
+  assert.deepEqual(await listPrivateBenchmarkSuites(db, scope), [replacement]);
+  await assert.rejects(privateSuiteExportJson(selected, saved), /changed/);
+  await assert.rejects(privateSuiteExportJson(replacement, { ...saved, definition }), /changed/);
+  await assert.rejects(privateSuiteExportJson(replacement, { ...saved, id: 'OTHER' }), /changed/);
+  assert.equal(await privateSuiteExportJson(replacement, saved), JSON.stringify(saved.definition));
+});
+
+test('a full 32 KiB private export matches the saved digest and fits the import limit', async t => {
+  const { db } = fixture(t);
+  const full = structuredClone(definition);
+  full.limits.push('é'.repeat(32));
+  full.limits[0] += 'x'.repeat(32768 - Buffer.byteLength(JSON.stringify(full)));
+  const selected = await savePrivateBenchmarkSuite(db, scope, full);
+  const saved = await getPrivateBenchmarkSuite(db, scope, selected.id);
+  const raw = await privateSuiteExportJson(selected, saved);
+  assert.equal(Buffer.byteLength(raw), 32768);
+  assert.equal(createHash('sha256').update(raw).digest('hex'), selected.sha256);
+  assert.deepEqual(JSON.parse(raw), full);
 });

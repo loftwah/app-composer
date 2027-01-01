@@ -85,8 +85,14 @@ const handle: APIRoute = async ({ request, locals }) => {
       return suite ? reply({ ok: true, suite }) : fail(404, "Saved suite not found.");
     }
     if (request.method === "DELETE") {
-      return (await deletePrivateBenchmarkSuite(db, scope, id as string))
-        ? reply({ ok: true }) : fail(404, "Saved suite not found.");
+      const match = request.headers.get("If-Match");
+      if (match !== null && !/^"[0-9a-f]{64}"$/.test(match))
+        return fail(400, "Reopen project suites and select a saved definition.");
+      if (await deletePrivateBenchmarkSuite(db, scope, id as string, match?.slice(1, -1)))
+        return reply({ ok: true });
+      return match
+        ? fail(412, "This suite changed or was removed. Reopen project suites and select it again.")
+        : fail(404, "Saved suite not found.");
     }
 
     if (request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json")
