@@ -211,6 +211,24 @@ export function validateBenchmarkSuite(spec, options = {}) {
         evidenceNote = `${check?.module}::${check?.id} is ${found.status} in the committed results file, so this pack is not a pass.`;
       }
     }
+    if (evidenceState === "recorded" && results.pack && checks.length) {
+      const [suite] = results.suites;
+      const totals = results.totals;
+      if (
+        results.suites.length !== 1 ||
+        suite.status !== "pass" ||
+        suite.checks.length !== checks.length ||
+        (totals !== undefined && (
+          totals?.checks !== checks.length ||
+          totals?.pass !== checks.length ||
+          totals?.fail !== 0 ||
+          totals?.blocked !== 0
+        ))
+      ) {
+        evidenceState = "unverified";
+        evidenceNote = "The named run does not match this pack’s checks, status or totals. Run the pack again and review its report.";
+      }
+    }
     if (evidenceState === "recorded") {
       const sourceDiffers =
         /^[0-9a-f]{40}$/i.test(text(evidence?.source)) &&

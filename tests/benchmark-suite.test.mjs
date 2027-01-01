@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import {
   assertBenchmarkSuite,
+  findBenchmarkCheck,
   validateBenchmarkSuite,
 } from '../src/lib/benchmark-suite.mjs';
 import { discoverSuiteSpecs, findSuiteSpec, runSuitePack } from '../benchmarks/runner.mjs';
@@ -204,5 +205,34 @@ test('conflicting check and suite identities cannot establish recorded evidence'
     }
   }
   result.checks.push({ ...result.checks[0], module: 'unrelated-module' });
-  assert.equal(assertBenchmarkSuite(spec, { results: named }).evidenceState, 'recorded');
+  assert.equal(findBenchmarkCheck(named, spec.checks[0], spec.id).status, 'pass');
+});
+
+test('every declared pack keeps missing, stale and mismatched receipts separate from a current pass', async () => {
+  const packs = [
+    ...await discoverSuiteSpecs(),
+    ...await discoverSuiteSpecs(path.join(repoRoot, 'benchmarks/cloudflare-composition')),
+  ].filter(pack => pack.spec?.schema === 'benchmark-suite/v1');
+  assert(packs.some(pack => pack.spec.id === 'CF-COMPOSE-01'));
+  assert.equal(new Set(packs.map(pack => pack.spec.id)).size, packs.length);
+  for (const { spec } of packs) {
+    const state = results => assertBenchmarkSuite(spec, { results }).evidenceState;
+    if (spec.evidence.status === 'not-run') {
+      assert.equal(state(latest), 'not-run', spec.id);
+      continue;
+    }
+    const receipt = JSON.parse(await readFile(path.join(repoRoot, spec.evidence.file), 'utf8'));
+    assert.equal(state(receipt), 'recorded', spec.id);
+    assert.equal(state(undefined), 'unverified', spec.id);
+    assert.equal(state({ ...receipt, generatedAt: null }), 'stale', spec.id);
+    if (!receipt.pack) continue;
+    const [suite] = receipt.suites;
+    const extra = { ...suite.checks[0], id: 'undeclared-check', status: 'fail' };
+    for (const patch of [
+      { totals: { ...receipt.totals, fail: 1 } },
+      { suites: [{ ...suite, status: 'fail' }] },
+      { suites: [{ ...suite, checks: [...suite.checks, extra] }] },
+      { suites: [suite, { ...suite, id: 'other-suite' }] },
+    ]) assert.equal(state({ ...receipt, ...patch }), 'unverified', spec.id);
+  }
 });

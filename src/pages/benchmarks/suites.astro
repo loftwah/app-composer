@@ -6,7 +6,7 @@ import RebuildProof from '../../components/RebuildProof.astro';
 import Base from '../../layouts/Base.astro';
 import BenchmarksNav from '../../components/BenchmarksNav.astro';
 import { benchmarkSuiteCatalogue } from '../../lib/benchmark-suite-catalogue';
-import { findBenchmarkCheck } from '../../lib/benchmark-suite.mjs';
+import { BENCHMARK_SUITE_SCHEMA, findBenchmarkCheck } from '../../lib/benchmark-suite.mjs';
 import selfRebuildProfiles from '../../../benchmarks/cloudflare-composition/cases/real-product-profiles.json';
 import build from '../../lib/build.json';
 
@@ -25,12 +25,12 @@ const packs = benchmarkSuiteCatalogue();
 const knownChecks = packs.flatMap(({ summary }) =>
   summary.checks.map(({ module, id }: { module: string; id: string }) => [module, id]),
 );
+const suiteDirectory = (pack: (typeof packs)[number]) =>
+  pack.inCloudflareDirectory ? 'benchmarks/cloudflare-composition' : 'benchmarks/suites';
 const suiteAuthorCatalogue = packs.map((pack) => ({
   id: pack.summary.id,
   name: pack.summary.name,
-  directory: pack.inCloudflareDirectory
-    ? 'benchmarks/cloudflare-composition'
-    : 'benchmarks/suites',
+  directory: suiteDirectory(pack),
   checks: pack.summary.checks.map((check: { module: string; id: string }) => ({
     module: check.module,
     id: check.id,
@@ -118,7 +118,12 @@ const stateClass = (state: string) =>
       Each recorded result names its committed evidence file, source revision and time of the run.
     </p>
     <div class="packs-grid">
-      {packs.map(({ file, summary, results }) => (
+      {packs.map(pack => {
+        const { file, summary, results } = pack;
+        const recorded = summary.evidenceState === 'recorded';
+        const modules = groupByModule(summary);
+        const definition = `https://github.com/loftwah/app-composer/blob/${build.commit}/${suiteDirectory(pack)}/${file}`;
+        return (
         <article id={summary.id === "AI-GOV-42001-01" ? "agent-review" : summary.id.toLowerCase()} class={`pack ${stateClass(summary.evidenceState)}`} data-pack={summary.id} data-state={summary.evidenceState}>
           <header>
             <div>
@@ -128,39 +133,39 @@ const stateClass = (state: string) =>
             <span class="pack-state">{stateLabel(summary.evidenceState)}</span>
           </header>
           <p class="pack-description">{summary.description}</p>
-          {summary.id === 'PORT-FLEET-01' && (
+          {recorded && summary.id === 'PORT-FLEET-01' && (
             <div>
               <p><a href="/articles/port-fleet#rescore">Change the scoring rule</a> on ten imported tasks. Compare those results with our simulated queues and local file recovery. A live cloud installation remains untested.</p>
               <a download="port-fleet-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download the local run</a>
             </div>
           )}
-          {summary.id === 'AI-GOV-42001-01' && (
+          {recorded && summary.id === 'AI-GOV-42001-01' && (
             <div>
               <p><strong>In this test, the proposal changed after approval.</strong> Check the new version before accepting it. The old decision no longer applies. You can keep the current workflow while you review the <a href="/benchmarks#handoff-decision">handoff pilot</a>.</p>
               <p><a href={governanceReport}>Check supplier claims and test limits</a></p>
-              {summary.evidenceState === 'recorded' && <p><a download="agent-review.json" href={governanceEvidence(results)}>Download the review evidence (JSON)</a></p>}
+              <p><a download="agent-review.json" href={governanceEvidence(results)}>Download the review evidence (JSON)</a></p>
             </div>
           )}
           {summary.id === 'CREATIVE-01' && <p><a href="#screening">Watch two local cuts</a> · <a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/creative-production/creative-01.md">Read the protocol</a></p>}
-          {summary.id === 'SSR-01' && (
+          {recorded && summary.id === 'SSR-01' && (
             <div>
               <p><strong>Keep the ideas. Skip the ranking.</strong> One model switched from the editable invitation to the group vote when we reversed the order. No people took part.</p>
               <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/audience">Compare the four quizzes and see where the scores failed</a></p>
             </div>
           )}
-          {summary.id === 'REDIS-DO-01' && (
+          {recorded && summary.id === 'REDIS-DO-01' && (
             <div>
               <p><strong>Ten clients tried to claim one key.</strong> Each of the four local systems picked a single winner. Sending four commands together also cut the median time in all 16 comparisons. Hosted performance remains untested.</p>
               <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/redis-do">Repeat the local tests</a> · <a download="redis-do-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download the local result</a></p>
             </div>
           )}
-          {summary.id === 'UNKERNEL-01' && (
+          {recorded && summary.id === 'UNKERNEL-01' && (
             <div>
               <p><strong>Dock Drop kept the last working route after a bad edit.</strong> Chromium and WebKit each ran 18 tests inside Linux. Each browser fetched about 209 MB from a local server. Try Remix for a quick edit.</p>
               <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/unkernel">Repeat the browser experiment</a> · <a download="unkernel-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download the browser result</a></p>
             </div>
           )}
-          {summary.id === 'WPSF-01' && (
+          {recorded && summary.id === 'WPSF-01' && (
             <div>
               <p><strong>Three local Studio edits survived reconnecting.</strong> Composer recovered the same proposal without adding another request. Only WordPress changed the page directly. The Studio chat needed a provider and Spacefast needed a signed-in target. No matched site went live.</p>
               <p><a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/wpsf-trials.md">Inspect the three trials and resume the comparison</a> · <a download="wpsf-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download Composer’s local result</a></p>
@@ -172,7 +177,7 @@ const stateClass = (state: string) =>
               <a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/netlify">Check the comparison rules and repeat the handoff</a>
             </div>
           )}
-          {summary.id === 'SCOUT-01' && (
+          {recorded && summary.id === 'SCOUT-01' && (
             <details>
               <summary>What could the agent verify?</summary>
               <p>{scoutReview.summary}</p>
@@ -182,6 +187,9 @@ const stateClass = (state: string) =>
           )}
           {summary.id === "RESPONSIBILITY-01" && <a id="responsibility" href="/share/noticeboard-release">Try the checklist and download both files</a>}
           <dl class="pack-facts">
+            <div><dt>Owner</dt><dd><a href={definition}>App Composer</a></dd></div>
+            <div><dt>Format</dt><dd>{BENCHMARK_SUITE_SCHEMA}</dd></div>
+            <div><dt>Target modules</dt><dd>{modules.map(([module]) => module).join(', ')}</dd></div>
             <div><dt>Provider free</dt><dd>{summary.providerFree ? 'Yes' : 'No'}</dd></div>
             <div><dt>Network</dt><dd>{summary.requirements?.network === false ? 'Not used' : 'Not stated'}</dd></div>
             <div><dt>Credentials</dt><dd>{Array.isArray(summary.requirements?.credentials) && summary.requirements.credentials.length ? summary.requirements.credentials.join(', ') : 'None'}</dd></div>
@@ -190,12 +198,13 @@ const stateClass = (state: string) =>
             <div><dt>Evidence</dt><dd>{typeof summary.evidence?.file === 'string' ? summary.evidence.file : 'none yet'}</dd></div>
           </dl>
           <div class="pack-checks">
-            {groupByModule(summary).map(([module, checks]) => (
+            {modules.map(([module, checks]) => (
               <section>
                 <h4><code>{module}</code></h4>
                 <ul>
                   {checks.map((check) => {
-                    const evidence = findBenchmarkCheck(results, check, summary.id);
+                    const observed = findBenchmarkCheck(results, check, summary.id);
+                    const evidence = recorded || observed?.status !== 'pass' ? observed : null;
                     return (
                       <li>
                         <span class={evidence?.status === 'pass' ? 'is-pass' : 'is-missing'} aria-hidden="true">
@@ -203,7 +212,7 @@ const stateClass = (state: string) =>
                         </span>
                         <div>
                           <strong>{check.id}</strong>
-                          <p class="small">{evidence?.detail ?? 'Not present in the committed results file.'}</p>
+                          <p class="small">{evidence?.detail ?? 'No current pass for this check.'}</p>
                         </div>
                       </li>
                     );
@@ -235,7 +244,8 @@ const stateClass = (state: string) =>
           </ul>
           <p><a href="#local-result" data-run-pack={summary.id}>Get the command for {summary.id} and compare runs</a></p>
         </article>
-      ))}
+        );
+      })}
     </div>
   </section>
 
