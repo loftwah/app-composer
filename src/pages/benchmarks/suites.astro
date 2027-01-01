@@ -148,6 +148,12 @@ const stateClass = (state: string) =>
               <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/audience">Compare the four quizzes and see where the scores failed</a></p>
             </div>
           )}
+          {summary.id === 'REDIS-DO-01' && (
+            <div>
+              <p><strong>Ten clients tried to claim one key.</strong> Each of the four local systems picked a single winner. Sending four commands together also cut the median time in all 16 comparisons. Hosted performance remains untested.</p>
+              <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/redis-do">Repeat the local tests</a> · <a download="redis-do-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download the local result</a> · <a href="#local-result">Compare another run</a></p>
+            </div>
+          )}
           {summary.id === 'UNKERNEL-01' && (
             <div>
               <p><strong>Dock Drop kept the last working route after a bad edit.</strong> Chromium and WebKit each ran 18 tests inside Linux. Each browser fetched about 209 MB from a local server. Try Remix for a quick edit.</p>
