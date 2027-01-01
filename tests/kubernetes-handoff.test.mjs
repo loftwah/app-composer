@@ -48,9 +48,8 @@ test("entry points distinguish local verification and provider qualification", (
     "pages/init.astro",
     "plugins/platform-page.tsx",
   ]) {
-    assert.match(
-      readFileSync("src/" + file, "utf8"),
-      /href="\/platform#field-notes">Cloudflare.*local Kubernetes.*EKS remains unverified/,
-    );
+    const source = readFileSync("src/" + file, "utf8");
+    assert.match(source, /href="\/platform#field-notes">[^<]*local Kubernetes/);
+    assert.match(source, /Cloudflare is the default.*EKS remains unverified/);
   }
 });

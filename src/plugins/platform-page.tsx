@@ -289,11 +289,13 @@ export function PlatformWorkspace({ search }: { search: string }) {
           <h1>Internal platform</h1>
           <p>
             Give your teams approved ways to build, release and run
-            applications.{" "}
-            <a href="/platform#field-notes">Cloudflare is the default. Try EmDash on local Kubernetes. EKS remains unverified.</a>
+            applications. Cloudflare is the default. EKS remains unverified.
           </p>
         </div>
-        <a href="/platform">Read the platform guide</a>
+        <nav className="ca-platform-actions" aria-label="Hosting guides">
+          <a href="/platform">Read the platform guide</a>
+          <a style={{ textDecoration: "underline" }} href="/platform#field-notes">Try EmDash on local Kubernetes</a>
+        </nav>
       </header>
       <div className="ca-platform-context">
         <p
