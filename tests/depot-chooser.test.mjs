@@ -29,3 +29,11 @@ test('invalid and ambiguous choice links start from measurement', () => {
     assert.equal(choice.href, '/articles/ci-production-infrastructure#try-it');
   }
 });
+
+test('changing one rejected choice cannot change a later recommendation', () => {
+  const invalid = depotChooser(new URLSearchParams('symptom=unknown'));
+  invalid.choices.symptom = 'container';
+  const next = depotChooser(new URLSearchParams());
+  assert.equal(next.choices.symptom, 'none');
+  assert.equal(next.heading, 'Time one run');
+});

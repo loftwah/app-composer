@@ -37,19 +37,22 @@ const recommendations = {
   'container-builds': ['Try Depot Container Builds', 'Time the first build and a repeat. Then change one source file and time it again.', depotDocs.containers, 'Container Builds setup'],
 };
 
+/** @param {URLSearchParams | FormData} params */
 function readChooser(params) {
   const values = { ...defaults };
-  for (const [name, options] of Object.entries(depotChooserOptions)) {
+  for (const name of /** @type {(keyof typeof defaults)[]} */ (Object.keys(defaults))) {
+    const options = depotChooserOptions[name];
     const candidates = params.getAll(name);
     if (!candidates.length) continue;
     const [candidate] = candidates;
     if (candidates.length !== 1 || typeof candidate !== 'string' || !Object.hasOwn(options, candidate))
-      return defaults;
+      return { ...defaults };
     values[name] = candidate;
   }
   return values;
 }
 
+/** @param {URLSearchParams | FormData} params */
 export function depotChooser(params) {
   const choices = readChooser(params);
   const { symptom, owner, scheduler, os } = choices;

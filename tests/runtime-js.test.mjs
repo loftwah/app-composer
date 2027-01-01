@@ -36,6 +36,8 @@ test("strict checks reach the Worker and browser implementations behind declarat
   const probes = checkedRoots("tsconfig.runtime-js.json");
   const required = new Set(
     [
+      "benchmarks/depot-fit/policy.mjs",
+      "src/lib/depot-field-guide.mjs",
       "lib/delivery/owner-email.mjs",
       "src/lib/access-boundary.mjs",
       "src/lib/access-subject-bindings.mjs",

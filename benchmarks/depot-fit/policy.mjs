@@ -6,6 +6,10 @@ export const symptoms = {
   none: 'There is no reliable bottleneck measurement or the description is about an already fast or infrequent job.',
 };
 
+/**
+ * @param {{measured: boolean, containerWorkload: boolean, owner: string, keepGitHub: boolean, os: string}} facts
+ * @param {string} symptom
+ */
 export function depotFit(facts, symptom) {
   if (!Object.hasOwn(symptoms, symptom) || symptom === 'none' || !facts.measured) return 'measure';
   if (symptom === 'external') return 'keep';
