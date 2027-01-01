@@ -70,14 +70,24 @@ export function mountPrivateBenchmarkHistory(
     }
     const data = await request<{ runs: PrivateBenchmarkRunSummary[] }>({ workspace: workspace!.value });
     for (const run of data.runs) {
-      runs!.add(new Option(`${run.packId ?? 'Local report'} · ${run.generatedAt} · ${run.sha256.slice(0, 12)}`, run.id));
+      const option = new Option(`${run.packId ?? 'Local report'} · ${run.generatedAt} · ${run.sha256.slice(0, 12)}`, run.id);
+      option.dataset.digest = run.sha256;
+      runs!.add(option);
     }
     if (selectedId) runs!.value = selectedId;
     status!.textContent = data.runs.length ? 'Choose a saved result to open or download.' : 'No private runs saved in this workspace.';
   }
 
-  function currentRun() {
-    return request<{ run: PrivateBenchmarkRun }>({ workspace: workspace!.value, id: runs!.value });
+  async function currentRun() {
+    const id = runs!.value;
+    const ownerWorkspace = workspace!.value;
+    const digest = runs!.selectedOptions[0]?.dataset.digest;
+    const { run } = await request<{ run: PrivateBenchmarkRun }>({ workspace: ownerWorkspace, id });
+    const { readPortableBenchmark } = await import('./benchmark-local-result');
+    const result = await readPortableBenchmark(portableRun(run));
+    if (run.id !== id || run.sha256 !== digest || id !== runs!.value || ownerWorkspace !== workspace!.value)
+      throw new Error('The selected report changed. Open private history again.');
+    return result;
   }
 
   open.addEventListener('click', () => void operate(async () => {
@@ -109,18 +119,14 @@ export function mountPrivateBenchmarkHistory(
   }));
 
   reopen.addEventListener('click', () => void operate(async () => {
-    const { run } = await currentRun();
-    const { readPortableBenchmark } = await import('./benchmark-local-result');
-    openViewer(await readPortableBenchmark(portableRun(run)));
+    openViewer(await currentRun());
     status.textContent = 'Saved owner-imported result opened.';
   }));
 
   compare.addEventListener('click', () => void operate(async () => {
     const current = getCurrent();
     if (!current) return;
-    const { run } = await currentRun();
-    const { readPortableBenchmark } = await import('./benchmark-local-result');
-    const baseline = await readPortableBenchmark(portableRun(run));
+    const baseline = await currentRun();
     if (getCurrent() !== current) {
       status.textContent = 'The open report changed. Choose Compare again.';
       return;
@@ -131,9 +137,11 @@ export function mountPrivateBenchmarkHistory(
   }));
 
   download.addEventListener('click', () => void operate(async () => {
-    const { run } = await currentRun();
-    const { id } = run;
-    const file = new Blob([JSON.stringify(portableRun(run))], {
+    const result = await currentRun();
+    const { privateRun } = result;
+    if (!privateRun) throw new Error('This report has no saved receipt.');
+    const { id } = privateRun;
+    const file = new Blob([JSON.stringify({ ...canonicalBenchmarkReport(result), privateRun })], {
       type: 'application/json',
     });
     const url = URL.createObjectURL(file);
