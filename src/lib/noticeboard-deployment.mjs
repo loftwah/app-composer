@@ -32,6 +32,7 @@ This static app makes no network requests of its own and does not save checked
 items to a server. Your visitors each use their own checkboxes.
 `;
 
+/** @param {import("./noticeboard.mjs").BoardDraft} draft @param {string} css */
 export function noticeboardDeployment(draft, css) {
   const files = {
     "index.html": boardHtml(draft, css),

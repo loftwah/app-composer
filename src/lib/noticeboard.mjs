@@ -25,11 +25,16 @@ export const boardExamples = {
   },
 };
 
+/** @typedef {(typeof boardExamples)[keyof typeof boardExamples]} BoardDraft */
+
+/** @param {unknown} value @param {number} max */
 const text = (value, max) => typeof value === "string" ? [...value.trim()].slice(0, max).join("").toWellFormed() : "";
-const escaped = (value) => value.replace(/[&<>"']/g, (char) => ({
+/** @param {string} value */
+const escaped = (value) => value.replace(/[&<>"']/g, (char) => /** @type {Record<string, string>} */ ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[char]);
 
+/** @param {BoardDraft} draft */
 function boardFields(draft) {
   return {
     theme: Object.hasOwn(boardThemes, draft.theme) ? draft.theme : "market",
@@ -39,6 +44,7 @@ function boardFields(draft) {
   };
 }
 
+/** @param {BoardDraft} draft */
 export function boardMarkup(draft, standalone = false) {
   const heading = standalone ? "h1" : "h3";
   const { theme, title, note, items } = boardFields(draft);
@@ -49,6 +55,7 @@ export function boardMarkup(draft, standalone = false) {
   </article>`;
 }
 
+/** @param {BoardDraft} draft @param {string} css */
 export function boardHtml(draft, css) {
   const title = escaped(text(draft.title, 60) || "Untitled noticeboard");
   return `<!doctype html>
@@ -68,6 +75,7 @@ ${boardMarkup(draft, true)}
 `;
 }
 
+/** @param {BoardDraft} draft @param {string} css */
 export function boardDownload(draft, css) {
   return "data:text/html;charset=utf-8," + encodeURIComponent(boardHtml(draft, css));
 }
@@ -75,6 +83,7 @@ export function boardDownload(draft, css) {
 const sharePrefix = "#board-v1=";
 const maxShareLength = 8192;
 
+/** @param {BoardDraft} draft */
 export function boardFragment(draft) {
   const { title, note, items, theme } = boardFields(draft);
   const json = JSON.stringify([title, note, items.join("\n"), theme]);
@@ -82,6 +91,7 @@ export function boardFragment(draft) {
   return sharePrefix + btoa(String.fromCharCode(...bytes)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 
+/** @param {string} hash @returns {BoardDraft|null} */
 export function readBoardFragment(hash) {
   if (hash.length > maxShareLength || !hash.startsWith(sharePrefix)) return null;
   const value = hash.slice(sharePrefix.length);
@@ -89,9 +99,10 @@ export function readBoardFragment(hash) {
   try {
     const binary = atob(value.replace(/-/g, "+").replace(/_/g, "/"));
     const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    /** @type {unknown} */
     const fields = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     if (!Array.isArray(fields) || fields.length !== 4 || fields.some((field) => typeof field !== "string")) return null;
-    const [title, note, items, theme] = fields;
+    const [title, note, items, theme] = /** @type {[string, string, string, string]} */ (fields);
     const draft = { title, note, items, theme };
     // Only links produced by this version enter the editor. The fields remain plain text.
     return boardFragment(draft) === hash ? draft : null;
@@ -102,10 +113,12 @@ export function readBoardFragment(hash) {
 
 export const maxBoardFileBytes = 32_768;
 
-const unescaped = (value) => value.replace(/&(amp|lt|gt|quot|#39);/g, (_, entity) => ({
+/** @param {string} value */
+const unescaped = (value) => value.replace(/&(amp|lt|gt|quot|#39);/g, (_, /** @type {string} */ entity) => /** @type {Record<string, string>} */ ({
   amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'",
 })[entity]);
 
+/** @param {string} html @returns {BoardDraft|null} */
 export function readBoardFile(html) {
   if (html.length > maxBoardFileBytes || !html.startsWith("<!doctype html>")) return null;
   // Read the known export markup as text so an imported file never becomes a document.

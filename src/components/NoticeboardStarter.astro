@@ -164,7 +164,9 @@ const draft = boardExamples.market;
         const { unsaved, ...savedDrafts } = drafts;
         const selected = example.value === 'unsaved' ? 'market' : example.value;
         const comparisonLinks = Object.fromEntries(
-          Object.entries(comparisons).filter(([key]) => key !== 'unsaved').map(([key, draft]) => [key, boardFragment(draft)]),
+          Object.entries(comparisons).flatMap(([key, draft]) =>
+            key === 'unsaved' || !draft ? [] : [[key, boardFragment(draft)]],
+          ),
         );
         localStorage.setItem(storageKey, JSON.stringify({ example: selected, drafts: savedDrafts, sharedSources, comparisons: comparisonLinks }));
         tell(unsaved && selected !== example.value ? 'This copy stays open here. Download HTML to keep your edits.' : success);

@@ -62,3 +62,21 @@ test("the deployment archive serves the exact offline file and excludes the kit 
   assert.equal(config.name, "<your-worker-name>");
   assert.match(decoder.decode(files.get("prepare.mjs")), /readdirSync\(site/);
 });
+
+test("a shared draft survives the same HTML and ZIP round trip for every example", () => {
+  for (const draft of Object.values(boardExamples)) {
+    const shared = readBoardFragment(boardFragment(draft));
+    assert.deepEqual(shared, draft);
+    const html = boardHtml(shared, "");
+    const files = unzip(noticeboardDeployment(shared, ""));
+    assert.equal(new TextDecoder().decode(files.get("index.html")), html);
+    assert.deepEqual(readBoardFile(html), draft);
+  }
+});
+
+test("a share fragment rejects non-text fields before normalizing a board", () => {
+  for (const field of [null, 1, {}, ["market"]]) {
+    const payload = JSON.stringify(["Example", "", "", field]);
+    assert.equal(readBoardFragment("#board-v1=" + Buffer.from(payload).toString("base64url")), null);
+  }
+});

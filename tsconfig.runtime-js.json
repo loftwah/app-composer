@@ -67,6 +67,8 @@
     "src/lib/moss-top-nine.mjs",
     "src/lib/moss-workshop-search.mjs",
     "src/lib/mycelium.mjs",
+    "src/lib/noticeboard-deployment.mjs",
+    "src/lib/noticeboard.mjs",
     "src/lib/offline-desk.mjs",
     "src/lib/opportunity-shortlist.mjs",
     "src/lib/play-search.mjs",
