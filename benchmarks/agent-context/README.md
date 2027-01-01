@@ -34,3 +34,19 @@ content, user documentation and runtime/test inputs. For an active rule, verify
 the executable assertion or owning decision before deleting prose. The repository
 list follows the mini-app catalogue, composition and portfolio, including named
 predecessors.
+
+## Check which project supplied a skill
+
+Use this when a handoff names a skill that the current agent cannot find. Run from the trusted repository root with the client you already use. Each command reads the local client inventory. It makes no model request and installs nothing.
+
+```sh
+node benchmarks/agent-context/discovery.mjs codex
+node benchmarks/agent-context/discovery.mjs opencode
+node benchmarks/agent-context/discovery.mjs opencode /Applications/OpenCode.app/Contents/Resources/opencode-cli
+```
+
+A test on 1 January 2027 found that OpenCode returned the home catalogue even when the command supplied a directory parameter. The checker selects the checkout with the directory header, checks the returned directory and retries a cold list up to three times. OpenCode 2.3.2 and the bundled 2.6.1 CLI both returned the three tracked skill bodies. Codex 0.174.0 reported the three enabled repository paths. The digest identifies the local source. Codex does not return the body in this check.
+
+If the source differs, check for a second copy and compare the tracked file with the reviewed revision before changing anything. If discovery stays unavailable, open the reviewed file directly and record that fallback. The desktop command menu and a bundled CLI are separate observations. Discovery cannot tell you whether a model followed the instructions. Use the [delivery comparison](results.md) and [campaign replay](december-results.md) for measured behaviour.
+
+Run `node --test benchmarks/agent-context/discovery.test.mjs` for the project, precedence, stale content and retry cases.

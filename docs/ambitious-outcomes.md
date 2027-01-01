@@ -58,3 +58,7 @@ Use the [shared project guidance](https://github.com/loftwah/repo-template/issue
 | Portfolio adoption | [repo-template #2](https://github.com/loftwah/repo-template/issues/2) supplies a compact reusable local summary. Adopt into maintained projects as relevant work reaches them, preserving their instructions and recording the actual revision. No mandatory cross-repository fetch or fleet-wide migration gate. |
 
 These are application routes, not claims that the remaining product work is implemented. Start from the current source and receipts, complete the highest-value executable work already in flight, and demonstrate a better result on an existing task.
+
+### When a handoff names a missing skill
+
+[Check the selected project](../benchmarks/agent-context/README.md#check-which-project-supplied-a-skill) before reinstalling anything. A client may have opened a different checkout. If you need to resume a pull request now, use the [review procedure](../.agents/skills/review-handoff/SKILL.md) directly and check the current head and base.
