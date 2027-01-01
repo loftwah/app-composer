@@ -113,3 +113,9 @@ test("a progress report cannot substitute a date that rolls into another month",
   report.checks[0].verifiedAt = "2026-09-31T00:00:00.000Z";
   assert.throws(() => validateReadinessReport(report, now), /redacted Get Ready/);
 });
+
+test('operation IDs must be literal strings, even when an array names a known operation',()=>{
+ const report=readinessReport(fixture(),now);
+ report.operations=[{id:['deploy-owned-reference'],state:'failed',recovery:'agent-retry'}];
+ assert.throws(()=>validateReadinessReport(report,now),/redacted Get Ready progress report/);
+});

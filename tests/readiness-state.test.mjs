@@ -35,6 +35,8 @@ test('composition apply shares current capability and unfinished-operation check
  for(const mutate of [
   r=>r.checks.agent.verifiedAt=new Date(now-3600000).toISOString(),
   r=>delete r.checks.github.verifiedAt,
+  r=>r.checks.github.verifiedAt=[r.checks.github.verifiedAt],
+  r=>r.expiresAt=[r.expiresAt],
   r=>r.checks.https.verifiedAt=new Date(now+1).toISOString(),
   r=>r.pendingOperations=[{id:'deploy-reference',state:'failed',recovery:'agent-recheck'}],
   r=>r.operation={id:'prepare-site-skills',state:'performed'},
