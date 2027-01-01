@@ -5,16 +5,34 @@
   "description": "Check recorded results from Vado, Radish, a SQLite Durable Object and Valkey. Ten clients raced for one reservation. A separate test restarted the local services and read back the scores.",
   "kind": "deterministic",
   "providerFree": true,
-  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
   "checks": [
-    { "module": "redis-do-01", "id": "provenance" },
-    { "module": "redis-do-01", "id": "matrix" },
-    { "module": "redis-do-01", "id": "race" },
-    { "module": "redis-do-01", "id": "restart" }
+    {
+      "module": "redis-do-01",
+      "id": "provenance"
+    },
+    {
+      "module": "redis-do-01",
+      "id": "matrix"
+    },
+    {
+      "module": "redis-do-01",
+      "id": "race"
+    },
+    {
+      "module": "redis-do-01",
+      "id": "restart"
+    }
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "The local harness has run. The frozen receipt still needs a separate benchmark check."
+    "status": "recorded",
+    "file": "benchmarks/results/redis-do-01.json",
+    "source": "1012a5eabf0829cb4ddb1234c77846762024f682",
+    "recordedAt": "2027-01-01T02:39:36.248Z"
   },
   "limits": [
     "This suite reads recorded local results. Only the standalone Valkey server used a TCP client.",
