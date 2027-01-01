@@ -1,4 +1,5 @@
 ---
+import BenchmarksNav from '../../components/BenchmarksNav.astro';
 import Base from '../../layouts/Base.astro';
 import { getRunRecord, mediaRunEntry } from '../../lib/benchmark-runs.ts';
 import { mediaBlindView } from '../../lib/benchmark-media.mjs';
@@ -51,6 +52,7 @@ const settingsRows = (settings: Record<string, unknown>) =>
   title="Benchmarks Studio · matched media comparison"
   description="One supplied still, two saved Studio clips from different models, identical recorded settings. The model labels stay hidden until you record a choice on the server."
 >
+  <BenchmarksNav current="compare" />
   {!found || !view || !task
     ? (
       <section class="media-missing" role="status">

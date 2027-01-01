@@ -9,6 +9,7 @@
 // observation: "Record another observation" sends a new row, and the earlier
 // row stays on the record. The token only restores this browser's own rows and
 // is never an identity. Only its hash is published.
+import { withBenchmarkPack } from "../lib/benchmark-navigation";
 
 type Check = { id: string; name: string; kind: string; status: string; detail: string };
 
@@ -472,7 +473,7 @@ function paintAll() {
     runLink.hidden = ownPairs === 0;
     if (ownPairs > 0 && runLink.childElementCount === 0) {
       const revealed = element("a", "button secondary", "Open the revealed run record");
-      revealed.href = `/benchmarks/media/runs/${encodeURIComponent(runId)}`;
+      revealed.href = withBenchmarkPack(`/benchmarks/media/runs/${encodeURIComponent(runId)}`);
       const download = element("a", "button secondary", "Download the evidence JSON");
       download.href = `/benchmarks/media/runs/${encodeURIComponent(runId)}/export.json`;
       download.download = `composer-benchmark-media-${runId}.json`;

@@ -4,7 +4,6 @@ import AgentImprovement from '../components/AgentImprovement.astro';
 import AgentSearchBenchmark from '../components/AgentSearchBenchmark.astro';
 import BenchmarksNav from '../components/BenchmarksNav.astro';
 import results from '../../benchmarks/results/latest.json';
-import editorial from '../../benchmarks/authorship/editorial-quality-1.json';
 import freeFirst from '../../benchmarks/cloudflare-composition/cases/free-first-01-20261127.json';
 import cloudflareCampaign from '../../benchmarks/cloudflare-composition/cases/scenarios.json';
 import cloudflareProfiles from '../../benchmarks/cloudflare-composition/cases/real-product-profiles.json';
@@ -24,9 +23,9 @@ const atEvidence = 'https://github.com/loftwah/app-composer/tree/main/benchmarks
 ---
 <Base title="Benchmarks Studio" description="The reproducible checks behind the App Composer sandbox: what passed, what failed, and what was blocked on the machine that ran them.">
  <div class="bench-heading">
-  <p class="eyebrow">Benchmarks Studio · first slice</p>
-  <h1>Show the run, not the promise.</h1>
-  <p class="lede">{editorial.examples.studio.revision}</p>
+  <p class="eyebrow">Benchmarks Studio</p>
+  <h1>What did the checks find?</h1>
+  <p class="lede">Compare recorded work by models and agents. Inspect App Composer’s results or run local checks for other apps and their outputs. Blocked checks explain what stopped them. Planned checks haven’t run yet.</p>
  </div>
 
  <BenchmarksNav current="recorded" />

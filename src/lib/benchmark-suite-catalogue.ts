@@ -1,12 +1,18 @@
 import { assertBenchmarkSuite } from './benchmark-suite.mjs';
 
-const definitions = import.meta.glob<{ evidence?: { file?: string } }>([
+const definitions = import.meta.glob<{ id: string; evidence?: { file?: string } }>([
   '../../benchmarks/suites/*.json',
   '../../benchmarks/cloudflare-composition/cf-compose-01.json',
   '../../benchmarks/cloudflare-composition/cloud-cost-01.json',
   '../../benchmarks/cloudflare-composition/wpsf-01.json',
 ], { eager: true, import: 'default' });
 const committedResults = import.meta.glob('../../benchmarks/results/*.json', { eager: true, import: 'default' });
+
+const packIds = new Set(Object.values(definitions).map(spec => spec.id));
+
+export function cataloguePackId(id: string | null) {
+  return id && packIds.has(id) ? id : undefined;
+}
 
 export function benchmarkSuiteCatalogue() {
   return Object.entries(definitions)

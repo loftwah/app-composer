@@ -1,4 +1,5 @@
 ---
+import BenchmarksNav from '../../components/BenchmarksNav.astro';
 import Base from '../../layouts/Base.astro';
 import { env } from 'cloudflare:workers';
 import type { D1Database } from '@cloudflare/workers-types';
@@ -154,6 +155,7 @@ const exampleRows = (jobs.examples ?? []).map((example: any) => ({
   title="Benchmarks Studio · Studio job receipts"
   description="What the Media Studio's production job table recorded per model and kind: saved rate, saved-job latency and the cost estimate written on each row. Reliability and latency evidence, not a quality ranking."
 >
+  <BenchmarksNav current="reports" />
   <div class="jobs-heading" data-job-evidence data-inventory={jobs.inventory} data-jobs={jobs.totals.jobs} data-checked-at={jobs.checkedAt}>
     <p class="eyebrow">Benchmarks Studio · job receipts</p>
     <h1>What the Studio's own jobs did, not how the pictures looked.</h1>

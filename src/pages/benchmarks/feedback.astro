@@ -15,7 +15,7 @@ const exportUrl = 'data:application/json;charset=utf-8,' + encodeURIComponent(JS
     <BenchmarksNav current="feedback" />
     <h1>Cloudflare feedback</h1>
     <p>What got in the way, what worked and what we’d change. These local tests use fictional reports. Nothing here sends feedback to Cloudflare.</p>
-    <form method="get">
+    <form method="get" id="benchmark-feedback">
       <label>Find a report<input name="q" type="search" maxlength="100" value={query} placeholder="Try CLI or preview"/></label>
       <label>Status<select name="status"><option value="">All</option>{states.map(state => <option selected={state === status}>{state}</option>)}</select></label>
       <button class="button" type="submit">Filter</button>

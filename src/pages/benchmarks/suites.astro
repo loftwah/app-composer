@@ -480,6 +480,7 @@ const stateClass = (state: string) =>
 </Base>
 
 <script>
+  import { retainBenchmarkPack } from '../../lib/benchmark-navigation';
   import { compareLocalBenchmarkChecks } from '../../lib/benchmark-local-compare';
   import { mountPrivateBenchmarkHistory } from '../../lib/benchmark-private-history-browser';
   import { mountBenchmarkSuiteFile } from '../../lib/benchmark-suite-file-browser';
@@ -515,10 +516,23 @@ const stateClass = (state: string) =>
     if (!option?.dataset.command) return;
     suiteSelect.value = option.value;
     command.textContent = option.dataset.command;
+    const url = new URL(location.href);
+    const linkedPack = document.getElementById(url.hash.slice(1))?.dataset.pack;
+    if (linkedPack && linkedPack !== option.value) url.hash = 'local-result';
+    url.searchParams.set('pack', option.value);
+    history.replaceState(history.state, '', url);
+    retainBenchmarkPack(option.value);
   }
 
   if (suiteSelect && command) {
     suiteSelect.disabled = false;
+    const selectFromAddress = () => {
+      const card = document.getElementById(location.hash.slice(1));
+      selectPack(card?.dataset.pack ?? new URL(location.href).searchParams.get('pack') ?? undefined);
+    };
+    selectFromAddress();
+    window.addEventListener('hashchange', selectFromAddress);
+    window.addEventListener('pageshow', selectFromAddress);
     suiteSelect.addEventListener('change', () => selectPack(suiteSelect.value));
     document.querySelectorAll<HTMLAnchorElement>('[data-run-pack]').forEach(link => {
       link.addEventListener('click', () => selectPack(link.dataset.runPack));

@@ -10,6 +10,7 @@
 //      observation" adds a row and never rewrites an earlier one. localStorage
 //      holds only a random browser token, which restores this browser's own
 //      rows and is not an identity.
+import { withBenchmarkPack } from "../lib/benchmark-navigation";
 
 const STYLE_FALLBACK = "preview-unavailable";
 
@@ -454,7 +455,7 @@ function paintAll() {
     runLink.hidden = ownPairs === 0;
     if (ownPairs > 0 && runLink.childElementCount === 0) {
       const link = element("a", "button secondary", "Open the revealed run record");
-      link.href = `/benchmarks/runs/${encodeURIComponent(runId)}`;
+      link.href = withBenchmarkPack(`/benchmarks/runs/${encodeURIComponent(runId)}`);
       const note = element(
         "span",
         undefined,
