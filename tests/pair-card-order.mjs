@@ -3,8 +3,10 @@ import { checkInvitedGuest, checkPublicPostcard } from "./pair-invitation.mjs";
 // The local shell supplies a fictional owner and replaces the host router.
 // Keep the actual admin page, API adapter and both pinned app handlers.
 import assert from "node:assert/strict";
+import { postcardCapacity } from "../src/lib/postcard-capacity.ts";
 import { manageMiniapps } from "../src/lib/miniapp-admin.mjs";
 import { loadPlaywright } from "../scripts/lib/playwright.mjs";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { explorerSpec } from "../src/lib/spec.mjs";
 // Use the real contribution form and the pinned handler. No anonymous POST
@@ -18,8 +20,8 @@ async function sendPostcard({ chromium, pair, serve, caption, PNG }) {
       hasTouch: true,
     });
     page.setDefaultTimeout(8000);
-    let submissions = 0,
-      submitted;
+    const responses = [];
+    let submitted;
     await serve(pair, async (base) => {
       await page.route("**/*", async (route) => {
         const req = route.request();
@@ -30,12 +32,13 @@ async function sendPostcard({ chromium, pair, serve, caption, PNG }) {
           req.url() !== base + "/guestbook/api/guest-postcard"
         )
           return route.abort();
-        submissions++;
+
         const payload = req.postDataJSON();
         const response = await guestbook.request(
           "/api/guest-postcard",
           payload,
         );
+        responses.push(response.status);
         const result = await response.json();
         if (response.status === 201)
           submitted = {
@@ -68,18 +71,66 @@ async function sendPostcard({ chromium, pair, serve, caption, PNG }) {
       assert.equal(await consent.isChecked(), false);
       await send.click();
       assert(await consent.evaluate((el) => el.validity.valueMissing));
-      assert.equal(submissions, 0);
+      assert.deepEqual(responses, []);
       await consent.check();
+      // A previously open visitor tab must observe an owner pause on send.
+      await guestbook.post("/api/pause", { paused: true });
+      await send.click();
+      await page.getByText("Guest postcards are closed for now.").waitFor();
+      assert.deepEqual(responses, [403]);
+      assert.equal(await message.inputValue(), caption);
+      assert(await consent.isChecked());
+      assert(await send.isEnabled());
+      const fresh = await guestbook.request("/contribute");
+      assert.match(await fresh.text(), /Guest postcards are closed/);
+      await guestbook.post("/api/pause", { paused: false });
       await send.dblclick();
       await page.getByRole("button", { name: "Message sent" }).waitFor();
       assert(await send.isDisabled());
-      assert.equal(submissions, 1);
+      assert.deepEqual(responses, [403, 201]);
       assert(submitted?.id);
     });
     return submitted;
   } finally {
     await browser.close();
   }
+}
+
+async function downloadCapacity(page, revision, pending) {
+  const summary = page
+    .locator("summary")
+    .filter({ hasText: "Guest postcard limits" });
+  if (!(await summary.evaluate((el) => el.closest("details").open)))
+    await summary.click();
+  return readReport(page, "button", revision, pending, 1);
+}
+
+async function readReport(page, role, revision, pending, stored) {
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole(role, { name: "Download support report" }).click(),
+  ]);
+  const value = JSON.parse(readFileSync(await download.path(), "utf8"));
+  await download.delete();
+  assert.equal(
+    download.suggestedFilename(),
+    "guestbook-capacity-" + value.capture + ".json",
+  );
+  const safe = postcardCapacity(value, "operator", revision);
+  assert.ok(safe);
+  assert.equal(safe.pending, pending);
+  assert.equal(safe.stored, stored);
+  assert.deepEqual(safe.reasons, []);
+  if (role === "link") {
+    const { site, ...counts } = safe;
+    assert.deepEqual(value, {
+      ...counts,
+      operation: "postcard-limits",
+      resource: "gallery",
+      deployment: "mounted",
+    });
+  } else assert.deepEqual(value, safe);
+  return safe.capture;
 }
 
 // The native owner page uses the same disposable book as the Composer tab.
@@ -89,12 +140,15 @@ async function checkModeration({
   pair,
   serve,
   tab,
+  revision,
   id,
   checkVisibility,
 }) {
   const { guestbook } = pair;
   await serve(pair, async (base) => {
     const writes = [];
+    const limits = "/owner/postcard-limits";
+    assert.equal((await guestbook.request(limits)).status, 401);
     await page.route("**/*", async (route) => {
       const req = route.request();
       const url = new URL(req.url());
@@ -104,7 +158,7 @@ async function checkModeration({
       if (!url.pathname.startsWith("/guestbook/")) return route.abort();
       if (!write) {
         if (req.method() !== "GET") return route.abort();
-        if (path !== "/owner" && path !== "/media/" + id)
+        if (path !== "/owner" && path !== limits && path !== "/media/" + id)
           return route.continue();
       }
       const response = await guestbook.request(
@@ -164,6 +218,14 @@ async function checkModeration({
     await checkVisibility(false);
     await page.reload();
     assert.equal(await card.getAttribute("data-review-state"), "hidden");
+    const report = async (stored) => {
+      await page.getByRole("link", { name: "Check postcard limits" }).click();
+      const capture = await readReport(page, "link", revision, 0, stored);
+      await page.getByRole("link", { name: "Review contributions" }).click();
+      await page.locator("#review").waitFor();
+      return capture;
+    };
+    const hiddenCapture = await report(1);
     const pending = page.locator("#pending-only");
     await pending.check();
     assert(await card.isHidden());
@@ -184,6 +246,7 @@ async function checkModeration({
     await Promise.all([page.waitForEvent("load"), remove(true)]);
     assert.deepEqual(writes, [409, 200, 200, 200, 200]);
     assert.equal(await card.count(), 0);
+    assert.notEqual(await report(0), hiddenCapture);
     await checkVisibility(false);
     assert.equal(
       (await guestbook.MEDIA.list({ prefix: "photos/" })).objects.length,
@@ -376,10 +439,20 @@ const Page=pages['/apps']; createRoot(document.getElementById('root')).render(<P
     };
     try {
       const first = await admin(chromium, 1440);
+      const beforeApproval = await downloadCapacity(
+        first.page,
+        pins.guestbook,
+        1,
+      );
       await first.action("Approve photo", "Photo approved");
+      assert.notEqual(
+        await downloadCapacity(first.page, pins.guestbook, 0),
+        beforeApproval,
+      );
       await first.action("Feature in Linkarooie", "Photo marked");
       await checkVisibility(true);
       const second = await admin(webkit, 390);
+      await downloadCapacity(second.page, pins.guestbook, 0);
       for (const tab of [first, second]) {
         await tab.action("Linkarooie Curated");
         await tab.page.locator("article.ca-card-row").nth(2).waitFor();
@@ -426,12 +499,13 @@ const Page=pages['/apps']; createRoot(document.getElementById('root')).render(<P
         pair,
         serve,
         tab: second,
+        revision: pins.guestbook,
         id,
         checkVisibility,
       });
       assert.deepEqual(errors, []);
       console.log(
-        "Isolated D1/R2, guest consent, double-submit protection, pending privacy, denied moderation, approval, feature, conflict, retained draft, retry, public order, cancelled deletion, stale review, rejection, republication and removal passed.",
+        "Isolated D1/R2, guest consent, owner pause and retry, support downloads, double-submit protection, pending privacy, denied moderation, approval, feature, conflict, retained draft, retry, public order, cancelled deletion, stale review, rejection, republication and removal passed.",
       );
     } finally {
       await Promise.all(browsers.map((browser) => browser.close()));
