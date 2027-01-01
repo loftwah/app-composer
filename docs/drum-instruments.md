@@ -52,3 +52,38 @@ Embed WAV in session stores up to five seconds per pad, folded to mono. The sess
 Keep a copy of your project before updating. To roll back, close the host, replace both bundles with the earlier pair, rescan and open the earlier project copy. The older reader cannot open v2 state. To uninstall, remove just those two bundles while the host is closed and rescan.
 
 REAPER 7.86 on macOS 26.6.2 loaded AU and VST3, changed the first snare to a rim and automated Drive. A fresh 92 BPM render matched all 548,832 stereo frames at 48 kHz. The 0.2.1 build recalled the 0.1.0 project. Pluginval level 5 exercised both formats at 44.1 and 48 kHz with 64, 128 and 256 sample blocks. These are software tests. Physical latency, Logic, Live, FL Studio, Intel and Windows hosts remain unverified.
+
+## Check the clip that comes back
+
+Export just the edited MIDI clip from bar one. Leave the tempo at 92 BPM and include the tempo event. Run this local check from the repository root with Node 26. The file stays on your machine.
+
+```sh
+node scripts/check-drum-return.mjs "/path/to/edited.mid"
+```
+
+Expect 48 hits, including the rim at velocity 120 on beat two. The check accepts a single channel and reports its number. Set Receive in Spin to match. It compares note numbers, velocities and start times with the example, allowing up to 10 ms of movement per strike. It ignores note lengths, later tempo changes and effects. Listen to the bounce to check those.
+
+If you see an extra hit, trim any test note before the downbeat. If the rim still reads 38, save the edit and export the selected clip again. If timing fails, switch off automatic groove and quantisation for the file test.
+
+## Choose a host
+
+| Mac host | Where to start | Verified scope |
+| --- | --- | --- |
+| REAPER 7.86 on Apple silicon | Import onto a track with Loft Drums. Pick Spin export. Disable Host sequencer. | AU and VST3 file playback and bounce. Chrome 159 and IAC recording on channel 2 at 48 kHz with a 512-frame buffer. The example file uses channel 10. |
+| Ableton Live | Use a MIDI track with a drum instrument. Check its drum rack assigns 37 to a rim. | Untested |
+| Logic Pro | Use a software instrument track. Check the kit or load the Audio Unit. | Untested |
+| FL Studio | Load the MIDI into a drum instrument and inspect the notes in the piano roll. | Untested |
+
+## Route a Windows PC
+
+On a PC with Windows MIDI Services and the [Microsoft MIDI Console](https://github.com/microsoft/MIDI/blob/main/docs/tools/console/index.md#loopback-endpoints), create two temporary pairs. These instructions follow the vendor reference. Windows playback is untested.
+
+```powershell
+midi loopback create --name-a "Spin out" --name-b "DAW in"
+midi loopback create --name-a "DAW out" --name-b "Spin in"
+midi loopback list
+```
+
+Choose Spin out as the browser output and DAW in as the recording input. Record one pass. Disarm the track and turn the Spin output off. Send the clip to DAW out and listen on Spin in. Keep Thru off. If the ports are missing, reconnect MIDI and refresh the host device list. Use the file route if the console lacks these commands.
+
+These pairs last until the MIDI service restarts. To finish sooner, disconnect both apps and run `midi loopback remove --association-id "{ID}"` once for each new pair, replacing the placeholder with the corresponding ID from the list.
