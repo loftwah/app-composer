@@ -148,6 +148,12 @@ const stateClass = (state: string) =>
               <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/audience">Compare the four quizzes and see where the scores failed</a></p>
             </div>
           )}
+          {summary.id === 'WPSF-01' && (
+            <div>
+              <p><strong>Three local Studio edits survived reconnecting.</strong> Composer recovered the same proposal without adding another request. Only WordPress changed the page directly. The Studio chat needed a provider and Spacefast needed a signed-in target. No matched site went live.</p>
+              <p><a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/wpsf-trials.md">Inspect the three trials and resume the comparison</a> · <a download="wpsf-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download Composer’s local result</a> · <a href="#local-result">Compare another run</a></p>
+            </div>
+          )}
           {summary.id === 'NETLIFY-01' && (
             <div>
               <p>Try renaming an event without losing its guestbook. Start in <a href="/init">Init</a> and keep a copy before changing the title.</p>

@@ -1,0 +1,52 @@
+{
+  "source": "a69fefbfc2ef6020cd3847d917ea69cec199f745",
+  "generatedAt": "2027-01-01T02:21:40.983Z",
+  "node": "v26.15.1",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 3,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 3
+  },
+  "suites": [
+    {
+      "id": "WPSF-01",
+      "name": "Field Notes · WordPress Studio, Spacefast and Composer",
+      "status": "pass",
+      "durationMs": 5807,
+      "checks": [
+        {
+          "id": "c01",
+          "name": "Reconnect a second proposal client without duplicating a request",
+          "status": "pass",
+          "detail": "1 local check passed in 1065 ms. No provider, live release or parity claim.",
+          "module": "wpsf"
+        },
+        {
+          "id": "c03",
+          "name": "Keep the first draft through five corrections and refuse stale returns",
+          "status": "pass",
+          "detail": "4 local checks passed in 212 ms. No provider, live release or parity claim.",
+          "module": "wpsf"
+        },
+        {
+          "id": "c05",
+          "name": "Hold an unverified deployment and preserve the last release receipt",
+          "status": "pass",
+          "detail": "5 local checks passed in 5806 ms. No provider, live release or parity claim.",
+          "module": "wpsf"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "WPSF-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "The separate WordPress Studio trials stopped before hosted publishing. Run the local controls from this checkout."
+    }
+  }
+}
