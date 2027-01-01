@@ -151,19 +151,19 @@ const stateClass = (state: string) =>
           {summary.id === 'REDIS-DO-01' && (
             <div>
               <p><strong>Ten clients tried to claim one key.</strong> Each of the four local systems picked a single winner. Sending four commands together also cut the median time in all 16 comparisons. Hosted performance remains untested.</p>
-              <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/redis-do">Repeat the local tests</a> · <a download="redis-do-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download the local result</a> · <a href="#local-result">Compare another run</a></p>
+              <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/redis-do">Repeat the local tests</a> · <a download="redis-do-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download the local result</a></p>
             </div>
           )}
           {summary.id === 'UNKERNEL-01' && (
             <div>
               <p><strong>Dock Drop kept the last working route after a bad edit.</strong> Chromium and WebKit each ran 18 tests inside Linux. Each browser fetched about 209 MB from a local server. Try Remix for a quick edit.</p>
-              <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/unkernel">Repeat the browser experiment</a> · <a download="unkernel-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download the browser result</a> · <a href="#local-result">Compare another run</a></p>
+              <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/unkernel">Repeat the browser experiment</a> · <a download="unkernel-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download the browser result</a></p>
             </div>
           )}
           {summary.id === 'WPSF-01' && (
             <div>
               <p><strong>Three local Studio edits survived reconnecting.</strong> Composer recovered the same proposal without adding another request. Only WordPress changed the page directly. The Studio chat needed a provider and Spacefast needed a signed-in target. No matched site went live.</p>
-              <p><a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/wpsf-trials.md">Inspect the three trials and resume the comparison</a> · <a download="wpsf-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download Composer’s local result</a> · <a href="#local-result">Compare another run</a></p>
+              <p><a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/wpsf-trials.md">Inspect the three trials and resume the comparison</a> · <a download="wpsf-01.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results,null,2))}`}>Download Composer’s local result</a></p>
             </div>
           )}
           {summary.id === 'NETLIFY-01' && (
@@ -233,6 +233,7 @@ const stateClass = (state: string) =>
           <ul class="pack-limits">
             {summary.limits.map((limit: string) => <li>{limit}</li>)}
           </ul>
+          <p><a href="#local-result" data-run-pack={summary.id}>Get the command for {summary.id} and compare runs</a></p>
         </article>
       ))}
     </div>
@@ -497,11 +498,20 @@ const stateClass = (state: string) =>
   const suiteSelect = document.querySelector<HTMLSelectElement>('#local-result-suite');
   const command = document.getElementById('local-result-command');
 
+  // A file may identify a catalogue entry, but only a reviewed option supplies the command.
+  function selectPack(id?: string) {
+    if (!suiteSelect || !command || !id) return;
+    const option = Array.from(suiteSelect.options).find(item => item.value === id);
+    if (!option?.dataset.command) return;
+    suiteSelect.value = option.value;
+    command.textContent = option.dataset.command;
+  }
+
   if (suiteSelect && command) {
     suiteSelect.disabled = false;
-    suiteSelect.addEventListener('change', () => {
-      const selected = suiteSelect.selectedOptions[0];
-      if (selected?.dataset.command) command.textContent = selected.dataset.command;
+    suiteSelect.addEventListener('change', () => selectPack(suiteSelect.value));
+    document.querySelectorAll<HTMLAnchorElement>('[data-run-pack]').forEach(link => {
+      link.addEventListener('click', () => selectPack(link.dataset.runPack));
     });
   }
 
@@ -601,11 +611,7 @@ const stateClass = (state: string) =>
         show(result, 'Owner-imported result opened in this tab.');
         status.scrollIntoView({ block: 'center' });
       },
-      (baseline, currentResult) => {
-        const comparable = showComparison(baseline, currentResult, 'Comparison with private run');
-        compareView.focus();
-        return comparable;
-      },
+      (baseline, currentResult) => showComparison(baseline, currentResult, 'Comparison with private run'),
     );
 
     function showComparison(baseline: LocalResult, openReport: LocalResult, title: string) {
@@ -614,6 +620,7 @@ const stateClass = (state: string) =>
       status!.textContent = changes
         ? 'Comparison with the saved result is shown below.'
         : 'The results cover different suite or check identities.';
+      compareView!.focus();
       return changes !== null;
     }
 
@@ -633,6 +640,7 @@ const stateClass = (state: string) =>
 
     const show = (result: LocalResult, message: string) => {
       current = result;
+      selectPack(result.packId);
       view.replaceChildren(...render(result));
       compareView.replaceChildren();
       clear.disabled = false;
