@@ -70,12 +70,18 @@ export function compareRoute({ source, candidate, first, total, checks }) {
     for (const [key, label] of [
       ["first", "First byte"],
       ["total", "Total time"],
-    ])
-      if (em[key].p95 > wp[key].p95)
+    ]) {
+      const slower = [];
+      if (em[key].p50 > wp[key].p50) slower.push("median");
+      if (em[key].p95 > wp[key].p95) slower.push("p95");
+      if (slower.length)
         reasons.push(
           label +
-            " is slower at p95. Recheck the difference under matching conditions.",
+            " is slower at the " +
+            slower.join(" and ") +
+            ". Recheck the difference under matching conditions.",
         );
+    }
   for (const [id, label] of safeguards) {
     if (checks[id] !== "yes")
       reasons.push(

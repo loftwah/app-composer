@@ -63,3 +63,18 @@ test("catch a slow cold response and regressions inside a generous budget", () =
     2,
   );
 });
+test("a faster tail cannot hide slower typical responses", () => {
+  const source = "10 20\n12 24\n150 200";
+  for (const [candidate, label] of [
+    ["15 20\n18 24\n125 180", "First byte"],
+    ["10 30\n12 34\n125 180", "Total time"],
+  ]) {
+    const { reasons } = compareRoute({ ...base, source, candidate });
+    assert.equal(reasons.length, 1);
+    assert.match(reasons[0], new RegExp(label + ".*median"));
+  }
+  const candidate = "100 120\n105 125\n150 200";
+  const { reasons } = compareRoute({ ...base, source, candidate, first: 160 });
+  assert.equal(reasons.length, 2);
+  assert(reasons.every((reason) => reason.includes("median")));
+});
