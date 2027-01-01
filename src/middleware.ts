@@ -78,6 +78,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
       response.headers.set("content-security-policy", policy.replace("default-src 'self'", "default-src 'self'; media-src 'self' blob:"));
     }
   }
+  if (/^\/share\/library\/studio\/?$/.test(context.url.pathname)) {
+    const policy = response.headers.get("content-security-policy");
+    if (policy) response.headers.set("content-security-policy",
+      policy.replace("frame-src 'none'", "frame-src https://media.loftwah.com/share-source"));
+  }
   if (context.url.pathname === "/widgets") {
     const csp = response.headers.get("content-security-policy");
     if (csp) {

@@ -30,7 +30,7 @@ const url=(n:number)=>"?"+new URLSearchParams({project,show:filter,page:String(n
   <p>Release <code>{revision.slice(0,12)}</code> · <a href="?download=1" download>Download all projects as JSON</a></p>
   <details>
     <summary>Find local or Studio originals</summary>
-    <p>Download an original from <a href="https://media.loftwah.com/studio?media=all">your Studio library</a> or choose up to 24 files from this device. Compare their contents with every project in this release, even if the names changed. Files stay on this device. Limit 64 MiB each.</p>
+    <p>Download an original from <a href="/share/library/studio">your Studio files</a> or choose up to 24 files from this device. Compare their contents with every project in this release, even if the names changed. Files stay on this device. Limit 64 MiB each.</p>
     <label>Choose files <input multiple type="file" id="release-file" data-revision={revision}/></label>
     <p role="status" id="file-match"></p>
   </details>

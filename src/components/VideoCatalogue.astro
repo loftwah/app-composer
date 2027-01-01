@@ -21,7 +21,7 @@ const owner=Astro.locals.user?.role===50;
     <h2>All videos</h2>
     <output aria-live="polite">{videos.length} videos</output>
     <a href="/share/library?source=published&kind=video">Media library</a>
-    {owner && <a href="https://media.loftwah.com/studio?media=all&kind=video">My Studio takes</a>}
+    {owner && <a href="/share/library/studio?kind=video">My Studio files</a>}
   </div>
   <div class="filters">
     <input type="search" aria-label="Search videos" placeholder="Search titles, projects and files"/>

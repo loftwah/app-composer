@@ -1,7 +1,7 @@
 ---
 import {env} from 'cloudflare:workers';
 import type {D1Database} from '@cloudflare/workers-types';
-import {Grid2X2,List,Play,AudioLines,Link2,ArrowUpRight} from '@lucide/astro';
+import {Grid2X2,List,Play,AudioLines,Link2} from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
 import {visualLink} from "../../lib/share-visual.ts";
 import MediaSelection from "../../components/MediaSelection.astro";
@@ -99,7 +99,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
 <Base title="Media library · Maestro Share" description="Find project images, films, sound and social posts in Maestro Share." noindex>
 <div class="library">
   <header><div><h1>Media library</h1><ShareSections current="library" showCollections={false} showLiked={Boolean(Astro.locals.user)}/></div>
-    <a class="button" href="https://media.loftwah.com/studio?media=all">My Studio files <ArrowUpRight size={17}/></a></header>
+    <a class="button" href={"/share/library/studio"+(["video","audio","image"].includes(get("kind"))?"?kind="+get("kind"):"")}>My Studio files</a></header>
   {owner && <nav class="sources" aria-label="Library sources">
     <a href={href({category:"",source:''})} aria-current={!get('source')?'page':undefined}>All sources</a>
     <a href={href({category:"",source:'published'})} aria-current={get('source')==='published'?'page':undefined}>Published in Share</a>

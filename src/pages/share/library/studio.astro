@@ -1,0 +1,49 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ShareSections from '../../../components/ShareSections.astro';
+
+Astro.response.headers.set('Cache-Control','private, no-store');
+Astro.response.headers.set('Referrer-Policy','no-referrer');
+const kind = Astro.url.searchParams.get('kind');
+const suffix = kind && ['video','image','audio'].includes(kind) ? '?kind='+kind : '';
+const source = 'https://media.loftwah.com/share-source'+suffix;
+---
+<Base title="Studio files · Maestro Share" description="Browse your Studio originals in Maestro Share." noindex>
+  <div class="studio-library">
+    <h1>Media library</h1>
+    <ShareSections current="library" showCollections={false} showLiked={Boolean(Astro.locals.user)}/>
+    <nav aria-label="Library sources">
+      <a href={'/share/library?source=published'+suffix.replace('?','&')}>Published in Share</a>
+      {Astro.locals.user?.role===50 && <a href="/share/library?source=files">Web files</a>}
+      <a href={'/share/library/studio'+suffix} aria-current="page">My Studio files</a>
+    </nav>
+    <div class="scope">
+      <p>Only people with Studio access can see these files here. Opening a file takes you to its project.</p>
+      <a href="https://media.loftwah.com/studio">Studio projects ↗</a>
+    </div>
+    <iframe title="My Studio files" data-studio-source={source} referrerpolicy="no-referrer"
+      sandbox="allow-scripts allow-same-origin allow-top-navigation-by-user-activation allow-downloads allow-popups"></iframe>
+  </div>
+</Base>
+<script>
+  const reader = document.querySelector<HTMLIFrameElement>('[data-studio-source]');
+  if(reader?.dataset.studioSource){
+    const url = new URL(reader.dataset.studioSource);
+    url.searchParams.set('theme',document.documentElement.dataset.theme==='dark'?'dark':'light');
+    reader.src = url.href;
+    const sync = ()=>reader.contentWindow?.postMessage({type:'share-theme',theme:document.documentElement.dataset.theme},url.origin);
+    reader.addEventListener('load',sync);
+    new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  }
+</script>
+<style>
+.studio-library {max-width:90rem;margin:auto;padding:1rem clamp(.65rem,2vw,2rem)}
+h1 {font-size:clamp(1.65rem,3vw,2.6rem);margin:0 0 .5rem}
+nav,.scope {display:flex;align-items:center;gap:.5rem 1.2rem;flex-wrap:wrap}
+nav {margin-top:.8rem;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+nav a {padding:.7rem 0;font-weight:650;text-decoration:none}
+nav a[aria-current] {border-bottom:3px solid currentColor}
+.scope {justify-content:space-between;font-size:.94rem;margin:.75rem 0}
+.scope p {margin:0}
+iframe {display:block;width:100%;height:82dvh;min-height:32rem;border:0}
+</style>
