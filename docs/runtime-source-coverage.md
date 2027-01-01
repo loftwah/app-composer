@@ -111,3 +111,23 @@ the native view still filters deleted items and presents its existing newest
 These are precise remaining #175 gates, not a claim of six fully converted
 repositories, complete onboarding or recovery. Actual app code updates retain
 independent review, exact pins, build and release evidence in #11.
+
+## Check a checkout before changing its TypeScript scope
+
+Run `node scripts/source-coverage.mjs /path/to/trusted/checkout` from Composer
+with dependencies installed. Start with a clean revision. Compare the returned
+root tsconfig list with the commands in that project's check and build scripts.
+A listed config does not prove either command runs it.
+
+The report lists tracked JavaScript and TypeScript under src, lib, public,
+site, worker and edge outside strict root file lists. Check generated copies
+against their compiler and nested templates in their own installations.
+Imported dependencies may participate indirectly. Review suppression comments
+separately. Astro templates still need Astro check.
+
+For a missing relative JavaScript import, check that the exact runtime file
+exists after generation. The content template's two calendar and model imports
+are supplied when the project is assembled. A declaration alone cannot satisfy
+the runtime. The scan covers static imports and re-exports with explicit JS
+extensions. It runs no package scripts. Follow with the project's quality
+recipe and exercise the affected journey on the target revision.
