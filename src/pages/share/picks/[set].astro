@@ -38,6 +38,7 @@ const both = items.length === shorts.length && shorts.every(s=>items.some(m=>m.f
     {both && <a class="button" href={shortsZip} download>Download both · ZIP · 143 MB</a>}
     <div class="grid">
       {items.map((m,i)=>{
+        const studio = m.kind==="video" && m.file?.startsWith("https://media.loftwah.com/p/");
         const direct = m.file?.startsWith("/") && !m.file.startsWith("//");
         return <article id={"film-"+(i+1)}>
           {m.file && m.kind==="video" && <video controls playsinline preload="none" poster={m.thumb} src={m.file} aria-label={m.title}>
@@ -48,7 +49,7 @@ const both = items.length === shorts.length && shorts.every(s=>items.some(m=>m.f
           <h2>{m.title}</h2>
           <small>{[m.credit, m.seconds && Math.round(m.seconds)+" sec",m.width&&m.height&&m.width+" × "+m.height].filter(Boolean).join(" · ")}</small>
           <p>{m.detail}</p>
-          {m.file && <a class="button" href={m.file.startsWith("/share/downloads/") ? m.file+"?download" : m.file} download={direct}>{direct ? "Download " + (m.file.endsWith(".mp4")?"MP4":m.kind) : "Open file"}</a>}
+          {m.file && <a class="button" href={studio ? m.href+"/download" : m.file.startsWith("/share/downloads/") ? m.file+"?download" : m.file} download={direct}>{studio ? "Download video" : direct ? "Download " + (m.file.endsWith(".mp4")?"MP4":m.kind) : "Open file"}</a>}
           {!featured && <a class="source" href={m.href}>View original</a>}
         </article>
       })}

@@ -66,7 +66,8 @@ test("all four album videos have one library entry, a playable file and matching
   const { publishedMedia } = await import("../src/lib/share-library.ts");
   const library = publishedMedia([], []);
   const films = library.filter((m) => m.tags.includes("Music videos"));
-  assert.equal(films.length, 4);
+  assert.equal(films.length, 5);
+  assert.ok(films.some(m => m.title === "Tekz N Effect" && m.file === "/media-studio/watch/Tekz-N-Effect.mp4"));
   for (const [stem, artist] of [
     ["Get-Weird", "Loftwah"],
     ["Black-Glass", "LoftwahFM"],

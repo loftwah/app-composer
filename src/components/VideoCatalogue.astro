@@ -1,6 +1,7 @@
 ---
 import { publishedSelection } from "../lib/share-public-selection.ts";
 import paths, {coverage} from "virtual:share-web-files";
+import { choiceId } from "../lib/media-selection.ts";
 import { shorts } from "../lib/share-shorts.ts";
 const digests = new Map(paths.map((path,i)=>[path,coverage.digests[i]!]));
 const videos = publishedSelection([], [], digests, new Map(coverage.extras)).filter(m=>m.kind==="video");
@@ -9,16 +10,17 @@ function group(m:typeof videos[number]){
   if(m.tags.includes("Music videos") || m.category==="Music shorts" || m.project==="protektahz-live")return "Music";
   return m.file?.startsWith("/share/downloads/")?"TV clips":m.category;
 }
-const groups=["Favourites","Music","Short films","TV clips","Studio films","Films","Demos","Transitions","Archive"];
-const rank=(m:typeof videos[number])=>groups.indexOf(group(m))-(m.tags.includes("Music videos")?.5:0);
+const groups=["Favourites","Music","Short films","Game clips","TV clips","Studio films","Films","Demos","Transitions","Archive"];
+const rank=(m:typeof videos[number])=>groups.indexOf(group(m))-(m.tags.includes("Music videos") ? 0.5 : 0);
 videos.sort((a,b)=>rank(a)-rank(b));
+const ids=await Promise.all(videos.map(m=>choiceId(m,digests)));
 const owner=Astro.locals.user?.role===50;
 ---
 <section id="videos">
   <div class="tools">
     <h2>All videos</h2>
     <output aria-live="polite">{videos.length} videos</output>
-    <a href="/share/library?source=published&kind=video">Make a share link</a>
+    <a href="/share/library?source=published&kind=video">Media library</a>
     {owner && <a href="https://media.loftwah.com/studio?media=all&kind=video">My Studio takes</a>}
   </div>
   <div class="filters">
@@ -29,13 +31,20 @@ const owner=Astro.locals.user?.role===50;
     </select>
     <button type="button" id="playlist">Save streaming playlist · M3U</button>
   </div>
+  <div class="tools share">
+    <button type="button" id="copy-videos">Copy page link</button>
+    <button type="button" id="clear-videos" hidden>Clear</button>
+    <span role="status" id="copy-status">Tick videos to share a selection.</span>
+    <a id="open-picks" hidden>Open selection</a>
+  </div>
   <p id="empty" hidden>No matches. Try another title or choose all collections.</p>
   <ul>
-    {videos.map(m=>{
+    {videos.map((m,i)=>{
       const studio=m.file?.startsWith("https://media.loftwah.com/p/");
       const external=m.file?.startsWith("https://");
       const download=studio?m.href+"/download":m.file?.startsWith("/share/downloads/")?m.file+"?download":m.file;
       return <li data-group={group(m)} data-find={[m.title,m.project,...m.tags,m.file,group(m)].join(" ").toLowerCase()}>
+        <input type="checkbox" value={ids[i]} aria-label={"Select "+m.title}/>
         <div>
           <a class="watch" href={m.file||m.href}>{m.title}</a>
           <small>{[group(m),m.project,m.seconds && Math.ceil(m.seconds)+"s"].filter(Boolean).join(" · ")}</small>
@@ -47,11 +56,41 @@ const owner=Astro.locals.user?.role===50;
   </ul>
 </section>
 <script>
+  import { picksPath } from "../lib/media-selection.ts";
+  import { shelfLimit } from "../lib/shortlist-library.ts";
   const root=document.querySelector<HTMLElement>("#videos");
   if(root){
-    const search=root.querySelector("input")!, filter=root.querySelector("select")!;
+    const search=root.querySelector<HTMLInputElement>('input[type="search"]')!, filter=root.querySelector("select")!;
     const rows=[...root.querySelectorAll("li")];
     const playlist=root.querySelector<HTMLButtonElement>("#playlist")!;
+    const checks=[...root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    const copy=root.querySelector<HTMLButtonElement>("#copy-videos")!;
+    const clear=root.querySelector<HTMLButtonElement>("#clear-videos")!;
+    const status=root.querySelector<HTMLElement>("#copy-status")!;
+    const open=root.querySelector<HTMLAnchorElement>("#open-picks")!;
+    const params=new URLSearchParams(location.search);
+    search.value=params.get("q")||"";
+    const group=params.get("collection");
+    if(group && [...filter.options].some(o=>o.value===group))filter.value=group;
+    function refreshShare(){
+      const picked=checks.filter(c=>c.checked).map(c=>({id:c.value}));
+      for(const check of checks)check.disabled=!check.checked&&picked.length>=shelfLimit;
+      const url=new URL(location.pathname,location.origin);
+      if(search.value.trim())url.searchParams.set("q",search.value.trim());
+      if(filter.value)url.searchParams.set("collection",filter.value);
+      url.hash="videos";
+      open.href=picked.length?picksPath(picked):url.href;
+      open.hidden=clear.hidden=!picked.length;
+      open.textContent=picked.length?"Open selection":"Open link";
+      copy.textContent=picked.length?"Copy link to "+picked.length+(picked.length===1?" video":" videos"):url.search?"Copy results link":"Copy page link";
+      status.textContent=picked.length?picked.length+" of "+shelfLimit+" selected":"Tick videos to share a selection.";
+    }
+    for(const check of checks)check.onchange=refreshShare;
+    clear.onclick=()=>{for(const check of checks)check.checked=false;refreshShare()};
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(open.href);status.textContent="Link copied."}
+      catch{open.hidden=false;status.textContent="Copy the link here."}
+    };
     function update(){
       const terms=search.value.toLowerCase().trim().split(/\s+/);
       let count=0;
@@ -62,6 +101,8 @@ const owner=Astro.locals.user?.role===50;
       root!.querySelector("output")!.textContent=count+(count===1?" video":" videos");
       root!.querySelector<HTMLElement>("#empty")!.hidden=count>0;
       playlist.disabled=!count;
+      root!.querySelector("ul")!.scrollTop=0;
+      refreshShare();
     }
     search.addEventListener("input",update);
     filter.addEventListener("change",update);
@@ -86,9 +127,14 @@ const owner=Astro.locals.user?.role===50;
   h2{margin:0;font-size:1.5rem}
   output{margin-right:auto}
   .filters{margin:.8rem 0}
-  input,select,button{border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:var(--color-background,transparent);color:inherit;padding:.6rem .8rem;border-radius:.55rem;min-height:44px;max-width:100%}
-  input{flex:1 1 16rem;min-width:0}
+  .share{margin:.6rem 0;font-size:.9rem}
+  input[type=checkbox]{width:1.25rem;height:1.25rem;cursor:pointer}
+  input[type=search],select,button{border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:var(--color-background,transparent);color:inherit;padding:.6rem .8rem;border-radius:.55rem;min-height:44px;max-width:100%}
+  input[type=search]{flex:1 1 16rem;min-width:0}
   button{cursor:pointer}
+  #copy-videos{background:#9acdf9;color:#102133}
+  #copy-videos:hover{background:#bbdfff}
+  #clear-videos:hover,#playlist:hover{background:color-mix(in srgb,currentColor 12%,transparent);color:inherit}
   ul{list-style:none;padding:0 .6rem 0 0;margin:0;max-height:60vh;overflow:auto;border-block:1px solid color-mix(in srgb,currentColor 22%,transparent)}
   li{padding:.65rem 0}
   li+li{border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
@@ -97,5 +143,5 @@ const owner=Astro.locals.user?.role===50;
   a{font-weight:650;font-size:.92rem}
   .watch{font-size:1rem;color:inherit}
   a:hover{text-decoration:underline}
-  @media(max-width:540px){.filters>*{flex:1 1 100%}li div{flex-basis:100%}li>a{display:flex;align-items:center;min-height:44px}}
+  @media(max-width:540px){.filters>*{flex:1 1 100%}li div{flex-basis:calc(100% - 3rem)}li>a{display:flex;align-items:center;min-height:44px}}
 </style>

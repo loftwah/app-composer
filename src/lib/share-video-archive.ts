@@ -32,31 +32,9 @@ export function videoArchive(webFile: (path: string) => Media): Media[] {
       tags: [category],
     });
   }
-  for (const { name, seconds } of exports) {
-    const music = name.startsWith("mirrors");
-    const title = name
-      .replace(".mp4", "")
-      .replace("mirrors-twice-", "Mirrors, twice. · ")
-      .replaceAll("-", " ");
+  for (const { name, seconds, title, project, category } of exports) {
     const file = "/media-studio/watch/" + name;
-    add(
-      title,
-      file,
-      music
-        ? "loftwahfm"
-        : name.startsWith("Spin")
-          ? "spin"
-          : name.startsWith("Protocol")
-            ? "protocol-11"
-            : name.startsWith("Cost")
-              ? "cost-of-living"
-              : name.startsWith("Nothin")
-                ? "nothin-but-net"
-                : "loftwah",
-      music ? "Music shorts" : "Short films",
-      file,
-      seconds,
-    );
+    add(title, file, project, category, file, seconds);
   }
   for (const [path, title] of [
     ["social/no-ones-coming-v1/no-ones-coming-short.mp4", "No One’s Coming"],
@@ -64,13 +42,23 @@ export function videoArchive(webFile: (path: string) => Media): Media[] {
     ["studio/night-signal-motion-v1.mp4", "Night Signal"],
   ] as const)
     add(title, "https://fm.loftwah.com/" + path, "loftwahfm", "Music shorts");
+  add(
+    "Fighter · Multi-match",
+    "https://woodhouse.loftwah.com/share/fighter/loftwah-fighter-multi-match-15s-1080p.mp4",
+    "fighter",
+    "Game clips",
+  );
   for (const [slug, title] of Object.entries(archive.studio)) {
     const href = "https://media.loftwah.com/p/" + slug;
     add(title, href + "/media", "composer-media-studio", "Studio films", href);
   }
   for (const path of archive.paths) {
     const { project, title } = webFile(path);
-    const name = title
+    const name = (
+      title === "clip.mp4"
+        ? "Animate a still · " + path.split("/").at(-2)?.toUpperCase()
+        : title
+    )
       .replace(/\.(mp4|webm)$/, "")
       .replace("house-robot", "The House Is the Robot")
       .replaceAll("-", " ");

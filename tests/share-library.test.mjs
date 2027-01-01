@@ -18,7 +18,7 @@ test("published library excludes hidden records and searches supplied tags", () 
   assert.equal(find("q=special+curation").total, 1);
   assert.ok(find("project=spin&kind=social").total > 1);
   assert.equal(find("project=spin&kind=video&q=pizza").total, 1);
-  assert.equal(find("project=loftwah-pro-bodyboarding&kind=video").total, 10);
+  assert.equal(find("project=loftwah-pro-bodyboarding&kind=video").total, 16);
   assert.equal(find("kind=audio&q=trombone").total, 1);
 });
 test("paging reaches the end, and files map to their project", () => {
@@ -86,7 +86,8 @@ test("frame, duration and source filters use properties of the selected file", (
 
 test("Black Glass opens the captioned film on Refined under LoftwahFM", () => {
   const result = find("project=loftwahfm&kind=video&q=black+glass");
-  assert.equal(result.total, 1);
+  assert.equal(result.total, 2);
+  assert.ok(result.items.some(m=>m.title==="Refined · Black Glass · 15s"));
   assert.equal(result.items[0].title, "LoftwahFM - Black Glass");
   assert.equal(result.items[0].href, "https://fm.loftwah.com/album/refined/?video=black-glass-b45df1af.mp4");
 });
@@ -112,4 +113,17 @@ test("every tracked public video and watch release has a catalogue entry or an i
   for(const path of [...tracked,...watchMediaPaths].filter(p=>/\.(mp4|webm|mov|m4v)$/i.test(p))){
     assert.ok(files.has(archive.aliases[path] ?? path),path);
   }
+});
+
+test("a video selection spans broadcasts, Studio publications and standalone exports", async () => {
+  const { choiceId, picksPath, resolvePicks } = await import("../src/lib/media-selection.ts");
+  const videos = publishedMedia([], []).filter(m=>m.kind==="video");
+  const titles = ["Loftwah - Get Weird","Pippa · Second cut","Tekz N Effect"];
+  const items = titles.map(title=>videos.find(m=>m.title===title));
+  const digests = new Map();
+  const ids = await Promise.all(items.map(async item=>({id:await choiceId(item,digests)})));
+  const key = picksPath(ids).split("/").pop();
+  const picks = await resolvePicks(key,media,digests);
+  assert.deepEqual(picks.map(m=>m.title),titles);
+  assert.ok(picks.every(m=>m.file && !m.file.includes("/studio?")));
 });

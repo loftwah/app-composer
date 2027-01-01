@@ -2,41 +2,289 @@
   {
     "name": "mirrors-twice-portrait.mp4",
     "hash": "c0e7c36e2dd7ea9f64ce02b37be07b55",
-    "seconds": 28.8
+    "seconds": 28.8,
+    "title": "Mirrors, twice. · portrait",
+    "project": "loftwahfm",
+    "category": "Music shorts"
   },
   {
     "name": "mirrors-twice-wide.mp4",
     "hash": "996654175cd24625b0e742a43bfb8a73",
-    "seconds": 28.8
+    "seconds": 28.8,
+    "title": "Mirrors, twice. · wide",
+    "project": "loftwahfm",
+    "category": "Music shorts"
   },
   {
     "name": "Cost-of-Living.mp4",
     "hash": "7e11eab7e7c57b91de0769d5a58460d2",
-    "seconds": 38.25
+    "seconds": 38.25,
+    "title": "Cost of Living",
+    "project": "cost-of-living",
+    "category": "Short films"
   },
   {
     "name": "Nothin-But-Net.mp4",
     "hash": "748becef5017b266375fabf89f836057",
-    "seconds": 23.47
+    "seconds": 23.47,
+    "title": "Nothin But Net",
+    "project": "nothin-but-net",
+    "category": "Short films"
   },
   {
     "name": "Spin-Anything-Is-a-Trap-Short.mp4",
     "hash": "e3f67b24602c565fddc3f25e4226ab52",
-    "seconds": 21.6
+    "seconds": 21.6,
+    "title": "Spin Anything Is a Trap Short",
+    "project": "spin",
+    "category": "Short films"
   },
   {
     "name": "Spin-My-Brain-Short.mp4",
     "hash": "e3c47aee5a51c1e3d6742949cd6b7c01",
-    "seconds": 21.6
+    "seconds": 21.6,
+    "title": "Spin My Brain Short",
+    "project": "spin",
+    "category": "Short films"
   },
   {
     "name": "Protocol-11-Sorry-Raff-Cold-Open.mp4",
     "hash": "b5103d8816b41435ab06f54fd7790eb8",
-    "seconds": 18.0
+    "seconds": 18,
+    "title": "Protocol 11 Sorry Raff Cold Open",
+    "project": "protocol-11",
+    "category": "Short films"
   },
   {
     "name": "Chip-Chapel.mp4",
     "hash": "a86327847cc3e52ee5ab7aa781b81979",
-    "seconds": 20.0
+    "seconds": 20,
+    "title": "Chip Chapel",
+    "project": "loftwah",
+    "category": "Short films"
+  },
+  {
+    "name": "Tekz-N-Effect.mp4",
+    "hash": "43a6082560b4ad1ae2a80f6aa48d985d",
+    "seconds": 255.92,
+    "title": "Tekz N Effect",
+    "project": "protektahz-live",
+    "category": "Music videos"
+  },
+  {
+    "name": "Refined-01-after-hours.mp4",
+    "hash": "2b2f9785a4f93d858c6369b6a3b6709f",
+    "seconds": 15,
+    "title": "Refined · After Hours · 15s",
+    "project": "loftwahfm",
+    "category": "Music shorts"
+  },
+  {
+    "name": "Refined-02-impulsive-2026-suno-remake.mp4",
+    "hash": "e3269fc4d6a35339d85852d4fb0d38bd",
+    "seconds": 15,
+    "title": "Refined · Impulsive · 15s",
+    "project": "loftwahfm",
+    "category": "Music shorts"
+  },
+  {
+    "name": "Refined-03-always-been-you.mp4",
+    "hash": "5561554498423774f20ec2fc212cea05",
+    "seconds": 15,
+    "title": "Refined · Always Been You · 15s",
+    "project": "loftwahfm",
+    "category": "Music shorts"
+  },
+  {
+    "name": "Refined-04-soft-static-halo.mp4",
+    "hash": "b3948a87f8e9310e00951fe11b1e9611",
+    "seconds": 15,
+    "title": "Refined · Soft Static Halo · 15s",
+    "project": "loftwahfm",
+    "category": "Music shorts"
+  },
+  {
+    "name": "Refined-05-black-glass.mp4",
+    "hash": "d28b0080dc3ac7904b971f7d95f3f37c",
+    "seconds": 15,
+    "title": "Refined · Black Glass · 15s",
+    "project": "loftwahfm",
+    "category": "Music shorts"
+  },
+  {
+    "name": "Refined-06-mirrors.mp4",
+    "hash": "864f2fc0bbbb86902498557577511bc5",
+    "seconds": 15,
+    "title": "Refined · Mirrors · 15s",
+    "project": "loftwahfm",
+    "category": "Music shorts"
+  },
+  {
+    "name": "Refined-07-if-you-fuck-with-loftwah.mp4",
+    "hash": "7e7ce45a778e969f4bef53ebf2d47557",
+    "seconds": 15,
+    "title": "Refined · If You Fuck With Loftwah · 15s",
+    "project": "loftwahfm",
+    "category": "Music shorts"
+  },
+  {
+    "name": "Refined-08-bought-me-time.mp4",
+    "hash": "5172b9cff25988718e75ee4fed22c9b1",
+    "seconds": 15,
+    "title": "Refined · Bought Me Time · 15s",
+    "project": "loftwahfm",
+    "category": "Music shorts"
+  },
+  {
+    "name": "Refined-refined.mp4",
+    "hash": "e181c5b36db6b787d314229c959ae60d",
+    "seconds": 15,
+    "title": "Refined · Album preview · 15s",
+    "project": "loftwahfm",
+    "category": "Music shorts"
+  },
+  {
+    "name": "2090-points-3-things-broken-One-golf-ball-Stan-Boggs-Polite-Golf-Spawn.mp4",
+    "hash": "61e52364aa2c5980d36e8d19bd1235bd",
+    "seconds": 12.6,
+    "title": "2,090 points, three things broken, one golf ball",
+    "project": "stan-boggs-polite-golf",
+    "category": "Game clips"
+  },
+  {
+    "name": "Ball-is-in-HOLE-Stan-Boggs-Polite-Golf-Spawn.mp4",
+    "hash": "2fc38a62ff3d24c9dc431ece186b7cd4",
+    "seconds": 8.2,
+    "title": "Ball is in HOLE",
+    "project": "stan-boggs-polite-golf",
+    "category": "Game clips"
+  },
+  {
+    "name": "CLEAN-DOUBLE-FRONTFLIP-12-off-the-lip-Loftwah-Pro-Bodyboarding-Spawn.mp4",
+    "hash": "5670c5cb344fc27c253811aea1846ce1",
+    "seconds": 9.17,
+    "title": "Clean double frontflip",
+    "project": "loftwah-pro-bodyboarding",
+    "category": "Game clips"
+  },
+  {
+    "name": "DK-CLEAN-TRIPLE-FRONTFLIP-12-off-the-lip-Loftwah-Pro-Bodyboarding-Spawn.mp4",
+    "hash": "917f9433a9838bd96272bbaebebf5704",
+    "seconds": 9.17,
+    "title": "Drop knee · Triple frontflip",
+    "project": "loftwah-pro-bodyboarding",
+    "category": "Game clips"
+  },
+  {
+    "name": "Deep-in-the-Tahitian-barrel-New-Game-Spawn.mp4",
+    "hash": "6aaea04d223c2cf52b420b22207284fc",
+    "seconds": 8.63,
+    "title": "Deep in the Tahitian barrel",
+    "project": "loftwah-pro-bodyboarding",
+    "category": "Game clips"
+  },
+  {
+    "name": "Double-rainbow-money-ball-NOTHIN-BUT-NET-Spawn.mp4",
+    "hash": "ce8a19684833f95027e5e33b6bf852dc",
+    "seconds": 8.6,
+    "title": "Double rainbow · Money ball",
+    "project": "nothin-but-net",
+    "category": "Game clips"
+  },
+  {
+    "name": "Dramatic-low-view-directly-under-basketball-hoop-during-intense-match-NOTHIN-BUT-NET-Spawn.mp4",
+    "hash": "04169d786b3554bbeb92f167afe6a7fd",
+    "seconds": 13.6,
+    "title": "Below the hoop",
+    "project": "nothin-but-net",
+    "category": "Game clips"
+  },
+  {
+    "name": "Golden-Bin-Chicken-Rocko-2006-Spawn.mp4",
+    "hash": "bcbf6343df1d1f795e64578162c0aeab",
+    "seconds": 20.6,
+    "title": "Golden Bin Chicken",
+    "project": "rocko-2006",
+    "category": "Game clips"
+  },
+  {
+    "name": "MILES-KNOX-ORBIT-360-NOTHIN-BUT-NET-Spawn.mp4",
+    "hash": "6fc0d53cd9bb1101f8128beda56707ab",
+    "seconds": 10.6,
+    "title": "Miles Knox · Orbit 360",
+    "project": "nothin-but-net",
+    "category": "Game clips"
+  },
+  {
+    "name": "Perfect-30-Every-single-ball-NOTHIN-BUT-NET-Spawn.mp4",
+    "hash": "d7c771c2e4717e4a3f85c4191eaa1abb",
+    "seconds": 12.6,
+    "title": "Perfect 30 · Every single ball",
+    "project": "nothin-but-net",
+    "category": "Game clips"
+  },
+  {
+    "name": "Spawn-caught-this-Loft-MP-16-Spawn.mp4",
+    "hash": "8942190cddee3951df89a2039180e59d",
+    "seconds": 13.6,
+    "title": "Loft MP-16",
+    "project": "loft-mp-16",
+    "category": "Game clips"
+  },
+  {
+    "name": "cost-of-living-loftwah-tv-clip.mp4",
+    "hash": "e3e53b264c09347a61376e8ac7efa201",
+    "seconds": 20.02,
+    "title": "Cost of Living · TV cut",
+    "project": "cost-of-living",
+    "category": "Game clips"
+  },
+  {
+    "name": "cost-of-living-loftwah-tv-clip-3.mp4",
+    "hash": "2845c853c4ef610a51a280bf23fda963",
+    "seconds": 9.8,
+    "title": "No job, no future, you’re perfect",
+    "project": "cost-of-living",
+    "category": "Game clips"
+  },
+  {
+    "name": "cost-of-living-loftwah-tv-studio-01-cleared-the-purse-pays-out-and-the-means-test-opens.mp4",
+    "hash": "6ec0d62ea2883ab1fed45e2b9f9bbec6",
+    "seconds": 12,
+    "title": "The purse pays out",
+    "project": "cost-of-living",
+    "category": "Game clips"
+  },
+  {
+    "name": "eleven-hour-flight-for-four-seconds-Loftwah-Pro-Bodyboarding-Spawn.mp4",
+    "hash": "81231719e700db2e0e7cd61d3dc2fbee",
+    "seconds": 8.6,
+    "title": "Eleven hour flight for four seconds",
+    "project": "loftwah-pro-bodyboarding",
+    "category": "Game clips"
+  },
+  {
+    "name": "paddled-out-forty-minutes-for-this-Loftwah-Pro-Bodyboarding-Spawn.mp4",
+    "hash": "84ae8c2cc092c4f658c47a32f235743e",
+    "seconds": 9.17,
+    "title": "Paddled out forty minutes for this",
+    "project": "loftwah-pro-bodyboarding",
+    "category": "Game clips"
+  },
+  {
+    "name": "the-board-came-from-a-gas-station-Loftwah-Pro-Bodyboarding-Spawn.mp4",
+    "hash": "d9d09ec3fec7327691377dde87d33015",
+    "seconds": 9.2,
+    "title": "The board came from a gas station",
+    "project": "loftwah-pro-bodyboarding",
+    "category": "Game clips"
+  },
+  {
+    "name": "the-landlord-took-the-other-side-Cost-of-Living-Loftwah-TV-Spawn.mp4",
+    "hash": "a3017d480763fc162fc598b8d58a3ccb",
+    "seconds": 11.6,
+    "title": "The landlord took the other side",
+    "project": "cost-of-living",
+    "category": "Game clips"
   }
 ]
