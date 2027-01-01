@@ -95,3 +95,61 @@ test('a new verification URL cannot mask stale ordinary traffic on either host o
   for (const url of [...hosts.map(host=>host+'/build.json'),hosts[0]+'/guestbook/build.json'])
     assert.equal(seen.filter(value=>value===url).length,2);
 });
+
+test('a current build cannot hide an older Get Ready archive or metadata on either host', async () => {
+  const hosts = ['https://composer.test', 'https://maestro.test'];
+  const downloads = new Map([
+    ['/downloads/get-ready-core.tgz', Buffer.from('current core')],
+    ['/downloads/get-ready-mcp.json', Buffer.from('current metadata')],
+  ]);
+  const visits = new Map();
+  const fetcher = async (url, options) => {
+    const {origin, pathname, search} = new URL(url);
+    if (pathname === '/build.json') return Response.json({commit: 'current'});
+    if (!downloads.has(pathname)) return new Response(null, {status: 404});
+    assert.equal(search, '');
+    assert.equal(options.redirect, 'manual');
+    const count = (visits.get(url) ?? 0) + 1;
+    visits.set(url, count);
+    if (origin === hosts[0] && pathname.endsWith('.tgz') && count === 1)
+      return new Response('stale!! core');
+    if (origin === hosts[1] && pathname.endsWith('.json') && count === 2)
+      return Response.redirect(hosts[0] + pathname);
+    return new Response(downloads.get(pathname));
+  };
+  const pauses = [];
+  await verifyLive('current', {apps: []}, ...hosts, ms => pauses.push(ms), fetcher, downloads);
+  assert.deepEqual(pauses, [500, 500]);
+  assert.equal(visits.size, 4);
+  assert.deepEqual([...visits.values()], [3, 3, 3, 3]);
+});
+
+test('persistent stale downloads stop verification without exposing the file', async () => {
+  const path = '/downloads/get-ready-core.tgz';
+  const fetcher = async url => url.endsWith(path) ? new Response('old') : Response.json({commit:'current'});
+  await assert.rejects(verifyLive('current', {apps: []}, 'https://composer.test', undefined,
+    () => {}, fetcher, new Map([[path, Buffer.from('new')]])), /Download differs: https:\/\/composer.test\/downloads\/get-ready-core.tgz$/);
+});
+
+test('complete matching streams are required even when a partial response carries identical bytes', async () => {
+  const path = '/downloads/get-ready-mcp.tgz';
+  const attempts = [
+    {status: 206, parts: ['abc']},
+    {status: 200, parts: ['ab']},
+    {status: 200, parts: ['abc', 'd']},
+    {status: 200, parts: ['a', 'bc']},
+  ];
+  const fetcher = async url => {
+    if (!url.endsWith(path)) return Response.json({commit: 'current'});
+    const {status, parts} = attempts.shift();
+    return new Response(new ReadableStream({
+      start(controller) {
+        for (const part of parts) controller.enqueue(Buffer.from(part));
+        controller.close();
+      },
+    }), {status});
+  };
+  await verifyLive('current', {apps: []}, 'https://composer.test', undefined,
+    () => {}, fetcher, new Map([[path, Buffer.from('abc')]]));
+  assert.equal(attempts.length, 0);
+});

@@ -1,9 +1,9 @@
 import {setTimeout as delay} from 'node:timers/promises';
-export async function verifyLive(source, lock, origin = 'https://composer.loftwah.com', publicAlias, pause = delay, fetcher = fetch) {
+export async function verifyLive(source, lock, origin = 'https://composer.loftwah.com', publicAlias, pause = delay, fetcher = fetch, downloads = new Map()) {
   let reason = 'Deployment has not propagated';
   for (let attempt = 0; attempt < 20; attempt++) {
     try {
-      const identity = async (path, host = origin, direct = false) => {
+      const get = async (path, host = origin, direct = false) => {
         const res = await fetcher(host + path + (direct ? '' : '?verification=' + Date.now()), {
           headers: {'User-Agent': 'Mozilla/5.0 (AppComposer verification)'},
           cache: 'no-store',
@@ -11,9 +11,24 @@ export async function verifyLive(source, lock, origin = 'https://composer.loftwa
           signal: AbortSignal.timeout(10000),
         });
         if (!res.ok) throw Error('HTTP ' + res.status + ' at ' + host + path);
-        return res.json();
+        return res;
       };
 
+      const identity = async (...args) => (await get(...args)).json();
+      const checkDownload = async (host, path, expected) => {
+        const response = await get(path, host, true);
+        if (response.status !== 200) {
+          await response.body?.cancel();
+          throw Error('Incomplete download: ' + host + path);
+        }
+        let offset = 0;
+        for await (const chunk of response.body ?? []) {
+          if (!expected.subarray(offset, offset + chunk.length).equals(chunk))
+            throw Error('Download differs: ' + host + path);
+          offset += chunk.length;
+        }
+        if (offset !== expected.length) throw Error('Download differs: ' + host + path);
+      };
       const checkSource = async (host, direct) => {
         const root = await identity('/build.json', host, direct);
         if (root.commit !== source) throw Error('Source at ' + host + ' is still ' + root.commit);
@@ -44,6 +59,8 @@ export async function verifyLive(source, lock, origin = 'https://composer.loftwa
       // Only spend the second set of reads on an otherwise passing batch.
       const ordinary = await Promise.allSettled([
         checkSource(origin, true),
+        ...[origin, publicAlias].filter(Boolean).flatMap(host =>
+          Array.from(downloads, ([path, expected]) => checkDownload(host, path, expected))),
         ...lock.apps.map(app => checkApp(app, true)),
         ...(publicAlias ? [checkSource(publicAlias, true)] : []),
       ]);

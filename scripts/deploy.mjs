@@ -239,16 +239,19 @@ await stage("dependency audit", () =>
   runPnpm(["run", "audit"]),
 );
 await stage("production build", () => runPnpm(["build"]));
-assertReleasePackage(
-  JSON.parse(readFileSync("public/downloads/get-ready-core.json", "utf8")),
-  readFileSync("public/downloads/get-ready-core.tgz"),
-  sha,
-);
-assertMcpReleasePackage(
-  JSON.parse(readFileSync("public/downloads/get-ready-mcp.json", "utf8")),
-  readFileSync("public/downloads/get-ready-mcp.tgz"),
-  sha,
-);
+}
+// A resumed mount must retain its original build and matching packages.
+// Keep the reviewed bytes for the final read of the ordinary download URLs.
+const reviewedDownloads = new Map();
+for (const [name, validate] of [["core", assertReleasePackage], ["mcp", assertMcpReleasePackage]]) {
+  const base = "/downloads/get-ready-" + name;
+  const metadata = readFileSync("public" + base + ".json");
+  const archive = readFileSync("public" + base + ".tgz");
+  validate(JSON.parse(metadata.toString("utf8")), archive, sha);
+  reviewedDownloads.set(base + ".json", metadata);
+  reviewedDownloads.set(base + ".tgz", archive);
+}
+if (!resume) {
 readCfOutput(process.cwd(), cfg);
 const upload = ["deploy", "--prebuilt", "--no-provision", "--message", "App Composer " + sha];
 // Another independent Composer release can advance main while local checks and build run.
@@ -335,7 +338,7 @@ await measure("anonymous administration boundary", () =>
 );
 // An edge can still serve the previous revision after the first successful read.
 await measure("confirm live identity after publication checks", () =>
-  verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin, undefined, fetcher),
+  verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin, undefined, fetcher, reviewedDownloads),
 );
 }
 try {

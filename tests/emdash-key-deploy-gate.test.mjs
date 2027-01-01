@@ -202,6 +202,8 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
   const path=new URL(url).pathname;
   if(path==='/api/composition.json')return Response.json({releases:database.prepare('SELECT * FROM composer_releases').all()});
   const override=new Headers(init.headers).get('Cloudflare-Workers-Version-Overrides')==='app-composer="'+candidate+'"';
+  if((fresh || override) && ['/downloads/get-ready-core.json','/downloads/get-ready-mcp.json','/downloads/get-ready-core.tgz','/downloads/get-ready-mcp.tgz'].includes(path))
+    return new Response(path.endsWith('.json') ? '{}' : 'fixture');
   if(path==='/build.json')return Response.json({commit:!fresh&&!override?'a'.repeat(40):'${git(["rev-parse","HEAD"])}'});
   const app=lock.apps.find(app=>path==='/'+app.id+'/build.json');
   if(app)return Response.json({app:app.id,revision:app.commit,dataVersion:app.manifest.dataVersion});
