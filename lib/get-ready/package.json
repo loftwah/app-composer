@@ -21,6 +21,7 @@
     "get-ready": "./cli.mjs"
   },
   "files": [
+    "input-fields.mjs",
     "agent-host.mjs",
     "platform.mjs",
     "platform.d.mts",

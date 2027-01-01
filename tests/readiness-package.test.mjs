@@ -134,6 +134,15 @@ test("strict consumers resolve the public API from the archive without installin
       probes.join("\n") +
         `
       import {recipe, createReadinessSession, inspectReadiness, runReadinessSession} from "@loftwah/get-ready";
+      import {validateSetupPreferences, type SetupPreferences} from "@loftwah/get-ready/preferences";
+      import {inspectDomainReport} from "@loftwah/get-ready/domain-report";
+      declare const external: unknown;
+      const preference: SetupPreferences = validateSetupPreferences(external);
+      const observed: boolean = inspectDomainReport(external).dnsReady;
+      // @ts-expect-error A saved choice cannot request deployment.
+      const deploy: SetupPreferences["destination"] = "deploy";
+      // @ts-expect-error A report does not carry credentials.
+      inspectDomainReport(external).report.token;
       const session = createReadinessSession({workspace:"."});
       const result = await runReadinessSession(session, {
         checks: recipe.checks.map(id => ({id, label:id, verify:async () => ({fixture:true})}))

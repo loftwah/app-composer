@@ -83,6 +83,14 @@ stale emitted bytes and do not rewrite them. Composer's model/recipe gate is
 `scripts/content-source.mjs`; a generated project owns its copy of
 `scripts/build-source.mjs` and its source/configuration/dependency boundary.
 
+Get Ready uses the same strict compiler for `lib/get-ready/domain-report.mts`,
+`preferences.mts` and `input-fields.mts`. Edit the TypeScript and run
+`node scripts/content-source.mjs --write`. The public declarations and JavaScript
+come from those sources. The core and MCP archives include the shared field and
+timestamp checks without a runtime compiler. Run
+`node --test tests/get-ready-inputs.test.mjs tests/readiness-package.test.mjs`
+to exercise malformed reports and install the archive in an isolated consumer.
+
 The reviewed app-setting model, saved-stack store, activation planner and
 app-owned configuration transport are maintained in `src/lib/{app-settings,
 stacks,stack-activation,app-configuration}.mts`. The closed Creator source gate

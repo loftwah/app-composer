@@ -27,6 +27,10 @@ for(const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]){
   assert.equal(await diff.locator("li").count(),3);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   if(process.env.REVIEW)await diff.screenshot({path:process.env.REVIEW+width+".png"});
+  await upload("file",{...current,domain:"invalid.example.test",checkedAt:"2025-02-29T00:00:00.000Z"});
+  await p.locator("[data-domain-message]").filter({hasText:"previous report is still open"}).waitFor();
+  assert.equal(await p.locator("[data-domain-name]").innerText(),current.domain);
+  assert.equal(await diff.locator("li").count(),3);
   await upload("compare",{...earlier,domain:"wrong.test"});
   await p.locator("[data-domain-message]").filter({hasText:"same domain"}).waitFor();
   assert.equal(await diff.locator("li").count(),3);
@@ -40,6 +44,6 @@ for(const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]){
   assert(!await p.locator("[data-domain-compare]").isVisible());
   await view.locator("[data-domain-clear]").click();
   assert.deepEqual(leaks,[]);
-  console.log(width,"domain changes, order, wrong zone, removal and example isolation passed");
+  console.log(width,"domain changes, invalid date preservation, order, wrong zone, removal and example isolation passed");
  }finally{await browser.close();}
 }

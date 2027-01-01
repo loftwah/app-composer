@@ -107,3 +107,9 @@ test('local work observations are bounded and legacy reports never imply a clean
  for(const mutate of [r=>delete r.workingTree,r=>r.workingTree='/private/path',r=>r.workingTree={secret:'private'},r=>r.workingTree=null]){const report=readinessReport(fixture(),now);mutate(report);assert.throws(()=>validateReadinessReport(report,now));}
  const extra={...legacy,workingTree:'clean'};assert.throws(()=>validateReadinessReport(extra,now));
 });
+
+test("a progress report cannot substitute a date that rolls into another month", () => {
+  const report = readinessReport(fixture(), now);
+  report.checks[0].verifiedAt = "2026-09-31T00:00:00.000Z";
+  assert.throws(() => validateReadinessReport(report, now), /redacted Get Ready/);
+});

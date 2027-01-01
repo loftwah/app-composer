@@ -8,6 +8,9 @@ const mode = process.argv[2];
 if (!["--check", "--write", "--lint"].includes(mode))
   throw Error("Use --check, --write or --lint.");
 const sources = [
+  "lib/get-ready/input-fields.mts",
+  "lib/get-ready/preferences.mts",
+  "lib/get-ready/domain-report.mts",
   "lib/launch-kit/contract.mts",
   "lib/launch-kit/archive.mts",
   "lib/launch-kit/package.mts",
