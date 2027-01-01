@@ -359,7 +359,9 @@ export async function checkCardOrder({
     stdin: {
       contents: `import {createRoot} from 'react-dom/client';
 import {pages} from './src/plugins/miniapps-admin';
-const Page=pages['/apps']; createRoot(document.getElementById('root')).render(<Page/>);`,
+import People from './src/components/members/People';
+import MyApps from './src/components/members/MyApps';
+const Page=location.pathname==="/people"?People:location.pathname==="/me"?MyApps:pages['/apps']; createRoot(document.getElementById('root')).render(<Page/>);`,
       resolveDir: process.cwd(),
       loader: "tsx",
     },
@@ -411,7 +413,61 @@ const Page=pages['/apps']; createRoot(document.getElementById('root')).render(<P
     const { guestbook, showcase } = pair;
     const { PNG } = await import("pngjs");
     const caption = "Lantern ferry";
-    await checkInvitedGuest(guestbook, pins, PNG);
+    const browsers = [];
+    const errors = [];
+    const open = async (engine, width, path, plugin, handle) => {
+      const browser = await engine.launch();
+      browsers.push(browser);
+      const context = await browser.newContext({
+        viewport: { width, height: 860 },
+        hasTouch: width < 500,
+        serviceWorkers: "block",
+      });
+      const page = await context.newPage();
+      page.setDefaultTimeout(4500);
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.route("**/*", async (r) => {
+        const req = r.request(),
+          url = new URL(req.url());
+        if (url.origin !== origin) return r.abort();
+        if (url.pathname === path.split("?")[0])
+          return r.fulfill({
+            contentType: "text/html",
+            body: '<meta name="viewport" content="width=device-width"><main id="root"></main>',
+          });
+        if (
+          !url.pathname.startsWith(
+            "/_emdash/api/plugins/composer-" + plugin + "/",
+          )
+        )
+          return r.abort();
+        const input =
+          req.method() === "GET"
+            ? Object.fromEntries(url.searchParams)
+            : req.postDataJSON();
+        const data = await handle(req, url, input);
+        await r.fulfill({ json: { data } });
+      });
+      await page.goto(origin + path);
+      for (const f of bundle.outputFiles)
+        await (f.path.endsWith(".css")
+          ? page.addStyleTag({ content: f.text })
+          : page.addScriptTag({ content: f.text }));
+      return page;
+    };
+    try {
+      await checkInvitedGuest(guestbook, pins, PNG, (user, fixture) => {
+        const handle = (req, _url, input) =>
+          fixture.call(user, input, req.method() === "GET", {
+            "X-EmDash-Request": req.headers()["x-emdash-request"] ?? "",
+          });
+        return user.role === 50
+          ? open(chromium, 1440, "/people", "members", handle)
+          : open(webkit, 390, "/me?view=apps", "members", handle);
+      });
+    } finally {
+      await Promise.all(browsers.splice(0).map((b) => b.close()));
+    }
     const rows = () =>
       guestbook.DB.prepare("SELECT id, status FROM photos").all();
     const media = () => guestbook.MEDIA.list({ prefix: "photos/" });
@@ -461,55 +517,30 @@ const Page=pages['/apps']; createRoot(document.getElementById('root')).render(<P
       assert.ok(html.includes("https://map.example.test/"));
     };
     await checkVisibility(false);
-    const browsers = [];
-    const errors = [];
     const admin = async (engine, width) => {
-      const browser = await engine.launch();
-      browsers.push(browser);
-      const context = await browser.newContext({
-        viewport: { width, height: 860 },
-        hasTouch: width < 500,
-        serviceWorkers: "block",
-      });
-      const page = await context.newPage();
-      page.setDefaultTimeout(4500);
-      page.on("pageerror", (e) => errors.push(e.message));
-      await page.route("**/*", async (r) => {
-        const req = r.request(),
-          url = new URL(req.url());
-        if (url.origin !== origin) return r.abort();
-        if (url.pathname === "/admin")
-          return r.fulfill({
-            contentType: "text/html",
-            body: '<meta name="viewport" content="width=device-width"><main id="root"></main>',
+      const page = await open(
+        engine,
+        width,
+        "/admin",
+        "miniapps",
+        async (req, url, input) => {
+          const request = new Request(adminOrigin + url.pathname, {
+            method: req.method(),
+            headers: {
+              Origin: adminOrigin,
+              "X-EmDash-Request": req.headers()["x-emdash-request"] ?? "",
+            },
           });
-        if (!url.pathname.startsWith("/_emdash/api/plugins/composer-miniapps/"))
-          return r.abort();
-        const input =
-          req.method() === "GET"
-            ? Object.fromEntries(url.searchParams)
-            : req.postDataJSON();
-        const request = new Request(adminOrigin + url.pathname, {
-          method: req.method(),
-          headers: {
-            Origin: adminOrigin,
-            "X-EmDash-Request": req.headers()["x-emdash-request"] ?? "",
-          },
-        });
-        const data = await manageMiniapps(
-          { user: { id: "fixture", role: 50 }, input, request },
-          owners.get(pair),
-          pins,
-        );
-        if (input.action === "reorder")
-          console.log(width, input.action, data.ok ? "saved" : data.code);
-        await r.fulfill({ json: { data } });
-      });
-      await page.goto(origin + "/admin");
-      for (const f of bundle.outputFiles)
-        await (f.path.endsWith(".css")
-          ? page.addStyleTag({ content: f.text })
-          : page.addScriptTag({ content: f.text }));
+          const data = await manageMiniapps(
+            { user: { id: "fixture", role: 50 }, input, request },
+            owners.get(pair),
+            pins,
+          );
+          if (input.action === "reorder")
+            console.log(width, input.action, data.ok ? "saved" : data.code);
+          return data;
+        },
+      );
       const action = async (name, success) => {
         const control = page.getByRole("button", { name });
         if (width < 500) await control.tap();

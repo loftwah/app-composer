@@ -97,7 +97,7 @@ export default function GuestbookTools({
   const messageErrorId = useId();
   const [alias, setAlias] = useState((account.actor.name ?? "").slice(0, 60));
   const [consent, setConsent] = useState(false);
-  const [list, setList] = useState<Review>();
+  const [loaded, setList] = useState<{ grant: Grant; review: Review }>();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -109,9 +109,20 @@ export default function GuestbookTools({
     pending = useRef(false),
     live = useRef(true),
     generation = useRef(0);
-  const allowed = (action: string) =>
-    grants.some((g) => g.resource === selected && g.action === action);
-  const canContribute = allowed("contribute");
+  const permission = (action: string) =>
+    grants.find(
+      (g) =>
+        g.resource === selected && g.action === action && g.status !== "revoked",
+    );
+  const canContribute = !!permission("contribute");
+  const moderation = permission("moderate");
+  // A contributor can lose and regain review access without changing books.
+  const list =
+    loaded &&
+    loaded.grant.id === moderation?.id &&
+    loaded.grant.revision === moderation.revision
+      ? loaded.review
+      : undefined;
   const membersOnly = grants.some(
     (g) => g.resource === selected && g.contributions === "members",
   );
@@ -216,11 +227,13 @@ export default function GuestbookTools({
     }
   };
   const reload = async () => {
+    if (!moderation) return;
     const mine = generation.current;
     const result = review.parse(await call("moderate", { operation: "list" }));
     if (result.resource.id !== selected)
       throw Error("The review list belongs to a different visitor book.");
-    if (live.current && mine === generation.current) setList(result);
+    if (live.current && mine === generation.current)
+      setList({ grant: moderation, review: result });
   };
   const finishContribution = () => {
     attempt.current = undefined;
@@ -467,7 +480,7 @@ export default function GuestbookTools({
           </form>
         </details>
       )}
-      {allowed("moderate") && (
+      {moderation && (
         <details open>
           <summary>Review this visitor book</summary>
           <p>

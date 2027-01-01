@@ -42,7 +42,7 @@ export async function checkPublicPostcard(
 
 // A workspace invitation and a per-book grant are separate from the public
 // postcard code. Use the selected app's own resource and member handlers.
-export async function checkInvitedGuest(book, pins, PNG) {
+export async function checkInvitedGuest(book, pins, PNG, openMember) {
   const source = pins.guestbook;
   const module = (name) =>
     import(pathToFileURL(book.path + "/src/" + name + ".ts").href);
@@ -115,32 +115,40 @@ export async function checkInvitedGuest(book, pins, PNG) {
         "INSERT INTO creator_app_resources(id,workspace_id,app,account_id,environment,target,state) VALUES(?,?,'guestbook',?,?,?,'ready')",
       )
       .run(resource, workspace, account, environment, target);
+    const people = await openMember(owner, f);
+    const button = (page, name) =>
+      page.getByRole("button", { name, exact: true });
+    const prepare = async () => {
+      await people.locator("input[type=email]").fill(guest.email);
+      await button(people, "Prepare invitation").press("Enter");
+      await people.getByText(/Invitation prepared/).waitFor();
+    };
+    await prepare();
+    await button(people, "Revoke invitation").press("Enter");
+    await people.getByText(/Invitation revoked/).waitFor();
     assert.equal(
-      (
-        await f.call(owner, {
-          action: "invite",
-          workspace,
-          expectedRevision: f.revision(),
-          email: guest.email,
-          role: "viewer",
-        })
-      ).ok,
-      true,
+      (await f.call(guest, { action: "session" }, true)).incoming.length,
+      0,
     );
-    const [invite] = (await f.call(guest, { action: "session" }, true))
-      .incoming;
-    assert.equal(
-      (
-        await f.call(guest, {
-          action: "accept",
-          workspace,
-          expectedRevision: invite.workspaceRevision,
-          invitation: invite.id,
-          invitationRevision: invite.revision,
-        })
-      ).ok,
-      true,
-    );
+    await prepare();
+    const apps = await openMember(guest, f);
+    await button(apps, "Accept workspace invitation").tap();
+    await apps.getByText(/No Guestbook actions/).waitFor();
+    const grant = async (user, capability) => {
+      await button(people, "Refresh access").press("Enter");
+      const select = (name, value) =>
+        people.getByRole("combobox", { name }).selectOption(value);
+      await select(/^Person/, user.id);
+      await select(/^App/, "guestbook");
+      await select(/^Action/, capability);
+      await select(/^Visitor book/, resource);
+      await button(people, "Grant selected action").press("Enter");
+      await people.getByText(/Selected permission granted/).waitFor();
+    };
+    const revoke = async (capability) => {
+      await button(people, "Revoke " + capability).press("Enter");
+      await people.getByText(/Permission revoked/).waitFor();
+    };
     const caption = "Night boat";
     const image = new PNG({ width: 120, height: 90 });
     image.data.fill(220);
@@ -158,11 +166,25 @@ export async function checkInvitedGuest(book, pins, PNG) {
         },
       });
     assert.equal((await send()).code, "FORBIDDEN");
-    assert.equal(
-      (await f.grant(guest, "guestbook", resource, "contribute")).ok,
-      true,
+    await grant(guest, "contribute");
+    const refresh = () => button(apps, "Refresh my access").tap();
+    await refresh();
+    await apps.getByLabel("Your message").fill(caption);
+    await apps.getByLabel("Public alias").fill("Fixture");
+    const submit = button(apps, "Submit for review");
+    assert(await submit.isDisabled());
+    await apps.getByLabel(/I agree to publish/).check();
+    const [receipt] = await Promise.all([
+      apps.waitForResponse((response) =>
+        response.url().endsWith("/composer-members/write"),
+      ),
+      submit.tap(),
+    ]);
+    const { data: contribution } = await receipt.json();
+    const submitted = PNG.sync.read(
+      Buffer.from(receipt.request().postDataJSON().input.png, "base64"),
     );
-    const contribution = await send();
+    await apps.getByText(/Postcard submitted for review/).waitFor();
     assert.equal(contribution.ok, true, contribution.code);
     assert.equal(contribution.result.status, "pending");
     const item = contribution.result.id;
@@ -186,7 +208,7 @@ export async function checkInvitedGuest(book, pins, PNG) {
     const checkPublic = (visible) =>
       checkPublicPostcard(
         (path) => read(path === "/" ? wall : path),
-        { id: item, caption, png: image, PNG },
+        { id: item, caption, png: submitted, PNG },
         visible,
       );
     await checkPublic(false);
@@ -201,10 +223,7 @@ export async function checkInvitedGuest(book, pins, PNG) {
     assert.equal((await review(guest)).code, "FORBIDDEN");
     f.add(reviewer);
     assert.equal((await review(reviewer)).code, "FORBIDDEN");
-    assert.equal(
-      (await f.grant(reviewer, "guestbook", resource, "moderate")).ok,
-      true,
-    );
+    await grant(reviewer, "moderate");
     const readReview = async (status) => {
       const response = await review(reviewer);
       assert.equal(response.ok, true, response.code);
@@ -247,16 +266,23 @@ export async function checkInvitedGuest(book, pins, PNG) {
     const rejected = await readReview("rejected");
     assert.equal(rejected.itemRevision, published.itemRevision + 1);
     assert.equal(rejected.expectedVersion, published.expectedVersion + 1);
-    assert.equal(
-      (await f.revoke(reviewer, "guestbook", resource, "moderate")).ok,
-      true,
-    );
+    await revoke("moderate");
     assert.equal((await review(reviewer)).code, "FORBIDDEN");
     assert.equal(
       (await review(reviewer, { ...rejected, status: "approved" })).code,
       "FORBIDDEN",
     );
     await checkPublic(false);
+
+    const load = button(apps, "Load contributions");
+    await grant(guest, "moderate");
+    await refresh();
+    await load.tap();
+    await apps.getByText("Fixture · rejected").waitFor();
+    await revoke("moderate");
+    await refresh();
+    await load.waitFor({ state: "detached" });
+    assert.equal(await button(apps, "Submit for review").isVisible(), true);
     const restored = await update({
       action: "moderate",
       expectedVersion: rejected.expectedVersion,
@@ -264,6 +290,20 @@ export async function checkInvitedGuest(book, pins, PNG) {
       itemRevision: rejected.itemRevision,
       status: "approved",
     });
+    await checkPublic(true);
+    await grant(guest, "moderate");
+    await refresh();
+    await load.waitFor();
+    assert.equal(
+      await apps.getByText("Fixture · rejected").count(),
+      0,
+      "Restored moderation showed the obsolete decision",
+    );
+    await load.tap();
+    await apps.getByText("Fixture · approved").waitFor();
+    await revoke("moderate");
+    await button(apps, "Reject").tap();
+    await apps.getByText("Fixture · approved").waitFor({ state: "detached" });
     await checkPublic(true);
     await update({
       action: "moderate",
@@ -273,14 +313,28 @@ export async function checkInvitedGuest(book, pins, PNG) {
       status: "hidden",
     });
     await checkPublic(false);
-    assert.equal(
-      (await f.revoke(guest, "guestbook", resource, "contribute")).ok,
-      true,
-    );
+    await grant(guest, "moderate");
+    await refresh();
+    await load.tap();
+    await apps.getByText("Fixture · hidden").waitFor();
+    for (const [name, status] of [
+      ["Approve", "approved"],
+      ["Reject", "rejected"],
+      ["Approve", "approved"],
+      ["Hide", "hidden"],
+    ]) {
+      await button(apps, name).tap();
+      await apps.getByText("Fixture · " + status).waitFor();
+      await checkPublic(status === "approved");
+    }
+    await revoke("moderate");
+    await revoke("contribute");
+    await refresh();
+    await apps.getByText(/No Guestbook actions/).waitFor();
     assert.equal((await send()).code, "FORBIDDEN");
     await checkPublic(false);
     console.log(
-      "Invited viewer, scoped grant, private media, approval, scoped rejection, revoked review refusal, restoration, withdrawal and contribution revocation passed.",
+      "People invitation, cancellation, acceptance, permission changes, My Apps submission, private media, approval, rejection, revoked review refusal, fresh decisions after regrant, restoration and withdrawal passed.",
     );
   } finally {
     f.close();
