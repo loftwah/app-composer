@@ -19,7 +19,7 @@ import { isSpinBrand, loadSpinChoiceIcons, spinChoiceIconUrl } from './spin-art.
 import { mountSpinShare } from './spin-share.mjs';
 import { spinShow } from './spin-show.mjs';
 import { playPad, spinClick, spinChime, spinLaunch, reelStop } from './spin-audio.mjs';
-import { readSpinExample } from '../lib/spin-examples.mjs';
+import { readSpinExample } from '../lib/spin-examples.ts';
 import { spinOrigin } from '../lib/spin-site.mjs';
 import { spinDefaultPreset, spinPresetById } from '../lib/spin-presets.mjs';
 import { spinIdPattern, spinSecretPattern, openSpinMode, spinChoiceLimit, spinModeLabel, validateSpinConfig, verifySpin } from '../lib/spin-protocol.mjs';

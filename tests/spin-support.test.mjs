@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { readSpinExample, spinExamples } from "../src/lib/spin-examples.mjs";
+import { readSpinExample, spinExamples } from "../src/lib/spin-examples.ts";
 import { spinDiagnostics } from "../src/lib/spin-record.mjs";
 import { spinSupport } from "../src/lib/spin-support.ts";
 

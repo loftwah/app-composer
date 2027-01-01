@@ -147,7 +147,7 @@ test('an open session ends with a tie when the top scores match', async () => {
 });
 
 test('all public Spin examples are completed receipts with no creator key', async () => {
-  const { readSpinExample, spinExamples } = await import('../src/lib/spin-examples.mjs');
+  const { readSpinExample, spinExamples } = await import('../src/lib/spin-examples.ts');
   for (const key of Object.keys(spinExamples)) {
     const receipt = await readSpinExample(key);
     assert.equal(receipt.status, 'completed');
@@ -159,7 +159,7 @@ test('all public Spin examples are completed receipts with no creator key', asyn
 
 test('downloaded records can be checked after expiry, with or without a witnessed code', async () => {
   const { inspectRecord, spinDiagnostics } = await import('../src/lib/spin-record.mjs');
-  const { readSpinExample, spinExamples } = await import('../src/lib/spin-examples.mjs');
+  const { readSpinExample, spinExamples } = await import('../src/lib/spin-examples.ts');
   const file = value => new Blob([JSON.stringify(value)]);
   for (const key of Object.keys(spinExamples)) {
     const record = await readSpinExample(key);
@@ -258,4 +258,15 @@ test('open tally verification checks both sides of a batch and its final partial
   const checking = verifySpin(receipt, controller.signal);
   controller.abort();
   await assert.rejects(checking, { name: 'AbortError' });
+});
+
+test('a Spin example link selects exactly one named public replay', async () => {
+  const { readSpinExample, spinExampleFrom } = await import('../src/lib/spin-examples.ts');
+  assert.equal(await readSpinExample(['coin']), null);
+  const select = query => spinExampleFrom(new URLSearchParams(query));
+  assert.equal(select('example=coin'), 'coin');
+  for (const query of ['example=coin&example=game-night', 'example=coin&example=coin',
+    'example=coin&session=other', 'example=coin&session=', 'example=constructor', 'example=', '']) {
+    assert.equal(select(query), '');
+  }
 });
