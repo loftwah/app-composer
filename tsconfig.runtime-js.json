@@ -88,6 +88,8 @@
     "src/lib/media-capability-runtime.mjs",
     "src/lib/seo-pilot.mjs",
     "src/lib/seo-workbench.mjs",
+    "src/scripts/studio/studio-data.js",
+    "src/scripts/studio/studio-motion.js",
     "src/lib/migration-pair.mjs",
     "src/lib/moss-top-nine.mjs",
     "src/lib/moss-workshop-search.mjs",

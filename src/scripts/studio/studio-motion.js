@@ -1,5 +1,10 @@
 // One render per display frame. Suspending also resets the clock, so returning
 // from another tab or an offscreen section cannot advance the scene in a jump.
+/**
+ * @param {{render:(dt:number)=>boolean, canRender:()=>boolean, onReady?:()=>void,
+ *   onError?:(error:unknown)=>void, requestFrame?:(callback:FrameRequestCallback)=>number,
+ *   cancelFrame?:(id:number)=>void}} options
+ */
 export function createStudioFrameLoop({
   render,
   canRender,
@@ -8,7 +13,9 @@ export function createStudioFrameLoop({
   requestFrame = (callback) => requestAnimationFrame(callback),
   cancelFrame = (id) => cancelAnimationFrame(id),
 }) {
+  /** @type {number | null} */
   let pending = null;
+  /** @type {number | null} */
   let previousTime = null;
   let ready = false;
   let disposed = false;
@@ -24,6 +31,7 @@ export function createStudioFrameLoop({
     previousTime = null;
   }
 
+  /** @param {number} timestamp */
   function frame(timestamp) {
     pending = null;
     if (disposed || !canRender()) {
@@ -43,11 +51,12 @@ export function createStudioFrameLoop({
       onError(error);
       return;
     }
+    if (previousTime === null) return;
     if (!ready) {
       ready = true;
       onReady();
     }
-    if (moving) request();
+    if (moving && previousTime !== null) request();
     else previousTime = null;
   }
 

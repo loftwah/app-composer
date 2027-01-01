@@ -71,6 +71,8 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "src/lib/tutorial-quick-start.mjs",
       "src/lib/seo-pilot.mjs",
       "src/lib/seo-workbench.mjs",
+      "src/scripts/studio/studio-data.js",
+      "src/scripts/studio/studio-motion.js",
       "src/lib/tekz-nine.mjs",
       "src/lib/spin-dining.mjs",
       "src/lib/spin-presets.mjs",

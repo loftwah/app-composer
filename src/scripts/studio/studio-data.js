@@ -2,7 +2,7 @@
 // Keeping this module free of three.js lets the small state checks run in Node,
 // and lets Astro render the same wording into the no-JavaScript fallback.
 
-export const studioStations = [
+export const studioStations = /** @type {const} */ ([
   {
     id: "press",
     number: "01",
@@ -83,26 +83,35 @@ export const studioStations = [
       },
     ],
   },
-];
+]);
 
-export const defaultStationId = "press";
+export const defaultStationId = studioStations[0].id;
 
+export function initialStationProgress() {
+  return Object.fromEntries(studioStations.map(({ id, initialProgress }) => [id, initialProgress / 100]));
+}
+
+/** @param {string} id */
 export const stationById = (id) =>
   studioStations.find((station) => station.id === id) ?? studioStations[0];
 
+/** @param {number} value */
 export const clamp = (value, min = 0, max = 1) =>
   Math.min(max, Math.max(min, value));
 
+/** @param {number} min @param {number} max @param {number} value */
 export const smoothstep = (min, max, value) => {
   const t = clamp((value - min) / (max - min));
   return t * t * (3 - 2 * t);
 };
 
+/** @param {number} current @param {number} target @param {number} speed @param {number} dt */
 export const damp = (current, target, speed, dt) =>
   current + (target - current) * (1 - Math.exp(-speed * dt));
 
 // A wide, flexible press output. `feed` pulls more sheet from the rollers and
 // lifts the leading edge into a curl. All values stay finite across 0..1.
+/** @param {number} u @param {number} v @param {number} feed @returns {[number,number,number]} */
 export function paperPoint(u, v, feed) {
   const f = clamp(feed);
   const across = u * 2 - 1;
@@ -121,6 +130,7 @@ export function paperPoint(u, v, feed) {
 
 // LDraw's paper steps begin as a flat spiral drawing and rise into a helix.
 // Each step gets its own delay so the structure builds rather than snapping.
+/** @param {number} index @param {number} count @param {number} lift */
 export function drawingPose(index, count, lift) {
   const l = clamp(lift);
   const t = clamp(index / Math.max(1, count - 1));
@@ -145,13 +155,21 @@ export function drawingPose(index, count, lift) {
   };
 }
 
-// The lens has three deliberate seating positions for its three evidence rings.
-export function lensSeat(index) {
-  const seats = [-0.18, 0, 0.18];
-  return seats[((index % 3) + 3) % 3];
+const seats = [-0.18, 0, 0.18];
+
+/** @param {number} index */
+export function lensRingIndex(index) {
+  return ((index % seats.length) + seats.length) % seats.length;
 }
 
+/** @param {number} index */
+export function lensSeat(index) {
+  return seats[lensRingIndex(index)];
+}
+
+/** @param {"lens"} id @param {number} index */
 export function lensRing(id, index) {
   const station = stationById(id);
-  return station.rings[((index % 3) + 3) % 3];
+  if (!("rings" in station)) throw new RangeError("Choose the evidence lens.");
+  return station.rings[lensRingIndex(index)];
 }

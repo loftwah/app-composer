@@ -6,7 +6,8 @@ import {
   defaultStationId,
   damp,
   lensRing,
-  stationById,
+  initialStationProgress,
+  lensRingIndex,
   studioStations,
 } from "./studio-data.js";
 
@@ -82,16 +83,8 @@ export function createStudioEngine({
   const reducedQuery = matchMedia("(prefers-reduced-motion: reduce)");
   const state = {
     station: defaultStationId,
-    progress: {
-      press: stationById("press").initialProgress / 100,
-      draw: stationById("draw").initialProgress / 100,
-      lens: stationById("lens").initialProgress / 100,
-    },
-    target: {
-      press: stationById("press").initialProgress / 100,
-      draw: stationById("draw").initialProgress / 100,
-      lens: stationById("lens").initialProgress / 100,
-    },
+    progress: initialStationProgress(),
+    target: initialStationProgress(),
     ringIndex: 0,
     paused: false,
     reduced: reducedQuery.matches,
@@ -494,7 +487,7 @@ export function createStudioEngine({
       cameraSettled = false;
       emit("action", { action: "draw" });
     } else {
-      state.ringIndex = (state.ringIndex + 1) % 3;
+      state.ringIndex = lensRingIndex(state.ringIndex + 1);
       emit("action", { action: "lens" });
     }
     requestRender();

@@ -157,3 +157,43 @@ test("a failed first render retains fallback and stops retrying", () => {
   assert.deepEqual(events, [error]);
   assert.equal(screen.pending, 0);
 });
+
+test("suspension during the first paint preserves fallback until a fresh render", () => {
+  const screen = display();
+  const events = [];
+  let interrupted = true;
+  const loop = createStudioFrameLoop({
+    requestFrame: screen.requestFrame,
+    cancelFrame: screen.cancelFrame,
+    canRender: () => true,
+    render: (dt) => {
+      events.push(dt);
+      if (interrupted) loop.suspend();
+      return interrupted;
+    },
+    onReady: () => events.push("ready"),
+  });
+  loop.request();
+  screen.tick(0);
+  assert.deepEqual(events, [0]);
+  assert.equal(screen.pending, 0);
+  interrupted = false;
+  loop.request();
+  screen.tick(5000);
+  assert.deepEqual(events, [0, 0, "ready"]);
+  assert.equal(screen.pending, 0);
+});
+
+test("suspending on readiness cancels the next animation frame", () => {
+  const screen = display();
+  const loop = createStudioFrameLoop({
+    requestFrame: screen.requestFrame,
+    cancelFrame: screen.cancelFrame,
+    canRender: () => true,
+    render: () => true,
+    onReady: () => loop.suspend(),
+  });
+  loop.request();
+  screen.tick(0);
+  assert.equal(screen.pending, 0);
+});

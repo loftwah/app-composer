@@ -39,10 +39,8 @@ if (stage && canvas && consolePanel && staticPanel) {
     });
   };
 
-  const copyFor = (id) => stationById(id);
-
   const readoutFor = (snapshot) => {
-    const station = copyFor(snapshot.station);
+    const station = stationById(snapshot.station);
     if (snapshot.station === "press") {
       return actionTaken.has("press") ? station.afterAction : station.readout;
     }
@@ -60,7 +58,7 @@ if (stage && canvas && consolePanel && staticPanel) {
   };
 
   const updateUi = (snapshot, meta = {}) => {
-    const station = copyFor(snapshot.station);
+    const station = stationById(snapshot.station);
     stationButtons.forEach((button) => {
       const selected = button.dataset.station === snapshot.station;
       button.setAttribute("aria-pressed", String(selected));
@@ -225,7 +223,7 @@ if (stage && canvas && consolePanel && staticPanel) {
   feed?.addEventListener("click", () => {
     if (!engine) return;
     const reset = feed.getAttribute("aria-pressed") === "true";
-    engine.setProgress(reset ? copyFor("press").initialProgress : 100);
+    engine.setProgress(reset ? stationById("press").initialProgress : 100);
     announce(reset ? "The sheet returned to the feed position." : "The sheet moved through the press.");
   });
 

@@ -4,6 +4,9 @@ import {
   clamp,
   drawingPose,
   lensRing,
+  lensRingIndex,
+  lensSeat,
+  initialStationProgress,
   paperPoint,
   stationById,
   studioStations,
@@ -67,4 +70,14 @@ test("the evidence lens cycles through its three rings", () => {
   assert.equal(lensRing("lens", 3).label, "Recorded requests");
   assert.equal(lensRing("lens", -1).label, "Daily coverage");
   assert.equal(lensRing("lens", 1).label, "Supported actions");
+});
+
+test("station progress and targets start from the same settings and move independently", () => {
+  const progress = initialStationProgress();
+  const targets = initialStationProgress();
+  assert.deepEqual(targets, { press: 0.34, draw: 0.58, lens: 0.5 });
+  targets.press = 1;
+  assert.equal(progress.press, 0.34);
+  assert.equal(lensRingIndex(-1), stationById("lens").rings.length - 1);
+  assert.equal(lensSeat(-1), lensSeat(2));
 });
