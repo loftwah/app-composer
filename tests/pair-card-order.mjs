@@ -1,3 +1,4 @@
+import { checkInvitedGuest } from "./pair-invitation.mjs";
 // node tests/init-pair.integration.mjs --card-order
 // The local shell supplies a fictional owner and replaces the host router.
 // Keep the actual admin page, API adapter and both pinned app handlers.
@@ -146,6 +147,7 @@ const Page=pages['/apps']; createRoot(document.getElementById('root')).render(<P
     const { guestbook, showcase } = pair;
     const { PNG } = await import("pngjs");
     const caption = "Lantern ferry";
+    await checkInvitedGuest(guestbook, pins, PNG);
     const rows = () =>
       guestbook.DB.prepare("SELECT id, status FROM photos").all();
     const media = () => guestbook.MEDIA.list({ prefix: "photos/" });
