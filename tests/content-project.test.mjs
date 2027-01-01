@@ -112,6 +112,19 @@ test('a generated site and its agent request declare the same supported toolchai
  const handoff=contentProjectHandoff(starterModel);
  assert.ok(handoff.includes(`Node ${node} from its .node-version and pnpm ${pnpm}`));
 });
+test('generated lint and aggregate checks cover both the Worker and React editor',()=>{
+ const {files}=contentProjectFiles(starterModel);
+ const {scripts}=JSON.parse(files['package.json']);
+ assert.match(scripts.check,/pnpm check:types\b/);
+ for(const name of ['lint','check:types'])assert.match(scripts[name],/pnpm check:runtime\b/);
+ for(const [target,source] of [['worker','src/worker.ts'],['browser','src/lib/editor-fields.tsx']]){
+  const config='tsconfig.'+target+'.json';
+  assert.ok(scripts['check:runtime'].includes('tsc --project '+config));
+  const {include,compilerOptions}=JSON.parse(files[config]);
+  assert.ok(include.includes(source));
+  for(const flag of ['noEmit','strict','noUnusedLocals','noUnusedParameters'])assert.equal(compilerOptions[flag],true);
+ }
+});
 test('public content omits empty optional values and retains meaningful zero and No',async()=>{
  const {hasPublicValue,publicRepeaterRows}=await import('../lib/content-model/site-template/src/lib/entry.mjs');
  for(const value of [null,undefined,'','  '])assert.equal(hasPublicValue(value),false);
