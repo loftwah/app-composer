@@ -2,7 +2,17 @@
 
 ## Strict coverage on 1 January 2027
 
-At [Composer `0f161aa0`](https://github.com/loftwah/app-composer/tree/0f161aa09db2d8a4d13ad38e4c996103458dd2a0), **143 first-party files still needed a strict check or a documented exception** for [#175](https://github.com/loftwah/app-composer/issues/175). Start with the two remaining direct Worker imports, `src/lib/builder-context.mjs` and `src/lib/prints-downloads.mjs`.
+At [d8f9e114](https://github.com/loftwah/app-composer/tree/d8f9e114fd9ae4bd037187fec20bf2bed172faa8), the compiler caught all 905 deliberate assignment errors across 903 distinct files. Two files appeared in two configurations. The 1,072 inputs included 169 outside the direct checks. The earlier breakdown below accounts for 41 generated implementations, nine site sources checked after assembly and one reviewed dependency. That leaves 118 files to check or explain. Both direct Worker imports highlighted in the earlier scan now have strict checks.
+
+Run `node scripts/source-coverage.mjs --probe .` in a prepared checkout. The [Node configuration](../tsconfig.node-js.json) checks the project checker separately from the 114 files in the [runtime configuration](../tsconfig.runtime-js.json). Both run during `pnpm source:check`. Run `node --test tests/runtime-js.test.mjs tests/project-quality.test.mjs` to repeat the compiler and receipt tests.
+
+The [project checker](../public/downloads/project-quality.mjs) could report a successful build for a commit that omitted the commands it ran. An ignored `package.json` left Git status clean. The checker now compares the manifest with the recorded commit before running either script and again after each one. Commit the reviewed manifest in the project root and keep the checker outside the checkout. Only use `--run` after reviewing the scripts and preparing the dependencies. A matching `--compare` result establishes the revision match alone.
+
+A generated Community workshops project passed a frozen offline install, four tests and a build on Node 22.23.4 and pnpm 12.9.1. The same checker refused the ignored manifest before running any script. Chromium at phone width and desktop WebKit both recovered from an empty title search on the local site.
+
+### Earlier Composer scan
+
+At [Composer `0f161aa0`](https://github.com/loftwah/app-composer/tree/0f161aa09db2d8a4d13ad38e4c996103458dd2a0), **143 first-party files still needed a strict check or a documented exception** for [#175](https://github.com/loftwah/app-composer/issues/175). The two remaining direct Worker imports at that revision were `src/lib/builder-context.mjs` and `src/lib/prints-downloads.mjs`.
 
 The [runtime JS program](../tsconfig.runtime-js.json) detected the deliberately invalid assignment in all **90** files, including the Access guard, subject bindings, usage counters and publisher. Run `node --test tests/runtime-js.test.mjs` to repeat the [in-memory test](../tests/runtime-js.test.mjs). These 90 are part of the 875 distinct implementations checked directly.
 
