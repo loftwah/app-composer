@@ -137,6 +137,8 @@
     "src/lib/tekz-nine.mjs",
     "src/lib/tekz-samples.mjs",
     "src/lib/tekz.mjs",
+    "src/lib/tinnitus-care-demo.mjs",
+    "src/lib/tinnitus-care.mjs",
     "src/lib/tinnitus-hearing-replay.mjs",
     "src/lib/tinnitus-lab.mjs",
     "src/lib/tutorial-quick-start.mjs",

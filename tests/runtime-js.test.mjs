@@ -81,6 +81,8 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "src/browser/spin-order-files.mjs",
       "src/browser/spin-skins.mjs",
       "src/browser/spin-winner-art.mjs",
+      "src/lib/tinnitus-care-demo.mjs",
+      "src/lib/tinnitus-care.mjs",
     ].map((path) => resolve(path)),
   );
   for (const path of required) assert(probes.has(path), path);

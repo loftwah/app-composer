@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { actions, agentAction, applyAction, caseReceipt, nextAction, reopenCase, reportFor, scenarios, startCase } from "../src/lib/tinnitus-care.mjs";
+import { actions, agentAction, applyAction, caseReceipt, nextAction, reopenCase, reportFor, roles, scenarios, startCase } from "../src/lib/tinnitus-care.mjs";
 
 function run(key, until) {
   let state = startCase(key);
@@ -67,4 +67,25 @@ test("the presentation uses the exact care policy and keeps the withdrawn readin
   assert.equal(finished.phase, 6);
   assert.deepEqual(finished.events.map(({ id }) => id), caseReceipt(run("withdrawn")).actions);
   assert.doesNotMatch(JSON.stringify(finished.events), /35 dB HL/);
+});
+
+test("every fictional replay prefix preserves its action order, role and access", () => {
+  for (const key of Object.keys(scenarios)) {
+    const receipt = caseReceipt(run(key));
+    let state = startCase(key);
+    for (const [index, id] of receipt.actions.entries()) {
+      const prefix = { ...receipt, actions: receipt.actions.slice(0, index) };
+      assert.deepEqual(reopenCase(prefix), state);
+      const role = actions[id][0];
+      for (const other of roles) {
+        if (other !== role) assert.equal(applyAction(state, id, other), state);
+      }
+      assert.equal(reopenCase({ ...prefix, actions: [...prefix.actions, [id]] }), null);
+      state = applyAction(state, id, role);
+      assert.equal(reportFor(state, "Reviewer").point, undefined);
+      if (state.report === "withdrawn") assert.equal(reportFor(state, "Clinic").point, undefined);
+    }
+    assert.equal(agentAction(state), null);
+    assert.equal(reopenCase({ ...receipt, actions: [...receipt.actions, "request"] }), null);
+  }
 });

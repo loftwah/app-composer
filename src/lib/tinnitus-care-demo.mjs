@@ -1,5 +1,9 @@
 import { actions, applyAction, reportFor, startCase } from "./tinnitus-care.mjs";
 
+/**
+ * @typedef {{[K in keyof typeof spokenEvents]: [typeof actions[K][0], K]}[keyof typeof spokenEvents]} DemoCommand
+ * @satisfies {{title:string, detail:string, action:string, commands:DemoCommand[], note:string}[]}
+ */
 const beats = [
   {
     title: "Jules shared the report.",
@@ -31,6 +35,7 @@ const beats = [
   },
 ];
 
+/** @satisfies {Partial<Record<keyof typeof actions, string>>} */
 const spokenEvents = {
   request: "Jules shared the report and rehearsal goal.",
   book: "Mae confirmed the first appointment.",
@@ -60,7 +65,7 @@ export function buildCareDemo() {
         id: event.id,
         role: event.role,
         result: event.result,
-        summary: spokenEvents[event.id],
+        summary: spokenEvents[/** @type {keyof typeof spokenEvents} */ (event.id)],
         reason: event.result === "denied" ? actions[event.id][2] : null,
       })),
     };
