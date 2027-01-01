@@ -1,0 +1,59 @@
+{
+  "source": "1012a5eabf0829cb4ddb1234c77846762024f682",
+  "generatedAt": "2027-01-01T02:39:36.248Z",
+  "node": "v26.15.1",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 4,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 4
+  },
+  "suites": [
+    {
+      "id": "REDIS-DO-01",
+      "name": "Local counters, retries and recovery",
+      "status": "pass",
+      "durationMs": 2,
+      "checks": [
+        {
+          "id": "provenance",
+          "name": "Check the engine pins and harness",
+          "status": "pass",
+          "detail": "Pinned Vado and Radish sources, Valkey container and local harness.",
+          "module": "redis-do-01"
+        },
+        {
+          "id": "matrix",
+          "name": "Recompute latency and throughput from each trial",
+          "status": "pass",
+          "detail": "880 warm sequences across 160 trials. First requests counted separately.",
+          "module": "redis-do-01"
+        },
+        {
+          "id": "race",
+          "name": "Check simultaneous requests for the same key",
+          "status": "pass",
+          "detail": "One successful reservation and ten distinct increments per engine.",
+          "module": "redis-do-01"
+        },
+        {
+          "id": "restart",
+          "name": "Check acknowledged writes after a clean restart",
+          "status": "pass",
+          "detail": "The value and ranking survived. A duplicate reservation failed and the temporary key expired.",
+          "module": "redis-do-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "REDIS-DO-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "The local harness has run. The frozen receipt still needs a separate benchmark check."
+    }
+  }
+}
