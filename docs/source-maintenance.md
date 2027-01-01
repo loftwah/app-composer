@@ -252,6 +252,25 @@ On this page's comparison table, stack each existing label above its description
 
 App-specific navigation/header branding, theme storage keys and bootstrap scripts remain separate. New content-site projects are also independent launcher consumers. Their finite copier captures the checked controller source, emission script/config, local distribution/styles, Space font/OFL, Composer return identity and all eight mini-app thumbnails in `composer-project.json`. Their header uses absolute external app destinations and an explicit Composer home. The same controller supplies the task list and keyboard behaviour; no Composer runtime asset fetch is introduced. `pnpm check:types` in each generated project verifies its own checked launcher and output. Existing owner projects are never silently updated.
 
+## Check local performance files
+
+Use `pnpm ui:assets --check --performance-only` with absolute paths to the
+Guestbook, Hello, Link Check, Ready Example, Linkarooie and Carry / forward
+checkouts. This read-only check compares each app’s `page-performance.mjs`,
+Web Vitals bundle, licence and [review record](../public/brand/page-performance-PROVENANCE.txt)
+with Composer. Each app keeps its own CSS. The controller is maintained
+JavaScript and remains outside the strict compiler program.
+
+The existing `--source-only` gate checks the three vendor records against
+reviewed SHA-256 values. The [npm 6.2.3 release](https://registry.npmjs.org/web-vitals/6.2.3)
+lists the tarball integrity as
+`sha512-Dmy+vdO1UPMqXiAtZSNayhl4f794Bxfd94W4HIj2HlYtczEQfEOon969memlcpcHrTuOKLa5baFjX7WbgmOq+A==`.
+The retained Apache-2.0 licence matches `package/LICENSE`. Run
+`node --test tests/page-performance.test.mjs` to restore the final source-map
+comment in memory and match the original `package/dist/web-vitals.js` digest.
+For a new version, review the package, licence and local measurement behaviour
+together before changing the pins.
+
 ## Verification
 
 Run `pnpm check:types` while editing and inspect the affected sharing and interface surfaces. The former presentation-focused tests were retired.

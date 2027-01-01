@@ -145,13 +145,15 @@ the native view still filters deleted items and presents its existing newest
   checked launcher author through the explicit shared-asset operation; those
   copies are outside the apps' source maps and normal format lists. A generated
   comment alone does not establish an app-local compiler check.
-- Versioned `web-vitals-v6.2.3.mjs` is third-party Apache-2.0 output with retained
-  notices, not first-party TypeScript. Shared `page-share.mjs`,
-  `page-share-url.mjs` and `page-performance.mjs` remain maintained JavaScript;
-  tests and explicit copy checks do not turn them into checked TS. Composer's
-  small `theme-bootstrap.js`, State's `reader-theme.js`, Link Check's
-  `public/navigation.js` and Showcase's `profile-share.js` are separate small
-  authored bootstrap/compatibility exceptions, not inferred generated output.
+- The [Web Vitals check](source-maintenance.md#check-local-performance-files)
+  compares each copy with Composer. The Apache-2.0 bundle is third-party output.
+  The shared `page-performance.mjs` controller still needs strict checking.
+- [Page sharing](source-maintenance.md#public-sharing-theme-and-launcher-assets)
+  now emits `page-share.mjs` and `page-share-url.mjs` from checked TypeScript.
+  Linkarooie owns a separate controller for recording successful shares.
+  Other small authored exceptions include Composer’s `theme-bootstrap.js`,
+  State’s `reader-theme.js`, Link Check’s `public/navigation.js` and
+  Linkarooie’s `profile-share.js`.
 - Composer's remaining authored domain `.mjs` files include `access-boundary`,
   `explorer-status`, `handoff-draft`, `hello-spec`, `indexing`,
   `init-recommendations`, `inspection-report`, `resend-delivery`, `spec`,
