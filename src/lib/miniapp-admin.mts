@@ -372,6 +372,16 @@ export async function manageMiniapps(
         if (command.bluesky !== undefined)
           body.bluesky = profileConfiguration(command).bluesky;
       }
+      if (app === "guestbook" && command.changedFields !== undefined) {
+        if (
+          !Array.isArray(command.changedFields) ||
+          !command.changedFields.every((key) =>
+            appSettings.guestbook.fields.some((field) => field.key === key),
+          )
+        )
+          return fail("INVALID", "Check the changed settings.");
+        body.changedFields = command.changedFields;
+      }
       for (const field of appSettings[app].fields) {
         if (
           field.key === "theme" &&

@@ -282,10 +282,24 @@ function AppPage() {
                 key={site + selected}
                 saved={snapshot.config}
                 app={selected}
-                config={drafts[selected] ?? snapshot.config}
+                config={selected === "guestbook"
+                  ? { ...snapshot.config, ...drafts.guestbook }
+                  : drafts.showcase ?? snapshot.config}
                 change={(value) =>
                   setDrafts((previous) => {
-                    const next = { ...previous, [selected]: value };
+                    // Keep edits across refreshes without reviving stale settings.
+                    if (selected === "guestbook") {
+                      const edits = Object.fromEntries(
+                        Object.entries(value).filter(
+                          ([key, field]) => field !== snapshot.config[key],
+                        ),
+                      );
+                      return {
+                        ...previous,
+                        guestbook: Object.keys(edits).length ? edits : undefined,
+                      };
+                    }
+                    const next: typeof previous = { ...previous, [selected]: value };
                     if (
                       JSON.stringify(value) === JSON.stringify(snapshot.config)
                     )

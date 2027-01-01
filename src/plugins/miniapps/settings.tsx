@@ -38,7 +38,16 @@ export function Settings({
       ])
         if (typeof config[key] === "string") values[key] = config[key];
     setStatus("Saving settings…");
-    if (await save(values, setStatus)) setStatus("App settings saved.");
+    if (app === "guestbook") {
+      const changedFields = Object.keys(values).filter(
+        (key) =>
+          values[key] !==
+          (key === "guestAccess" ? (saved[key] ?? "closed") : saved[key]),
+      );
+      if (!changedFields.includes("guestAccess")) delete values.guestAccess;
+      if (await save({ ...values, changedFields }, setStatus))
+        setStatus("App settings saved.");
+    } else if (await save(values, setStatus)) setStatus("App settings saved.");
   };
   return (
     <form onSubmit={submit} onInput={() => setStatus("")} className="ca-form">

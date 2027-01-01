@@ -77,9 +77,10 @@ export function useMiniapps() {
   const [photoDirty, setPhotoDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [drafts, setDrafts] = useState<
-    Partial<Record<AppID, Snapshot["config"]>>
-  >({});
+  const [drafts, setDrafts] = useState<{
+    guestbook?: Record<string, string>;
+    showcase?: Snapshot["config"];
+  }>({});
   const mutating = useRef(false);
   const generation = useRef(0);
   const unsaved =

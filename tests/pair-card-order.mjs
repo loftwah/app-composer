@@ -154,7 +154,9 @@ async function checkModeration({
       const url = new URL(req.url());
       if (url.origin !== base) return route.abort();
       const path = url.pathname.slice("/guestbook".length);
-      const write = req.method() === "POST" && path === "/api/moderate";
+      const write =
+        req.method() === "POST" &&
+        ["/api/moderate", "/api/config"].includes(path);
       if (!url.pathname.startsWith("/guestbook/")) return route.abort();
       if (!write) {
         if (req.method() !== "GET") return route.abort();
@@ -251,6 +253,95 @@ async function checkModeration({
     assert.equal(
       (await guestbook.MEDIA.list({ prefix: "photos/" })).objects.length,
       0,
+    );
+
+    const native = page.locator("#config");
+    const access = "[name=guestAccess]";
+    const saveNative = () =>
+      Promise.all([
+        page.waitForEvent("load"),
+        native.getByRole("button", { name: "Save configuration" }).click(),
+      ]);
+    const composer = tab.page.locator("form.ca-form").filter({
+      has: tab.page.locator(access),
+    });
+    const closed = async () =>
+      (await (await guestbook.request("/contribute")).text()).includes(
+        "Guest postcards are closed",
+      );
+    assert.equal(await composer.locator(access).inputValue(), "postcards");
+    await native.locator("[name=layout]").selectOption("editorial");
+    await native.locator("[name=theme]").selectOption("midnight");
+    await native.locator("[name=intro]").fill("Watch for the ferry.");
+    await native.locator(access).selectOption("closed");
+    await saveNative();
+    assert.equal(await closed(), true);
+    await composer.locator("[name=title]").fill("Lantern pier");
+    await tab.action("Save app settings", "App settings saved");
+    assert.equal(await closed(), true, "Stale Composer reopened submissions");
+    assert.equal(
+      await composer.locator("[name=layout]").inputValue(),
+      "editorial",
+    );
+    assert.equal(
+      await composer.locator("[name=theme]").inputValue(),
+      "midnight",
+    );
+    assert.equal(
+      await composer.locator("[name=intro]").inputValue(),
+      "Watch for the ferry.",
+    );
+    await composer.locator(access).selectOption("postcards");
+    await tab.action("Save app settings", "App settings saved");
+    assert.equal(await closed(), false);
+    await page.reload();
+    await composer.locator(access).selectOption("closed");
+    await composer.locator("[name=title]").fill("Night boat");
+    await tab.action("Save app settings", "App settings saved");
+    assert.equal(await closed(), true);
+    await native.locator("[name=intro]").fill("Return at dusk.");
+    await saveNative();
+    assert.equal(
+      await closed(),
+      true,
+      "Stale native form reopened submissions",
+    );
+    assert.equal(
+      await native.locator("[name=title]").inputValue(),
+      "Night boat",
+    );
+    assert.equal(
+      await native.locator("[name=intro]").inputValue(),
+      "Return at dusk.",
+    );
+
+    // A refresh keeps edits but adopts changes to untouched fields.
+    await composer.locator("[name=title]").fill("A later crossing");
+    await native.locator(access).selectOption("postcards");
+    await saveNative();
+    await tab.action("Refresh apps");
+    await tab.page.waitForFunction(
+      () => document.querySelector("[name=guestAccess]")?.value === "postcards",
+    );
+    assert.equal(
+      await composer.locator("[name=title]").inputValue(),
+      "A later crossing",
+    );
+    assert.equal(
+      await composer.locator("[name=intro]").inputValue(),
+      "Return at dusk.",
+    );
+    await native.locator(access).selectOption("closed");
+    await saveNative();
+    await tab.action("Save app settings", "App settings saved");
+    assert.equal(await closed(), true);
+    assert.equal(
+      await composer.locator("[name=title]").inputValue(),
+      "A later crossing",
+    );
+    assert.equal(await composer.locator(access).inputValue(), "closed");
+    console.log(
+      "Concurrent owner settings, explicit reopening and retained drafts passed.",
     );
   });
 }
