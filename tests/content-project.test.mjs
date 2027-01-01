@@ -160,3 +160,16 @@ test('directory-bound child failures retain safe local diagnostics without autho
   }
  } finally {child.spawnSync=original;syncBuiltinESMExports();}
 });
+
+test('EmDash dev declarations do not expire a clean report or hide authored types', () => {
+ const root=fixture(), destination=join(root,'workshops');
+ try {
+  createContentProject({model:starterModel,destination});
+  const git=(...args)=>child.execFileSync('git',args,{cwd:destination,encoding:'utf8'});
+  git('init','-q');
+  git('add','.');
+  const files=['emdash-env.d.ts','src/emdash-env.d.ts','src/author.d.ts'];
+  for(const file of files)fs.writeFileSync(join(destination,file),'export interface Workshop { id: string }\n');
+  assert.deepEqual(git('ls-files','--others','--exclude-standard').trim().split('\n'),files.slice(1).sort());
+ } finally {fs.rmSync(root,{recursive:true,force:true})}
+});

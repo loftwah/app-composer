@@ -10,3 +10,4 @@ uploads/
 
 .cloudflare/
 /.emdash/migrations.json
+/emdash-env.d.ts
