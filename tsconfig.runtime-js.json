@@ -15,6 +15,9 @@
   "files": [
     "lib/astro-website/worker-config.mjs",
     "lib/content-model/patterns.mjs",
+    "lib/usage/index.mjs",
+    "lib/usage/portfolio.mjs",
+    "lib/usage/publisher.mjs",
     "lib/usage/schema.mjs",
     "public/brand/authorship-scenario.js",
     "public/campaign/who-keeps-the-map/keep-a-copy-playhead-v1.js",
