@@ -611,7 +611,9 @@ test("the calendar is private per workspace and writes need the save capability"
   }
 });
 
-test("scheduled, shared and stale source states are recorded honestly", async () => {
+test("scheduled, shared and stale source states are recorded honestly", async (t) => {
+  const now = Date.parse("2026-11-20T10:00:00.000Z");
+  t.mock.timers.enable({ apis: ["Date"], now });
   const db = sqliteD1({ schema });
   try {
     const { workspace, stack } = await seeded(db);
@@ -652,7 +654,7 @@ test("scheduled, shared and stale source states are recorded honestly", async ()
     });
     assert.equal(shared.ok, true);
     assert.equal(shared.items[0].state, "shared");
-    assert.match(shared.items[0].sharedAt, /^2026-/);
+    assert.equal(shared.items[0].sharedAt, new Date(now).toISOString());
     const exported = buildShareCalendarIcs(
       shared.items
         .filter((entry) => entry.state === "scheduled" && entry.sourceCurrent)
