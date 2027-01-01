@@ -1,13 +1,25 @@
 // Keep only the running intersection. Never write individual turns to draw files,
 // the URL or storage. Rebuild the full list for each handoff.
+/**
+ * @param {((name:'party')=>HTMLDialogElement) & ((name:'filter')=>HTMLInputElement) &
+ *   ((name:'people')=>HTMLSelectElement) & ((name:'none'|'every')=>HTMLButtonElement) &
+ *   ((name:string)=>HTMLElement)} find
+ * @param {()=>string[]|undefined} read @param {()=>boolean} hasDraw
+ * @param {(draw:import('../lib/spin-order.mjs').Draw)=>void} start
+ */
 export function mountParty(find, read, hasDraw, start) {
   const dialog = find('party');
   const ballot = find('ballot');
   const title = find('title');
   const filter = find('filter');
   const use = find('use');
-  let entries, people, turn, agreed;
+  /** @type {string[]} */
+  let entries = [];
+  /** @type {string[]} */
+  let agreed = [];
+  let people = 0, turn = 0;
 
+  /** @param {string} step @param {string} heading */
   function show(step, heading) {
     for (const name of ['setup', 'turn', 'handoff', 'final']) find(name).hidden = name !== step;
     title.textContent = heading;
@@ -21,8 +33,9 @@ export function mountParty(find, read, hasDraw, start) {
     show('setup', 'Pass the phone');
   }
   find('pass').onclick = () => {
-    entries = read();
-    if (!entries) return;
+    const choices = read();
+    if (!choices) return;
+    entries = choices;
     dialog.showModal();
     setup();
   };
@@ -38,7 +51,7 @@ export function mountParty(find, read, hasDraw, start) {
     ballot.replaceChildren();
     find('agreed').replaceChildren();
     filter.value = '';
-    entries = agreed = undefined;
+    entries = agreed = [];
   };
   find('exit').onclick = leave;
   find('again').onclick = setup;
@@ -57,15 +70,17 @@ export function mountParty(find, read, hasDraw, start) {
     find('every').textContent = suffix ? 'Keep shown' : 'Keep all';
   }
   function narrow() {
+    /** @param {string} value */
     const normal = (value) => value.trim().normalize('NFC').toLocaleLowerCase('en-AU');
     const query = normal(filter.value);
-    for (const button of ballot.children) button.hidden = !normal(button.textContent).includes(query);
+    for (const button of ballot.querySelectorAll('button')) button.hidden = !normal(button.textContent).includes(query);
     ballot.scrollTop = 0;
     count();
   }
   filter.oninput = narrow;
+  /** @param {boolean} value */
   function selectAll(value) {
-    for (const button of ballot.children) {
+    for (const button of ballot.querySelectorAll('button')) {
       if (!button.hidden) button.setAttribute('aria-pressed', String(value));
     }
     filter.value = '';

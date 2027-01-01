@@ -5,14 +5,49 @@ import { paintSpinWheel, spinAngleAt, spinDistance, winnerAngle } from './spin-w
 import { paintSlots } from './spin-slots.mjs';
 
 const key = 'spin-order-v1';
+/** @typedef {import('../lib/spin-order.mjs').Draw} Draw */
+/** @param {string} text */
 function item(text) {
   const li = document.createElement('li');
   li.textContent = text;
   return li;
 }
 
+/**
+ * @param {HTMLElement} root @param {()=>string[]} current @param {MediaQueryList} reduced
+ * @param {()=>void} arm @param {(volume:number)=>void} tick @param {()=>void} chime
+ */
 export function mountOrder(root, current, reduced, arm, tick, chime) {
-  const find = (name) => root.querySelector('[data-order' + (name ? '-' + name : '') + ']');
+  /**
+   * @overload
+   * @param {'files'|'party'} [name] @returns {HTMLDialogElement} */
+  /**
+   * @overload
+   * @param {'file'|'filter'} name @returns {HTMLInputElement} */
+  /**
+   * @overload
+   * @param {'limit'|'people'} name @returns {HTMLSelectElement} */
+  /**
+   * @overload
+   * @param {'list'|'fallback'|'names'} name @returns {HTMLTextAreaElement} */
+  /**
+   * @overload
+   * @param {'canvas'} name @returns {HTMLCanvasElement} */
+  /**
+   * @overload
+   * @param {'meter'} name @returns {HTMLProgressElement} */
+  /**
+   * @overload
+   * @param {'open'|'next'|'all'|'copy'|'save'|'start'|'pairs'|'pass'|'none'|'every'|'manage'} name @returns {HTMLButtonElement} */
+  /**
+   * @overload
+   * @param {string} name @returns {HTMLElement} */
+  /** @param {string} [name] */
+  function find(name = '') {
+    const node = root.querySelector('[data-order' + (name ? '-' + name : '') + ']');
+    if (!(node instanceof HTMLElement)) throw Error('Missing order control: ' + name);
+    return node;
+  }
   const dialog = find();
   const form = find('form');
   const game = find('game');
@@ -20,7 +55,9 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
   const limit = find('limit');
   const skip = find('skip');
   const canvas = find('canvas');
-  const ctx = canvas.getContext('2d');
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const ctx = context;
   const next = find('next');
   const all = find('all');
   const copy = find('copy');
@@ -30,9 +67,14 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
   const names = find('names');
   const defaultSummary = find('summary').textContent;
   let teamMode = false;
-  let state, slots, frame;
+  /** @type {Draw | undefined} */
+  let state;
+  let slots = false;
+  /** @type {number | undefined} */
+  let frame;
   try {
-    state = restoreOrder(JSON.parse(sessionStorage.getItem(key)));
+    const saved = sessionStorage.getItem(key);
+    if (saved) state = restoreOrder(JSON.parse(saved)) ?? undefined;
   } catch {}
   function summary() {
     if (state)
@@ -47,11 +89,11 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
 
   function validate() {
     const { entries: listed, error } = readNames(list.value);
-    const fresh = listed && !teamMode ? withoutPreviousPicks(listed, state) : listed;
+    const fresh = listed && !teamMode ? withoutPreviousPicks(listed, state ?? null) : listed ?? [];
     const matches = listed ? listed.length - fresh.length : 0;
     const skipping = matches > 0 && skip.getAttribute('aria-pressed') === 'true';
     const available = skipping ? fresh : listed;
-    const entries = available?.length >= 2 ? available : undefined;
+    const entries = available && available.length >= 2 ? available : undefined;
     const n = entries?.length ?? 0;
     skip.hidden = !matches;
     find('count').textContent = listed ? listed.length + ' choices' : '';
@@ -106,10 +148,12 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
   };
   names.oninput = validate;
   find('pairs').onclick = () => {
-    const n = readNames(list.value).entries.length;
+    const n = readNames(list.value).entries?.length ?? 0;
+    if (n < 4) return;
     names.value = Array.from({ length: Math.floor(n / 2) }, (_, i) => 'Team ' + (i + 1)).join('\n');
     validate();
   };
+  /** @param {string[]} entries */
   function edit(entries) {
     skip.setAttribute('aria-pressed', 'false');
     teamMode = Boolean(state?.teams);
@@ -134,6 +178,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     validate();
   };
   find('edit').onclick = () => {
+    if (!state) return;
     edit(state.entries);
     list.focus();
   };
@@ -164,7 +209,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     else edit(current());
   };
   dialog.onclose = () => {
-    cancelAnimationFrame(frame);
+    if (frame !== undefined) cancelAnimationFrame(frame);
     frame = undefined;
   };
   function persist() {
@@ -193,6 +238,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
   };
   find('back').onclick = resume;
 
+  /** @param {string[]} labels @param {number} target */
   function paint(labels, target, progress = 1) {
     const winner = progress === 1 ? target : -1;
     if (slots)
@@ -205,9 +251,10 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     }
   }
   function render() {
+    if (!state) return;
     const { entries, picks, limit } = state;
     const done = picks.length === limit;
-    const last = picks.at(-1);
+    const last = picks.at(-1) ?? -1;
     const pool = remaining(state);
     const visible =
       picks.length && pool.length
@@ -235,7 +282,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
         ? entries[last] + ' → ' + state.teams[active]
         : 'First up · ' + state.teams[0];
       const colours = ['#63fff1', '#ffe864', '#ff9ed6', '#ccff6b', '#c4b1ff'];
-      for (const [i, team] of splitTeams(state).entries()) {
+      for (const [i, team] of splitTeams({entries, picks, teams: state.teams}).entries()) {
         const block = document.createElement('div');
         block.style.setProperty('--team', colours[i % colours.length]);
         const title = document.createElement('strong');
@@ -258,7 +305,8 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     results.scrollTop = results.scrollHeight;
     find('pool').replaceChildren(...pool.map((i) => item(entries[i])));
     find('left').textContent = pool.length + (done ? ' left out' : ' remaining');
-    find('left').parentElement.hidden = !pool.length;
+    const remainingList = find('left').parentElement;
+    if (remainingList) remainingList.hidden = !pool.length;
     next.hidden = done;
     all.hidden = limit - picks.length < 2;
     all.textContent = picks.length ? 'Finish draw' : 'Draw all';
@@ -280,6 +328,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     slots = !slots;
     render();
   };
+  /** @param {Draw} draw */
   function replaceDraw(draw) {
     state = draw;
     resume();
@@ -287,17 +336,20 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
   }
   mountOrderFiles(find, () => state, replaceDraw);
   mountParty(find, validate, () => Boolean(state), replaceDraw);
+  /** @param {boolean} batch */
   function draw(batch) {
-    if (frame || state.picks.length === state.limit) return;
+    if (!state || frame || state.picks.length === state.limit) return;
     arm();
     const pool = remaining(state);
-    const labels = pool.map((i) => state.entries[i]);
+    const { entries } = state;
+    const labels = pool.map((i) => entries[i]);
     state = drawOrder(state, batch ? state.limit : 1);
     // Closing mid-spin must never give a second roll for the same place.
     persist();
-    const target = pool.indexOf(state.picks.at(-1));
+    const target = pool.indexOf(state.picks.at(-1) ?? -1);
     const start = performance.now();
     let previous = -120;
+    /** @param {number} now */
     function move(now) {
       const elapsed = Math.max(now - start, 0);
       const progress = reduced.matches || pool.length === 1 || batch ? 1 : Math.min(1, elapsed / 1150);
@@ -325,16 +377,20 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
   game.addEventListener(
     'click',
     (e) => {
-      if (frame && e.target.closest('button')) e.stopPropagation();
+      if (frame && e.target instanceof Element && e.target.closest('button')) e.stopPropagation();
     },
     true,
   );
   copy.onclick = async () => {
-    const text = orderText(state);
+    const draw = state;
+    if (!draw) return;
+    const text = orderText(draw);
+    const stillOpen = () => state === draw && dialog.open && !game.hidden;
     try {
       await navigator.clipboard.writeText(text);
-      find('notice').textContent = state.teams ? 'Copied teams.' : 'Copied draw order.';
+      if (stillOpen()) find('notice').textContent = draw.teams ? 'Copied teams.' : 'Copied draw order.';
     } catch {
+      if (!stillOpen()) return;
       const area = find('fallback');
       area.hidden = false;
       area.value = text;
@@ -342,6 +398,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     }
   };
   save.onclick = () => {
+    if (!state) return;
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([orderText(state)], { type: 'text/plain;charset=utf-8' }));
     link.download = state.teams ? 'spin-teams.txt' : 'spin-order.txt';

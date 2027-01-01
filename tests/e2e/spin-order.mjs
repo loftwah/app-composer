@@ -61,7 +61,7 @@ try {
     const [download] = await Promise.all([page.waitForEvent('download'), press('save')]);
     const expected = picks.map((s, i) => i + 1 + '. ' + s).join('\n');
     assert.equal(await readFile(await download.path(), 'utf8'), expected);
-    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }));
     await press('copy');
     assert.equal(await at('fallback').inputValue(), expected);
     await press('edit');
@@ -94,12 +94,20 @@ try {
     await page.waitForSelector('[data-spin-now]:enabled');
     await press('open');
     assert.deepEqual((await at('groups').locator('li').allTextContents()).sort(), roster);
-    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }));
     await press('copy');
     assert.match(await at('fallback').inputValue(), /^East\n(?:• .+\n){3}\nWest\n• .+\n• .+$/);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => new Promise((_, reject) => { window.denyCopy = reject; }) },
+      });
+    });
+    await press('copy');
     await press('edit');
     page.once('dialog', (dialog) => dialog.accept());
     await press('forget');
+    await page.evaluate(() => window.denyCopy(new Error('Clipboard denied')));
+    assert.equal(await at('fallback').inputValue(), '');
     assert.equal(await at('list').inputValue(), '');
     assert.equal(await page.evaluate(() => sessionStorage.getItem('spin-order-v1')), null);
     assert.deepEqual(errors, []);

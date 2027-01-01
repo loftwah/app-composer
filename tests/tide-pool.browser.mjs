@@ -13,7 +13,6 @@ for(const [e,w] of [[chromium,320],[webkit,390],[chromium,1366]]){
  p.setDefaultTimeout(45000)
  const errors=[];p.on('pageerror',e=>errors.push(e.message))
  await p.goto(url.endsWith('.html')?pathToFileURL(url).href:url+'/share/tide-pool',{waitUntil:'domcontentloaded'})
- // A missing scene key must not disable the remaining bundled controls.
  await p.locator('[data-pool=transit]').evaluate(button=>{
    const scene=button.dataset.pool
    button.dataset.pool='unavailable'
@@ -56,7 +55,6 @@ for(const [e,w] of [[chromium,320],[webkit,390],[chromium,1366]]){
  assert.equal(n,72)
  assert.equal(await snap(),original)
  if(w===320){
-  // A refused export canvas must leave the selected frame editable.
   await p.evaluate(()=>{
    const original=HTMLCanvasElement.prototype.getContext
    HTMLCanvasElement.prototype.getContext=function(type,...args){

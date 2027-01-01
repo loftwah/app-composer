@@ -16,6 +16,7 @@ export const skins = {
     body: ['#7effee', '#7744ff', '#cc26ff', '#5010bc', '#160737'],
   },
 };
+/** @type {{wheel:string[], burst?:string[], body?:string[]}} */
 export let skin = skins.arcade;
 /** @param {string} key */
 export function setSkin(key) {

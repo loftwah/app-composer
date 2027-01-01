@@ -2,7 +2,9 @@ import { skin, skins } from './spin-skins.mjs';
 import { rotations } from '../lib/spin-rotation.mjs';
 import { spinChoiceIcon } from './spin-art.mjs';
 
+/** @typedef {CanvasRenderingContext2D} Context */
 export const turn = 2 * Math.PI;
+/** @param {number} winner @param {number} count */
 export const winnerAngle = (winner, count) => (-winner * turn) / count;
 export const spinDuration = 1510;
 
@@ -11,21 +13,30 @@ const paper = '#fff';
 const orange = '#fc5b05';
 export const spinSectorColours = skins.arcade.wheel;
 
+/** @param {number} angle */
 const wrap = (angle) => ((angle % turn) + turn) % turn;
+/** @param {number} count */
 const teeth = (count) => Math.max(18, count);
 
+/** @param {number} start @param {number} target */
 export function spinDistance(start, target, direction = 1) {
   return direction * (4 * turn + wrap((target - start) * direction));
 }
 
+/** @param {number} start @param {number} distance @param {number} progress */
 export function spinAngleAt(start, distance, progress) {
   return start + distance * (1 - (1 - progress) ** 3.5);
 }
 
+/** @param {number} angle @param {number} count */
 export function spinDetent(angle, count) {
   return Math.floor((angle / turn) * teeth(count));
 }
 
+/**
+ * @param {Context} context @param {number} x @param {number} y @param {number} radius
+ * @param {string | CanvasGradient | null} fill @param {string} [stroke]
+ */
 function disc(context, x, y, radius, fill, stroke, width = 1) {
   context.beginPath();
   context.arc(x, y, radius, 0, turn);
@@ -42,6 +53,7 @@ function disc(context, x, y, radius, fill, stroke, width = 1) {
 
 const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
 
+/** @param {Context} context @param {string} label @param {number} width */
 function shortLabel(context, label, width) {
   if (context.measureText(label).width <= width) return label;
   let text = '';
@@ -53,8 +65,10 @@ function shortLabel(context, label, width) {
 }
 
 // Split by measured width, keeping complete words on each line when possible.
+/** @param {Context} context @param {string} label @param {number} width @param {number} size */
 function fitLabel(context, label, width, size, tolerance = 1) {
   context.font = `800 ${size}px system-ui, sans-serif`;
+  /** @param {string} text */
   const measure = (text) => context.measureText(text).width;
   let lines = [label],
     widest = measure(label);
@@ -76,21 +90,24 @@ function fitLabel(context, label, width, size, tolerance = 1) {
 
 // The rim always has one sector per entry. The inner dial has room for twelve
 // names. Anchor the final view to the actual result, even between sample points.
+/** @param {number} count */
 export function dialIndices(count, winner = -1) {
   const n = count > 16 ? 12 : count;
   return Array.from({ length: n }, (_, i) => (Math.max(0, winner) + Math.round((i * count) / n)) % count);
 }
 
-const songs = new Set(rotations.flatMap(([, , rows]) => rows).find(([id]) => id === 'aux-cord')[3]);
+const songs = new Set(rotations.flatMap(([, , rows]) => rows).find(([id]) => id === 'aux-cord')?.[3]);
 
 // Keep credits in the full list and result. Don't shorten arbitrary custom
 // entries or make two different recordings look like the same choice.
+/** @param {string} label @param {string[]} choices */
 export function dialTitle(label, choices) {
   if (!songs.has(label) || !label.includes(' · ')) return label;
   const title = label.split(' · ')[0];
   return choices.some(other => other !== label && other.split(' · ')[0] === title) ? label : title;
 }
 
+/** @param {Context} context @param {string[]} choices @param {number} angle @param {number} winner */
 function paintDial(context, choices, angle, winner) {
   const dense = choices.length > 16;
   if (dense) disc(context, 0, 0, 192, '#251347', ink, 4);
@@ -145,6 +162,7 @@ function paintDial(context, choices, angle, winner) {
   }
 }
 
+/** @param {Context} context @param {number} bend */
 function paintPointer(context, bend) {
   context.save();
   context.translate(0, -270);
@@ -169,8 +187,10 @@ function paintPointer(context, bend) {
 
 // Dense wheels keep all text and leaders on the live dial. Only the coloured
 // sectors depend solely on count, palette and scale. Drop the layer at rest.
+/** @type {WeakMap<Context, { count:number, palette:string[], scale:number, canvas:HTMLCanvasElement, layer:Context }>} */
 const sectorLayers = new WeakMap();
 
+/** @param {Context} context */
 function releaseSectors(context) {
   const cached = sectorLayers.get(context);
   if (!cached) return;
@@ -179,6 +199,7 @@ function releaseSectors(context) {
   cached.canvas.width = 0;
 }
 
+/** @param {Context} context @param {string[]} choices @param {number} scale */
 function movingSectors(context, choices, scale) {
   const cached = sectorLayers.get(context);
   if (cached?.count === choices.length && cached.palette === skin.wheel && cached.scale === scale && !cached.layer.isContextLost?.()) {
@@ -200,6 +221,10 @@ function movingSectors(context, choices, scale) {
   return canvas;
 }
 
+/**
+ * @param {Context} context @param {string[]} choices @param {number} angle @param {number} winner
+ * @param {boolean} shade @param {boolean} dial
+ */
 function paintSectors(context, choices, angle, winner, shade, dial) {
   const count = choices.length;
   const spacing = turn / count;
@@ -302,6 +327,10 @@ function paintSectors(context, choices, angle, winner, shade, dial) {
   }
 }
 
+/**
+ * @param {Context} context @param {string[]} labels @param {number} [angle]
+ * @param {{winner?:number, bend?:number, shade?:boolean, moving?:boolean}} [options]
+ */
 export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend = 0, shade = true, moving = false } = {}) {
   if (!context) return;
   const choices = labels.length > 1 ? labels : ['Add choices', 'Make a wheel'];

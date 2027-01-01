@@ -3,6 +3,14 @@ import { emblems } from '../lib/spin-match.mjs';
 import { isSpinBrand, spinChoiceIcon } from './spin-art.mjs';
 import { reelPosition, reelStops, wrapReel } from '../lib/spin-display.mjs';
 
+/**
+ * @typedef {CanvasRenderingContext2D} Context
+ * @typedef {string | CanvasGradient} Paint
+ * @typedef {ReturnType<typeof import('../lib/spin-match.mjs').initialMatch>} Match
+ * @typedef {{progress:number, pull?:number, boost?:number, outgoing?:number[]}} Motion
+ * @typedef {{winner?:number, pull?:number, tie?:boolean, previous?:Match, spark?:{row:number[], score:number, locked:number}} &
+ *   ({game:Match, motion?:Motion} | {game?:undefined, motion?:Motion & {from:number, target:number}})} SlotOptions
+ */
 const ink = '#100927';
 const ice = '#59fff2';
 const gold = ['#fffcbb', '#ffce48', '#ff8716', '#fff47b', '#b4430b'];
@@ -10,12 +18,14 @@ const chrome = ['#fbfeff', '#99c7ff', '#fff', '#68548b', '#2b2152', '#d6e3ff', '
 const lacquer = ['#ff8c78', '#fa315b', '#c10a47', '#630d3e', '#310f37'];
 const symbolColours = ['#ffbd28', '#64e8e1', '#ff86b8', '#bda6ff', '#9de25e', '#ff9651'];
 
+/** @param {Context} ctx @param {number} y @param {number} height @param {string[]} colours */
 function gradient(ctx, y, height, colours) {
   const g = ctx.createLinearGradient(0, y, 0, y + height);
   colours.forEach((colour, i) => g.addColorStop(i / (colours.length - 1), colour));
   return g;
 }
-function fill(ctx, colour, edge, width) {
+/** @param {Context} ctx @param {Paint} colour @param {string} [edge] @param {number} [width] */
+function fill(ctx, colour, edge, width = 1) {
   ctx.fillStyle = colour;
   ctx.fill();
   if (edge) {
@@ -24,16 +34,25 @@ function fill(ctx, colour, edge, width) {
     ctx.stroke();
   }
 }
+/**
+ * @param {Context} ctx @param {number} x @param {number} y @param {number} w @param {number} h
+ * @param {number} r @param {string | string[]} colour @param {string} [edge]
+ */
 function box(ctx, x, y, w, h, r, colour, edge, width = 3) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
   fill(ctx, Array.isArray(colour) ? gradient(ctx, y, h, colour) : colour, edge, width);
 }
+/**
+ * @param {Context} ctx @param {number} x @param {number} y @param {number} r @param {Paint} colour
+ * @param {string} [edge]
+ */
 function disc(ctx, x, y, r, colour, edge, width = 2) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   fill(ctx, colour, edge, width);
 }
+/** @param {Context} ctx @param {string} d @param {Paint} colour @param {string} [edge] */
 function path(ctx, d, colour, edge, width = 3) {
   const p = new Path2D(d);
   ctx.fillStyle = colour;
@@ -44,6 +63,7 @@ function path(ctx, d, colour, edge, width = 3) {
     ctx.stroke(p);
   }
 }
+/** @param {Context} ctx @param {number} x @param {number} y @param {number} r @param {Paint} colour */
 function star(ctx, x, y, r, colour) {
   ctx.save();
   ctx.translate(x, y);
@@ -51,11 +71,16 @@ function star(ctx, x, y, r, colour) {
   path(ctx, 'M0 -13 Q1 -1 10 0 Q1 1 0 13 Q-1 1 -10 0 Q-1 -1 0 -13', colour);
   ctx.restore();
 }
+/** @param {Context} ctx @param {number} x @param {number} y @param {number} r */
 function light(ctx, x, y, r, on = true) {
   disc(ctx, x, y, r + 2, '#501133');
   disc(ctx, x, y, r, on ? '#ffb423' : '#b74b45');
   disc(ctx, x, y - 1, r * 0.7, on ? '#ffffc5' : '#f77f63');
 }
+/**
+ * @param {Context} ctx @param {string} label @param {number} x @param {number} y @param {number} size
+ * @param {number} width @param {Paint} colour
+ */
 function type(ctx, label, x, y, size, width, colour, weight = 800) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -64,6 +89,7 @@ function type(ctx, label, x, y, size, width, colour, weight = 800) {
   ctx.fillText(label, x, y, width);
 }
 
+/** @param {Context} ctx */
 function cabinet(ctx) {
   ctx.lineJoin = 'round';
   box(ctx, 44, 489, 422, 48, 20, ink, ink, 6);
@@ -120,12 +146,12 @@ function cabinet(ctx) {
   ctx.font = '1000 82px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  for (const [y, w, c] of [
+  for (const [y, w, c] of /** @type {const} */ ([
     [7, 15, ink],
     [6, 10, '#ce2f2a'],
     [1, 9, ink],
     [0, 4, '#fff7bc'],
-  ]) {
+  ])) {
     ctx.strokeStyle = c;
     ctx.lineWidth = w;
     ctx.strokeText('SPIN', 0, y, 205);
@@ -156,19 +182,24 @@ function cabinet(ctx) {
   star(ctx, 464, 393, 14, '#fff');
 }
 
-let artwork, paintedSkin;
+/** @type {HTMLCanvasElement | undefined} */
+let artwork;
+/** @type {typeof skin | undefined} */
+let paintedSkin;
 function cabinetImage() {
   if (!artwork || paintedSkin !== skin) {
     paintedSkin = skin;
     artwork = document.createElement('canvas');
     artwork.width = artwork.height = 1120;
     const c = artwork.getContext('2d');
+    if (!c) throw Error('Canvas unavailable');
     c.scale(2, 2);
     cabinet(c);
   }
   return artwork;
 }
 
+/** @param {Context} c @param {number} pull */
 function lever(c, pull) {
   box(c, 471, 302, 52, 82, 15, chrome, ink, 5);
   disc(c, 510, 341, 28, '#ffad18', ink, 5);
@@ -187,12 +218,14 @@ function lever(c, pull) {
   disc(c, x - 9, y - 11, 6, '#fff');
 }
 
+/** @type {[string, string[]][]} */
 const badges = [
   ['M-4 -44 L-36 7 H-8 L-19 44 37 -13 H7 L23 -44Z', ['#ffff97', '#ffbf00', '#ff4d00']],
   ['M-45 -12 L-26 -36 H26 L45 -12 0 39Z', ['#c0ffff', '#00eeff', '#234aff']],
   ['M0 40 C-82 -11 -27 -63 0 -28 C27 -63 82 -11 0 40Z', ['#ffb2ee', '#ff2288', '#ba0059']],
   ['M0 -44 L14 -15 46 -10 22 12 28 43 0 28 -28 43 -22 12 -46 -10 -14 -15Z', ['#edff97', '#a4ff28', '#16ac48']],
 ];
+/** @param {Context} c @param {number} index */
 function badge(c, index) {
   const [d, colours] = badges[index];
   c.save();
@@ -206,6 +239,7 @@ function badge(c, index) {
   star(c, 34, 25, 7, '#fe36aa');
   c.restore();
 }
+/** @param {Context} c @param {string} label @param {number} index */
 function symbol(c, label, index) {
   const icon = spinChoiceIcon(label);
   const tint = symbolColours[index % symbolColours.length];
@@ -238,6 +272,10 @@ function symbol(c, label, index) {
   c.restore();
 }
 
+/**
+ * @param {Context} c @param {string[]} labels @param {number} column @param {number} position
+ * @param {boolean} locked @param {number[]} [outgoing]
+ */
 function reel(c, labels, column, position, locked, outgoing) {
   const x = 125 + column * 130;
   c.save();
@@ -276,6 +314,7 @@ function reel(c, labels, column, position, locked, outgoing) {
   if (locked) box(c, x - 59, 209, 118, 120, 9, '#ffffff00', '#ffbc00', 4);
 }
 
+/** @param {Context} c @param {string[]} labels @param {SlotOptions} [options] */
 export function paintSlots(c, labels, { winner = -1, motion, pull = 0, tie = false, game, previous, spark } = {}) {
   c.save();
   const scale = c.canvas.width / 560;
