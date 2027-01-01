@@ -1,4 +1,5 @@
 // One fixed transport; no public route, arbitrary host or automatic retry loop.
+/** @type {typeof import("./resend-delivery.mjs").deliverResend} */
 export async function deliverResend(
   message,
   runtime,
@@ -14,12 +15,19 @@ export async function deliverResend(
     throw new Error("Composer email operation key is invalid.");
   const key = runtime.RESEND_API_KEY;
   const from = runtime.RESEND_FROM_ADDRESS;
-  const allowed = (runtime.RESEND_ALLOWED_RECIPIENTS || "")
+  const list = runtime.RESEND_ALLOWED_RECIPIENTS;
+  const allowed = (typeof list === "string" ? list : "")
     .split(",")
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean);
   const address = /^[^\s<>@,]+@[^\s<>@,]+\.[^\s<>@,]+$/;
-  if (!key || !address.test(from || "") || allowed.length === 0)
+  if (
+    typeof key !== "string" ||
+    !key ||
+    typeof from !== "string" ||
+    !address.test(from) ||
+    allowed.length === 0
+  )
     throw new Error("Composer email is not configured.");
   const recipients = [message.to, ...(message.cc || [])];
   if (
@@ -51,6 +59,7 @@ export async function deliverResend(
   });
   // Provider response bodies can contain addresses or message content; never expose them.
   if (!response.ok) {
+    /** @type {Error & {providerStatus?: number}} */
     const error = new Error(
       `Composer email delivery failed (${response.status}).`,
     );
@@ -60,6 +69,7 @@ export async function deliverResend(
   // Retain only the provider identity. Acceptance never establishes delivery.
   let id = null;
   try {
+    /** @type {{id?: unknown} | null} */
     const body = await response.json();
     if (body && typeof body.id === "string" && /^[a-f0-9-]{36}$/i.test(body.id))
       id = body.id;

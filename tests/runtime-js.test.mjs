@@ -25,6 +25,7 @@ test("strict checks reach the Worker and browser implementations behind declarat
   const probes = new Set(config.fileNames.map((path) => resolve(path)));
   const required = new Set(
     [
+      "lib/delivery/owner-email.mjs",
       "src/lib/access-boundary.mjs",
       "src/lib/access-subject-bindings.mjs",
       "src/lib/public-pages.mjs",
@@ -32,6 +33,7 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "src/lib/init-resume.mjs",
       "src/lib/noticeboard-deployment.mjs",
       "src/lib/noticeboard.mjs",
+      "src/lib/resend-delivery.mjs",
       "src/lib/spin-dining.mjs",
       "src/lib/spin-presets.mjs",
       "src/lib/spin-order.mjs",

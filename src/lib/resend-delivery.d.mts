@@ -1,4 +1,4 @@
-import type { EmailMessage } from "emdash/plugin";
+import type { EmailMessage } from "emdash";
 export function deliverResend(
   message: EmailMessage,
   runtime: {

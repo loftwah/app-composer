@@ -49,6 +49,21 @@ test("unconfigured, uninvited and plus-alias recipients never reach provider", a
     );
   assert.equal(calls, 0);
 });
+test("non-string mail bindings fail before the transport runs", async () => {
+  let calls = 0;
+  const send = async () => {
+    calls++;
+    return Response.json({});
+  };
+  for (const [key, value] of Object.entries(runtime)) {
+    await assert.rejects(
+      deliverResend(message, { ...runtime, [key]: [value] }, send),
+      { message: "Composer email is not configured." },
+      key,
+    );
+  }
+  assert.equal(calls, 0);
+});
 test("provider errors expose status only", async () => {
   await assert.rejects(
     deliverResend(

@@ -15,6 +15,7 @@
   "files": [
     "lib/astro-website/worker-config.mjs",
     "lib/content-model/patterns.mjs",
+    "lib/delivery/owner-email.mjs",
     "lib/usage/index.mjs",
     "lib/usage/portfolio.mjs",
     "lib/usage/publisher.mjs",
@@ -83,6 +84,7 @@
     "src/lib/public-pages.mjs",
     "src/lib/raz-interview.mjs",
     "src/lib/ready-node.mjs",
+    "src/lib/resend-delivery.mjs",
     "src/lib/signal-reading.mjs",
     "src/lib/site-share-artwork.mjs",
     "src/lib/sitemap.mjs",
