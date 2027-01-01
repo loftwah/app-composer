@@ -67,3 +67,9 @@ Install and build each folder, then run `node compare.mjs` here. It compares the
 | 95th percentile | 2.44 ms | 2.81 ms |
 
 Each local Wrangler server received the same 13 scenarios and then 32 consecutive three-target POSTs on loopback. Both returned identical scenario results. Network and development server overhead are included. The small timing difference does not predict production latency or billing. The visible trade-off is the extra 86.44 KiB for Effect’s built-in concurrency, failure handling and interruption.
+
+## Open the local example guide
+
+From this directory run `node guide.mjs ./receipt-guide` with a new output folder. Open `receipt-guide/index.html` or read `receipt-guide/guide.md`. The command runs the plain Worker’s synthetic GET examples in memory. It writes the example responses to `diagnostics.json` and describes the same operation in `openapi.json`. Nothing is uploaded. The guide excludes POST and accepts no saved records.
+
+Look up `inspectReceiptV1` in OpenAPI. With the local Worker running as above, open `http://127.0.0.1:8787/check?scenario=recover`. The guide target should take two attempts. Change the scenario to `denied` and check for HTTP 403 and zero reads. Run `node --test guide.test.mjs` to repeat the comparison without a server.
