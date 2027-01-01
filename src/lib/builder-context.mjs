@@ -5,6 +5,7 @@ import { builderPagePaths, builderStaticPaths } from "./public-pages.mjs";
 export const WOODHOUSE_BUILDER_RETURN =
   "https://woodhouse.loftwah.com/editions/one-more-round/?report=8496128e32ddfd0bddf8da66#build";
 
+/** @param {string} path */
 export function isBuilderPath(path) {
   return (
     builderPagePaths.includes(path) ||
@@ -21,6 +22,7 @@ export function isBuilderPath(path) {
   );
 }
 
+/** @param {URL} url */
 export function hasBuilderContext(url) {
   return (
     isBuilderPath(url.pathname) &&
@@ -29,6 +31,7 @@ export function hasBuilderContext(url) {
   );
 }
 
+/** @param {URL} source @param {string} destination */
 export function builderHref(source, destination) {
   if (destination.startsWith("#")) return destination;
   if (!builderParameters(source).length) return destination;
@@ -55,6 +58,7 @@ export function builderHref(source, destination) {
   return url.pathname + url.search + url.hash;
 }
 
+/** @param {URL} source */
 export function builderParameters(source) {
   if (!isBuilderPath(source.pathname)) return [];
   return [
@@ -70,6 +74,7 @@ export function builderParameters(source) {
   ];
 }
 
+/** @param {URL} source */
 export function builderReturnHref(source) {
   const url = new URL(WOODHOUSE_BUILDER_RETURN);
   for (const [key, value] of builderParameters(source))
@@ -79,6 +84,7 @@ export function builderReturnHref(source) {
 
 // A native launcher can create links after server rendering. Repair a known
 // reader navigation at ingress too, before optional collection or page work.
+/** @param {Request} request */
 export function builderNavigationRedirect(request) {
   if (request.method !== "GET") return null;
   let referrer;

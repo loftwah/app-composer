@@ -8,16 +8,23 @@ export const builds = [
   { key: 'windows-x64', label: 'Windows', detail: 'x64 · Portable ZIP', file: 'windows-x64.zip' },
 ];
 
-const validCount = value => Number.isSafeInteger(value) && value >= 0;
+/**
+ * @typedef {{draft?: unknown, tag_name?: unknown, assets?: unknown}} Release
+ * @typedef {{state?: unknown, name?: unknown, download_count?: unknown}} Asset
+ */
 
+/** @param {unknown} value @returns {value is number} */
+const validCount = value => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0;
+
+/** @param {unknown} releases */
 export function printsPackageDownloads(releases) {
   if (!Array.isArray(releases)) return null;
-  return releases.flatMap(release => {
+  return /** @type {(Release|null)[]} */ (releases).flatMap(release => {
     const tag = release?.tag_name;
     if (release?.draft !== false || typeof tag !== 'string' || !/^v\d+\.\d+\.\d+$/.test(tag) ||
         !Array.isArray(release.assets)) return [];
     const packages = Object.fromEntries(builds.map(({ key, file }) => {
-      const asset = release.assets.find(item => item?.state === 'uploaded' &&
+      const asset = /** @type {(Asset|null)[]} */ (release.assets).find(item => item?.state === 'uploaded' &&
         item.name === `prints-desktop-${tag.slice(1)}-${file}`);
       return [key, validCount(asset?.download_count) ? asset.download_count : null];
     }));
@@ -28,6 +35,14 @@ export function printsPackageDownloads(releases) {
 
 export const fieldKitDailyCap = 1000;
 
+/**
+ * @param {Request} request
+ * @param {import('../../lib/usage/index.mjs').UsageEnv & {
+ *   PUBLIC_ORIGIN: string,
+ *   ASSETS?: { fetch(request: Request): Promise<Response> }
+ * }} runtime
+ * @param {{waitUntil(task: Promise<unknown>): void}} context
+ */
 export async function printsFieldKitAsset(request, runtime, context, now = new Date()) {
   const url = new URL(request.url);
   if (!printsFieldKitDownloads.includes(url.pathname)) return null;
@@ -54,7 +69,7 @@ export async function printsFieldKitAsset(request, runtime, context, now = new D
         request.headers.get('Sec-Purpose'), request.headers.get('Purpose'),
       ].join(' ')) && runtime.DB && runtime.USAGE_LIMIT) {
     context.waitUntil((async () => {
-      if (!(await runtime.USAGE_LIMIT.limit({ key: 'prints:field-kit-download' })).success) return;
+      if (!(await /** @type {NonNullable<typeof runtime.USAGE_LIMIT>} */ (runtime.USAGE_LIMIT).limit({ key: 'prints:field-kit-download' })).success) return;
       await runtime.DB.prepare(`INSERT INTO prints_field_kit_daily(day,n) VALUES(?1,1)
         ON CONFLICT(day) DO UPDATE SET n=n+1 WHERE n < ${fieldKitDailyCap}`)
         .bind(now.toISOString().slice(0, 10)).run();
