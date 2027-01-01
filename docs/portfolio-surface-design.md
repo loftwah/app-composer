@@ -188,6 +188,8 @@ Use the route, width and state to find the control again. The node index follows
 
 Only the launcher check activates controls here. It checks keyboard or touch opening, focus, empty and matching searches, clearing and Escape. Other actions start untested. Use `node tests/independent-handoffs.browser.mjs` with the sibling Launch Kit built for public download, import, proof and search checks. Use `node tests/init-pair.integration.mjs --card-order` for invited and public postcard submission, owner review, visitor reads, card order and withdrawal on disposable storage. Keep conditional states, native controls and unavailable roles open until a separate replay reads back the outcome.
 
+Run `node tests/independent-handoffs.browser.mjs carry-forward` separately with the released test helpers in `../app-composer-state` or set `CARRY_FORWARD_ROOT` to that checkout. This checks fictional records, consent, discarding a proposal and changes from another tab. Leave `CAPTURE_CARRY` unset and keep records, passphrases and downloaded files out of the receipt.
+
 ### Check contrast and recovery
 
 Run `node scripts/layout-census.mjs --materials` for the [#2028](https://github.com/loftwah/app-composer/issues/2028) inspection list. Join each row to the source, plugin route or app ID in the same report. The list includes direct Astro imports, native plugin components, generated pages and HTML entry points. A suggested state can be unavailable for a particular role. Record why and keep the row open until the intended role has been checked. A source count cannot tell you how many people can complete a task.

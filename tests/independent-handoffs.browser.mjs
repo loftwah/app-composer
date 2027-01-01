@@ -259,6 +259,8 @@ async function search(open, id) {
 }
 
 const journeys = {
+  "carry-forward": async (...args) =>
+    (await import("./carry-review.mjs")).carry(...args),
   "launch-kit": kit,
   ldraw: scene,
   hello,
@@ -274,7 +276,8 @@ const browser = await chromium.launch({
 });
 try {
   for (const [id, run] of Object.entries(journeys)) {
-    if (selected.length && !selected.includes(id)) continue;
+    if (selected.length ? !selected.includes(id) : id === "carry-forward")
+      continue;
     const report = await checkRelease(id);
     assert(
       ["same-revision", "separate-revisions", "observed"].includes(
@@ -283,13 +286,15 @@ try {
     );
     for (const target of [report.release, report.mounted].filter(Boolean)) {
       const base = new URL(".", target.url);
-      const pages = [];
+      const contexts = [];
       async function open(path = "") {
-        const page = await browser.newPage({
+        const context = await browser.newContext({
+          serviceWorkers: id === "carry-forward" ? "block" : "allow",
           viewport: { width: 1440, height: 900 },
           reducedMotion: "reduce",
         });
-        pages.push(page);
+        contexts.push(context);
+        const page = await context.newPage();
         page.setDefaultTimeout(10000);
         const response = await page.goto(new URL(path, base).href, {
           waitUntil: "domcontentloaded",
@@ -321,7 +326,7 @@ try {
           }),
         );
       } finally {
-        await Promise.all(pages.map((p) => p.close()));
+        await Promise.all(contexts.map((context) => context.close()));
       }
     }
   }
