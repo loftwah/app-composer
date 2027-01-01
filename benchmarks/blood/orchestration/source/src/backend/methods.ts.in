@@ -1,0 +1,78 @@
+import * as z from "zod";
+import {
+  defineAppBackend,
+  defineAppMethod,
+} from "@fungi.computer/agar/backend-definition";
+
+export const job = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]{1,40}$/),
+    route: z.enum(["direct", "effect"]),
+    scenario: z.enum(["analyse", "denied", "cancel", "timeout", "missing"]),
+  })
+  .strict();
+export const result = z.object({
+  state: z.enum([
+    "queued",
+    "running",
+    "complete",
+    "denied",
+    "cancelled",
+    "timeout",
+    "missing",
+    "failed",
+  ]),
+  count: z.number().int().optional(),
+  digest: z.string().optional(),
+});
+const entry = z.object({ job, result });
+type Entry = z.infer<typeof entry>;
+type Store = {
+  jobs: {
+    get(k: string): Promise<Entry | undefined>;
+    put(k: string, v: Entry): Promise<void>;
+  };
+};
+export const appBackend = defineAppBackend<Store>({
+  methods: {
+    analyse: defineAppMethod({
+      description:
+        "Count failed renders in the fixed BLOOD-01 fixture. Reuse the same request ID to retrieve its status.",
+      effect: "write",
+      requires: [],
+      input: job,
+      output: result,
+      handler: async (input, { jobs }: Store) => {
+        const prior = await jobs.get(input.id);
+        if (prior) {
+          if (
+            prior.job.route !== input.route ||
+            prior.job.scenario !== input.scenario
+          )
+            throw Error("Conflicting request");
+          return prior.result;
+        }
+        const first: Entry = { job: input, result: { state: "queued" } };
+        await jobs.put(input.id, first);
+        return first.result;
+      },
+    }),
+    dispatch: defineAppMethod({
+      description:
+        "Local fixture runner only. Claim one known request or report its result.",
+      hidden: true,
+      effect: "write",
+      requires: [],
+      input: z.object({ id: job.shape.id, finish: result.optional() }),
+      output: entry,
+      handler: async ({ id, finish }, { jobs }: Store) => {
+        const saved = await jobs.get(id);
+        if (!saved || saved.result.state !== (finish ? "running" : "queued"))
+          throw Error("No matching request");
+        saved.result = finish ?? { state: "running" };
+        await jobs.put(id, saved);
+        return saved;
+      },
+    }),
+  },
+});

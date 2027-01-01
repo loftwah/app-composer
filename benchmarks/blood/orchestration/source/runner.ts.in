@@ -1,0 +1,162 @@
+import { connect } from "./stream.ts";
+// One trusted local runner per trial. No shell, account, script or path comes from the App.
+import { Effect } from "effect";
+import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { hash } from "node:crypto";
+import { job, result } from "./src/backend/methods.ts";
+import type { infer as parsed } from "zod";
+import assert from "node:assert/strict";
+
+type Job = parsed<typeof job>;
+type Result = parsed<typeof result>;
+const expectedIds = Array.from(
+  { length: 886 },
+  (_, i) => "job-" + String(i * 37).padStart(5, "0") + "\n",
+).join("");
+const fixture = readFileSync(new URL("./measure.py", import.meta.url));
+const expectedExecutable = process.env.BJQ_SHA256;
+const host = process.env.OYSTER_RUNNER;
+let connection: ReturnType<typeof connect> | undefined;
+export async function warm() {
+  assert(host);
+  connection = connect(host, fixture);
+  await connection.ready();
+  return connection;
+}
+export async function dispatch(id: string, finish?: Result) {
+  const reply = await fetch(
+    "http://127.0.0.1:19625/apps/app/methods/dispatch",
+    {
+      method: "POST",
+      redirect: "error",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(5000),
+      body: JSON.stringify({ id, finish }),
+    },
+  );
+  if (!reply.ok) throw Error("Claim refused");
+  const value = await reply.json();
+  return { job: job.parse(value.job), result: result.parse(value.result) };
+}
+function execute(scenario: Job["scenario"], signal: AbortSignal) {
+  if (!host || !expectedExecutable?.match(/^[a-f0-9]{64}$/))
+    throw Error("Check runner and binary pin");
+  const fixed = {
+    analyse: "analyse",
+    missing: "missing",
+    cancel: "cancel",
+    timeout: "timeout",
+    denied: null,
+  }[scenario];
+  if (!fixed) throw Error("Scope refused");
+  function validate(report: Record<string, unknown>) {
+    assert(typeof report.ms === "number" && typeof report.rssKiB === "number");
+    assert.equal(report.executable, expectedExecutable);
+    assert.equal(report.arch, "x86_64");
+    if (report.state === "complete") {
+      assert.equal(report.digest, hash("sha256", expectedIds));
+      assert.equal(report.count, 886);
+    }
+    return {
+      ...result.parse(report),
+      ms: report.ms,
+      rssKiB: report.rssKiB,
+    };
+  }
+  if (connection) return connection.execute(fixed, signal).then(validate);
+  return new Promise<Result & { ms: number; rssKiB: number }>(
+    (resolve, reject) => {
+      const proc = spawn(
+        host,
+        [
+          "ssh",
+          "--",
+          "set -eu; cd /workspace/finish50-2395; python3 -c '" +
+            fixture.toString().replaceAll("'", "'\\''") +
+            "' " +
+            fixed,
+        ],
+        { signal, timeout: 180000, stdio: ["ignore", "pipe", "inherit"] },
+      );
+      let output = "";
+      proc.once("error", reject);
+
+      proc.stdout.on("data", (chunk) => {
+        output += chunk;
+        if (output.length > 2048) proc.kill();
+      });
+      proc.once("close", (code) => {
+        try {
+          assert.equal(code, 0);
+          const report = JSON.parse(output);
+          resolve(validate(report));
+        } catch {
+          reject(Error("Remote measurement failed"));
+        }
+      });
+    },
+  );
+}
+export async function run(expected: Job, allowed: ReadonlySet<string>) {
+  const trace: string[] = [];
+  let native: { ms: number; rssKiB: number } | null = null;
+  const claim = async () => {
+    const loaded = await dispatch(expected.id);
+    assert.deepEqual(loaded.job, expected);
+    assert.equal(loaded.result.state, "running");
+    trace.push("claimed");
+    return loaded.job;
+  };
+  function authorise(input: Job) {
+    if (!allowed.has(input.id)) {
+      trace.push("scope refused");
+      return false;
+    }
+    trace.push("scope matched");
+    return true;
+  }
+  const measure = async (input: Job, signal: AbortSignal) => {
+    trace.push("ssh");
+    const { ms, rssKiB, ...body } = await execute(input.scenario, signal);
+    native = { ms, rssKiB };
+    trace.push(body.state);
+    return body;
+  };
+  const save = async (body: Result) => {
+    const saved = await dispatch(expected.id, body);
+    assert.deepEqual(saved.result, body);
+    trace.push("recorded");
+    return body;
+  };
+  async function direct() {
+    const input = await claim();
+    if (!authorise(input)) return save({ state: "denied" });
+    let body: Result;
+    try {
+      body = await measure(input, AbortSignal.timeout(185000));
+    } catch {
+      body = { state: "failed" };
+    }
+    return save(body);
+  }
+  const assisted = () =>
+    Effect.runPromise(
+      Effect.gen(function* () {
+        const input = yield* Effect.tryPromise(claim);
+        if (!authorise(input))
+          return yield* Effect.tryPromise(() => save({ state: "denied" }));
+        const body = yield* Effect.tryPromise((signal) =>
+          measure(input, signal),
+        ).pipe(
+          Effect.timeout("185 seconds"),
+          Effect.catch(() => Effect.succeed({ state: "failed" as const })),
+        );
+        return yield* Effect.tryPromise(() => save(body));
+      }),
+    );
+  const started = performance.now();
+  const outcome =
+    expected.route === "direct" ? await direct() : await assisted();
+  return { outcome, trace, native, ms: performance.now() - started };
+}

@@ -1,0 +1,26 @@
+{
+  "mode": "matrix",
+  "started": "2027-01-01T00:33:12.850Z",
+  "receipts": [
+    {
+      "input": {
+        "id": "test2-direct-0",
+        "route": "direct",
+        "scenario": "analyse"
+      },
+      "outcome": {
+        "state": "failed"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "recorded"
+      ],
+      "native": null,
+      "ms": 65055.25325,
+      "endToEndMs": 65161.691209000004,
+      "duplicate": "same receipt, second claim refused"
+    }
+  ]
+}

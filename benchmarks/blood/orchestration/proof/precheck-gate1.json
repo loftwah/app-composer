@@ -1,0 +1,44 @@
+{
+  "mode": "precheck",
+  "started": "2027-01-01T00:30:16.899Z",
+  "receipts": [
+    {
+      "input": {
+        "id": "gate1-direct-0",
+        "route": "direct",
+        "scenario": "denied"
+      },
+      "outcome": {
+        "state": "denied"
+      },
+      "trace": [
+        "claimed",
+        "scope refused",
+        "recorded"
+      ],
+      "native": null,
+      "ms": 17.75395800000001,
+      "endToEndMs": 93.78750000000002,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "gate1-effect-0",
+        "route": "effect",
+        "scenario": "denied"
+      },
+      "outcome": {
+        "state": "denied"
+      },
+      "trace": [
+        "claimed",
+        "scope refused",
+        "recorded"
+      ],
+      "native": null,
+      "ms": 20.536292000000003,
+      "endToEndMs": 150.686875,
+      "duplicate": "same receipt, second claim refused"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="latte">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Render log</title>
+    <style>
+      main {
+        background: white;
+        color: #14243d;
+        border: 1px solid #c4cfdd;
+        border-radius: 12px;
+      }
+      main h1 {
+        font-size: 1.45rem;
+        font-weight: 700;
+      }
+      main p {
+        margin: 0.6rem 0 1rem;
+      }
+      main label {
+        display: grid;
+        gap: 0.3rem;
+        font-weight: 600;
+      }
+      main input,
+      main select,
+      main button {
+        padding: 0.6rem 0.8rem;
+        border-radius: 6px;
+        border: 1px solid #71809b;
+        font-weight: 400;
+      }
+      main button {
+        background: #174389;
+        color: white;
+        cursor: pointer;
+      }
+      main p[role="status"] {
+        margin-bottom: 0;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

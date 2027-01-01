@@ -1,0 +1,266 @@
+{
+  "mode": "matrix",
+  "started": "2027-01-01T00:36:35.892Z",
+  "receipts": [
+    {
+      "input": {
+        "id": "test4-direct-0",
+        "route": "direct",
+        "scenario": "analyse"
+      },
+      "outcome": {
+        "state": "complete",
+        "count": 886,
+        "digest": "1dbae5e5833c6cd8361dbcfaddd3cefa5e3641b650e4e220fe3aa331742b12f4"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "complete",
+        "recorded"
+      ],
+      "native": {
+        "ms": 4.235,
+        "rssKiB": 19972
+      },
+      "ms": 9628.963833,
+      "endToEndMs": 9708.020542,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "test4-effect-0",
+        "route": "effect",
+        "scenario": "analyse"
+      },
+      "outcome": {
+        "state": "complete",
+        "count": 886,
+        "digest": "1dbae5e5833c6cd8361dbcfaddd3cefa5e3641b650e4e220fe3aa331742b12f4"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "complete",
+        "recorded"
+      ],
+      "native": {
+        "ms": 4.192,
+        "rssKiB": 20140
+      },
+      "ms": 9196.811040999999,
+      "endToEndMs": 9287.095416,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "test4-effect-1",
+        "route": "effect",
+        "scenario": "missing"
+      },
+      "outcome": {
+        "state": "missing"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "missing",
+        "recorded"
+      ],
+      "native": {
+        "ms": 0.31,
+        "rssKiB": 19996
+      },
+      "ms": 9328.608792000003,
+      "endToEndMs": 9415.216375,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "test4-direct-1",
+        "route": "direct",
+        "scenario": "missing"
+      },
+      "outcome": {
+        "state": "missing"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "missing",
+        "recorded"
+      ],
+      "native": {
+        "ms": 0.325,
+        "rssKiB": 20108
+      },
+      "ms": 9536.408083000002,
+      "endToEndMs": 9639.832292,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "test4-direct-2",
+        "route": "direct",
+        "scenario": "timeout"
+      },
+      "outcome": {
+        "state": "timeout"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "timeout",
+        "recorded"
+      ],
+      "native": {
+        "ms": 51.752,
+        "rssKiB": 19972
+      },
+      "ms": 9832.771583999995,
+      "endToEndMs": 9946.823082999996,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "test4-effect-2",
+        "route": "effect",
+        "scenario": "timeout"
+      },
+      "outcome": {
+        "state": "timeout"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "timeout",
+        "recorded"
+      ],
+      "native": {
+        "ms": 51.638,
+        "rssKiB": 20108
+      },
+      "ms": 10159.451665999994,
+      "endToEndMs": 10245.319041999996,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "test4-effect-3",
+        "route": "effect",
+        "scenario": "cancel"
+      },
+      "outcome": {
+        "state": "cancelled"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "cancelled",
+        "recorded"
+      ],
+      "native": {
+        "ms": 1.503,
+        "rssKiB": 19960
+      },
+      "ms": 16387.509333,
+      "endToEndMs": 16527.451500000003,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "test4-direct-3",
+        "route": "direct",
+        "scenario": "cancel"
+      },
+      "outcome": {
+        "state": "cancelled"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "cancelled",
+        "recorded"
+      ],
+      "native": {
+        "ms": 1.407,
+        "rssKiB": 19960
+      },
+      "ms": 18488.428874999998,
+      "endToEndMs": 18577.376749999996,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "test4-direct-4",
+        "route": "direct",
+        "scenario": "denied"
+      },
+      "outcome": {
+        "state": "denied"
+      },
+      "trace": [
+        "claimed",
+        "scope refused",
+        "recorded"
+      ],
+      "native": null,
+      "ms": 24.964124999998603,
+      "endToEndMs": 139.81304100000125,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "test4-effect-4",
+        "route": "effect",
+        "scenario": "denied"
+      },
+      "outcome": {
+        "state": "denied"
+      },
+      "trace": [
+        "claimed",
+        "scope refused",
+        "recorded"
+      ],
+      "native": null,
+      "ms": 25.02562499999476,
+      "endToEndMs": 120.36341600000742,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "test4-effect-5",
+        "route": "effect",
+        "scenario": "analyse"
+      },
+      "outcome": {
+        "state": "complete",
+        "count": 886,
+        "digest": "1dbae5e5833c6cd8361dbcfaddd3cefa5e3641b650e4e220fe3aa331742b12f4"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "complete",
+        "recorded"
+      ],
+      "native": {
+        "ms": 4.635,
+        "rssKiB": 20172
+      },
+      "ms": 9882.952250000002,
+      "endToEndMs": 9978.575375,
+      "duplicate": "same receipt, second claim refused"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+import { useState } from "react";
+import type { AppRoot } from "@fungi.computer/agar";
+import { appMethods } from "@fungi.computer/agar/backend";
+import { result } from "./backend/methods.js";
+export function App({ session }: { session: AppRoot | null }) {
+  const [id, setId] = useState("ui-direct-1"),
+    [route, setRoute] = useState("direct"),
+    [state, setState] = useState("Ready");
+  async function run() {
+    if (!session) return;
+    setState("Checking");
+    try {
+      const response = await session.capabilities
+        .require(appMethods)
+        .call("analyse", JSON.stringify({ id, route, scenario: "analyse" }));
+      const receipt = result.parse(response);
+      setState(
+        receipt.state === "complete"
+          ? receipt.count + " failed renders"
+          : receipt.state,
+      );
+    } catch {
+      setState("Could not read the request. Check the ID and route.");
+    }
+  }
+  return (
+    <main
+      style={{
+        margin: "8vh auto",
+        maxWidth: 500,
+        padding: 20,
+        fontFamily: "system-ui",
+      }}
+    >
+      <h1>Find failed renders</h1>
+      <p>
+        Check 32,768 generated jobs with bjq. Use the same ID to check progress.
+      </p>
+      <label>
+        Request ID <input value={id} onChange={(e) => setId(e.target.value)} />
+      </label>
+      <p>
+        <label>
+          Run with{" "}
+          <select value={route} onChange={(e) => setRoute(e.target.value)}>
+            <option value="direct">TypeScript</option>
+            <option value="effect">Effect</option>
+          </select>
+        </label>
+      </p>
+      <button disabled={!session || state === "Checking"} onClick={run}>
+        Check renders
+      </button>
+      <p role="status">{state}</p>
+    </main>
+  );
+}

@@ -1,0 +1,13 @@
+async page=>{
+const f=page.frameLocator('iframe');
+const out=[];
+for(const route of ['direct','effect']){
+ await f.getByRole('textbox',{name:'Request ID'}).fill('app5-'+route+'-0');
+ await f.getByRole('combobox').selectOption(route);
+ await f.getByRole('button',{name:'Check renders'}).click();
+ await f.getByRole('button',{name:'Check renders'}).evaluate(n=>n.disabled);
+ await f.getByRole('status').filter({hasText:/queued|886 failed renders|failed$/}).waitFor({timeout:6000});
+ out.push({route,state:await f.getByRole('status').innerText()});
+}
+return out
+}

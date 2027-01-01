@@ -1,0 +1,51 @@
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import assert from "node:assert/strict";
+export function connect(host: string, fixture: Buffer) {
+  const program = `import sys,subprocess
+print("ready")
+for line in sys.stdin:
+ case=line.strip()
+ if case == "stop": break
+ assert case in ("analyse","timeout","cancel","missing")
+ subprocess.run([sys.executable,"-c",${JSON.stringify(fixture.toString())},case],check=True,stdin=subprocess.DEVNULL)`;
+  const proc = spawn(
+    host,
+    [
+      "ssh",
+      "--",
+      "set -eu; cd /workspace/finish50-2395; python3 -u -c '" +
+        program.replaceAll("'", "'\\''") +
+        "'",
+    ],
+    { stdio: ["pipe", "pipe", "inherit"], timeout: 180000 },
+  );
+  const lines = createInterface({ input: proc.stdout })[Symbol.asyncIterator]();
+  proc.stdin.on("error", () => proc.kill());
+  const done = new Promise<number | null>((resolve) => {
+    proc.once("close", resolve);
+    proc.once("error", () => resolve(null));
+  });
+  return {
+    async ready() {
+      assert.equal((await lines.next()).value, "ready");
+    },
+    async execute(fixed: string, signal: AbortSignal) {
+      const abort = () => proc.kill();
+      signal.throwIfAborted();
+      signal.addEventListener("abort", abort, { once: true });
+      try {
+        proc.stdin.write(fixed + "\n");
+        const line = await lines.next();
+        assert(!line.done && line.value.length < 2048);
+        return JSON.parse(line.value);
+      } finally {
+        signal.removeEventListener("abort", abort);
+      }
+    },
+    async close() {
+      proc.stdin.end("stop\n");
+      assert.equal(await done, 0);
+    },
+  };
+}

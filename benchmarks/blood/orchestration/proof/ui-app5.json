@@ -1,0 +1,58 @@
+{
+  "mode": "ui",
+  "started": "2027-01-01T00:38:41.736Z",
+  "receipts": [
+    {
+      "input": {
+        "id": "app5-direct-0",
+        "route": "direct",
+        "scenario": "analyse"
+      },
+      "outcome": {
+        "state": "complete",
+        "count": 886,
+        "digest": "1dbae5e5833c6cd8361dbcfaddd3cefa5e3641b650e4e220fe3aa331742b12f4"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "complete",
+        "recorded"
+      ],
+      "native": {
+        "ms": 4.427,
+        "rssKiB": 20196
+      },
+      "ms": 9440.653624999999,
+      "endToEndMs": 9543.100583,
+      "duplicate": "same receipt, second claim refused"
+    },
+    {
+      "input": {
+        "id": "app5-effect-0",
+        "route": "effect",
+        "scenario": "analyse"
+      },
+      "outcome": {
+        "state": "complete",
+        "count": 886,
+        "digest": "1dbae5e5833c6cd8361dbcfaddd3cefa5e3641b650e4e220fe3aa331742b12f4"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "complete",
+        "recorded"
+      ],
+      "native": {
+        "ms": 5.264,
+        "rssKiB": 20140
+      },
+      "ms": 9316.806790999999,
+      "endToEndMs": 9395.434375,
+      "duplicate": "same receipt, second claim refused"
+    }
+  ]
+}

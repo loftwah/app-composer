@@ -1,0 +1,26 @@
+{
+  "mode": "ui",
+  "started": "2027-01-01T00:33:22.807Z",
+  "receipts": [
+    {
+      "input": {
+        "id": "app2-direct-0",
+        "route": "direct",
+        "scenario": "analyse"
+      },
+      "outcome": {
+        "state": "failed"
+      },
+      "trace": [
+        "claimed",
+        "scope matched",
+        "ssh",
+        "recorded"
+      ],
+      "native": null,
+      "ms": 65032.256625,
+      "endToEndMs": 65097.50025,
+      "duplicate": "same receipt, second claim refused"
+    }
+  ]
+}
