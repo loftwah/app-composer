@@ -1,5 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import {
+  frameCheckBench,
+  initialBench,
+  profileBench,
+} from "../src/lib/workbench.ts";
 import { sampleFrames } from "../src/lib/workbench-frames.ts";
 
 test("frame timing counts stalled seconds and uses the earliest pending input", () => {
@@ -34,4 +39,28 @@ test("a new check has no input and measures from its first callback", () => {
     inputs: 0,
     delay: null,
   });
+});
+
+test("the frame check uses both guestbook notes even with unavailable session storage", () => {
+  const fresh = profileBench();
+  assert.equal(fresh.selected, "demo-radio");
+  assert.deepEqual(
+    fresh.items.map((note) => note.status),
+    ["pending", "approved"],
+  );
+  for (const read of [
+    () => null,
+    () => "invalid",
+    () => JSON.stringify(initialBench()),
+    () => {
+      throw new DOMException("Storage denied", "SecurityError");
+    },
+  ]) {
+    assert.deepEqual(frameCheckBench(read), fresh);
+  }
+  fresh.items[0].caption = "What was the last track?";
+  assert.deepEqual(
+    frameCheckBench(() => JSON.stringify(fresh)),
+    fresh,
+  );
 });

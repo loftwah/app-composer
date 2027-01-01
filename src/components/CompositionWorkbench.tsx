@@ -19,6 +19,7 @@ import {
   images,
   initialBench,
   profileBench,
+  frameCheckBench,
   readBench,
   startingSpec,
   sourcePhoto,
@@ -253,14 +254,8 @@ export default function CompositionWorkbench({
         && new URLSearchParams(location.search).get("profile") === "frames") {
       sessionKey.current = DEMO_KEY + ":frame-check:v1";
       setProfiling(true);
-      try {
-        const saved = sessionStorage.getItem(sessionKey.current);
-        if (saved) {
-          const snapshot = readBench(saved);
-          if (snapshot.items.some(note => note.id === "demo-radio"))
-            dispatch({ type: "load", state: snapshot });
-        }
-      } catch { dispatch({ type: "load", state: profileBench() }); }
+      const key = sessionKey.current;
+      dispatch({ type: "load", state: frameCheckBench(() => sessionStorage.getItem(key)) });
     } else if (isolatedPreview) {
       sessionKey.current = DEMO_KEY + ":design-specialists:v1";
       try {

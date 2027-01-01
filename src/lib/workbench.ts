@@ -78,6 +78,17 @@ export function profileBench(): BenchState {
   return state;
 }
 
+export function frameCheckBench(read: () => string | null): BenchState {
+  try {
+    const saved = read();
+    if (!saved) return profileBench();
+    const snapshot = readBench(saved);
+    return snapshot.items.some(note => note.id === "demo-radio") ? snapshot : profileBench();
+  } catch {
+    return profileBench();
+  }
+}
+
 export function initialBench(): BenchState {
   return {
     version: 1,
