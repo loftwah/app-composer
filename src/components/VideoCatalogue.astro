@@ -1,0 +1,101 @@
+---
+import { publishedSelection } from "../lib/share-public-selection.ts";
+import paths, {coverage} from "virtual:share-web-files";
+import { shorts } from "../lib/share-shorts.ts";
+const digests = new Map(paths.map((path,i)=>[path,coverage.digests[i]!]));
+const videos = publishedSelection([], [], digests, new Map(coverage.extras)).filter(m=>m.kind==="video");
+function group(m:typeof videos[number]){
+  if(shorts.some(s=>s.file===m.file))return "Favourites";
+  if(m.tags.includes("Music videos") || m.category==="Music shorts" || m.project==="protektahz-live")return "Music";
+  return m.file?.startsWith("/share/downloads/")?"TV clips":m.category;
+}
+const groups=["Favourites","Music","Short films","TV clips","Studio films","Films","Demos","Transitions","Archive"];
+const rank=(m:typeof videos[number])=>groups.indexOf(group(m))-(m.tags.includes("Music videos")?.5:0);
+videos.sort((a,b)=>rank(a)-rank(b));
+const owner=Astro.locals.user?.role===50;
+---
+<section id="videos">
+  <div class="tools">
+    <h2>All videos</h2>
+    <output aria-live="polite">{videos.length} videos</output>
+    <a href="/share/library?source=published&kind=video">Make a share link</a>
+    {owner && <a href="https://media.loftwah.com/studio?media=all&kind=video">My Studio takes</a>}
+  </div>
+  <div class="filters">
+    <input type="search" aria-label="Search videos" placeholder="Search titles, projects and files"/>
+    <select aria-label="Video collection">
+      <option value="">All collections</option>
+      {[...new Set(videos.map(group))].map(g=><option>{g}</option>)}
+    </select>
+    <button type="button" id="playlist">Save streaming playlist · M3U</button>
+  </div>
+  <p id="empty" hidden>No matches. Try another title or choose all collections.</p>
+  <ul>
+    {videos.map(m=>{
+      const studio=m.file?.startsWith("https://media.loftwah.com/p/");
+      const external=m.file?.startsWith("https://");
+      const download=studio?m.href+"/download":m.file?.startsWith("/share/downloads/")?m.file+"?download":m.file;
+      return <li data-group={group(m)} data-find={[m.title,m.project,...m.tags,m.file,group(m)].join(" ").toLowerCase()}>
+        <div>
+          <a class="watch" href={m.file||m.href}>{m.title}</a>
+          <small>{[group(m),m.project,m.seconds && Math.ceil(m.seconds)+"s"].filter(Boolean).join(" · ")}</small>
+        </div>
+        {m.captions && <a href={m.captions} download>Captions</a>}
+        {download && <a href={download} download={!external}>{external&&!studio?"Open file":"Download"}</a>}
+      </li>
+    })}
+  </ul>
+</section>
+<script>
+  const root=document.querySelector<HTMLElement>("#videos");
+  if(root){
+    const search=root.querySelector("input")!, filter=root.querySelector("select")!;
+    const rows=[...root.querySelectorAll("li")];
+    const playlist=root.querySelector<HTMLButtonElement>("#playlist")!;
+    function update(){
+      const terms=search.value.toLowerCase().trim().split(/\s+/);
+      let count=0;
+      for(const row of rows){
+        row.hidden=Boolean(filter.value&&filter.value!==row.dataset.group)||!terms.every(t=>row.dataset.find!.includes(t));
+        if(!row.hidden)count++;
+      }
+      root!.querySelector("output")!.textContent=count+(count===1?" video":" videos");
+      root!.querySelector<HTMLElement>("#empty")!.hidden=count>0;
+      playlist.disabled=!count;
+    }
+    search.addEventListener("input",update);
+    filter.addEventListener("change",update);
+    playlist.onclick=()=>{
+      const lines=["#EXTM3U"];
+      for(const row of rows)if(!row.hidden){
+        const link=row.querySelector<HTMLAnchorElement>(".watch")!;
+        lines.push("#EXTINF:-1,"+link.textContent,link.href);
+      }
+      const a=document.createElement("a");
+      a.download="Loftwah-TV.m3u";
+      a.href=URL.createObjectURL(new Blob([lines.join("\n")+"\n"],{type:"audio/x-mpegurl"}));
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    };
+    update();
+  }
+</script>
+<style>
+  section{scroll-margin-top:6rem;margin:1.4rem 0}
+  .tools,.filters,li:not([hidden]){display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap}
+  h2{margin:0;font-size:1.5rem}
+  output{margin-right:auto}
+  .filters{margin:.8rem 0}
+  input,select,button{border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:var(--color-background,transparent);color:inherit;padding:.6rem .8rem;border-radius:.55rem;min-height:44px;max-width:100%}
+  input{flex:1 1 16rem;min-width:0}
+  button{cursor:pointer}
+  ul{list-style:none;padding:0 .6rem 0 0;margin:0;max-height:60vh;overflow:auto;border-block:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+  li{padding:.65rem 0}
+  li+li{border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+  li div{flex:1 1 10rem;min-width:0}
+  small{display:block;color:var(--color-muted)}
+  a{font-weight:650;font-size:.92rem}
+  .watch{font-size:1rem;color:inherit}
+  a:hover{text-decoration:underline}
+  @media(max-width:540px){.filters>*{flex:1 1 100%}li div{flex-basis:100%}li>a{display:flex;align-items:center;min-height:44px}}
+</style>

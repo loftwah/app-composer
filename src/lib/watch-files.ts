@@ -1,3 +1,4 @@
+import videoExports from "../data/video-exports.json" with { type: "json" };
 import { appComposerTourHistoricalMedia, appComposerTourMedia } from "./app-composer-tour.mjs";
 import { doomEdgePlayback } from "./doom-edge.mjs";
 
@@ -5,6 +6,9 @@ import { samples } from "./tekz-samples.mjs";
 import { films } from "./tekz.mjs";
 
 export const files: Record<string, { type: string; key: string }> = {
+  ...Object.fromEntries(videoExports.map(({name, hash}) => [
+    name, {type:"video/mp4", key:"share/video/" + hash + "/" + name},
+  ])),
   ...Object.fromEntries([...Object.values(appComposerTourMedia), ...appComposerTourHistoricalMedia, ...Object.values(doomEdgePlayback)].map(
     ({ publicName, type, key }) => [publicName, { type, key }],
   )),

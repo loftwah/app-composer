@@ -20,6 +20,7 @@ import paths,{coverage,captionIndex} from 'virtual:share-web-files';
 Astro.response.headers.set('Cache-Control','private, no-store');
 Astro.response.headers.set('Vary','Cookie');
 Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
+Astro.csp?.insertDirective("media-src 'self' https://media.loftwah.com/p/ https://fm.loftwah.com/ https://woodhouse.loftwah.com/share/");
 const owner=Astro.locals.user?.role===50;
 const params=Astro.url.searchParams;
 const get=(key:string)=>(params.get(key)??'').trim().slice(0,120);

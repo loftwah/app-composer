@@ -1,4 +1,5 @@
 ---
+import VideoCatalogue from "./VideoCatalogue.astro";
 import { Download } from "@lucide/astro";
 import { tvPacks, source } from "../lib/loftwah-tv.ts";
 import { fullName } from "../lib/share-tv-files.ts";
@@ -9,12 +10,14 @@ const time=(s:number)=>s<1?Math.round(s*1000)+" ms":Math.floor(Math.round(s)/60)
 const drop=tvPacks[0]!.clips[0]!;
 ---
 <div class="tv">
-  <p class="intro">Music videos, comedy shorts, a New Year’s countdown and clips for your next broadcast.</p>
-  <div class="actions">
-    <a class="button" href={source+fullName} download><Download size={18}/> Download everything · {size(tv.bytes)}</a>
-    <small>{tv.count} files in one ZIP</small>
+  <p class="intro"><a href="#favourites">Favourites</a> · <a href="#Music-videos">Music videos</a> · <a href="#pack">Broadcast downloads</a></p>
+  <VideoCatalogue/>
+  <div class="actions" id="pack">
+    <a class="button" href={source+fullName} download><Download size={18}/> Download TV pack · {size(tv.bytes)}</a>
+    <small>{tv.count} files from the broadcast collections</small>
   </div>
   <nav aria-label="Jump to a collection">
+    <a href="#videos">All videos</a>
     <a href="#favourites">Favourites</a>
     {tvPacks.map(p=><a href={"#"+p.group}>{p.title}</a>)}
   </nav>

@@ -1,3 +1,4 @@
+import { videoArchive, videoSources } from "./share-video-archive.ts";
 import { tvMedia } from "./loftwah-tv.ts";
 import { shorts } from "./share-shorts.ts";
 import { closeMatches } from "./share-close-matches.ts";
@@ -180,7 +181,7 @@ export function publishedMedia(
           : f.title,
     tags: [f.id],
     href: f.href,
-    file: f.id === "creator-hub" ? f.href : playback[f.id]?.[0],
+    file: f.id === "creator-hub" || f.id === "setup-to-software" ? f.href : playback[f.id]?.[0] ?? videoSources[f.id],
     captions: playback[f.id]?.[1],
     thumb: posters[f.id],
     social: f.id === "studio-social-kit",
@@ -336,7 +337,7 @@ export function publishedMedia(
     .map(({ item }) => item);
   for (let i = 0; i < videos.length; i++) mix.splice(1 + i * 6, 0, videos[i]!);
   for (let i = 0; i < audio.length; i++) mix.splice(8 + i * 15, 0, audio[i]!);
-  return [...mix, ...shorts, ...tvMedia.filter(m => !albumFilms.has(m.href))].map(measured);
+  return [...mix, ...shorts, ...tvMedia.filter(m => !albumFilms.has(m.href)), ...videoArchive(webFile)].map(measured);
 }
 
 function measured(item: Media): Media {

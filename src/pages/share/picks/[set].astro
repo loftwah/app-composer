@@ -7,6 +7,9 @@ import { shorts, shortsZip } from "../../../lib/share-shorts.ts";
 import { listShareArtwork,nativeShareArtwork,SHARE_CATALOGUE_ORIGIN } from "../../../lib/share-catalogue-asset.ts";
 import paths, {coverage} from "virtual:share-web-files";
 
+Astro.csp?.insertDirective("media-src 'self' https://media.loftwah.com/p/ https://fm.loftwah.com/ https://woodhouse.loftwah.com/share/");
+Astro.response.headers.set("Cache-Control","private, no-store");
+Astro.response.headers.set("Vary","Cookie");
 const key = Astro.params.set ?? "";
 const featured = key === "shorts";
 async function selection() {

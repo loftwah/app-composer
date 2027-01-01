@@ -18,7 +18,7 @@ test("published library excludes hidden records and searches supplied tags", () 
   assert.equal(find("q=special+curation").total, 1);
   assert.ok(find("project=spin&kind=social").total > 1);
   assert.equal(find("project=spin&kind=video&q=pizza").total, 1);
-  assert.equal(find("project=loftwah-pro-bodyboarding&kind=video").total, 2);
+  assert.equal(find("project=loftwah-pro-bodyboarding&kind=video").total, 10);
   assert.equal(find("kind=audio&q=trombone").total, 1);
 });
 test("paging reaches the end, and files map to their project", () => {
@@ -49,8 +49,8 @@ test("film posters open as images without repeating the film or leaking raw file
   const { items, counts } = find(query);
   assert.equal(items.length, 1);
   assert.equal(counts.image, 1);
-  assert.equal(counts.video, 1);
-  assert.equal(counts.all, 1);
+  assert.equal(counts.video, 4);
+  assert.equal(counts.all, 4);
   assert.equal(items[0].file, "/articles/developer-advocate-2027/cover.jpg");
   assert.equal(items[0].kind, "image");
   assert.equal(items[0].captions, undefined);
@@ -97,4 +97,19 @@ test("Get Weird has one Loftwah film with captions and the album player", () => 
   assert.equal(result.items[0].title, "Loftwah - Get Weird");
   assert.equal(result.items[0].href, "https://fm.loftwah.com/album/the-good-stuff/?video=get-weird-20fdf285.mp4");
   assert.equal(result.items[0].captions, "/share/downloads/Get-Weird.vtt");
+});
+
+test("every tracked public video and watch release has a catalogue entry or an identified copy", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { watchMediaPaths } = await import("../src/lib/watch-files.ts");
+  const { default: archive } = await import("../src/data/video-archive.json", { with: { type: "json" } });
+  const tracked = execFileSync("git", ["ls-files", "public"], { encoding:"utf8" })
+    .split("\n").map(p=>p.slice("public".length));
+  const videos = media.filter(m=>m.kind==="video");
+  const files = new Set(videos.map(m=>m.file));
+  assert.ok(!files.has(undefined));
+  assert.equal(files.size,videos.length);
+  for(const path of [...tracked,...watchMediaPaths].filter(p=>/\.(mp4|webm|mov|m4v)$/i.test(p))){
+    assert.ok(files.has(archive.aliases[path] ?? path),path);
+  }
 });
