@@ -154,6 +154,13 @@ struct Engine : AudioProcessor {
     v = {i, k, trim[i]->get() * double(clip ? clip->size() : wave[k].size()),
          velocity, clip};
   }
+  void processBlockBypassed(AudioBuffer<float> &out,
+                            MidiBuffer &midi) override {
+    reset();
+    preview.exchange(0);
+    out.clear();
+    midi.clear();
+  }
   void processBlock(AudioBuffer<float> &out, MidiBuffer &midi) override {
     ScopedNoDenormals guard;
     readers.fetch_add(1);
@@ -251,52 +258,106 @@ struct Engine : AudioProcessor {
     }
   }
   void setStateInformation(const void *data, int bytes) override {
+    damaged = !restoreState(data, bytes);
+  }
+  bool restoreState(const void *data, int bytes) {
+    if (!data || bytes < 72)
+      return false;
     MemoryInputStream s(data, bytes, false);
-    const int version = s.readInt();
-    if (version != 1 && version != 2)
-      return;
-    int count = s.readInt();
-    if (count < 0 || count > getParameters().size() || bytes < 72 + count * 4)
-      return;
+    const int version = s.readInt(), count = s.readInt();
+    if ((version != 1 && version != 2) ||
+        count != getParameters().size() - (version == 1 ? 1 : 0) ||
+        bytes < 72 + count * 4)
+      return false;
+    std::vector<float> values(count);
+    for (auto &v : values) {
+      v = s.readFloat();
+      if (!std::isfinite(v) || v < 0 || v > 1)
+        return false;
+    }
+    unsigned rows[16];
+    for (auto &row : rows) {
+      row = unsigned(s.readInt());
+      if (row > 65535)
+        return false;
+    }
     std::unique_ptr<Sample> clips[16];
     if (version == 2) {
-      s.setPosition(72 + count * 4);
       for (auto &a : clips) {
-        if (s.getNumBytesRemaining() < 4) {
-          damaged = true;
-          return;
-        }
+        if (s.getNumBytesRemaining() < 4)
+          return false;
         auto size = s.readInt();
-        if (size < 0 || size > 240000 || size * 4 > s.getNumBytesRemaining()) {
-          damaged = true;
-          return;
-        }
+        if (size < 0 || size == 1 || size > 240000 ||
+            size * 4 > s.getNumBytesRemaining())
+          return false;
         if (size) {
           a = std::make_unique<Sample>(size);
           s.read(a->data(), size * 4);
           for (float v : *a)
-            if (!std::isfinite(v) || std::abs(v) > 1) {
-              damaged = true;
-              return;
-            }
+            if (!std::isfinite(v) || std::abs(v) > 1)
+              return false;
         }
       }
-      s.setPosition(8);
     }
-    damaged = false;
-    for (int i = 0; i < 16; i++)
+    if (s.getNumBytesRemaining())
+      return false;
+    // Validate all fields before touching the current session.
+    const ScopedLock guard(edit);
+    for (int i = 0; i < 16; i++) {
       replace(i, std::move(clips[i]));
-    if (count < getParameters().size())
-      useDusty->setValueNotifyingHost(0);
-    for (int i = 0; i < count; i++) {
-      float v = s.readFloat();
-      if (std::isfinite(v))
-        getParameters()[i]->setValueNotifyingHost(jlimit(0.f, 1.f, v));
+      pattern[i] = rows[i];
     }
-    for (auto &row : pattern)
-      row = s.readInt() & 65535;
+    if (version == 1)
+      useDusty->setValueNotifyingHost(0);
+    for (int i = 0; i < count; i++)
+      getParameters()[i]->setValueNotifyingHost(values[i]);
+    return true;
+  }
+  bool transfer(const File &file, bool save) {
+    MemoryBlock state;
+    if (save) {
+      getStateInformation(state);
+      return file.replaceWithData(state.getData(), state.getSize());
+    }
+    auto input = file.createInputStream();
+    if (!input || input->getTotalLength() > 16 * 1024 * 1024 ||
+        !input->readIntoMemoryBlock(state, 16 * 1024 * 1024) ||
+        !restoreState(state.getData(), int(state.getSize())))
+      return false;
+    damaged = false;
+    updateHostDisplay();
+    return true;
   }
   struct View : AudioProcessorEditor, private Timer {
+    TextButton saveKit{"Save kit + samples"}, openKit{"Load kit + pattern"};
+    Label feedback;
+    void chooseKit(bool save) {
+      chooser = std::make_unique<FileChooser>(
+          save ? "Save kit, pattern and embedded samples"
+               : "Replace kit and pattern",
+          File{}, "*.loftkit");
+      chooser->launchAsync(
+          (save ? FileBrowserComponent::saveMode |
+                      FileBrowserComponent::warnAboutOverwriting
+                : FileBrowserComponent::openMode) |
+              FileBrowserComponent::canSelectFiles,
+          [safe = Component::SafePointer<View>(this),
+           save](const FileChooser &fc) {
+            auto file = fc.getResult();
+            if (!safe || file == File{})
+              return;
+            bool ok = file.hasFileExtension("loftkit") &&
+                      safe->e.transfer(file, save);
+            safe->feedback.setText(save ? (ok ? "Saved with samples"
+                                              : "Use a writable .loftkit file")
+                                        : (ok ? "Loaded kit and pattern"
+                                              : "Check file. Kit unchanged."),
+                                   dontSendNotification);
+            if (ok && !save)
+              safe->embed.setButtonText("Embed WAV in session");
+            safe->refresh();
+          });
+    }
     TextButton sound{"Dusty 12"}, embed{"Embed WAV in session"},
         restore{"Factory pad"};
     std::unique_ptr<FileChooser> chooser;
@@ -334,6 +395,12 @@ struct Engine : AudioProcessor {
       }
     }
     View(Engine &p) : AudioProcessorEditor(p), controls(p), e(p) {
+      addAndMakeVisible(saveKit);
+      addAndMakeVisible(openKit);
+      addAndMakeVisible(feedback);
+      feedback.setText("Files include your samples", dontSendNotification);
+      saveKit.onClick = [this] { chooseKit(true); };
+      openKit.onClick = [this] { chooseKit(false); };
       addAndMakeVisible(controls);
       addAndMakeVisible(sound);
       addAndMakeVisible(embed);
@@ -406,6 +473,10 @@ struct Engine : AudioProcessor {
         cell[i].setBounds(steps.getX() + i * steps.getWidth() / 16,
                           steps.getY(), steps.getWidth() / 16 - 1, 32);
       }
+      auto kitRow = area.removeFromTop(36);
+      openKit.setBounds(kitRow.removeFromLeft(172).reduced(2));
+      saveKit.setBounds(kitRow.removeFromLeft(172).reduced(2));
+      feedback.setBounds(kitRow);
       controls.setBounds(area);
     }
   };

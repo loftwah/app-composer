@@ -15,6 +15,11 @@ with ZipFile(archive) as z, destination.open("ab") as out:
     paths = {Path(path).name: path for path in z.namelist()}
     for row in Path(__file__).with_name("credits.tsv").read_text().splitlines():
         name, credit, digest, tune, target = row.split("\t")
+        folder = paths[name].rsplit("/", 1)[0]
+        source = z.read(folder + "/SOURCES.txt").decode().split(name + "\n", 1)
+        url = credit.split("](", 1)[1].removesuffix(")")
+        if len(source) != 2 or url not in source[1].splitlines()[0] or "(CC0-1.0)" not in source[1].splitlines()[0]:
+            raise ValueError("Check the source and licence for " + name)
         data = z.read(paths[name])
         if sha256(data).hexdigest() != digest:
             raise ValueError(name)

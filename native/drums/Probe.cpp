@@ -77,4 +77,76 @@ int main(int argc, char **argv) {
   std::cout
       << "Embedded WAV recall, damaged state, missing path and reload passed"
       << std::endl;
+  TemporaryFile kit(".loftkit");
+  e.pattern[4] = 0x8001;
+  e.useDusty->setValueNotifyingHost(1);
+  require(e.transfer(kit.getFile(), true));
+  require(other.transfer(kit.getFile(), false));
+  require(other.pattern[4] == 0x8001 && other.useDusty->get() &&
+          *other.custom[1].load() == expected);
+  other.pattern[4] = 2;
+  require(kit.getFile().appendText("bad"));
+  require(!other.transfer(kit.getFile(), false));
+  require(other.pattern[4] == 2 && *other.custom[1].load() == expected);
+  MemoryOutputStream old;
+  old.writeInt(1);
+  old.writeInt(e.getParameters().size() - 1);
+  for (int i = 0; i < e.getParameters().size() - 1; i++)
+    old.writeFloat(0);
+  for (int i = 0; i < 16; i++)
+    old.writeInt(1);
+  other.setStateInformation(old.getData(), int(old.getDataSize()));
+  require(!other.damaged && !other.useDusty->get() && !other.custom[1].load() &&
+          other.pattern[4] == 1);
+  std::cout << "Kit transfer, preserved failed import and v1 migration passed"
+            << std::endl;
+  struct Clock : AudioPlayHead {
+    PositionInfo p;
+    Optional<PositionInfo> getPosition() const override { return p; }
+  } play;
+  Engine transport;
+  transport.setPlayHead(&play);
+  transport.setRateAndBufferSizeDetails(48000, 256);
+  transport.prepareToPlay(48000, 256);
+  transport.run->setValueNotifyingHost(1);
+  play.p.setBpm(120.);
+  AudioBuffer<float> audio(2, 256);
+  auto render = [&](double beat, bool on = true) {
+    play.p.setPpqPosition(beat);
+    play.p.setIsPlaying(on);
+    transport.processBlock(audio, midi);
+    return audio.getMagnitude(0, 256);
+  };
+  auto kick = render(0.);
+  require(kick > 0 && render(.07) == 0 && render(0.) == kick);
+  require(render(.01, false) == 0 && render(0.) == kick);
+  midi.addEvent(MidiMessage::noteOn(10, 36, (uint8)120), 0);
+  transport.processBlockBypassed(audio, midi);
+  require(midi.isEmpty() && audio.getMagnitude(0, 256) == 0 &&
+          render(.01) == 0);
+  for (auto &row : transport.pattern)
+    row = 0;
+  transport.pattern[0] = 2;
+  transport.swing->setValueNotifyingHost(1);
+  require(render(.25) == 0 && render(.375) > 0);
+  std::cout << "Seek, loop, stop, restart, bypass and swing passed"
+            << std::endl;
+  transport.reset();
+  transport.strike(3, .5f);
+  transport.strike(2, .25f);
+  for (const auto &v : transport.voices)
+    require(v.pad != 3 || !v.level);
+  transport.reset();
+  transport.map->setValueNotifyingHost(1);
+  transport.useDusty->setValueNotifyingHost(1);
+  for (int i = 0; i < 16; i++) {
+    transport.reset();
+    midi.addEvent(MidiMessage::noteOn(1, 36 + i, (uint8)(70 + i)), 0);
+    require(render(0, false) > 0);
+    auto &voice = transport.voices[0];
+    require(voice.pad == dusty[i] && voice.bank == 32 + dusty[i] &&
+            std::abs(voice.level - (70 + i) / 127.f) < .00001f);
+  }
+  std::cout << "Hat choke and 16 MP note identities with velocities passed"
+            << std::endl;
 }

@@ -30,7 +30,7 @@ Standard MIDI uses 480 PPQN on export. Channels are numbered 1–16 in the UI. D
 
 Run `node scripts/drum-fixture.mjs` and `node --test tests/sp16-transfer.test.mjs` from the repository root. Expect 48 note-ons, a 64-step loop and no skipped notes. The fixture uses the published step positions with fixed velocities per role and straight timing.
 
-## Loft Drums 0.2.1 for Apple silicon
+## Loft Drums 0.3.0 for Apple silicon
 
 The local development package contains a VST3 instrument and a stereo Audio Unit with optional extra outputs. No public notarised binary is available. The builds use JUCE 9.0.7 at commit 2c30378c68f3a28774cb91b27bd2321992767d96 under [AGPLv3](https://www.gnu.org/licenses/agpl-3.0.html). The Spin voices come from this repository. Dusty 12 uses the [listed CC0 recordings](../native/drums/credits.tsv) with pitch shifts, gain and sample reduction. Get the original PhaseForge Free CC0 Collection ZIP separately. The build verifies the archive and each source file. Keep that collection out of the repository.
 
@@ -48,6 +48,12 @@ Close the host. Under output/loft-build/LoftDrums_artefacts/Release, sign your o
 Select Spin export for the example MIDI. MP linear expects Bank A in pad order starting at 36. Choose Dusty 12 to hear the alternate bank. Its on-screen pads stay in Spin role order. Use ZXCV, ASDF, QWER and 1234 with the editor focused. Select a pad then toggle steps 1–16. Enable Host sequencer and start playback to repeat that bar. Disable it when playing a clip. Map Drive by name because AU and VST3 indexes differ. Separate outputs sends each drum to its own enabled stereo pair with fallback to Main. Connect those pairs in the host first.
 
 Embed WAV in session stores up to five seconds per pad, folded to mono. The session then contains that audio. Share only with permission. Factory pad removes the override. If state is damaged, reopen a backup or embed the WAV again. The instrument accepts MIDI and makes audio. It has no MIDI output. Use a DAW clip for longer arrangements. Full web projects, MP programs, custom mixer effects and skins do not load into this build.
+
+### Take a kit to another session
+
+Stop playback. Select a pad, change its steps and choose **Save kit + samples**. Give the file a name ending in `.loftkit`. The file includes your embedded sounds, so keep it private unless you have permission to share them. It also stores the 16-step grid, selected bank, note map, levels, tuning, trim, pan, swing, Drive, output mode and sequencer switch. DAW clips, tempo, output connections and automation stay with the session.
+
+Open the other instance and back up its kit first. **Load kit + pattern** replaces the current settings. Check the note map and audio routing before you start the host. If a file fails validation, the current kit stays in place. Choose a saved Loft Drums kit. A Spin JSON project or a MIDI file belongs in the transfer workflow above.
 
 Keep a copy of your project before updating. To roll back, close the host, replace both bundles with the earlier pair, rescan and open the earlier project copy. The older reader cannot open v2 state. To uninstall, remove just those two bundles while the host is closed and rescan.
 
