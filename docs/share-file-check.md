@@ -18,6 +18,19 @@ A replaced file has different bytes at the same path. A possible move has matchi
 
 If a checkout is inaccessible, restore access through its owner and run the check again. The next comparison uses the last successful scan. A missing checkout never counts as a withdrawal.
 
+### Compare artwork with a release manifest
+
+For Guestbook, Hello, Carry / forward, Link Check and Linkarooie, the installed
+comparison adds private counts under each project’s `artwork` field. It checks
+the recorded path and SHA-256 at the same Git revision, plus file size where
+recorded. `masters` counts verified originals within `matched`. `unmatchedPaths`
+counts files verified by the app whose bytes have no match in the Share release.
+
+A compressed image can look the same and still count as `changed`. Check the
+export history before editing the original record. `excluded` covers formats
+outside the media scan, including fonts. `rejected` covers invalid, ambiguous
+or restricted records. These counts do not register any files for reuse.
+
 ### Check LDraw’s catalogue
 
 Add `app-composer-ldraw=../app-composer-ldraw` to the project command above.

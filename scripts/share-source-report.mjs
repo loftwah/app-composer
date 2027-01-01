@@ -113,10 +113,151 @@ async function scan(cwd, ref) {
   return { source, entries, excluded, git };
 }
 
+// Manifest content is private. Keep only aggregate evidence at the scanned revision.
+const unavailable = { status: "unavailable" };
+function readRecords(git, source, files) {
+  const metadata = new Map();
+  for (const line of git("ls-tree", "-lz", source, "--", ...files)
+    .split("\0")
+    .filter(Boolean)) {
+    const [head, path] = line.split("\t");
+    const [mode, kind, oid, size] = head.trim().split(/\s+/);
+    if (mode !== "100644" || kind !== "blob" || Number(size) > 2 * 1024 * 1024)
+      return [];
+    try {
+      metadata.set(path, JSON.parse(git("cat-file", "blob", oid)));
+    } catch (error) {
+      if (error instanceof SyntaxError) return [];
+      throw error;
+    }
+  }
+  return files.map((path) => metadata.get(path));
+}
+const restricted = new Set(["withdrawn", "draft", "private", "hidden"]);
+const permitted = (row) =>
+  row &&
+  !row.hidden &&
+  (row.access === undefined || row.access === "public") &&
+  !row.withdrawn &&
+  !restricted.has(row.state) &&
+  (row.visibility === undefined || row.visibility === "public") &&
+  !row.draft &&
+  !row.private &&
+  !restricted.has(row.status);
+function restrictedDigests(release) {
+  return new Set(
+    release.rows
+      .filter(
+        (row) => !permitted(row) || row.uses?.some((use) => !permitted(use)),
+      )
+      .map((row) => row.sha),
+  );
+}
+const identities = new Map([
+  ["guestbook", "herethere"],
+  ["hello", "hello"],
+  ["state", "carryforward"],
+  ["linkcheck", "linkcheck"],
+  ["showcase", "linkarooie"],
+]);
+
+// Compare existing release records only. A compressed export can be visually
+// identical to its master and still have a different digest.
+function artworkCounts(app, git, source, entries, release, index) {
+  const identity = identities.get(app);
+  const list = app === "showcase";
+  const [manifest] = readRecords(git, source, [
+    list
+      ? "docs/brand/artwork-20261018.json"
+      : "public/brand/identity-sharing-20261018.json",
+  ]);
+  if (!permitted(manifest) || manifest.date !== "2026-10-18")
+    return unavailable;
+  let records, masters;
+  if (list) {
+    if (
+      manifest.format !== "linkarooie.artwork" ||
+      manifest.version !== 1 ||
+      !Array.isArray(manifest.files) ||
+      manifest.master !== "public/brand/linkarooie-curator-20261018-master.png"
+    )
+      return unavailable;
+    masters = [manifest.master];
+    records = manifest.files;
+  } else {
+    if (
+      manifest.app !== app ||
+      manifest.identity !== identity ||
+      !manifest.files ||
+      typeof manifest.files !== "object" ||
+      Array.isArray(manifest.files)
+    )
+      return unavailable;
+    const scene = manifest.preservedSceneSource;
+    if (
+      scene?.path !==
+      "public/brand/" +
+        (app === "state" ? "carry-forward" : identity) +
+        "-art-v4-master.png"
+    )
+      return unavailable;
+    masters = [
+      "public/brand/" + identity + "-identity-20261018-master.png",
+      scene.path,
+    ];
+    records = Object.entries(manifest.files).map(([path, sha256]) => ({
+      path,
+      sha256,
+    }));
+    records.push(scene);
+  }
+  const paths = Map.groupBy(records, (r) => r?.path);
+  if (!masters.every((path) => paths.has(path))) return unavailable;
+  const blocked = restrictedDigests(release);
+  const observed = new Map(entries.map((e) => ["public" + e.path, e]));
+  const counts = {
+    status: "checked",
+    matched: 0,
+    unmatchedPaths: 0,
+    changed: 0,
+    missing: 0,
+    excluded: 0,
+    rejected: 0,
+    masters: 0,
+  };
+  for (const r of records) {
+    const entry = observed.get(r?.path);
+    if (
+      !permitted(r) ||
+      typeof r.path !== "string" ||
+      !/^public\/brand\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.[a-z0-9]+$/i.test(
+        r.path,
+      ) ||
+      paths.get(r.path).length !== 1 ||
+      typeof r.sha256 !== "string" ||
+      !digest.test(r.sha256) ||
+      (list && (!Number.isSafeInteger(r.bytes) || r.bytes <= 0)) ||
+      blocked.has(r.sha256) ||
+      (entry && blocked.has(entry.sha))
+    ) {
+      counts.rejected++;
+    } else if (!supported.test(r.path)) counts.excluded++;
+    else if (!entry) counts.missing++;
+    else if (entry.sha !== r.sha256 || (list && entry.size !== r.bytes))
+      counts.changed++;
+    else {
+      counts.matched++;
+      if (masters.includes(r.path)) counts.masters++;
+      if (index.releaseState(entry.sha) === "unmatched")
+        counts.unmatchedPaths++;
+    }
+  }
+  return counts;
+}
+
 // LDraw owns the catalogue and its credits. Read only these committed records.
 // The private comparison keeps counts, never catalogue text or source paths.
 function ldrawCounts(git, source, entries, release, index) {
-  const unavailable = { status: "unavailable" };
   if (!entries.length) return unavailable;
   const files = [
     "public/app.manifest.json",
@@ -125,23 +266,10 @@ function ldrawCounts(git, source, entries, release, index) {
     "catalogue/architecture.json",
     "catalogue/compositions.json",
   ];
-  const metadata = new Map();
-  for (const line of git("ls-tree", "-lz", source, "--", ...files)
-    .split("\0")
-    .filter(Boolean)) {
-    const [head, path] = line.split("\t");
-    const [mode, kind, oid, size] = head.trim().split(/\s+/);
-    if (mode !== "100644" || kind !== "blob" || Number(size) > 2 * 1024 * 1024)
-      return unavailable;
-    try {
-      metadata.set(path, JSON.parse(git("cat-file", "blob", oid)));
-    } catch (error) {
-      if (error instanceof SyntaxError) return unavailable;
-      throw error;
-    }
-  }
-  const [manifest, projects, assets, architecture, compositions] = files.map(
-    (path) => metadata.get(path),
+  const [manifest, projects, assets, architecture, compositions] = readRecords(
+    git,
+    source,
+    files,
   );
   if (
     manifest?.contract !== 1 ||
@@ -152,13 +280,6 @@ function ldrawCounts(git, source, entries, release, index) {
     return unavailable;
   const id = (value) =>
     typeof value === "string" && /^[a-z0-9_-]{1,128}$/i.test(value);
-  const permitted = (row) =>
-    row &&
-    !row.hidden &&
-    (row.access === undefined || row.access === "public") &&
-    !row.withdrawn &&
-    row.state !== "withdrawn" &&
-    !["withdrawn", "draft", "private", "hidden"].includes(row.status);
   if (!permitted(manifest)) return unavailable;
   const keys = new Set(
     projects
@@ -167,13 +288,7 @@ function ldrawCounts(git, source, entries, release, index) {
       .filter(id),
   );
   if (keys.size !== projects.length) return unavailable;
-  const blocked = new Set(
-    release.rows
-      .filter(
-        (row) => !permitted(row) || row.uses?.some((use) => !permitted(use)),
-      )
-      .map((row) => row.sha),
-  );
+  const blocked = restrictedDigests(release);
   const observed = new Map(entries.map((e) => [e.path, e.sha]));
   const matches = (path, sha) =>
     typeof sha === "string" &&
@@ -290,6 +405,7 @@ export async function report(release, project, cwd, previous, ref, index) {
     throw Error("Use the previous report for this project only");
   const { source, entries, excluded, git } = await scan(cwd, ref);
   const releaseFiles = index ?? releaseIndex(release.rows);
+  const app = /^app-composer-([a-z]+)(?:-mounted)?$/.exec(project)?.[1];
   const catalog = releaseFiles.visible;
   const current = group(entries),
     before = previous?.entries ?? [],
@@ -341,6 +457,18 @@ export async function report(release, project, cwd, previous, ref, index) {
     source,
     release: release.revision,
     previous: previous?.source,
+    ...(identities.has(app)
+      ? {
+          artwork: artworkCounts(
+            app,
+            git,
+            source,
+            entries,
+            release,
+            releaseFiles,
+          ),
+        }
+      : {}),
     ...(project === "app-composer-ldraw"
       ? { ldraw: ldrawCounts(git, source, entries, release, releaseFiles) }
       : {}),

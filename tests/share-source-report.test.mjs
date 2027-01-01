@@ -193,8 +193,8 @@ test("private project reports retain boundaries, last known identities and pinne
   );
 });
 
-test("LDraw counts only committed catalogue evidence and never promotes derivative matches", async (t) => {
-  const cwd = mkdtempSync(join(tmpdir(), "share-ldraw-"));
+function catalogueFixture(t) {
+  const cwd = mkdtempSync(join(tmpdir(), "share-catalogue-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const git = (...args) =>
     execFileSync(
@@ -215,6 +215,11 @@ test("LDraw counts only committed catalogue evidence and never promotes derivati
     );
   const sha = (text) => hash("sha256", text);
   git("init", "-q");
+  return { cwd, git, put, sha };
+}
+
+test("LDraw counts only committed catalogue evidence and never promotes derivative matches", async (t) => {
+  const { cwd, git, put, sha } = catalogueFixture(t);
   for (const dir of [
     "catalogue",
     "public/portfolio/thumbs",
@@ -361,4 +366,122 @@ test("LDraw counts only committed catalogue evidence and never promotes derivati
   symlinkSync("../private.json", join(cwd, "catalogue/projects.json"));
   save([asset]);
   assert.deepEqual((await compare()).ldraw, { status: "unavailable" });
+});
+
+test("identity and artwork manifests use one path, digest and optional size comparison", async (t) => {
+  const { cwd, git, put, sha } = catalogueFixture(t);
+  for (const dir of ["public/brand", "docs/brand"])
+    mkdirSync(join(cwd, dir), { recursive: true });
+  const identity = "public/brand/identity-sharing-20261018.json";
+  const artwork = "docs/brand/artwork-20261018.json";
+  const master = "public/brand/linkcheck-identity-20261018-master.png";
+  const icon = "public/brand/linkcheck-icon-20261018-16.png";
+  const scene = "public/brand/linkcheck-art-v4-master.png";
+  const curator = "public/brand/linkarooie-curator-20261018-master.png";
+  const jpg = "public/brand/linkcheck-share-20261018.jpg";
+  put(master, "master");
+  put(icon, "icon");
+  put(scene, "scene");
+  put(curator, "art");
+  put(jpg, "new");
+  const m = {
+    date: "2026-10-18",
+    app: "linkcheck",
+    identity: "linkcheck",
+    files: {
+      [master]: sha("master"),
+      [icon]: sha("icon"),
+      [jpg]: sha("original"),
+    },
+    preservedSceneSource: { path: scene, sha256: sha("scene") },
+  };
+  const art = {
+    format: "linkarooie.artwork",
+    version: 1,
+    date: m.date,
+    master: curator,
+    files: [
+      { path: curator, bytes: 3, sha256: sha("art") },
+      { path: icon, bytes: 9, sha256: sha("icon") },
+      { path: "public/brand/absent.png", bytes: 4, sha256: sha("demo") },
+      { path: "public/brand/font.woff2", bytes: 4, sha256: sha("font") },
+    ],
+  };
+  function save() {
+    git("add", ".");
+    git("commit", "-qm", "test");
+    return git("rev-parse", "HEAD");
+  }
+  put(identity, m);
+  put(artwork, art);
+  const first = save();
+  const check = async (name, rows = [], ref) =>
+    (
+      await report(
+        { rows, revision: "1".repeat(40) },
+        "app-composer-" + name,
+        cwd,
+        undefined,
+        ref,
+      )
+    ).artwork;
+  const expected = {
+    status: "checked",
+    matched: 3,
+    unmatchedPaths: 3,
+    changed: 1,
+    missing: 0,
+    excluded: 0,
+    rejected: 0,
+    masters: 2,
+  };
+  assert.deepEqual(await check("linkcheck"), expected);
+  assert.deepEqual(await check("showcase-mounted"), {
+    ...expected,
+    matched: 1,
+    unmatchedPaths: 1,
+    masters: 1,
+    missing: 1,
+    excluded: 1,
+  });
+  assert.deepEqual(await check("guestbook"), { status: "unavailable" });
+  assert.equal(await check("other"), undefined);
+  for (const restricted of [
+    { state: "withdrawn", uses: [] },
+    { state: "listed", uses: [{ hidden: true }] },
+  ]) {
+    assert.deepEqual(
+      await check("linkcheck", [{ sha: sha("icon"), ...restricted }]),
+      { ...expected, matched: 2, unmatchedPaths: 2, rejected: 1 },
+    );
+  }
+  for (const digest of [sha("new"), sha("original")]) {
+    const result = await check("linkcheck", [
+      { sha: digest, state: "withdrawn", uses: [] },
+    ]);
+    assert.equal(result.changed, 0);
+    assert.equal(result.rejected, 1);
+  }
+  const listed = await check("linkcheck", [
+    { sha: sha("icon"), state: "listed", uses: [] },
+  ]);
+  assert.deepEqual(listed, { ...expected, unmatchedPaths: 2 });
+  put(identity, { ...m, access: "private" });
+  put(artwork, {
+    ...art,
+    files: [
+      ...art.files,
+      art.files[0],
+      { path: "public/brand/../hidden.png", bytes: 3, sha256: sha("art") },
+      { path: scene, bytes: 5, sha256: sha("scene"), hidden: true },
+      { path: master, bytes: 6, sha256: sha("master"), visibility: "private" },
+    ],
+  });
+  save();
+  assert.deepEqual(await check("linkcheck"), { status: "unavailable" });
+  assert.deepEqual(await check("linkcheck", [], first), expected);
+  const denied = await check("showcase");
+  assert.equal(denied.rejected, 5);
+  assert.equal(denied.matched, 0);
+  assert.doesNotMatch(JSON.stringify(denied), /hidden|brand|[a-f0-9]{64}/);
 });
