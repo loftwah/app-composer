@@ -16,6 +16,7 @@ import {
     return element;
   };
   const status = required<HTMLElement>("[data-status]"),
+    consent = required<HTMLInputElement>("[name=consent]"),
     send = required<HTMLButtonElement>("[data-send]"),
     check = required<HTMLButtonElement>("[data-check]"),
     retry = required<HTMLButtonElement>("[data-retry]"),
@@ -76,6 +77,11 @@ import {
         (reply !== null && reply.recipient !== recipient?.value.trim()))
     );
   }
+  function retryBlock() {
+    if (submitted && !consent.checked)
+      return "Review delivery consent before retrying.";
+    return replyChanged() ? "Reply choice changed. Retry unavailable." : "";
+  }
   function paint() {
     if (replyConsent && recipient) {
       required<HTMLElement>("[data-reply-address]").hidden =
@@ -86,14 +92,14 @@ import {
     }
     send.disabled = pending || uncertain !== null;
     check.disabled = pending;
-    retry.disabled = pending || !checkedAbsent || !submitted || replyChanged();
-    retry.textContent = replyChanged()
-      ? "Reply choice changed. Retry unavailable."
-      : "Retry exact submitted brief";
+    const reason = retryBlock();
+    retry.disabled = pending || !checkedAbsent || !submitted || Boolean(reason);
+    const label = reason || "Retry exact submitted brief";
+    if (retry.textContent !== label) retry.textContent = label;
     original.textContent = submitted
       ? JSON.stringify(submitted.payload.values, null, 2)
       : "The original submitted text is no longer in this page. Only its opaque receipt intent was retained in this tab.";
-    add.disabled = deliverables.children.length >= 8;
+    add.disabled = deliverables.children.length >= enquiryLimits.deliverables;
     receiptPanel.hidden = uncertain === null;
     intentLabel.textContent = uncertain ? "Delivery intent: " + uncertain : "";
     existing.hidden = start.value !== "Existing site";
@@ -108,20 +114,20 @@ import {
   form.addEventListener("input", changed);
   form.addEventListener("change", changed);
   add.addEventListener("click", () => {
-    if (deliverables.children.length >= 8) return;
+    if (deliverables.children.length >= enquiryLimits.deliverables) return;
     const row = document.createElement("div");
     row.className = "enquiry-deliverable";
     const label = document.createElement("label"),
       input = document.createElement("input");
     label.textContent = "Deliverable";
     input.required = true;
-    input.maxLength = 120;
+    input.maxLength = enquiryLimits.item;
     input.dataset.item = "";
     label.append(input);
     const detailLabel = document.createElement("label"),
       detail = document.createElement("textarea");
     detailLabel.textContent = "Useful detail (optional)";
-    detail.maxLength = 300;
+    detail.maxLength = enquiryLimits.detail;
     detail.rows = 2;
     detail.dataset.detail = "";
     detailLabel.append(detail);
@@ -240,7 +246,7 @@ import {
         : {}),
       intent,
       values: clean,
-      consent: required<HTMLInputElement>("[name=consent]").checked,
+      consent: consent.checked,
     };
     if (payload.reply && !enquiryRecipient(payload.reply.recipient)) {
       say("Check the email address or leave the reply option off.");
@@ -353,7 +359,7 @@ import {
       !checkedAbsent ||
       !snapshot ||
       snapshot.intent !== uncertain ||
-      replyChanged()
+      retryBlock()
     )
       return;
     pending = true;

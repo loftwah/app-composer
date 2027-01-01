@@ -13,7 +13,7 @@ for (const [engine,width] of [[webkit,390],[chromium,1440],[chromium,320]]) {
     page.setDefaultTimeout(6000);
     const requests=[],errors=[];
     page.on("pageerror",error=>errors.push(error.message));
-    let version=1;
+    let version=1,loseReceipt=false;
     await page.route("**/*",route=>{
       const request=route.request(),url=new URL(request.url());
       if (url.origin!==base) return route.abort();
@@ -24,7 +24,13 @@ for (const [engine,width] of [[webkit,390],[chromium,1440],[chromium,320]]) {
         const body=request.postDataJSON();
         requests.push(body);
         assert.equal(request.headers()["x-composer-enquiry-key"],"local-only");
+        if(loseReceipt) return route.abort();
         return route.fulfill({status:201,json:{contract:1,intent:body.intent,received:true}});
+      }
+      if(url.pathname==="/fictional/receipt") {
+        const {intent}=request.postDataJSON();
+        assert.equal(intent,requests.at(-1).intent);
+        return route.fulfill({json:{contract:1,intent,received:false}});
       }
       if(request.method()==="GET" && url.pathname.startsWith("/brand/enquiries/")) return route.continue();
       return route.abort();
@@ -62,7 +68,46 @@ for (const [engine,width] of [[webkit,390],[chromium,1440],[chromium,320]]) {
       if(version===2)assert(await email.isHidden());
     }
     assert.equal(requests.length,3);
+    for(version of [1,2]){
+      await page.goto(base+"/local-test");
+      await page.locator("[data-send]:enabled").waitFor();
+      const consent=page.locator("[name=consent]"),retry=page.locator("[data-retry]");
+      await page.fill("[name=title]","Original fictional brief");
+      await page.fill("[name=goal]","Review a retry");
+      await consent.check();
+      if(version===2){
+        await page.check("[name=replyConsent]");
+        await page.fill("[name=recipient]","fictional@example.test");
+      }
+      loseReceipt=true;
+      await page.click("[data-send]");
+      await page.locator("[data-check]:enabled").click();
+      await retry.and(page.locator(":enabled")).waitFor();
+      const original=requests.at(-1),count=requests.length;
+      await page.fill("[name=title]","An unsent edit");
+      await consent.uncheck();
+      assert(await retry.isDisabled(),"Clearing delivery consent must stop an exact retry");
+      await retry.dispatchEvent("click");
+      assert.equal(await page.locator("#private-enquiry").getAttribute("aria-busy"),"false");
+      assert.equal(requests.length,count);
+      await consent.check();
+      if(version===2){
+        await page.uncheck("[name=replyConsent]");
+        assert(await retry.isDisabled());
+        await page.check("[name=replyConsent]");
+        await page.fill("[name=recipient]","another@example.test");
+        assert(await retry.isDisabled());
+        await page.fill("[name=recipient]","fictional@example.test");
+      }
+      loseReceipt=false;
+      if(version===2) await retry.click();
+      else await retry.press("Enter");
+      await page.locator("[data-status]").filter({hasText:/newer text remains/i}).waitFor();
+      assert.equal(requests.length,count+1);
+      assert.deepEqual(requests.at(-1),original);
+      assert.equal(await page.inputValue("[name=title]"),"An unsent edit");
+    }
     assert.deepEqual(errors,[]);
-    console.log(width,"v1 and v2 with and without opt-in passed");
+    console.log(width,"v1 and v2 delivery consent, reply changes and exact retries passed");
   } finally {await browser.close()}
 }

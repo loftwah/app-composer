@@ -15,6 +15,7 @@ export const enquiryLimits = Object.freeze({
   detail: 300,
   bodyBytes: 12288,
 });
+export const enquiryBodyLimit = enquiryLimits.bodyBytes;
 export function enquiryRecipient(value: unknown): value is string {
   return (
     typeof value === "string" &&
