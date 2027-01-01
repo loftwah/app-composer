@@ -91,7 +91,7 @@ git diff --cached --stat
 
 The command checks both current heads again, compares the app-owned adapter bytes, verifies the new service pair and tests the whole patch against the index. A moved head needs a new review. An edited pin file needs a separate merge. A changed adapter needs review before updating the vendored code. Preserve the old app and local edits while resolving either case.
 
-The patch covers six files. Review the source lock, services, blueprint, inventory, adapter references and injection fixture. Update the independent test expectations from reviewed hashes and add fresh device evidence separately. Old observations belong to the old release. Run the source and promotion tests and the credential-free `pnpm compose:promote --dry-run`. Preparing a patch makes no change to the live installation. The existing staged release and production checks still apply.
+Review the source lock, services, blueprint, inventory, adapter references and injection fixture. The patch also keeps the previous Guestbook and Linkarooie revisions together in Init’s recovery list. Expect seven files unless that exact pair is already listed. Check that a draft from the previous installation offers both current versions for review and that an unrecognised combination stays blocked. Update the independent test expectations from reviewed hashes and add fresh device evidence separately. Old observations belong to the old release. Run the source and promotion tests and the credential-free `pnpm compose:promote --dry-run`. Preparing a patch makes no change to the live installation. The existing staged release and production checks still apply.
 
 ## Keep a style change when the source moves
 

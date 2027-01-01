@@ -22,6 +22,27 @@ function patch(path,before,after){
  return '--- a/'+path+'\n+++ b/'+path+'\n@@ -1,'+old.length+' +1,'+next.length+' @@\n'+old.body+next.body;
 }
 
+// Read only the existing list of literal pairs. Never evaluate a checkout
+// or combine two commits that were not installed together.
+function preserveInitPair(previous,read,files){
+ const path='src/lib/init-pair-recovery.mjs';
+ const source=read(path);
+ const isPin=value=>typeof value==='string'&&/^[a-f0-9]{40}$/.test(value);
+ const list=/^const pairs = (\[\n[\s\S]*?^\]);$/m.exec(source);
+ const pins=['guestbook','showcase'].map(id=>previous.apps.find(app=>app.id===id)?.commit);
+ if(!list||previous.apps.length!==2||!pins.every(isPin))
+  throw Error('Review the Init recovery list and installed sources before changing the pins.');
+ // Older rows span several lines and have trailing commas.
+ let rows;
+ try{rows=JSON.parse(list[1].replace(/^[ \t]*\/\/.*$/gm,'').replace(/,\s*(?=\])/g,''));}
+ catch{throw Error('Cannot read the Init recovery list. Review it before changing the pins.');}
+ if(rows.some(row=>!Array.isArray(row)||row.length!==2||!row.every(isPin)))
+  throw Error('Unexpected Init recovery pair.');
+ if(rows.some(([guestbook,showcase])=>guestbook===pins[0]&&showcase===pins[1]))return;
+ const row='  // Installed together in composition '+previous.id+'.\n  ["'+pins[0]+'", "'+pins[1]+'"],\n';
+ files.set(path,source.replace(/^const pairs = \[\n/m,match=>match+row));
+}
+
 export function revisionPatch(review,read,blob,day){
  const original=read('composition.lock.json'),previous=JSON.parse(original);
  if(review.status!=='review'||previous.id!==review.base||review.target===review.base)throw Error('Expected an outstanding review on this base.');
@@ -47,6 +68,7 @@ export function revisionPatch(review,read,blob,day){
  const raw=read('wrangler.jsonc'),config=JSON.parse(raw);
  const candidate={...config,services:compositionServices(lock)};
  verifyRevisionPair(candidate,config,lock,previous);
+ preserveInitPair(previous,read,files);
  files.set('composition.lock.json',json(lock));
  files.set('wrangler.jsonc',json(candidate));
  return [...files].map(([path,text])=>patch(path,read(path),text)).join('');
