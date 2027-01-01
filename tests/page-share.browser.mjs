@@ -53,6 +53,12 @@ for (const engine of [chromium, webkit]) {
     );
     const group = p.locator("[data-page-share]").last();
     assert(await group.isVisible());
+    const successes = [];
+    await p.exposeFunction("trackSuccess", (data) => successes.push(data));
+    await p.evaluate(() => document.addEventListener("page-share:success", e => window.trackSuccess(e.detail)));
+    await group.getByText("Copy", { exact: true }).click();
+    assert.deepEqual(successes, []);
+    await group.evaluate(el => el.setAttribute("data-share-events", ""));
     await group.getByText("Copy", { exact: true }).click();
     const link = await p.evaluate(() => window.copied);
     assert.match(
@@ -73,6 +79,7 @@ for (const engine of [chromium, webkit]) {
     assert.equal(await group.locator("input").inputValue(), link);
     assert(await group.locator("input").isVisible());
     assert.deepEqual(errors, []);
+    assert.deepEqual(successes, [{method:"copy"}, {method:"native"}]);
     console.log(
       engine.name(),
       link,

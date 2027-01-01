@@ -139,11 +139,16 @@ export function maintainPublicUiAssets(directories, { write = false, launcherOnl
     }
     regular(join(root, 'public'), true);
     regular(join(root, 'public/brand'), true);
-    // Linkarooie owns its controller and records successful share actions.
-    const selected = packageName === '@loftwah/composer-showcase'
-      ? sources.filter(({ name }) => name !== 'page-share.mjs')
-      : sources;
-    return selected.map(({ name, bytes }) => {
+    // A pre-migration Linkarooie checkout still records successes in its own
+    // controller. Only the app's new wrapper can take over that responsibility.
+    if (packageName === '@loftwah/composer-showcase' && sources.some(s => s.name === 'page-share.mjs')) {
+      const wrapper = join(root, 'public/brand/profile-share.js');
+      regular(wrapper);
+      const source = readFileSync(wrapper, 'utf8');
+      if (!source.includes('page-share:success') || !source.includes('linkarooie:share'))
+        throw Error('Preserve Linkarooie share actions. Update its profile adapter first.');
+    }
+    return sources.map(({ name, bytes }) => {
       const path = name === 'space-latin-20261018.woff2' && packageName === '@loftwah/composer-linkcheck'
         ? join(root, 'public', name)
         : join(root, 'public/brand', name);

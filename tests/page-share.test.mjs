@@ -44,14 +44,15 @@ test("a shared refresh preserves the controller that records Linkarooie share ac
     "theme-control.css",
   ])
     writeFileSync(join(brand, name), "app-owned");
-  maintainPublicUiAssets([root], { write: true });
+  writeFileSync(join(brand, "profile-share.js"), "import './page-share.mjs';");
+  assert.throws(() => maintainPublicUiAssets([root], { write: true }), /profile adapter/);
   assert.equal(
     readFileSync(join(brand, "page-share.mjs"), "utf8"),
     "app-owned",
   );
   assert.deepEqual(
     readFileSync(join(brand, "page-share-url.mjs")),
-    readFileSync("public/brand/page-share-url.mjs"),
+    Buffer.from("app-owned"),
   );
 });
 
@@ -74,6 +75,8 @@ test("share-only refresh checks both apps before copying just their shared modul
     writeFileSync(file(i, controller), "controller");
     writeFileSync(file(i, "launcher.js"), "keep");
   }
+  const adapter = 'listen("page-share:success", "linkarooie:share")';
+  writeFileSync(file(1, "profile-share.js"), adapter);
   writeFileSync(file(0, helper), "before");
   const run = (mode, ...flags) =>
     spawnSync(
@@ -92,11 +95,11 @@ test("share-only refresh checks both apps before copying just their shared modul
   );
   const check = run("--check");
   assert.equal(check.status, 1);
-  assert.equal(check.stdout.match(/^Differs /gm)?.length, 3);
+  assert.equal(check.stdout.match(/^Differs /gm)?.length, 4);
   assert.equal(readFileSync(file(0, helper), "utf8"), "before");
   const write = run("--write");
   assert.equal(write.status, 0, write.stderr);
-  assert.equal(write.stdout.match(/^Updated /gm)?.length, 3);
+  assert.equal(write.stdout.match(/^Updated /gm)?.length, 4);
   for (const i of [0, 1]) {
     assert.deepEqual(
       readFileSync(file(i, helper)),
@@ -108,7 +111,8 @@ test("share-only refresh checks both apps before copying just their shared modul
     readFileSync(file(0, controller)),
     readFileSync("public/brand/" + controller),
   );
-  assert.equal(readFileSync(file(1, controller), "utf8"), "controller");
+  assert.deepEqual(readFileSync(file(1, controller)), readFileSync(file(0, controller)));
+  assert.equal(readFileSync(file(1, "profile-share.js"), "utf8"), adapter);
   assert.equal(run("--check").status, 0);
   assert.doesNotMatch(run("--write").stdout, /^Updated /m);
 });

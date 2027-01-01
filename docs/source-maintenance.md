@@ -25,7 +25,7 @@ See [scoped collection authority and recovery](scoped-collection.md).
 
 ## Public sharing, theme and launcher assets
 
-Edit `src/browser/page-share.ts` and `src/lib/page-share-url.ts` for public sharing. Astro checks both files. Run `node scripts/stack-share-assets.mjs --write` to emit the browser copies and `node tests/page-share.browser.mjs` to exercise copy, native sharing, cancellation and clipboard refusal. Linkarooie keeps its own `page-share.mjs` because it records successful shares. The shared operation skips that controller and still checks its URL helper.
+Edit `src/browser/page-share.ts` and `src/lib/page-share-url.ts` for public sharing. Astro checks both files. Run `node scripts/stack-share-assets.mjs --write` to emit the browser copies and `node tests/page-share.browser.mjs` to exercise copy, native sharing, cancellation and clipboard refusal. Linkarooie owns its profile adapter and usage beacon. The adapter opts in with `data-share-events` and translates `page-share:success` into its own event. The shared controller reports only the method after success. Install the adapter before refreshing a legacy Linkarooie checkout.
 
 To update only the two sharing modules, check the emitted files first. Use the same checkout paths for each command. Linkarooie receives only the URL helper. This leaves each app’s styles, launcher and artwork untouched.
 
