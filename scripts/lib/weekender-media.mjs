@@ -1,11 +1,18 @@
 // MIT. Plan only the two broken references on the four published Weekender stories.
 // The caller owns the local session, save, review and publication.
+import { matchPublisherEntries } from "../../lib/wordpress/reconcile.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { basename } from "node:path";
 
 export const guidePath = "/downloads/weekender-fictional-guide.txt";
-export async function planWeekenderRepair({ inventory, entries, media, read }) {
+export async function planWeekenderRepair({
+  inventory,
+  entries,
+  media,
+  read,
+  matches,
+}) {
   const origin = inventory.site.origin;
   assert(inventory.fictional && /^http:\/\/localhost:\d+$/.test(origin));
   assert.equal(inventory.media.length, 3);
@@ -53,12 +60,24 @@ export async function planWeekenderRepair({ inventory, entries, media, read }) {
   assert.equal(images.size, 2);
   const stories = inventory.articles.filter((a) => a.status === "publish");
   assert.equal(stories.length, 4);
-  assert.equal(new Set(stories.map((a) => a.slug)).size, 4);
-  return stories
-    .map((story) => {
-      const matches = entries.filter((e) => e.item.slug === story.slug);
-      assert.equal(matches.length, 1, "Check the imported story count");
-      const [{ item, _rev }] = matches;
+  const { matched, unresolved } = matchPublisherEntries(
+    { articles: stories, pages: [] },
+    entries.map(({ item, _rev }) => ({
+      item,
+      id: item.id,
+      slug: item.slug,
+      collection: "posts",
+      revision: _rev,
+    })),
+    matches,
+  );
+  assert.equal(
+    unresolved.length,
+    0,
+    "Reconcile the imported story identities and revisions first",
+  );
+  return [...matched]
+    .map(([{ item, revision: _rev }, story]) => {
       assert(
         typeof _rev === "string" &&
           _rev &&

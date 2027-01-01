@@ -14,10 +14,13 @@ Supply current source inventory and destination observations in this shape:
 | `sourceOrigins` | Explicitly reviewed source origins, including a retired origin only when its identity is established |
 | `media` | Native ID, local media-file URL, independently fetched SHA-256, current alt/caption |
 | `entries` | Native ID, collection, slug, current top-level `_rev` token and entry `data` |
+| `matches` (optional for initial inspection) | Reviewed pairs with a numeric `wordpressId`, native `id` and observed native `revision` |
 | `menuLinks` (optional) | Explicitly observed custom menu label and exact `href`; source-host links are reported for review |
 | `categories` (optional) | Explicitly observed category slug, source parent and destination parent; flattened parents are reported for review |
 
-The two optional observations add `sourceHostMenuLinks` and `lostCategoryParents`
+On the first inspection, check each proposed slug match against the source and native records. Keep the reviewed pairs with the private observations. Supply `matches` on every retry, including after a lost acknowledgement. An empty list disables all entry repairs. Missing pairs, changed collections and newer revisions appear in `unresolved`. Reopen those records and review any edits before updating the pairs. A renamed entry can still receive a proposed media repair by ID, but its new route needs separate review. The four-story Weekender repair stops until all four pairs agree. The helper cannot verify how the observations were collected.
+
+The two optional menu and category observations add `sourceHostMenuLinks` and `lostCategoryParents`
 findings to the plan. They are detect/review only: no URL is rewritten or invented,
 and plans without those inputs keep the original shape. Do not supply a source host
 you have not reviewed, or a link carrying credentials.

@@ -30,6 +30,7 @@ function fixture() {
     url: "/_emdash/api/media/file/" + file.filename,
   }));
   const articles = Array.from({ length: 4 }, (_, i) => ({
+    id: i + 7,
     title: "Article " + i,
     slug: "story-" + i,
     status: "publish",
@@ -38,7 +39,7 @@ function fixture() {
   const entries = articles.map((row, i) => ({
     _rev: "v1",
     item: {
-      id: i,
+      id: String(i + 2).repeat(26),
       status: "published",
       slug: row.slug,
       data: {
@@ -100,4 +101,21 @@ test("Refuse changed bytes or credits, duplicate media and conflicting edits", a
     change(f);
     await assert.rejects(planWeekenderRepair(f));
   }
+});
+
+test("a retry with reviewed IDs stops on a revised or replaced story", async () => {
+  const f = fixture();
+  f.matches = f.entries.map(({ item, _rev }, i) => ({
+    wordpressId: f.inventory.articles[i].id,
+    id: item.id,
+    revision: _rev,
+  }));
+  const [first] = await planWeekenderRepair(f);
+  Object.assign(f.entries[0].item.data, first.data);
+  f.entries[0]._rev = "v2";
+  await assert.rejects(planWeekenderRepair(f), /identities and revisions/);
+  f.matches[0].revision = "v2";
+  assert.equal((await planWeekenderRepair(f)).length, 3);
+  f.entries[1].item.id = "8".repeat(26);
+  await assert.rejects(planWeekenderRepair(f), /identities and revisions/);
 });

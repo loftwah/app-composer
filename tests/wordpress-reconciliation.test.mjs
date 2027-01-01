@@ -255,3 +255,46 @@ test("observed fields are strictly typed and refuse unsafe values", () => {
     assert.throws(() => planPublisherReconciliation(f));
   }
 });
+
+test("a changed slug cannot steal a reviewed WordPress identity", () => {
+  const f = fixture();
+  const entry = f.entries[0];
+  f.matches = [{ wordpressId: 2, id: entry.id, revision: entry.revision }];
+  f.source.articles[0].slug = "updated";
+  f.source.articles[0].url = "https://source.example.test/2026/updated/";
+  f.entries.push({ ...entry, id: a, slug: "updated" });
+  const plan = planPublisherReconciliation(f);
+  assert.deepEqual(
+    plan.entryPatches.map((p) => p.id),
+    [entry.id],
+  );
+  assert.equal(plan.unresolved[0].reason, "changed-slug");
+  entry.revision = "owner-edit";
+  const stale = planPublisherReconciliation(f);
+  assert.equal(stale.entryPatches.length, 0);
+  assert.equal(stale.unresolved[0].reason, "changed-revision");
+  f.entries.shift();
+  assert.equal(
+    planPublisherReconciliation(f).unresolved[0].reason,
+    "missing-entry",
+  );
+  f.matches = [];
+  assert.equal(
+    planPublisherReconciliation(f).unresolved[0].reason,
+    "missing-match",
+  );
+});
+
+test("refuse ambiguous source, destination and reviewed identities", () => {
+  for (const change of [
+    (f) => f.source.pages.push({ ...f.source.articles[0], slug: "elsewhere" }),
+    (f) => f.entries.push({ ...f.entries[0], slug: "elsewhere" }),
+    (f) => f.matches.push({ ...f.matches[0], wordpressId: 3 }),
+    (f) => f.matches.push({ ...f.matches[0], id: a }),
+  ]) {
+    const f = fixture();
+    f.matches = [{ wordpressId: 2, id: b, revision: "observed-1" }];
+    change(f);
+    assert.throws(() => planPublisherReconciliation(f), /Ambiguous/);
+  }
+});
