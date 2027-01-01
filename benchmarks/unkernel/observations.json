@@ -1,0 +1,196 @@
+[
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "bytes": 208921499,
+    "ranges": 20,
+    "script": "f307853d80d3cf8dece11ae0b394af97f35ba06ae3fb2011cb3ae22b11d75fc9",
+    "lock": "24465dd0d2e92b316a3b6bc2b793ef94993d885512c83dce4c90df5d80bbcf42",
+    "shellMs": 239,
+    "system": [
+      "Linux unkernel 7.3.8+ #bdb9ff8723eb Tue Dec  8 09:12:39 UTC 2026 aarch64 GNU/Linux",
+      "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\""
+    ],
+    "node": "v24.24.0",
+    "testCount": 18,
+    "output": "export default {\"title\":\"North Pier\",\"intro\":\"Catch the drifting ice. Tap when the edges line up.\",\"theme\":\"polar\",\"layout\":\"ice\",\"pace\":\"swell\",\"rescue\":\"two\",\"sound\":\"chimes\",\"score\":\"height\",\"credit\":\"Maestro\"};\n",
+    "repeat": "export default {\"title\":\"North Pier\",\"intro\":\"Catch the drifting ice. Tap when the edges line up.\",\"theme\":\"polar\",\"layout\":\"ice\",\"pace\":\"swell\",\"rescue\":\"two\",\"sound\":\"chimes\",\"score\":\"height\",\"credit\":\"Maestro\"};\n",
+    "afterBad": "export default {\"title\":\"North Pier\",\"intro\":\"Catch the drifting ice. Tap when the edges line up.\",\"theme\":\"polar\",\"layout\":\"ice\",\"pace\":\"swell\",\"rescue\":\"two\",\"sound\":\"chimes\",\"score\":\"height\",\"credit\":\"Maestro\"};\n4e7cbdede550b35c2db1711894a3abaaaea3e305dba2dafd0caf6ba774eec7d3  dist/default.js\n",
+    "rejected": true,
+    "noCache": true,
+    "locked": true,
+    "workerd": "workerd 2026-12-17\nv8 16.0.141.12",
+    "preview": [
+      {
+        "status": 200,
+        "ms": 422,
+        "route": {
+          "title": "North Pier",
+          "intro": "Catch the drifting ice. Tap when the edges line up.",
+          "theme": "polar",
+          "layout": "ice",
+          "pace": "swell",
+          "rescue": "two",
+          "sound": "chimes",
+          "score": "height",
+          "credit": "Maestro"
+        }
+      },
+      {
+        "status": 200,
+        "ms": 426,
+        "route": {
+          "title": "North Pier",
+          "intro": "Catch the drifting ice. Tap when the edges line up.",
+          "theme": "polar",
+          "layout": "ice",
+          "pace": "swell",
+          "rescue": "two",
+          "sound": "chimes",
+          "score": "height",
+          "credit": "Maestro"
+        }
+      }
+    ],
+    "stop": 124,
+    "rows": [
+      {
+        "ms": 192,
+        "exit": 0
+      },
+      {
+        "ms": 189,
+        "exit": 0
+      },
+      {
+        "ms": 3205,
+        "exit": 0
+      },
+      {
+        "ms": 648,
+        "exit": 0
+      },
+      {
+        "ms": 420,
+        "exit": 0
+      },
+      {
+        "ms": 430,
+        "exit": 0
+      },
+      {
+        "ms": 6440,
+        "exit": 1
+      },
+      {
+        "ms": 3213,
+        "exit": 0
+      },
+      {
+        "ms": 6065,
+        "exit": 0
+      },
+      {
+        "ms": 12029,
+        "exit": 124
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "bytes": 208921499,
+    "ranges": 20,
+    "script": "f307853d80d3cf8dece11ae0b394af97f35ba06ae3fb2011cb3ae22b11d75fc9",
+    "lock": "24465dd0d2e92b316a3b6bc2b793ef94993d885512c83dce4c90df5d80bbcf42",
+    "shellMs": 240,
+    "system": [
+      "Linux unkernel 7.3.8+ #bdb9ff8723eb Tue Dec  8 09:12:39 UTC 2026 aarch64 GNU/Linux",
+      "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\""
+    ],
+    "node": "v24.24.0",
+    "testCount": 18,
+    "output": "export default {\"title\":\"North Pier\",\"intro\":\"Catch the drifting ice. Tap when the edges line up.\",\"theme\":\"polar\",\"layout\":\"ice\",\"pace\":\"swell\",\"rescue\":\"two\",\"sound\":\"chimes\",\"score\":\"height\",\"credit\":\"Maestro\"};\n",
+    "repeat": "export default {\"title\":\"North Pier\",\"intro\":\"Catch the drifting ice. Tap when the edges line up.\",\"theme\":\"polar\",\"layout\":\"ice\",\"pace\":\"swell\",\"rescue\":\"two\",\"sound\":\"chimes\",\"score\":\"height\",\"credit\":\"Maestro\"};\n",
+    "afterBad": "export default {\"title\":\"North Pier\",\"intro\":\"Catch the drifting ice. Tap when the edges line up.\",\"theme\":\"polar\",\"layout\":\"ice\",\"pace\":\"swell\",\"rescue\":\"two\",\"sound\":\"chimes\",\"score\":\"height\",\"credit\":\"Maestro\"};\n4e7cbdede550b35c2db1711894a3abaaaea3e305dba2dafd0caf6ba774eec7d3  dist/default.js\n",
+    "rejected": true,
+    "noCache": true,
+    "locked": true,
+    "workerd": "workerd 2026-12-17\nv8 16.0.141.12",
+    "preview": [
+      {
+        "status": 200,
+        "ms": 416,
+        "route": {
+          "title": "North Pier",
+          "intro": "Catch the drifting ice. Tap when the edges line up.",
+          "theme": "polar",
+          "layout": "ice",
+          "pace": "swell",
+          "rescue": "two",
+          "sound": "chimes",
+          "score": "height",
+          "credit": "Maestro"
+        }
+      },
+      {
+        "status": 200,
+        "ms": 420,
+        "route": {
+          "title": "North Pier",
+          "intro": "Catch the drifting ice. Tap when the edges line up.",
+          "theme": "polar",
+          "layout": "ice",
+          "pace": "swell",
+          "rescue": "two",
+          "sound": "chimes",
+          "score": "height",
+          "credit": "Maestro"
+        }
+      }
+    ],
+    "stop": 124,
+    "rows": [
+      {
+        "ms": 190,
+        "exit": 0
+      },
+      {
+        "ms": 198,
+        "exit": 0
+      },
+      {
+        "ms": 3410,
+        "exit": 0
+      },
+      {
+        "ms": 696,
+        "exit": 0
+      },
+      {
+        "ms": 448,
+        "exit": 0
+      },
+      {
+        "ms": 464,
+        "exit": 0
+      },
+      {
+        "ms": 6978,
+        "exit": 1
+      },
+      {
+        "ms": 2865,
+        "exit": 0
+      },
+      {
+        "ms": 6054,
+        "exit": 0
+      },
+      {
+        "ms": 12025,
+        "exit": 124
+      }
+    ]
+  }
+]

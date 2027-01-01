@@ -1,0 +1,22 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "UNKERNEL-01",
+  "name": "Build Dock Drop inside browser Linux",
+  "description": "Check the recorded Chromium and WebKit runs. Each guest built the North Pier route, kept it after a failed edit and served the settings with workerd.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "checks": [
+    { "module": "unkernel-01", "id": "inputs" },
+    { "module": "unkernel-01", "id": "build" },
+    { "module": "unkernel-01", "id": "worker" }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "Awaiting replay against the committed browser results."
+  },
+  "limits": [
+    "This check reads recorded outputs. It does not download or boot Linux.",
+    "The preview returned route settings. A hosted deployment, real agent session in the guest and physical phone remain untested."
+  ]
+}

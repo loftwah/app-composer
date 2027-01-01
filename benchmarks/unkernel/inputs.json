@@ -1,0 +1,14 @@
+{
+  "debian.erofs": "15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78",
+  "unkernel-up.wasm": "00c447f7a6ff672b773d002b7e917982f436cf188a5a858f680d78798e084b69",
+  "node.arm64": "b8f5804352b9aa4f85b08680b5f0f9d98b3fa1f8962ba6666b81bc9d4e1bc04d",
+  "source.tar": "5fcd0eb0f1bab3d20ee9585b9f19f458e3da4a73d295d289292e7b9e41210dce",
+  "npm.tgz": "3ec4c0e1b7fe42b304cf470556f48274882a09146169b63fc3cdb3bd745efedd",
+  "workerd.tgz": "ff03718c3249ec41f46d8d1fc094100f101f51b638c98bbd4a2ec02609140a1d",
+  "package/dist/web.mjs": "ccdec27a04d1ad6439ed2aafce2cef2943b85384b41242b6c2c3cb739185fc90",
+  "package/dist/_chunks/client.mjs": "c9cc231ed46a169b6a5dadf040dd5e19ecde25152bb0b09ad1ead1425c44075b",
+  "package/dist/_chunks/core.mjs": "89964df580cfd84757be69612c7d9d0d8b7f78fd8bafb1aaad91722821071c92",
+  "package/dist/_chunks/rolldown-runtime.mjs": "4b292861a6f77cc1c93684dd21d7538f51ab2bef9620069486d9869ca39f86d5",
+  "package/dist/_chunks/vk-host.mjs": "31144191d1f426a40633952cde4cca66d71a5c77cc34a6741b12bc51e058561e",
+  "package/dist/_chunks/vk-shader.mjs": "10fa58e384c1786282a938145f8f36b36bc9b2e70d73c48134b0c0c018afb4e7"
+}
