@@ -157,6 +157,7 @@ function collectContentProjectFiles(
   for (const name of [
     "launcher.js",
     "launcher.css",
+    "maestro-palette.css",
     "maestro-ink.svg",
     "apps/launch-kit-20261023-32.png",
     "apps/paperwork-icon-20261024.svg",
