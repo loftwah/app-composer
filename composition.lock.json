@@ -1,5 +1,5 @@
 {
-  "id": "548d6b6a0fde9cf35c270bf7892b0f8d7de06fae70bc32c824bc68b776a189b5",
+  "id": "eff98369105e0e5bcdab63f486f51ab579ce1f1356ce13f1e42b36ace5427dbe",
   "reviewed": "2027-01-01",
   "apps": [
     {
@@ -184,7 +184,7 @@
     {
       "id": "showcase",
       "repository": "https://github.com/loftwah/app-composer-showcase",
-      "commit": "eb347c002f152809ebaa006126ca91c74d029808",
+      "commit": "cdefc685689319a993d8e2325a6ea5da33b5ccf1",
       "url": "https://showcase.loftwah.com",
       "manifest": {
         "contract": 1,
