@@ -1,6 +1,50 @@
 # Runtime source and command coverage
 
+## Strict coverage on 1 January 2027
+
+At [Composer `0f161aa0`](https://github.com/loftwah/app-composer/tree/0f161aa09db2d8a4d13ad38e4c996103458dd2a0), **143 first-party files still needed a strict check or a documented exception** for [#175](https://github.com/loftwah/app-composer/issues/175). Start with the two remaining direct Worker imports, `src/lib/builder-context.mjs` and `src/lib/prints-downloads.mjs`.
+
+The [runtime JS program](../tsconfig.runtime-js.json) detected the deliberately invalid assignment in all **90** files, including the Access guard, subject bindings, usage counters and publisher. Run `node --test tests/runtime-js.test.mjs` to repeat the [in-memory test](../tests/runtime-js.test.mjs). These 90 are part of the 875 distinct implementations checked directly.
+
+| Composer scope | Files | Evidence |
+| --- | ---: | --- |
+| Direct strict roots | 875 | All 877 probes produced TS2322 at the inserted assignment. Two probes overlapped across configurations. |
+| Generated implementations | 41 | The maintained checks matched 15 content and recipe files, 14 Creator files, five sharing and performance modules, four enquiry files, two Migration Map files and the launcher. |
+| Generated site authors | 9 | The assembled site matched the template sources and passed its own strict checks. Both template imports reported missing by the scanner resolved after assembly. |
+| Reviewed dependency | 1 | The pinned web-vitals bundle matched the reviewed digest. |
+| First-party work remaining | 143 | A separate strict trial found diagnostics in 140 files, including implicit parameters in 127. The three clean trial results still lack a maintained gate. |
+| **Total** | **1,069** | **194** were outside the root lists. |
+
+The 143 include 32 other `src/lib` files, 27 Spin modules, 23 SP16 scripts, 21 Get Ready and MCP files, 16 other public files, eight `src/scripts` files, six other `lib` files, five site tools and tests, three Astro template files and two other browser modules. Use the [checkout scan](#check-a-checkout-before-changing-its-typescript-scope) to identify paths at a later revision.
+
+### Thirteen independent apps
+
+Public revision links identify the checked source. Ready Example uses the [canary guide](ready-canary.md) for its private checkout. Direct counts include each strict root once. Separate checks compare distributed files with checked source or run the app’s own strict compiler command. The vendor column counts reviewed web-vitals copies.
+
+| App | Revision | Inputs | Direct | Separate checks | Vendor |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Dock Drop | [`65d7afb7`](https://github.com/loftwah/app-composer-dock-drop/tree/65d7afb7f31f379f58278ecabbb01688ab8ec329) | 5 | 4 | 1 | 0 |
+| Here / there | [`501a25d4`](https://github.com/loftwah/app-composer-guestbook/tree/501a25d4655dcf5065ab3fbf70946e13448d5141) | 44 | 31 | 12 | 1 |
+| Hello World | [`a4bb09ad`](https://github.com/loftwah/app-composer-hello/tree/a4bb09ada603f1ffca34a095f9a063b79bf33b2b) | 10 | 3 | 6 | 1 |
+| Launch Kit | [`07e9ff3a`](https://github.com/loftwah/app-composer-launch-kit/tree/07e9ff3aaafec50efc1b06fa250ab55cbfeeb72a) | 17 | 16 | 1 | 0 |
+| LDraw | [`c00e9c86`](https://github.com/loftwah/app-composer-ldraw/tree/c00e9c868c86c3ce9f159d2b9e328604f1101705) | 24 | 23 | 1 | 0 |
+| Link Check | [`d526f4f5`](https://github.com/loftwah/app-composer-linkcheck/tree/d526f4f58e2e602c6a0c52f4d07a00396029f29d) | 28 | 15 | 12 | 1 |
+| Migration Map | [`b479ec85`](https://github.com/loftwah/app-composer-migration-map/tree/b479ec85e17b1c1a39ae0a276e3cf10f8a37e89b) | 5 | 3 | 2 | 0 |
+| Paperwork | [`73ac754e`](https://github.com/loftwah/app-composer-paperwork/tree/73ac754ed1b6b0c6b8ccff638edfec90a568061c) | 22 | 19 | 3 | 0 |
+| Player | [`0e07248a`](https://github.com/loftwah/app-composer-player/tree/0e07248ae14b51a312e8382d5bd253a7f86fd755) | 2 | 2 | 0 | 0 |
+| Questions | [`5fbc4cfb`](https://github.com/loftwah/app-composer-questions/tree/5fbc4cfbc97572fbf9d696deaf43d11e4c077cc3) | 2 | 2 | 0 | 0 |
+| Ready Example | Private checkout | 6 | 3 | 2 | 1 |
+| Linkarooie | [`422776a2`](https://github.com/loftwah/app-composer-showcase/tree/422776a22a53a91fdc2e75f8b88ef73c24e49852) | 70 | 46 | 23 | 1 |
+| Carry / forward | [`1f2cabe5`](https://github.com/loftwah/app-composer-state/tree/1f2cabe54c8cfd72b64f746cff2ffaf9e4e0af34) | 16 | 6 | 9 | 1 |
+| **Total** | | **251** | **173** | **72** | **6** |
+
+All 178 probes returned the expected diagnostic, including five overlaps. The separate checks covered 44 local outputs, 16 Composer outputs, ten copies of the [earlier checked launcher](https://github.com/loftwah/app-composer/tree/b5695f6b35d05d3a2bbd139da07e19d98be1ebae) and Paperwork’s two edge configurations. The six vendor copies had one digest. No first-party path in this scan lacked evidence.
+
+All 13 apps had a `check:types` command. Dock Drop, LDraw, Migration Map, Paperwork, Player and Questions lacked separate `lint` and `format:check` commands. Migration Map, Player and Questions use their own release workflows without a script named `deploy`. These source results leave command consistency, deployment and customer adoption as separate checks. Media Studio has its own [tracking issue](https://github.com/loftwah/composer-media-studio/issues/198).
+
 ## Which code did we check on 1 January 2027?
+
+The earlier inventory below preserves its original revisions and counts, including Media Studio. Use the [later snapshot](#strict-coverage-on-1-january-2027) above for Composer and the thirteen independent apps.
 
 [Open the per-file inventory](runtime-source-20270101.json) for the exact clean revisions, root compiler configurations, package managers, Node ranges, omitted commands and every file outside strict root lists. The inventory covers 1,634 implementation paths across Composer, 13 mini-apps and Media Studio. All 15 repos tracked their pnpm lock. None of the scanned JavaScript files produced a syntax diagnostic. We found no line-comment `@ts-nocheck` suppressions. Two unresolved relative imports in the unassembled content-site test point to model and calendar modules supplied during generation. Both resolved in the independent project.
 
@@ -139,6 +183,8 @@ the native view still filters deleted items and presents its existing newest
 
 ## Explicit exceptions and remaining work
 
+This section records the earlier bridge batch. The [later check](#strict-coverage-on-1-january-2027) supersedes its coverage counts.
+
 - Compiler-produced JS/declarations are distributions, not separately authored
   programs. Their owning parity gate checks their exact bytes. The five apps'
   committed `public/brand/launcher.js` copies are maintained from Composer's
@@ -150,25 +196,18 @@ the native view still filters deleted items and presents its existing newest
   Composer emits the shared controller from [checked TypeScript](../src/browser/page-performance.ts).
 - [Page sharing](source-maintenance.md#public-sharing-theme-and-launcher-assets)
   now emits `page-share.mjs` and `page-share-url.mjs` from checked TypeScript.
-  Linkarooie owns a separate controller for recording successful shares.
-  Other small authored exceptions include Composer’s `theme-bootstrap.js`,
-  State’s `reader-theme.js`, Link Check’s `public/navigation.js` and
-  Linkarooie’s `profile-share.js`.
-- Composer's remaining authored domain `.mjs` files include `access-boundary`,
-  `explorer-status`, `handoff-draft`, `hello-spec`, `indexing`,
-  `init-recommendations`, `inspection-report`, `resend-delivery`, `spec`,
-  `stack-theme` and `tutorial-progress`. `lib/get-ready`, its MCP server and
-  `lib/usage` also remain JavaScript. Their behavioral/package checks do not
-  establish compiler coverage. Convert them in separate bounded batches.
+  Linkarooie now uses the shared opt-in success event for its own reporting.
+  Its local profile sharing and usage scripts have checked TypeScript sources.
+- Composer’s theme bootstrap, the Get Ready implementation and its MCP server
+  still need coverage. The Access and usage implementations joined the strict
+  runtime program in the later snapshot.
 - Node packaging, release, source-generation and filesystem tools, package
   configuration and JavaScript test fixtures are deliberately not this runtime
   conversion. Existing source lists and tests remain explicit. Strict source
   programs can still contain older explicit `any`; enabling `strict` does not
   prove that every older boundary has been repaired.
 
-These are precise remaining #175 gates, not a claim of six fully converted
-repositories, complete onboarding or recovery. Actual app code updates retain
-independent review, exact pins, build and release evidence in #11.
+Actual app updates retain independent review, exact pins, build and release evidence in [#11](https://github.com/loftwah/app-composer/issues/11).
 
 ## Check a checkout before changing its TypeScript scope
 

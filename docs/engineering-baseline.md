@@ -152,19 +152,34 @@ Explicit tool preparation verifies that reference's exact reviewed TypeScript
 pin is present locally when the tracked checker exists. An incomplete owner
 installation is preserved and refused; ordinary checks do not install or retry.
 
-The native mini-app/profile/tag/achievement and stack administration bridges now
-join this closed Creator program. [Exact runtime and command coverage](runtime-source-coverage.md)
-records all eleven authors, their declaration/emission boundary, the six
-inspected repository heads and the remaining JavaScript/tooling exceptions.
+## Source checks on 1 January 2027
+
+The [coverage snapshot](runtime-source-coverage.md)
+records Composer `0f161aa0` and the thirteen independent app revisions. Run
+`node scripts/source-coverage.mjs --probe .` to check the current checkout.
+The [runtime test](../tests/runtime-js.test.mjs) detected a wrong assignment
+in each of 90 JavaScript roots, including the Access and usage implementations.
+Across Composer, 875 of 1,069 files were direct strict roots. Another 41 matched
+checked output and nine passed in the assembled site. One was a reviewed dependency.
+
+In the thirteen apps, 173 of 251 implementations were direct strict roots.
+Separate checks covered 72 more. The other six were identical copies of the
+reviewed web-vitals bundle. The earlier [bridge inventory](runtime-source-coverage.md#earlier-inventory)
+retains the original six revisions and compiler commands.
+
+New content projects run `pnpm check:runtime` during both lint and type checking.
+That command checks the Worker and React editor with their respective no-emit
+configurations. The generator captures the template files and records their
+hashes when it creates the project. The Get Ready packages ship their own
+project module and follow the normal source revision checks at release.
 
 ## Explicit scope and remaining work
 
-Small Node packaging/generation/release tools remain JavaScript, covered by
-boundary and package tests. Third-party assets keep their licences. Generated
-runtime JavaScript and declarations are checked against authored TypeScript.
-The existing Get Ready implementation and other legacy Composer JavaScript have
-not all been converted to TypeScript; that remains #175 work. This batch does
-not establish the complete six-repository lint/format/type baseline.
+At this snapshot, [#175](https://github.com/loftwah/app-composer/issues/175)
+still had 143 first-party Composer files to cover or review individually.
+Start with the Worker imports for builder navigation and Prints downloads.
+Six mini-apps still lacked separate lint and formatting checks. A successful
+package import establishes consumer compatibility only for the tested path.
 
 The content-site `deploy` command continues to refuse its local placeholder
 configuration. Checking/building a generated project does not establish customer
