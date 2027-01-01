@@ -559,7 +559,7 @@ function databaseEnvironment(row, hints) {
     return hints[row.id] ?? "unverified";
 }
 export async function readProviderPages(read, account, kind, options = {}) {
-    const perPage = Math.max(1, Math.min(options.perPage ?? DEFAULT_PER_PAGE, 50));
+    let perPage = Math.max(1, Math.min(options.perPage ?? DEFAULT_PER_PAGE, 50));
     const limit = Math.max(1, Math.min(options.maxPages ?? DEFAULT_MAX_PAGES, 5));
     const suffix = {
         worker: "/workers/scripts",
@@ -592,10 +592,21 @@ export async function readProviderPages(read, account, kind, options = {}) {
                 (info.page !== undefined && info.page !== page) ||
                 (info.count !== undefined && info.count !== batch.length))
                 return stop("inaccessible");
+            if (kind !== "r2" && info.per_page !== undefined) {
+                const size = info.per_page;
+                if (typeof size !== "number" ||
+                    !Number.isSafeInteger(size) ||
+                    size < 1 ||
+                    size > 50 ||
+                    batch.length > size ||
+                    (page > 1 && size !== perPage))
+                    return stop("inaccessible");
+                perPage = size;
+            }
             if (info.total_count !== undefined) {
                 if (typeof info.total_count !== "number" ||
                     !Number.isSafeInteger(info.total_count) ||
-                    info.total_count < items.length + batch.length ||
+                    info.total_count < 0 ||
                     (total !== undefined && total !== info.total_count))
                     return stop("inaccessible");
                 total = info.total_count;
@@ -609,6 +620,23 @@ export async function readProviderPages(read, account, kind, options = {}) {
                 pages = info.total_pages;
             }
         }
+        const count = items.length + batch.length;
+        const hasMorePages = pages !== undefined && page < pages;
+        const hasMoreItems = total !== undefined && count < total;
+        if ((total !== undefined && count > total) ||
+            (pages !== undefined &&
+                total !== undefined &&
+                hasMorePages !== hasMoreItems))
+            return stop("inaccessible");
+        const cursor = info?.cursor;
+        const hasCursor = cursor != null && cursor !== "";
+        if (hasCursor &&
+            (kind !== "r2" ||
+                typeof cursor !== "string" ||
+                cursor.length > 4096 ||
+                page === pages ||
+                count === total))
+            return stop("inaccessible");
         for (const item of batch) {
             const id = record(item) ? stringOrNull(item[key]) : null;
             if (!id || seen.has(id))
@@ -616,29 +644,18 @@ export async function readProviderPages(read, account, kind, options = {}) {
             seen.add(id);
             items.push(item);
         }
-        if (kind === "r2" && info?.cursor != null && info.cursor !== "") {
-            if (typeof info.cursor !== "string" || info.cursor.length > 4096)
-                return stop("inaccessible");
-            next = path + "?cursor=" + encodeURIComponent(info.cursor);
+        if (hasCursor) {
+            next = path + "?cursor=" + encodeURIComponent(cursor);
         }
-        else if (kind !== "r2" &&
-            ((pages !== undefined && page < pages) ||
-                (total !== undefined && items.length < total) ||
-                (pages === undefined &&
-                    total === undefined &&
-                    batch.length === perPage))) {
-            const size = info?.per_page ?? perPage;
-            if (typeof size !== "number" ||
-                !Number.isSafeInteger(size) ||
-                size < 1 ||
-                size > 50)
-                return stop("inaccessible");
-            next = providerListPath(account, suffix, page + 1, size);
+        else if (kind === "r2") {
+            return stop(hasMoreItems || hasMorePages ? "inaccessible" : "complete");
+        }
+        else if (hasMorePages ||
+            hasMoreItems ||
+            (pages === undefined && total === undefined && batch.length === perPage)) {
+            next = providerListPath(account, suffix, page + 1, perPage);
         }
         else {
-            if ((total !== undefined && total !== items.length) ||
-                (pages !== undefined && page < pages))
-                return stop("inaccessible");
             return stop("complete");
         }
         if (!batch.length)
@@ -1118,6 +1135,10 @@ export function compareProviderInventory(expected, snapshot, now = Date.now()) {
     const listKind = (kind) => kind === "worker" || kind === "service" ? "worker" : kind;
     const listCoverage = (kind) => {
         const recorded = snapshot.lists?.[listKind(kind)];
+        if (listKind(kind) === "worker" &&
+            snapshot.workersAtLimit &&
+            recorded !== "refused")
+            return "unread";
         if (recorded)
             return recorded;
         // Snapshots from before list coverage was recorded fall back to their

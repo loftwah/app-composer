@@ -818,10 +818,8 @@ test("a detail read that a bound skipped is unread, not refused", async () => {
 test("page and request bounds stop the read and keep unread resources unverified", async () => {
   const pageFetch = async (url) => {
     const parsed = new URL(url);
-    if (
-      parsed.pathname.replace(/^\/client\/v4/, "") ===
-      `/accounts/${ACCOUNT}/workers/scripts`
-    ) {
+    const path = parsed.pathname.replace(/^\/client\/v4/, "");
+    if (path === `/accounts/${ACCOUNT}/workers/scripts`) {
       const page = Number(parsed.searchParams.get("page") ?? "1");
       return json([
         workerRow("composer-page-worker-" + page + "a", []),
@@ -840,6 +838,13 @@ test("page and request bounds stop the read and keep unread resources unverified
   });
   assert.equal(bounded.workersAtLimit, true);
   assert.equal(bounded.state, "partial");
+  const absent = compareProviderInventory(
+    expected,
+    bounded,
+    NOW,
+  ).comparisons.filter(({ kind }) => kind === "worker" || kind === "service");
+  assert(absent.length > 0);
+  assert(absent.every(({ state }) => state === "unverified"));
   assert.equal(
     bounded.endpoints.filter((endpoint) =>
       endpoint.path.includes("/workers/scripts"),

@@ -200,3 +200,44 @@ test("the full bounded inventory stays visible even above 200 unallocated resour
   ).read();
   assert.equal(view(data).unallocated.length, workers.length);
 });
+
+test("a provider page size applies until the list ends even without totals", async () => {
+  for (const kind of ["/d1/database", "/workers/scripts"]) {
+    const pages = [];
+    const result = await fixture((path, query) => {
+      if (path !== kind) return;
+      const page = Number(query.get("page"));
+      pages.push(query.get("per_page"));
+      const row = { id: "w" + page, name: "db-" + page, uuid: "id-" + page };
+      return reply(
+        page === 3 ? [] : [row],
+        page === 1 ? { page, per_page: 1 } : { page },
+      );
+    }).read();
+    assert.deepEqual(pages, ["50", "1", "1"]);
+    assert.equal(
+      (kind === "/d1/database" ? result.d1 : result.workers).length,
+      2,
+    );
+  }
+});
+
+test("inconsistent pagination cannot turn a partial read into a complete list", async () => {
+  for (const info of [
+    { per_page: 0 },
+    { per_page: "1" },
+    { cursor: "unread" },
+    { total_count: 2, total_pages: 1 },
+  ]) {
+    const f = fixture(
+      (path, query) =>
+        path === "/workers/scripts" &&
+        reply(
+          [{ id: "w" + query.get("page") }],
+          query.get("page") === "1" ? info : undefined,
+        ),
+    );
+    await assert.rejects(f.read(), /Incomplete provider inventory/);
+    assert.equal(f.calls.length, 2);
+  }
+});
