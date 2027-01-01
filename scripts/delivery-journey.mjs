@@ -193,7 +193,7 @@ export function readCandidateBinding(workspace, path) {
   } catch {
     throw new DeliveryRefusal(
       'candidate-receipt-missing',
-      'The candidate receipt could not be read as a bounded regular file. Build the candidate again or omit --candidate-receipt.',
+      'The candidate receipt could not be read as a bounded regular file. Build and review the candidate again.',
     );
   }
   let receipt;
@@ -212,6 +212,9 @@ export function readCandidateBinding(workspace, path) {
     throw new DeliveryRefusal('candidate-receipt-uploaded', 'The candidate receipt claims an upload; it is not a local candidate.');
   if (!digestPattern.test(text(receipt.candidate.digest) ?? ''))
     throw new DeliveryRefusal('candidate-receipt-invalid', 'The candidate receipt has no valid candidate digest.');
+  const artefactDigest = receipt.candidate.artefact?.digest;
+  if (!digestPattern.test(text(artefactDigest) ?? '') || receipt.artefact?.digest !== artefactDigest)
+    throw new DeliveryRefusal('candidate-receipt-invalid', 'The candidate receipt must identify one complete preview build. Build and review it again.');
   if (!receipt.source || !commitPattern.test(text(receipt.source.commit) ?? ''))
     throw new DeliveryRefusal('candidate-receipt-invalid', 'The candidate receipt has no exact source commit.');
   const target = receipt.target;
@@ -230,9 +233,7 @@ export function readCandidateBinding(workspace, path) {
     receiptDigest: `sha256:${createHash('sha256').update(bytes).digest('hex')}`,
     sourceCommit: receipt.source.commit,
     candidateDigest: receipt.candidate.digest,
-    artefactDigest: digestPattern.test(text(receipt.candidate.artefact?.digest) ?? '')
-      ? receipt.candidate.artefact.digest
-      : null,
+    artefactDigest,
     target: {
       worker: target.worker,
       account: target.account,
@@ -490,6 +491,15 @@ export function readGeneratedConfig(workspace = process.cwd(), config = inspectT
   }
 }
 
+function previewIdentity(workspace, config) {
+  const generated = readGeneratedConfig(workspace, config);
+  return {
+    worker: generated.worker,
+    digest: 'sha256:' + createHash('sha256').update(generated.bytes).digest('hex'),
+    artefact: readArtefactIdentity(workspace),
+  };
+}
+
 export function runCommand(command, args, {workspace = process.cwd(), env = process.env, stdio = 'inherit'} = {}) {
   const result = spawnSync(command, args, {cwd: workspace, env, stdio});
   if (result.error) throw new DeliveryRefusal('command-unavailable', `${command} could not start: ${result.error.code ?? 'unknown'}`);
@@ -632,9 +642,8 @@ export async function runDeliveryJourney({
       await runStep('preview-build', 'Preview candidate build', 'pnpm', ['build'], {
         env: previewBuildEnvironment(environment),
       });
-      const generated = readGeneratedConfig(workspace, selectedTarget.config);
-      const digest = createHash('sha256').update(generated.bytes).digest('hex');
-      receipt.artefact = readArtefactIdentity(workspace);
+      const generated = previewIdentity(workspace, selectedTarget.config);
+      receipt.artefact = generated.artefact;
       receipt.candidate = {
         built: true,
         uploaded: false,
@@ -642,7 +651,7 @@ export async function runDeliveryJourney({
         worker: generated.worker.name,
         origin: generated.worker.env.PUBLIC_ORIGIN.value,
         configPath: `${outputDirectory}/config.json`,
-        digest: `sha256:${digest}`,
+        digest: generated.digest,
         artefact: receipt.artefact,
         isolation: receipt.target.preview,
         warning: previewWarning,
@@ -653,6 +662,13 @@ export async function runDeliveryJourney({
     if (mode === 'release') {
       const binding = readCandidateBinding(workspace, candidateReceipt);
       assertCandidateBinding(binding, facts, selectedTarget);
+      if (binding) {
+        const preview = previewIdentity(workspace, selectedTarget.config);
+        if (preview.digest !== binding.candidateDigest)
+          throw new DeliveryRefusal('candidate-config-mismatch', 'The preview configuration changed. Build and review the candidate again.');
+        if (preview.artefact?.digest !== binding.artefactDigest)
+          throw new DeliveryRefusal('candidate-artefact-mismatch', 'The preview files changed. Build and review the candidate again.');
+      }
       receipt.approval.sourceCommit = facts.commit;
       receipt.approval.binding = binding;
       if (binding) receipt.approval.candidateDigest = binding.candidateDigest;

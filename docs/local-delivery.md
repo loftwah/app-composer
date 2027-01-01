@@ -261,6 +261,8 @@ node scripts/delivery-journey.mjs --release --candidate-receipt output/delivery/
 
 The candidate file is read as a bounded regular file, never executed and never fetched. Its schema, mode, passed state, built candidate, no-upload flag, source commit and complete target identity are validated. The release then requires the **same** source commit, Worker, account, environment, origin, composition lock and preview Worker/origin. Any difference refuses the release with a specific code (`candidate-commit-mismatch`, `candidate-target-mismatch`, `candidate-composition-mismatch`, `candidate-preview-mismatch`, `candidate-receipt-state`, …) before `pnpm deploy` runs. The receipt records the candidate receipt digest and the exact bound facts under `approval.binding`.
 
+Keep the reviewed preview output in `.cloudflare/output/v1/` until the release starts. With `--candidate-receipt`, the journey checks isolation again and compares the configuration and full directory digests against the receipt before invoking deploy. If the output is missing or changed, build a new candidate and review it again. An external runner must preserve both the receipt and the reviewed preview directory. The guarded deploy builds production separately. This check alone cannot establish who approved the receipt or prove that the production bytes match the preview.
+
 A release without `--candidate-receipt` still runs under the explicit `--release` flag, but its receipt states `approval.binding: null`. It makes no claim that a candidate was reviewed, and a candidate from another commit or target can never be presented as its approval.
 
 ### Credentials and external runners

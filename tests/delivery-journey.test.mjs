@@ -685,3 +685,32 @@ test('candidate and release receipts record the artefact they actually built', a
   assert.match(release.artefact.digest, /^sha256:[a-f0-9]{64}$/);
   assert.equal(release.candidate, null);
 });
+
+test('a bound release checks the reviewed preview output before starting deploy', async t => {
+  const {workspace, receipt} = await passedCandidate(t);
+  const output = join(workspace, outputDirectory);
+  const refuse = async (candidate, code) => {
+    let attempts = 0;
+    const release = await runDeliveryJourney({
+      workspace,
+      mode: 'release',
+      source: source(),
+      environment: {},
+      candidateReceipt: writeCandidate(workspace, 'review.json', candidate),
+      execute: async () => attempts++,
+      verify: async () => attempts++,
+    });
+    assert.equal(attempts, 0);
+    assert.equal(release.release.attempted, false);
+    assert.equal(release.state, 'refused');
+    assert.equal(release.error.code, code);
+  };
+  const changed = 'sha256:' + 'c'.repeat(64);
+  await refuse({...receipt, candidate: {...receipt.candidate, artefact: null}}, 'candidate-receipt-invalid');
+  await refuse({...receipt, artefact: {...receipt.artefact, digest: changed}}, 'candidate-receipt-invalid');
+  await refuse({...receipt, candidate: {...receipt.candidate, digest: changed}}, 'candidate-config-mismatch');
+  writeFileSync(join(output, 'workers/default/main.js'), 'export default {};');
+  await refuse(receipt, 'candidate-artefact-mismatch');
+  rmSync(output, {recursive: true});
+  await refuse(receipt, 'candidate-missing');
+});
