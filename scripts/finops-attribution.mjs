@@ -53,7 +53,6 @@ export function unmappedApps() {
   return apps.map((app) => app.id);
 }
 
-// The same request limits cover inventory, cursor pages and every usage read.
 function reader(token, request) {
   const deadline = Date.now() + DEFAULT_DEADLINE_MS;
   let remaining = DEFAULT_MAX_REQUESTS;
@@ -62,7 +61,6 @@ function reader(token, request) {
     if (remaining === 0 || timeout <= 0) throw Object.assign(Error('Provider read budget exhausted.'), { budget: true });
     remaining--;
     return readProviderJson(request, API + path, token, timeout).catch(error => {
-      // A provider message can echo private request data. Keep only its status.
       const status = Number.isInteger(error?.status) ? error.status : undefined;
       throw Object.assign(Error(status ? 'Provider read failed with HTTP ' + status : 'Provider read failed.'), { status });
     });
@@ -75,7 +73,6 @@ async function inventory(read, account, kind) {
   return items;
 }
 
-// R2 encodes integer counts as decimal strings. Never coerce missing values.
 function count(raw) {
   const n = typeof raw === 'string' && /^(0|[1-9][0-9]*)$/.test(raw) ? Number(raw) : raw;
   return Number.isSafeInteger(n) && n >= 0 ? n : null;

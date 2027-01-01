@@ -558,8 +558,6 @@ function workerEnvironment(name, hints) {
 function databaseEnvironment(row, hints) {
     return hints[row.id] ?? "unverified";
 }
-// Account inventory requires complete lists. The owner check can retain a
-// verified prefix of the Worker list, but must report the missing pages.
 export async function readProviderPages(read, account, kind, options = {}) {
     const perPage = Math.max(1, Math.min(options.perPage ?? DEFAULT_PER_PAGE, 50));
     const limit = Math.max(1, Math.min(options.maxPages ?? DEFAULT_MAX_PAGES, 5));

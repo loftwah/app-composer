@@ -782,8 +782,6 @@
     lastFocus = null;
   });
   dialog.addEventListener("click", event => {
-    // Task and recent links can arrive after the menu is wired. Keep native
-    // navigation, including modified clicks that leave this document open.
     if (event.target instanceof Element && event.target.closest("a[href]")) return close();
     if (event.target !== dialog) return;
     const bounds = dialog.getBoundingClientRect();

@@ -963,8 +963,6 @@ function databaseEnvironment(
   return hints[row.id] ?? "unverified";
 }
 
-// Account inventory requires complete lists. The owner check can retain a
-// verified prefix of the Worker list, but must report the missing pages.
 export async function readProviderPages(
   read: (path: string) => Promise<RawResult | null | symbol>,
   account: string,

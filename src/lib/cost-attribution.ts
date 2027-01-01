@@ -1,18 +1,3 @@
-/** Bounded FinOps attribution over evidence that actually exists.
- *
- * The REST collector lists Workers, D1 databases and R2 buckets and reads
- * D1 file size and R2 usage. It does not collect request analytics or bills.
- *
- * - storage bytes are `measured` when the provider returned them;
- * - requests, CPU time and cost are `unverified`, with the exact missing
- *   authority recorded;
- * - a resource with no recorded Composer mapping stays `unallocated`, and an
- *   unknown value is never rendered as zero.
- *
- * This is an adapter boundary, not a billing system. It makes no provider call,
- * writes nothing and never infers that a resource belongs to an app because its
- * name looks similar.
- */
 import { STALE_AFTER_HOURS } from './provider-inventory.mjs';
 
 export const attributionContract = 'composer.cost-attribution/1';

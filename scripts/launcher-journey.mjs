@@ -53,8 +53,6 @@ export async function verifyLauncher(page, url, { width = 390, height = 600, the
     await dialog.evaluate(async element => { await Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))); });
     await page.screenshot({ path: screenshot });
   }
-  // Keep the original document alive as a modified click would. Suppress only
-  // the navigation so a verification run never opens an external destination.
   const generated = dialog.locator('a[href$="/init/content"]').first();
   await generated.evaluate(link => link.addEventListener('click', event => event.preventDefault(), { once: true }));
   await generated.locator('small').click({ modifiers: ['ControlOrMeta'] });
