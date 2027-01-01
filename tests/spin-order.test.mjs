@@ -76,3 +76,12 @@ test('previous picks follow names through edits but never apply to a team alloca
   assert.equal(choices.length, 5);
   assert.deepEqual(previous.picks, [2, 0]);
 });
+
+test('restored picks stay independent and never admit a missing index', () => {
+  const saved = { ...start, picks: [0] };
+  const restored = restoreOrder(saved);
+  saved.picks.push(0);
+  assert.deepEqual(restored.picks, [0]);
+  assert.equal(restoreOrder({ ...start, picks: Array(1) }), null);
+  assert.equal(restoreOrder({ ...start, limit: '3' }), null);
+});

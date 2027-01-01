@@ -6,12 +6,14 @@ export const orderFileVersion = 'spin.draw/1';
 export const orderFileLimit = 128 * 1024;
 const encoder = new TextEncoder();
 
+/** @param {import('./spin-order.mjs').Draw} draw */
 async function checksum(draw) {
   const bytes = encoder.encode(JSON.stringify([orderFileVersion, draw]));
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   return Array.from(hash, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
+/** @param {unknown} state */
 export async function writeOrderFile(state, rosterOnly = false) {
   const draw = restoreOrder(state);
   if (!draw) throw Error('Check the draw before saving it.');
@@ -19,6 +21,7 @@ export async function writeOrderFile(state, rosterOnly = false) {
   return JSON.stringify({ version: orderFileVersion, draw, checksum: await checksum(draw) }, null, 2);
 }
 
+/** @param {Blob} file */
 export async function readOrderFile(file) {
   if (file.size > orderFileLimit) throw Error('Choose a Spin draw file under 128 KB.');
   let value;

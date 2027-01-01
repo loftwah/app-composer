@@ -30,6 +30,10 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "src/lib/init-resume.mjs",
       "src/lib/spin-dining.mjs",
       "src/lib/spin-presets.mjs",
+      "src/lib/spin-order.mjs",
+      "src/lib/spin-order-file.mjs",
+      "src/lib/spin-protocol.mjs",
+      "src/lib/spin-archive.mjs",
     ].map((path) => resolve(path)),
   );
   host.readFile = (path) => {
