@@ -486,6 +486,7 @@ const stateClass = (state: string) =>
   import { mountBenchmarkSuiteFile } from '../../lib/benchmark-suite-file-browser';
   import { mountSuiteAuthor } from '../../lib/benchmark-suite-author-browser';
   import { mountPrivateBenchmarkSuites } from '../../lib/benchmark-private-suite-browser';
+  import { MAX_PORTABLE_BYTES } from '../../lib/benchmark-report';
   import type { parseLocalBenchmarkResult } from '../../lib/benchmark-local-result';
   import {
     LOCAL_BENCHMARK_STORAGE_KEY,
@@ -577,7 +578,9 @@ const stateClass = (state: string) =>
       group.append(list);
       return group;
     });
-    return [title, source, summary, ...groups];
+    const receipt = result.privateRun;
+    const origin = receipt ? [node('p', `File receipt · ${receipt.verification} · ${receipt.id} · ${when(receipt.importedAt)}. The report matches the file checksum. This does not verify who ran it.`)] : [];
+    return [title, source, ...origin, summary, ...groups];
   }
 
   const reference = (label: string, result: LocalResult) =>
@@ -680,18 +683,19 @@ const stateClass = (state: string) =>
       const selected = ++request;
       compare.disabled = true;
       clear.disabled = false;
-      if (file.size > MAX_LOCAL_BENCHMARK_BYTES) {
+      if (file.size > MAX_PORTABLE_BYTES) {
         compare.disabled = false;
         status.textContent = 'Choose a JSON result up to 1 MB.';
         return;
       }
       status.textContent = 'Reading benchmark result…';
       try {
-        const { parseLocalBenchmarkResult: parse } = await import('../../lib/benchmark-local-result');
+        const { readPortableBenchmark: parse } = await import('../../lib/benchmark-local-result');
         const data = JSON.parse(await file.text());
-        const result = parse(data?.schema === 'release-timing/v1'
+        const result = await parse(data?.schema === 'release-timing/v1'
           ? (await import('../../lib/benchmark-release-timing')).releaseTimingReport(data)
           : data);
+        if (file.size > MAX_LOCAL_BENCHMARK_BYTES && !result.privateRun) throw new RangeError();
         if (selected === request) show(result, 'Benchmark result opened in this tab.');
       } catch {
         if (selected === request) status.textContent = current

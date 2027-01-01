@@ -1,7 +1,12 @@
+import { canonicalBenchmarkReport } from './benchmark-report';
 import type { parseLocalBenchmarkResult } from './benchmark-local-result';
 import type { PrivateBenchmarkRun, PrivateBenchmarkRunSummary, PrivateBenchmarkWorkspace } from './benchmark-private-runs';
 
 type LocalResult = ReturnType<typeof parseLocalBenchmarkResult>;
+function portableRun({ report, id, sha256, verification, importedAt }: PrivateBenchmarkRun) {
+  return { ...report, privateRun: { id, sha256, verification, importedAt } };
+}
+
 const ENDPOINT = '/api/benchmarks/private-runs';
 
 async function request<T>(query = {}, options?: RequestInit): Promise<T> {
@@ -93,12 +98,11 @@ export function mountPrivateBenchmarkHistory(
   save.addEventListener('click', () => void operate(async () => {
     const current = getCurrent();
     if (!current || !workspace.value) return;
-    const { source, generatedAt, suites, packId } = current;
     status.textContent = 'Saving the open report to this workspace…';
     const data = await request<{ run: PrivateBenchmarkRunSummary }>({ workspace: workspace.value }, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ source, generatedAt, suites, pack: packId ? { id: packId } : undefined }),
+      body: JSON.stringify(canonicalBenchmarkReport(current)),
     });
     await loadRuns(data.run.id);
     status.textContent = 'Report saved in your private history.';
@@ -106,8 +110,8 @@ export function mountPrivateBenchmarkHistory(
 
   reopen.addEventListener('click', () => void operate(async () => {
     const { run } = await currentRun();
-    const { parseLocalBenchmarkResult: parse } = await import('./benchmark-local-result');
-    openViewer(parse(run.report));
+    const { readPortableBenchmark } = await import('./benchmark-local-result');
+    openViewer(await readPortableBenchmark(portableRun(run)));
     status.textContent = 'Saved owner-imported result opened.';
   }));
 
@@ -115,20 +119,21 @@ export function mountPrivateBenchmarkHistory(
     const current = getCurrent();
     if (!current) return;
     const { run } = await currentRun();
-    const { parseLocalBenchmarkResult: parse } = await import('./benchmark-local-result');
+    const { readPortableBenchmark } = await import('./benchmark-local-result');
+    const baseline = await readPortableBenchmark(portableRun(run));
     if (getCurrent() !== current) {
       status.textContent = 'The open report changed. Choose Compare again.';
       return;
     }
-    status.textContent = compareViewer(parse(run.report), current)
+    status.textContent = compareViewer(baseline, current)
       ? 'Compared the private baseline with the open report.'
       : 'Choose a run with the same suite and checks.';
   }));
 
   download.addEventListener('click', () => void operate(async () => {
     const { run } = await currentRun();
-    const { id, sha256, verification, importedAt } = run;
-    const file = new Blob([JSON.stringify({ ...run.report, privateRun: { id, sha256, verification, importedAt } }, null, 2)], {
+    const { id } = run;
+    const file = new Blob([JSON.stringify(portableRun(run))], {
       type: 'application/json',
     });
     const url = URL.createObjectURL(file);

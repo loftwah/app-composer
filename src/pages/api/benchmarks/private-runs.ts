@@ -9,7 +9,7 @@ import {
   listPrivateBenchmarkWorkspaces,
   savePrivateBenchmarkRun,
 } from "../../../lib/benchmark-private-runs.ts";
-import { parseLocalBenchmarkResult } from "../../../lib/benchmark-local-result.ts";
+import { parseLocalBenchmarkResult, canonicalBenchmarkReport } from "../../../lib/benchmark-local-result.ts";
 import { MAX_LOCAL_BENCHMARK_BYTES } from "../../../lib/benchmark-local-retention.ts";
 import { readBoundedJsonBody } from "../../../lib/benchmark-body.ts";
 
@@ -77,10 +77,7 @@ const handle: APIRoute = async ({ request, locals }) => {
     } catch {
       return fail(400, "Choose a JSON report from the benchmark runner.");
     }
-    const { source, generatedAt, suites, packId } = parsed;
-    const run = await savePrivateBenchmarkRun(db, ownerId, workspace, {
-      source, generatedAt, suites, ...(packId ? { pack: { id: packId } } : {}),
-    });
+    const run = await savePrivateBenchmarkRun(db, ownerId, workspace, canonicalBenchmarkReport(parsed));
     return run ? reply({ ok: true, run }) : fail(409, "This workspace could not keep another private run. Delete one if your history is full.");
   } catch (error) {
     if (error instanceof RangeError && request.method === "POST") return fail(413, "That report is too large.");

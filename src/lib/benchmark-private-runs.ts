@@ -11,12 +11,13 @@
 // is bound both to the membership guard and to the row's actor id, so a caller
 // can never choose, forge or inherit another actor's private history.
 import type { D1Database } from "@cloudflare/workers-types";
-import { parseLocalBenchmarkResult } from "./benchmark-local-result.ts";
+import { MAX_REPORT_BYTES } from "./benchmark-report.ts";
+import { parseLocalBenchmarkResult, canonicalBenchmarkReport, benchmarkReportHash } from "./benchmark-local-result.ts";
 
 export const PRIVATE_BENCHMARK_RUNS_TABLE = "private_benchmark_runs";
 export const PRIVATE_BENCHMARK_VERIFICATION = "owner-imported" as const;
 export const MAX_PRIVATE_BENCHMARK_RUNS = 20;
-export const MAX_PRIVATE_BENCHMARK_BYTES = 1024 * 1024;
+export const MAX_PRIVATE_BENCHMARK_BYTES = MAX_REPORT_BYTES;
 
 export type PrivateBenchmarkCheck = {
   id: string;
@@ -181,23 +182,12 @@ export async function savePrivateBenchmarkRun(
   // native contract does not declare, so only {source, generatedAt, suites,
   // pack?: {id}} reaches storage and the stored bytes re-open in that parser.
   const parsed = parseLocalBenchmarkResult(canonicalReport);
-  const report: PrivateBenchmarkReport = {
-    source: parsed.source,
-    generatedAt: parsed.generatedAt,
-    suites: parsed.suites,
-    ...(parsed.packId ? { pack: { id: parsed.packId } } : {}),
-  };
+  const report = canonicalBenchmarkReport(parsed);
   const raw = JSON.stringify(report);
   if (new TextEncoder().encode(raw).length > MAX_PRIVATE_BENCHMARK_BYTES)
     throw new RangeError("The private benchmark report exceeds the 1 MiB limit.");
 
-  const digest = await globalThis.crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(raw),
-  );
-  const sha256 = [...new Uint8Array(digest)]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
+  const sha256 = await benchmarkReportHash(raw);
 
   await db
     .prepare(

@@ -95,3 +95,27 @@ test("same statuses can hide evidence changes, and module identities must match"
   saveLocalBenchmark(storage, a);
   assert.deepEqual(await readSavedLocalBenchmark(storage), a);
 });
+
+test("portable receipt survives a local reopen without changing the private save payload", async () => {
+  const { readPortableBenchmark, canonicalBenchmarkReport, benchmarkReportHash } = await import("../src/lib/benchmark-local-result.ts");
+  const report = canonicalBenchmarkReport(read());
+  const receipt = {
+    verification: "owner-imported", id: "12345678-1234-4234-8234-123456789abc",
+    importedAt: "2026-10-09T12:00:00.000Z", sha256: await benchmarkReportHash(JSON.stringify(report)),
+  };
+  const file = { ...report, privateRun: receipt };
+  const opened = await readPortableBenchmark(file);
+  assert.deepEqual(opened.privateRun, receipt);
+  assert.deepEqual(canonicalBenchmarkReport(opened), report);
+  let data;
+  const storage = { getItem: () => data, setItem: (_, v) => (data = v) };
+  saveLocalBenchmark(storage, opened);
+  assert.deepEqual(await readSavedLocalBenchmark(storage), opened);
+  for (const change of [{ verification: "verified" }, { sha256: "0".repeat(64) }, { id: "wrong" }]) {
+    await assert.rejects(readPortableBenchmark({ ...report, privateRun: { ...receipt, ...change } }));
+  }
+  const stale = JSON.parse(data);
+  stale.suites[0].checks[0].detail += "changed";
+  data = JSON.stringify(stale);
+  await assert.rejects(readSavedLocalBenchmark(storage));
+});
