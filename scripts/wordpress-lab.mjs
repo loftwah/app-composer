@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   compareInventory,
+  requireUnprotectedInventory,
   requireLocalSource,
   verifyRecoveredReader,
 } from "./lib/weekender-recovery.mjs";
@@ -155,7 +156,7 @@ async function availablePort() {
     });
   });
 }
-function snapshot(run) {
+function readInventory(run) {
   const inventory = JSON.parse(
     wp(run, ["eval-file", "/fixture/inventory.php"]),
   );
@@ -166,6 +167,11 @@ function snapshot(run) {
     throw Error(
       "The source engine/fixture does not match the reviewed version.",
     );
+  requireUnprotectedInventory(inventory);
+  return inventory;
+}
+function snapshot(run) {
+  const inventory = readInventory(run);
   writeFileSync(
     join(run.root, "inventory.json"),
     JSON.stringify(inventory, null, 2) + "\n",
@@ -267,6 +273,7 @@ async function acquire(run, url, sha256, name) {
   return path;
 }
 async function transport(run) {
+  readInventory(run);
   if (process.platform !== "darwin" || process.arch !== "arm64")
     throw Error(
       "This reviewed cloudflared pin is macOS arm64; select a reviewed platform pin first.",
@@ -409,6 +416,7 @@ async function transport(run) {
   }
 }
 async function exporter(run) {
+  readInventory(run);
   if (
     !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(run.sourceOrigin) ||
     wp(run, ["option", "get", "composer_weekender_fixture"]).trim() !== "1"
@@ -540,8 +548,6 @@ function recover(run, source) {
   const original = JSON.parse(
     readFileSync(join(source.root, "inventory.json"), "utf8"),
   );
-  const readInventory = (target) =>
-    JSON.parse(wp(target, ["eval-file", "/fixture/inventory.php"]));
   const checkSource = () => {
     const active = loadRun(args[3]);
     requireLocalSource(active, run);
@@ -959,7 +965,7 @@ try {
       );
       compareInventory(
         inventory,
-        JSON.parse(wp(run, ["eval-file", "/fixture/inventory.php"])),
+        readInventory(run),
         run.sourceOrigin,
         run.sourceOrigin,
       );
@@ -1018,6 +1024,12 @@ try {
       };
       const inventory = JSON.parse(
         readFileSync(join(run.root, "inventory.json"), "utf8"),
+      );
+      compareInventory(
+        inventory,
+        readInventory(run),
+        run.sourceOrigin,
+        run.sourceOrigin,
       );
       const routes = [
         ...inventory.articles.map((item) => ({ ...item, collection: "posts" })),

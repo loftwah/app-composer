@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import {
   compareInventory,
+  requireUnprotectedInventory,
   requireLocalSource,
   verifyRecoveredReader,
 } from "../scripts/lib/weekender-recovery.mjs";
@@ -110,6 +111,23 @@ test("the reviewed publisher toolchain matches the generated recipe with no stal
       !existsSync(
         new URL("labs/wordpress/weekender/destination/" + name, root),
       ),
+    );
+  }
+});
+
+test("require an independent visibility observation before handing off any source", () => {
+  const inventory = fixture(from);
+  assert.throws(
+    () => requireUnprotectedInventory(inventory),
+    /unconfirmed visibility/,
+  );
+  for (const article of inventory.articles) article.passwordProtected = false;
+  requireUnprotectedInventory(inventory);
+  for (const status of ["publish", "future"]) {
+    inventory.pages = [{ status, passwordProtected: true }];
+    assert.throws(
+      () => requireUnprotectedInventory(inventory),
+      /protected content/,
     );
   }
 });

@@ -24,6 +24,7 @@ foreach (['post', 'page'] as $type) {
         $record = [
             'id' => $post->ID, 'slug' => $post->post_name,
             'title' => $post->post_title, 'status' => $post->post_status,
+            'passwordProtected' => (string) $post->post_password !== '',
             'url' => get_permalink($post),
             'author' => $author ? $author->user_login : null,
             'authorName' => $author ? $author->display_name : null,

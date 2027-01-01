@@ -6,6 +6,10 @@ The initial scope is four complete public articles, four non-public status cases
 
 The source uses official image digests in `versions.json` for WordPress 7.1.3 on PHP 8.3, MariaDB 11.4.8 and WP-CLI 2.12.0. The publisher reader uses the maintained content-site recipe. Its manifest, frozen lockfile, installation policy and local Cloudflare configuration must match the recorded hashes before creation. They pin EmDash and its Cloudflare adapter at 1.5.0, Astro 7.5.1, cf 1.1.0 and pnpm 12.9.1. Use Node 22.23.4 for the generated site. A recipe change needs a fresh frozen install and reader rehearsal before updating the recorded hashes.
 
+## Check source visibility
+
+The local inventory reads `passwordProtected` directly from WordPress for every article and page, including scheduled entries. It records only the flag. A protected item or missing flag stops the lab before a new snapshot, transport, Exporter setup or destination creation. Treat previous exports as stale after any source change. Freeze edits and review access before proceeding. Keep protected content on the source until the destination can enforce equivalent access. No password migration or scheduled publication has been verified.
+
 ## Start the isolated source
 
 Use Node 22 and the local Docker context reviewed for this machine (`orbstack`, explicit local socket). This checkout has no provider authority. Root scripts never call Composer production deploy/compose or use production bindings.

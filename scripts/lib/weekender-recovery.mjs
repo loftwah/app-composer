@@ -1,6 +1,17 @@
 // MIT. Compare the actual WordPress inventories. Never include the rejected values in errors.
 import { isDeepStrictEqual } from "node:util";
 
+export function requireUnprotectedInventory(inventory) {
+  if (
+    [...inventory.articles, ...inventory.pages].some(
+      (item) => item.passwordProtected !== false,
+    )
+  )
+    throw Error(
+      "Stop the migration. This source has protected content or unconfirmed visibility. Review access before transferring any records.",
+    );
+}
+
 export function requireLocalSource(run, target) {
   if (
     run.stage !== "source-exported" ||
