@@ -1,17 +1,25 @@
 export const referenceEvidenceVersion = 1;
 
-const statuses = ["observed", "partial", "unavailable"];
+/** @type {(keyof import("./project-direction.mjs").ProjectReference)[]} */
 const referenceFields = ["source", "decision", "status", "usage"];
 const maxNotes = 3;
 const maxNoteLength = 240;
 
-function checkFields(value, fields, label) {
+/**
+ * @param {unknown} value
+ * @param {readonly string[]} fields
+ * @param {string} label
+ * @param {string} [suffix]
+ * @returns {asserts value is Record<string, unknown>}
+ */
+export function checkFields(value, fields, label, suffix = ".") {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new Error(label + " must be an object.");
+    throw new Error(label + " must be an object" + suffix);
   if (Object.keys(value).some((key) => !fields.includes(key)))
-    throw new Error("Unknown field in " + label.toLowerCase() + ".");
+    throw new Error("Unknown field in " + label.toLowerCase() + suffix);
 }
 
+/** @param {unknown} value @param {number} limit @param {string} label */
 function text(value, limit, label) {
   if (
     typeof value !== "string" ||
@@ -24,6 +32,7 @@ function text(value, limit, label) {
   return value.trim();
 }
 
+/** @param {readonly import("./project-direction.mjs").ProjectReference[]} references */
 export function referenceEvidenceScope(references) {
   return references
     .filter(({ status }) => status === "selected" || status === "exploratory")
@@ -35,6 +44,7 @@ export function referenceEvidenceScope(references) {
     }));
 }
 
+/** @param {unknown} input @param {readonly import("./project-direction.mjs").ProjectReference[]} scope */
 function validateScope(input, scope) {
   if (!Array.isArray(input) || input.length !== scope.length)
     throw new Error("The report must match your current references.");
@@ -46,6 +56,7 @@ function validateScope(input, scope) {
   });
 }
 
+/** @param {unknown} agent */
 function validateAgent(agent) {
   checkFields(agent, ["name", "surface", "version"], "Agent");
   return {
@@ -57,6 +68,7 @@ function validateAgent(agent) {
   };
 }
 
+/** @param {unknown} value */
 function validateTime(value) {
   if (
     typeof value !== "string" ||
@@ -70,6 +82,7 @@ function validateTime(value) {
   return expected;
 }
 
+/** @param {unknown} value */
 function validatePageUrl(value) {
   const address = text(value, 360, "Observed page link");
   const invalid = () =>
@@ -94,16 +107,18 @@ function validatePageUrl(value) {
   return page.href;
 }
 
+/** @param {unknown} value @param {string} label */
 function validateNotes(value, label) {
   if (!Array.isArray(value) || value.length > maxNotes)
     throw new Error(label + " must contain up to " + maxNotes + " entries.");
   return Array.from(value, (note) => text(note, maxNoteLength, label));
 }
 
+/** @param {unknown} value @returns {import("./reference-evidence.mjs").ReferenceEvidenceResult} */
 function validateResult(value) {
   checkFields(value, ["status", "pageUrl", "observations", "gaps"], "Result");
   const { status } = value;
-  if (!statuses.includes(status))
+  if (status !== "observed" && status !== "partial" && status !== "unavailable")
     throw new Error("Choose observed, partial or unavailable for each result.");
   const observations = validateNotes(value.observations, "Observations");
   const gaps = validateNotes(value.gaps, "Gaps");
@@ -121,6 +136,7 @@ function validateResult(value) {
   };
 }
 
+/** @param {unknown} value @param {readonly import("./project-direction.mjs").ProjectReference[]} references @returns {import("./reference-evidence.mjs").ReferenceEvidence | undefined} */
 export function validateReferenceEvidence(value, references) {
   if (value === undefined) return undefined;
   checkFields(value, ["version", "scope", "agent", "inspectedAt", "results"], "Reference evidence");
@@ -141,6 +157,7 @@ export function validateReferenceEvidence(value, references) {
   };
 }
 
+/** @param {readonly import("./project-direction.mjs").ProjectReference[]} references */
 export function referenceInspectionHandoff(references) {
   const scope = referenceEvidenceScope(references);
   if (scope.length === 0) return "";

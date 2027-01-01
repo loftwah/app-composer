@@ -1,18 +1,13 @@
-import { validateReferenceEvidence } from "./reference-evidence.mjs";
+import { checkFields, validateReferenceEvidence } from "./reference-evidence.mjs";
 
 export const projectDirectionVersion = 1;
 export const maxProjectReferences = 3;
+/** @type {import("./project-direction.mjs").ProjectReference["status"][]} */
 export const referenceStatuses = ["selected", "exploratory", "rejected"];
 
-function checkFields(value, fields, label) {
-  if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new Error(label + " must be an object");
-  if (Object.keys(value).some((key) => !fields.includes(key)))
-    throw new Error("Unknown field in " + label.toLowerCase());
-}
-
+/** @param {unknown} value @param {typeof import("./spec.mjs").validText} validText @returns {import("./project-direction.mjs").ProjectReference} */
 function validateReference(value, validText) {
-  checkFields(value, ["source", "decision", "status", "usage"], "Reference");
+  checkFields(value, ["source", "decision", "status", "usage"], "Reference", "");
   const source = validText(value.source, 360, "Reference source");
   const decision = validText(value.decision, 240, "Reference decision");
   const usage = validText(value.usage ?? "", 120, "Reference usage notes");
@@ -20,7 +15,8 @@ function validateReference(value, validText) {
     throw new Error(
       "Add a source and a decision for each reference, or remove the unfinished reference",
     );
-  if (!referenceStatuses.includes(value.status))
+  const status = referenceStatuses.find((item) => item === value.status);
+  if (!status)
     throw new Error(
       "Choose whether the reference is selected, exploratory or rejected",
     );
@@ -37,17 +33,19 @@ function validateReference(value, validText) {
   return {
     source,
     decision,
-    status: value.status,
+    status,
     ...(usage ? { usage } : {}),
   };
 }
 
+/** @type {typeof import("./project-direction.mjs").validateProjectDirection} */
 export function validateProjectDirection(value, validText) {
   if (value === undefined) return undefined;
   checkFields(
     value,
     ["version", "voice", "visual", "references", "evidence"],
     "Creative direction",
+    "",
   );
   if (value.version !== projectDirectionVersion)
     throw new Error(

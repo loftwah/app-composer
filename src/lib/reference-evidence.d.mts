@@ -32,3 +32,9 @@ export function validateReferenceEvidence(
 export function referenceInspectionHandoff(
   references: readonly ProjectReference[],
 ): string;
+export function checkFields(
+  value: unknown,
+  fields: readonly string[],
+  label: string,
+  suffix?: string,
+): asserts value is Record<string, unknown>;

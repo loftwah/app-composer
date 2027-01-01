@@ -2,6 +2,7 @@
 // Changes are reviewed against the linked tariffs. A plan never authorises a purchase.
 export const checked = "2026-12-27";
 const cf = "https://developers.cloudflare.com/";
+/** @param {string} name @param {string} path @param {string} reason @param {string} rate */
 const part = (name, path, reason, rate) => ({
   name,
   url: cf + path + "/",
@@ -70,6 +71,7 @@ export const parts = {
     "Includes 1,000 semantic and 1,000 full-text queries monthly. Above those, $0.75 and $0.10 per thousand. Base ingestion costs $0.75 per million tokens and storage costs $2 per GB-month before allowances.",
   ),
 };
+/** @type {Record<string, [string, string, (keyof typeof parts)[]]>} */
 export const recipes = {
   static: [
     "Publish a static site",
@@ -122,6 +124,7 @@ export const recipes = {
     [],
   ],
 };
+/** @type {{name: string, url: string, reason?: string, rate: string}[]} */
 export const terms = [
   [
     "Workflows",
@@ -167,6 +170,7 @@ export const ownership =
   "Cloudflare operates the runtime. You control data access, code, secrets, updates, backups and recovery. Use a preview for a short check and a persistent environment for durable data. Leave Hyperdrive out without Postgres. Review Access and crawler rules before changing public routes.";
 export const creditRule =
   "Balances and expiry are unknown without current account evidence. Never offset Workers or storage costs with model credits.";
+/** @param {string} key */
 export function recipeAdvice(key) {
   if (key === "media-studio") key = "studio";
   if (key === "hello") key = "static";
@@ -175,9 +179,7 @@ export function recipeAdvice(key) {
   return [
     title + " · USD · checked " + checked,
     summary,
-    ...ids
-      .map((id) => parts[id])
-      .concat(terms)
+    ...[...ids.map((id) => parts[id]), ...terms]
       .map((p) => [p.name, p.reason, p.rate, p.url].filter(Boolean).join(" ")),
     ownership,
     creditRule,
@@ -188,6 +190,7 @@ export function recipeAdvice(key) {
   ].join("\n");
 }
 // Illustrate incremental Standard usage after one shared allowance.
+/** @param {number} requests @param {number} cpuMs */
 export function monthlyUsage(requests, cpuMs) {
   if (![requests, cpuMs].every((n) => Number.isSafeInteger(n) && n >= 0))
     return null;
@@ -197,8 +200,10 @@ export function monthlyUsage(requests, cpuMs) {
   );
 }
 const levels = [0.5, 1, 2];
+/** @param {number} n */
 const money = (n) => "$" + n.toFixed(2);
 
+/** @param {string} key @param {number} base @param {number} used @param {number} now */
 function computeBands(key, base, used, now) {
   if (
     !Object.hasOwn(recipes, key) ||
@@ -218,11 +223,16 @@ function computeBands(key, base, used, now) {
   const before = monthlyUsage(used * 1e6, used * 5e6);
   if (!Number.isSafeInteger(used) || used > 1000 || before === null)
     return null;
-  return levels.map((scale) => {
+  const bands = [];
+  for (const scale of levels) {
     const calls = (used + base * scale) * 1e6;
-    return monthlyUsage(calls, calls * 5) - before;
-  });
+    const monthly = monthlyUsage(calls, calls * 5);
+    if (monthly === null) return null;
+    bands.push(monthly - before);
+  }
+  return bands;
 }
+/** @param {string} key @param {number} base @param {number} used */
 export function forecast(key, base, used, now = Date.now()) {
   const bands = computeBands(key, base, used, now);
   if (!bands) return null;
@@ -256,6 +266,7 @@ export const exampleInputs = Object.fromEntries(
 );
 export const ownershipNote =
   "Illustrative USD inputs. Replace them with your estimates. Low, base and high use half, full and double usage for compute, APIs, other meters and incident hours. Build, migration, support and fees stay fixed. Count a shared plan once. Enter zero for an unused item or clear an unknown price.";
+/** @param {string} key @param {number} base @param {number} used @param {Record<string, unknown>} fields */
 export function ownershipRange(key, base, used, fields, now = Date.now()) {
   const bands = computeBands(key, base, used, now);
   const rows = Object.entries(assumptions).map(([id, [label]]) => {
@@ -269,17 +280,20 @@ export function ownershipRange(key, base, used, fields, now = Date.now()) {
   const inputs = rows
     .map(({ label, value }) => label + " · " + (value ?? "unknown"))
     .join("\n");
-  const missing = rows
-    .filter((row) => row.value === null)
-    .map((row) => row.label);
+  const missing = [];
+  /** @type {Record<string, number>} */
+  const values = {};
+  for (const { id, label, value } of rows) {
+    if (value === null) missing.push(label);
+    else values[id] = value;
+  }
   if (!bands) missing.unshift("current compute price and valid volume");
-  if (missing.length)
+  if (!bands || missing.length)
     return {
       inputs,
       summary: "Ownership estimate unknown. Check " + missing.join(", ") + ".",
       ranges: [],
     };
-  const values = Object.fromEntries(rows.map((row) => [row.id, row.value]));
   const once =
     (values.build + values.migration) * values.rate + values.specialist;
   const recurring = values.maintenance * values.rate + values.licences;
@@ -316,6 +330,14 @@ export function ownershipRange(key, base, used, fields, now = Date.now()) {
 }
 // A local, owner-supplied audit export is evidence to inspect, never a grant.
 // Read only named aggregate fields. No file data enters the public handoff.
+/**
+ * @typedef {{price: number, plan: string, currency: string, period_start: string, period_end: string}} Plan
+ * @typedef {{usd: unknown, through_exclusive: string, name: string}} Product
+ * @param {{account: unknown, as_of: string, billing_start: string, gaps: unknown,
+ *   subscriptions: Plan[], workers: {cpu_ms: number, scriptName: string}[],
+ *   usage: {products: Product[], posted_usage_usd: unknown},
+ *   policies?: {action: string, enabled: boolean}[]} | null} report
+ */
 export function auditSummary(report, now = Date.now()) {
   const unknown =
     "Account headroom unknown. Check current subscriptions and usage with billing read access.";
@@ -334,9 +356,11 @@ export function auditSummary(report, now = Date.now()) {
   const ts = Date.parse(report.as_of);
   const paid = report.subscriptions.filter((s) => s?.plan === "Workers Paid");
   const plan = paid[0];
+  /** @param {unknown} s */
   const dollars = (s) =>
     typeof s === "string" && /^\d+(?:\.\d+)?$/.test(s) ? Number(s) : NaN;
   const cost = dollars(report.usage.posted_usage_usd);
+  /** @param {number} n */
   const valid = (n) => Number.isFinite(n) && n >= 0;
   if (
     paid.length !== 1 ||

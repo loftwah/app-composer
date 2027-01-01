@@ -32,3 +32,11 @@ test('allow mobile viewing and desktop editing without claiming phone editing',(
  const record={id:'example',revision:'a'.repeat(40),support};
  assert.equal(deviceFilterTokens(releaseDeviceSupport(record.id,record.revision,undefined,{version:1,releases:[record,record]})),'unknown');
 });
+test('release evidence requires a revision string even before a release pin is supplied',()=>{
+ const revision='a'.repeat(40);
+ const declaration=value=>({version:1,target:'mobile',activities:{core:{phone:{
+  status:'supported',evidence:{revision:value,checked:'2026-12-01',method:'browser-emulation',journey:'Open the app'}
+ }}}});
+ assert.throws(()=>validateDeviceSupport(declaration([revision])), /release evidence/);
+ assert.equal(validateDeviceSupport(declaration(revision)).activities.core.phone.evidence.revision,revision);
+});

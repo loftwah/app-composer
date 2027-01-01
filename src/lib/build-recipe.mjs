@@ -8,6 +8,13 @@ import { recipeAdvice } from "./cloudflare-recipe.mjs";
 export const recipeReviewed = "2026-12-26";
 import linkarooieStandalone from "../../config/linkarooie-standalone.json" with { type: "json" };
 
+/**
+ * @typedef {import("./spec.mjs").Spec} Spec
+ * @typedef {{name: string, order: number, role: string, storage: string[], wiring: string[],
+ *   verify: string[], optionalSecrets?: string[], deployCommand?: string, deployNote?: string} &
+ *   ({secret: string, secrets?: never} | {secrets: string[], secret?: never})} RecipeApp
+ * @type {Record<string, RecipeApp>}
+ */
 const apps = {
   guestbook: {
     name: "Here / there",
@@ -67,6 +74,7 @@ const apps = {
   },
 };
 
+/** @type {Record<string, string>} */
 const configurationContract = {
   guestbook:
     "title, introduction, theme, layout and guestAccess through its own configuration contract",
@@ -76,23 +84,32 @@ const configurationContract = {
     "project name, creative direction, visibility and the saved still, video and sound defaults through its own owner studio; never its passphrase, session secret or provider key",
 };
 
+/** @param {RecipeApp} app */
+function appSecrets(app) {
+  return app.secrets ?? [app.secret];
+}
+
+/** @param {Spec} spec */
 function orderedIds(spec) {
   return [...spec.apps].sort(
     (a, b) => (apps[a]?.order ?? 99) - (apps[b]?.order ?? 99),
   );
 }
 
+/** @param {Spec} spec @param {string} id */
 function source(spec, id) {
   return spec.sources.find((entry) => entry.id === id);
 }
 
+/** @param {Spec} spec */
 function linkOnly(spec) {
   return spec.apps.length === 1 && spec.apps[0] === "showcase" &&
-    [linkarooieStandalone.source.commit, linkarooieStandalone.previousCommit].includes(source(spec, "showcase")?.commit);
+    [linkarooieStandalone.source.commit, linkarooieStandalone.previousCommit].includes(source(spec, "showcase")?.commit ?? "");
 }
 
 // One ordered, app-specific plan. Returns an empty list for the Hello reference,
 // which has its own supported configuration path in the handoff.
+/** @param {Spec} spec */
 export function buildRecipe(spec) {
   const ids = orderedIds(spec).filter((id) => Object.hasOwn(apps, id));
   if (!ids.length) return [];
@@ -134,6 +151,7 @@ export function buildRecipe(spec) {
         .map((id) => {
           const app = apps[id];
           const pinned = source(spec, id);
+          if (!pinned) throw Error("Missing pinned source for " + id);
           return `${app.name} from ${pinned.repository} at ${pinned.commit}`;
         })
         .join("; ") +
@@ -177,7 +195,7 @@ export function buildRecipe(spec) {
       }
       continue;
     }
-    const secrets = app.secrets ?? [app.secret];
+    const secrets = appSecrets(app);
     const commands = secrets.map((name) => `\`wrangler secret put ${name}\``).join(", ");
     steps.push({
       actor: "human",
@@ -258,10 +276,11 @@ export function buildRecipe(spec) {
 
 // The smallest set of actions that genuinely need the owner. Everything else is
 // the agent's to run and check.
+/** @param {Spec} spec */
 export function humanOnlyActions(spec) {
   const actions = orderedIds(spec)
     .filter((id) => Object.hasOwn(apps, id) && !(spec.preset === "composition" && ["guestbook","showcase"].includes(id)))
-    .map((id) => `create ${(apps[id].secrets ?? [apps[id].secret]).join(" and ")} for ${apps[id].name}`);
+    .map((id) => `create ${appSecrets(apps[id]).join(" and ")} for ${apps[id].name}`);
   actions.unshift(
     "sign in to Cloudflare and authorise the account the apps deploy into",
   );
@@ -282,6 +301,7 @@ export function humanOnlyActions(spec) {
   return actions;
 }
 
+/** @param {Spec} spec */
 export function recipeText(spec) {
   const steps = buildRecipe(spec);
   if (!steps.length) return "";
