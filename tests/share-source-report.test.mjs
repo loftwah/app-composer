@@ -144,6 +144,21 @@ test("private project reports retain boundaries, last known identities and pinne
   assert.equal(start.projects[1].entries[0].change, "baseline");
   assert.equal(start.shared.length, 1);
   assert.equal(start.totals.listed, 2);
+  const nested = join(cwd, "public");
+  await assert.rejects(report(release, "second", nested), /checkout root/);
+  const skipped = await compareProjects(
+    release,
+    [first, { ...second, cwd: nested }],
+    start,
+  );
+  assert.equal(skipped.projects[1].status, "inaccessible");
+  assert.equal(skipped.projects[1].removed, undefined);
+  assert.deepEqual(skipped.projects[1].lastSeen.entries, [
+    { path: "/one.jpg", sha: release.rows[0].sha },
+  ]);
+  const retry = await compareProjects(release, [first, second], skipped);
+  assert.equal(retry.projects[1].entries[0].change, "unchanged");
+  assert.deepEqual(retry.projects[1].removed, []);
   const lost = await compareProjects(
     release,
     [first, { ...second, cwd: join(cwd, "missing") }],

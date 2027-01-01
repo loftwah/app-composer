@@ -26,6 +26,12 @@ async function scan(cwd, ref) {
     });
   if (ref !== undefined && !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(ref))
     throw Error("Use a full Git commit ID");
+  // ls-tree interprets "public" relative to cwd. A nested directory
+  // would silently turn a failed scan into an empty release.
+  if (git("rev-parse", "--show-prefix").trim())
+    throw Object.assign(Error("Select the Git checkout root."), {
+      code: "ENOTROOT",
+    });
   const source = git(
     "rev-parse",
     "--verify",
