@@ -1,15 +1,22 @@
 // Encode full RGB frames with a fixed clock. No real-time capture or microphone.
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @param {(offset:number, frame:number, count:number) => void | Promise<void>} render
+ */
 export async function renderLoop(canvas, render) {
   const sheet = document.createElement('canvas');
   const width = sheet.width = 480, height = sheet.height = 252;
   const ctx = sheet.getContext('2d', {willReadFrequently: true});
+  if (!ctx) throw Error('context');
   const fps = 12, count = fps * 6;
   const parts = [new Uint8Array([137,80,78,71,13,10,26,10])];
+  /** @param {number} n */
   const word = n => new Uint8Array([n >>> 24,n >>> 16,n >>> 8,n]);
   const table = Uint32Array.from({length:256}, (_, i) => {
     for (let j=0; j<8; j++) i = (i >>> 1) ^ (i & 1 ? 0xedb88320 : 0);
     return i;
   });
+  /** @param {string} type @param {Uint8Array<ArrayBuffer>} bytes */
   function chunk(type, bytes) {
     const name = new TextEncoder().encode(type);
     let crc = 0xffffffff;

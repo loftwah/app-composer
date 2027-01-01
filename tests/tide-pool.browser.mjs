@@ -13,6 +13,14 @@ for(const [e,w] of [[chromium,320],[webkit,390],[chromium,1366]]){
  p.setDefaultTimeout(45000)
  const errors=[];p.on('pageerror',e=>errors.push(e.message))
  await p.goto(url.endsWith('.html')?pathToFileURL(url).href:url+'/share/tide-pool',{waitUntil:'domcontentloaded'})
+ // A missing scene key must not disable the remaining bundled controls.
+ await p.locator('[data-pool=transit]').evaluate(button=>{
+   const scene=button.dataset.pool
+   button.dataset.pool='unavailable'
+   button.click()
+   button.dataset.pool=scene
+ })
+ assert(await p.locator('[data-pool=limpet]').isEnabled())
  await p.click('[data-pool=limpet]')
  await p.locator('#pool-time').fill('2.5')
  await p.locator('#pool-light').fill('75')
@@ -47,6 +55,30 @@ for(const [e,w] of [[chromium,320],[webkit,390],[chromium,1366]]){
  }
  assert.equal(n,72)
  assert.equal(await snap(),original)
+ if(w===320){
+  // A refused export canvas must leave the selected frame editable.
+  await p.evaluate(()=>{
+   const original=HTMLCanvasElement.prototype.getContext
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    if (type==='2d' && !this.isConnected) return null
+    return original.call(this,type,...args)
+   }
+  })
+  await p.click('#pool-loop')
+  await p.getByText('Could not make the loop. Try saving a still.',{exact:true}).waitFor()
+  assert.equal(await snap(),original)
+  assert(await p.locator('#pool-seed').isEnabled())
+  await p.addInitScript(()=>{
+   const original=HTMLCanvasElement.prototype.getContext
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    return type==='webgl2'?null:original.call(this,type,...args)
+   }
+  })
+  await p.reload({waitUntil:'domcontentloaded'})
+  await p.locator('#pool-status').filter({hasText:'Showing a still'}).waitFor()
+  assert(await p.locator('#pool-still').isVisible())
+  assert(await p.locator('#pool-play').isDisabled())
+ }
  assert.deepEqual(errors,[])
  console.log(w,file.suggestedFilename(),n,buf.length,'settings, cancel, restore passed')
  }finally{await b.close()}
