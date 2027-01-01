@@ -84,3 +84,48 @@ test("report broken JavaScript and lazy imports without executing scripts", (t) 
   assert(!result.tooling.missingScripts.includes("test"));
   assert.equal(result.tooling.trackedLock, false);
 });
+
+test("probe distinguishes a suppressed implementation from a checked root without editing either", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "source-probe-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", args, { cwd });
+  git("init", "-q");
+  mkdirSync(join(cwd, "src"));
+  writeFileSync(join(cwd, "src/worker.ts"), "export const x = 1;");
+  writeFileSync(
+    join(cwd, "src/disabled.mjs"),
+    "// @ts-nocheck\nexport const y = 1;",
+  );
+  writeFileSync(join(cwd, "src/app.js"), "throw Error('never execute');");
+  writeFileSync(join(cwd, "src/global.ts"), "const __composerProbe = 3;");
+  writeFileSync(
+    join(cwd, "tsconfig.json"),
+    JSON.stringify({
+      compilerOptions: {
+        strict: true,
+        checkJs: true,
+        allowJs: true,
+        noEmit: true,
+        types: [],
+      },
+    }),
+  );
+  git("add", ".");
+  git(
+    "-c",
+    "user.name=Fixture",
+    "-c",
+    "user.email=test@example.invalid",
+    "commit",
+    "-qm",
+    "fixture",
+  );
+  const plain = coverage(cwd);
+  assert.equal(plain.configs["tsconfig.json"].probe, undefined);
+  const report = coverage(cwd, { probe: true });
+  assert.deepEqual(report.configs["tsconfig.json"].probe, {
+    detected: 3,
+    missed: ["src/disabled.mjs"],
+  });
+  assert.equal(git("status", "--porcelain").toString(), "");
+});

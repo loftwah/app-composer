@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import ts from "typescript";
+import { missedTypeProbes } from "../scripts/source-coverage.mjs";
 
 test("strict checks reach the Worker and browser implementations behind declaration files", () => {
   const config = ts.getParsedCommandLineOfConfigFile(
@@ -21,8 +22,6 @@ test("strict checks reach the Worker and browser implementations behind declarat
       config.options.noEmit &&
       !config.options.noCheck,
   );
-  const host = ts.createCompilerHost(config.options);
-  const read = host.readFile;
   const probes = new Set(config.fileNames.map((path) => resolve(path)));
   const required = new Set(
     [
@@ -43,19 +42,5 @@ test("strict checks reach the Worker and browser implementations behind declarat
     ].map((path) => resolve(path)),
   );
   for (const path of required) assert(probes.has(path), path);
-  host.readFile = (path) => {
-    const text = read(path);
-    return probes.has(resolve(path))
-      ? text + '\n/** @type {number} */\nconst wrongType = "bad";'
-      : text;
-  };
-  const program = ts.createProgram(config.fileNames, config.options, host);
-  for (const path of probes) {
-    const source = program.getSourceFile(path);
-    assert(source, path);
-    assert(
-      program.getSemanticDiagnostics(source).some((d) => d.code === 2322 && d.start === source.text.lastIndexOf("wrongType")),
-      path,
-    );
-  }
+  assert.deepEqual(missedTypeProbes(config, probes), []);
 });

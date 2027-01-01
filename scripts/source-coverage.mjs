@@ -4,7 +4,44 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
 
-export function coverage(directory) {
+// Ask the compiler for the exact assignment diagnostic, never just an error count.
+export function missedTypeProbes(config, roots) {
+  if (!roots.size) return [];
+  const host = ts.createCompilerHost(config.options);
+  const read = host.readFile;
+  host.readFile = (path) => {
+    const text = read(path);
+    if (text === undefined || !roots.has(resolve(path))) return text;
+    const annotation = /\.[cm]?jsx?$/.test(path)
+      ? "/** @type {number} */\n"
+      : "";
+    const type = annotation ? "" : ": number";
+    return (
+      text +
+      "\n{\n" +
+      annotation +
+      "const __composerProbe" +
+      type +
+      ' = "bad";\n}'
+    );
+  };
+  const program = ts.createProgram(config.fileNames, config.options, host);
+  return [...roots].filter((path) => {
+    const source = program.getSourceFile(path);
+    return (
+      !source ||
+      !program
+        .getSemanticDiagnostics(source)
+        .some(
+          (d) =>
+            d.code === 2322 &&
+            d.start === source.text.lastIndexOf("__composerProbe"),
+        )
+    );
+  });
+}
+
+export function coverage(directory, { probe = false } = {}) {
   const cwd = resolve(directory);
   const git = (...args) =>
     execFileSync("git", ["-c", "core.fsmonitor=false", ...args], {
@@ -44,12 +81,27 @@ export function coverage(directory) {
     configs[name] = {
       strict: Boolean(options.strict),
       checkJs: Boolean(options.checkJs),
+      noCheck: Boolean(options.noCheck),
       roots: parsed.fileNames.length,
     };
     if (!options.strict || options.noCheck) continue;
+    const roots = new Set();
     for (const file of parsed.fileNames) {
       if (options.checkJs || /\.[cm]?tsx?$/.test(file))
-        strict.add(resolve(file));
+        roots.add(resolve(file));
+    }
+    for (const file of roots) strict.add(file);
+    if (probe) {
+      const tracked = new Map(
+        inputs
+          .map((file) => [resolve(cwd, file), file])
+          .filter(([file]) => roots.has(file)),
+      );
+      const missed = missedTypeProbes(parsed, new Set(tracked.keys()));
+      configs[name].probe = {
+        detected: tracked.size - missed.length,
+        missed: missed.map((file) => tracked.get(file)),
+      };
     }
   }
   const outside = [],
@@ -125,5 +177,13 @@ export function coverage(directory) {
 }
 
 if (import.meta.main) {
-  console.log(JSON.stringify(coverage(process.argv[2] ?? "."), null, 2));
+  console.log(
+    JSON.stringify(
+      coverage(process.argv[2] ?? ".", {
+        probe: process.argv[3] === "--probe",
+      }),
+      null,
+      2,
+    ),
+  );
 }

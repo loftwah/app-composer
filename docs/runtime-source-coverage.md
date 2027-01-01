@@ -6,7 +6,7 @@
 
 | Owner and scope | What to run | Exceptions and checks |
 | --- | --- | --- |
-| Composer | `pnpm check:types`, then the tests for the affected feature | 63 JavaScript implementations now run through [strict checkJs](../tsconfig.runtime-js.json) with no emit. The new check includes Worker routing, draft recovery, inspection import and browser review. A fixture adds a wrong type to five implementations in memory and requires TS2322 in each. |
+| Composer | `pnpm check:types`, then the tests for the affected feature | 64 JavaScript implementations now run through [strict checkJs](../tsconfig.runtime-js.json) with no emit. The new check includes Worker routing, draft recovery, inspection import and browser review. A fixture adds a wrong type to every root in memory and requires TS2322 at that assignment. |
 | Hello and Carry / forward | `pnpm check` and `pnpm build` in each checkout | Their source programs checked three and six generated outputs respectively. Only fictional records are eligible for Carry / forward. |
 | Guestbook, Link Check and Linkarooie | Run each repo’s `node scripts/build-source.mjs --check`, then its own tests | Nine, nine and 22 distributions matched. Source maps pair compiled JavaScript with the checked authors. Guestbook owns uploads and the photo source. Linkarooie reads that source and owns the curated profile. |
 | Ready Example, Launch Kit and Dock Drop | Use their local check and build scripts | Dock Drop has no separate lint or format command. The shared launcher is a committed copy. |
@@ -17,6 +17,8 @@
 After the inventory, nine more Spin modules entered the strict program. They cover pack data, questions, search ranking, local and travel destinations, tastes, display links, matching and domain routing. Run `node --test tests/runtime-js.test.mjs tests/spin-*.test.mjs` to exercise them. The Spin browser controller and audio deck remain outside this gate.
 
 The next eight roots cover the draw protocol, order and file format, archive responses, sound imports, draw file controls, skin selection and winner artwork. The [compiler test](../tests/runtime-js.test.mjs) injects a type error into every root in memory and checks that the diagnostic points at the changed line. Run it with `node --test tests/runtime-js.test.mjs`. The original inventory above stays pinned to its recorded revisions.
+
+Saved results in Spin now has the same check. Run `node tests/spin-kept.browser.mjs http://127.0.0.1:4321/spin` against your local server. One tab keeps focus on a result while a second tab updates the list.
 
 ### Reproduce the inventory
 
@@ -161,6 +163,15 @@ Run `node scripts/source-coverage.mjs /path/to/trusted/checkout` from Composer
 with dependencies installed. Start with a clean revision. Compare the returned
 root tsconfig list with the commands in that project's check and build scripts.
 A listed config does not prove either command runs it.
+
+Append `--probe` after the checkout path to test each strict configuration.
+Composer’s TypeScript compiler inserts one invalid assignment in memory per
+tracked implementation in that configuration’s root list. `probe.detected`
+counts exact TS2322 matches. Check `probe.missed` for files where the assignment
+escaped detection, including files with checking disabled by a comment.
+A file can belong to several configurations. Check `outside` for omitted files
+and `noCheck` for configurations that skip semantic checks. Use each app’s
+pinned compiler and release commands for final verification.
 
 The report lists tracked JavaScript and TypeScript under src, lib, public,
 site, worker and edge outside strict root file lists. Check generated copies
