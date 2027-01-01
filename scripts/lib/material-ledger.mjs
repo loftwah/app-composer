@@ -64,6 +64,10 @@ export function materialLedger(report, root) {
       ],
       null,
     ],
+    "/share/library": [
+      ["preview", "next", "reload", "return focus", "retry playback"],
+      "tests/share-library.browser.mjs",
+    ],
     "/share/library/visual/[id]": [
       [
         "source pair",

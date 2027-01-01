@@ -14,7 +14,7 @@ assert.match(warning, /^FICTIONAL LOCAL FIXTURE/);
 const id = "maestro-brand-logo";
 const endpoint = "/_emdash/api/plugins/composer-decisions/";
 const { chromium } = await loadPlaywright();
-const b = await chromium.launch();
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
   const page = await b.newPage({
     viewport: { width: 390, height: 950 },
@@ -60,7 +60,16 @@ try {
     assert.match(previous.note, /^Fictional local comparison (Accent|Baton)$/);
   const original = await choice("Accent").isChecked();
   await choice("Accent").click();
-  await page.getByRole("button", { name: "Undo changes" }).click();
+  await page.getByRole("button", { name: "Undo changes" }).press("Enter");
+  await page.waitForFunction(() =>
+    document.activeElement?.matches(".decision-choice input"),
+  );
+  const restored = page.locator(".decision-choice input:focus");
+  if (previous?.selected.length) assert(await restored.isChecked());
+  else assert.equal(await restored.getAttribute("aria-label"), "Accent");
+  const bounds = await restored.boundingBox();
+  assert(bounds && bounds.y > 55 && bounds.y + bounds.height < 880);
+  await page.screenshot({ path: root + "/undo.png" });
   assert.equal(await choice("Accent").isChecked(), original);
   let revision = previous?.revision ?? 0;
   for (const [pick, other] of original
@@ -84,6 +93,8 @@ try {
     await page.getByRole("button", { name: "Save & finish" }).click();
     assert((await sent).ok());
     await enter();
+    await page.reload({ waitUntil: "networkidle" });
+    await choice(pick).waitFor();
     assert(await choice(pick).isChecked());
     assert(!(await choice(other).isChecked()));
     assert.equal(await page.locator("#decision-note").inputValue(), note);

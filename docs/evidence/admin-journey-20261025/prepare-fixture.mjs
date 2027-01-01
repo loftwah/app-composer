@@ -367,6 +367,8 @@ const entry = await waitFor(origin + "/");
 const runner = (file, args) =>
   spawnSync(process.execPath, [join(app, file), ...args], {
     cwd: app,
+    // Wrangler repeats the full table after each local migration.
+    maxBuffer: 8 * 1024 * 1024,
     encoding: "utf8",
     env: nativeFixtureEnv(),
   });
@@ -381,6 +383,7 @@ const migrate = runner("node_modules/wrangler/bin/wrangler.js", [
   "--config",
   "wrangler.jsonc",
 ]);
+if (migrate.error) throw migrate.error;
 if (migrate.status !== 0)
   throw Error(
     "Local D1 migrations failed: " +

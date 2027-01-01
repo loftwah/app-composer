@@ -740,6 +740,20 @@ function DecisionForm({
     setError("");
   }
 
+  function undoResponse(form: HTMLFormElement | null) {
+    const edited = form?.querySelector<HTMLInputElement>(".decision-choice input:checked");
+    restore(response);
+    // Undo disappears on restore. Wait for React to restore checked and disabled states.
+    requestAnimationFrame(() => {
+      if (!form?.isConnected || document.activeElement !== document.body) return;
+      const options = form.querySelectorAll<HTMLInputElement>(".decision-choice input:enabled");
+      const visible = Array.from(options).filter((input) => input.getClientRects().length);
+      const target = visible.find((input) => input.checked) ?? visible.find((input) => input === edited) ?? visible[0];
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+  }
+
   function setChoice(id: string, checked: boolean) {
     setError("");
     setChoiceEdited(true);
@@ -1076,7 +1090,7 @@ function DecisionForm({
                 </button>
               )}
               {isDirty && (
-                <button type="button" onClick={() => restore(response)}>
+                <button type="button" onClick={(event) => undoResponse(event.currentTarget.form)}>
                   <Undo2Icon size={16} aria-hidden="true" /> Undo changes
                 </button>
               )}

@@ -368,12 +368,10 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
     assert.equal((await getDecision(db, "different-owner", nextTest.id)).response, null);
     const studyId = "share-artwork-design-review";
     const readTool = plugin.mcp.tools.read;
-    const inspect = () => plugin.routes[readTool.route].handler({
-      user, input: readTool.input.parse({ id: studyId }), request: new Request("https://example.test/read"),
+    const inspect = (id = studyId, actor = user) => plugin.routes[readTool.route].handler({
+      user: actor, input: readTool.input.parse({ id }), request: new Request("https://example.test/read"),
     });
-    const logo = await plugin.routes[readTool.route].handler({
-      user, input: readTool.input.parse({ id: "maestro-brand-logo" }), request: new Request("https://example.test/read"),
-    });
+    const logo = await inspect("maestro-brand-logo");
     assert.equal(logo.identityComparison.status, "inconclusive");
     assert.equal(logo.identityComparison.matched, 10);
     assert.equal(logo.decision.recommendation, undefined);
@@ -388,6 +386,16 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
     const noteOnly = await getDecision(db, owner, "maestro-brand-logo");
     assert.deepEqual(noteOnly.response.selected, []);
     assert.equal(noteOnly.response.note, "Compare Ink with Cue and Octave before choosing.");
+    const correction = await recordDecision(db, owner, saveDecision.parse({
+      id: logo.decision.id, briefRevision: logo.briefRevision, revision: noteOnly.response.revision,
+      selected: ["logo-accent"], note: "Fictional local comparison Accent",
+    }));
+    const replay = await inspect(logo.decision.id);
+    assert.deepEqual(replay.response, correction);
+    assert.deepEqual(replay.earlier[0], noteOnly.response);
+    const separate = await inspect(logo.decision.id, {id: "other-owner", role: 50});
+    assert.equal(separate.response, null);
+    assert.deepEqual(separate.earlier, []);
     const study = await inspect();
     assert.equal(study.designComparison.status, "inconclusive");
     assert.equal(study.decision.recommendation, undefined);

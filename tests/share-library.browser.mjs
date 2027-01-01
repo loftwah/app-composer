@@ -49,6 +49,9 @@ for (const [engine, width] of [
     await page.keyboard.press("ArrowRight");
     const title = await open.locator("h2").innerText();
     assert.equal(title, (await titles(page))[5]);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await open.waitFor();
+    assert.equal(await open.locator("h2").innerText(), title);
     await page.goBack();
     await open.waitFor({ state: "hidden" });
     assert.equal(
