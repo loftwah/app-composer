@@ -1,3 +1,4 @@
+import { readyNodeLabel } from './ready-node.mjs';
 /** Task-first documentation index.
  *
  * These records describe real routes and canonical prompts only. Prompt prose
@@ -50,7 +51,7 @@ export const docsTaskPaths: readonly DocsTaskPath[] = [
     outcome:
       'A checked setup and one HTTPS page you can open, made by the agent you chose.',
     prerequisites: [
-      'An AI agent you can open in a folder on your computer. The verified setup path today is Codex on Apple Silicon macOS with Node 22, 24 or 26 and Git.',
+      'An AI agent you can open in a folder on your computer. The verified setup path today is Codex on Apple Silicon macOS with ' + readyNodeLabel + ' and Git.',
       'A GitHub account and a Cloudflare account. The agent asks for official sign-in only when it needs it.',
       'A folder your agent may work in. You do not need an app idea yet.',
     ],

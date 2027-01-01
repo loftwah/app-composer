@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readyNodeLabel } from '../src/lib/ready-node.mjs';
 import { firstAppQuickStart, mediaStudioQuickStart, validateQuickStart } from '../src/lib/tutorial-quick-start.mjs';
 
 test('Media Studio prompts cover distinct journeys and preserve ownership boundaries', () => {
@@ -39,6 +40,8 @@ test('build prompt names installation settings and current caption limits', () =
 test('first-app quick start uses its own sources and distinguishes read-only inspection', () => {
   assert.deepEqual(firstAppQuickStart.prompts.map(p => p.id), ['build', 'existing', 'explain']);
   assert.ok(firstAppQuickStart.links.some(link => link.href === '/ready'));
+  assert.ok(firstAppQuickStart.links.some(link => link.href === '/docs/how-it-works#standalone-get-ready'));
+  assert.ok(firstAppQuickStart.outcome.needs.includes(readyNodeLabel + ' and Git'));
   assert.ok(!firstAppQuickStart.links.some(link => link.href.includes('media-studio')));
   assert.match(firstAppQuickStart.prompts[0].text, /own GitHub and Cloudflare accounts/i);
   assert.match(firstAppQuickStart.prompts[0].text, /preview or exported spec is not a deployment/i);

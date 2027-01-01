@@ -1,3 +1,4 @@
+import { readyNodeLabel } from './ready-node.mjs';
 import { appDetails, apps } from './apps.ts';
 import { composerShareArtwork } from './site-share-artwork.mjs';
 
@@ -70,7 +71,7 @@ export const discoveryRoles: DiscoveryRole[] = [
       { title: 'Make the brief concrete', description: 'Preview a supported configuration and export its exact specification.', href: '/init' },
       { title: 'Build, check and keep going', description: 'Use maintained prompts for a change, recovery or publication.', href: '/prompts' },
     ],
-    support: 'The Hello recipe targets Codex on an Apple Silicon Mac with Node 22, 24 or 26 and existing authorised accounts. Other stacks have an inspect-and-adapt guide. Opening the reference does not prepare your machine or prove a fresh customer deployment.',
+    support: 'The Hello recipe targets Codex on an Apple Silicon Mac with ' + readyNodeLabel + ' and existing authorised accounts. Other stacks have an inspect-and-adapt guide. Opening the reference does not prepare your machine or prove a fresh customer deployment.',
     share: '/discovery/developer-20261024.png',
   },
   {

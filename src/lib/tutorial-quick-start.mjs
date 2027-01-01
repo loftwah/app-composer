@@ -1,8 +1,18 @@
+import { readyNodeLabel } from './ready-node.mjs';
 import creatorHubReference from "../../config/creator-hub-reference.json" with { type: "json" };
 import mediaStudioSource from "../../config/media-studio-standalone.json" with { type: "json" };
 import paperworkSource from "../../lib/paperwork/source.json" with { type: "json" };
 
+/**
+ * @typedef {'reproduce' | 'add' | 'explain' | 'next'} TutorialPromptKind
+ * @typedef {{id: string, kind: TutorialPromptKind, label: string, text: string}} TutorialPrompt
+ * @typedef {{built: string, does: string, needs: string[], result: string}} TutorialOutcome
+ * @typedef {{title: string, summary: string, outcome: TutorialOutcome,
+ *   links: {label: string, href: string}[], prompts: TutorialPrompt[]}} TutorialQuickStart
+ */
+
 // Tutorial content is data: copied text and the visible prompt use the same value.
+/** @type {TutorialPromptKind[]} */
 export const tutorialPromptKinds = ['reproduce', 'add', 'explain', 'next'];
 
 const placeholderPattern = /\b(?:TODO|TBD|FIXME|XXX)\b|lorem ipsum|\{\{[^}]*\}\}|<(?:your|insert)[^>]*>|\[(?:your|insert|todo)\b/i;
@@ -12,6 +22,7 @@ const promptRequirements = {
   authority: /\b(?:do not|ask me|approval|approve|permission|sign[- ]in|human)\b/i,
 };
 
+/** @param {TutorialQuickStart} guide */
 export function validateQuickStart(guide) {
   if (!guide || typeof guide.title !== 'string' || !guide.title.trim() || typeof guide.summary !== 'string' || !guide.summary.trim() || !Array.isArray(guide.prompts) || !guide.prompts.length) throw new Error('A tutorial quick start needs a title, summary and prompts.');
   const outcome = guide.outcome;
@@ -92,12 +103,13 @@ export const firstAppQuickStart = validateQuickStart({
   outcome: {
     built: 'A Hello page in your own private starter, then one title, introduction and theme change on a public HTTPS address you own.',
     does: 'An agent checks your environment, you choose a Hello brief in Init, the agent applies the supported update and you compare the live page with the saved specification.',
-    needs: ['Codex on an Apple Silicon Mac for the supported path', 'Node 22, 24 or 26 and Git', 'GitHub account', 'Cloudflare account', 'Agent approval for any new spending'],
+    needs: ['Codex on an Apple Silicon Mac for the supported path', readyNodeLabel + ' and Git', 'GitHub account', 'Cloudflare account', 'Agent approval for any new spending'],
     result: 'Your own repository, a workers.dev HTTPS starter, the verified Hello change and the exact source revision the agent observed.',
   },
   links: [
     { label: 'Get Ready', href: '/ready' },
     { label: 'Choose a Hello brief', href: '/init' },
+    { label: 'Get Ready package and checksum', href: '/docs/how-it-works#standalone-get-ready' },
     { label: 'Get Ready source', href: 'https://github.com/loftwah/app-composer/tree/main/lib/get-ready' },
   ],
   prompts: [
@@ -212,6 +224,7 @@ ${readOnly}` },
   ],
 });
 
+/** @param {{repository: string, commit: string}} source */
 function creatorHubSource({ repository, commit }) {
   return { url: `${repository}/tree/${commit}`, revision: commit.slice(0, 7) };
 }
