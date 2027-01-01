@@ -70,6 +70,7 @@
     "src/lib/liferaft-recovery.mjs",
     "src/lib/maestro-authorship.mjs",
     "src/lib/maestro-hostname.mjs",
+    "src/lib/migration-pair.mjs",
     "src/lib/moss-top-nine.mjs",
     "src/lib/moss-workshop-search.mjs",
     "src/lib/mycelium.mjs",

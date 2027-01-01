@@ -78,3 +78,21 @@ test("a faster tail cannot hide slower typical responses", () => {
   assert.equal(reasons.length, 2);
   assert(reasons.every((reason) => reason.includes("median")));
 });
+
+test("empty spreadsheet columns cannot produce a passing comparison", () => {
+  for (const row of [
+    "100,,300",
+    "100, ,300",
+    "100\t\t300",
+    "\t100\t300",
+    "100\t300\t",
+  ]) {
+    const candidate = source.replace("100 300", row);
+    const result = compareRoute({ ...base, candidate });
+    assert.equal(result.em, null);
+    assert.match(result.reasons[0], /EmDash .*line 1/);
+  }
+  for (const row of ["100, 300", "100  300", "100\t300"]) {
+    assert.deepEqual(timings(row), timings("100 300"));
+  }
+});

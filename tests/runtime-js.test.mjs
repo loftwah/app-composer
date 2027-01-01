@@ -31,6 +31,7 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "src/lib/public-pages.mjs",
       "src/lib/inspection-report.mjs",
       "src/lib/init-resume.mjs",
+      "src/lib/migration-pair.mjs",
       "src/lib/noticeboard-deployment.mjs",
       "src/lib/noticeboard.mjs",
       "src/lib/resend-delivery.mjs",
