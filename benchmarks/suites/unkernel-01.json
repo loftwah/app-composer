@@ -5,15 +5,30 @@
   "description": "Check the recorded Chromium and WebKit runs. Each guest built the North Pier route, kept it after a failed edit and served the settings with workerd.",
   "kind": "deterministic",
   "providerFree": true,
-  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
   "checks": [
-    { "module": "unkernel-01", "id": "inputs" },
-    { "module": "unkernel-01", "id": "build" },
-    { "module": "unkernel-01", "id": "worker" }
+    {
+      "module": "unkernel-01",
+      "id": "inputs"
+    },
+    {
+      "module": "unkernel-01",
+      "id": "build"
+    },
+    {
+      "module": "unkernel-01",
+      "id": "worker"
+    }
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "Awaiting replay against the committed browser results."
+    "status": "recorded",
+    "file": "benchmarks/results/unkernel-01.json",
+    "source": "cb339a5ff6a2343722155f316aa1a996d9f18b79",
+    "recordedAt": "2027-01-01T02:28:07.400Z"
   },
   "limits": [
     "This check reads recorded outputs. It does not download or boot Linux.",
