@@ -254,8 +254,13 @@ export default function CompositionWorkbench({
       sessionKey.current = DEMO_KEY + ":frame-check:v1";
       setProfiling(true);
       try {
-        dispatch({ type: "load", state: readBench(sessionStorage.getItem(sessionKey.current)) });
-      } catch { dispatch({ type: "load", state: initialBench() }); }
+        const saved = sessionStorage.getItem(sessionKey.current);
+        if (saved) {
+          const snapshot = readBench(saved);
+          if (snapshot.items.some(note => note.id === "demo-radio"))
+            dispatch({ type: "load", state: snapshot });
+        }
+      } catch { dispatch({ type: "load", state: profileBench() }); }
     } else if (isolatedPreview) {
       sessionKey.current = DEMO_KEY + ":design-specialists:v1";
       try {
@@ -557,7 +562,7 @@ export default function CompositionWorkbench({
       data-ready={ready}
     >
       {profiling && <Suspense fallback={null}><WorkbenchFrames /></Suspense>}
-      {ready && !sessionKey.current && state.items.length === 2 && (
+      {ready && (!sessionKey.current || profiling) && state.items.length === 2 && (
         <details className="bench-guest">
           <summary>Try writing a note as a visitor</summary>
           <p>This practice message stays in this browser. Only you can review it.</p>
