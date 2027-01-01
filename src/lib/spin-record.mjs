@@ -1,5 +1,6 @@
 import { openSpinMode, spinProgress, spinSecretPattern, spinVersion, verifySpin } from './spin-protocol.mjs';
 
+/** @param {Pick<Blob, 'size' | 'text'>} file @param {string} [original] @param {AbortSignal} [signal] */
 export async function inspectRecord(file, original = '', signal) {
   const code = original.trim().toLowerCase();
   if (code && !spinSecretPattern.test(code)) return { state: 'code' };
@@ -21,6 +22,13 @@ export async function inspectRecord(file, original = '', signal) {
   return { state: code ? 'matched' : 'consistent', record };
 }
 
+/**
+ * @param {string | undefined} build
+ * @param {Pick<import('./spin-protocol.mjs').SpinReceipt, 'config' | 'rounds' | 'status' | 'totals'> & {revision: number, winner: number | null}} session
+ * @param {unknown} animation
+ * @param {unknown} example
+ * @param {unknown} verification
+ */
 export function spinDiagnostics(build, session, animation, example, verification) {
   const { config, rounds, status, revision, winner, totals } = session;
   return {

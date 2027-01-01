@@ -1,4 +1,9 @@
 
+/**
+ * @typedef {{max?: number, source?: unknown, layers?: Voice[], rr?: Voice[], gain?: number, velocityCurve?: number, category?: string}} Voice
+ * @typedef {Voice | {index: number} | (Voice & {kit: string}) | null | undefined} Pad
+ * @param {Pad} pad
+ */
 export function padVariants(pad) {
   if (!pad || 'index' in pad || 'kit' in pad && !pad.source) return [];
   const out = [];
@@ -8,12 +13,14 @@ export function padVariants(pad) {
   return out;
 }
 
+/** @param {Pad} pad */
 export function allVoices(pad) {
   if (!pad || 'index' in pad) return [];
   if ('kit' in pad) return [pad];
   return [pad, ...(pad.layers ?? []), ...(pad.rr ?? [])];
 }
 
+/** @param {Pad} pad */
 export function chooseVariant(pad, level = 1, strike = 0) {
   if (!pad || 'index' in pad || 'kit' in pad) return pad;
   let base = pad;
@@ -30,15 +37,18 @@ export function chooseVariant(pad, level = 1, strike = 0) {
   return base;
 }
 
+/** @param {Voice | null | undefined} pad */
 export function velocityGain(pad, level = 1) {
   const v = Math.min(1, Math.max(0, Number(level) || 0));
   const curve = Number(pad?.velocityCurve ?? 1.18);
   return Math.pow(v, curve);
 }
 
+/** @param {(Voice & {category: string}) | null | undefined} pad */
 export function padMixGain(pad, fallback = 0.8) {
   if (!pad) return fallback;
   const base = pad.gain ?? 1;
+/** @type {Record<string, number>} */
   const byCategory = {
     kick: 1,
     snare: 0.92,

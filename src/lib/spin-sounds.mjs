@@ -18,15 +18,23 @@ const arcade = [
   id: 'arcade-' + index,
   ms: [390, 440, 383, 1105, 585, 750, 936, 950][index],
 }));
+/** @typedef {{title:string, id:string, ms:number, url?:string, by?: string, license?:string}} Sound
+ * @type {Record<string, Sound[]>}
+ */
 export const banks = {
   ...samples,
   ...Object.fromEntries(
-    Object.keys(kits).map((name) => [name, liveKits[name] ?? kitPads(name, samples[name])]),
+    /** @type {(keyof typeof kits)[]} */ (Object.keys(kits)).map((name) => [
+      name,
+      /** @type {Record<string, Sound[] | undefined>} */ (liveKits)[name] ??
+        kitPads(name, /** @type {Record<string, Sound[] | undefined>} */ (samples)[name]),
+    ]),
   ),
   Arcade: arcade,
 };
 export const sounds = Object.values(banks).flat();
 
+/** @param {string} id */
 export const soundLink = (id) => spinOrigin + '/?sound=' + id;
 
 export function findSounds(query = '') {

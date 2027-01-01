@@ -79,6 +79,7 @@ const categories = [
   'ride',
   'fx',
 ];
+/** @type {Partial<Record<keyof typeof kits, string[]>>} */
 export const kitTitles = {
   'Found Rhythm': [
     'Washer thump',
@@ -100,9 +101,14 @@ export const kitTitles = {
   ],
 };
 const lengths = [510, 310, 82, 480, 295, 135, 920, 1150, 280, 350, 450, 129, 112, 415, 730, 320];
+/** @type {Partial<Record<keyof typeof kits, number[]>>} */
 const kitLengths = {
   'Found Rhythm': [560, 420, 130, 620, 480, 180, 900, 520, 380, 460, 560, 420, 160, 700, 620, 420],
 };
+/** @template T
+ * @param {keyof typeof kits} kit
+ * @param {readonly T[]} [samples]
+ */
 export function kitPads(kit, samples = []) {
   const [, decay] = kits[kit];
   const titles = kitTitles[kit] ?? names;
@@ -114,7 +120,7 @@ export function kitPads(kit, samples = []) {
         kit,
         drum,
         title,
-        ms: Math.max(65, Math.round(sizes[drum] * decay)),
+        ms: Math.max(65, Math.round(sizes[drum] * (decay ?? 0))),
         category: categories[drum],
         ...(drum === 2 || drum === 3 ? { choke: 'hat' } : {}),
       },
