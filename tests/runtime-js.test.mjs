@@ -4,9 +4,9 @@ import { resolve } from "node:path";
 import ts from "typescript";
 import { missedTypeProbes } from "../scripts/source-coverage.mjs";
 
-test("strict checks reach the Worker and browser implementations behind declaration files", () => {
+function checkedRoots(name) {
   const config = ts.getParsedCommandLineOfConfigFile(
-    resolve("tsconfig.runtime-js.json"),
+    resolve(name),
     {},
     {
       ...ts.sys,
@@ -23,6 +23,17 @@ test("strict checks reach the Worker and browser implementations behind declarat
       !config.options.noCheck,
   );
   const probes = new Set(config.fileNames.map((path) => resolve(path)));
+  assert.deepEqual(missedTypeProbes(config, probes), []);
+  return probes;
+}
+
+test("the downloadable project check catches injected errors with Node types", () => {
+  const probes = checkedRoots("tsconfig.node-js.json");
+  assert(probes.has(resolve("public/downloads/project-quality.mjs")));
+});
+
+test("strict checks reach the Worker and browser implementations behind declaration files", () => {
+  const probes = checkedRoots("tsconfig.runtime-js.json");
   const required = new Set(
     [
       "lib/delivery/owner-email.mjs",
@@ -57,5 +68,4 @@ test("strict checks reach the Worker and browser implementations behind declarat
     ].map((path) => resolve(path)),
   );
   for (const path of required) assert(probes.has(path), path);
-  assert.deepEqual(missedTypeProbes(config, probes), []);
 });
