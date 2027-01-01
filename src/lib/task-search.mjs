@@ -1,5 +1,7 @@
 import { discoveryJobs, discoveryRoles, discoveryJobPath } from './role-discovery.ts';
 
+export const benchmarkKeywords = 'benchmark benchmarks evaluate model comparison test app test suites recorded runs compare results models';
+
 // Keep the public launcher and Markdown search on the same destinations.
 // The first-app guide already has deployment-specific aliases in agent search.
 export const taskSearchEntries = [
@@ -24,7 +26,7 @@ export const taskSearchEntries = [
   ['Blueprints', '/blueprints', 'recipes examples', 'Explore starting points for an app.'],
   ['Try a finished project', '/demo/examples', 'examples demos', 'Open a working example and inspect how it fits together.'],
   ['Screening room', '/demo/screening-room', 'films demo', 'Watch a project walkthrough.'],
-  ['Benchmarks Studio', '/benchmarks', 'evaluate compare models', 'Inspect experiments and their results.'],
+  ['Benchmarks Studio', '/benchmarks', benchmarkKeywords, 'Inspect experiments and their results.'],
   ['Release evidence', '/release', 'verify deployment live build', 'Check what reached production.'],
   ['Privacy and ownership', '/privacy', 'data storage private', 'Check where your data goes.'],
   ['Review a plugin', '/plugin-trust', 'plugin trust permissions', 'Inspect a plugin before installing it.'],

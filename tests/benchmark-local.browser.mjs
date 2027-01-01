@@ -3,13 +3,35 @@ import { execFileSync } from "node:child_process";
 import { launchLayoutBrowser } from "../scripts/lib/playwright.mjs";
 
 const origin = process.argv[2] || "http://127.0.0.1:4321";
+const aliases = ["benchmark", "benchmarks", "evaluate", "model comparison", "test app"];
 const browser = await launchLayoutBrowser();
 try {
   for (const width of [390, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 850 } });
     const field = (id) => page.locator("#local-result-" + id);
+    await page.route("**/*", route => route.request().method() === "GET" ? route.continue() : route.abort());
+    await page.goto(origin + "/");
+    await page.locator("[data-open-apps][aria-expanded]").click();
+    const search = page.locator("#app-navigation input[type=search]");
+    const results = page.locator("#app-navigation [data-destination]:visible a");
+    for (const alias of aliases) {
+      await search.fill(alias);
+      const paths = await results.evaluateAll(links => links.map(link => link.pathname));
+      assert.equal(paths[0], "/benchmarks", alias);
+      assert.equal(paths.filter(path => path === "/benchmarks").length, 1, alias);
+    }
+    await search.press("Enter");
+    await page.waitForURL("**/benchmarks");
     await page.goto(origin + "/apps");
-    await page.locator('a[href="/benchmarks"]').last().click();
+    const filter = page.locator("#app-search");
+    const entry = page.locator('#benchmarks h2 a[href="/benchmarks"]');
+    await filter.fill("no matching test fixture");
+    await entry.waitFor({ state: "hidden" });
+    for (const alias of aliases) {
+      await filter.fill(alias);
+      assert(await entry.isVisible(), alias);
+    }
+    await entry.click();
     await page.locator('.bench-nav a[href="/benchmarks/suites"]').click();
     const card = page.locator("#perf-hill-01");
     assert.match(await card.locator("dl").textContent(), /Credentials\s*None\s*Spend\s*\$0/);

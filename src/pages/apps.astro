@@ -1,4 +1,5 @@
 ---
+import { benchmarkKeywords } from '../lib/task-search.mjs';
 import Base from '../layouts/Base.astro';
 import DeviceSupport from '../components/DeviceSupport.astro';
 import paperworkSource from '../../lib/paperwork/source.json';
@@ -67,7 +68,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   hello: 'edit a greeting · download config',
   'media-studio': 'compare a photo edit · video frames · contact sheet · frame grab · media studio script captions sample clip · caption a sample clip · Image Tools · clip and caption a video · subtitle a clip · SRT · WebVTT · import timed LRC lyrics · import subtitles · export transcript · make a sprite sheet · sprite atlas',
   'composer-share': 'portfolio report kits · portfolio analytics · public report cards · 21 questions · resume quiz · private draft',
-  benchmarks: 'benchmark benchmarks evaluate model comparison test app test suites recorded runs compare results',
+  benchmarks: benchmarkKeywords,
   paperwork: 'edit a PDF · sign a PDF · fill a PDF · completed garden form · sample PDF',
   'launch-kit': 'launch kit html · make a favicon · make app icons · reopen launch kit zip · saved kit · reopen profile card ZIP · recover PNG',
   ldraw: 'ldraw diagram templates examples · edit a sample diagram · draw a diagram · make a diagram · drawing guide · export SVG PNG',
