@@ -80,4 +80,28 @@ test("quality receipt distinguishes skipped, blocked, stale, failed and passed",
   rmSync(join(cwd, "local-change"));
   commit({ check: "different", build: "local" });
   run("out of date", "--compare", pass);
+  fake("exit 0");
+  git("update-index", "--assume-unchanged", "package.json");
+  writeFileSync(
+    join(cwd, "package.json"),
+    JSON.stringify({
+      packageManager: "pnpm@12.9.1",
+      scripts: { check: "different again", build: "other" },
+    }),
+  );
+  assert.deepEqual(JSON.parse(run("blocked", "--run")).results, []);
+  git("update-index", "--no-assume-unchanged", "package.json");
+  git("rm", "--cached", "-q", "package.json");
+  writeFileSync(join(cwd, ".gitignore"), "package.json\n");
+  git("add", ".gitignore");
+  git(
+    "-c",
+    "user.name=Fixture",
+    "-c",
+    "user.email=f@example.invalid",
+    "commit",
+    "-qm",
+    "ignored manifest",
+  );
+  assert.deepEqual(JSON.parse(run("blocked", "--run")).results, []);
 });

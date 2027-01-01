@@ -1,9 +1,10 @@
 // From the root of a trusted pnpm checkout. Default mode runs no package scripts.
 // --run executes arbitrary project code. Inspect the checkout and scripts first.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { lstatSync, readFileSync } from "node:fs";
 const steps = ["check", "build"];
 const mode = process.argv.slice(2);
+/** @param {...string} args */
 const git = (...args) => {
   const result = spawnSync("git", ["-c", "core.fsmonitor=false", ...args], {
     encoding: "utf8",
@@ -13,13 +14,25 @@ const git = (...args) => {
 };
 const source = () => {
   if (git("rev-parse", "--show-prefix")) throw Error();
-  return {
-    revision: git("rev-parse", "--verify", "HEAD"),
-    dirty: Boolean(git("status", "--porcelain", "--untracked-files=normal")),
-  };
+  const revision = git("rev-parse", "--verify", "HEAD");
+  const dirty = Boolean(
+    git("status", "--porcelain", "--untracked-files=normal"),
+  );
+  if (dirty) return { revision, dirty, manifest: "" };
+  if (!lstatSync("package.json").isFile()) throw Error();
+  const manifest = readFileSync("package.json", "utf8");
+  if (git("show", revision + ":package.json") !== manifest.trim())
+    throw Error();
+  return { revision, dirty, manifest };
 };
+/** @type {string | null} */
 let revision = null;
+/** @type {{step: string, exit: number | null}[]} */
 const results = [];
+/**
+ * @param {"passed with evidence" | "not checked" | "blocked" | "failed" | "out of date"} status
+ * @param {string} next
+ */
 function report(status, next) {
   console.log(
     JSON.stringify(
@@ -52,7 +65,8 @@ function main() {
     if (
       last.recipe !== "composer.pnpm/1" ||
       last.status !== "passed with evidence" ||
-      last.results?.length !== steps.length ||
+      !Array.isArray(last.results) ||
+      last.results.length !== steps.length ||
       !steps.every(
         (step, i) =>
           last.results[i].step === step && last.results[i].exit === 0,
@@ -69,8 +83,11 @@ function main() {
       "The commit matches the supplied report. This comparison did not rerun checks or verify its origin.",
     );
   }
-  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-  if (!/^pnpm@\d+\.\d+\.\d+$/.test(pkg.packageManager))
+  const pkg = JSON.parse(current.manifest);
+  if (
+    typeof pkg?.packageManager !== "string" ||
+    !/^pnpm@\d+\.\d+\.\d+$/.test(pkg.packageManager)
+  )
     return report(
       "blocked",
       "Review the project toolchain. This recipe needs an exact pnpm version.",

@@ -25,10 +25,10 @@ async function checkSources() {
 }
 
 const results = await Promise.allSettled([
-  execute(process.execPath, [
+  ...["tsconfig.runtime-js.json", "tsconfig.node-js.json"].map(config => execute(process.execPath, [
     fileURLToPath(import.meta.resolve("typescript/bin/tsc")),
-    "-p", "tsconfig.runtime-js.json",
-  ]),
+    "-p", config,
+  ])),
   run("public-ui-assets", "--source-only"),
   generatedFiles(), checkSources(), checkSources(), checkSources(),
 ]);
