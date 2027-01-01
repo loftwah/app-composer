@@ -68,6 +68,7 @@ const url=(n:number)=>"?"+new URLSearchParams({project,show:filter,page:String(n
   </nav>}
 </section>
 <script>
+import {releaseIndex} from "../lib/share-project-coverage.ts";
 import type {CoverageRow} from "../lib/share-coverage.ts";
 const file=document.querySelector<HTMLInputElement>("#release-file")!;
 const result=document.querySelector<HTMLElement>("#file-match")!;
@@ -82,6 +83,7 @@ file.addEventListener("change",async()=>{
   if(!response.ok)throw Error();
   const data=await response.json() as {revision:string;rows:CoverageRow[]};
   if(data.revision!==file.dataset.revision){result.textContent="A new release is available. Refresh this page and try again.";return}
+  const {visible}=releaseIndex(data.rows);
   const lines:string[]=[];
   const seen=new Map<string,string>();
   for(const [i,original] of originals.entries()){
@@ -94,7 +96,7 @@ file.addEventListener("change",async()=>{
     const earlier=seen.get(sha);
     if(earlier){lines.push(label+" · Identical to "+earlier);continue}
     seen.set(sha,label);
-    const matches=data.rows.filter(r=>r.sha===sha&&r.state!=="withdrawn"&&r.state!=="missing"&&r.state!=="remote");
+    const matches=visible.get(sha)??[];
     lines.push(label+"\n"+(matches.length?matches.map(r=>r.project+" · "+r.path+(r.state==="listed"?" · In Share":r.state==="changed"?" · Digest changed":" · Outside Share")).join("\n"):"No exact match in the current web files."));
    }catch{lines.push(label+" · Couldn’t read this file. Try it again.")}
   }

@@ -31,28 +31,7 @@ export function compareInventory(
     report.projects.length > 250
   )
     invalid();
-  const visible = new Map<string, CoverageRow[]>(),
-    hidden = new Set<string>();
-  for (const row of release.rows) {
-    if (!row.sha) continue;
-    if (row.state === "withdrawn") hidden.add(row.sha);
-    if (!["listed", "unlisted", "changed"].includes(row.state)) continue;
-    const group = visible.get(row.sha) ?? [];
-    group.push(row);
-    visible.set(row.sha, group);
-  }
-  function releaseState(sha: string) {
-    const matches = visible.get(sha) ?? [];
-    return matches.some((m) => m.state === "listed")
-      ? "listed"
-      : matches.some((m) => m.state === "changed")
-        ? "changed"
-        : matches.length
-          ? "unlisted"
-          : hidden.has(sha)
-            ? "withdrawn"
-            : "unmatched";
-  }
+  const { visible, releaseState } = releaseIndex(release.rows);
   const projects = new Map<string, string>(),
     unavailable: string[] = [];
   const copies = new Map<string, number>();
@@ -159,4 +138,31 @@ export function compareInventory(
     copies,
     stale: report.release !== release.revision,
   };
+}
+
+// Shared by single-file checks, local Git scans and the owner comparison.
+export function releaseIndex(rows: CoverageRow[]) {
+  const visible = new Map<string, CoverageRow[]>(),
+    hidden = new Set<string>();
+  for (const row of rows) {
+    if (!/^[a-f0-9]{64}$/.test(row.sha)) continue;
+    if (row.state === "withdrawn") hidden.add(row.sha);
+    if (!["listed", "unlisted", "changed"].includes(row.state)) continue;
+    const group = visible.get(row.sha) ?? [];
+    group.push({ ...row, uses: row.uses.filter((use) => !use.hidden) });
+    visible.set(row.sha, group);
+  }
+  function releaseState(sha: string) {
+    const matches = visible.get(sha) ?? [];
+    return matches.some((m) => m.state === "listed")
+      ? "listed"
+      : matches.some((m) => m.state === "changed")
+        ? "changed"
+        : matches.length
+          ? "unlisted"
+          : hidden.has(sha)
+            ? "withdrawn"
+            : "unmatched";
+  }
+  return { visible, releaseState };
 }

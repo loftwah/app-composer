@@ -1,3 +1,4 @@
+import { releaseIndex } from "../src/lib/share-project-coverage.ts";
 // Owner-local only. No writes, uploads or changes to visibility.
 // node scripts/share-project-report.mjs release.json [--previous last.json] project=checkout ... > next.json
 import { readFileSync } from "node:fs";
@@ -26,9 +27,7 @@ export async function compareProjects(release, sources, previous) {
     throw Error("Choose unique project IDs");
   const projects = [],
     byDigest = new Map();
-  const withdrawn = new Set(
-    release.rows.filter((r) => r.state === "withdrawn").map((r) => r.sha),
-  );
+  const index = releaseIndex(release.rows);
   const totals = {
     eligible: 0,
     excluded: 0,
@@ -51,6 +50,7 @@ export async function compareProjects(release, sources, previous) {
         cwd,
         prior?.status === "inaccessible" ? prior.lastSeen : prior,
         revision,
+        index,
       );
     } catch (error) {
       if (!error.code && error.status == null) throw error;
@@ -75,10 +75,7 @@ export async function compareProjects(release, sources, previous) {
     totals.excluded += current.excluded.length;
     for (const entry of current.entries) {
       totals.eligible++;
-      const states = new Set(entry.matches.map((m) => m.state));
-      entry.coverage =
-        ["listed", "changed", "unlisted"].find((s) => states.has(s)) ??
-        (withdrawn.has(entry.sha) ? "withdrawn" : "unmatched");
+      entry.coverage = index.releaseState(entry.sha);
       totals[entry.coverage]++;
       if (!byDigest.has(entry.sha)) byDigest.set(entry.sha, new Set());
       byDigest.get(entry.sha).add(project);

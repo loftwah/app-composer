@@ -1,3 +1,4 @@
+import { releaseIndex } from "../src/lib/share-project-coverage.ts";
 // Offline only. Run once per authorised checkout, using the owner JSON from
 // /share/library/coverage?download=1. Redirect stdout to a private location.
 // node scripts/share-source-report.mjs release.json project-id /checkout [previous.json]
@@ -115,7 +116,7 @@ function group(rows) {
   }
   return map;
 }
-export async function report(release, project, cwd, previous, ref) {
+export async function report(release, project, cwd, previous, ref, index) {
   if (
     !/^[a-z0-9][a-z0-9_-]{0,99}$/i.test(project) ||
     !revision.test(release.revision) ||
@@ -130,11 +131,7 @@ export async function report(release, project, cwd, previous, ref) {
   )
     throw Error("Use the previous report for this project only");
   const { source, entries, excluded } = await scan(cwd, ref);
-  const catalog = group(
-    release.rows.filter((row) =>
-      ["listed", "changed", "unlisted"].includes(row.state),
-    ),
-  );
+  const catalog = (index ?? releaseIndex(release.rows)).visible;
   const current = group(entries),
     before = previous?.entries ?? [],
     old = group(before);
@@ -169,15 +166,13 @@ export async function report(release, project, cwd, previous, ref) {
         project,
         path,
         state,
-        uses: uses
-          .filter((u) => !u.hidden)
-          .map(({ id, title, role, credit, version }) => ({
-            id,
-            title,
-            role,
-            credit,
-            version,
-          })),
+        uses: uses.map(({ id, title, role, credit, version }) => ({
+          id,
+          title,
+          role,
+          credit,
+          version,
+        })),
       }),
     );
   }

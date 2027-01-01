@@ -188,3 +188,15 @@ test("ignore legacy replacement labels and reject ambiguous previous identities"
     );
   }
 });
+
+test("a matching active path never restores a withdrawn use or its credit", () => {
+  const hidden = {
+    hidden: true,
+    title: "private version",
+    credit: "private credit",
+  };
+  const mixed = { ...row, uses: [...row.uses, hidden] };
+  const result = compareInventory(report, { revision, rows: [mixed] });
+  assert.deepEqual(result.files[0].matches, [row]);
+  assert.equal(mixed.uses.length, 2);
+});
