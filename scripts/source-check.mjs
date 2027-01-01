@@ -16,7 +16,7 @@ async function generatedFiles() {
 }
 
 const pending = [
-  "content-source", "creator-source", "enquiry-assets", "launcher-assets",
+  "content-source", "creator-source", "enquiry-assets",
   "stack-share-assets", "appearance-skins", "workbench-source", "studio-capabilities",
 ];
 async function checkSources() {
@@ -29,6 +29,7 @@ const results = await Promise.allSettled([
     fileURLToPath(import.meta.resolve("typescript/bin/tsc")),
     "-p", "tsconfig.runtime-js.json",
   ]),
+  run("public-ui-assets", "--source-only"),
   generatedFiles(), checkSources(), checkSources(), checkSources(),
 ]);
 for (const result of results) {

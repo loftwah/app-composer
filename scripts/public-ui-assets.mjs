@@ -1,6 +1,6 @@
 // MIT. Source maintenance only: each app keeps its own committed, deployable copy.
 import { readFileSync, lstatSync, realpathSync, writeFileSync, renameSync, unlinkSync, existsSync } from 'node:fs';
-import { resolve, dirname, join, isAbsolute } from 'node:path';
+import { resolve, dirname, join, isAbsolute, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { createHash } from 'node:crypto';
@@ -45,6 +45,27 @@ const versionedAssets = new Map([
   ['apps/ldraw-mark-03fbc34fa9f7.svg', 'd1cc04890d2801bd06231c3eaa788d29f20d97b0bd84b2972ca01653fa7e249d'],
   ['composer-icon-20261022b-96.png', 'ecbadefaf28866750a7db31e848a50f2023ecac1d6cb6db4a598a04b60cc5992'],
 ]);
+// Reviewed equivalent images already shipped by each app. Never distribute these variants.
+const optimizedDestinations = new Map([
+  ['app-composer-hello', { // adaf072
+    'apps/launch-kit-20261023-32.png': '3dd69c7a1b28f9a49759eeb924cfc6fd3168048e4439bd07b779652500813553',
+    'apps/paperwork-icon-20261024.svg': '6f62aba3d8268f734b17e2c36ebdf89dbcd0aa432c207d54ba4c922a059e0711',
+    'composer-icon-20261022b-96.png': 'd1ed4bef7c460b9bf02ff4b8a08f2c90b6a043766439b478b1dd55211547dd63',
+  }],
+  ['app-composer-state', { // 2cacce1
+    'apps/launch-kit-20261023-32.png': 'b857999c36b7b709909ac8773780ff4b034960ad48cc53eca358c049fb244d25',
+    'apps/paperwork-icon-20261024.svg': '6f62aba3d8268f734b17e2c36ebdf89dbcd0aa432c207d54ba4c922a059e0711',
+    'composer-icon-20261022b-96.png': 'c1acbf652c83c8c45dc5481c2aaf611b5b6188148a13eb7eea692a1df94c49e7',
+  }],
+  ['@loftwah/composer-guestbook', { // b205a55
+    'composer-icon-20261022b-96.png': '434957fa2274bbf34afe1c7563ce8331025e1ed5e43924e1326182f0b0131dca',
+  }],
+  ['@loftwah/composer-showcase', { // 1c10a84
+    'apps/launch-kit-20261023-32.png': '293dd835c730323c38348592770151cb5680195bf184b377b912ffe3e1e6eb72',
+    'apps/paperwork-icon-20261024.svg': '6f62aba3d8268f734b17e2c36ebdf89dbcd0aa432c207d54ba4c922a059e0711',
+    'composer-icon-20261022b-96.png': '3e77f5cbbe4969a80bc02898d7d7c8cc53d1ecaaa02f8278d5fb9c4f697c45bd',
+  }],
+]);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 const sourceDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '../public/brand');
@@ -70,8 +91,7 @@ function regular(path, directory = false) {
 
 const launcherFile = name => name.startsWith('launcher.') || name === 'maestro-palette.css' || name === 'maestro-ink.svg';
 
-export function maintainPublicUiAssets(directories, { write = false, launcherOnly = false } = {}) {
-  if (!directories.length) throw Error('Select at least one absolute app checkout path.');
+function checkedPublicUiSources({ launcherOnly = false } = {}) {
   launcherAsset();
   const sources = publicUiFiles.filter(name => !launcherOnly || launcherFile(name) || versionedAssets.has(name)).map(name => {
     const path = join(sourceDirectory, name);
@@ -81,6 +101,17 @@ export function maintainPublicUiAssets(directories, { write = false, launcherOnl
       throw Error('Reviewed source identity changed; select a new version: ' + path);
     return { name, bytes };
   });
+  const { ignoredFiles } = JSON.parse(readFileSync(new URL('../.imgbotconfig', import.meta.url), 'utf8'));
+  for (const name of versionedAssets.keys()) {
+    if (/\.(svg|png|webp|jpe?g)$/i.test(name) && !ignoredFiles.includes(basename(name)))
+      throw Error('Protect the pinned image in .imgbotconfig: ' + name);
+  }
+  return sources;
+}
+
+export function maintainPublicUiAssets(directories, { write = false, launcherOnly = false } = {}) {
+  if (!directories.length) throw Error('Select at least one absolute app checkout path.');
+  const sources = checkedPublicUiSources({ launcherOnly });
   const roots = new Set();
   // Preflight every selected destination before changing any file.
   const plans = directories.flatMap(directory => {
@@ -108,9 +139,13 @@ export function maintainPublicUiAssets(directories, { write = false, launcherOnl
       })();
       if (stat && stat.nlink !== 1) throw Error('Preserve linked destination: ' + path);
       const before = stat ? readFileSync(path) : null;
-      if (before && versionedAssets.has(name) && !before.equals(bytes))
-        throw Error('Preserve different bytes at versioned destination; select a new version: ' + path);
-      return { root, name, path, bytes, before, stat, changed: !before?.equals(bytes) };
+      let changed = !before?.equals(bytes);
+      if (before && versionedAssets.has(name) && changed) {
+        if (optimizedDestinations.get(packageName)?.[name] !== digest(before))
+          throw Error('Preserve different bytes at versioned destination; select a new version: ' + path);
+        changed = false;
+      }
+      return { root, name, path, bytes, before, stat, changed };
     });
   });
   if (write) {
@@ -141,10 +176,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const [mode, ...selected] = process.argv.slice(2);
     const launcherOnly = selected[0] === '--launcher-only';
     const directories = launcherOnly ? selected.slice(1) : selected;
-    if (!['--check', '--write'].includes(mode)) throw Error('Use --check or --write followed by absolute app checkout paths.');
-    const results = maintainPublicUiAssets(directories, { write: mode === '--write', launcherOnly });
-    for (const item of results) console.log((item.changed ? (mode === '--write' ? 'Updated ' : 'Differs ') : 'Matches ') + item.path);
-    if (mode === '--check' && results.some(item => item.changed)) process.exitCode = 1;
+    if (mode === '--source-only' && !selected.length) {
+      console.log('Checked launcher and ' + checkedPublicUiSources().length + ' public source files.');
+    } else {
+      if (!['--check', '--write'].includes(mode)) throw Error('Use --source-only or specify --check or --write followed by absolute app checkout paths.');
+      const results = maintainPublicUiAssets(directories, { write: mode === '--write', launcherOnly });
+      for (const item of results) console.log((item.changed ? (mode === '--write' ? 'Updated ' : 'Differs ') : 'Matches ') + item.path);
+      if (mode === '--check' && results.some(item => item.changed)) process.exitCode = 1;
+    }
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
