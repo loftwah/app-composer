@@ -1,11 +1,45 @@
 // Captured app-owned finite form source. No remote setup, fetch or app import.
 import ts from "typescript";
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, lstatSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url)),
   mode = process.argv[2];
 if (!["--check", "--write"].includes(mode))
   throw Error("Use --check or --write.");
+const distributions = [
+  "enquiry-calendar.js",
+  "enquiry-model.js",
+  "enquiry-model-validator.js",
+  "browser/enquiry-form.js",
+];
+const destinations = new Map(
+  distributions.map((name) => [name, root + "public/brand/enquiries/" + name]),
+);
+const expectedSources = new Set([
+  ...distributions.map(
+    (name) => "src/enquiries/" + name.replace(/\.js$/, ".ts"),
+  ),
+  "public/brand/enquiries/enquiry-form.css",
+]);
+const capture = JSON.parse(
+  readFileSync(root + "docs/private-enquiries-assets.json", "utf8"),
+);
+if (
+  capture.schema !== "composer.enquiry-assets/1" ||
+  capture.repository !== "https://github.com/loftwah/app-composer-guestbook" ||
+  !/^[a-f0-9]{40}$/.test(capture.commit) ||
+  capture.copies.length !== expectedSources.size
+)
+  throw Error("Expected the reviewed Guestbook enquiry capture.");
+for (const { local, sha256 } of capture.copies) {
+  if (!expectedSources.delete(local))
+    throw Error("Unexpected enquiry source path.");
+  const actual = createHash("sha256")
+    .update(readFileSync(root + local))
+    .digest("hex");
+  if (actual !== sha256) throw Error("Guestbook source mismatch: " + local);
+}
 const config = ts.readConfigFile(
   root + "tsconfig.enquiries.json",
   ts.sys.readFile,
@@ -31,14 +65,6 @@ if (diagnostics.length)
       getNewLine: () => "\n",
     }),
   );
-const destinations = new Map(
-  [
-    "enquiry-calendar.js",
-    "enquiry-model.js",
-    "enquiry-model-validator.js",
-    "browser/enquiry-form.js",
-  ].map((name) => [name, root + "public/brand/enquiries/" + name]),
-);
 const plan = [];
 for (const { path, bytes } of outputs) {
   const relative = path.split("/dist/enquiries/")[1],
