@@ -67,10 +67,13 @@ export function initProjectSetup(): void {
       const draft = JSON.parse(raw);
       if (draft?.version === setupGuideVersion && draft.details && typeof draft.guide === 'string' && draft.guide.length <= maxDraftLength) {
         fillForm(draft.details);
-        preview.value = draft.guide;
-        edited = draft.edited === true;
+        edited = draft.edited !== false;
+        preview.value = edited ? draft.guide : renderProjectSetupGuide(readForm());
         rebuild.hidden = !edited;
-        announce('Restored the guide saved in this browser. Review it against your current project before use.');
+        if (!edited && preview.value !== draft.guide) {
+          save();
+          if (storageAvailable) announce('Updated the guide from your saved project details. Review it before use.');
+        } else announce('Restored the guide saved in this browser. Review it against your current project before use.');
       }
     }
   } catch { announce('The saved guide could not be restored. The template is ready; copy or download before leaving.'); }
