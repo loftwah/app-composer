@@ -1,0 +1,33 @@
+{
+  "operationId": "accounts.subscriptions.get",
+  "httpMethod": "GET",
+  "path": "/{account_or_zone}/{account_or_zone_id}/subscriptions",
+  "pathParams": [
+    {
+      "name": "account_or_zone",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "account_or_zone_id",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "queryParams": [
+    {
+      "name": "page",
+      "flag": "page",
+      "type": "number",
+      "required": false
+    },
+    {
+      "name": "per_page",
+      "flag": "per-page",
+      "type": "number",
+      "required": false
+    }
+  ],
+  "hasRequestBody": false,
+  "requestBodyFields": []
+}

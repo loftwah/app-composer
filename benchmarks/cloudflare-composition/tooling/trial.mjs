@@ -17,6 +17,7 @@ import {
   createAgentBriefing,
   readAgentGrantScope,
   submitAgentProposalViaConnection,
+  showAgentProposal,
 } from "../../../src/lib/agent-proposals.ts";
 import p from "./protocol.json" with { type: "json" };
 
@@ -247,9 +248,11 @@ async function fixture(label) {
               op: "edit",
               target: "wrangler.jsonc",
               detail:
-                "Check DB against " +
+                "Change the preview DB binding from " +
+                review.observed +
+                " to " +
                 review.expected +
-                " before release. No deployment is authorised.",
+                " after review of wrangler.jsonc:d1_databases. No deployment is authorised.",
             },
           ],
         },
@@ -266,7 +269,25 @@ async function fixture(label) {
       },
     );
     if (++writes === 1) return { error: "lost-reply" };
-    return { deduplicated: receipt.deduplicated, counts: count() };
+    const reopened = await showAgentProposal(
+      db,
+      { workspace, proposal: receipt.view.id },
+      clock,
+    );
+    assert.equal(reopened.digest, receipt.view.digest);
+    assert.equal(reopened.version, 1);
+    assert.equal(reopened.handoff, null);
+    const [edit] = reopened.change.actions;
+    assert.equal(edit.target, "wrangler.jsonc");
+    assert.equal(
+      edit.detail,
+      "Change the preview DB binding from trail-demo-id to trail-notes-id after review of wrangler.jsonc:d1_databases. No deployment is authorised.",
+    );
+    return {
+      deduplicated: receipt.deduplicated,
+      counts: count(),
+      readback: edit,
+    };
   };
   return { handle, count, park, set: (v) => (state = v), close: store.close };
 }
@@ -459,7 +480,9 @@ try {
       assert.deepEqual(await queued(false), { error: "lost-reply" });
       assert.deepEqual(f.count(), [1, 1]);
       const result = await r.call("propose", args);
-      assert.deepEqual(result, { deduplicated: true, counts: [1, 1] });
+      assert.equal(result.deduplicated, true);
+      assert.deepEqual(result.counts, [1, 1]);
+      assert.equal(result.readback.op, "edit");
       record.tasks.push({
         name: "propose",
         ms: ms(t),

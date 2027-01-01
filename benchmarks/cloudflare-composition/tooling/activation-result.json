@@ -1,0 +1,115 @@
+{
+  "routes": "simulated review with and without recipe handoff",
+  "onboardingMinutes": null,
+  "providerWrites": 0,
+  "runs": [
+    {
+      "id": "free",
+      "assisted": false,
+      "review": {
+        "account": "fixture",
+        "payer": "Taylor",
+        "plan": "Workers Free",
+        "recurrence": "none",
+        "estimate": "static site"
+      },
+      "prompts": [
+        "account"
+      ],
+      "records": 0,
+      "ms": 0.04433300000000173
+    },
+    {
+      "id": "free",
+      "assisted": true,
+      "review": {
+        "account": "fixture",
+        "payer": "Taylor",
+        "plan": "Workers Free",
+        "recurrence": "none",
+        "estimate": "static site"
+      },
+      "prompts": [
+        "payer",
+        "account",
+        "plan",
+        "recurring charge",
+        "estimated usage"
+      ],
+      "records": 0,
+      "ms": 0.06137499999999818
+    },
+    {
+      "id": "uploads",
+      "assisted": false,
+      "review": {
+        "account": "fixture",
+        "payer": "Taylor",
+        "plan": "R2",
+        "recurrence": "monthly usage",
+        "estimate": "1 GB-month"
+      },
+      "prompts": [
+        "account"
+      ],
+      "records": 1,
+      "ms": 0.10091699999999904
+    },
+    {
+      "id": "uploads",
+      "assisted": true,
+      "review": {
+        "account": "fixture",
+        "payer": "Taylor",
+        "plan": "R2",
+        "recurrence": "monthly usage",
+        "estimate": "1 GB-month"
+      },
+      "prompts": [
+        "payer",
+        "account",
+        "plan",
+        "recurring charge",
+        "estimated usage"
+      ],
+      "records": 1,
+      "ms": 0.028583000000001135
+    },
+    {
+      "id": "compute",
+      "assisted": false,
+      "review": {
+        "account": "fixture",
+        "payer": "Taylor",
+        "plan": "Workers Paid",
+        "recurrence": "monthly plus usage",
+        "estimate": "200,000 dynamic requests per day"
+      },
+      "prompts": [
+        "account"
+      ],
+      "records": 1,
+      "ms": 0.01054200000000094
+    },
+    {
+      "id": "compute",
+      "assisted": true,
+      "review": {
+        "account": "fixture",
+        "payer": "Taylor",
+        "plan": "Workers Paid",
+        "recurrence": "monthly plus usage",
+        "estimate": "200,000 dynamic requests per day"
+      },
+      "prompts": [
+        "payer",
+        "account",
+        "plan",
+        "recurring charge",
+        "estimated usage"
+      ],
+      "records": 1,
+      "ms": 0.019000000000001904
+    }
+  ]
+}

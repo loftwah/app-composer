@@ -276,6 +276,17 @@ const stateClass = (state: string) =>
     </ul>
   </section>
 
+  <section class="packs-section" id="cloudflare-tools" aria-labelledby="cloudflare-tools-title">
+    <h2 id="cloudflare-tools-title">Did the proposal survive a lost reply?</h2>
+    <p>Three tools spotted the same mistake in a local preview. A database name looked like the ID of the wrong database. Each tool checked the binding, proposed the correct ID and lost the reply. One retry left one proposal in each workspace. We reopened all three and checked the proposed changes.</p>
+    <ul class="packs-limits">
+      <li>Direct calls, in-memory MCP and Code Mode each passed three tasks and refused 18 invalid calls. Cancelling a queued request left no proposal.</li>
+      <li>The Cloudflare CLI returned three schemas and refused the local Worker lookup. It had no equivalent for the scoped proposal.</li>
+    </ul>
+    <p>Keep the direct handoff for this job. One run with fixed calls cannot rank model quality, token cost or speed. No service plan changed.</p>
+    <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/cloudflare-composition/tooling">Replay CF-TOOLS-03 and inspect the timings</a> or <a href="/cloudflare#recipe">prepare a Cloudflare plan</a>.</p>
+  </section>
+
   <section class="packs-section" aria-labelledby="run-title">
     <h2 id="run-title">Run one pack</h2>
     <p>From a checkout of this repository, run only the checks the pack names:</p>

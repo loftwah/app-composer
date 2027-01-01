@@ -181,6 +181,8 @@ export function recipeAdvice(key) {
       .map((p) => [p.name, p.reason, p.rate, p.url].filter(Boolean).join(" ")),
     ownership,
     creditRule,
+    "Match each binding to the selected account and environment. Compare D1 database IDs, even when a name looks like an ID. Propose a correction separately. If the reply is lost, check for the original proposal before retrying.",
+    "Check whether the existing plan covers this workload. For a new subscription, show the payer, account, plan, recurring charge and estimated usage. If approval is unavailable, use the dashboard for review. After a timeout, reconcile the subscription before retrying.",
     "Review the measured pair at https://composer.loftwah.com/cloudflare#reference and architecture comparisons at https://composer.loftwah.com/cloudflare#answer before assuming savings.",
     "Recheck the account, region, requirements and prices before acting. If any change, discard this estimate. No purchases, deployment or plan changes authorised.",
   ].join("\n");

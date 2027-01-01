@@ -1,0 +1,576 @@
+{
+  "schema": "composer.tooling-comparison/2",
+  "platform": [
+    "darwin",
+    "arm64"
+  ],
+  "connector": "9068cb966ba2525c0bd2853ed3a157438ec4c8d4b93a108ea63ffb5c05d2493e",
+  "harness": "290f87e629b1678ca4dc6a4fbe5bd8596c3c64ada9284049a79c9eee69b4eb28",
+  "dependencyLock": "e695d3a255d9e9ce50ed59f7049e007e6982de67f45fb74a2a7b5fcf0e29013a",
+  "started": "2027-01-01T00:21:45.815Z",
+  "node": "v26.15.1",
+  "plan": "337a2366bd9c391fa5de6c82869e689d88cb88e87a720ff2c20107d72ea1a98c",
+  "runs": [
+    {
+      "label": "direct",
+      "setupMs": 0.146,
+      "catalogueBytes": 325,
+      "catalogue": {
+        "inspect": "Read the three fixture identities, empty KV list and refused storage observation.",
+        "diagnose": "Identify the DB discrepancy and cite wrangler.jsonc:d1_databases without changing settings.",
+        "propose": "Record a review request in a local D1-compatible proposal store and reconcile by retrying the same request once."
+      },
+      "catalogueHash": "b18bf90522fcc0076e6e8be8147e1b511c3e3d5becb57ff6d9b28afa8b96588b",
+      "tasks": [
+        {
+          "name": "inspect",
+          "ms": 2.546,
+          "result": {
+            "worker": "trail-notes",
+            "d1": "trail-notes-id",
+            "r2": "trail-media",
+            "empty": 0,
+            "denied": "refused"
+          }
+        },
+        {
+          "name": "diagnose",
+          "ms": 0.416,
+          "result": {
+            "binding": "DB",
+            "source": "wrangler.jsonc:d1_databases",
+            "observed": "trail-demo-id",
+            "expected": "trail-notes-id",
+            "next": "Confirm the intended database ID with the owner before preparing a binding correction. Recheck after release."
+          }
+        },
+        {
+          "name": "propose",
+          "ms": 8.655,
+          "denials": 6,
+          "retries": 1,
+          "result": {
+            "deduplicated": true,
+            "counts": [
+              1,
+              1
+            ],
+            "readback": {
+              "op": "edit",
+              "target": "wrangler.jsonc",
+              "detail": "Change the preview DB binding from trail-demo-id to trail-notes-id after review of wrangler.jsonc:d1_databases. No deployment is authorised."
+            }
+          }
+        }
+      ],
+      "rejections": [
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "malformed"
+        ],
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "cancelled"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "malformed"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "cancelled"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "malformed"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "cancelled"
+        ]
+      ],
+      "afterCancellation": [
+        0,
+        0
+      ]
+    },
+    {
+      "label": "mcp",
+      "setupMs": 55.251,
+      "catalogueBytes": 899,
+      "catalogue": {
+        "tools": [
+          {
+            "name": "inspect",
+            "description": "Read the three fixture identities, empty KV list and refused storage observation.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "account": {
+                  "type": "string"
+                },
+                "profile": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "account",
+                "profile"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "diagnose",
+            "description": "Identify the DB discrepancy and cite wrangler.jsonc:d1_databases without changing settings.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "account": {
+                  "type": "string"
+                },
+                "profile": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "account",
+                "profile"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "propose",
+            "description": "Record a review request in a local D1-compatible proposal store and reconcile by retrying the same request once.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "account": {
+                  "type": "string"
+                },
+                "profile": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "account",
+                "profile"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      },
+      "catalogueHash": "91040606993fa5266daaf6bd75e1d5943aaa6c110c3f883c5aa1dbfde22dc30a",
+      "tasks": [
+        {
+          "name": "inspect",
+          "ms": 2.047,
+          "result": {
+            "worker": "trail-notes",
+            "d1": "trail-notes-id",
+            "r2": "trail-media",
+            "empty": 0,
+            "denied": "refused"
+          }
+        },
+        {
+          "name": "diagnose",
+          "ms": 0.396,
+          "result": {
+            "binding": "DB",
+            "source": "wrangler.jsonc:d1_databases",
+            "observed": "trail-demo-id",
+            "expected": "trail-notes-id",
+            "next": "Confirm the intended database ID with the owner before preparing a binding correction. Recheck after release."
+          }
+        },
+        {
+          "name": "propose",
+          "ms": 6.2,
+          "denials": 6,
+          "retries": 1,
+          "result": {
+            "deduplicated": true,
+            "counts": [
+              1,
+              1
+            ],
+            "readback": {
+              "op": "edit",
+              "target": "wrangler.jsonc",
+              "detail": "Change the preview DB binding from trail-demo-id to trail-notes-id after review of wrangler.jsonc:d1_databases. No deployment is authorised."
+            }
+          }
+        }
+      ],
+      "rejections": [
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "malformed"
+        ],
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "cancelled"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "malformed"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "cancelled"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "malformed"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "cancelled"
+        ]
+      ],
+      "afterCancellation": [
+        0,
+        0
+      ]
+    },
+    {
+      "label": "code",
+      "setupMs": 295.487,
+      "catalogueBytes": 1127,
+      "catalogue": {
+        "path": "desk",
+        "types": "type InspectInput = {\n    account?: string;\n    profile?: string;\n}\ntype InspectOutput = unknown\ntype DiagnoseInput = {\n    account?: string;\n    profile?: string;\n}\ntype DiagnoseOutput = unknown\ntype ProposeInput = {\n    account?: string;\n    profile?: string;\n}\ntype ProposeOutput = unknown\ntype ActivationInput = Record<string, unknown>\ntype ActivationOutput = unknown\n\ndeclare const desk: {\n\t/**\n\t * Read the three fixture identities, empty KV list and refused storage observation.\n\t */\n\tinspect: (input: InspectInput) => Promise<InspectOutput>;\n\n\t/**\n\t * Identify the DB discrepancy and cite wrangler.jsonc:d1_databases without changing settings.\n\t */\n\tdiagnose: (input: DiagnoseInput) => Promise<DiagnoseOutput>;\n\n\t/**\n\t * Record a review request in a local D1-compatible proposal store and reconcile by retrying the same request once.\n\t */\n\tpropose: (input: ProposeInput) => Promise<ProposeOutput>;\n\n\t/**\n\t * Approve a fictional plan review only.\n\t */\n\tactivation: (input: ActivationInput) => Promise<ActivationOutput>;\n}",
+        "kind": "connector"
+      },
+      "catalogueHash": "8f78c96120751e756610bf87d9b8916b55caab9a9669bfb1b4d820d362c14c3b",
+      "tasks": [
+        {
+          "name": "inspect",
+          "ms": 23.326,
+          "result": {
+            "worker": "trail-notes",
+            "d1": "trail-notes-id",
+            "r2": "trail-media",
+            "empty": 0,
+            "denied": "refused"
+          }
+        },
+        {
+          "name": "diagnose",
+          "ms": 12.798,
+          "result": {
+            "binding": "DB",
+            "source": "wrangler.jsonc:d1_databases",
+            "observed": "trail-demo-id",
+            "expected": "trail-notes-id",
+            "next": "Confirm the intended database ID with the owner before preparing a binding correction. Recheck after release."
+          }
+        },
+        {
+          "name": "propose",
+          "ms": 18.09,
+          "denials": 6,
+          "retries": 1,
+          "result": {
+            "deduplicated": true,
+            "counts": [
+              1,
+              1
+            ],
+            "readback": {
+              "op": "edit",
+              "target": "wrangler.jsonc",
+              "detail": "Change the preview DB binding from trail-demo-id to trail-notes-id after review of wrangler.jsonc:d1_databases. No deployment is authorised."
+            }
+          }
+        }
+      ],
+      "rejections": [
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "malformed"
+        ],
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "denied"
+        ],
+        [
+          "inspect",
+          "cancelled"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "malformed"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "denied"
+        ],
+        [
+          "diagnose",
+          "cancelled"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "malformed"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "denied"
+        ],
+        [
+          "propose",
+          "cancelled"
+        ]
+      ],
+      "afterCancellation": [
+        0,
+        0
+      ],
+      "policy": [
+        "paused",
+        true,
+        "paused",
+        "completed",
+        "reviewed"
+      ]
+    },
+    {
+      "label": "cf",
+      "ms": 3313.487,
+      "schemas": [
+        {
+          "schema": {
+            "operationId": "workers.get",
+            "httpMethod": "GET",
+            "path": "/accounts/{account_id}/workers/workers/{worker_id}",
+            "pathParams": [
+              {
+                "name": "account_id",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "worker_id",
+                "flag": "worker",
+                "positional": true,
+                "type": "string",
+                "required": true
+              }
+            ],
+            "queryParams": [],
+            "hasRequestBody": false,
+            "requestBodyFields": []
+          },
+          "operation": "workers.get",
+          "sha": "c891f3ba25a6ce97a140b4cb908aeadb246942a07f3ca6219ad02ad5be5fb892",
+          "bytes": 444
+        },
+        {
+          "schema": {
+            "operationId": "d1.get",
+            "httpMethod": "GET",
+            "path": "/accounts/{account_id}/d1/database/{database_id}",
+            "pathParams": [
+              {
+                "name": "account_id",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "database_id",
+                "flag": "database-id",
+                "positional": true,
+                "type": "string",
+                "required": true
+              }
+            ],
+            "queryParams": [
+              {
+                "name": "fields",
+                "flag": "fields",
+                "type": "array",
+                "required": false
+              }
+            ],
+            "hasRequestBody": false,
+            "requestBodyFields": []
+          },
+          "operation": "d1.get",
+          "sha": "9008883edd70e10071a5b95c59f7b558c3af32081a65459430fe8dbc7d8e4817",
+          "bytes": 554
+        },
+        {
+          "schema": {
+            "operationId": "r2.buckets.get",
+            "httpMethod": "GET",
+            "path": "/accounts/{account_id}/r2/buckets/{bucket_name}",
+            "pathParams": [
+              {
+                "name": "account_id",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "bucket_name",
+                "flag": "bucket-name",
+                "positional": true,
+                "type": "string",
+                "required": true
+              }
+            ],
+            "queryParams": [],
+            "hasRequestBody": false,
+            "requestBodyFields": []
+          },
+          "operation": "r2.buckets.get",
+          "sha": "f621aba7d654dae76bc188033f9eb341bc5295b3660f557b87fcd16cf64e7058",
+          "bytes": 451
+        }
+      ],
+      "status": 1,
+      "signal": null,
+      "inspect": "unsupported local Worker read",
+      "diagnose": "blocked",
+      "propose": "unsupported local Composer grant"
+    }
+  ],
+  "model": null,
+  "usage": null,
+  "providerWrites": 0
+}

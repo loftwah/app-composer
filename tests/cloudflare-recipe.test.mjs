@@ -174,3 +174,11 @@ test("the shared allowance still applies once in annual totals, without pricing 
     3,
   );
 });
+test("the agent checks identity and reconciles lost replies before billing or deployment", () => {
+  const copy = recipeAdvice("guestbook");
+  assert.match(copy, /Compare D1 database IDs/);
+  assert.match(copy, /check for the original proposal before retrying/);
+  assert.match(copy, /payer, account, plan, recurring charge and estimated usage/);
+  assert.match(copy, /reconcile the subscription before retrying/);
+  assert.match(copy, /No purchases, deployment or plan changes authorised/);
+});
