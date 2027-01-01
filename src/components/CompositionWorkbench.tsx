@@ -2,6 +2,8 @@ import {editionHash, editionWorkbench, readEdition} from '../lib/postcard-editio
 import { flushSync } from "react-dom";
 import { builderHref } from "../lib/builder-context.mjs";
 import {
+  lazy,
+  Suspense,
   useEffect,
   useLayoutEffect,
   useReducer,
@@ -161,6 +163,7 @@ export default function CompositionWorkbench({
     isolatedPreview ? initialBench : profileBench,
   );
   const [guestText, setGuestText] = useState("");
+  const [profiling, setProfiling] = useState(false);
   const sessionKey = useRef<string | null>(null);
   const [ready, setReady] = useState(false),
     [message, setMessage] = useState(
@@ -246,7 +249,14 @@ export default function CompositionWorkbench({
   };
   useEffect(() => {
     const edition = isolatedPreview ? null : readEdition(location.hash);
-    if (isolatedPreview) {
+    if (!isolatedPreview && location.pathname.replace(/\/$/, "") === "/demo/connected-apps"
+        && new URLSearchParams(location.search).get("profile") === "frames") {
+      sessionKey.current = DEMO_KEY + ":frame-check:v1";
+      setProfiling(true);
+      try {
+        dispatch({ type: "load", state: readBench(sessionStorage.getItem(sessionKey.current)) });
+      } catch { /* The check still works in memory. */ }
+    } else if (isolatedPreview) {
       sessionKey.current = DEMO_KEY + ":design-specialists:v1";
       try {
         dispatch({ type: "load", state: readBench(sessionStorage.getItem(sessionKey.current)) });
@@ -546,6 +556,7 @@ export default function CompositionWorkbench({
       data-workbench="v1"
       data-ready={ready}
     >
+      {profiling && <Suspense fallback={null}><WorkbenchFrames /></Suspense>}
       {ready && !sessionKey.current && state.items.length === 2 && (
         <details className="bench-guest">
           <summary>Try writing a note as a visitor</summary>
@@ -1155,3 +1166,5 @@ export default function CompositionWorkbench({
     </div>
   );
 }
+
+const WorkbenchFrames = lazy(() => import("./WorkbenchFrames"));
