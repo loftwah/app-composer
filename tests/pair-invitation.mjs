@@ -332,7 +332,9 @@ export async function checkInvitedGuest(book, pins, PNG, openMember) {
     const draft = apps.getByLabel("Your message");
     const consent = apps.getByLabel(/I agree to publish/);
     const selected = apps.getByLabel("Selected visitor book");
+    await apps.getByText(/Contribution hidden/).waitFor();
     await draft.fill("Only for this visitor book");
+    assert.equal(await apps.getByText(/Contribution hidden/).count(), 0);
     await consent.check();
     await revoke("contribute");
     await refresh();

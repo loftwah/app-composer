@@ -128,6 +128,10 @@ export default function GuestbookTools({
   const membersOnly = grants.some(
     (g) => g.resource === selected && g.contributions === "members",
   );
+  const clearFeedback = () => {
+    setStatus("");
+    setError("");
+  };
   // Never move a draft or its receipt lookup to another visitor book.
   const changed = busy || uncertain || !!message.trim();
   const available = resources.includes(selected);
@@ -137,10 +141,9 @@ export default function GuestbookTools({
     setSelected(resources[0] ?? "");
     setAlias(defaultAlias);
     setList(undefined);
-    setStatus("");
-    setError("");
   }, [resources.join("|"), available, changed, defaultAlias]);
   useEffect(() => {
+    clearFeedback();
     if (!attempt.current) setConsent(false);
     setRecovery(undefined);
     recoveryObservation.current = undefined;
@@ -221,8 +224,7 @@ export default function GuestbookTools({
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
-    setError("");
-    setStatus("");
+    clearFeedback();
     try {
       await action();
     } catch (e) {
@@ -274,8 +276,6 @@ export default function GuestbookTools({
             setAlias(defaultAlias);
             setConsent(false);
             setList(undefined);
-            setStatus("");
-            setError("");
           }}
         >
           {!available && (
@@ -344,6 +344,7 @@ export default function GuestbookTools({
           </p>
           <form
             className="member-form"
+            onInput={clearFeedback}
             onSubmit={(e) => {
               e.preventDefault();
               void run(async () => {
