@@ -97,11 +97,12 @@ function regular(path, directory = false) {
 
 const launcherFile = name => name.startsWith('launcher.') || name === 'maestro-palette.css' || name === 'maestro-ink.svg';
 
-function checkedPublicUiSources({ launcherOnly = false, shareOnly = false, performanceOnly = false } = {}) {
-  if ([launcherOnly, shareOnly, performanceOnly].filter(Boolean).length > 1)
+function checkedPublicUiSources({ launcherOnly = false, launcherRuntimeOnly = false, shareOnly = false, performanceOnly = false } = {}) {
+  if ([launcherOnly, launcherRuntimeOnly, shareOnly, performanceOnly].filter(Boolean).length > 1)
     throw Error('Choose one asset scope.');
   if (!shareOnly && !performanceOnly) launcherAsset();
-  const files = performanceOnly ? ['page-performance.mjs', ...performanceLocks.keys()]
+  const files = launcherRuntimeOnly ? ['maestro-ink.svg', 'launcher.js']
+    : performanceOnly ? ['page-performance.mjs', ...performanceLocks.keys()]
     : shareOnly ? shareModules : publicUiFiles;
   const sources = files.filter(name => !launcherOnly || launcherFile(name) || versionedAssets.has(name)).map(name => {
     const path = join(sourceDirectory, name);
@@ -112,7 +113,7 @@ function checkedPublicUiSources({ launcherOnly = false, shareOnly = false, perfo
       throw Error('Reviewed source identity changed; select a new version: ' + path);
     return { name, bytes };
   });
-  if (shareOnly || performanceOnly) return sources;
+  if (launcherRuntimeOnly || shareOnly || performanceOnly) return sources;
   const { ignoredFiles } = JSON.parse(readFileSync(new URL('../.imgbotconfig', import.meta.url), 'utf8'));
   for (const name of versionedAssets.keys()) {
     if (/\.(svg|png|webp|jpe?g)$/i.test(name) && !ignoredFiles.includes(basename(name)))
@@ -121,9 +122,9 @@ function checkedPublicUiSources({ launcherOnly = false, shareOnly = false, perfo
   return sources;
 }
 
-export function maintainPublicUiAssets(directories, { write = false, launcherOnly = false, shareOnly = false, performanceOnly = false } = {}) {
+export function maintainPublicUiAssets(directories, { write = false, launcherOnly = false, launcherRuntimeOnly = false, shareOnly = false, performanceOnly = false } = {}) {
   if (!directories.length) throw Error('Select at least one absolute app checkout path.');
-  const sources = checkedPublicUiSources({ launcherOnly, shareOnly, performanceOnly });
+  const sources = checkedPublicUiSources({ launcherOnly, launcherRuntimeOnly, shareOnly, performanceOnly });
   const roots = new Set();
   // Preflight every selected destination before changing any file.
   const plans = directories.flatMap(directory => {
@@ -197,16 +198,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   try {
     const [mode, ...selected] = process.argv.slice(2);
     const launcherOnly = selected[0] === '--launcher-only';
+    const launcherRuntimeOnly = selected[0] === '--launcher-runtime-only';
     const shareOnly = selected[0] === '--share-only';
     const performanceOnly = selected[0] === '--performance-only';
-    const directories = launcherOnly || shareOnly || performanceOnly ? selected.slice(1) : selected;
+    const directories = launcherOnly || launcherRuntimeOnly || shareOnly || performanceOnly ? selected.slice(1) : selected;
     if (directories.some(path => path.startsWith('--'))) throw Error('Use one optional scope before the checkout paths.');
     if (mode === '--source-only' && !selected.length) {
       const count = checkedPublicUiSources().length + checkedPublicUiSources({ performanceOnly: true }).length;
       console.log('Checked launcher and ' + count + ' public source files.');
     } else {
       if (!['--check', '--write'].includes(mode)) throw Error('Use --source-only or specify --check or --write followed by absolute app checkout paths.');
-      const results = maintainPublicUiAssets(directories, { write: mode === '--write', launcherOnly, shareOnly, performanceOnly });
+      const results = maintainPublicUiAssets(directories, { write: mode === '--write', launcherOnly, launcherRuntimeOnly, shareOnly, performanceOnly });
       for (const item of results) console.log((item.changed ? (mode === '--write' ? 'Updated ' : 'Differs ') : 'Matches ') + item.path);
       if (mode === '--check' && results.some(item => item.changed)) process.exitCode = 1;
     }

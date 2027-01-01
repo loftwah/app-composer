@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
+import {maintainPublicUiAssets} from "../scripts/public-ui-assets.mjs";
 import {apps} from "../src/lib/apps.ts";
 import {printsDiscovery} from "../src/lib/prints-site.mjs";
 import {ldrawDestination} from "../src/lib/ldraw-entry.mjs";
@@ -291,5 +292,38 @@ test("players can find Bodyboarding from Maestro search", () => {
       assert.equal(ranked(query, viewer)[0], "Loftwah Pro Bodyboarding");
     }
     assert.equal(ranked("games", viewer)[0], "Game Studio");
+  }
+});
+
+test("launcher runtime updates only its mark and controller after all destinations pass", t => {
+  const root = mkdtempSync(join(tmpdir(), "launcher-runtime-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dirs = ["app-composer-launch-kit", "app-composer-hello"].map(name => {
+    const dir = join(root, name);
+    const brand = join(dir, "public/brand");
+    mkdirSync(join(brand, "apps"), { recursive: true });
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ name }));
+    writeFileSync(join(brand, "launcher.js"), "old");
+    writeFileSync(join(brand, "launcher.css"), "local layout");
+    writeFileSync(join(brand, "apps/launch-kit-20261023-32.png"), "local icon");
+    return dir;
+  });
+  const file = (i, name) => join(dirs[i], "public/brand", name);
+  const update = options => maintainPublicUiAssets(dirs, { launcherRuntimeOnly: true, ...options });
+  assert.throws(() => update({ launcherOnly: true }), /one asset scope/);
+  const link = file(1, "maestro-ink.svg");
+  linkSync(file(1, "launcher.css"), link);
+  assert.throws(() => update({ write: true }), /linked/);
+  assert.equal(readFileSync(file(0, "launcher.js"), "utf8"), "old");
+  assert(!existsSync(file(0, "maestro-ink.svg")));
+  rmSync(link);
+  assert.equal(update().filter(file => file.changed).length, 4);
+  assert.equal(update({ write: true }).length, 4);
+  assert(update().every(file => !file.changed));
+  for (const i of [0, 1]) {
+    for (const name of ["maestro-ink.svg", "launcher.js"])
+      assert.equal(readFileSync(file(i, name), "utf8"), read("public/brand/" + name));
+    assert.equal(readFileSync(file(i, "launcher.css"), "utf8"), "local layout");
+    assert.equal(readFileSync(file(i, "apps/launch-kit-20261023-32.png"), "utf8"), "local icon");
   }
 });

@@ -782,6 +782,9 @@
     lastFocus = null;
   });
   dialog.addEventListener("click", event => {
+    // Task and recent links can arrive after the menu is wired. Keep native
+    // navigation, including modified clicks that leave this document open.
+    if (event.target instanceof Element && event.target.closest("a[href]")) return close();
     if (event.target !== dialog) return;
     const bounds = dialog.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
@@ -871,7 +874,6 @@
       first.click();
     }
   });
-  for (const link of dialog.querySelectorAll("a")) link.addEventListener("click", close);
   // Navigation restored from the browser's page cache must not keep a modal or
   // stale fixed-body lock over the page, including modified/new-tab clicks.
   window.addEventListener("pageshow", event => { if (event.persisted && dialog.open) close(); });

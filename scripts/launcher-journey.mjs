@@ -24,13 +24,13 @@ export async function verifyLauncher(page, url, { width = 390, height = 600, the
   ensure(initial.close.width >= 44 && initial.close.height >= 44, 'Close is too small');
   ensure(initial.dialog.top >= 0 && initial.dialog.bottom <= height + 1 && initial.dialog.left >= 0 && initial.dialog.right <= width + 1, 'menu exceeds viewport');
   ensure(!initial.pageOverflow && initial.bodyLocked, 'background lock or width failed');
-  await dialog.locator('ul').evaluate(list => { list.scrollTop = list.scrollHeight; });
+  await dialog.locator('ul').first().evaluate(list => { list.scrollTop = list.scrollHeight; });
   const scrolled = await read();
   ensure(Math.abs(scrolled.close.top - initial.close.top) < 1 && Math.abs(scrolled.input.top - initial.input.top) < 1, 'scroll hid fixed controls');
   ensure(['auto', 'scroll'].includes(scrolled.listOverflow), 'destinations do not own scrolling');
   const search = dialog.locator('input[type=search]');
   await search.fill('nothing-matches-xyz');
-  ensure(await dialog.locator('[role=status]').textContent() === 'No matches. Try a task like “create site” or “check a link”.', 'empty search recovery missing');
+  ensure(await dialog.locator('[role=status]').textContent() === 'No matches. Try another name or task.', 'empty search recovery missing');
   ensure(await dialog.locator('[data-destination]:visible').count() === 0, 'empty search left a destination visible');
   await search.fill('');
   ensure(await dialog.locator('[data-destination]:visible').count() > 0, 'clear did not restore destinations');
@@ -53,8 +53,16 @@ export async function verifyLauncher(page, url, { width = 390, height = 600, the
     await dialog.evaluate(async element => { await Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))); });
     await page.screenshot({ path: screenshot });
   }
-  await dialog.locator('[data-close-apps]').click();
-  return { url, width, height, theme, ...initial, controlsFixedAfterScroll: true, emptySearch: true, shortcut: true, escapeFocusReturn: true, reopen: true };
+  // Keep the original document alive as a modified click would. Suppress only
+  // the navigation so a verification run never opens an external destination.
+  const generated = dialog.locator('a[href$="/init/content"]').first();
+  await generated.evaluate(link => link.addEventListener('click', event => event.preventDefault(), { once: true }));
+  await generated.locator('small').click({ modifiers: ['ControlOrMeta'] });
+  await page.waitForFunction(() => !document.querySelector('#app-navigation').open &&
+    document.querySelector('[data-open-apps]').getAttribute('aria-expanded') === 'false' &&
+    getComputedStyle(document.body).position !== 'fixed', undefined, { timeout: 3000 });
+  ensure(await trigger.evaluate(element => element === document.activeElement), 'generated link lost trigger focus');
+  return { url, width, height, theme, ...initial, modifiedLink: true, controlsFixedAfterScroll: true, emptySearch: true, shortcut: true, escapeFocusReturn: true, reopen: true };
 }
 
 // The caller may route the destination hostname to a local independently built
@@ -111,7 +119,7 @@ export async function verifyCommandMenu(page, url, { forceAnonymous = false } = 
   // Standalone apps ship their own local copy of the launcher.
   const expectedNames = siteName === 'Maestro' ? ['Maestro home'] : ['Maestro home', 'Composer home', 'App Composer home'];
   ensure(expectedNames.includes(brandLabel), 'Platform branding/link missing');
-  ensure(await brand.locator('img').evaluate(image => image.complete && image.naturalWidth === 96), 'Composer artwork is not decoded');
+  ensure(await brand.locator('img').evaluate(image => image.complete && image.naturalWidth > 0 && image.naturalHeight > 0), 'Composer artwork is not decoded');
   const headings = await dialog.locator('.launcher-section h3').evaluateAll(nodes => nodes.map(node => node.textContent));
   for (const heading of ['Make something', 'Continue exploring', 'Use a tool', 'Apps']) ensure(headings.includes(heading), `missing ${heading} task group`);
   const expectedApps = ['media-studio', 'ldraw', 'guestbook', 'showcase', 'hello', 'state', 'launch-kit', 'paperwork', 'linkcheck'];

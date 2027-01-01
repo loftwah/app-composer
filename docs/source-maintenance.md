@@ -62,6 +62,17 @@ pnpm ui:assets --write --launcher-only /absolute/launch-kit-checkout /absolute/p
 
 Check with the same paths and `--check --launcher-only`. This mode distributes only launcher JS/CSS and the reviewed font and identity assets. Shell markup must still supply the heading, search, status and illustrated destination rows below, load the local script as a classic deferred script, and define its local Space font face. Renderer-only automation pages are excluded.
 
+For a controller update that keeps the installed shell and app artwork, use
+the narrower runtime scope. It checks the TypeScript output and distributes
+only `public/brand/maestro-ink.svg` and `public/brand/launcher.js`. Check the
+reported paths before writing. Run the same check afterward and exercise
+the launcher in each app, including a shortcut opened in a new tab.
+
+```sh
+pnpm ui:assets --check --launcher-runtime-only /absolute/app-checkout
+pnpm ui:assets --write --launcher-runtime-only /absolute/app-checkout
+```
+
 ### Launcher markup and maintenance contract
 
 LDraw keeps its native full-screen editor and Composer return link. It is a destination in the common menu, not another consumer of that menu; its source and storage remain independent. Because the independent app has no approved identity mark, the 96px menu/library tile is a Composer typographic tile: the app's own name on the canonical orange. It is not an LDraw logo, and the card still shows the real workspace capture with full provenance.
