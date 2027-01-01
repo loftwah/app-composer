@@ -230,3 +230,21 @@ test('the committed schema, inventory and cost label stay exact', () => {
   assert.doesNotMatch(committed.source.sql, /select\s+\*/i);
   assert.doesNotMatch(committed.source.sql, /\bprompt\b/i);
 });
+
+test('provider charge and row counts must match the same recorded jobs', () => {
+  const file = clone();
+  file.cost.providerChargeRows = file.totals.providerChargeRows + 1;
+  file.scope.rows = 'unknown';
+  assert.ok(codes(file).includes('cost-charges-mismatch'));
+  assert.ok(codes(file).includes('scope-rows'));
+  assert.throws(() => assertJobEvidence(file, { now: NOW, inventoryEntries: inventory.entries }));
+});
+
+test('the report never includes rejected fields in a job summary', () => {
+  const file = clone();
+  file.totals.prompt = 'synthetic rejected value';
+  const result = validateJobEvidence(file, { now: NOW, inventoryEntries: inventory.entries });
+  assert.equal(result.ok, false);
+  assert.equal(result.summary, null);
+  assert.doesNotMatch(JSON.stringify(result), /synthetic rejected value/);
+});

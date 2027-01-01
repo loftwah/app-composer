@@ -7,12 +7,12 @@ import pending from '../../../benchmarks/inventory/pending.json';
 import { summariseInventory } from '../../lib/model-inventory.mjs';
 
 const now = Date.now();
-const files: any[] = [buildAgents, hostedExecution, studioMedia];
-const inventories: any[] = files.map((file) => ({ file, ...summariseInventory(file, { now }) }));
+const files = [buildAgents, hostedExecution, studioMedia];
+const inventories = files.map((file) => ({ file, ...summariseInventory(file, { now }) }));
 const total = inventories.reduce((count, inventory) => count + inventory.total, 0);
 const unverified = inventories.reduce((count, inventory) => count + inventory.counts.unverified, 0);
 const stale = inventories.filter((inventory) => inventory.stale).length;
-const decisions: any[] = Array.isArray(pending.decisions) ? pending.decisions : [];
+const decisions = Array.isArray(pending.decisions) ? pending.decisions : [];
 
 const statusLabel: Record<string, string> = {
   current: 'Current',
@@ -110,9 +110,9 @@ function age(checkedAt: string | null) {
 
       <div class="inv-changes">
         <h3>What changed since the previous check</h3>
-        {inventory.previousCheck ? (
+        {inventory.file.previousCheck ? (
           <p class="small">
-            Previous check {age(inventory.previousCheck.checkedAt)} from <code>{inventory.previousCheck.source}</code>. {inventory.previousCheck.what}
+            Previous check {age(inventory.file.previousCheck.checkedAt)} from <code>{inventory.file.previousCheck.source}</code>. {inventory.file.previousCheck.what}
           </p>
         ) : (
           <p class="small">No earlier recorded check exists for this inventory, so there is nothing to diff yet. That is a fact about it, not an omission.</p>
@@ -121,7 +121,7 @@ function age(checkedAt: string | null) {
           <p class="small">No difference was found in the rows this inventory compares.</p>
         ) : (
           <ul class="inv-change-list">
-            {inventory.file.changes.map((change: any) => (
+            {inventory.file.changes.map((change) => (
               <li>
                 <strong>{change.entry}</strong> · {change.kind}
                 <span class="inv-change-pair"><span class="inv-was">was</span> {change.previous}</span>
@@ -134,15 +134,15 @@ function age(checkedAt: string | null) {
       </div>
 
       <ul class="inv-rows">
-        {inventory.entries.map((entry: any) => (
+        {inventory.file.entries.map((entry) => (
           <li class={`inv-row inv-row-${entry.status}`}>
             <div class="inv-row-head">
               <div>
                 <h3>{entry.label}</h3>
                 <p class="inv-row-meta">
                   <code>{entry.id}</code> · {kindLabel[entry.kind] ?? entry.kind}
-                  {entry.agent ? <> · via <code>{entry.agent}</code></> : null}
-                  {entry.endpoint ? <> · <code>{entry.endpoint}</code></> : null}
+                  {"agent" in entry && entry.agent ? <> · via <code>{entry.agent}</code></> : null}
+                  {"endpoint" in entry && entry.endpoint ? <> · <code>{entry.endpoint}</code></> : null}
                 </p>
               </div>
               <span class={`inv-pill inv-pill-${entry.status}`}>{statusLabel[entry.status] ?? entry.status}</span>
@@ -150,11 +150,11 @@ function age(checkedAt: string | null) {
             <dl class="inv-row-detail">
               <div><dt>Source read</dt><dd><code>{entry.source}</code></dd></div>
               <div><dt>Observed</dt><dd>{entry.observed}</dd></div>
-              {entry.reason ? <div class="inv-reason"><dt>Why unverified</dt><dd>{entry.reason}</dd></div> : null}
-              {entry.note ? <div><dt>Note</dt><dd>{entry.note}</dd></div> : null}
-              {entry.composerSelectable !== undefined ? <div><dt>In Composer</dt><dd>{entry.composerSelectable ? 'Selectable' : 'Not offered'}</dd></div> : null}
-              {entry.costMicro ? <div><dt>Planning estimate</dt><dd>{money(entry.costMicro)} — not an invoice</dd></div> : null}
-              {entry.retiredAt ? <div><dt>Retirement</dt><dd>{entry.retiredAt}{entry.replacement ? ` → ${entry.replacement}` : ''}</dd></div> : null}
+              {"reason" in entry && entry.reason ? <div class="inv-reason"><dt>Why unverified</dt><dd>{entry.reason}</dd></div> : null}
+              {"note" in entry && entry.note ? <div><dt>Note</dt><dd>{entry.note}</dd></div> : null}
+              {"composerSelectable" in entry && entry.composerSelectable !== undefined ? <div><dt>In Composer</dt><dd>{entry.composerSelectable ? 'Selectable' : 'Not offered'}</dd></div> : null}
+              {"costMicro" in entry && entry.costMicro ? <div><dt>Planning estimate</dt><dd>{money(entry.costMicro)} — not an invoice</dd></div> : null}
+              {"retiredAt" in entry && entry.retiredAt ? <div><dt>Retirement</dt><dd>{entry.retiredAt}{entry.replacement ? ` → ${entry.replacement}` : ''}</dd></div> : null}
               <div><dt>Checked</dt><dd>{age(entry.checkedAt)}</dd></div>
             </dl>
           </li>
@@ -165,7 +165,7 @@ function age(checkedAt: string | null) {
         <div>
           <h3>Sources for this check</h3>
           <ul class="inv-sources">
-            {inventory.file.sources.map((source: any) => (
+            {inventory.file.sources.map((source) => (
               <li>
                 <code>{source.url}</code>
                 <span class="small">{source.shape} · read {age(source.readAt)}</span>
@@ -185,7 +185,7 @@ function age(checkedAt: string | null) {
         <div class="inv-pinned">
           <h3>Pinned runs, left as recorded</h3>
           <ul>
-            {inventory.file.pinnedRuns.map((run: any) => (
+            {inventory.file.pinnedRuns.map((run) => (
               <li>
                 <strong>{run.id}</strong>
                 <span class="small">{run.recordedAt} · <code>{run.where}</code></span>
@@ -211,7 +211,7 @@ function age(checkedAt: string | null) {
       </div>
     </header>
     <ul class="inv-rows">
-      {decisions.map((decision: any) => (
+      {decisions.map((decision) => (
         <li class="inv-row inv-row-absent">
           <div class="inv-row-head">
             <div>

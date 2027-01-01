@@ -11,17 +11,32 @@
 // that produced it must not select them. A page that cannot validate the file
 // refuses to render instead of showing a stale or undated comparison.
 
-import { freshness, parseInstant } from "./model-inventory.mjs";
+import { asRecord, nonEmpty, rows, slug } from "./benchmark-input.mjs";
+import { checkEvidenceDate, freshness, parseInstant } from "./model-inventory.mjs";
 
 export const JOB_EVIDENCE_SCHEMA = "composer/studio-job-evidence/1";
 export const JOB_EVIDENCE_INVENTORY = "studio-media";
 export const JOB_KINDS = ["image", "video", "audio"];
 export const COST_ESTIMATE_LABEL = "estimate recorded by Studio, not an invoice";
 
-const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
+/**
+ * @typedef {{id:string, kind:string}} InventoryEntry
+ * @typedef {{now?:number, inventoryEntries?:ReadonlyMap<string, InventoryEntry> | InventoryEntry[] | Record<string, InventoryEntry>}} CheckOptions
+ * @typedef {{jobs:number, saved:number, failed:number, unknown:number, cancelled:number, providerChargeRows:number}} Counts
+ * @typedef {Counts & {model:string, kind:string, inventoryEntry?:string|null, inventoryNote?:string,
+ *  withoutTerminal:number, savedLatencyMs:{samples:number, median:number, p90:number}|null,
+ *  costEstimateMicro:{samples:number, sum:number, median:number}}} JobGroup
+ * @typedef {{model:string,kind:string,aspect?:string,durationSeconds?:number,aspectRatio?:string,outputWidth?:number,outputHeight?:number}} Example
+ * @typedef {{id:string, inventory:string, title:string, question:string, checkedAt:string, staleAfterDays:number,
+ *   source:{sql:string, examplesSql:string, window:{firstCreatedAt:string,lastCreatedAt:string}},
+ *   scope:{rows:number,deletedRowsExcluded:number}, timing:{saved:string, failedOrUnknown:string, clock:string},
+ *   cost:{label:string,providerChargeRows:number}, usage:{note:string, recorded:false},
+ *   totals:Counts & {costEstimateMicroSum:number}, groups:JobGroup[], examples:Example[], examplesNote:string, limits:string[]}} JobEvidence
+ */
 const PRIVATE_KEY_PATTERN = /prompt|asset|project|clientrequest|providerrequest|outputasset|retained|secret|token|email|sha256/i;
 
 /** Exact SQL is evidence, so a query that could return private columns is refused. */
+/** @type {Array<[RegExp, string, string]>} */
 const FORBIDDEN_SQL = [
   [/\bselect\s+\*/i, "select-star", "use named columns, never SELECT *"],
   [/\bprompt\b/i, "prompt-column", "prompt text must never be read by this check"],
@@ -100,22 +115,17 @@ const LATENCY_KEYS = new Set(["samples", "median", "p90"]);
 const GROUP_COST_KEYS = new Set(["samples", "sum", "median"]);
 const EXAMPLE_KEYS = new Set(["model", "kind", "aspect", "durationSeconds", "aspectRatio", "outputWidth", "outputHeight"]);
 
-/** @param {unknown} value */
-function nonEmpty(value, minimum = 1) {
-  return typeof value === "string" && value.trim().length >= minimum;
-}
-
-/** @param {unknown} value */
+/** @param {unknown} value @returns {value is number} */
 function count(value) {
   return Number.isInteger(value) && Number(value) >= 0;
 }
 
-/** @param {unknown} value */
+/** @param {unknown} value @returns {value is number} */
 function nonNegativeNumber(value) {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
-/** @param {unknown} value */
+/** @param {unknown} value @param {Set<string>} allowed */
 function unknownKeys(value, allowed) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return [];
   return Object.keys(value).filter((key) => !allowed.has(key));
@@ -144,12 +154,13 @@ function privateKeyPaths(value, path, found) {
 }
 
 /**
- * @param {any} file
- * @param {{now?: number, inventoryEntries?: Map<string, any> | any[] | Record<string, any>}} [options]
+ * @param {unknown} input
+ * @param {CheckOptions} [options]
  */
-export function validateJobEvidence(file, options = {}) {
+export function validateJobEvidence(input, options = {}) {
   const now = typeof options.now === "number" ? options.now : Date.now();
   const rawEntries = options.inventoryEntries;
+  /** @type {ReadonlyMap<string, InventoryEntry> | null} */
   const entries =
     rawEntries instanceof Map
       ? rawEntries
@@ -160,30 +171,28 @@ export function validateJobEvidence(file, options = {}) {
           : null;
   /** @type {{code: string, detail: string}[]} */
   const issues = [];
+  /** @param {string} code @param {string} detail */
   const add = (code, detail) => issues.push({ code, detail });
 
-  if (!file || typeof file !== "object" || Array.isArray(file)) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
     add("file-shape", "The job evidence must be an object");
     return { ok: false, issues, summary: null };
   }
 
+  const file = asRecord(input);
   if (file.schema !== JOB_EVIDENCE_SCHEMA) add("schema", `schema must be ${JOB_EVIDENCE_SCHEMA}`);
   if (file.inventory !== JOB_EVIDENCE_INVENTORY)
     add("inventory-mixed", `inventory must be ${JOB_EVIDENCE_INVENTORY}; job receipts never belong to another inventory`);
-  if (!nonEmpty(file.id) || !SLUG_PATTERN.test(String(file.id))) add("id", "id must be a lowercase slug");
+  if (!slug(file.id)) add("id", "id must be a lowercase slug");
   if (!nonEmpty(file.title, 3)) add("title", "title is required");
   if (!nonEmpty(file.question, 20)) add("question", "question must say what the receipts answer");
 
-  const checked = parseInstant(file.checkedAt);
-  if (checked === null) add("checked-at", "checkedAt must be an ISO timestamp");
-  else if (checked > now + 86_400_000) add("checked-at-future", "checkedAt cannot be later than this check");
-  if (!Number.isInteger(file.staleAfterDays) || file.staleAfterDays < 1 || file.staleAfterDays > 365)
-    add("stale-after", "staleAfterDays must be an integer from 1 to 365");
+  checkEvidenceDate(file, now, add);
 
   for (const key of unknownKeys(file, TOP_KEYS)) add("unknown-field", `${key} is not part of the job evidence`);
   for (const path of privateKeyPaths(file, "", [])) add("private-field", `${path} names a private record`);
 
-  const source = file.source ?? {};
+  const source = asRecord(file.source);
   for (const key of unknownKeys(source, SOURCE_KEYS)) add("source-field", `source.${key} is not part of this contract`);
   if (source.database !== "media-studio") add("source-database", "source.database must be media-studio");
   if (!nonEmpty(source.environment, 3)) add("source-environment", "source.environment must name where the query ran");
@@ -191,8 +200,9 @@ export function validateJobEvidence(file, options = {}) {
   if (parseInstant(source.readAt) === null) add("source-read-at", "source.readAt must be an ISO timestamp");
   if (parseInstant(source.examplesReadAt) === null) add("source-examples-read-at", "source.examplesReadAt must be an ISO timestamp");
 
-  const windowStart = parseInstant(source.window?.firstCreatedAt);
-  const windowEnd = parseInstant(source.window?.lastCreatedAt);
+  const window = asRecord(source.window);
+  const windowStart = parseInstant(window.firstCreatedAt);
+  const windowEnd = parseInstant(window.lastCreatedAt);
   if (windowStart === null) add("window-start", "source.window.firstCreatedAt must be an ISO timestamp");
   if (windowEnd === null) add("window-end", "source.window.lastCreatedAt must be an ISO timestamp");
   if (windowStart !== null && windowEnd !== null && windowEnd < windowStart)
@@ -211,30 +221,30 @@ export function validateJobEvidence(file, options = {}) {
   }
   if (!nonEmpty(source.schemaCommand, 20)) add("schema-command", "source.schemaCommand must name the schema read");
 
-  const scope = file.scope ?? {};
+  const scope = asRecord(file.scope);
   for (const key of unknownKeys(scope, SCOPE_KEYS)) add("scope-field", `scope.${key} is not part of this contract`);
   if (!count(scope.deletedRowsExcluded)) add("scope-deleted", "scope.deletedRowsExcluded must be a count");
 
-  const timing = file.timing ?? {};
+  const timing = asRecord(file.timing);
   for (const key of unknownKeys(timing, TIMING_KEYS)) add("timing-field", `timing.${key} is not part of this contract`);
   for (const field of ["saved", "failedOrUnknown", "clock"]) {
     if (!nonEmpty(timing[field], 10)) add(`timing-${field}`, `timing.${field} must explain what was measured`);
   }
 
-  const cost = file.cost ?? {};
+  const cost = asRecord(file.cost);
   for (const key of unknownKeys(cost, COST_KEYS)) add("cost-field", `cost.${key} is not part of this contract`);
   if (cost.field !== "cost_estimate_micro") add("cost-field-name", "cost.field must be cost_estimate_micro");
   if (cost.label !== COST_ESTIMATE_LABEL) add("cost-label", `cost.label must be exactly "${COST_ESTIMATE_LABEL}"`);
   if (!nonEmpty(cost.unit, 5)) add("cost-unit", "cost.unit must explain the micro-dollar unit");
   if (!nonEmpty(cost.note, 20)) add("cost-note", "cost.note must say what is not claimed");
 
-  const usage = file.usage ?? {};
+  const usage = asRecord(file.usage);
   for (const key of unknownKeys(usage, USAGE_KEYS)) add("usage-field", `usage.${key} is not part of this contract`);
   if (usage.recorded !== false)
     add("usage-unsupported", "these media rows record no token or credit usage, so usage.recorded must be false");
   if (!nonEmpty(usage.note, 20)) add("usage-note", "usage.note must say why no usage figure is claimed");
 
-  const totals = file.totals ?? {};
+  const totals = asRecord(file.totals);
   for (const key of unknownKeys(totals, TOTALS_KEYS)) add("totals-field", `totals.${key} is not part of this contract`);
   for (const field of ["jobs", "saved", "failed", "unknown", "cancelled"]) {
     if (!count(totals[field])) add(`totals-${field}`, `totals.${field} must be a whole count`);
@@ -242,9 +252,9 @@ export function validateJobEvidence(file, options = {}) {
   if (!nonNegativeNumber(totals.costEstimateMicroSum)) add("totals-cost", "totals.costEstimateMicroSum must be a non-negative number");
   if (!count(totals.providerChargeRows)) add("totals-charges", "totals.providerChargeRows must be a count");
 
-  const groups = Array.isArray(file.groups) ? file.groups : [];
+  const groups = rows(file.groups);
   if (groups.length === 0) add("groups", "job evidence with no models answers nothing");
-  const seen = new Set();
+  const modelKinds = new Set();
   let groupJobs = 0;
   let groupSaved = 0;
   let groupFailed = 0;
@@ -254,30 +264,30 @@ export function validateJobEvidence(file, options = {}) {
   let groupCharges = 0;
 
   for (const [index, group] of groups.entries()) {
-    const where = nonEmpty(group?.model) ? `${group.model}/${group?.kind ?? "?"}` : `groups[${index}]`;
+    const where = nonEmpty(group.model) ? `${group.model}/${group.kind ?? "?"}` : `groups[${index}]`;
     for (const key of unknownKeys(group, GROUP_KEYS)) add("group-field", `${where}: ${key} is not part of a job group`);
-    if (!nonEmpty(group?.model, 1)) add("group-model", `${where} needs the recorded model key`);
-    if (seen.has(`${group?.model}/${group?.kind}`)) add("group-duplicate", `${where} appears twice`);
-    seen.add(`${group?.model}/${group?.kind}`);
-    if (!JOB_KINDS.includes(group?.kind)) add("group-kind", `${where} kind must be one of ${JOB_KINDS.join(", ")}`);
+    if (!nonEmpty(group.model, 1)) add("group-model", `${where} needs the recorded model key`);
+    if (modelKinds.has(`${group.model}/${group.kind}`)) add("group-duplicate", `${where} appears twice`);
+    modelKinds.add(`${group.model}/${group.kind}`);
+    if (typeof group.kind !== "string" || !JOB_KINDS.includes(group.kind)) add("group-kind", `${where} kind must be one of ${JOB_KINDS.join(", ")}`);
 
     if (entries) {
-      const mapped = group?.inventoryEntry ? entries.get(group.inventoryEntry) : null;
-      if (group?.inventoryEntry && (!mapped || mapped.kind !== "media-model"))
+      const mapped = nonEmpty(group.inventoryEntry) ? entries.get(group.inventoryEntry) : null;
+      if (group.inventoryEntry && (!mapped || mapped.kind !== "media-model"))
         add("inventory-entry", `${where} names ${group.inventoryEntry}, which is not a media model in the studio-media inventory`);
-      if (!group?.inventoryEntry && !nonEmpty(group?.inventoryNote, 40))
+      if (!group.inventoryEntry && !nonEmpty(group.inventoryNote, 40))
         add("inventory-unmapped-note", `${where} is not in the inventory and must say so rather than imply a row exists`);
-      if (group?.inventoryEntry && group.model !== group.inventoryEntry && !nonEmpty(group?.inventoryNote, 20))
+      if (group.inventoryEntry && group.model !== group.inventoryEntry && !nonEmpty(group.inventoryNote, 20))
         add("inventory-mapping-note", `${where} maps to ${group.inventoryEntry} and must explain the different key`);
     } else {
       add("inventory-entries", "the studio-media inventory rows are required to check model mapping");
     }
 
-    if (!count(group?.jobs) || group.jobs === 0) add("group-jobs", `${where} needs a positive job count`);
+    if (!count(group.jobs) || group.jobs === 0) add("group-jobs", `${where} needs a positive job count`);
     for (const field of ["saved", "failed", "unknown", "cancelled"]) {
-      if (!count(group?.[field])) add(`group-${field}`, `${where} ${field} must be a whole count`);
+      if (!count(group[field])) add(`group-${field}`, `${where} ${field} must be a whole count`);
     }
-    if (count(group?.jobs) && count(group?.saved) && count(group?.failed) && count(group?.unknown) && count(group?.cancelled)) {
+    if (count(group.jobs) && count(group.saved) && count(group.failed) && count(group.unknown) && count(group.cancelled)) {
       const sum = group.saved + group.failed + group.unknown + group.cancelled;
       if (sum !== group.jobs) add("group-counts", `${where}: saved + failed + unknown + cancelled is ${sum}, not ${group.jobs}`);
       if (group.withoutTerminal !== group.failed + group.unknown)
@@ -288,12 +298,12 @@ export function validateJobEvidence(file, options = {}) {
       groupUnknown += group.unknown;
       groupCancelled += group.cancelled;
     }
-    if (!count(group?.withoutTerminal)) add("group-terminal-count", `${where} withoutTerminal must be a whole count`);
+    if (!count(group.withoutTerminal)) add("group-terminal-count", `${where} withoutTerminal must be a whole count`);
 
-    const latency = group?.savedLatencyMs;
-    if (group?.saved === 0) {
-      if (latency !== null) add("latency-empty", `${where} has no saved job and must record null latency`);
-    } else if (!latency || typeof latency !== "object") {
+    const latency = asRecord(group.savedLatencyMs);
+    if (group.saved === 0) {
+      if (group.savedLatencyMs !== null) add("latency-empty", `${where} has no saved job and must record null latency`);
+    } else if (!group.savedLatencyMs || typeof group.savedLatencyMs !== "object") {
       add("latency", `${where} needs saved-job latency`);
     } else {
       for (const key of unknownKeys(latency, LATENCY_KEYS)) add("latency-field", `${where}: latency.${key} is not part of this contract`);
@@ -304,19 +314,19 @@ export function validateJobEvidence(file, options = {}) {
         add("latency-order", `${where}: p90 cannot be lower than the median`);
     }
 
-    const costBlock = group?.costEstimateMicro;
-    if (!costBlock || typeof costBlock !== "object") {
+    const costBlock = asRecord(group.costEstimateMicro);
+    if (!group.costEstimateMicro || typeof group.costEstimateMicro !== "object") {
       add("cost-group", `${where} needs the recorded cost estimate`);
     } else {
       for (const key of unknownKeys(costBlock, GROUP_COST_KEYS)) add("cost-group-field", `${where}: cost.${key} is not part of this contract`);
-      if (costBlock.samples !== group?.jobs) add("cost-samples", `${where}: cost samples must equal all jobs`);
+      if (costBlock.samples !== group.jobs) add("cost-samples", `${where}: cost samples must equal all jobs`);
       if (!nonNegativeNumber(costBlock.sum)) add("cost-sum", `${where}: cost sum must be finite and non-negative`);
       if (!nonNegativeNumber(costBlock.median)) add("cost-median", `${where}: cost median must be finite and non-negative`);
       if (nonNegativeNumber(costBlock.sum)) costSum += costBlock.sum;
     }
-    if (!count(group?.providerChargeRows)) add("group-charges", `${where} providerChargeRows must be a count`);
+    if (!count(group.providerChargeRows)) add("group-charges", `${where} providerChargeRows must be a count`);
     else {
-      if (count(group?.jobs) && group.providerChargeRows > group.jobs)
+      if (count(group.jobs) && group.providerChargeRows > group.jobs)
         add("group-charges-over", `${where}: provider charges cannot exceed jobs`);
       groupCharges += group.providerChargeRows;
     }
@@ -332,28 +342,30 @@ export function validateJobEvidence(file, options = {}) {
     add("totals-cost-mismatch", `groups sum to ${costSum} micro, totals claim ${totals.costEstimateMicroSum}`);
   if (groupCharges !== totals.providerChargeRows)
     add("totals-charges-mismatch", `groups record ${groupCharges} provider charges, totals claim ${totals.providerChargeRows}`);
-  if (totals.saved + totals.failed + totals.unknown + totals.cancelled !== totals.jobs)
+  if (!count(totals.saved) || !count(totals.failed) || !count(totals.unknown) || !count(totals.cancelled) ||
+      totals.saved + totals.failed + totals.unknown + totals.cancelled !== totals.jobs)
     add("totals-counts", "saved + failed + unknown + cancelled must equal total jobs");
-  if (count(scope.rows) && scope.rows !== totals.jobs) add("scope-rows", "scope.rows must equal total jobs");
+  if (!count(cost.providerChargeRows) || cost.providerChargeRows !== totals.providerChargeRows)
+    add("cost-charges-mismatch", "cost.providerChargeRows must match totals.providerChargeRows");
+  if (!count(scope.rows) || scope.rows !== totals.jobs) add("scope-rows", "scope.rows must equal total jobs");
 
-  const examples = Array.isArray(file.examples) ? file.examples : [];
+  const examples = rows(file.examples);
   if (examples.length < 2 || examples.length > 3) add("examples-count", "show two or three exact settings examples, no more");
   if (!nonEmpty(file.examplesNote, 20)) add("examples-note", "examplesNote must say how the examples were chosen");
-  const modelKinds = new Set(groups.map((group) => `${group?.model}/${group?.kind}`));
   const exampleKinds = new Set();
   for (const [index, example] of examples.entries()) {
     const where = `examples[${index}]`;
     for (const key of unknownKeys(example, EXAMPLE_KEYS)) add("example-field", `${where}: ${key} is not a permitted setting`);
-    if (!modelKinds.has(`${example?.model}/${example?.kind}`))
+    if (!modelKinds.has(`${example.model}/${example.kind}`))
       add("example-model", `${where} must name a model and kind that appears in the groups`);
-    if (!JOB_KINDS.includes(example?.kind)) add("example-kind", `${where} kind must be one of ${JOB_KINDS.join(", ")}`);
-    exampleKinds.add(example?.kind);
-    if (example?.aspect !== undefined && !nonEmpty(example.aspect, 2)) add("example-aspect", `${where} aspect must be a name`);
-    if (example?.aspectRatio !== undefined && !nonEmpty(example.aspectRatio, 2)) add("example-ratio", `${where} aspectRatio must be a name`);
-    if (example?.durationSeconds !== undefined && !nonNegativeNumber(example.durationSeconds))
+    if (typeof example.kind !== "string" || !JOB_KINDS.includes(example.kind)) add("example-kind", `${where} kind must be one of ${JOB_KINDS.join(", ")}`);
+    exampleKinds.add(example.kind);
+    if (example.aspect !== undefined && !nonEmpty(example.aspect, 2)) add("example-aspect", `${where} aspect must be a name`);
+    if (example.aspectRatio !== undefined && !nonEmpty(example.aspectRatio, 2)) add("example-ratio", `${where} aspectRatio must be a name`);
+    if (example.durationSeconds !== undefined && !nonNegativeNumber(example.durationSeconds))
       add("example-duration", `${where} durationSeconds must be finite and non-negative`);
     for (const field of ["outputWidth", "outputHeight"]) {
-      if (example?.[field] !== undefined && (!Number.isInteger(example[field]) || example[field] < 1))
+      if (example[field] !== undefined && (!count(example[field]) || example[field] < 1))
         add(`example-${field}`, `${where} ${field} must be a positive whole number`);
     }
   }
@@ -365,45 +377,49 @@ export function validateJobEvidence(file, options = {}) {
     if (!nonEmpty(limit, 15)) add("limit-text", `limits[${index}] must be a readable limit`);
   }
 
-  return { ok: issues.length === 0, issues, summary: summariseJobEvidence(file, { now }) };
+  if (issues.length) return { ok: false, issues, summary: null };
+  return { ok: true, issues, summary: summariseJobEvidence(/** @type {JobEvidence} */ (file), { now }) };
+}
+
+/**
+ * @template {Counts} T
+ * @param {T} counts
+ */
+function withSavedRate(counts) {
+  const savedRate = count(counts.jobs) && counts.jobs > 0 ? counts.saved / counts.jobs : null;
+  return { ...counts, savedRate };
 }
 
 /**
  * The shape the page renders. A saved rate is derived from the counts, never
  * stored, so prose cannot claim a rate the rows do not support.
- * @param {any} file
+ * @param {JobEvidence} file
  * @param {{now?: number}} [options]
  */
 export function summariseJobEvidence(file, options = {}) {
-  const totals = file?.totals ?? {};
-  const age = freshness({ checkedAt: file?.checkedAt, staleAfterDays: file?.staleAfterDays, now: options.now });
-  const groups = Array.isArray(file?.groups) ? file.groups : [];
+  const totals = file.totals;
+  const age = freshness({ checkedAt: file.checkedAt, staleAfterDays: file.staleAfterDays, now: options.now });
+  const groups = Array.isArray(file.groups) ? file.groups : [];
   return {
-    id: file?.id ?? "unknown",
-    inventory: file?.inventory ?? "unknown",
-    title: file?.title ?? "Untitled job evidence",
-    question: file?.question ?? "",
-    checkedAt: file?.checkedAt ?? null,
-    checked: parseInstant(file?.checkedAt),
+    id: file.id ?? "unknown",
+    inventory: file.inventory ?? "unknown",
+    title: file.title ?? "Untitled job evidence",
+    question: file.question ?? "",
+    checkedAt: file.checkedAt ?? null,
+    checked: parseInstant(file.checkedAt),
     ageDays: age.ageDays,
     stale: age.stale,
     staleAfterDays: age.staleAfterDays,
-    source: file?.source ?? null,
-    scope: file?.scope ?? null,
-    timing: file?.timing ?? null,
-    cost: file?.cost ?? null,
-    usage: file?.usage ?? null,
-    totals: {
-      ...totals,
-      savedRate: Number.isInteger(totals.jobs) && totals.jobs > 0 ? totals.saved / totals.jobs : null,
-    },
-    groups: groups.map((group) => ({
-      ...group,
-      savedRate: Number.isInteger(group?.jobs) && group.jobs > 0 ? group.saved / group.jobs : null,
-    })),
-    examples: Array.isArray(file?.examples) ? file.examples : [],
-    examplesNote: file?.examplesNote ?? "",
-    limits: Array.isArray(file?.limits) ? file.limits : [],
+    source: file.source ?? null,
+    scope: file.scope ?? null,
+    timing: file.timing ?? null,
+    cost: file.cost ?? null,
+    usage: file.usage ?? null,
+    totals: withSavedRate(totals),
+    groups: groups.map(withSavedRate),
+    examples: Array.isArray(file.examples) ? file.examples : [],
+    examplesNote: file.examplesNote ?? "",
+    limits: Array.isArray(file.limits) ? file.limits : [],
   };
 }
 
@@ -411,8 +427,8 @@ export function summariseJobEvidence(file, options = {}) {
  * Refuse to render. Astro calls this while building the page, so an undated,
  * empty or mixed file stops the page instead of showing a comparison it cannot
  * support.
- * @param {any} file
- * @param {{now?: number, inventoryEntries?: Map<string, any> | any[] | Record<string, any>}} [options]
+ * @param {unknown} file
+ * @param {CheckOptions} [options]
  */
 export function assertJobEvidence(file, options = {}) {
   const result = validateJobEvidence(file, options);

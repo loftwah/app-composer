@@ -198,3 +198,13 @@ test('refreshing OpenCode leaves older agent checks stale', () => {
   ] };
   assert.equal(summariseInventory(mixed, { now: Date.parse(mixed.checkedAt) }).stale, true);
 });
+
+test('malformed rows and limits report issues and cannot refresh the inventory', () => {
+  const file = validInventory({ entries: [null], limits: 'not a list' });
+  const result = validateInventory(file, { now: NOW });
+  assert.equal(result.ok, false);
+  assert.ok(result.issues.some(({ code }) => code === 'entry-id'));
+  assert.ok(result.issues.some(({ code }) => code === 'limits'));
+  assert.equal(summariseInventory(file, { now: NOW }).stale, true);
+  assert.equal(summariseInventory(validInventory({ entries: [{}] }), { now: NOW }).stale, true);
+});

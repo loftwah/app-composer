@@ -7,6 +7,7 @@
 // resolves the opaque pair/side address on the server; the browser never gets a
 // path that names a model.
 
+import { asRecord } from "./benchmark-input.mjs";
 import { benchmarkPairs, benchmarkRunId as mediaRunIdFor } from "./benchmark-compare.mjs";
 export { mediaRunIdFor };
 
@@ -75,13 +76,6 @@ const GENERIC = new Set(["unknown", "unrecorded", "not reported", "n/a", "none",
 /** @param {unknown} value */
 function text(value) {
   return typeof value === "string" ? value : "";
-}
-
-/** @param {unknown} value */
-function asRecord(value) {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? /** @type {Record<string, unknown>} */ (value)
-    : {};
 }
 
 /** @param {unknown} value @returns {unknown[]} */

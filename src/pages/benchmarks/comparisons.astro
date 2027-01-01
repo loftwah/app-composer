@@ -13,8 +13,7 @@ import { listVotes, mediaRunEntry } from '../../lib/benchmark-runs.ts';
 import { mediaPreferenceCopy } from '../../lib/benchmark-media.mjs';
 
 const now = Date.now();
-const inventoryEntries = new Map<string, any>();
-for (const entry of studioMedia.entries as any[]) inventoryEntries.set(entry.id, entry);
+const inventoryEntries = new Map(studioMedia.entries.map(entry => [entry.id, entry]));
 // This throws during the build if the file is undated, empty, mixed with
 // another inventory, or carries a private field. A page that cannot support the
 // comparison does not get published.
@@ -108,10 +107,11 @@ const usd = (micro: number | null) => {
 };
 
 const routeCount = jobs.groups.length;
-const mappedRoutes = jobs.groups.filter((group: any) => group.inventoryEntry).length;
-const unlistedRoutes = jobs.groups.filter((group: any) => !group.inventoryEntry).length;
-const savedOf = (group: any) => `${group.saved} of ${group.jobs} saved`;
-const failureNote = (group: any) => {
+const mappedRoutes = jobs.groups.filter((group) => group.inventoryEntry).length;
+const unlistedRoutes = jobs.groups.filter((group) => !group.inventoryEntry).length;
+type JobGroup = typeof jobs.groups[number];
+const savedOf = (group: JobGroup) => `${group.saved} of ${group.jobs} saved`;
+const failureNote = (group: JobGroup) => {
   const parts = [];
   if (group.failed > 0) parts.push(`${group.failed} failed`);
   if (group.unknown > 0) parts.push(`${group.unknown} unknown`);
@@ -143,9 +143,9 @@ const age = (value: number | null) => (value === null ? 'undated' : value === 0 
 const windowStart = jobs.source?.window?.firstCreatedAt ?? null;
 const windowEnd = jobs.source?.window?.lastCreatedAt ?? null;
 const costLabel = jobs.cost?.label ?? COST_ESTIMATE_LABEL;
-const providerCharges = jobs.cost?.providerChargeRows ?? 0;
+const providerCharges = jobs.totals.providerChargeRows;
 
-const exampleRows = (jobs.examples ?? []).map((example: any) => ({
+const exampleRows = (jobs.examples ?? []).map((example) => ({
   ...example,
   label: inventoryEntries.get(example.model)?.label ?? example.model,
 }));
@@ -271,7 +271,7 @@ const exampleRows = (jobs.examples ?? []).map((example: any) => ({
           </tr>
         </thead>
         <tbody>
-          {jobs.groups.map((group: any) => {
+          {jobs.groups.map((group) => {
             const entry = group.inventoryEntry ? inventoryEntries.get(group.inventoryEntry) : null;
             return (
               <tr data-model={group.model} data-kind={group.kind} data-jobs={group.jobs} data-saved={group.saved}>
@@ -342,7 +342,7 @@ const exampleRows = (jobs.examples ?? []).map((example: any) => ({
       ? (
         <div class="jobs-callout">
           <h3>One route is missing from the inventory</h3>
-          {jobs.groups.filter((group: any) => !group.inventoryEntry).map((group: any) => (
+          {jobs.groups.filter((group) => !group.inventoryEntry).map((group) => (
             <p>
               <code>{group.model}</code> ({kindLabel[group.kind] ?? group.kind}) has {group.jobs} job{group.jobs === 1 ? '' : 's'} in production,
               but no row in the 16 November studio-media inventory. The receipt keeps the production key and says so. It does not invent an
@@ -358,7 +358,7 @@ const exampleRows = (jobs.examples ?? []).map((example: any) => ({
     <h2 id="examples-title">The exact settings behind the numbers</h2>
     <p class="jobs-intro">{jobs.examplesNote}</p>
     <div class="jobs-examples">
-      {exampleRows.map((example: any) => (
+      {exampleRows.map((example) => (
         <article class="jobs-example">
           <header>
             <h3>{example.label}</h3>
