@@ -147,7 +147,7 @@ the native view still filters deleted items and presents its existing newest
   comment alone does not establish an app-local compiler check.
 - The [Web Vitals check](source-maintenance.md#check-local-performance-files)
   compares each copy with Composer. The Apache-2.0 bundle is third-party output.
-  The shared `page-performance.mjs` controller still needs strict checking.
+  Composer emits the shared controller from [checked TypeScript](../src/browser/page-performance.ts).
 - [Page sharing](source-maintenance.md#public-sharing-theme-and-launcher-assets)
   now emits `page-share.mjs` and `page-share-url.mjs` from checked TypeScript.
   Linkarooie owns a separate controller for recording successful shares.

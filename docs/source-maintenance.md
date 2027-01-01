@@ -258,8 +258,17 @@ Use `pnpm ui:assets --check --performance-only` with absolute paths to the
 Guestbook, Hello, Link Check, Ready Example, Linkarooie and Carry / forward
 checkouts. This read-only check compares each app’s `page-performance.mjs`,
 Web Vitals bundle, licence and [review record](../public/brand/page-performance-PROVENANCE.txt)
-with Composer. Each app keeps its own CSS. The controller is maintained
-JavaScript and remains outside the strict compiler program.
+with Composer. Edit [the controller](../src/browser/page-performance.ts) and run
+`pnpm source:write` and `pnpm source:check`. After reviewing the differences,
+use `pnpm ui:assets --write --performance-only` with the same paths to update
+only the controller. Vendor differences stop the update before any copy changes.
+Each app keeps its own CSS and release process.
+
+The strict check uses the pinned `web-vitals` development dependency for types.
+The emitted controller loads the reviewed local bundle only when a reader
+requests measurements and the browser supports at least one of them. Run
+`node tests/page-performance.browser.mjs` with Chromium and WebKit installed
+to check both paths.
 
 The existing `--source-only` gate checks the three vendor records against
 reviewed SHA-256 values. The [npm 6.2.3 release](https://registry.npmjs.org/web-vitals/6.2.3)

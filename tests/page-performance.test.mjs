@@ -11,7 +11,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import ts from "typescript";
+import { join, resolve } from "node:path";
+import { missedTypeProbes } from "../scripts/source-coverage.mjs";
 import { maintainPublicUiAssets } from "../scripts/public-ui-assets.mjs";
 
 const bundle = "web-vitals-v6.2.3.mjs";
@@ -23,10 +25,52 @@ const files = [
   provenance,
 ];
 
+test("strict checking catches a bad assignment in the performance controller", () => {
+  const file = resolve("src/browser/page-performance.ts");
+  const config = ts.getParsedCommandLineOfConfigFile(
+    resolve("tsconfig.json"),
+    {},
+    {
+      ...ts.sys,
+      onUnRecoverableConfigFileDiagnostic(error) {
+        throw Error(String(error.messageText));
+      },
+    },
+  );
+  assert.equal(config.options.strict, true);
+  assert(config.fileNames.includes(file));
+  assert.deepEqual(
+    missedTypeProbes({ ...config, fileNames: [file] }, new Set([file])),
+    [],
+  );
+});
+
 test("the reviewed npm bundle differs only by its missing source-map comment", () => {
   const read = (name) => readFileSync(join("public/brand", name));
   const bytes = read(bundle);
-  assert(read("page-performance.mjs").includes("./" + bundle));
+  const module = new URL(import.meta.resolve("web-vitals"));
+  assert.deepEqual(
+    readFileSync(module),
+    Buffer.concat([
+      bytes,
+      Buffer.from("//# sourceMappingURL=web-vitals.js.map\n"),
+    ]),
+  );
+  assert.deepEqual(
+    readFileSync(new URL("../LICENSE", module)),
+    read("web-vitals-LICENSE"),
+  );
+  const { resolvedModule } = ts.resolveModuleName(
+    "web-vitals",
+    resolve("src/browser/page-performance.ts"),
+    { moduleResolution: ts.ModuleResolutionKind.Bundler },
+    ts.sys,
+  );
+  assert.equal(resolvedModule.packageId.version, "6.2.3");
+  assert(resolvedModule.resolvedFileName.endsWith("/dist/modules/index.d.ts"));
+  const controller = read("page-performance.mjs").toString();
+  assert(controller.includes("./" + bundle));
+  assert.doesNotMatch(controller, /\.d\.ts|node_modules|["']web-vitals["']/);
   assert(
     read(provenance).includes(createHash("sha256").update(bytes).digest("hex")),
   );
@@ -69,9 +113,26 @@ test("performance parity includes the licence and provenance and leaves local CS
     assert.equal(readFileSync(join(brand, name), "utf8"), "modified");
     copy(name);
   }
-  assert.match(run("--write").stderr, /read-only/);
-  assert.throws(
-    () => maintainPublicUiAssets([app], { write: true, performanceOnly: true }),
-    /read-only/,
+  const controller = join(brand, files[0]);
+  writeFileSync(controller, "previous");
+  for (const name of files.slice(1)) {
+    writeFileSync(join(brand, name), "modified");
+    assert.throws(
+      () =>
+        maintainPublicUiAssets([app], { write: true, performanceOnly: true }),
+      /read-only/,
+    );
+    assert.equal(readFileSync(controller, "utf8"), "previous");
+    assert.equal(readFileSync(join(brand, name), "utf8"), "modified");
+    copy(name);
+  }
+  const update = run("--write");
+  assert.equal(update.status, 0, update.stderr);
+  assert.equal(update.stdout.match(/^Updated /gm)?.length, 1);
+  assert.equal(run("--check").status, 0);
+  assert.doesNotMatch(run("--write").stdout, /Updated /);
+  assert.equal(
+    readFileSync(join(brand, "page-performance.css"), "utf8"),
+    "app-owned",
   );
 });

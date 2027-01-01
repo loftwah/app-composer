@@ -123,7 +123,6 @@ function checkedPublicUiSources({ launcherOnly = false, shareOnly = false, perfo
 
 export function maintainPublicUiAssets(directories, { write = false, launcherOnly = false, shareOnly = false, performanceOnly = false } = {}) {
   if (!directories.length) throw Error('Select at least one absolute app checkout path.');
-  if (write && performanceOnly) throw Error('Performance checks are read-only.');
   const sources = checkedPublicUiSources({ launcherOnly, shareOnly, performanceOnly });
   const roots = new Set();
   // Preflight every selected destination before changing any file.
@@ -157,6 +156,7 @@ export function maintainPublicUiAssets(directories, { write = false, launcherOnl
       if (stat && stat.nlink !== 1) throw Error('Preserve linked destination: ' + path);
       const before = stat ? readFileSync(path) : null;
       let changed = !before?.equals(bytes);
+      if (write && changed && performanceLocks.has(name)) throw Error("Reviewed vendor files are read-only. Inspect " + path);
       if (before && versionedAssets.has(name) && changed) {
         if (optimizedDestinations.get(packageName)?.[name] !== digest(before))
           throw Error('Preserve different bytes at versioned destination; select a new version: ' + path);
