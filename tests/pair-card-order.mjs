@@ -1,4 +1,4 @@
-import { checkInvitedGuest } from "./pair-invitation.mjs";
+import { checkInvitedGuest, checkPublicPostcard } from "./pair-invitation.mjs";
 // node tests/init-pair.integration.mjs --card-order
 // The local shell supplies a fictional owner and replaces the host router.
 // Keep the actual admin page, API adapter and both pinned app handlers.
@@ -80,6 +80,116 @@ async function sendPostcard({ chromium, pair, serve, caption, PNG }) {
   } finally {
     await browser.close();
   }
+}
+
+// The native owner page uses the same disposable book as the Composer tab.
+// Supply the fixture's owner identity in-process, never on the loopback server.
+async function checkModeration({
+  page,
+  pair,
+  serve,
+  tab,
+  id,
+  checkVisibility,
+}) {
+  const { guestbook } = pair;
+  await serve(pair, async (base) => {
+    const writes = [];
+    await page.route("**/*", async (route) => {
+      const req = route.request();
+      const url = new URL(req.url());
+      if (url.origin !== base) return route.abort();
+      const path = url.pathname.slice("/guestbook".length);
+      const write = req.method() === "POST" && path === "/api/moderate";
+      if (!url.pathname.startsWith("/guestbook/")) return route.abort();
+      if (!write) {
+        if (req.method() !== "GET") return route.abort();
+        if (path !== "/owner" && path !== "/media/" + id)
+          return route.continue();
+      }
+      const response = await guestbook.request(
+        path,
+        write ? req.postDataJSON() : undefined,
+        true,
+      );
+      if (write) writes.push(response.status);
+      await route.fulfill({
+        status: response.status,
+        headers: Object.fromEntries(response.headers),
+        body: Buffer.from(await response.arrayBuffer()),
+      });
+    });
+    await page.goto(base + "/guestbook/owner");
+    const card = page.locator("article[data-review-state]");
+    const draft = page.locator("#upload [name=caption]");
+    const decision = (name) => card.getByRole("button", { name, exact: true });
+    assert.equal(await card.getAttribute("data-review-state"), "approved");
+    await draft.fill("Unsubmitted caption");
+    await card.locator("summary").press("Enter");
+    const remove = async (confirm) => {
+      const answer = page.waitForEvent("dialog").then(async (dialog) => {
+        if (confirm) await dialog.accept();
+        else await dialog.dismiss();
+        assert.equal(dialog.type(), "confirm");
+        assert.match(dialog.message(), /Delete the original photo/);
+      });
+      await Promise.all([answer, decision("Delete").press("Enter")]);
+    };
+    await remove(false);
+    assert.equal(await draft.inputValue(), "Unsubmitted caption");
+    assert.deepEqual(writes, []);
+    await checkVisibility(true);
+
+    await tab.action("Hide photo", "Photo hidden");
+    await checkVisibility(false);
+    const hidden = tab.page.getByLabel(
+      "Include hidden and rejected contributions",
+    );
+    await hidden.check();
+    await tab.page.locator('[data-review-state="hidden"]').waitFor();
+    await tab.page.getByLabel("Pending only").check();
+    assert.equal(await hidden.isChecked(), false);
+    await tab.page.getByText("Nothing is waiting for review.").waitFor();
+
+    // The native tab still displays the revision before the mobile decision.
+    await decision("Reject").press("Enter");
+    await card.getByText(/Another review changed/).waitFor();
+    assert.deepEqual(writes, [409]);
+    assert.equal(await draft.inputValue(), "Unsubmitted caption");
+    assert(
+      await decision("Reject").evaluate(
+        (el) => el === document.activeElement && !el.disabled,
+      ),
+    );
+    await checkVisibility(false);
+    await page.reload();
+    assert.equal(await card.getAttribute("data-review-state"), "hidden");
+    const pending = page.locator("#pending-only");
+    await pending.check();
+    assert(await card.isHidden());
+    assert(await page.locator("#nothing-pending").isVisible());
+    await pending.uncheck();
+    for (const [name, state] of [
+      ["Publish", "approved"],
+      ["Reject", "rejected"],
+      ["Publish", "approved"],
+    ]) {
+      await decision(name).press("Enter");
+      await page
+        .locator('article[data-review-state="' + state + '"]')
+        .waitFor();
+      await checkVisibility(state === "approved");
+    }
+    await card.locator("summary").press("Enter");
+    await Promise.all([page.waitForEvent("load"), remove(true)]);
+    assert.deepEqual(writes, [409, 200, 200, 200, 200]);
+    assert.equal(await card.count(), 0);
+    await checkVisibility(false);
+    assert.equal(
+      (await guestbook.MEDIA.list({ prefix: "photos/" })).objects.length,
+      0,
+    );
+  });
 }
 
 export async function checkCardOrder({
@@ -187,21 +297,11 @@ const Page=pages['/apps']; createRoot(document.getElementById('root')).render(<P
       false,
     );
     const checkVisibility = async (visible) => {
-      for (const route of ["/api/items/", "/media/", "/item/"]) {
-        const response = await guestbook.request(route + id);
-        assert.equal(response.status, visible ? 200 : 404, route);
-        if (!visible) continue;
-        if (route === "/api/items/")
-          assert.equal((await response.json()).id, id);
-        if (route === "/media/") {
-          const decoded = PNG.sync.read(
-            Buffer.from(await response.arrayBuffer()),
-          );
-          assert.equal(decoded.width, png.width);
-          assert.equal(decoded.height, png.height);
-          assert.deepEqual(decoded.data, png.data);
-        }
-      }
+      await checkPublicPostcard(
+        guestbook.request,
+        { id, caption, png, PNG },
+        visible,
+      );
       const html = await (await showcase.request("/")).text();
       assert.equal(html.includes("/guestbook/item/" + id), visible);
       assert.ok(html.includes("https://map.example.test/"));
@@ -212,11 +312,12 @@ const Page=pages['/apps']; createRoot(document.getElementById('root')).render(<P
     const admin = async (engine, width) => {
       const browser = await engine.launch();
       browsers.push(browser);
-      const page = await browser.newPage({
+      const context = await browser.newContext({
         viewport: { width, height: 860 },
         hasTouch: width < 500,
         serviceWorkers: "block",
       });
+      const page = await context.newPage();
       page.setDefaultTimeout(4500);
       page.on("pageerror", (e) => errors.push(e.message));
       await page.route("**/*", async (r) => {
@@ -317,11 +418,20 @@ const Page=pages['/apps']; createRoot(document.getElementById('root')).render(<P
       );
       assert.ok(!html.includes("Unsaved map edit"));
       await second.action("Here / there Photo");
-      await second.action("Hide photo", "Photo hidden");
-      await checkVisibility(false);
+      const native = await first.page.context().newPage();
+      native.setDefaultTimeout(6000);
+      native.on("pageerror", (e) => errors.push(e.message));
+      await checkModeration({
+        page: native,
+        pair,
+        serve,
+        tab: second,
+        id,
+        checkVisibility,
+      });
       assert.deepEqual(errors, []);
       console.log(
-        "Isolated D1/R2, guest consent, double-submit protection, pending privacy, denied moderation, approval, feature, conflict, retained draft, retry, public order and withdrawal passed.",
+        "Isolated D1/R2, guest consent, double-submit protection, pending privacy, denied moderation, approval, feature, conflict, retained draft, retry, public order, cancelled deletion, stale review, rejection, republication and removal passed.",
       );
     } finally {
       await Promise.all(browsers.map((browser) => browser.close()));

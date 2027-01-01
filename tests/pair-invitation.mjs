@@ -5,8 +5,40 @@ import {
   fixture,
   owner,
   a as guest,
+  b as reviewer,
   workspace,
 } from "./member-access-fixture.mjs";
+
+// Check fresh public reads through either the operator or workspace routes.
+export async function checkPublicPostcard(
+  request,
+  { id, caption, png, PNG },
+  visible,
+) {
+  for (const route of ["/api/items/", "/media/", "/item/"]) {
+    const response = await request(route + id);
+    assert.equal(response.status, visible ? 200 : 404, route);
+    if (!visible) continue;
+    if (route === "/api/items/") assert.equal((await response.json()).id, id);
+    if (route === "/item/")
+      assert.ok((await response.text()).includes(caption));
+    if (route === "/media/") {
+      const decoded = PNG.sync.read(Buffer.from(await response.arrayBuffer()));
+      assert.equal(decoded.width, png.width);
+      assert.equal(decoded.height, png.height);
+      assert.deepEqual(decoded.data, png.data);
+    }
+  }
+  const collection = await request("/api/items");
+  assert.equal(collection.status, 200);
+  assert.equal(
+    (await collection.json()).items.some((item) => item.id === id),
+    visible,
+  );
+  const wall = await request("/");
+  assert.equal(wall.status, 200);
+  assert.equal((await wall.text()).includes("/item/" + id), visible);
+}
 
 // A workspace invitation and a per-book grant are separate from the public
 // postcard code. Use the selected app's own resource and member handlers.
@@ -109,6 +141,7 @@ export async function checkInvitedGuest(book, pins, PNG) {
       ).ok,
       true,
     );
+    const caption = "Night boat";
     const image = new PNG({ width: 120, height: 90 });
     image.data.fill(220);
     const send = () =>
@@ -119,7 +152,7 @@ export async function checkInvitedGuest(book, pins, PNG) {
         capability: "contribute",
         input: {
           author: "Fixture",
-          caption: "Night boat",
+          caption,
           consent: true,
           png: PNG.sync.write(image).toString("base64"),
         },
@@ -133,41 +166,62 @@ export async function checkInvitedGuest(book, pins, PNG) {
     assert.equal(contribution.ok, true, contribution.code);
     assert.equal(contribution.result.status, "pending");
     const item = contribution.result.id;
-    const checkPublic = async (visible) => {
-      for (const path of ["media", "api/items", "item"]) {
-        const route = "/r/" + resource + "/" + path + "/" + item;
-        const response = await resourceRoutes(
-          new Request(target + route),
-          env,
-          "/guestbook",
-          route,
-          source,
-        );
-        assert.equal(response.status, visible ? 200 : 404, path);
-        if (!visible) continue;
-        if (path === "media")
-          assert.deepEqual(
-            PNG.sync.read(Buffer.from(await response.arrayBuffer())).data,
-            image.data,
-          );
-        if (path === "api/items")
-          assert.equal((await response.json()).id, item);
-        if (path === "item") assert.match(await response.text(), /Night boat/);
-      }
+    const read = (path) => {
+      const route = "/r/" + resource + path;
+      return resourceRoutes(
+        new Request(target + route),
+        env,
+        "/guestbook",
+        route,
+        source,
+      );
     };
-    await checkPublic(false);
+    const wall = "/c/" + staged.configuration.revision + "/";
+    const redirect = await read("/");
+    assert.equal(redirect.status, 302);
     assert.equal(
-      (
-        await f.call(guest, {
-          action: "guestbook",
-          workspace,
-          resource,
-          capability: "moderate",
-          input: { operation: "list" },
-        })
-      ).code,
-      "FORBIDDEN",
+      redirect.headers.get("Location"),
+      "/guestbook/r/" + resource + wall,
     );
+    const checkPublic = (visible) =>
+      checkPublicPostcard(
+        (path) => read(path === "/" ? wall : path),
+        { id: item, caption, png: image, PNG },
+        visible,
+      );
+    await checkPublic(false);
+    const review = (actor, input = { operation: "list" }) =>
+      f.call(actor, {
+        action: "guestbook",
+        workspace,
+        resource,
+        capability: "moderate",
+        input,
+      });
+    assert.equal((await review(guest)).code, "FORBIDDEN");
+    f.add(reviewer);
+    assert.equal((await review(reviewer)).code, "FORBIDDEN");
+    assert.equal(
+      (await f.grant(reviewer, "guestbook", resource, "moderate")).ok,
+      true,
+    );
+    const readReview = async (status) => {
+      const response = await review(reviewer);
+      assert.equal(response.ok, true, response.code);
+      const { items, resource } = response.result;
+      assert.equal(items.length, 1);
+      assert.equal(items[0].id, item);
+      assert.equal(items[0].status, status);
+      return {
+        operation: "moderate",
+        operationId: crypto.randomUUID(),
+        expectedVersion: resource.version,
+        item,
+        itemRevision: items[0].revision,
+      };
+    };
+    const pending = await readReview("pending");
+    assert.equal(pending.expectedVersion, active.resource.version);
     const approved = await update({
       action: "moderate",
       expectedVersion: active.resource.version,
@@ -176,11 +230,46 @@ export async function checkInvitedGuest(book, pins, PNG) {
       status: "approved",
     });
     await checkPublic(true);
+    assert.equal(
+      (await review(reviewer, { ...pending, status: "rejected" })).code,
+      "CONFLICT",
+    );
+    await checkPublic(true);
+    const published = await readReview("approved");
+    assert.equal(published.expectedVersion, approved.resource.version);
+    const reject = { ...published, status: "rejected" };
+    assert.equal((await review(guest, reject)).code, "FORBIDDEN");
+    await checkPublic(true);
+    const applied = await review(reviewer, reject);
+    assert.equal(applied.ok, true, applied.code);
+    assert.deepEqual((await review(reviewer, reject)).result, applied.result);
+    await checkPublic(false);
+    const rejected = await readReview("rejected");
+    assert.equal(rejected.itemRevision, published.itemRevision + 1);
+    assert.equal(rejected.expectedVersion, published.expectedVersion + 1);
+    assert.equal(
+      (await f.revoke(reviewer, "guestbook", resource, "moderate")).ok,
+      true,
+    );
+    assert.equal((await review(reviewer)).code, "FORBIDDEN");
+    assert.equal(
+      (await review(reviewer, { ...rejected, status: "approved" })).code,
+      "FORBIDDEN",
+    );
+    await checkPublic(false);
+    const restored = await update({
+      action: "moderate",
+      expectedVersion: rejected.expectedVersion,
+      item,
+      itemRevision: rejected.itemRevision,
+      status: "approved",
+    });
+    await checkPublic(true);
     await update({
       action: "moderate",
-      expectedVersion: approved.resource.version,
+      expectedVersion: restored.resource.version,
       item,
-      itemRevision: 2,
+      itemRevision: rejected.itemRevision + 1,
       status: "hidden",
     });
     await checkPublic(false);
@@ -189,8 +278,9 @@ export async function checkInvitedGuest(book, pins, PNG) {
       true,
     );
     assert.equal((await send()).code, "FORBIDDEN");
+    await checkPublic(false);
     console.log(
-      "Invited viewer, scoped grant, guest moderation refusal, private media, approval, withdrawal and next-request revocation passed.",
+      "Invited viewer, scoped grant, private media, approval, scoped rejection, revoked review refusal, restoration, withdrawal and contribution revocation passed.",
     );
   } finally {
     f.close();
