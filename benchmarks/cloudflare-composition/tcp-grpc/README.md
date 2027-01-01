@@ -74,3 +74,30 @@ Numbers are the **median of five independently recorded run-level p95 values**, 
 2. Verify Cloudflare plan and Spectrum paid add-on pricing, one available staging-zone slot, Secrets Store, TLS and Containers entitlement with the account owner. Until then live phase is **BLOCKED (missing approved resources)**, not pass/fail.
 3. If approved, run the smallest live proof first: one authenticated TLS gRPC stream + rollback and cost readback. Then proceed to matched baselines and failure matrix only if the first proof works.
 4. Retain HTTP/WS defaults unless the trials meet the decision gates. Record the human recommendation via EmDash Admin/MCP using existing #933/#1050 capability—not a second deployment controller.
+
+## Local Worker follow-up, 1 January 2027
+
+The [Connect-ES echo service](worker/echo.mjs) returned the first message before the Node client sent the second. The client then ended its request and received both the final gRPC status and the count trailer. Keep HTTP as the default. This result covers workerd on loopback only. It leaves Cloudflare's native HTTP/2 edge conversion, Spectrum, Containers, TLS, regions and cost untested.
+
+From this directory with Node 26.14.0, install the isolated dependencies and run the [probe](worker/probe.mjs).
+
+```sh
+cd worker
+npm ci --ignore-scripts --no-audit --no-fund
+npm test --silent
+```
+
+The fixture starts a disposable Miniflare instance on 127.0.0.1. Use only its fictional messages and test credentials. The grants exist in one local isolate. A missing or unknown token returned 401, a tenant mismatch returned 403 and retiring an admitted token changed its next call from 200 to 401. These controls exercise admission only. They do not establish revocation during an active stream.
+
+The probe checks unary and three-message server responses, then uses a Node HTTP client that reads binary gRPC-Web frames while the request is still open. It uses the Fetch adapter's default unknown HTTP version. This is a loopback streaming test, with no claim that browsers or intermediaries can send a duplex request. After aborting one call at the client, a new stream echoed 48 ordered 64 KiB payloads with a slow reader. The client observed 48 write drains. This measures local buffer pressure and reconnect, leaving server cancellation timing unmeasured.
+
+[All 60 cases](evidence/local-worker-20270101.json) passed with 24,750 messages. Each client sent 75 serial JSON messages. The three methods rotated order across five runs. Each cell below is the median of five nearest-rank p95 round trips in milliseconds. Timing includes assertion and framing work. Throughput includes connection setup and teardown.
+
+| Clients | Payload bytes | POST with one SSE reply | WebSocket | Connect-ES Chat |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 128 | 0.6743 | 0.3084 | 0.1758 |
+| 10 | 128 | 2.9766 | 0.4897 | 0.9370 |
+| 1 | 4096 | 0.4591 | 0.2916 | 0.1504 |
+| 10 | 4096 | 2.6591 | 0.5703 | 0.7742 |
+
+The Worker sends one event-stream reply per POST. The earlier Python run kept a separate SSE stream open. Compare protocols within each fixture. The first local configurations failed Miniflare schema validation. The first slow-reader probe registered its response listener after the reply arrived and stalled. Attaching that listener before the first write fixed the race. A clean installation repeated all 60 cases.
