@@ -10,7 +10,9 @@ export type StudioOutcomeReport = {
   fromInclusive: string;
   toExclusive: string;
   generatedAt: string;
+  producer: string;
   revision: string;
+  watermark: string | null;
   metrics: {
     key: string;
     label: string;
@@ -33,6 +35,18 @@ const utcInstant = (value: unknown): value is string =>
   typeof value === 'string' && Number.isFinite(Date.parse(value)) &&
   new Date(value).toISOString() === value;
 
+// The producer is the installation origin reported by Studio, never a fetch target.
+function studioOrigin(value: unknown): value is string {
+  if (!bounded(value, 120) || !URL.canParse(value)) return false;
+  const url = new URL(value);
+  return (url.protocol === 'https:' || url.protocol === 'http:') && url.origin === value;
+}
+
+export function studioOutcomeSource(report: StudioOutcomeReport): string {
+  const event = report.watermark ? `Latest recorded event ${report.watermark}` : 'No event time reported';
+  return `Studio source ${report.producer} · Revision ${report.revision} · ${event}`;
+}
+
 export function parseStudioOutcomeReport(input: unknown): StudioOutcomeReport | null {
   if (!object(input) || input.format !== 'media-studio.creator-outcomes/v1' ||
       input.schemaVersion !== 1 || !utcInstant(input.generatedAt) ||
@@ -46,6 +60,10 @@ export function parseStudioOutcomeReport(input: unknown): StudioOutcomeReport | 
       toExclusive > input.generatedAt.slice(0, 10)) return null;
   const days = (Date.parse(toExclusive) - Date.parse(fromInclusive)) / 86_400_000;
   if (days < 1 || days > 30) return null;
+
+  const { producer, revision, watermark } = input.source;
+  if (!studioOrigin(producer) || (watermark !== null && (!utcInstant(watermark) ||
+      Date.parse(watermark) < Date.parse(fromInclusive) || Date.parse(watermark) >= Date.parse(toExclusive)))) return null;
 
   const seen = new Set<string>();
   const metrics: StudioOutcomeReport['metrics'] = [];
@@ -61,5 +79,6 @@ export function parseStudioOutcomeReport(input: unknown): StudioOutcomeReport | 
     seen.add(key);
     metrics.push({ key, label, unit, status, value: value as number | null, coverage, evidenceLevel });
   }
-  return { fromInclusive, toExclusive, generatedAt: input.generatedAt, revision: input.source.revision, metrics };
+  if (watermark === null && metrics.some(metric => (metric.value ?? 0) > 0)) return null;
+  return { fromInclusive, toExclusive, generatedAt: input.generatedAt, producer, revision, watermark, metrics };
 }

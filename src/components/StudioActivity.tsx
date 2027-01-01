@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { ExplorerData } from "../lib/activity-explorer";
 import {
   parseStudioOutcomeReport,
+  studioOutcomeSource,
   type StudioOutcomeReport,
 } from "../lib/studio-outcome-report";
 import { display } from "../lib/explorer-math";
@@ -127,6 +128,7 @@ export function StudioActivity({
             From {report.fromInclusive} up to, but excluding,{" "}
             {report.toExclusive} UTC. Captured {report.generatedAt}.
           </p>
+          <p style={{ overflowWrap: "anywhere" }}>{studioOutcomeSource(report)}</p>
           {report.metrics.map((m) => (
             <details key={m.key}>
               <summary>

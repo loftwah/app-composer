@@ -1,4 +1,4 @@
-import { parseStudioOutcomeReport, type StudioOutcomeReport } from './studio-outcome-report';
+import { parseStudioOutcomeReport, studioOutcomeSource, type StudioOutcomeReport } from './studio-outcome-report';
 
 const maxBytes = 64 * 1024;
 
@@ -12,7 +12,7 @@ const text = (tag: string, label: string, className?: string) => {
 function render(report: StudioOutcomeReport) {
   const heading = text('h3', 'Saved Studio export');
   const window = text('p', `${report.fromInclusive} to ${report.toExclusive} UTC (end date excluded)`, 'small');
-  const captured = text('p', `Captured ${report.generatedAt} · Studio source ${report.revision}`, 'small');
+  const captured = text('p', `Captured ${report.generatedAt} · ${studioOutcomeSource(report)}`, 'small');
   const list = document.createElement('ul');
   list.className = 'studio-outcome-metrics';
   list.setAttribute('aria-label', 'Saved Studio outcome metrics');
