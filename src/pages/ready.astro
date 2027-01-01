@@ -98,7 +98,7 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
   </div>
  ) : (<>
  <AssistanceControl/>
- <details id="receipt-tools" style="padding:1rem;overflow-wrap:anywhere">
+ <details id="receipt-tools">
   <summary>Check the tools for a release checker</summary>
   <p>Unzip either <a href="/init#receipt-check">release checker</a>. In that folder, run <code>node ready.mjs</code>. It checks the installed Node and pnpm versions against the starter before you install anything. Use Node 26.14 or a later 26 release and pnpm 12.31.0.</p>
   <p>Review the source, then run <code>pnpm install --frozen-lockfile</code>, <code>pnpm test</code> and <code>pnpm build</code>. The build checks your TypeScript and prepares a local Worker bundle. Nothing is published.</p>
@@ -138,6 +138,7 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
  </>)}
 </Base>
 <style>
+ #receipt-tools {padding:1rem;overflow-wrap:anywhere}
  .other-paths summary {min-height:44px;align-content:center;cursor:pointer;color:var(--color-accent);font-weight:600}
  .workspace-heading [hidden] {display:none}
  .workspace-heading .setup-support {margin:12px 0 0;max-width:64ch}
