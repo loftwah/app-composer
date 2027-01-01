@@ -177,11 +177,17 @@ export function coverage(directory, { probe = false } = {}) {
 }
 
 if (import.meta.main) {
+  const args = process.argv.slice(2);
+  const paths = args.filter((arg) => arg !== "--probe");
+  if (
+    paths.length > 1 ||
+    paths.some((arg) => arg.startsWith("-")) ||
+    args.length - paths.length > 1
+  )
+    throw Error("Usage: node scripts/source-coverage.mjs [checkout] [--probe]");
   console.log(
     JSON.stringify(
-      coverage(process.argv[2] ?? ".", {
-        probe: process.argv[3] === "--probe",
-      }),
+      coverage(paths[0] ?? ".", { probe: args.includes("--probe") }),
       null,
       2,
     ),

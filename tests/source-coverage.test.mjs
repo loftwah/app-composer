@@ -129,3 +129,36 @@ test("probe distinguishes a suppressed implementation from a checked root withou
   });
   assert.equal(git("status", "--porcelain").toString(), "");
 });
+
+test("the probe accepts either option position and never silently skips an unknown flag", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "source-cli-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", args, { cwd });
+  git("init", "-q");
+  mkdirSync(join(cwd, "src"));
+  writeFileSync(join(cwd, "src/app.ts"), "export const valid = true;");
+  writeFileSync(
+    join(cwd, "tsconfig.json"),
+    '{"compilerOptions":{"strict":true,"types":[]}}',
+  );
+  git("add", ".");
+  git(
+    "-c",
+    "user.name=Fixture",
+    "-c",
+    "user.email=test@example.invalid",
+    "commit",
+    "-qm",
+    "test",
+  );
+  const run = (...args) =>
+    JSON.parse(
+      execFileSync(process.execPath, ["scripts/source-coverage.mjs", ...args], {
+        stdio: "pipe",
+      }),
+    );
+  const result = run("--probe", cwd);
+  assert.equal(result.configs["tsconfig.json"].probe.detected, 1);
+  assert.deepEqual(result, run(cwd, "--probe"));
+  assert.throws(() => run(cwd, "--probes"), /Usage/);
+});

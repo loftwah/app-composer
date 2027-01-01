@@ -443,7 +443,7 @@ export function specToLaunchpad(input, current) {
   next.blocks.profile = apps.includes("showcase");
   next.blocks.guestbook = apps.includes("guestbook");
   next.blocks.gallery = false;
-  next.links = /** @type {LaunchLink[]} */ (spec.cards ?? []).map((card, index) => ({
+  next.links = (spec.cards ?? []).map((card, index) => ({
     id: `link-${index + 1}`,
     label: card.title,
     url: card.url,

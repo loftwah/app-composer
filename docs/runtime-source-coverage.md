@@ -6,7 +6,7 @@
 
 | Owner and scope | What to run | Exceptions and checks |
 | --- | --- | --- |
-| Composer | `pnpm check:types`, then the tests for the affected feature | 64 JavaScript implementations now run through [strict checkJs](../tsconfig.runtime-js.json) with no emit. The new check includes Worker routing, draft recovery, inspection import and browser review. A fixture adds a wrong type to every root in memory and requires TS2322 at that assignment. |
+| Composer | `pnpm check:types`, then the tests for the affected feature | 71 JavaScript implementations now run through [strict checkJs](../tsconfig.runtime-js.json) with no emit. The new check includes Worker routing, draft recovery, inspection import and browser review. A fixture adds a wrong type to every root in memory and requires TS2322 at that assignment. |
 | Hello and Carry / forward | `pnpm check` and `pnpm build` in each checkout | Their source programs checked three and six generated outputs respectively. Only fictional records are eligible for Carry / forward. |
 | Guestbook, Link Check and Linkarooie | Run each repo’s `node scripts/build-source.mjs --check`, then its own tests | Nine, nine and 22 distributions matched. Source maps pair compiled JavaScript with the checked authors. Guestbook owns uploads and the photo source. Linkarooie reads that source and owns the curated profile. |
 | Ready Example, Launch Kit and Dock Drop | Use their local check and build scripts | Dock Drop has no separate lint or format command. The shared launcher is a committed copy. |

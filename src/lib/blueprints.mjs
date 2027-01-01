@@ -206,7 +206,9 @@ export function blueprintSources(entry) {
   const pinned = lock.apps;
   return entry.apps.map((/** @type {string} */ id) => {
     const app = pinned.find((/** @type {any} */ candidate) => candidate.id === id);
-    const standalone = standaloneApps[id];
+    const standalone = Object.hasOwn(standaloneApps, id)
+      ? standaloneApps[/** @type {keyof typeof standaloneApps} */ (id)]
+      : undefined;
     const source = app
       ? {
           id,

@@ -1,5 +1,6 @@
 import { experiences, experiencePath } from './share-experiences.ts';
 
+/** @satisfies {Partial<Record<import("./share-experiences.ts").ExperienceId,string>>} */
 const topics = {
   'pick-a-door': 'choose a door endings',
   'tech-bingo': 'bingo card developer phrases',
@@ -15,7 +16,8 @@ const topics = {
   'cursed-choices': 'would you rather',
 };
 
-export const playSearchEntries = Object.entries(topics).map(([id, keywords]) => {
+export const playSearchEntries = (/** @type {(keyof typeof topics)[]} */ (Object.keys(topics))).map((id) => {
+  const keywords = topics[id];
   const { title, description } = experiences[id];
   return [title, experiencePath(id), keywords, description];
 });
