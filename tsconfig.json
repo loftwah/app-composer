@@ -11,6 +11,7 @@
     "lib/astro-website/template",
     "output",
     "examples/release-check",
+    "examples/kubernetes/app",
     "labs/wordpress/weekender/destination",
     "labs/self-use-club/app"
   ],

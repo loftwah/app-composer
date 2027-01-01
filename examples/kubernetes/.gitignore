@@ -1,0 +1,4 @@
+local.config*
+*.log
+field.png
+node_modules

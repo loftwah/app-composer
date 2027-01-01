@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+test "$(kubectl --kubeconfig "${KUBECONFIG:?}" config current-context)" = k3d-finish252
+: "${KUBECONFIG:?}"
+k(){ kubectl -n handoff "$@"; }
+key=$(k exec deploy/db -- psql -U cms -Atc "select storage_key from media where status='ready' and filename='field.png' order by created_at desc limit 1")
+test -n "$key"
+k exec -i deploy/site -- node --input-type=module - "$key" "$(shasum -a256 field.png|cut -d' ' -f1)" <bucket.mjs

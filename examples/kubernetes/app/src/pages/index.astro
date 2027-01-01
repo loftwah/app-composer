@@ -1,0 +1,8 @@
+---
+import {getEmDashCollection} from 'emdash';
+const {entries=[],error}=await getEmDashCollection('posts',{status:'published',limit:20});
+if(error) Astro.response.status=503;
+---
+<html lang="en"><head><title>Field notes</title></head><body><h1>Field notes</h1>
+{error ? <p>Entries are unavailable. Try again shortly.</p> : <ul>{entries.map(entry=><li>{entry.data.title}</li>)}</ul>}
+<a href="/_emdash/admin">Review entries</a></body></html>

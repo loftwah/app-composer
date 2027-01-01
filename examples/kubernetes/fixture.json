@@ -1,0 +1,408 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "db"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "1Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "db"
+      },
+      "spec": {
+        "selector": {
+          "app": "db"
+        },
+        "ports": [
+          {
+            "port": 5432
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "db"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "db"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "db"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "db",
+                "image": "postgres:16-alpine",
+                "imagePullPolicy": "Never",
+                "envFrom": [
+                  {
+                    "secretRef": {
+                      "name": "db-login"
+                    }
+                  }
+                ],
+                "ports": [
+                  {
+                    "containerPort": 5432
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "900Mi"
+                  }
+                },
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": 5432
+                  },
+                  "periodSeconds": 3
+                },
+                "volumeMounts": [
+                  {
+                    "name": "data",
+                    "mountPath": "/var/lib/postgresql/data"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "db"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "media"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "1Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "media"
+      },
+      "spec": {
+        "selector": {
+          "app": "media"
+        },
+        "ports": [
+          {
+            "port": 8333
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "media"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "media"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "media"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "media",
+                "image": "chrislusf/seaweedfs:3.92",
+                "imagePullPolicy": "Never",
+                "envFrom": [
+                  {
+                    "secretRef": {
+                      "name": "object-login"
+                    }
+                  }
+                ],
+                "ports": [
+                  {
+                    "containerPort": 8333
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "900Mi"
+                  }
+                },
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": 8333
+                  },
+                  "periodSeconds": 3
+                },
+                "args": [
+                  "server",
+                  "-s3",
+                  "-dir=/data",
+                  "-ip=localhost",
+                  "-ip.bind=0.0.0.0",
+                  "-volume.max=16",
+                  "-master.volumeSizeLimitMB=32",
+                  "-s3.config=/etc/identity/config.json"
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "data",
+                    "mountPath": "/data"
+                  },
+                  {
+                    "name": "policy",
+                    "mountPath": "/etc/identity",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "media"
+                }
+              },
+              {
+                "name": "policy",
+                "secret": {
+                  "secretName": "bucket-policy"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "sessions"
+      },
+      "spec": {
+        "selector": {
+          "app": "sessions"
+        },
+        "ports": [
+          {
+            "port": 6379
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "sessions"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "sessions"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "sessions"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "sessions",
+                "image": "valkey/valkey:8-alpine",
+                "imagePullPolicy": "Never",
+                "ports": [
+                  {
+                    "containerPort": 6379
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "900Mi"
+                  }
+                },
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": 6379
+                  },
+                  "periodSeconds": 3
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "site"
+      },
+      "spec": {
+        "selector": {
+          "app": "site"
+        },
+        "ports": [
+          {
+            "port": 4321
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "site"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "RollingUpdate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "site"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "site"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "site",
+                "image": "finish252:v3",
+                "imagePullPolicy": "Never",
+                "envFrom": [
+                  {
+                    "secretRef": {
+                      "name": "site-login"
+                    }
+                  }
+                ],
+                "ports": [
+                  {
+                    "containerPort": 4321
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "900Mi"
+                  }
+                },
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": 4321
+                  },
+                  "periodSeconds": 3
+                },
+                "env": [
+                  {
+                    "name": "EMDASH_SITE_URL",
+                    "value": "http://localhost:14321"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

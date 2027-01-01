@@ -1,0 +1,21 @@
+{
+  "schema": "composer.handoff/1",
+  "name": "Field notes",
+  "release": "1.0.0",
+  "composerBase": "40b8762ab1564d07e2ae75375e962bc04da32cee",
+  "target": "local-k3d-arm64",
+  "cluster": "k3d-finish252",
+  "namespace": "handoff",
+  "providerQualified": false,
+  "nativeBindings": ["DB", "MEDIA", "SESSION", "GUESTBOOK", "SHOWCASE"],
+  "adapter": {
+    "db": "PostgreSQL cms / EmDash 1.8 migrations / ec_posts",
+    "media": "SeaweedFS notes / media.storage_key",
+    "sessions": "Valkey / Astro / private to this site",
+    "site": "http://localhost:14321"
+  },
+  "externalServices": [],
+  "blocked": ["Access","rate limit binding","Workers service bindings","untrusted plugins","Durable Objects","Queues","Workflows","scheduled triggers","SQLite full-text search"],
+  "owner": "The receiving operator owns the namespace and all four services",
+  "localImage": "sha256:495182115051c6692b2644fe5c25d5d8b466835a52cbf1f6339abbbaf797430e"
+}

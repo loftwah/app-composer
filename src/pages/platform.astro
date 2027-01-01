@@ -272,6 +272,35 @@ const integrations = [
         evidence.
       </p>
       <p><a class="button" href="/platform/placement">Compare hosting options and inspect a recovery</a></p>
+      <h3 id="field-notes">Take a small EmDash site with you</h3>
+      <p>Cloudflare runs the complete service. If you already operate Kubernetes,
+        try the Field notes example on your own machine. EKS, AKS and GKE remain unverified.</p>
+      <details>
+        <summary>Prepare for another runtime · Local Kubernetes and an AWS EKS plan</summary>
+        <p>Run an independent publishing site with a test editor. The example carries
+          its own source, locked dependencies, manifests, recovery checks and an
+          <a href={repository + "/blob/main/examples/kubernetes/AGENT.md"}>agent brief</a>.
+          It contains no account, customer data or cloud credentials.</p>
+        <ol>
+          <li><a href="/downloads/field-notes-v1.tgz" download>Download Field notes 1.0.0</a>
+            {" "}and check its SHA-256 digest.</li>
+          <li>Extract the archive. Read README.md and run <code>python3 review.py</code>
+            before starting the disposable arm64 cluster.</li>
+          <li>Use the browser check to publish a fictional post. Stop the database
+            to see the site return 503. Restart it and check that the title returns.</li>
+        </ol>
+        <p><code style="overflow-wrap:anywhere">baf0561f05f332181e17d91faf2caab7669f8600660cd2abeef9aa22ed8deda7</code></p>
+        <figure>
+          <figcaption>Where a post goes on the local cluster</figcaption>
+          <p>Editor → EmDash 1.8.0 on Node 24.24.0 → PostgreSQL 16.16</p>
+          <p>Signed image upload → SeaweedFS 3.92 · Editor session → Valkey 8.1.13</p>
+        </figure>
+        <p>The local test covered a passkey, draft privacy, published content, a signed
+          upload, session revocation and a restored database. Keep production behind
+          its current controls. Access, rate limits, plugins and Worker bindings
+          still need separate qualification.
+          <a href={repository + "/blob/main/examples/kubernetes/README.md"}>Read the results and EKS plan</a>.</p>
+      </details>
       <div class="comparison" role="region" aria-label="Hosting choices" tabindex="0">
         <table>
           <caption>Hosting choices and the qualification still required</caption>
@@ -333,7 +362,7 @@ const integrations = [
                 and its controls.
               </td>
               <td>
-                {" "}<strong>Provider mappings, unqualified here.</strong>{" "}
+                {" "}<strong>Local publishing example verified. Providers pending.</strong>{" "}
                 Managed control planes still leave workload security, networking, data and
                 recovery duties.
                 {" "}<a href={`${repository}/issues/252`}>#252</a>.

@@ -1,0 +1,10 @@
+{
+  "apiVersion": "networking.k8s.io/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {"name": "only-site-can-call-stores"},
+  "spec": {
+    "podSelector": {"matchExpressions": [{"key":"app","operator":"In","values":["db","sessions","media"]}]},
+    "policyTypes": ["Ingress"],
+    "ingress": [{"from":[{"podSelector":{"matchLabels":{"app":"site"}}}]}]
+  }
+}
