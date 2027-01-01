@@ -681,7 +681,7 @@ test("the scoped MCP endpoint exposes three proposal-only tools and refuses afte
   writeFileSync(join(root, "evidence.json"), JSON.stringify(evidence));
 
   const client = new Client({ name: "composer-test-client", version: "1.0.0" });
-  const transport = new StdioClientTransport({
+  const transport = () => new StdioClientTransport({
     command: process.execPath,
     args: [
       "scripts/agent-proposal-mcp.mjs",
@@ -702,7 +702,7 @@ test("the scoped MCP endpoint exposes three proposal-only tools and refuses afte
   t.after(async () => {
     await client.close().catch(() => {});
   });
-  await client.connect(transport);
+  await client.connect(transport());
 
   const tools = await client.listTools();
   assert.deepEqual(tools.tools.map((tool) => tool.name).sort(), [
@@ -759,6 +759,35 @@ test("the scoped MCP endpoint exposes three proposal-only tools and refuses afte
     1,
   );
 
+  // WPSF-C01. A second process resumes a saved brief after losing the reply.
+  // It must not need wider rights or produce a second pending proposal.
+  const correction = {
+    briefing: JSON.parse(briefText).briefing.id,
+    source: { kind: "local-path", path: "finding.md" },
+    evidence: [evidence[0].id],
+    risk: "medium",
+    change: {
+      kind: "actions",
+      summary: "Fix the title without changing the article.",
+      actions: [{ op: "verify", target: "book-one", detail: "Correct Field Notse to Field Notes and keep the article." }],
+    },
+  };
+  const send = async (connection) => {
+    const response = await connection.callTool({ name: "agent_submit", arguments: correction });
+    assert.equal(response.isError ?? false, false);
+    return JSON.parse(response.content.map((item) => item.text ?? "").join("")).proposal;
+  };
+  const first = await send(client);
+  await client.close();
+  const next = new Client({ name: "composer-return-client", version: "1.0.0" });
+  t.after(() => next.close());
+  await next.connect(transport());
+  const recovered = await send(next);
+  assert.equal(recovered.id, first.id);
+  assert.equal(recovered.state, "submitted");
+  assert.equal(recovered.execution, "not-performed");
+  assert.equal(local.sqlite.prepare("SELECT COUNT(*) AS n FROM creator_agent_proposals").get().n, 2);
+
   await revokeAgentGrant(
     local.db,
     {
@@ -769,7 +798,7 @@ test("the scoped MCP endpoint exposes three proposal-only tools and refuses afte
     },
     { now: LATER },
   );
-  const refused = await client.callTool({
+  const refused = await next.callTool({
     name: "agent_submit",
     arguments: {
       briefing: JSON.parse(briefText).briefing.id,

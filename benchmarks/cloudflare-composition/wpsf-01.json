@@ -1,0 +1,22 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "WPSF-01",
+  "name": "Field Notes · WordPress Studio, Spacefast and Composer",
+  "description": "What happens if you lose a reply after sending a correction? Replay the Composer checks for reconnecting, returning five edits and verifying a release target.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "checks": [
+    { "module": "wpsf", "id": "c01" },
+    { "module": "wpsf", "id": "c03" },
+    { "module": "wpsf", "id": "c05" }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "The separate WordPress Studio trials stopped before hosted publishing. Run the local controls from this checkout."
+  },
+  "limits": [
+    "This command runs local Composer controls with fictional permissions and simulated Worker responses.",
+    "The recorded Studio trials are separate. A local pass cannot establish account access, publication or equivalent features."
+  ]
+}
