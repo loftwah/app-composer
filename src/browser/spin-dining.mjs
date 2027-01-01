@@ -1,5 +1,13 @@
 import { dining, distanceKm, packArtwork } from '../lib/spin-dining.mjs';
 
+/**
+ * @typedef {typeof dining[number]} Area
+ * @typedef {((name:'local')=>HTMLDialogElement) & ((name:'food-search')=>HTMLInputElement) &
+ *   ((name:'locate')=>HTMLButtonElement) &
+ *   ((name:'food-x'|'food-github'|'local-x'|'local-github'|'guide'|'more-guide')=>HTMLAnchorElement) &
+ *   ((name:string)=>HTMLElement)} Find
+ * @param {string} text
+ */
 const fold = (text) =>
   text
     .normalize('NFD')
@@ -7,12 +15,13 @@ const fold = (text) =>
     .toLowerCase();
 const hint = 'Nearby uses your location once on this device. Check hours in Maps.';
 
+/** @param {Find} get @param {'food'|'local'} prefix @param {Area} [place] */
 function feedback(get, prefix, place) {
   // Never include a private wheel, coordinates or the search field in a public post.
   const subject = 'Spin food suggestion' + (place ? ' · ' + place.name + ' ' + place.state : '');
-  get(prefix + '-x').href =
+  get(`${prefix}-x`).href =
     'https://twitter.com/intent/tweet?' + new URLSearchParams({ text: '@loftwah ' + subject + ' — ' });
-  get(prefix + '-github').href =
+  get(`${prefix}-github`).href =
     'https://github.com/loftwah/app-composer/issues/new?' +
     new URLSearchParams({
       title: subject,
@@ -20,6 +29,10 @@ function feedback(get, prefix, place) {
     });
 }
 
+/**
+ * @param {HTMLElement} root @param {Find} get @param {(url: URL) => string} display
+ * @returns {(place: Area | undefined, locked: boolean) => void}
+ */
 export function mountDining(root, get, display) {
   const dialog = get('local');
   const search = get('food-search');
@@ -28,10 +41,15 @@ export function mountDining(root, get, display) {
   const status = get('food-status');
   const locate = get('locate');
   let category = 'All';
-  let distances;
+  const areas = dining.map((place) => ({ place, km: undefined }));
+  /** @type {{place: Area, km: number}[] | undefined} */
+  let nearby;
+  let locationRevision = 0;
+  /** @type {string | undefined} */
   let selected;
   let previousScroll = 0;
   let message = hint;
+  /** @param {string} id */
   const link = (id) => display(new URL(root.dataset.spinPath + '?preset=' + id, location.origin));
   const categories = ['All', 'Dine in', 'Takeaway', 'Desserts', 'Cafés', 'Pizza', 'Burgers'];
   feedback(get, 'food');
@@ -46,9 +64,11 @@ export function mountDining(root, get, display) {
     filters.append(button);
   }
   function render() {
+    locationRevision++;
+    locate.disabled = false;
     const terms = fold(search.value.trim()).split(/\s+/);
     const current = dining.find((place) => place.id === selected);
-    for (const button of filters.children) {
+    for (const button of filters.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button.textContent === category));
       button.disabled = Boolean(
         current &&
@@ -70,12 +90,12 @@ export function mountDining(root, get, display) {
         category = 'All';
         render();
         results.scrollTop = previousScroll;
-        results.querySelector('[data-place="' + id + '"]')?.focus({ preventScroll: true });
+        const previous = results.querySelector('[data-place="' + id + '"]');
+        if (previous instanceof HTMLButtonElement) previous.focus({ preventScroll: true });
       };
       cards.push(back);
     }
-    const sorted = distances ? [...dining].sort((a, b) => distances.get(a) - distances.get(b)) : dining;
-    for (const place of sorted) {
+    for (const { place, km } of nearby ?? areas) {
       if (selected && selected !== place.id) continue;
       const region = {
         WA: 'Perth',
@@ -104,7 +124,7 @@ export function mountDining(root, get, display) {
         place.name +
         ' · ' +
         place.state +
-        (distances ? ' · ' + Math.round(distances.get(place)) + ' km' : '');
+        (km === undefined ? '' : ' · ' + Math.round(km) + ' km');
       if (browse) {
         const button = document.createElement('button');
         button.type = 'button';
@@ -116,7 +136,8 @@ export function mountDining(root, get, display) {
           previousScroll = results.scrollTop;
           selected = place.id;
           render();
-          results.querySelector('[data-back]').focus({ preventScroll: true });
+          const back = results.querySelector('[data-back]');
+          if (back instanceof HTMLButtonElement) back.focus({ preventScroll: true });
         };
         card.append(button);
         cards.push(card);
@@ -166,7 +187,9 @@ export function mountDining(root, get, display) {
     render();
   };
   locate.onclick = () => {
+    const id = ++locationRevision;
     const fail = () => {
+      if (id !== locationRevision || !dialog.open) return;
       locate.disabled = false;
       message = 'Location unavailable. Search by suburb or postcode instead.';
       status.textContent = message;
@@ -176,11 +199,12 @@ export function mountDining(root, get, display) {
     status.textContent = 'Finding the nearest listed areas…';
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        locate.disabled = false;
-        if (!dialog.open) return;
+        if (id !== locationRevision || !dialog.open) return;
         selected = undefined;
         search.value = '';
-        distances = new Map(dining.map((place) => [place, distanceKm(coords, place)]));
+        nearby = dining
+          .map((place) => ({ place, km: distanceKm(coords, place) }))
+          .sort((a, b) => a.km - b.km);
         message = 'Nearest listed areas first. Distances are to area centres. Check hours in Maps.';
         render();
       },
@@ -189,16 +213,20 @@ export function mountDining(root, get, display) {
     );
   };
   get('local-open').onclick = () => {
+    nearby = undefined;
+    message = hint;
     render();
     dialog.showModal();
   };
   dialog.onclose = () => {
-    distances = undefined;
-    message = hint;
+    if (dialog.open) return;
+    nearby = undefined;
+    results.replaceChildren();
   };
   get('add-place').onclick = () => {
     get('edit-choices')?.click();
-    root.querySelector('[name=entry]')?.focus();
+    const entry = root.querySelector('[name=entry]');
+    if (entry instanceof HTMLElement) entry.focus();
   };
   return (place, locked) => {
     if (!place) return;

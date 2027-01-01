@@ -38,7 +38,45 @@ try {
     assert.ok(await get('local').evaluate((d) => d.scrollWidth <= d.clientWidth + 1));
     await get('place=eat-sunbury').click();
     await get('menu=eat-sunbury-all').waitFor();
+    assert.ok(await get('back').evaluate((button) => button === document.activeElement));
     await get('back').click();
+    assert.ok(await get('place=eat-sunbury').evaluate((button) => button === document.activeElement));
+    await page.evaluate(() => {
+      const pending = [];
+      Object.defineProperty(navigator.geolocation, 'getCurrentPosition', {
+        configurable: true,
+        value: (success, error) => pending.push({ success, error }),
+      });
+      window.finishNearby = (ok) => {
+        const request = pending.shift();
+        if (ok) request.success({ coords: { latitude: -32.33, longitude: 115.815 } });
+        else request.error();
+      };
+    });
+    await get('locate').click();
+    await get('food-search').fill('3429');
+    await page.evaluate(() => window.finishNearby(true));
+    assert.equal(await get('food-search').inputValue(), '3429');
+    assert.ok(await get('menu=eat-sunbury-desserts').isVisible());
+    assert.ok(await get('locate').isEnabled());
+    await get('food-search').fill('');
+    await get('locate').click();
+    await page.getByRole('button', { name: 'Close food wheel' }).click();
+    await get('local-open').click();
+    assert.ok(await get('locate').isEnabled());
+    await get('locate').click();
+    await page.evaluate(() => window.finishNearby(false));
+    assert.ok(await get('locate').isDisabled());
+    assert.match(await get('food-status').textContent(), /Finding/);
+    await page.evaluate(() => window.finishNearby(true));
+    assert.equal(await get('place').first().getAttribute('data-place'), 'eat-baldivis');
+    await page.getByRole('button', { name: 'Close food wheel' }).click();
+    await get('local-open').click();
+    assert.doesNotMatch(await get('food-results').textContent(), / km/);
+    await page.evaluate(() => {
+      delete navigator.geolocation.getCurrentPosition;
+      delete window.finishNearby;
+    });
     await get('locate').click();
     if (width === 320) await page.getByText(/Location unavailable/).waitFor();
     else

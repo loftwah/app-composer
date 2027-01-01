@@ -78,6 +78,7 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "src/lib/spin-order-file.mjs",
       "src/lib/spin-protocol.mjs",
       "src/lib/spin-archive.mjs",
+      "src/browser/spin-dining.mjs",
       "src/browser/spin-files.mjs",
       "src/browser/spin-kept.mjs",
       "src/browser/spin-order-files.mjs",

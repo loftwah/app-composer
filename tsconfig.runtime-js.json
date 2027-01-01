@@ -33,6 +33,7 @@
     "public/resources/v1/examples/synthetic-incident.mjs",
     "public/sp16/clock.js",
     "src/browser/spin-art.mjs",
+    "src/browser/spin-dining.mjs",
     "src/browser/spin-files.mjs",
     "src/browser/spin-kept.mjs",
     "src/browser/spin-order-files.mjs",
