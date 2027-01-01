@@ -46,13 +46,17 @@ export function pack(items: Choice[]) {
 // Keys identify references in the current public catalogue. Local replacements
 // also change identity when the same URL starts serving different bytes.
 export async function choiceId(m: Media, digests: Map<string, string>) {
+  // Only use evidence attached by the public catalogue, never an imported list.
+  // Keep existing web manifest keys stable when more metadata becomes available.
+  const revision = digests.get(m.file || "") ??
+    (m.sha256 || m.catalogueVersion ? [m.sha256, m.catalogueVersion] : undefined);
   const key = JSON.stringify([
     m.project,
     m.kind,
     m.href,
     m.file,
     m.title,
-    digests.get(m.file || ""),
+    revision,
   ]);
   const bytes = await crypto.subtle.digest(
     "SHA-256",

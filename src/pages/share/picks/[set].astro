@@ -2,10 +2,9 @@
 import LoftwahTV from "../../../components/LoftwahTV.astro";
 import Base from "../../../layouts/Base.astro";
 import { resolvePicks } from "../../../lib/media-selection.ts";
-import { publishedMedia } from "../../../lib/share-library.ts";
+import { publishedSelection } from "../../../lib/share-public-selection.ts";
 import { shorts, shortsZip } from "../../../lib/share-shorts.ts";
 import { listShareArtwork,nativeShareArtwork,SHARE_CATALOGUE_ORIGIN } from "../../../lib/share-catalogue-asset.ts";
-import { verifiedWorkshopCut } from "../../../lib/creator-hub-films.ts";
 import paths, {coverage} from "virtual:share-web-files";
 
 const key = Astro.params.set ?? "";
@@ -14,8 +13,7 @@ async function selection() {
   const digests = new Map(paths.map((path,i) => [path,coverage.digests[i]!]));
   const attached = new Map(coverage.extras);
   const art = await listShareArtwork();
-  const published = publishedMedia(art ?? nativeShareArtwork(), [])
-    .filter(m => !m.cut || verifiedWorkshopCut(m,digests,attached));
+  const published = publishedSelection(art ?? nativeShareArtwork(), [], digests, attached);
   return resolvePicks(key,published,digests);
 }
 const items = featured ? shorts : await selection();
@@ -33,6 +31,7 @@ const both = items.length === shorts.length && shorts.every(s=>items.some(m=>m.f
     <h1>{title}</h1>
     {featured ? <LoftwahTV/> : <>
     {!items.length && <p>A file may have changed or been removed. Ask the sender for a fresh link.</p>}
+    {items.length > 0 && <p>This link opens the current public files. Keep a downloaded copy if you need this edition.</p>}
     {both && <a class="button" href={shortsZip} download>Download both · ZIP · 143 MB</a>}
     <div class="grid">
       {items.map((m,i)=>{

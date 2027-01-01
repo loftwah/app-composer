@@ -37,6 +37,7 @@ import splice from "../data/broadcast-kit-edit-splice.json" with { type: "json" 
 import playbackFacts from "../data/share-playback.json" with { type: "json" };
 
 export interface Media {
+  catalogueVersion?: string;
   release?: import("./share-release-kit.ts").ReleaseKit;
   transparency?: "opaque" | "transparent";
   posterEvidence?: import("./share-file-evidence.ts").ImageEvidence;
@@ -154,6 +155,10 @@ export function publishedMedia(
       thumb: a.thumbnailUrl.replace("https://composer.loftwah.com/", "/"),
       alt: a.alt,
       kit: a.kitUrl ?? undefined,
+      ...(a.original?.url === a.previewUrl ? {
+        sha256: a.original.sha256,
+        catalogueVersion: a.original.version,
+      } : {}),
       width: a.original?.url === a.previewUrl ? a.original.width ?? undefined : undefined,
       height: a.original?.url === a.previewUrl ? a.original.height ?? undefined : undefined,
       file: a.previewUrl.replace("https://composer.loftwah.com/", "/"),

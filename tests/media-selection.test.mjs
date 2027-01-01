@@ -91,3 +91,35 @@ test("links resolve only ordered public picks and leave all annotations behind",
     assert.deepEqual(await resolvePicks(value,published,digests),[]);
   assert.deepEqual(await resolvePicks(key,[a],digests),[]);
 });
+
+test("a poster pair cannot silently follow a replacement, withdrawal or ambiguous reference", async () => {
+  const { picksPath, resolvePicks } = await import("../src/lib/media-selection.ts");
+  const films = ["wide", "tall"].map((name) => ({
+    title: name, kind: "video", href: "/" + name, thumb: "/" + name + ".jpg",
+    file: "/" + name + ".mp4", posterEvidence: {sha256: "a".repeat(64)},
+  }));
+  const ids = new Map();
+  const [wide, tall] = publicChoices(films).slice(2);
+  const refs = await Promise.all([tall, wide].map(async m => ({id: await choiceId(m, ids)})));
+  const key = picksPath(refs).split("/").pop();
+  assert.deepEqual(await resolvePicks(key, films, ids), [tall, wide]);
+  assert.notEqual(refs[0].id, await choiceId(films[1], ids));
+  const changed = {...films[0], posterEvidence: {sha256:"b".repeat(64)}};
+  for (const rows of [[changed, films[1]], [films[1]], [...films, films[0]]])
+    assert.deepEqual(await resolvePicks(key, rows, ids), []);
+  const local = new Map([[wide.file, "web digest"]]);
+  assert.equal(await choiceId(wide, local), await choiceId({...wide, sha256: undefined}, local));
+});
+
+test("only the exact preview receives the catalogue original's revision", async () => {
+  const { nativeShareArtwork } = await import("../src/lib/share-catalogue-asset.ts");
+  const { publishedMedia } = await import("../src/lib/share-library.ts");
+  const item = nativeShareArtwork().find(a => !a.hiddenFromGallery);
+  const revision = async (url, version) => {
+    const original = {...item.original, url, version, sha256: undefined};
+    const row = publishedMedia([{...item, original}], []).find(m => m.href === "/share/artwork/" + item.assetId);
+    return choiceId(row, new Map());
+  };
+  assert.notEqual(await revision(item.previewUrl, "A"), await revision(item.previewUrl, "B"));
+  assert.equal(await revision("/other", "A"), await revision("/other", "B"));
+});
