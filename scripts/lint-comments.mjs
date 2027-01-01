@@ -146,7 +146,7 @@ function commentProblem(comment) {
     return;
   if (
     comment.startsWith("/**") &&
-    /^(?:@(?:type|typedef|satisfies|callback|import)\s)|^@public\s*$/m.test(
+    /^(?:@(?:type|typedef|satisfies|callback|import)\s)|^@(?:param|returns)\s+\{[^}]+\}|^@public\s*$/m.test(
       body,
     )
   )

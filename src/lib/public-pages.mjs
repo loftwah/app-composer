@@ -64,7 +64,7 @@ export function publicPageCanonical(pathname) {
 /**
  * @param {Request} request
  * @param {boolean} signedIn
- * @param {string} productionOrigin
+ * @param {unknown} productionOrigin
  */
 export function maestroFrontDoorRedirect(request, signedIn, productionOrigin) {
   const url = new URL(request.url);

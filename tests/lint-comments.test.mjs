@@ -94,6 +94,10 @@ test("no-comments checks the current diff with the language parsers", (t) => {
     ].join("\n"),
   );
 
+  write(
+    "src/typed.mjs",
+    "/** @param {string} value @returns {number} */\nexport const size = value => value.length;",
+  );
   const clean = lint();
   assert.equal(clean.status, 0, clean.stderr);
 

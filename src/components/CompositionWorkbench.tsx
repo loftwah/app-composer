@@ -255,7 +255,7 @@ export default function CompositionWorkbench({
       setProfiling(true);
       try {
         dispatch({ type: "load", state: readBench(sessionStorage.getItem(sessionKey.current)) });
-      } catch { /* The check still works in memory. */ }
+      } catch { dispatch({ type: "load", state: initialBench() }); }
     } else if (isolatedPreview) {
       sessionKey.current = DEMO_KEY + ":design-specialists:v1";
       try {

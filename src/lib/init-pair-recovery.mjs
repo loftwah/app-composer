@@ -92,10 +92,15 @@ function sameData(a, b) {
   );
 }
 
-/** @param {Record<string, unknown> | null | undefined} input */
+/** @param {unknown} input */
 export function reviewPairUpgrade(input) {
   if (
-    input?.preset !== "composition" ||
+    typeof input !== "object" ||
+    input === null ||
+    !("preset" in input) ||
+    !("version" in input) ||
+    !("sources" in input) ||
+    input.preset !== "composition" ||
     input.version !== 2 ||
     !Array.isArray(input.sources)
   )

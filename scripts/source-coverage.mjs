@@ -69,7 +69,6 @@ export function coverage(directory) {
     function check(spec) {
       if (typeof spec !== "string" || !/^\.\.?\/.*\.[cm]?js$/.test(spec))
         return;
-      // A sibling declaration alone cannot satisfy a runtime import.
       if (!ts.sys.fileExists(resolve(path, "..", spec)))
         missingImports.push({ name, spec });
     }
