@@ -180,3 +180,32 @@ test('the recorded comparison is internally consistent', async () => {
     }
   }
 });
+
+test('only complete reported charges and estimates can establish totals', () => {
+  const run = (...amounts) => summariseConfiguration({
+    trials: amounts.map(value => ({
+      status: 'pass', checks: [{ status: 'pass' }],
+      cost: { providerChargedMicro: value, estimateMicro: value },
+    })),
+  });
+  assert.equal(run(null).reportedTrials, 0);
+  for (const missing of [null, undefined, '', NaN, -1, Infinity]) {
+    const partial = run(100, missing);
+    assert.equal(partial.reportedTrials, 1);
+    assert.equal(partial.reportedCostMicro, null);
+    assert.equal(partial.costPerUsableTakeMicro, null);
+    assert.equal(partial.estimatedCostMicro, null);
+  }
+  assert.equal(run(0).reportedCostMicro, 0);
+  assert.equal(run(0, 100).reportedCostMicro, 100);
+  assert.equal(run(0, 100).costPerUsableTakeMicro, 50);
+});
+
+test('a larger trial count alone cannot win a reliability comparison', () => {
+  const good = { status: 'pass', checks: [{ status: 'pass' }] };
+  const failed = { status: 'fail' };
+  assert.equal(verdictFor([
+    { id: 'long', trials: [good, good, failed, failed] },
+    { id: 'short', trials: [good] },
+  ]).lead, 'short');
+});

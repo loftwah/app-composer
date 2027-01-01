@@ -24,6 +24,8 @@
     "src/browser/spin-order-files.mjs",
     "src/browser/spin-skins.mjs",
     "src/browser/spin-winner-art.mjs",
+    "src/lib/benchmark-compare.mjs",
+    "src/lib/benchmark-suite.mjs",
     "src/lib/blueprints.mjs",
     "src/lib/bodyboarding.mjs",
     "src/lib/composer-priority-rubric-version.mjs",

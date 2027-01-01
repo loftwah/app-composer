@@ -241,10 +241,18 @@ export function summariseConfiguration(configuration) {
   const durations = trials
     .map((trial) => (trial.durationMs === null || trial.durationMs === undefined ? NaN : Number(trial.durationMs)))
     .filter((value) => Number.isFinite(value) && value >= 0);
-  const estimateValues = trials.map((trial) => trial?.cost?.estimateMicro).filter((value) => Number.isFinite(value));
-  const estimateMicro = estimateValues.length === 0 ? null : estimateValues.reduce((total, value) => total + value, 0);
-  const reportedMicro = trials.reduce((total, trial) => total + Number(trial?.cost?.providerChargedMicro ?? 0), 0);
-  const reportedTrials = trials.filter((trial) => Number.isFinite(Number(trial?.cost?.providerChargedMicro))).length;
+  /** @param {"estimateMicro" | "providerChargedMicro"} key */
+  function totalCost(key) {
+    const amounts = trials.map(trial => trial.cost?.[key])
+      .filter(value => Number.isSafeInteger(value) && value >= 0);
+    const sum = amounts.reduce((total, value) => total + value, 0);
+    return {
+      count: amounts.length,
+      total: amounts.length && amounts.length === trials.length && Number.isSafeInteger(sum) ? sum : null,
+    };
+  }
+  const { total: estimateMicro } = totalCost("estimateMicro");
+  const { total: reportedCostMicro, count: reportedTrials } = totalCost("providerChargedMicro");
   const blocked = trials.filter((trial) => trial.status === "blocked").length;
   return {
     trials: trials.length,
@@ -256,7 +264,7 @@ export function summariseConfiguration(configuration) {
     slowestDurationMs: durations.length === 0 ? null : Math.max(...durations),
     fastestDurationMs: durations.length === 0 ? null : Math.min(...durations),
     estimatedCostMicro: estimateMicro,
-    reportedCostMicro: reportedTrials === 0 ? null : reportedMicro,
+    reportedCostMicro,
     reportedTrials,
     costPerUsableTakeMicro:
       usable.length === 0 || estimateMicro === null ? null : Math.round(estimateMicro / usable.length),
@@ -309,44 +317,45 @@ export function verdictFor(configurations) {
     };
   }
 
-  const byUsable = [...judged].sort(
-    (a, b) => b.summary.usable - a.summary.usable || (b.summary.passRate ?? 0) - (a.summary.passRate ?? 0),
-  );
-  const best = byUsable[0];
-  const worst = byUsable[byUsable.length - 1];
+  // Compare exact rates before rounding them for display.
+  const ranked = judged.map(row => ({ ...row, rate: row.summary.usable / row.summary.trials }))
+    .sort((a, b) => b.rate - a.rate);
+  const best = ranked[0];
+  const worst = ranked[ranked.length - 1];
 
-  if (best.summary.passRate === worst.summary.passRate) {
+  if (best.rate === worst.rate) {
+    /** @param {"costPerUsableTakeMicro" | "medianDurationMs"} key */
+    function measured(key) {
+      return judged.flatMap(row => {
+        const value = row.summary[key];
+        return value === null ? [] : [{ id: row.id, label: row.label, value }];
+      }).sort((a, b) => a.value - b.value);
+    }
     const rate =
     judged.length > 2
       ? `${judged.map((row) => `${row.summary.usable} of ${row.summary.trials} for ${row.label}`).join(", ")}`
       : `${best.summary.usable} of ${best.summary.trials} usable takes for ${best.label} and ${worst.summary.usable} of ${worst.summary.trials} for ${worst.label}`;
 
-    const costed = judged.filter((row) => row.summary.costPerUsableTakeMicro !== null);
-    const distinctCosts = new Set(costed.map((row) => row.summary.costPerUsableTakeMicro));
-    if (costed.length >= 2 && distinctCosts.size > 1) {
-      const cheapest = [...costed].sort(
-        (a, b) => a.summary.costPerUsableTakeMicro - b.summary.costPerUsableTakeMicro,
-      )[0];
-      const dearest = [...costed].sort(
-        (a, b) => b.summary.costPerUsableTakeMicro - a.summary.costPerUsableTakeMicro,
-      )[0];
+    const costed = measured("costPerUsableTakeMicro");
+    const cheapest = costed[0];
+    const dearest = costed[costed.length - 1];
+    if (costed.length >= 2 && cheapest.value !== dearest.value) {
       return {
         headline: "Same reliability, different price",
-        detail: `${rate}. ${cheapest.label} costs ${money(cheapest.summary.costPerUsableTakeMicro)} per usable take against ${money(dearest.summary.costPerUsableTakeMicro)}.`,
+        detail: `${rate}. ${cheapest.label} costs ${money(cheapest.value)} per usable take against ${money(dearest.value)}.`,
         comparable: true,
         lead: cheapest.id,
       };
     }
 
-    const timed = judged.filter((row) => row.summary.medianDurationMs !== null);
-    const distinctTimes = new Set(timed.map((row) => row.summary.medianDurationMs));
-    if (timed.length >= 2 && distinctTimes.size > 1) {
-      const fastest = [...timed].sort((a, b) => a.summary.medianDurationMs - b.summary.medianDurationMs)[0];
-      const slowest = [...timed].sort((a, b) => b.summary.medianDurationMs - a.summary.medianDurationMs)[0];
+    const timed = measured("medianDurationMs");
+    const fastest = timed[0];
+    const slowest = timed[timed.length - 1];
+    if (timed.length >= 2 && fastest.value !== slowest.value) {
       const untimed = judged.filter((row) => row.summary.medianDurationMs === null).map((row) => row.label);
       return {
         headline: "Same reliability, different speed",
-        detail: `${rate}. ${fastest.label} ran at a median ${Math.round(fastest.summary.medianDurationMs / 1000)}s against ${Math.round(slowest.summary.medianDurationMs / 1000)}s.${untimed.length > 0 ? ` Not timed: ${untimed.join(", ")} — that harness reported no duration, so it is left out of this comparison rather than counted as instant.` : ""}`,
+        detail: `${rate}. ${fastest.label} ran at a median ${Math.round(fastest.value / 1000)}s against ${Math.round(slowest.value / 1000)}s.${untimed.length > 0 ? ` Not timed: ${untimed.join(", ")} — that harness reported no duration, so it is left out of this comparison rather than counted as instant.` : ""}`,
         comparable: true,
         lead: fastest.id,
       };

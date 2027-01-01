@@ -60,7 +60,7 @@ function object(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : null;
 }
 
-/** @param {unknown} value */
+/** @param {unknown} value @param {ReadonlySet<string>} allowed */
 function unknownKeys(value, allowed) {
   const record = object(value);
   if (!record) return [];
@@ -80,7 +80,9 @@ export function findBenchmarkCheck(results, check, packId) {
   if (!Array.isArray(results?.suites)) return null;
   const pack = results.pack;
   if (pack && (pack.id !== packId || pack.schema !== BENCHMARK_SUITE_SCHEMA || pack.providerFree !== true)) return null;
-  const suite = results.suites.find((entry) => entry?.id === (pack ? packId : check.module));
+  /** @type {{id?: string, checks?: {id?: string, module?: string, status?: string}[]}[]} */
+  const suites = results.suites;
+  const suite = suites.find((entry) => entry?.id === (pack ? packId : check.module));
   return Array.isArray(suite?.checks)
     ? suite.checks.find((entry) => entry?.id === check.id && (!pack || entry.module === check.module)) ?? null
     : null;
@@ -95,6 +97,7 @@ export function findBenchmarkCheck(results, check, packId) {
 export function validateBenchmarkSuite(spec, options = {}) {
   /** @type {{code: string, detail: string}[]} */
   const issues = [];
+  /** @param {string} code @param {string} detail */
   const add = (code, detail) => issues.push({ code, detail });
 
   if (!spec || typeof spec !== "object" || Array.isArray(spec)) {
@@ -132,6 +135,7 @@ export function validateBenchmarkSuite(spec, options = {}) {
   if (requirements?.spendMicro !== 0)
     add("requirement-spend", "requirements.spendMicro must be 0");
 
+  /** @type {BenchmarkSuiteCheck[]} */
   const checks = Array.isArray(spec.checks) ? spec.checks : [];
   if (checks.length === 0) add("checks", "a pack needs at least one deterministic check");
   const seen = new Set();
