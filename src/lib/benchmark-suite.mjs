@@ -80,7 +80,7 @@ export function findBenchmarkCheck(results, check, packId) {
   if (!Array.isArray(results?.suites)) return null;
   const pack = results.pack;
   if (pack && (pack.id !== packId || pack.schema !== BENCHMARK_SUITE_SCHEMA || pack.providerFree !== true)) return null;
-  /** @type {{id?: string, checks?: {id?: string, module?: string, status?: string}[]}[]} */
+  /** @type {{id?: string, checks?: {id?: string, module?: string, status?: string, detail?: string}[]}[]} */
   const suites = results.suites;
   const suite = suites.find((entry) => entry?.id === (pack ? packId : check.module));
   return Array.isArray(suite?.checks)

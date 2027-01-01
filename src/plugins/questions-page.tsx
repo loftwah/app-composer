@@ -10,7 +10,7 @@ type Desk = {
   workspace: string | null;
   key?: string;
   review?: string;
-  room?: { visible: boolean; revision: number };
+  room?: Parameters<typeof mountOwner>[1];
 };
 async function desk(workspace = "", body?: object) {
   const response = await apiFetch(
@@ -34,7 +34,7 @@ async function desk(workspace = "", body?: object) {
     response,
     "Couldn’t confirm this room. Check your workspace and reload.",
   );
-  if (value.workspace !== (workspace || null) || (workspace && !value.room))
+  if (value.workspace !== (workspace || null))
     throw Error("Workspace changed.");
   return value;
 }
@@ -65,8 +65,9 @@ export function QuestionsPage() {
         setState(data);
         if (!selected || !root.current) return;
         const update = (next: Desk) => {
+          if (!next.room) throw Error("Workspace changed.");
           if (!cancelled) {
-            setKey(next.room?.visible && next.key ? next.key : "");
+            setKey(next.room.visible && next.key ? next.key : "");
             setDirty(false);
           }
           return next.room;
@@ -83,7 +84,6 @@ export function QuestionsPage() {
           }
         }
         mountOwner(root.current, update(data), {
-          href: null, featureHref: null, leave: null,
           refresh: () => call(),
           save: (command: unknown, expected: number) =>
             call({
