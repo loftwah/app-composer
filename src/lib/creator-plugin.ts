@@ -85,7 +85,7 @@ export function creatorPlugin(adminEntry: string, runtime: Runtime) {
         { path: "/stacks", label: "Creator stacks", icon: "stack", group: "Projects" },
         { path: "/platform", label: "Internal platform", icon: "buildings", group: "Workspace" },
         { path: "/workspaces", label: "Workspace access", icon: "users", group: "Workspace" },
-        { path: "/outcomes", label: "Analytics & outcomes", icon: "chart", group: "Projects" },
+        { path: "/outcomes", label: "Workspace outcomes", icon: "chart", group: "Projects" },
         {
           path: "/maintenance",
           label: "Workspace maintenance",

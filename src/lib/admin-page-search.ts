@@ -19,7 +19,7 @@ const tasks: Record<string, string> = {
   "Images & video": "media studio edit trim clips",
   "Manage mini-apps": "install apps library catalogue",
   "Project analytics": "traffic visits visitors reports",
-  "Analytics & outcomes": "reports metrics results",
+  "Workspace outcomes": "analytics reports metrics results",
   "Agent proposals": "agent review approve pending requests",
   "Plugin Trust Centre": "plugins audit security permissions",
   Inbox: "enquiries inquiries messages briefs",
