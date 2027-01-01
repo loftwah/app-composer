@@ -35,10 +35,20 @@ for (const [engine,width] of [[webkit,390],[chromium,1440],[chromium,320]]) {
       if(request.method()==="GET" && url.pathname.startsWith("/brand/enquiries/")) return route.continue();
       return route.abort();
     });
+    async function openForm() {
+      const paths = ["browser/enquiry-form.js", "enquiry-model.js"];
+      const assets = paths.map(path => page.waitForResponse(base + "/brand/enquiries/" + path));
+      await page.goto(base + "/local-test");
+      for (const [i, response] of (await Promise.all(assets)).entries()) {
+        const expected = readFileSync(new URL("../public/brand/enquiries/" + paths[i], import.meta.url));
+        assert.equal(response.status(), 200);
+        assert.ok(expected.equals(await response.body()), "Different deployed enquiry asset: " + paths[i]);
+      }
+      await page.locator("[data-send]:enabled").waitFor();
+    }
     for(const choice of ["v1","no","yes"]){
       version=choice==="v1"?1:2;
-      await page.goto(base+"/local-test");
-      await page.locator("[data-send]:enabled").waitFor();
+      await openForm();
       await page.fill("[name=title]","Fictional brief");
       await page.fill("[name=goal]","Test the reply option");
       await page.check("[name=consent]");
@@ -69,8 +79,7 @@ for (const [engine,width] of [[webkit,390],[chromium,1440],[chromium,320]]) {
     }
     assert.equal(requests.length,3);
     for(version of [1,2]){
-      await page.goto(base+"/local-test");
-      await page.locator("[data-send]:enabled").waitFor();
+      await openForm();
       const consent=page.locator("[name=consent]"),retry=page.locator("[data-retry]");
       await page.fill("[name=title]","Original fictional brief");
       await page.fill("[name=goal]","Review a retry");
