@@ -245,6 +245,7 @@ const aliases = new Map(Object.entries({
   images: 'image', exporting: 'export', generated: 'generate', generating: 'generate',
   wavs: 'wav',
 }));
+/** @param {string} value */
 function tokens(value) {
   return [...new Set((value.toLowerCase().match(/[a-z0-9]+/g) ?? [])
     .filter(word => !stop.has(word))
@@ -258,6 +259,7 @@ const indexes = new Map([...sites].map(([origin, pages]) => [origin, pages.map(
   }),
 )]));
 
+/** @param {string} path @param {string} origin */
 function sourceUrl(path, origin) {
   const url = new URL(path, origin);
   if (origin !== composerOrigin || url.origin !== origin) return url.href;
@@ -267,6 +269,7 @@ function sourceUrl(path, origin) {
   return canonical.href;
 }
 
+/** @param {string} origin */
 export function agentSearchMetadata(origin) {
   if (origin !== maestroPublicOrigin && !indexes.has(origin)) return null;
   return {
@@ -277,17 +280,22 @@ export function agentSearchMetadata(origin) {
   };
 }
 
+/** @param {string} origin */
 export function agentSearchFrontmatter(origin) {
   const metadata = agentSearchMetadata(origin);
   return metadata ? `---\nagent:\n${Object.entries(metadata).map(([key, value]) =>
     `  ${key}: ${JSON.stringify(value)}\n`).join('')}---\n\n` : '';
 }
 
-function readQueryResults(origin, query) {
+/**
+ * @param {NonNullable<ReturnType<typeof indexes.get>>} pages
+ * @param {string} query
+ */
+function readQueryResults(pages, query) {
   const terms = tokens(query);
-  const exact = indexes.get(origin).filter(page => page.title.toLowerCase() === query.trim().toLowerCase());
+  const exact = pages.filter(page => page.title.toLowerCase() === query.trim().toLowerCase());
   if (exact.length) return exact.slice(0, 3);
-  return indexes.get(origin).map(page => ({
+  return pages.map(page => ({
     ...page,
     matches: terms.filter(term => page.words.has(term)).length,
     titleMatches: terms.filter(term => page.titleWords.has(term)).length,
@@ -296,6 +304,7 @@ function readQueryResults(origin, query) {
     .slice(0, 3);
 }
 
+/** @param {string} body @param {number} status @param {string} method */
 function markdown(body, status, method, cache = 'no-store', headers = {}) {
   return new Response(method === 'HEAD' ? null : body, {
     status,
@@ -309,6 +318,7 @@ function markdown(body, status, method, cache = 'no-store', headers = {}) {
   });
 }
 
+/** @param {Request} request */
 async function queryBody(request) {
   const type = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
   if (type !== 'text/plain' && type !== 'application/json') return { status: 415 };
@@ -334,14 +344,16 @@ async function queryBody(request) {
   }
 }
 
+/** @param {Request} request */
 export async function publicAgentSearch(request) {
   const { origin, pathname, searchParams } = new URL(request.url);
   const indexOrigin = origin === maestroPublicOrigin ? composerOrigin : origin;
-  if (!indexes.has(indexOrigin)) return null;
+  const pages = indexes.get(indexOrigin);
+  if (!pages) return null;
   const { method } = request;
   if (origin === printsOrigin && pathname === guidePath) {
     if (!['GET', 'HEAD'].includes(method)) return markdown('', 405, method, 'no-store', { Allow: 'GET, HEAD' });
-    const links = sites.get(origin).map(([title, path]) => `- [${title}](${new URL(path, origin).href})`).join('\n');
+    const links = pages.map(({ title, source }) => `- [${title}](${source})`).join('\n');
     return markdown(`${agentSearchFrontmatter(origin)}# Prints Desktop documentation\n\n${links}\n`, 200, method, 'public, max-age=300');
   }
   if (pathname !== publicAgentSearchPath) return null;
@@ -355,7 +367,7 @@ export async function publicAgentSearch(request) {
     return markdown('Supply a search query of 1 to 240 characters.\n', 400, method);
   }
 
-  const results = readQueryResults(indexOrigin, query);
+  const results = readQueryResults(pages, query);
   const content = results.map(({ title, source, excerpt }) => `## ${title}\n\n${excerpt}\n\nSource: ${source}\n`).join('\n');
   return markdown(`# Public documentation search\n\n${content || 'No matching source in this public documentation index. Try fewer or more specific keywords, or open the public guide at /agent.md.\n'}`,
     200, method, method === 'QUERY' ? 'no-store' : 'public, max-age=60');

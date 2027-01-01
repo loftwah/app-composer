@@ -7,6 +7,7 @@ import {composerOrigin, publicPagePaths, publicPageCanonical} from './public-pag
 const SAFE_SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 /** Accepts the EmDash entry shape, or a bare slug, and returns safe slugs. */
+/** @param {unknown} entries */
 export function catalogueSlugs(entries) {
   const slugs = new Set();
   for (const entry of Array.isArray(entries) ? entries : []) {
@@ -20,6 +21,7 @@ export function catalogueSlugs(entries) {
 }
 
 /** Every indexable public path, static first, then published catalogue entries. */
+/** @param {unknown} entries */
 export function sitemapPaths(entries) {
   // The agent Markdown endpoint is useful to clients but is not an HTML page.
   const paths = publicPagePaths.filter(path => path !== '/agent.md');
@@ -33,6 +35,7 @@ export function sitemapPaths(entries) {
   return paths;
 }
 
+/** @param {unknown} entries */
 export function sitemapXml(entries, origin = composerOrigin) {
   const urls = sitemapPaths(entries)
     .map(publicPageCanonical)
@@ -44,9 +47,15 @@ export function sitemapXml(entries, origin = composerOrigin) {
 
 // Fail closed on incomplete pagination: a partial sitemap would silently hide
 // published pages. Bound work and detect a broken or repeating cursor.
+/** @template T
+ * @param {(options: {limit: number, status: 'published', cursor?: string}) =>
+ *   Promise<{entries?: T[], error?: unknown, nextCursor?: unknown, hasMore?: boolean}>} query
+ * @returns {Promise<T[]>}
+ */
 export async function fetchCatalogueEntries(query) {
   const entries = [];
   const seen = new Set();
+  /** @type {string | undefined} */
   let cursor;
   for (let page = 0; page < 20; page++) {
     const result = await query({limit: 50, status: 'published', ...(cursor ? {cursor} : {})});

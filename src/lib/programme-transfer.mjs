@@ -4,9 +4,11 @@ import { validateModelValues } from "../../lib/content-model/index.mjs";
 // Version 1 belongs to the unmodified Event programmes pattern. A changed
 // schema needs a separate review before it can use this file format.
 const model = contentPattern("programmes");
+/** @param {unknown} candidate */
 export const isProgramme = (candidate) =>
   JSON.stringify(candidate) === JSON.stringify(model);
 
+/** @param {Record<string, unknown>} entries */
 export function programmeFile(entries) {
   return {
     format: "composer-programme/v1",
@@ -14,6 +16,7 @@ export function programmeFile(entries) {
   };
 }
 
+/** @param {string} text */
 export function readProgramme(text) {
   if (new TextEncoder().encode(text).length > 131072)
     throw Error("Choose a programme file up to 128 KiB.");

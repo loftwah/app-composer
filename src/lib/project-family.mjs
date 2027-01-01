@@ -8,10 +8,12 @@ import { tinnitusLab } from "./tinnitus-lab.mjs";
 
 export const researchProjects = Object.freeze([tinnitusLab]);
 
+/** @param {string} id */
 export function projectAnchor(id) {
   return `project-${id}`;
 }
 
+/** @param {string} id */
 export function projectArtwork(id) {
   const project = inventory.projects.find((item) => item.id === id);
   if (!project) return null;
@@ -23,7 +25,7 @@ export function projectArtwork(id) {
 }
 
 export function publicProjectSearchEntries() {
-  const showcased = projectFamily().groups.find(group => group.id === "showcased").projects;
+  const showcased = projectFamily().groups.find(group => group.id === "showcased")?.projects ?? [];
   return [
     ...researchProjects.map(project => ({
       title: project.title, path: `/projects#${projectAnchor(project.id)}`,
@@ -195,6 +197,7 @@ export function projectFamily(doc = inventory) {
 }
 
 /** A recorded instant as a plain date, for the same label used elsewhere. */
+/** @param {unknown} value */
 export function recordedDay(value) {
   return typeof value === "string" && value.includes("T") ? value.slice(0, 10) : null;
 }

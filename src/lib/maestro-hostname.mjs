@@ -12,6 +12,7 @@ const publicMaestroReads = new Set([
 ]);
 
 // The Maestro hostname delivers public pages without using Composer sessions.
+/** @param {Request} request @param {string} productionOrigin */
 export async function maestroHostnameRequest(request, productionOrigin) {
   const url = new URL(request.url);
   if (url.hostname !== maestroHostname) return null;
@@ -54,6 +55,7 @@ export async function maestroHostnameRequest(request, productionOrigin) {
   return redirect(target);
 }
 
+/** @param {400 | 404 | 405} status */
 function closed(status) {
   return new Response(null, {
     status,
@@ -64,6 +66,7 @@ function closed(status) {
   });
 }
 
+/** @param {URL} target */
 function redirect(target) {
   return new Response(null, {
     status: 302,

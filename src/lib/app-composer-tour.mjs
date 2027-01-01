@@ -1,10 +1,12 @@
 const storagePrefix = "share/app-composer-tour/20261201";
 const watchPath = "/media-studio/watch/";
 
+/** @param {string} storedName @param {string} type @param {string} publicName */
 function media(storedName, type, publicName, edition = "v3") {
   return { publicName, url: watchPath + publicName, type, key: `${storagePrefix}/${edition}/${storedName}` };
 }
 
+/** @param {string} edition */
 function landscapeMedia(edition) {
   return {
     film: media("tour.mp4", "video/mp4", `app-composer-tour-20261201-${edition}.mp4`, edition),
@@ -14,6 +16,7 @@ function landscapeMedia(edition) {
   };
 }
 
+/** @param {string} edition */
 function promoMedia(edition) {
   return {
     trailer: media("trailer-30s.mp4", "video/mp4", `app-composer-tour-trailer-30s-20261201-${edition}.mp4`, edition),
