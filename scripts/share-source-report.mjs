@@ -61,7 +61,7 @@ async function scan(cwd, ref) {
     }
     entries.push({ path: path.slice(6), oid, size: Number(size) });
   }
-  if (!entries.length) return { source, entries, excluded };
+  if (!entries.length) return { source, entries, excluded, git };
   const proc = spawn("git", ["--no-replace-objects", "cat-file", "--batch"], {
     cwd,
     stdio: ["pipe", "pipe", "inherit"],
@@ -110,7 +110,159 @@ async function scan(cwd, ref) {
   } finally {
     if (proc.exitCode === null) proc.kill();
   }
-  return { source, entries, excluded };
+  return { source, entries, excluded, git };
+}
+
+// LDraw owns the catalogue and its credits. Read only these committed records.
+// The private comparison keeps counts, never catalogue text or source paths.
+function ldrawCounts(git, source, entries, release, index) {
+  const unavailable = { status: "unavailable" };
+  if (!entries.length) return unavailable;
+  const files = [
+    "public/app.manifest.json",
+    "catalogue/projects.json",
+    "catalogue/assets.json",
+    "catalogue/architecture.json",
+    "catalogue/compositions.json",
+  ];
+  const metadata = new Map();
+  for (const line of git("ls-tree", "-lz", source, "--", ...files)
+    .split("\0")
+    .filter(Boolean)) {
+    const [head, path] = line.split("\t");
+    const [mode, kind, oid, size] = head.trim().split(/\s+/);
+    if (mode !== "100644" || kind !== "blob" || Number(size) > 2 * 1024 * 1024)
+      return unavailable;
+    try {
+      metadata.set(path, JSON.parse(git("cat-file", "blob", oid)));
+    } catch (error) {
+      if (error instanceof SyntaxError) return unavailable;
+      throw error;
+    }
+  }
+  const [manifest, projects, assets, architecture, compositions] = files.map(
+    (path) => metadata.get(path),
+  );
+  if (
+    manifest?.contract !== 1 ||
+    manifest.id !== "ldraw" ||
+    manifest.repository !== "https://github.com/loftwah/app-composer-ldraw" ||
+    ![projects, assets, architecture, compositions].every(Array.isArray)
+  )
+    return unavailable;
+  const id = (value) =>
+    typeof value === "string" && /^[a-z0-9_-]{1,128}$/i.test(value);
+  const permitted = (row) =>
+    row &&
+    !row.hidden &&
+    (row.access === undefined || row.access === "public") &&
+    !row.withdrawn &&
+    row.state !== "withdrawn" &&
+    !["withdrawn", "draft", "private", "hidden"].includes(row.status);
+  if (!permitted(manifest)) return unavailable;
+  const keys = new Set(
+    projects
+      .filter(permitted)
+      .map((p) => p.key)
+      .filter(id),
+  );
+  if (keys.size !== projects.length) return unavailable;
+  const blocked = new Set(
+    release.rows
+      .filter(
+        (row) => !permitted(row) || row.uses?.some((use) => !permitted(use)),
+      )
+      .map((row) => row.sha),
+  );
+  const observed = new Map(entries.map((e) => [e.path, e.sha]));
+  const matches = (path, sha) =>
+    typeof sha === "string" &&
+    digest.test(sha) &&
+    observed.get(path) === sha &&
+    !blocked.has(sha);
+  const counts = {
+    status: "checked",
+    derivatives: 0,
+    thumbnails: 0,
+    scenes: 0,
+    architecture: 0,
+    compositions: 0,
+    missingDescriptions: 0,
+    sourceMatches: 0,
+    unmatchedPaths: 0,
+    rejected: 0,
+  };
+  const count = (kind, sha) => {
+    counts[kind]++;
+    if (index.releaseState(sha) === "unmatched") counts.unmatchedPaths++;
+  };
+  for (const [kind, records] of Object.entries({
+    derivatives: assets,
+    architecture,
+    compositions,
+  })) {
+    const key = (r) => (kind === "architecture" ? r?.project : r?.id);
+    const groups = Map.groupBy(records, key);
+    for (const r of records) {
+      counts.rejected++;
+      if (
+        !permitted(r) ||
+        !id(r.id) ||
+        !keys.has(r.project) ||
+        groups.get(key(r)).length !== 1
+      )
+        continue;
+      let description;
+      if (kind === "derivatives") {
+        if (
+          ![
+            "documented",
+            "approved",
+            "qualified",
+            "agent-selected",
+            "current",
+            "sample",
+          ].includes(r.status) ||
+          r.file !== "/portfolio/" + r.id + ".webp" ||
+          r.thumb !== "/portfolio/thumbs/" + r.id + ".webp" ||
+          !matches(r.file, r.derivativeSha) ||
+          typeof r.sourceSha !== "string" ||
+          !digest.test(r.sourceSha) ||
+          blocked.has(r.sourceSha)
+        )
+          continue;
+        count(kind, r.derivativeSha);
+        // Thumbnail bytes are observed at this revision, without an expected digest.
+        const thumb = observed.get(r.thumb);
+        if (thumb && !blocked.has(thumb)) count("thumbnails", thumb);
+        if (["listed", "unlisted"].includes(index.releaseState(r.sourceSha)))
+          counts.sourceMatches++;
+        description = r.subtitle;
+      } else {
+        const map = kind === "architecture";
+        const stem = map
+          ? "/architecture/" + r.project + "/"
+          : "/compositions/" + r.id;
+        if (
+          (map
+            ? !/^[a-f0-9]{40}$/.test(r.sourceRevision)
+            : r.status !== "documented") ||
+          r.scene !== stem + (map ? "overview.excalidraw" : ".excalidraw") ||
+          r.preview !== stem + (map ? "preview.webp" : ".webp") ||
+          !matches(r.scene, r.sceneSha256) ||
+          !matches(r.preview, r.previewSha256)
+        )
+          continue;
+        count("scenes", r.sceneSha256);
+        count(kind, r.previewSha256);
+        description = map ? r.summary : r.description;
+      }
+      if (typeof description !== "string" || !description.trim())
+        counts.missingDescriptions++;
+      counts.rejected--;
+    }
+  }
+  return counts;
 }
 
 function group(rows) {
@@ -136,8 +288,9 @@ export async function report(release, project, cwd, previous, ref, index) {
       !Array.isArray(previous.entries))
   )
     throw Error("Use the previous report for this project only");
-  const { source, entries, excluded } = await scan(cwd, ref);
-  const catalog = (index ?? releaseIndex(release.rows)).visible;
+  const { source, entries, excluded, git } = await scan(cwd, ref);
+  const releaseFiles = index ?? releaseIndex(release.rows);
+  const catalog = releaseFiles.visible;
   const current = group(entries),
     before = previous?.entries ?? [],
     old = group(before);
@@ -188,6 +341,9 @@ export async function report(release, project, cwd, previous, ref, index) {
     source,
     release: release.revision,
     previous: previous?.source,
+    ...(project === "app-composer-ldraw"
+      ? { ldraw: ldrawCounts(git, source, entries, release, releaseFiles) }
+      : {}),
     entries,
     excluded,
     removed: [...(previous?.removed ?? []), ...before]

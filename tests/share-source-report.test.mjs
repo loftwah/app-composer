@@ -192,3 +192,173 @@ test("private project reports retain boundaries, last known identities and pinne
     compareProjects(release, [{ ...first, revision: "HEAD" }]),
   );
 });
+
+test("LDraw counts only committed catalogue evidence and never promotes derivative matches", async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "share-ldraw-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) =>
+    execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.test",
+        ...args,
+      ],
+      { cwd, encoding: "utf8" },
+    ).trim();
+  const put = (path, data) =>
+    writeFileSync(
+      join(cwd, path),
+      typeof data === "string" ? data : JSON.stringify(data),
+    );
+  const sha = (text) => hash("sha256", text);
+  git("init", "-q");
+  for (const dir of [
+    "catalogue",
+    "public/portfolio/thumbs",
+    "public/compositions",
+    "public/architecture/draw",
+  ])
+    mkdirSync(join(cwd, dir), { recursive: true });
+  const project = "app-composer-ldraw";
+  put("public/app.manifest.json", {
+    contract: 1,
+    id: "ldraw",
+    repository: "https://github.com/loftwah/" + project,
+  });
+  put("catalogue/projects.json", [{ key: "draw" }]);
+  const asset = {
+    project: "draw",
+    id: "hero",
+    status: "documented",
+    file: "/portfolio/hero.webp",
+    thumb: "/portfolio/thumbs/hero.webp",
+    sourceSha: sha("source"),
+    derivativeSha: sha("derivative"),
+    subtitle: "private caption",
+    credit: "private credit",
+  };
+  const scene = {
+    project: "draw",
+    id: "stage",
+    status: "documented",
+    preview: "/compositions/stage.webp",
+    scene: "/compositions/stage.excalidraw",
+    previewSha256: sha("preview"),
+    sceneSha256: sha("scene"),
+  };
+  const architecture = {
+    ...scene,
+    id: "draw-map",
+    preview: "/architecture/draw/preview.webp",
+    scene: "/architecture/draw/overview.excalidraw",
+    sourceRevision: "a".repeat(40),
+    summary: "private summary",
+  };
+  put("public" + asset.file, "derivative");
+  put("public" + asset.thumb, "small");
+  for (const record of [scene, architecture]) {
+    put("public" + record.preview, "preview");
+    put("public" + record.scene, "scene");
+  }
+  put("catalogue/compositions.json", [scene]);
+  put("catalogue/architecture.json", [architecture]);
+  const save = (assets) => {
+    put("catalogue/assets.json", assets);
+    git("add", ".");
+    git("commit", "-qm", "inventory");
+    return git("rev-parse", "HEAD");
+  };
+  const first = save([asset]);
+  const compare = async (rows = [], ref) =>
+    report({ revision: "1".repeat(40), rows }, project, cwd, undefined, ref);
+  const original = { sha: asset.sourceSha, state: "unlisted", uses: [] };
+  put("public" + asset.file, "dirty");
+  put("catalogue/assets.json", "broken");
+  const result = await compare([original]);
+  const counts = result.ldraw;
+  assert.deepEqual(counts, {
+    status: "checked",
+    derivatives: 1,
+    thumbnails: 1,
+    scenes: 2,
+    architecture: 1,
+    compositions: 1,
+    missingDescriptions: 1,
+    sourceMatches: 1,
+    unmatchedPaths: 6,
+    rejected: 0,
+  });
+  assert.equal(result.entries.length, 6);
+  assert(result.entries.every((e) => !e.matches.length));
+  assert.doesNotMatch(JSON.stringify(counts), /hero|private|webp|[a-f0-9]{64}/);
+  for (const row of [
+    { ...original, state: "withdrawn" },
+    { ...original, state: "changed" },
+    { ...original, sha: sha("later source") },
+    { ...original, access: "private" },
+    { ...original, state: "listed", uses: [{ hidden: true }] },
+  ]) {
+    assert.equal((await compare([row])).ldraw.sourceMatches, 0);
+  }
+  assert.equal(
+    (
+      await compare([
+        { ...original, sha: asset.derivativeSha, state: "withdrawn" },
+      ])
+    ).ldraw.derivatives,
+    0,
+  );
+  assert.equal(
+    (await report({ revision: "1".repeat(40), rows: [] }, "other", cwd)).ldraw,
+    undefined,
+  );
+  const restricted = await compare([
+    original,
+    { ...original, state: "withdrawn" },
+  ]);
+  assert.equal(restricted.ldraw.sourceMatches, 0);
+  assert.equal(restricted.ldraw.derivatives, 0);
+  put("public" + asset.file, "derivative");
+  for (const change of [
+    { file: "/portfolio/../hero.webp" },
+    { thumb: "/portfolio/hero.webp" },
+    { derivativeSha: sha("wrong") },
+    { sourceSha: "bad" },
+    { hidden: true },
+    { access: "private" },
+    { status: "withdrawn" },
+    { project: "unknown" },
+  ]) {
+    save([{ ...asset, ...change }]);
+    const { ldraw } = await compare([original]);
+    assert.equal(ldraw.derivatives, 0);
+    assert.equal(ldraw.sourceMatches, 0);
+    assert.equal(ldraw.rejected, 1);
+  }
+  put("catalogue/architecture.json", [
+    { ...architecture, status: "withdrawn" },
+  ]);
+  put("public" + scene.scene, "changed");
+  save([asset]);
+  const changed = await compare();
+  assert.equal(changed.ldraw.compositions, 0);
+  assert.equal(changed.ldraw.architecture, 0);
+  assert.deepEqual((await compare([original], first)).ldraw, counts);
+  save([asset, asset]);
+  assert.equal((await compare()).ldraw.derivatives, 0);
+  put("public/app.manifest.json", {
+    contract: 1,
+    id: "ldraw",
+    repository: "https://example.test/other",
+  });
+  save([asset]);
+  assert.deepEqual((await compare()).ldraw, { status: "unavailable" });
+  git("restore", "--source", first, "public/app.manifest.json");
+  rmSync(join(cwd, "catalogue/projects.json"));
+  symlinkSync("../private.json", join(cwd, "catalogue/projects.json"));
+  save([asset]);
+  assert.deepEqual((await compare()).ldraw, { status: "unavailable" });
+});

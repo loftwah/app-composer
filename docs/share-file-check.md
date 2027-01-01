@@ -18,6 +18,21 @@ A replaced file has different bytes at the same path. A possible move has matchi
 
 If a checkout is inaccessible, restore access through its owner and run the check again. The next comparison uses the last successful scan. A missing checkout never counts as a withdrawal.
 
+### Check LDraw’s catalogue
+
+Add `app-composer-ldraw=../app-composer-ldraw` to the project command above.
+The installed check below uses `ldraw=../app-composer-ldraw`. Both add private
+counts under the project’s `ldraw` field. The check reads LDraw’s catalogue
+at the same Git revision as its public files. It verifies artwork, drawings
+and previews against their recorded digests. It counts thumbnails by path
+because the catalogue has no separate digest for them.
+
+`sourceMatches` counts artwork records whose original digest appears in the
+current listed or unlisted release. `unmatchedPaths` counts catalogue files
+that still lack an exact release match. Neither changes visibility or grants
+reuse. Check `rejected` for records that failed validation or access checks.
+An unavailable catalogue leaves the regular file comparison intact.
+
 ## Check the builds visitors can reach
 
 An editor may have the next release on disk. To find the files in the installed version, download a current [release export](https://maestro.loftwah.com/share/library/coverage?download=1) as the owner. From an App Composer checkout, choose the [map IDs](https://maestro.loftwah.com/agent.md) and local repositories you want to compare.
