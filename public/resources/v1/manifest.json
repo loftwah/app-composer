@@ -1,7 +1,7 @@
 {
   "version": "composer.operating-kit/1",
-  "bytes": 731686,
-  "sha256": "ecc803eee159fa39a8ceaf92db8fb78f13edc2f12c34727f8412843989d6fcb1",
+  "bytes": 731923,
+  "sha256": "0f641235fdb4e9b27df0a5017a0ec88461a25aaa47bf6fe59f0a6c1877886d6f",
   "files": [
     {
       "name": "change-og.png",
@@ -45,13 +45,13 @@
     },
     {
       "name": "examples/event-handler.mjs",
-      "bytes": 1536,
-      "sha256": "ec2675abdbbcc1deb42718b1b57e7ca2f837db7889730b98aafe504ddf54b5b4"
+      "bytes": 1822,
+      "sha256": "9ef582fec1a80061ce42adfb21f9f315882aa22bde482fdfe10991fefcea2299"
     },
     {
       "name": "examples/exercise.mjs",
-      "bytes": 4917,
-      "sha256": "4393289e18937fc64c010927837333c1c35f1b33b40b23a358c601af3532db76"
+      "bytes": 5023,
+      "sha256": "f13c7bb9485b5475339490ddd20e722429c73d76ac9ffeacab4688e47c3c1d8a"
     },
     {
       "name": "examples/field-notes-about.patch",
@@ -110,8 +110,8 @@
     },
     {
       "name": "examples/guarded-pipeline.mjs",
-      "bytes": 1350,
-      "sha256": "e66cda61d3d6cbfcbc842ae21d5c2324ee7277e9a5537a6a76c02f9c13e6d330"
+      "bytes": 1525,
+      "sha256": "fa1ffbe376a6e5cde968ce64faefc74319a836d75ce8b082311ab7385161cc12"
     },
     {
       "name": "examples/repository-check.sh",
@@ -120,8 +120,8 @@
     },
     {
       "name": "examples/synthetic-incident.mjs",
-      "bytes": 817,
-      "sha256": "f90dfd9a45687b02d6d9bebe2d29be5bfd4f0d5d9091aff9188317f651ee3045"
+      "bytes": 825,
+      "sha256": "d420769905506239a9af8373eff1251e6e8ad3d3d7a8cf18dbb10e52cb1b4955"
     },
     {
       "name": "fonts/OFL.txt",

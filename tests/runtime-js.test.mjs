@@ -30,6 +30,9 @@ function checkedRoots(name) {
 test("the downloadable project check catches injected errors with Node types", () => {
   const probes = checkedRoots("tsconfig.node-js.json");
   assert(probes.has(resolve("public/downloads/project-quality.mjs")));
+  assert(probes.has(resolve("public/resources/v1/examples/exercise.mjs")));
+  assert(probes.has(resolve("public/resources/v1/examples/event-handler.mjs")));
+  assert(probes.has(resolve("public/resources/v1/examples/guarded-pipeline.mjs")));
 });
 
 test("strict checks reach the Worker and browser implementations behind declaration files", () => {

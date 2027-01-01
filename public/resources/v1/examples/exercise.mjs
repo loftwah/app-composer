@@ -12,8 +12,8 @@ const success = await pipeline({ check: async () => true, review: async () => tr
   publish: async () => { publications++; return true; }, verify: async () => true });
 assert.equal(success.state, 'verified'); assert.equal(publications, 1);
 const missing = await pipeline({ check: async () => true, review: async () => true,
-  publish: async () => { const failure = Error('Never include private provider diagnostic text'); failure.code = 'ACCESS_REQUIRED'; throw failure; }, verify: async () => true });
-assert.equal(missing.state, 'needs-attention'); assert.match(missing.next, /Reconcile/);
+  publish: async () => { throw Object.assign(Error('Never include private provider diagnostic text'), { code: 'ACCESS_REQUIRED' }); }, verify: async () => true });
+assert.equal(missing.state, 'needs-attention'); assert.match(missing.next ?? '', /Reconcile/);
 assert.equal(missing.code, 'ACCESS_REQUIRED');
 assert.ok(!JSON.stringify(missing).includes('private provider'));
 
@@ -23,7 +23,7 @@ const target = new Map();
 const operation = 'fictional-publication-001';
 let targetWrites = 0;
 const uncertainPublication = await pipeline({ check: async () => true, review: async () => true,
-  publish: async () => { targetWrites++; target.set(operation, { revision: 'fixture-good' }); const error = Error('Lost acknowledgement'); error.code = 'EFFECT_UNKNOWN'; throw error; },
+  publish: async () => { targetWrites++; target.set(operation, { revision: 'fixture-good' }); throw Object.assign(Error('Lost acknowledgement'), { code: 'EFFECT_UNKNOWN' }); },
   verify: async () => target.get(operation)?.revision === 'fixture-good' });
 assert.equal(uncertainPublication.code, 'EFFECT_UNKNOWN');
 // Inspect independently instead of running publish again.
@@ -52,7 +52,7 @@ await acceptEvent(event, uncertainContext); assert.equal(effects, 2);
 
 const effectTarget = new Map();
 let reconciledWrites = 0;
-const reconcileContext = { ...context, store: new Map(), effect: async ({ id }) => {
+const reconcileContext = { ...context, store: new Map(), effect: async (/** @type {{id: string}} */ { id }) => {
   reconciledWrites++; effectTarget.set(id, { accepted: true }); throw Error('Acknowledgement lost');
 } };
 assert.equal((await acceptEvent(event, reconcileContext)).state, 'uncertain');
@@ -64,5 +64,6 @@ reconcileContext.store.set(effectKey, 'finished');
 assert.equal((await acceptEvent(event, reconcileContext)).state, 'finished');
 assert.equal(reconciledWrites, 1);
 assert.equal(syntheticIncident().recovered, false);
+assert.equal(syntheticIncident(JSON.parse('{"responseAuthorised":"false"}')).recovered, false);
 assert.equal(syntheticIncident({ responseAuthorised: true }).recovered, true);
 console.log(JSON.stringify({ scope: 'fictional local fixtures only', checks: ['failed check blocks publication', 'successful ordered stages', 'missing access preserves stage', 'redacted typed failure classification', 'duplicate event has one effect', 'authentication and scope rejection', 'uncertain effect is not replayed', 'uncertain publication and hook effects reconciled from inspected target receipts', 'incident authority and recovery'], passed: true }, null, 2));

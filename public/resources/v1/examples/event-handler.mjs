@@ -1,7 +1,14 @@
 // Fictional data boundary, NOT a webhook server or provider signature verifier.
 // Authentication must complete upstream under the actual provider protocol.
+/**
+ * @param {Record<string, unknown>} event
+ * @param {{authenticated: unknown, workspace: unknown, environment: unknown,
+ * store: Map<string, 'finished' | 'uncertain'>,
+ * effect: (entry: {id: string, message: string}) => Promise<void>}} context
+ */
 export async function acceptEvent(event, { authenticated, workspace, environment, store, effect }) {
   if (authenticated !== true) throw Error('Authentication required');
+  /** @param {unknown} value */
   const validScope = value => typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,79}$/.test(value);
   if (!validScope(workspace) || !validScope(environment)) {
     throw Error('Select a valid workspace and environment before processing events');
