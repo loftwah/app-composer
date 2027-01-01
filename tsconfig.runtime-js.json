@@ -16,6 +16,7 @@
     "lib/astro-website/worker-config.mjs",
     "lib/usage/schema.mjs",
     "src/browser/spin-files.mjs",
+    "src/browser/spin-kept.mjs",
     "src/browser/spin-order-files.mjs",
     "src/browser/spin-skins.mjs",
     "src/browser/spin-winner-art.mjs",
