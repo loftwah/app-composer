@@ -155,6 +155,7 @@ test("discovery runs the real suites in order and skips helpers", async () => {
       "perf-hill-01",
       "personal-model-01",
       "port-fleet-01",
+      "redis-do-01",
       "responsibility-01",
       "sandbox-save-reopen",
       "scene-swarm-01",
@@ -165,6 +166,7 @@ test("discovery runs the real suites in order and skips helpers", async () => {
       "ssr-01",
       "STEP5-01",
       "understanding-01",
+      "unkernel-01",
       "voxel-film-01",
     ],
   );

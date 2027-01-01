@@ -1,0 +1,23 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "REDIS-DO-01",
+  "name": "Local counters, retries and recovery",
+  "description": "Check recorded results from Vado, Radish, a SQLite Durable Object and Valkey. Ten clients raced for one reservation. A separate test restarted the local services and read back the scores.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "checks": [
+    { "module": "redis-do-01", "id": "provenance" },
+    { "module": "redis-do-01", "id": "matrix" },
+    { "module": "redis-do-01", "id": "race" },
+    { "module": "redis-do-01", "id": "restart" }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "The local harness has run. The frozen receipt still needs a separate benchmark check."
+  },
+  "limits": [
+    "This suite reads recorded local results. Only the standalone Valkey server used a TCP client.",
+    "Regional replication, crash recovery and hosted cost remain untested."
+  ]
+}
