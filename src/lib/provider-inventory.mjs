@@ -277,6 +277,11 @@ export async function readProviderJson(request, url, token, timeoutMs, method = 
     return {
         status: response.status,
         result: record(parsed) ? parsed.result : null,
+        confirmed: record(parsed) &&
+            parsed.success === true &&
+            (parsed.errors === undefined ||
+                (Array.isArray(parsed.errors) && parsed.errors.length === 0)),
+        resultInfo: record(parsed) ? parsed.result_info : undefined,
     };
 }
 export class ProviderRefusal extends Error {

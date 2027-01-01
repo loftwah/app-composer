@@ -24,8 +24,9 @@ A catalogue entry can be historical while a deployment still serves traffic. Rec
 - `scripts/finops-attribution.mjs` — the adapter. `--plan` prints the fixed GET
   reads without network access. `--allow-live-read` performs **GET only** and
   prints a bounded observation; adding `--view` builds the attribution view.
-- The retired `cost-attribution.test.mjs` suite covered ambiguous input, unverified
-  measures and the distinction between a missing value (`/`) and zero.
+- Run `pnpm test:provider` to check the provider boundary and cost attribution
+  with fictional responses. The tests cover missing readings, measured zeroes,
+  incomplete lists and exhausted read budgets.
 
 Rules enforced by the contract:
 
@@ -40,6 +41,23 @@ Rules enforced by the contract:
    that is different from an unknown.
 5. The account id must match exactly, the capture time cannot be in the future,
    duplicate resources and duplicate claims are refused.
+
+## Reading a partial report
+
+If a database name now points to a different ID, its bytes stay unallocated.
+Check the recorded environment and ID before updating the mapping. The collector
+stops if the account differs from `wrangler.jsonc` or an inventory page fails.
+
+A listed bucket can have `present: true` and an unverified storage value.
+A refused or skipped usage read leaves that bucket in the inventory. Check
+the reason before retrying. The collector shares the inventory reader's
+request, time and page limits across each run. It follows bucket cursors
+and numbered database pages within those limits.
+
+Use each bucket's `periodEnd` for its measurement time. The overall
+`windowEnd` is null unless every listed bucket has the same end time.
+A missing timestamp or a reading older than 24 hours leaves current usage
+unverified. Only the collection time appears in `capturedAt`.
 
 ## Endpoint evidence — 2026/10/25 10:05 Australia/Melbourne (2026/10/24 23:05 UTC)
 
@@ -83,11 +101,11 @@ These values are a dated point-in-time observation, not an invoice, a period
 total or a saving. Fresh numbers require a new run; the checked-in test fixtures
 use fictional values.
 
-## Missing authority
+## Evidence gaps in the October 2026 run
 
 | Measure | What is missing | What would be required |
 | --- | --- | --- |
-| Requests per Worker/D1/R2 | A request series. The REST inventory does not include counts. | A token with account analytics read, and a POST to `/client/v4/graphql`. That is outside the GET-only authority used here. |
+| Requests per Worker/D1/R2 | A request series. The REST inventory does not include counts. | A token with account analytics read, and a POST to `/client/v4/graphql`. This REST collector only makes GET requests. |
 | CPU time | Same analytics series (`workersInvocationsAdaptive` or equivalent). | Same analytics scope and POST. |
 | Cost, invoice, allowance, currency | Any billing read. All three billing endpoints returned 403. | A billing-scoped token or a provider invoice/export. |
 | Per-app attribution for the eight independent mini-apps | No recorded provider resource mapping in this repository. | An explicit, reviewed mapping (app, environment, Worker, D1, R2) from authenticated inventory, then exact-name matching. [#318](https://github.com/loftwah/app-composer/issues/318) owns that reconciliation. |
@@ -100,7 +118,8 @@ use fictional values.
 node scripts/finops-attribution.mjs --plan
 
 # Read-only observation (GET only; needs the existing account token)
-node scripts/finops-attribution.mjs --allow-live-read > observation.json
+mkdir -p output
+node scripts/finops-attribution.mjs --allow-live-read > output/observation.json
 
 # Attribution view keyed to the recorded wrangler mapping
 node scripts/finops-attribution.mjs --allow-live-read --view

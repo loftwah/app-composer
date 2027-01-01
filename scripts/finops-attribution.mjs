@@ -18,6 +18,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildAttribution, attributionContract, missingAuthority } from '../src/lib/cost-attribution.ts';
 import { apps } from '../src/lib/apps.ts';
 
+import {
+  DEFAULT_DEADLINE_MS, DEFAULT_MAX_PAGES, DEFAULT_MAX_REQUESTS, DEFAULT_PER_PAGE,
+  DEFAULT_TIMEOUT_MS, providerListPath, readProviderJson,
+} from '../src/lib/provider-inventory.mjs';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 const API = 'https://api.cloudflare.com/client/v4';
@@ -32,7 +37,7 @@ export const readPaths = (account) => [
 export function recordedMapping(configuration) {
   const mapping = [];
   const add = (environmentId, kind, resourceName, extra = {}) =>
-    mapping.push({ appId: 'app-composer', environmentId, kind, resourceName, recordedIn: 'wrangler.jsonc', ...extra });
+    mapping.push({ accountId: configuration.account_id, appId: 'app-composer', environmentId, kind, resourceName, recordedIn: 'wrangler.jsonc', ...extra });
   add('production', 'worker', configuration.name);
   for (const database of configuration.d1_databases ?? []) add('production', 'd1', database.database_name, { resourceId: database.database_id });
   for (const bucket of configuration.r2_buckets ?? []) add('production', 'r2', bucket.bucket_name);
@@ -48,46 +53,101 @@ export function unmappedApps() {
   return apps.map((app) => app.id);
 }
 
-async function getJson(token, path) {
-  const response = await fetch(API + path, { method: 'GET', headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) });
-  let body;
-  try {
-    body = await response.json();
-  } catch {
-    body = null;
-  }
-  return { status: response.status, body };
+// The same request limits cover inventory, cursor pages and every usage read.
+function reader(token, request) {
+  const deadline = Date.now() + DEFAULT_DEADLINE_MS;
+  let remaining = DEFAULT_MAX_REQUESTS;
+  return async path => {
+    const timeout = Math.min(DEFAULT_TIMEOUT_MS, deadline - Date.now());
+    if (remaining === 0 || timeout <= 0) throw Object.assign(Error('Provider read budget exhausted.'), { budget: true });
+    remaining--;
+    const reply = await readProviderJson(request, API + path, token, timeout).catch(error => {
+      // A provider message can echo private request data. Keep only its status.
+      const status = Number.isInteger(error?.status) ? error.status : undefined;
+      throw Object.assign(Error(status ? 'Provider read failed with HTTP ' + status : 'Provider read failed.'), { status });
+    });
+    if (reply.status !== 200 || !reply.confirmed) throw Error('Provider read was not confirmed.');
+    return reply;
+  };
 }
 
-export async function collect({ token, account, now = new Date() }) {
+async function inventory(read, account, path, kind, key, max) {
+  const items = [], seen = new Set();
+  let next = path, total, pages;
+  for (let page = 1; page <= DEFAULT_MAX_PAGES; page++) {
+    const {result, resultInfo: info} = await read(next);
+    const rows = kind === 'r2' ? result?.buckets : result;
+    if ((info != null && (typeof info !== 'object' || Array.isArray(info))) ||
+        !Array.isArray(rows) || rows.length + items.length > max ||
+        (info?.page !== undefined && info.page !== page) ||
+        (info?.count !== undefined && info.count !== rows.length))
+      throw Error('Invalid provider inventory page.');
+    for (const item of rows) {
+      const id = item?.[key];
+      if (typeof id !== 'string' || !id.trim() || seen.has(id)) throw Error('Invalid or repeated inventory identity.');
+      seen.add(id);
+      items.push(item);
+    }
+    if (info?.total_count !== undefined) {
+      total ??= info.total_count;
+      if (!Number.isSafeInteger(total) || total !== info.total_count || items.length > total)
+        throw Error('Inconsistent provider inventory count.');
+    }
+    if (info?.total_pages !== undefined) {
+      pages ??= info.total_pages;
+      if (!Number.isSafeInteger(pages) || pages !== info.total_pages || pages < page)
+        throw Error('Inconsistent provider page count.');
+    }
+    if (kind === 'r2' && info?.cursor != null && info.cursor !== '') {
+      if (typeof info.cursor !== 'string' || info.cursor.length > 4096) throw Error('Invalid bucket cursor.');
+      next = path + '?cursor=' + encodeURIComponent(info.cursor);
+    } else if (kind !== 'r2' && (page < pages || items.length < total)) {
+      next = providerListPath(account, kind === 'd1' ? '/d1/database' : '/workers/scripts', page + 1, info?.per_page ?? DEFAULT_PER_PAGE);
+    } else {
+      if ((total !== undefined && total !== items.length) || page < pages)
+        throw Error('Incomplete provider inventory.');
+      return items;
+    }
+    if (!rows.length) break;
+  }
+  throw Error('Provider inventory is incomplete at the page limit.');
+}
+
+// R2 encodes integer counts as decimal strings. Never coerce missing values.
+function count(raw) {
+  const n = typeof raw === 'string' && /^(0|[1-9][0-9]*)$/.test(raw) ? Number(raw) : raw;
+  return Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+
+export async function collect({ token, account, now = new Date(), request = fetch }) {
   if (!/^[a-f0-9]{32}$/.test(account ?? '')) throw new Error('Select the exact 32-character Cloudflare account id.');
   if (!token) throw new Error('No Cloudflare token is available for the read.');
-  const results = {};
-  for (const path of readPaths(account)) results[path] = await getJson(token, path);
-  const workers = results[`/accounts/${account}/workers/scripts`];
-  const databases = results[`/accounts/${account}/d1/database`];
-  const buckets = results[`/accounts/${account}/r2/buckets`];
-  if (workers.status !== 200 || databases.status !== 200 || buckets.status !== 200) {
-    throw new Error(`Provider inventory was not readable (workers ${workers.status}, d1 ${databases.status}, r2 ${buckets.status}).`);
-  }
+  const read = reader(token, request);
+  const [identity, workerPath, databasePath, bucketPath] = readPaths(account);
+  if ((await read(identity)).result?.id !== account) throw Error('The provider account does not match.');
+  const workers = await inventory(read, account, workerPath, 'worker', 'id', 1000);
+  const databases = await inventory(read, account, databasePath, 'd1', 'uuid', 500);
+  const buckets = await inventory(read, account, bucketPath, 'r2', 'name', 500);
   const r2 = [];
-  for (const bucket of buckets.body?.result?.buckets ?? []) {
-    const usage = await getJson(token, `/accounts/${account}/r2/buckets/${encodeURIComponent(bucket.name)}/usage`);
-    if (usage.status !== 200) continue;
-    r2.push({
-      name: bucket.name,
-      payloadBytes: Number(usage.body?.result?.payloadSize ?? 0),
-      objectCount: Number(usage.body?.result?.objectCount ?? 0),
-      periodEnd: usage.body?.result?.end ?? now.toISOString(),
-    });
+  for (const {name} of buckets) {
+    if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(name)) throw Error('Invalid bucket name.');
+    let usage, unavailable;
+    try {
+      usage = (await read(bucketPath + '/' + name + '/usage')).result;
+    } catch (error) {
+      unavailable = error.budget ? 'budget' : error.status ?? 'unread';
+    }
+    const periodEnd = typeof usage?.end === 'string' && Number.isFinite(Date.parse(usage.end)) ? usage.end : null;
+    r2.push({name, payloadBytes: periodEnd ? count(usage.payloadSize) : null,
+      objectCount: periodEnd ? count(usage.objectCount) : null, periodEnd, unavailable});
   }
   return {
     source: 'cloudflare-rest-read',
     accountId: account,
     capturedAt: now.toISOString(),
-    windowEnd: now.toISOString(),
-    workers: (workers.body?.result ?? []).map((worker) => ({ id: worker.id })),
-    d1: (databases.body?.result ?? []).map((database) => ({ uuid: database.uuid, name: database.name, fileSize: database.file_size })),
+    windowEnd: r2.length && r2.every(row => row.periodEnd === r2[0].periodEnd) ? r2[0].periodEnd : null,
+    workers: workers.map(({id}) => ({id})),
+    d1: databases.map(({uuid,name,file_size}) => ({uuid, name, fileSize: count(file_size)})),
     r2,
   };
 }
@@ -98,9 +158,10 @@ function plan(account) {
     mode: 'plan',
     account,
     requests: readPaths(account).map((path) => ({ method: 'GET', path })),
-    additionalReads: ['/accounts/{account}/r2/buckets/{bucket}/usage for each listed bucket'],
+    limits: {requests: DEFAULT_MAX_REQUESTS, pagesPerList: DEFAULT_MAX_PAGES, elapsedMs: DEFAULT_DEADLINE_MS},
+    additionalReads: ['Continuation pages for listed resources within the read limits', '/accounts/{account}/r2/buckets/{bucket}/usage for each listed bucket'],
     missingAuthority: missingAuthority(),
-    note: 'No billing, plan, subscription or analytics write is attempted. GraphQL analytics needs POST and is outside this read-only authority.',
+    note: 'No billing, plan, subscription or analytics write is attempted. This REST collector does not query GraphQL analytics.',
   };
 }
 
@@ -115,9 +176,10 @@ async function main() {
     process.stderr.write('Refused: pass --allow-live-read for the fixed GET reads, or --plan to inspect them offline.\n');
     return 2;
   }
+  const configuration = JSON.parse(readFileSync(resolve(root, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+  if (configuration.account_id !== account) throw Error('Select the account declared in wrangler.jsonc.');
   const observation = await collect({ token: process.env.CLOUDFLARE_API_TOKEN_READ ?? process.env.CLOUDFLARE_API_TOKEN, account });
   if (args.has('--view')) {
-    const configuration = JSON.parse(readFileSync(resolve(root, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
     const view = buildAttribution({ mapping: recordedMapping(configuration), observation });
     process.stdout.write(JSON.stringify({ ...view, unmappedApps: unmappedApps() }, null, 2) + '\n');
     return 0;

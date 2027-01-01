@@ -265,6 +265,8 @@ export interface ProviderReadOptions {
     scope?: "composer" | "account";
 }
 export interface RawResult {
+    confirmed: boolean;
+    resultInfo: unknown;
     status: number;
     result: unknown;
 }
