@@ -200,3 +200,106 @@ test("a matching active path never restores a withdrawn use or its credit", () =
   assert.deepEqual(result.files[0].matches, [row]);
   assert.equal(mixed.uses.length, 2);
 });
+
+test("Studio metadata candidates never expose names or survive removal and withdrawal", async () => {
+  const { compareStorage } =
+    await import("../src/lib/share-project-coverage.ts");
+  const asset = {
+    id: "private",
+    storage: "present",
+    sha256: sha,
+    bytes: 42,
+    title: "never disclose",
+    published: true,
+  };
+  const snapshot = {
+    format: "media-studio.storage-report/v1",
+    readOnly: true,
+    writes: 0,
+    generatedAt: 1,
+    project: { id: "private" },
+    coverage: {
+      liveAssets: 1,
+      complete: true,
+      objectChecks: true,
+      objectChecksTruncated: false,
+    },
+    assets: [asset],
+  };
+  const compare = (data, rows = [row]) =>
+    compareStorage(data, { revision, rows });
+  const truncated = {
+    ...snapshot,
+    coverage: {
+      ...snapshot.coverage,
+      objectChecksTruncated: true,
+      liveAssets: 1001,
+    },
+    assets: Array.from({ length: 1000 }, (_, i) => ({
+      ...asset,
+      id: String(i),
+    })),
+  };
+  assert.deepEqual(compare(truncated), {
+    candidates: 1000,
+    noMatch: 0,
+    missing: 0,
+    unchecked: 1,
+    partial: true,
+  });
+  assert.throws(() =>
+    compare({ ...truncated, assets: truncated.assets.slice(1) }),
+  );
+  assert.deepEqual(compare(snapshot), {
+    candidates: 1,
+    noMatch: 0,
+    missing: 0,
+    unchecked: 0,
+    partial: false,
+  });
+  for (const rows of [
+    [],
+    [{ ...row, state: "withdrawn" }],
+    [{ ...row, state: "changed" }],
+  ]) {
+    assert.equal(compare(snapshot, rows).candidates, 0);
+  }
+  for (const storage of [
+    "missing",
+    "size_mismatch",
+    "not_checked",
+    "unknown",
+  ]) {
+    const summary = compare({ ...snapshot, assets: [{ ...asset, storage }] });
+    assert.equal(summary.candidates, 0);
+    assert.equal(summary.missing + summary.unchecked, 1);
+  }
+  assert.equal(
+    compare({
+      ...snapshot,
+      coverage: { ...snapshot.coverage, objectChecks: false },
+    }).unchecked,
+    1,
+  );
+  assert.equal(
+    compare({
+      ...snapshot,
+      coverage: { ...snapshot.coverage, objectChecksTruncated: true },
+    }).partial,
+    true,
+  );
+  assert.equal(
+    compare({ ...snapshot, assets: [{ ...asset, sha256: [sha] }] }).unchecked,
+    1,
+  );
+  for (const bad of [
+    { writes: 1 },
+    { project: null },
+    { assets: [] },
+    {
+      assets: [asset, asset],
+      coverage: { ...snapshot.coverage, liveAssets: 2 },
+    },
+  ])
+    assert.throws(() => compare({ ...snapshot, ...bad }));
+});

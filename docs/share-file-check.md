@@ -89,3 +89,9 @@ node scripts/share-watch-report.mjs --bucket "$HOME/private/composer-objects.jso
 ```
 
 The command works offline. Each project total covers eligible watch references with a nonempty object. The download count uses the same sizes and validators as the serving route, including parts shared across downloads. Exit code 2 means some references remain unconfirmed. A partial listing can cause this. Objects outside these two registries may belong to other features. Leave them in place. A key or validator match cannot establish a content digest, credit or permission to reuse the file.
+
+### Check one Studio project without sharing its file names
+
+Open the project in Studio. In **Library**, expand **Storage health** and choose **Download JSON**. Keep this private file on your device. In [Release files](https://composer.loftwah.com/share/library/coverage), expand **Compare a project report** and choose the JSON file.
+
+The comparison counts saved records with a matching digest in the current Share listings. Missing objects, size differences and unchecked records are counted separately. Studio checks up to 1,000 files. On a larger project the comparison marks the rest as unchecked. A digest in the report describes what Studio recorded when it saved the file. Studio checks access and reads the original again before reuse. No file names, project IDs or links appear in this comparison. Choose **Close report** to clear the counts.

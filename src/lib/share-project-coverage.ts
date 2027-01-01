@@ -166,3 +166,74 @@ export function releaseIndex(rows: CoverageRow[]) {
   }
   return { visible, releaseState };
 }
+
+// The Studio export is untrusted. Compare its recorded digests locally and
+// return counts only. The project-scoped preflight owns verification of bytes.
+export function compareStorage(
+  input: unknown,
+  release: { rows: CoverageRow[] },
+) {
+  const report = input as {
+    format: string;
+    readOnly: boolean;
+    writes: number;
+    generatedAt: number;
+    project: { id: string };
+    coverage: {
+      liveAssets: number;
+      objectChecks: boolean;
+      complete: boolean;
+      objectChecksTruncated: boolean;
+    };
+    assets: { id: string; storage: string; bytes: number; sha256: string }[];
+  };
+  const c = report?.coverage;
+  if (
+    report?.format !== "media-studio.storage-report/v1" ||
+    report.readOnly !== true ||
+    report.writes !== 0 ||
+    !Number.isSafeInteger(report.generatedAt) ||
+    report.generatedAt <= 0 ||
+    typeof report.project?.id !== "string" ||
+    !report.project.id.trim() ||
+    !Array.isArray(report.assets) ||
+    !Number.isSafeInteger(c?.liveAssets) ||
+    c.liveAssets < 0 ||
+    // Studio v1 caps both asset rows and object checks at 1,000.
+    report.assets.length !== Math.min(c.liveAssets, 1000) ||
+    (c.liveAssets > 1000 && c.objectChecksTruncated !== true)
+  )
+    invalid();
+  const { releaseState } = releaseIndex(release.rows);
+  const ids = new Set<string>();
+  const summary = {
+    candidates: 0,
+    noMatch: 0,
+    missing: 0,
+    unchecked: c.liveAssets - report.assets.length,
+    partial:
+      c.complete !== true ||
+      c.objectChecks !== true ||
+      c.objectChecksTruncated !== false,
+  };
+  for (const asset of report.assets) {
+    if (typeof asset?.id !== "string" || !asset.id.trim() || ids.has(asset.id))
+      invalid();
+    ids.add(asset.id);
+    if (c.objectChecks !== true) summary.unchecked++;
+    else if (asset.storage === "missing" || asset.storage === "size_mismatch")
+      summary.missing++;
+    else if (
+      asset.storage !== "present" ||
+      !Number.isSafeInteger(asset.bytes) ||
+      asset.bytes <= 0 ||
+      typeof asset.sha256 !== "string" ||
+      !/^[a-f0-9]{64}$/i.test(asset.sha256)
+    )
+      summary.unchecked++;
+    else if (releaseState(asset.sha256.toLowerCase()) === "listed")
+      summary.candidates++;
+    else summary.noMatch++;
+  }
+  return summary;
+}

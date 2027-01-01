@@ -1,6 +1,6 @@
 <details id="project-comparison">
   <summary>Compare a project report</summary>
-  <p>Choose a <a href="https://github.com/loftwah/app-composer/blob/main/docs/share-file-check.md">project, watch or Studio report</a> or an earlier release export to see where each file appears in this release. Only the release list is fetched. Your report stays on this device.</p>
+  <p>Choose a <a href="https://github.com/loftwah/app-composer/blob/main/docs/share-file-check.md">project, watch, Studio archive or Storage health report</a> or an earlier release export. Storage health shows counts only. Other reports show individual files. Only the release list is fetched. Your report stays on this device.</p>
   <label>Report or release (JSON, up to 32 MiB)<input id="project-report" type="file" accept=".json,application/json" /></label>
   <p role="status" id="comparison-status"></p>
   <section hidden id="comparison-results" aria-label="Project comparison">
@@ -18,11 +18,12 @@
 <script>
 import {compareWatch,watchLabels} from "../lib/share-watch.ts";
 import {releaseChanges} from "../lib/share-release-changes.ts";
-import {compareInventory} from "../lib/share-project-coverage.ts";
+import {compareInventory,compareStorage} from "../lib/share-project-coverage.ts";
 const root = document.querySelector<HTMLDetailsElement>("#project-comparison")!;
 const picker = root.querySelector<HTMLInputElement>("#project-report")!;
 const status = root.querySelector<HTMLElement>("#comparison-status")!;
 const results = root.querySelector<HTMLElement>("#comparison-results")!;
+const filters = root.querySelector<HTMLElement>(".filters")!;
 const project = root.querySelector<HTMLSelectElement>("#comparison-project")!;
 const filter = root.querySelector<HTMLSelectElement>("#comparison-filter")!;
 const search = root.querySelector<HTMLInputElement>("#comparison-search")!;
@@ -187,6 +188,8 @@ let generation=0;
 function reset(){
   generation++;
   picker.disabled=false;
+  filters.hidden=false;
+  more.hidden=false;
   watch=undefined;
   delta=undefined;
   data=undefined;
@@ -223,6 +226,17 @@ picker.onchange=async()=>{
     if(request!==generation)return;
     if(current.revision!==document.querySelector<HTMLElement>("#release-file")?.dataset.revision){
       reset();status.textContent="The release changed. Refresh before comparing.";return;
+    }
+    if(input?.format==="media-studio.storage-report/v1"){
+      const summary=compareStorage(input,current);
+      reset();
+      filters.hidden=more.hidden=true;
+      status.textContent="Storage health · "+(summary.partial?"Partial report. ":"")+
+        "A matching SHA-256 is a candidate for review. Studio checks the original and your access before reuse.";
+      count.textContent="Listed digest matches "+summary.candidates+" · No listed match "+summary.noMatch+
+        " · Missing or wrong size "+summary.missing+" · Unchecked "+summary.unchecked;
+      results.hidden=false;
+      return;
     }
     if(input?.format==="share-watch/1"){
       const next=compareWatch(input,current);
@@ -269,7 +283,7 @@ picker.onchange=async()=>{
     render();
   }catch{
     if(request!==generation)return;
-    status.textContent="Couldn’t compare this report. Check the JSON and your connection."+(data||delta||watch?" The earlier comparison is still open.":"");
+    status.textContent="Couldn’t compare this report. Check the JSON and your connection."+(!results.hidden?" The earlier comparison is still open.":"");
   }finally{if(request===generation){picker.value="";picker.disabled=false}}
 };
 </script>
@@ -280,7 +294,7 @@ label{display:grid;gap:.5rem;min-width:0}
 input,select,button{min-width:0;max-width:100%;min-height:44px;color:inherit;font:inherit}
 button,select,input[type=search]{background:var(--color-surface);border-radius:10px;border:1px solid color-mix(in srgb,currentColor 40%,transparent);padding:.55rem .75rem}
 button{cursor:pointer;margin:.5rem .3rem .5rem 0}
-.filters{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.filters:not([hidden]){display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
 #comparison-files :global(article){border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-block:1rem .5rem}
 #comparison-files :global(p){margin-block:.4rem}
 #comparison-files :global(summary){cursor:pointer;padding-block:.65rem;min-height:44px}
