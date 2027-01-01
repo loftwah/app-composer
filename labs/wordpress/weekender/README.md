@@ -2,7 +2,7 @@
 
 This fictional publisher is the first local vertical slice for App Composer issues 165–168. WordPress owns and exports the source. EmDash must import into an empty, independent Composer-created destination. A destination separately seeded from these story files is not migration proof.
 
-The initial scope is four complete public articles, four non-public status cases, three pages including a nested page, three guest-author identities, a hierarchical category, tags, two theme-provided photographs, a downloadable text guide and a threaded fictional comment. The approximately 30-article/full publishing scenario, Classic Editor, synced/dynamic block coverage, scheduling parity, retry/cutover/restore and hosted deployment remain separate unproven gates. Elementor, ACF and commerce are untouched.
+The initial scope is four complete public articles, four non-public status cases, three pages including a nested page, three guest-author identities, a hierarchical category, tags, two theme-provided photographs, a downloadable text guide and a threaded fictional comment. The approximately 30-article/full publishing scenario, Classic Editor, synced/dynamic block coverage, scheduling parity, retry/cutover/restore and hosted deployment remain separate unproven gates. The optional ACF exercise below uses its own source. Elementor and commerce are outside this exercise.
 
 The source uses official image digests in `versions.json` for WordPress 7.1.3 on PHP 8.3, MariaDB 11.4.8 and WP-CLI 2.12.0. The publisher reader uses the maintained content-site recipe. Its manifest, frozen lockfile, installation policy and local Cloudflare configuration must match the recorded hashes before creation. They pin EmDash and its Cloudflare adapter at 1.5.0, Astro 7.5.1, cf 1.1.0 and pnpm 12.9.1. Use Node 22.23.4 for the generated site. A recipe change needs a fresh frozen install and reader rehearsal before updating the recorded hashes.
 
@@ -39,6 +39,24 @@ node scripts/wordpress-lab.mjs down --run /absolute/output/run.json
 `resume --run /absolute/output/run.json` reattaches cleanup ownership only after the recorded controller has exited; it refuses a still-live PID and preserves the exact existing fictional source.
 
 `source-off` stops only the selected WordPress/database services and their registered temporary tunnel; it leaves an independent destination running. Close this run’s registered browser/dev server before `down`. The source controller never kills an operator’s dev server or browser; if a local consumer still refers to its owned root it retains the files and records that cleanup gate. After closing the exact consumer, run `down` again to finish recovery. `down` verifies the controller identity before signalling it, and `cleanup.json` records actual removal. Never use global Docker cleanup. The existing protected Protocol 11 image and unrelated projects remain intact. Container images are a separately inventoried cache; remove only exact newly acquired digests after checking no other container/run uses them.
+
+## Check workshop relationships locally
+
+Start a separate fresh Weekender run as above. Keep it on localhost and use the same registry for every command below. The first command installs the pinned free ACF archive from GitHub and creates seven fictional entries. A separate WP-CLI process reads them back through WordPress and ACF. The three post types and their fields are registered only inside those CLI processes. Use a new run if seeding fails.
+
+```sh
+run="$PWD/output/wordpress-weekender/run.json"
+node scripts/wordpress-lab.mjs makers-seed --run "$run" > "${run%/*}/makers-seed.json"
+node scripts/wordpress-lab.mjs makers-observe --run "$run" > "${run%/*}/makers.json"
+cmp "${run%/*}/makers-seed.json" "${run%/*}/makers.json"
+node scripts/wordpress-lab.mjs source-off --run "$run"
+node labs/wordpress/weekender/makers.mjs "${run%/*}/makers.json"
+node scripts/wordpress-lab.mjs down --run "$run"
+```
+
+The replay uses the root EmDash dependency and a fresh in-memory database. It creates drafts from the observed records, resolves each workshop’s venue and ordered hosts, then changes the first workshop and reads both back. It checks zero places, disabled walk-ins, empty notes, a retry with no changes and a rejected stale edit. Missing or unsupported fields stop the plan.
+
+This checks the field mapping through native content handlers. It bypasses the authenticated WordPress importer and does not exercise a browser editor, public catalogue, templates or scheduled publication. Keep those acceptance checks separate.
 
 ## Actual import and acceptance boundary
 

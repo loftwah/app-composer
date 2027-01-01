@@ -49,6 +49,8 @@ if (
     "down",
     "snapshot",
     "companion",
+    "makers-seed",
+    "makers-observe",
     "retime",
     "destination",
     "transport",
@@ -61,7 +63,7 @@ if (
   !isAbsolute(args[1])
 ) {
   console.error(
-    "Use node scripts/wordpress-lab.mjs run|resume|status|snapshot|verify-recovery|companion|retime|destination|transport|exporter|source-off|down --run /absolute/ignored-output/run.json. run owns finally cleanup; down ends only this run. Recovery uses recover --run /new/run.json --from /source/run.json. No remote deployment is implemented.",
+    "Use node scripts/wordpress-lab.mjs run|resume|status|snapshot|verify-recovery|companion|makers-seed|makers-observe|retime|destination|transport|exporter|source-off|down --run /absolute/ignored-output/run.json. run owns finally cleanup; down ends only this run. Recovery uses recover --run /new/run.json --from /source/run.json. No remote deployment is implemented.",
   );
   process.exit(1);
 }
@@ -224,7 +226,7 @@ function snapshot(run) {
 }
 // Only the reviewed vendor assets below can be acquired, under this run root.
 async function acquire(run, url, sha256, name) {
-  const allowed = [versions.cloudflared.macOSArm64, versions.exporter.url];
+  const allowed = [versions.cloudflared.macOSArm64, versions.exporter.url, versions.acfFree.url];
   if (
     !allowed.includes(url) ||
     !/^[a-f0-9]{64}$/.test(sha256) ||
@@ -246,6 +248,7 @@ async function acquire(run, url, sha256, name) {
     !response.ok ||
     ![
       "github.com",
+      "codeload.github.com",
       "release-assets.githubusercontent.com",
       "objects.githubusercontent.com",
     ].includes(new URL(response.url).hostname)
@@ -273,6 +276,8 @@ async function acquire(run, url, sha256, name) {
   return path;
 }
 async function transport(run) {
+  if (existsSync(join(run.root, "evidence/acf-free.zip")))
+    throw Error("Keep the workshop exercise on localhost.");
   readInventory(run);
   if (process.platform !== "darwin" || process.arch !== "arm64")
     throw Error(
@@ -1149,6 +1154,30 @@ try {
           2,
         ),
       );
+    if (action === "makers-seed" || action === "makers-observe") {
+      const local = (...args) =>
+        wp(run, ['--exec=define("WP_HTTP_BLOCK_EXTERNAL",true);', ...args]);
+      if (
+        run.stage !== "source-exported" || run.recoveryOf || run.cloudflared ||
+        run.sourceOrigin !== "http://localhost:" + run.port ||
+        local("option", "get", "siteurl").trim() !== run.sourceOrigin ||
+        local("option", "get", "composer_weekender_fixture").trim() !== "1"
+      )
+        throw Error("Use a separate local Weekender source for workshops.");
+      if (action === "makers-seed") {
+        const installed = JSON.parse(local("plugin", "list", "--format=json", "--skip-update-check"));
+        if (installed.some(({ name }) => /acf|advanced-custom-fields/i.test(name)))
+          throw Error("Preserve the installed plugin. Select a fresh source.");
+        const { url, sha256 } = versions.acfFree;
+        const archive = await acquire(run, url, sha256, "acf-free.zip");
+        writeFileSync(join(run.root, "evidence/acf-free.zip"), readFileSync(archive), {
+          flag: "wx", mode: 0o644,
+        });
+        local("plugin", "install", "/evidence/acf-free.zip", "--activate");
+      }
+      const mode = action === "makers-seed" ? "seed" : "observe";
+      console.log(JSON.stringify(JSON.parse(local("eval-file", "/fixture/makers.php", mode))));
+    }
     if (action === "retime") {
       if (run.stage !== "source-exported" || run.sourceOrigin !== "http://localhost:" + run.port)
         throw Error("Use only the disposable Weekender source.");

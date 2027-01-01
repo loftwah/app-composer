@@ -1,5 +1,10 @@
 {
   "schema": "app-composer.wordpress-lab/1",
+  "acfFree": {
+    "version": "6.8.13.1",
+    "url": "https://codeload.github.com/AdvancedCustomFields/acf/zip/fdca5a780cd66794657d12e43943aa2189cea4ae",
+    "sha256": "f574aece08d31789432c50b2c2887c12f97220348ad71e78ecd91df5aae47483"
+  },
   "wordpress": {
     "version": "7.1.3",
     "php": "8.3",
