@@ -1,6 +1,12 @@
 import { readOrderFile, writeOrderFile } from '../lib/spin-order-file.mjs';
 import { orderText, remaining } from '../lib/spin-order.mjs';
 
+/**
+ * @typedef {import('../lib/spin-order.mjs').Draw} Draw
+ * @param {((name:'files')=>HTMLDialogElement) & ((name:'file')=>HTMLInputElement) & ((name:string)=>HTMLElement)} find
+ * @param {()=>Draw|null|undefined} current
+ * @param {(draw:Draw)=>void} replace
+ */
 export function mountOrderFiles(find, current, replace) {
   const panel = find('files');
   const file = find('file');
@@ -10,8 +16,9 @@ export function mountOrderFiles(find, current, replace) {
   const accept = find('accept');
   const message = find('file-message');
   const heading = find('file-heading');
-  let pending,
-    revision = 0;
+  /** @type {Draw|undefined} */
+  let pending;
+  let revision = 0;
   function clear() {
     revision++;
     pending = undefined;
@@ -33,6 +40,7 @@ export function mountOrderFiles(find, current, replace) {
   };
   panel.onclose = clear;
   find('file-close').onclick = () => panel.close();
+  /** @param {boolean} rosterOnly */
   async function download(rosterOnly) {
     const request = revision;
     try {
@@ -53,7 +61,7 @@ export function mountOrderFiles(find, current, replace) {
   roster.onclick = () => download(true);
   find('import').onclick = () => file.click();
   file.onchange = async () => {
-    const source = file.files[0];
+    const source = file.files?.[0];
     if (!source) return;
     clear();
     const request = revision;
@@ -90,12 +98,13 @@ export function mountOrderFiles(find, current, replace) {
       review.hidden = false;
       heading.focus();
     } catch (error) {
-      if (request === revision) message.textContent = error.message;
+      if (request === revision) message.textContent = error instanceof Error ? error.message : 'Couldn’t open this draw.';
     }
   };
   accept.onclick = () => {
     if (!pending) return;
     const draw = pending;
+    pending = undefined;
     panel.close();
     replace(draw);
   };

@@ -38,7 +38,7 @@ export function validateSpinConfig(input) {
   if (!Array.isArray(entries) || entries.length < 2 || entries.length > spinChoiceLimit ||
       typeof bestOf !== 'number' || !Number.isInteger(bestOf) || bestOf < 0 || bestOf > 21 || (bestOf !== openSpinMode && bestOf % 2 !== 1)) return null;
   const title = clean(question);
-  const labels = entries.map(clean);
+  const labels = Array.from(entries, clean);
   if (!title || title.length > 100 || !plain(title) ||
       labels.some(label => !label || label.length > 56 || !plain(label)) ||
       new Set(labels.map(label => label.toLocaleLowerCase('en-AU'))).size !== labels.length) return null;

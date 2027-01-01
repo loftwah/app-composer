@@ -17,6 +17,7 @@ export const skins = {
   },
 };
 export let skin = skins.arcade;
+/** @param {string} key */
 export function setSkin(key) {
-  skin = Object.hasOwn(skins, key) ? skins[key] : skins.arcade;
+  skin = Object.hasOwn(skins, key) ? skins[/** @type {keyof typeof skins} */ (key)] : skins.arcade;
 }

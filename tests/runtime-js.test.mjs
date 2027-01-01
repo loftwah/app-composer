@@ -23,7 +23,8 @@ test("strict checks reach the Worker and browser implementations behind declarat
   );
   const host = ts.createCompilerHost(config.options);
   const read = host.readFile;
-  const probes = new Set(
+  const probes = new Set(config.fileNames.map((path) => resolve(path)));
+  const required = new Set(
     [
       "src/lib/public-pages.mjs",
       "src/lib/inspection-report.mjs",
@@ -35,8 +36,12 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "src/lib/spin-protocol.mjs",
       "src/lib/spin-archive.mjs",
       "src/browser/spin-files.mjs",
+      "src/browser/spin-order-files.mjs",
+      "src/browser/spin-skins.mjs",
+      "src/browser/spin-winner-art.mjs",
     ].map((path) => resolve(path)),
   );
+  for (const path of required) assert(probes.has(path), path);
   host.readFile = (path) => {
     const text = read(path);
     return probes.has(resolve(path))
@@ -48,7 +53,7 @@ test("strict checks reach the Worker and browser implementations behind declarat
     const source = program.getSourceFile(path);
     assert(source, path);
     assert(
-      program.getSemanticDiagnostics(source).some((d) => d.code === 2322),
+      program.getSemanticDiagnostics(source).some((d) => d.code === 2322 && d.start === source.text.lastIndexOf("wrongType")),
       path,
     );
   }

@@ -6,7 +6,7 @@
 
 | Owner and scope | What to run | Exceptions and checks |
 | --- | --- | --- |
-| Composer | `pnpm check:types`, then the tests for the affected feature | 55 JavaScript implementations now run through [strict checkJs](../tsconfig.runtime-js.json) with no emit. The new check includes Worker routing, draft recovery, inspection import and browser review. A fixture adds a wrong type to five implementations in memory and requires TS2322 in each. |
+| Composer | `pnpm check:types`, then the tests for the affected feature | 63 JavaScript implementations now run through [strict checkJs](../tsconfig.runtime-js.json) with no emit. The new check includes Worker routing, draft recovery, inspection import and browser review. A fixture adds a wrong type to five implementations in memory and requires TS2322 in each. |
 | Hello and Carry / forward | `pnpm check` and `pnpm build` in each checkout | Their source programs checked three and six generated outputs respectively. Only fictional records are eligible for Carry / forward. |
 | Guestbook, Link Check and Linkarooie | Run each repo’s `node scripts/build-source.mjs --check`, then its own tests | Nine, nine and 22 distributions matched. Source maps pair compiled JavaScript with the checked authors. Guestbook owns uploads and the photo source. Linkarooie reads that source and owns the curated profile. |
 | Ready Example, Launch Kit and Dock Drop | Use their local check and build scripts | Dock Drop has no separate lint or format command. The shared launcher is a committed copy. |
@@ -15,6 +15,8 @@
 | Media Studio | Use its own package checks and [tracked retrofit](https://github.com/loftwah/composer-media-studio/issues/198) | Independent release and pnpm 12.19.0. Its 69 exceptions stay visible. Composer and the 13 apps use 12.31.0 at the scanned revisions. |
 
 After the inventory, nine more Spin modules entered the strict program. They cover pack data, questions, search ranking, local and travel destinations, tastes, display links, matching and domain routing. Run `node --test tests/runtime-js.test.mjs tests/spin-*.test.mjs` to exercise them. The Spin browser controller and audio deck remain outside this gate.
+
+The next eight roots cover the draw protocol, order and file format, archive responses, sound imports, draw file controls, skin selection and winner artwork. The [compiler test](../tests/runtime-js.test.mjs) injects a type error into every root in memory and checks that the diagnostic points at the changed line. Run it with `node --test tests/runtime-js.test.mjs`. The original inventory above stays pinned to its recorded revisions.
 
 ### Reproduce the inventory
 

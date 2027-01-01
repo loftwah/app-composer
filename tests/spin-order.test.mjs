@@ -85,3 +85,13 @@ test('restored picks stay independent and never admit a missing index', () => {
   assert.equal(restoreOrder({ ...start, picks: Array(1) }), null);
   assert.equal(restoreOrder({ ...start, limit: '3' }), null);
 });
+
+test('a missing name or team cannot win a draw', () => {
+  const entries = ['Wattle', 'Gum', 'Bottlebrush'];
+  const state = {entries, limit: 3, picks: [1]};
+  const incomplete = entries.slice();
+  delete incomplete[1];
+  assert.equal(restoreOrder({...state, entries: incomplete}), null);
+  assert.equal(restoreOrder({...state, teams: incomplete}), null);
+  assert.deepEqual(restoreOrder(state), state);
+});
