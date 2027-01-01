@@ -11,13 +11,10 @@ import {
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ params, request }) => {
+export const GET: APIRoute = async ({ params, redirect }) => {
   const found = getRunRecord(params.id);
   if (found && isMediaRecord(found.record)) {
-    return Response.redirect(
-      new URL(`/benchmarks/media/runs/${encodeURIComponent(found.id)}/export.json`, request.url),
-      302,
-    );
+    return redirect(`/benchmarks/media/runs/${encodeURIComponent(found.id)}/export.json`, 302);
   }
   if (!found)
     return Response.json({ ok: false, error: "That run is not recorded." }, { status: 404 });
