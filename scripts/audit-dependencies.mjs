@@ -5,12 +5,10 @@ import { readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
 
-// Remove this verification and the two pnpm patches once upstream ships fixes
-// for both dependency edges. pnpm audit sees registry versions, not local patches.
-const parserHashes = new Map([
-  ["2.3.2", "cc683c0a753c99cd689e8dd13b082cb1bab05149d2311d10dda5e2a96c0d3d98"],
-  ["4.0.7", "5f0f5f94d9dfabdd886897ed6c8519a175ed933cbdc714a945860aa0a6e607b0"],
-]);
+// #804 aliases both former major lines to one reviewed registry artifact.
+const replacement = "@seibarra/wwa-picomatch";
+const parserHash =
+  "2d5a3d847f14fe075ee211424fcc75095a2f1b8b1d721b79f85755b9b34fd8e2";
 const executable = process.env.npm_execpath || "pnpm";
 const pnpmIsScript = /\.(?:c|m)?js$/.test(executable);
 const command = pnpmIsScript ? process.execPath : executable;
@@ -19,38 +17,45 @@ const run = promisify(execFile);
 async function list(...flags) {
   const { stdout } = await run(
     command,
-    [...prefix, "list", "picomatch", "--depth", "Infinity", "--parseable", ...flags],
+    [
+      ...prefix,
+      "list",
+      "picomatch",
+      "--depth",
+      "Infinity",
+      "--parseable",
+      ...flags,
+    ],
     { encoding: "utf8" },
   );
   return stdout.trim().split("\n").sort();
 }
 
 // Both inventories are read-only. Compare them before any registry request.
-const [installed, locked] = await Promise.all([list(), list("--lockfile-only")]);
+const [installed, locked] = await Promise.all([
+  list(),
+  list("--lockfile-only"),
+]);
 if (installed.join("\n") !== locked.join("\n")) {
   throw Error("Install the locked dependencies before running the audit.");
 }
 
 const directories = installed.filter((directory) =>
-  directory.endsWith(sep + join("node_modules", "picomatch")),
+  directory.endsWith(sep + join("node_modules", replacement)),
 );
-const verified = new Set();
-const versions = new Set();
-for (const directory of directories) {
-  const { version } = JSON.parse(
-    readFileSync(join(directory, "package.json"), "utf8"),
-  );
-  const hash = createHash("sha256")
-    .update(readFileSync(join(directory, "lib/parse.js")))
-    .digest("hex");
-  if (hash !== parserHashes.get(version))
-    throw Error(`Unverified picomatch parser for ${version}.`);
-  verified.add(realpathSync(directory));
-  versions.add(version);
-}
-if (versions.size !== parserHashes.size)
-  throw Error("Both picomatch backports must be installed.");
-
+if (directories.length !== 1)
+  throw Error("Install the reviewed picomatch replacement.");
+const [directory] = directories;
+const { name, version } = JSON.parse(
+  readFileSync(join(directory, "package.json"), "utf8"),
+);
+const hash = createHash("sha256")
+  .update(readFileSync(join(directory, "lib/parse.js")))
+  .digest("hex");
+if (name !== replacement || version !== "4.0.8" || hash !== parserHash)
+  throw Error("Unverified picomatch replacement.");
+const verified = realpathSync(directory);
+const consumers = new Set();
 for (const directory of installed) {
   const require = createRequire(join(directory, "package.json"));
   let resolved;
@@ -60,13 +65,15 @@ for (const directory of installed) {
     if (error.code !== "MODULE_NOT_FOUND") throw error;
     continue;
   }
-  if (!verified.has(dirname(realpathSync(resolved)))) {
+  if (verified !== dirname(realpathSync(resolved))) {
     throw Error("A dependency resolves to an unverified picomatch copy.");
   }
+  consumers.add(
+    JSON.parse(readFileSync(join(directory, "package.json"), "utf8")).name,
+  );
 }
-// The raw audit still reports the registry versions. Only this invocation
-// accepts the known finding after verifying the locally installed backports.
-const advisoryId = "GHSA-fc5q-39xc-vjpf";
+if (!consumers.has("anymatch") || !consumers.has("astro"))
+  throw Error("Verify both anymatch and Astro parser paths.");
 const audit = spawnSync(
   command,
   [...prefix, "audit", "--audit-level", "low", "--json"],
@@ -86,19 +93,7 @@ if (
 ) {
   throw Error("Dependency audit report contains an unexpected finding count.");
 }
-const onlyVerifiedBackport =
-  audit.status === 1 &&
-  findings.length === 1 &&
-  findings[0].github_advisory_id === advisoryId &&
-  findings[0].module_name === "picomatch" &&
-  findings[0].findings.length > 0 &&
-  findings[0].findings.every(({ version }) => versions.has(version));
-
-if (onlyVerifiedBackport) {
-  console.log(
-    `Dependency audit passed with both verified local backports for ${advisoryId}.`,
-  );
-} else if (audit.status === 0 && findings.length === 0) {
+if (audit.status === 0 && findings.length === 0) {
   console.log("Dependency audit found no vulnerabilities.");
 } else {
   for (const { github_advisory_id, module_name, severity } of findings) {

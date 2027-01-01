@@ -1,7 +1,7 @@
 allowBuilds:
   esbuild: true
-patchedDependencies:
-  picomatch@2.3.2: patches/picomatch-2.3.2.patch
-  picomatch@4.0.7: patches/picomatch-4.0.7.patch
 overrides:
+  # #804 reviewed replacement for both the anymatch and Astro parser paths.
+  picomatch: npm:@seibarra/wwa-picomatch@4.0.8
   'css-what@>=7.0.0 <8.1.0': 8.1.0
+  'domutils@>=3 <4.1.0': 4.1.0
