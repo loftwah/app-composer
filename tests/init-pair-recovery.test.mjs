@@ -126,3 +126,16 @@ test("the December toolchain refresh restores only the complete previous pair", 
   draft.sources[0].commit = creatorHubEventSpec().sources[0].commit;
   assert.equal(reviewPairUpgrade(draft), null);
 });
+
+test("the profile import update recognises the complete prior installation only", () => {
+  const draft = creatorHubEventSpec();
+  const pins = ["f1c415f06d940e9c1954eb02abcea78366b32db9", "1d2dcd271354987a41ac463cf4c9c96495561cea"];
+  draft.sources.forEach((source, i) => source.commit = pins[i]);
+  assert.deepEqual(reviewPairUpgrade(draft)?.candidate, creatorHubEventSpec());
+  assert.throws(() => validateSpec(draft));
+  for (const index of [0, 1]) {
+    const mixed = structuredClone(draft);
+    mixed.sources[index].commit = creatorHubEventSpec().sources[index].commit;
+    assert.equal(reviewPairUpgrade(mixed), null);
+  }
+});
