@@ -218,7 +218,7 @@ export default function EffectRunDemo() {
                       : "Kept out of the run so far."}
                   </p>
                 )}
-                {shown && phase.code && (
+                {shown && "code" in phase && phase.code && (
                   <p className="effect-phase-code">
                     <code>{phase.code}</code>
                   </p>
