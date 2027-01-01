@@ -56,6 +56,7 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "src/lib/spec.mjs",
       "src/lib/init-recommendations.mjs",
       "src/lib/media-capability.mjs",
+      "src/lib/media-capability-runtime.mjs",
       "src/lib/tekz-nine.mjs",
       "src/lib/spin-dining.mjs",
       "src/lib/spin-presets.mjs",

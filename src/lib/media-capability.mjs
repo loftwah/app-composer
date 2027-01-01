@@ -192,7 +192,7 @@ function finiteInteger(value, label, min, max) {
 }
 
 /** @param {unknown} value @returns {Record<string, unknown>} */
-function fields(value) {
+export function fields(value) {
   return value && typeof value === "object" ? /** @type {Record<string, unknown>} */ (value) : {};
 }
 
@@ -417,6 +417,7 @@ export function readExecuteReply(result) {
     .map((block) => block.text);
   if (!texts.length) fail("EMPTY_REPLY", "The host returned no text result", 502);
   const text = texts.join("\n");
+  /** @type {unknown} */
   let payload = null;
   try {
     payload = JSON.parse(text);

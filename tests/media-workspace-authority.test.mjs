@@ -426,6 +426,40 @@ test("a generation is scoped, replay-safe inside its workspace and invisible acr
   assert.equal(generationCalls(double), 1);
 });
 
+test("a pending provider reply keeps its retry delay and job output", async (t) => {
+  const { env } = deployment();
+  const output = { retryAfterMs: 1250, stage: "render" };
+  const double = useProvider(t, providerDouble({ output }));
+  const scope = await resolveSessionScope(env, { user: ownerA });
+  await runAction(env, "enable", scope, { host: "https://oyster.example.workers.dev" });
+  const result = await runAction(env, "generate", scope, {
+    kind: "image",
+    model: "studio-still",
+    prompt: "a rainy morning",
+    requestId: requestIdFor("pending"),
+  });
+  assert.equal(result.job.state, "pending");
+  assert.equal(result.retryAfterMs, output.retryAfterMs);
+  assert.deepEqual(result.job.output, output);
+  assert.equal(generationCalls(double), 1);
+
+  double.state.output = { error: "pending", stage: "budget", retryable: true };
+  const waiting = await runAction(env, "reconcile", scope, { id: result.job.id });
+  assert.equal(waiting.job.state, "pending");
+  assert.equal(waiting.refusal, undefined);
+  const status = await runAction(env, "status", scope, {});
+  assert.equal(status.jobs[0].state, "pending");
+  assert.equal(generationCalls(double), 2);
+
+  double.state.output = undefined;
+  const finished = await runAction(env, "reconcile", scope, { id: result.job.id });
+  assert.equal(finished.job.id, result.job.id);
+  assert.equal(finished.job.state, "completed");
+  assert.equal(generationCalls(double), 3);
+  const calls = double.calls.filter((call) => call.code.includes("generateImage"));
+  assert.equal(new Set(calls.map((call) => call.code)).size, 1);
+});
+
 test("concurrent dispatch of one request id records one job and buys one generation", async (t) => {
   const { env } = deployment();
   const double = useProvider(t, providerDouble());
@@ -553,7 +587,7 @@ test("authority is rechecked at dispatch and a revoked grant refuses the intent"
 });
 
 test("an unknown outcome stays unknown and is only resolved by an explicit reopen", async (t) => {
-  const { env } = deployment();
+  const { env, sqlite } = deployment();
   const double = useProvider(t, providerDouble({ result: "error" }));
   const scope = await resolveSessionScope(env, { user: ownerA });
   await runAction(env, "enable", scope, { host: "https://oyster.example.workers.dev" });
@@ -594,6 +628,9 @@ test("an unknown outcome stays unknown and is only resolved by an explicit reope
   assert.equal(timeout.unknown, true);
   assert.equal(timeout.job.state, "unknown");
   assert.equal(timeout.job.errorCode, "HOST_UNAVAILABLE");
+  sqlite.prepare("UPDATE media_workspace_jobs SET settings_json = '{}' WHERE id = ?").run(timeout.job.id);
+  const invalid = await errorOf(runAction(env, "reconcile", scope, { id: timeout.job.id }));
+  assert.equal(invalid.code, "INVALID_SETTINGS");
   assert.equal(generationCalls(timeoutDouble), 1);
 });
 
@@ -667,6 +704,10 @@ test("an imported artifact is written once, from this workspace's own job row", 
     prompt: "artifact proof",
     requestId: requestIdFor("artifact"),
   });
+  const beforeImport = double.calls.length;
+  const missing = await errorOf(runAction({ ...env, MEDIA: undefined }, "import", scopeA, { id: job.job.id }));
+  assert.equal(missing.code, "UNAVAILABLE");
+  assert.equal(double.calls.length, beforeImport);
   const imported = await runAction(env, "import", scopeA, { id: job.job.id });
   assert.equal(imported.imported, true);
   assert.equal(
@@ -712,6 +753,8 @@ test("agent calls use the same handlers with only their granted workspace and ac
   });
   assert.match(readOnly.token, /^media_agent_[A-Za-z0-9_-]{40,}$/);
   assert.equal(readOnly.grant.actions.join(","), "read");
+  const ownerStatus = await runAction(env, "status", owner, {});
+  assert.deepEqual(ownerStatus.agents, [readOnly.grant]);
   const stored = sqlite
     .prepare("SELECT token_sha256 FROM media_agent_grants WHERE id=?")
     .get(readOnly.grant.id);
@@ -724,6 +767,7 @@ test("agent calls use the same handlers with only their granted workspace and ac
   assert.deepEqual(reader.actions, ["read"]);
   const seen = await runAction(env, "status", reader, {});
   assert.equal(seen.workspace.id, atelier);
+  assert.equal(seen.agents, undefined);
   const notGranted = await errorOf(
     runAction(env, "generate", reader, { kind: "image", model: "studio-still", prompt: "agent spend" }),
   );

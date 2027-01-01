@@ -21,6 +21,7 @@ import {
   disableNote,
   enableNote,
   estimateCostMilliunits,
+  fields,
   formatCost,
   generateImageCode,
   generateVideoCode,
@@ -62,25 +63,38 @@ const custodyLimit = 24;
 const agentGrantColumns =
   "id, workspace_id, label, actions_json, status, revision, expires_at, created_at, created_by, revoked_at";
 
+/** @typedef {import("@cloudflare/workers-types").D1Database} DB */
+/** @typedef {Record<string, unknown> & { DB?: DB, MEDIA?: import("@cloudflare/workers-types").R2Bucket }} Runtime */
+/** @typedef {import("./media-capability.mjs").MediaJobRow} JobRow */
+/** @typedef {ReturnType<typeof connectionView>} Connection */
+/** @typedef {Pick<Connection, "credentialRef" | "installation" | "host">} Host */
+/** @typedef {{ connection?: Host | null, timeoutMs?: number, fetcher?: typeof fetch }} SessionOptions */
+/** @typedef {Awaited<ReturnType<typeof resolveSessionScope>> | Awaited<ReturnType<typeof resolveAgentScope>>} Scope */
+/** @typedef {{ id:string, label:string, actions_json:string, status:string, revision:number, expires_at:string, created_at:string, revoked_at?:string|null }} Grant */
+
 function now() {
   return new Date().toISOString();
 }
 
+/** @param {string} code @param {string} message @param {number} [status] @returns {never} */
 function fail(code, message, status = 400) {
   throw new MediaContractError(code, message, status);
 }
 
+/** @param {Runtime} env @param {string} name */
 function secret(env, name) {
   const value = env?.[name];
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** @param {Runtime} env */
 function requireDb(env) {
   if (!env?.DB || typeof env.DB.prepare !== "function")
     fail("UNAVAILABLE", "Workspace media authority needs the deployment database.", 503);
   return env.DB;
 }
 
+/** @param {Uint8Array<ArrayBuffer>} bytes */
 async function sha256Hex(bytes) {
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest))
@@ -88,6 +102,7 @@ async function sha256Hex(bytes) {
     .join("");
 }
 
+/** @param {string} prefix @param {string} input @param {number} length */
 async function digestId(prefix, input, length) {
   const digest = new Uint8Array(
     await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input)),
@@ -102,14 +117,17 @@ async function digestId(prefix, input, length) {
 /** Job identity is derived from the workspace and the provider request id, so
  * two workspaces can never address one job row by id. The id keeps the shape
  * the asset route and the panel already accept. */
+/** @param {string} workspaceId @param {string} requestId */
 export function jobIdFor(workspaceId, requestId) {
   return digestId("job_", workspaceId + "\u0000" + requestId, 21);
 }
 
+/** @param {string} workspaceId */
 export async function connectionIdFor(workspaceId) {
   return digestId("connection_", workspaceId + "\u0000" + crypto.randomUUID(), 32);
 }
 
+/** @param {unknown} value @param {unknown} fallback @returns {unknown} */
 function parseJson(value, fallback) {
   if (typeof value !== "string" || !value) return fallback;
   try {
@@ -119,10 +137,12 @@ function parseJson(value, fallback) {
   }
 }
 
+/** @param {unknown} error */
 function uniqueViolation(error) {
-  return /unique constraint failed/i.test(String(error?.message ?? error));
+  return /unique constraint failed/i.test(String(fields(error).message ?? error));
 }
 
+/** @param {unknown} error */
 function fromStack(error) {
   if (error instanceof StackError) return new MediaContractError(error.code, error.message, error.status);
   return error;
@@ -130,6 +150,7 @@ function fromStack(error) {
 
 /* ------------------------------------------------------------------ scope */
 
+/** @param {unknown} value */
 function parseActions(value) {
   const parsed = parseJson(value, []);
   return Array.isArray(parsed) ? parsed.filter((entry) => typeof entry === "string") : [];
@@ -138,6 +159,7 @@ function parseActions(value) {
 /** The workspace's current Media Studio permissions for one member. Mirrors
  * `studioAccess` in member-access.ts; a workspace owner holds the full set and
  * every other member needs explicit active grants. */
+/** @param {DB} db @param {string} userId @param {string} workspaceId @param {string | null} role */
 export async function mediaPermissions(db, userId, workspaceId, role) {
   if (role === "owner") return [...studioActions];
   const rows =
@@ -156,7 +178,7 @@ export async function mediaPermissions(db, userId, workspaceId, role) {
 /** Server-derived authority for a signed-in person. A workspace id from the
  * request is only a selector; without matching membership it is refused and
  * never silently replaced.
- * @param {Record<string, unknown>} env
+ * @param {Runtime} env
  * @param {{ user?: { id: string, role?: number, name?: string | null } | null, workspace?: string | null }} input */
 export async function resolveSessionScope(env, { user, workspace = null } = {}) {
   const db = requireDb(env);
@@ -177,7 +199,7 @@ export async function resolveSessionScope(env, { user, workspace = null } = {}) 
   const platformAdmin = Number(user.role) >= 50;
   const actions = await mediaPermissions(db, user.id, resolved.id, resolved.role);
   return {
-    kind: "human",
+    kind: /** @type {const} */ ("human"),
     actorId: user.id,
     workspaceId: resolved.id,
     workspaceName: typeof resolved.name === "string" ? resolved.name : null,
@@ -191,13 +213,14 @@ export async function resolveSessionScope(env, { user, workspace = null } = {}) 
 /** Server-derived authority for an agent. The bearer token is only a lookup:
  * the workspace, permissions, revision and expiry all come from the owner's
  * grant row, and a request-body workspace can only confirm a mismatch.
- * @param {Record<string, unknown>} env
+ * @param {Runtime} env
  * @param {{ token?: string | null, workspace?: string | null }} input */
 export async function resolveAgentScope(env, { token, workspace = null } = {}) {
   const db = requireDb(env);
   if (typeof token !== "string" || token.length < 24)
     fail("FORBIDDEN", "That agent token is not admitted.", 403);
   const digest = await sha256Hex(new TextEncoder().encode(token));
+  /** @type {{workspace_id:string} & Omit<Grant, "created_at" | "revoked_at"> | null} */
   const row = await db
     .prepare(
       "SELECT id, workspace_id, label, actions_json, status, revision, expires_at FROM media_agent_grants WHERE token_sha256=?",
@@ -215,7 +238,7 @@ export async function resolveAgentScope(env, { token, workspace = null } = {}) {
   }
   const granted = parseActions(row.actions_json);
   return {
-    kind: "agent",
+    kind: /** @type {const} */ ("agent"),
     actorId: "agent:" + row.id,
     grantId: row.id,
     grantLabel: typeof row.label === "string" ? row.label : "",
@@ -229,6 +252,7 @@ export async function resolveAgentScope(env, { token, workspace = null } = {}) {
   };
 }
 
+/** @param {Scope} scope @param {string} action */
 function requireAction(scope, action) {
   if (!scope || !Array.isArray(scope.actions) || !scope.actions.includes(action)) {
     const who = scope?.kind === "agent" ? "This agent grant" : "This account";
@@ -236,6 +260,7 @@ function requireAction(scope, action) {
   }
 }
 
+/** @param {Scope} scope @param {string} action */
 function requireAdmin(scope, action) {
   if (scope?.kind !== "human" || !scope.platformAdmin)
     fail(
@@ -253,9 +278,11 @@ function requireAdmin(scope, action) {
 /** Recheck the same authority immediately before a provider dispatch. A revoked
  * grant, removed membership or expired agent grant stops the call; the already
  * recorded intent is refused rather than sent. */
+/** @param {Runtime} env @param {Scope} scope @param {string} permission */
 export async function assertScopeCurrent(env, scope, permission) {
   const db = requireDb(env);
   if (scope.kind === "agent") {
+    /** @type {Pick<Grant, "status" | "expires_at" | "actions_json"> | null} */
     const row = await db
       .prepare(
         "SELECT status, expires_at, actions_json FROM media_agent_grants WHERE id=? AND workspace_id=?",
@@ -290,6 +317,7 @@ export async function assertScopeCurrent(env, scope, permission) {
 /** Resolve Worker secrets by reference. The reference is validated when it is
  * written; only `OYSTER` and `OYSTER_CONNECTION_<NAME>` can be read, so a
  * stored row can never select an unrelated secret. */
+/** @param {Runtime} env @param {Host | null} [connection] */
 export function hostConfig(env, connection = null) {
   const credentialRef = connection?.credentialRef ?? "OYSTER";
   return {
@@ -301,6 +329,7 @@ export function hostConfig(env, connection = null) {
   };
 }
 
+/** @param {Runtime} env @param {string} workspaceId */
 export async function currentConnection(env, workspaceId) {
   const row = await requireDb(env)
     .prepare(
@@ -311,6 +340,7 @@ export async function currentConnection(env, workspaceId) {
   return row ? connectionView(row) : null;
 }
 
+/** @param {Runtime} env @param {string} workspaceId @param {Connection} expected */
 async function assertConnectionCurrent(env, workspaceId, expected) {
   const connection = await currentConnection(env, workspaceId);
   if (!connectionEligible(connection))
@@ -319,9 +349,10 @@ async function assertConnectionCurrent(env, workspaceId, expected) {
     fail("CONNECTION_CHANGED", "This workspace's media connection changed. Review it before sending.", 409);
 }
 
+/** @param {Runtime} env @param {Scope} scope @param {Host & {connectionId:string, label:string, credentialScope:string, enabled:boolean, modelsJson:string|null}} values */
 async function writeConnection(env, scope, values) {
   const stamp = now();
-  await env.DB.prepare(
+  await requireDb(env).prepare(
     "INSERT INTO media_workspace_connections (workspace_id, connection_id, label, host, installation, credential_ref, credential_scope, enabled, models_json, revision, created_at, created_by, updated_at, updated_by) " +
       "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?) " +
       "ON CONFLICT(workspace_id) DO UPDATE SET label=excluded.label, host=excluded.host, installation=excluded.installation, credential_ref=excluded.credential_ref, credential_scope=excluded.credential_scope, enabled=excluded.enabled, models_json=excluded.models_json, revision=media_workspace_connections.revision+1, updated_at=excluded.updated_at, updated_by=excluded.updated_by",
@@ -344,8 +375,9 @@ async function writeConnection(env, scope, values) {
     .run();
 }
 
+/** @param {Runtime} env @param {Scope} scope @param {string} event @param {string | null} subject @param {unknown} detail */
 async function recordEvent(env, scope, event, subject, detail) {
-  await env.DB.prepare(
+  await requireDb(env).prepare(
     "INSERT INTO media_scope_events (id, workspace_id, actor_id, actor_kind, event, subject, detail_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
   )
     .bind(
@@ -365,6 +397,7 @@ async function recordEvent(env, scope, event, subject, detail) {
 
 /** One MCP session: initialize once, then any number of bounded calls. A new
  * session per chunk trips the host's session rate limit, so imports reuse one. */
+/** @param {Runtime} env @param {SessionOptions} [options] */
 export async function openSession(env, { connection = null, timeoutMs = 180_000, fetcher } = {}) {
   const config = hostConfig(env, connection);
   if (!config.origin || !config.key)
@@ -426,6 +459,7 @@ export async function openSession(env, { connection = null, timeoutMs = 180_000,
   }).catch(() => {});
   let nextId = 2;
   return {
+    /** @param {string} code */
     async execute(code) {
       const id = nextId;
       nextId += 1;
@@ -455,11 +489,13 @@ export async function openSession(env, { connection = null, timeoutMs = 180_000,
 }
 
 /** One bounded call on its own session, using this workspace's connection. */
+/** @param {Runtime} env @param {string} code @param {SessionOptions} options */
 export async function oysterExecute(env, code, options) {
   const session = await openSession(env, options);
   return session.execute(code);
 }
 
+/** @param {Runtime} env @param {Host} connection */
 async function readModels(env, connection) {
   const reply = await oysterExecute(env, "return await env.PRINTS.listModels({});", { connection });
   const refusal = readRefusal(reply.payload);
@@ -469,7 +505,9 @@ async function readModels(env, connection) {
 
 /* ------------------------------------------------------------------ jobs */
 
+/** @param {Runtime} env @param {string} workspaceId @param {number} [limit] */
 async function readJobs(env, workspaceId, limit = jobLimit) {
+  /** @type {import("@cloudflare/workers-types").D1Result<JobRow>} */
   const rows = await requireDb(env)
     .prepare(
       "SELECT " + jobColumns + " FROM media_workspace_jobs WHERE workspace_id=? ORDER BY created_at DESC LIMIT ?",
@@ -481,9 +519,11 @@ async function readJobs(env, workspaceId, limit = jobLimit) {
 
 /** One job in this scope. A row in another workspace is reported exactly like a
  * missing row: no id, prompt, state or workspace is echoed back. */
+/** @param {Runtime} env @param {Scope} scope @param {string} id */
 export async function readJob(env, scope, id) {
   if (typeof id !== "string" || !/^job_[a-z0-9]{21}$/.test(id))
     fail("JOB_NOT_FOUND", "That generation is not recorded in this workspace", 404);
+  /** @type {JobRow | null} */
   const row = await requireDb(env)
     .prepare("SELECT " + jobColumns + " FROM media_workspace_jobs WHERE id=? AND workspace_id=?")
     .bind(id, scope.workspaceId)
@@ -492,11 +532,12 @@ export async function readJob(env, scope, id) {
   return row;
 }
 
+/** @param {Runtime} env @param {Scope} scope @param {string} id @param {Partial<JobRow>} fields */
 async function updateJob(env, scope, id, fields) {
-  const keys = Object.keys(fields);
+  const keys = /** @type {(keyof JobRow)[]} */ (Object.keys(fields));
   if (!keys.length) return;
   const assignments = keys.map((key) => key + "=?").join(", ");
-  await env.DB.prepare(
+  await requireDb(env).prepare(
     "UPDATE media_workspace_jobs SET " + assignments + " WHERE id=? AND workspace_id=?",
   )
     .bind(
@@ -507,14 +548,16 @@ async function updateJob(env, scope, id, fields) {
     .run();
 }
 
+/** @param {Runtime} env @param {Scope} scope @param {string} id @param {unknown} payload */
 async function applyReply(env, scope, id, payload) {
   const stamp = now();
-  const pending = payload && typeof payload === "object" && payload.retryAfterMs;
-  if (pending) {
-    const retryAfterMs = Number(pending.retryAfterMs) || 0;
+  const reply = fields(payload);
+  const pollingEnded = reply.error === "pending" && reply.stage === "budget" && reply.retryable === true;
+  if (reply.retryAfterMs || pollingEnded) {
+    const retryAfterMs = Number(reply.retryAfterMs) || 0;
     await updateJob(env, scope, id, {
       state: "pending",
-      output_json: JSON.stringify(pending),
+      output_json: JSON.stringify(payload),
       error_code: null,
       updated_at: stamp,
     });
@@ -541,6 +584,7 @@ async function applyReply(env, scope, id, payload) {
 
 /* --------------------------------------------------------------- actions */
 
+/** @param {Runtime} env @param {Scope} scope */
 export async function statusSnapshot(env, scope) {
   requireAction(scope, "read");
   // Every read rechecks the same authority. A revoked grant or removed
@@ -551,25 +595,14 @@ export async function statusSnapshot(env, scope) {
   let agents;
   let agentConfigured;
   if (scope.admin) {
-    const rows =
-      (
-        await requireDb(env)
-          .prepare(
-            "SELECT " + agentGrantColumns + " FROM media_agent_grants WHERE workspace_id=? ORDER BY created_at DESC LIMIT 12",
-          )
-          .bind(scope.workspaceId)
-          .all()
-      ).results ?? [];
-    agents = rows.map((row) => ({
-      id: row.id,
-      label: row.label,
-      actions: parseActions(row.actions_json),
-      status: row.status,
-      revision: row.revision,
-      expiresAt: row.expires_at,
-      createdAt: row.created_at,
-      revokedAt: row.revoked_at ?? null,
-    }));
+    /** @type {import("@cloudflare/workers-types").D1Result<Grant>} */
+    const rows = await requireDb(env)
+      .prepare(
+        "SELECT " + agentGrantColumns + " FROM media_agent_grants WHERE workspace_id=? ORDER BY created_at DESC LIMIT 12",
+      )
+      .bind(scope.workspaceId)
+      .all();
+    agents = (rows.results ?? []).map(agentGrantView);
     agentConfigured = agents.some((grant) => grant.status === "active");
   } else {
     const row = await requireDb(env)
@@ -632,6 +665,7 @@ export async function statusSnapshot(env, scope) {
   };
 }
 
+/** @param {Runtime} env @param {Scope} scope @param {Record<string, unknown>} [input] */
 export async function enableCapability(env, scope, input = {}) {
   requireAdmin(scope, "enable");
   const current = await currentConnection(env, scope.workspaceId);
@@ -703,16 +737,19 @@ export async function enableCapability(env, scope, input = {}) {
   return statusSnapshot(env, scope);
 }
 
+/** @param {Runtime} env @param {Scope} scope */
 export async function disableCapability(env, scope) {
   requireAdmin(scope, "disable");
   const current = await currentConnection(env, scope.workspaceId);
   // Disabling is a local switch. It never calls the host and never deletes
   // owned media; a workspace with no connection is already off.
   if (current) {
+    /** @type {{models_json:string|null} | null} */
     const row = await requireDb(env)
       .prepare("SELECT models_json FROM media_workspace_connections WHERE workspace_id=?")
       .bind(scope.workspaceId)
       .first();
+    if (!current.id) fail("CONNECTION_CHANGED", "This workspace's media connection has no ID.", 409);
     await writeConnection(env, scope, {
       connectionId: current.id,
       label: current.label,
@@ -728,6 +765,7 @@ export async function disableCapability(env, scope) {
   return statusSnapshot(env, scope);
 }
 
+/** @param {Runtime} env @param {Scope} scope */
 export async function refreshCatalogue(env, scope) {
   requireAdmin(scope, "refresh");
   const current = await currentConnection(env, scope.workspaceId);
@@ -749,6 +787,7 @@ export async function refreshCatalogue(env, scope) {
   return statusSnapshot(env, scope);
 }
 
+/** @param {Runtime} env @param {Scope} scope @param {Record<string, unknown>} [input] */
 export async function submitGeneration(env, scope, input = {}) {
   requireAction(scope, "generate");
   const connection = await currentConnection(env, scope.workspaceId);
@@ -811,6 +850,7 @@ export async function submitGeneration(env, scope, input = {}) {
     // A replayed request id inside this scope returns the recorded job and
     // never calls the provider again. The same id in another scope fails
     // closed without naming the other workspace or its job.
+    /** @type {JobRow | null} */
     const existing = await requireDb(env)
       .prepare("SELECT " + jobColumns + " FROM media_workspace_jobs WHERE request_id=?")
       .bind(request.requestId)
@@ -859,6 +899,7 @@ export async function submitGeneration(env, scope, input = {}) {
 /** Re-read the same request identity: image generation is replay-safe, and a
  * pending video continues from its provider identity without a new charge.
  * An unknown outcome stays unknown until this explicit reopen. */
+/** @param {Runtime} env @param {Scope} scope @param {string} id */
 export async function reconcileJob(env, scope, id) {
   requireAction(scope, "read");
   await assertScopeCurrent(env, scope, "read");
@@ -876,7 +917,9 @@ export async function reconcileJob(env, scope, id) {
       "This job was sent through a different connection. Keep its recorded result, or start a new generation.",
       409,
     );
-  const settings = parseJson(row.settings_json, {});
+  const settings = fields(parseJson(row.settings_json, {}));
+  if (typeof settings.width !== "number" || typeof settings.height !== "number")
+    fail("INVALID_SETTINGS", "This job has no saved dimensions.", 409);
   const request = {
     requestId: row.request_id,
     kind: row.kind,
@@ -884,9 +927,9 @@ export async function reconcileJob(env, scope, id) {
     prompt: row.prompt,
     width: settings.width,
     height: settings.height,
-    durationSeconds: settings.durationSeconds,
-    resolution: settings.resolution,
-    aspectRatio: settings.aspectRatio,
+    durationSeconds: typeof settings.durationSeconds === "number" ? settings.durationSeconds : undefined,
+    resolution: typeof settings.resolution === "string" ? settings.resolution : undefined,
+    aspectRatio: typeof settings.aspectRatio === "string" ? settings.aspectRatio : undefined,
     referencePath: row.reference_path,
   };
   await assertScopeCurrent(env, scope, "generate");
@@ -906,6 +949,7 @@ export async function reconcileJob(env, scope, id) {
   return { ...(await applyReply(env, scope, id, reply.payload)), providerCalled: true };
 }
 
+/** @param {Runtime} env @param {Host} connection @param {string} printId @param {string} path @param {number} [maxBytes] */
 async function openOutput(env, connection, printId, path, maxBytes = 16 * 1024 * 1024) {
   const chunks = [];
   let offset = 0;
@@ -933,10 +977,11 @@ async function openOutput(env, connection, printId, path, maxBytes = 16 * 1024 *
     const reply = await session.execute(code);
     const refusal = readRefusal(reply.payload);
     if (refusal) fail("OUTPUT_REFUSED", refusal.message, 502);
-    const page = reply.payload;
+    const page = fields(reply.payload);
     if (!page || !Array.isArray(page.parts) || !page.parts.length)
       fail("OUTPUT_UNREADABLE", "The host returned no output bytes", 502);
-    for (const part of page.parts) {
+    for (const item of page.parts) {
+      const part = fields(item);
       if (typeof part.content !== "string")
         fail("OUTPUT_UNREADABLE", "The host returned unreadable output bytes", 502);
       if (!part.content) continue;
@@ -963,13 +1008,15 @@ async function openOutput(env, connection, printId, path, maxBytes = 16 * 1024 *
 /** Import the owned result into the app's own R2 so the public page and the
  * library do not depend on the host's container being awake. The object is
  * written only from this workspace's job row. */
+/** @param {Runtime} env @param {Scope} scope @param {string} id */
 export async function importJob(env, scope, id) {
   requireAction(scope, "edit");
   await assertScopeCurrent(env, scope, "edit");
   const row = await readJob(env, scope, id);
   if (row.imported_key) return { job: jobView(row), imported: true, alreadyPresent: true };
-  const output = parseJson(row.output_json, null);
-  if (!output || typeof output !== "object" || !output.destination?.path)
+  const output = fields(parseJson(row.output_json, null));
+  const path = fields(output.destination).path;
+  if (typeof path !== "string" || !path)
     fail("NOT_READY", "This generation has no saved result to import yet", 409);
   const connection = await currentConnection(env, scope.workspaceId);
   if (!connectionEligible(connection))
@@ -987,7 +1034,8 @@ export async function importJob(env, scope, id) {
   const format = typeof output.format === "string" ? output.format : "bin";
   const extension = format === "jpeg" ? "jpg" : format;
   const key = "media-studio/" + row.id + "." + extension;
-  const { bytes } = await openOutput(env, connection, row.request_id, output.destination.path);
+  if (!env.MEDIA) fail("UNAVAILABLE", "The media library is unavailable.", 503);
+  const { bytes } = await openOutput(env, connection, row.request_id, path);
   if (!bytes.length) fail("OUTPUT_UNREADABLE", "The host returned no bytes", 502);
   const contentType =
     row.kind === "video"
@@ -1021,26 +1069,25 @@ export async function importJob(env, scope, id) {
     imported: true,
     bytes: bytes.length,
     sha256: hash,
-    url: "/media-studio/asset/" + encodeURIComponent(key.split("/").pop()),
+    url: "/media-studio/asset/" + encodeURIComponent(key.slice(key.lastIndexOf("/") + 1)),
   };
 }
 
 /** Owner custody for media rows whose workspace cannot be proven. Read-only:
  * the legacy deployment-wide capability row is shown as evidence, never reused
  * as authority. */
+/** @param {Runtime} env @param {Scope} scope */
 export async function custodySnapshot(env, scope) {
   if (scope.kind !== "human" || !scope.platformAdmin)
     fail("FORBIDDEN", "Owner custody is visible to the deployment owner only.", 403);
   const db = requireDb(env);
-  const rows =
-    (
-      await db
-        .prepare(
-          "SELECT " + jobColumns + " FROM media_workspace_jobs WHERE scope='custody' ORDER BY created_at DESC LIMIT ?",
-        )
-        .bind(custodyLimit)
-        .all()
-    ).results ?? [];
+  /** @type {import("@cloudflare/workers-types").D1Result<JobRow>} */
+  const rows = await db
+    .prepare(
+      "SELECT " + jobColumns + " FROM media_workspace_jobs WHERE scope='custody' ORDER BY created_at DESC LIMIT ?",
+    )
+    .bind(custodyLimit)
+    .all();
   const legacy = await db
     .prepare(
       "SELECT enabled, host, installation, updated_at, updated_by FROM media_capability WHERE id = 1",
@@ -1049,7 +1096,7 @@ export async function custodySnapshot(env, scope) {
   return {
     scope: mediaCustodyScope,
     note: custodyNote,
-    jobs: rows.map((row) => jobView(row)),
+    jobs: (rows.results ?? []).map((row) => jobView(row)),
     legacyCapability: legacy
       ? {
           enabled: Number(legacy.enabled) === 1,
@@ -1064,6 +1111,7 @@ export async function custodySnapshot(env, scope) {
 
 /** The panel must act on the row it actually showed. `updated_at` is the only
  * mutable identity a custody row has, so it is the compare-and-swap token. */
+/** @param {unknown} value */
 function readExpectedUpdatedAt(value) {
   if (typeof value !== "string" || value.length < 10 || value.length > 40)
     fail(
@@ -1077,11 +1125,13 @@ function readExpectedUpdatedAt(value) {
  * declares it, and the previous scope, actor and time stay on the record. No
  * provider call is made, and the move is a compare-and-swap on the row the
  * caller was looking at. */
+/** @param {Runtime} env @param {Scope} scope @param {string} id @param {unknown} expectedUpdatedAt */
 export async function adoptJob(env, scope, id, expectedUpdatedAt) {
   requireAdmin(scope, "adopt");
   if (typeof id !== "string" || !/^job_[a-z0-9]{21}$/.test(id))
     fail("JOB_NOT_FOUND", "That generation is not in owner custody", 404);
   const db = requireDb(env);
+  /** @type {JobRow | null} */
   const row = await db
     .prepare("SELECT " + jobColumns + " FROM media_workspace_jobs WHERE id=? AND scope='custody'")
     .bind(id)
@@ -1122,6 +1172,7 @@ export async function adoptJob(env, scope, id, expectedUpdatedAt) {
 
 /* ---------------------------------------------------------- agent grants */
 
+/** @param {unknown} value @param {string} fallback */
 function readLabel(value, fallback) {
   if (value === undefined || value === null || value === "") return fallback;
   if (typeof value !== "string") fail("INVALID_LABEL", "Name the agent you are admitting");
@@ -1131,6 +1182,7 @@ function readLabel(value, fallback) {
   return label;
 }
 
+/** @param {unknown} value */
 function readAgentPermissions(value) {
   if (value === undefined || value === null) return ["read"];
   if (!Array.isArray(value) || !value.length)
@@ -1145,6 +1197,7 @@ function readAgentPermissions(value) {
   return mediaAgentPermissions.filter((permission) => unique.includes(permission));
 }
 
+/** @param {unknown} value */
 function readExpiry(value) {
   const days = value === undefined || value === null ? 30 : Number(value);
   if (!Number.isInteger(days) || days < 1 || days > 365)
@@ -1152,6 +1205,7 @@ function readExpiry(value) {
   return new Date(Date.now() + days * 86_400_000).toISOString();
 }
 
+/** @param {Grant} row */
 function agentGrantView(row) {
   return {
     id: row.id,
@@ -1165,6 +1219,7 @@ function agentGrantView(row) {
   };
 }
 
+/** @param {Runtime} env @param {Scope} scope @param {Record<string, unknown>} [input] */
 export async function grantAgent(env, scope, input = {}) {
   requireAdmin(scope, "grant-agent");
   const label = readLabel(input?.label, "Authorised agent");
@@ -1201,6 +1256,7 @@ export async function grantAgent(env, scope, input = {}) {
   };
 }
 
+/** @param {Runtime} env @param {Scope} scope @param {Record<string, unknown>} [input] */
 export async function revokeAgent(env, scope, input = {}) {
   requireAdmin(scope, "revoke-agent");
   const id = typeof input?.id === "string" ? input.id : "";
@@ -1221,6 +1277,7 @@ export async function revokeAgent(env, scope, input = {}) {
 
 /* ----------------------------------------------------------------- router */
 
+/** @param {Runtime} env @param {string} action @param {Scope} scope @param {Record<string, unknown>} [input] */
 export async function runAction(env, action, scope, input = {}) {
   if (!scope || typeof scope !== "object" || typeof scope.workspaceId !== "string")
     fail("FORBIDDEN", "A current workspace is required for media actions.", 403);
