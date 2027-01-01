@@ -35,3 +35,5 @@ node tests/player-card.browser.mjs http://localhost:4970 ../app-composer-player/
 ```
 
 The test maps both exact HTTPS origins to local content in isolated browser contexts. Append `--live-player` to use the deployed static provider for the positive cases. The failure cases substitute a stale build and simulate a network outage. Chromium and WebKit check matching IDs, separate approvals, guest progress, player two, blocked and closed windows, denial, revocation, sign-out and re-linking. Desktop Chromium also simulates a hidden document for 20 seconds, resumes it and checks hidden revocation. These are browser checks, separate from a physical phone or a real-account trial.
+
+To check both published games against the published Player, run `node tests/player-card.browser.mjs --live-pair <Composer commit>` with the full deployed Composer SHA and its matching Player pin. This mode checks both releases before and after the replay. It uses a fictional card in a fresh browser context at each width, permits only GET requests to the two sites and saves no screenshots. Use the local replay for stale builds, simulated expiry and network loss.

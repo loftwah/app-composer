@@ -1,31 +1,61 @@
+import { verifyRelease } from "../scripts/check-player.mjs";
 import { loadPlaywright } from "../scripts/lib/playwright.mjs";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import source from "../lib/player/source.json" with { type: "json" };
 import manifest from "../lib/player/app.manifest.json" with { type: "json" };
-const [base, dist, out, mode] = process.argv.slice(2);
+const [base, target, out, mode] = process.argv.slice(2);
+const livePair = base === "--live-pair";
 const site = manifest.interaction.consumerOrigin;
 const service = new URL(source.origin).origin;
 const { chromium, webkit } = await loadPlaywright();
-const bytes = (p) => readFileSync(dist + "/" + p);
-const build = JSON.parse(bytes("build.json"));
-assert.equal(build.source, source.commit);
-assert.equal(
-  createHash("sha256").update(bytes("build.json")).digest("hex"),
-  source.releaseFileSha256,
-);
-for (const [name, sum] of Object.entries(build.sha256))
-  assert.equal(createHash("sha256").update(bytes(name)).digest("hex"), sum);
-const headers = Object.fromEntries(
-  bytes("_headers")
-    .toString()
-    .trim()
-    .split("\n")
-    .slice(1)
-    .map((s) => s.trim().split(": ")),
-);
-assert.match(base, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/);
+const bytes = (p) => readFileSync(target + "/" + p);
+async function confirmPair() {
+  const response = await fetch(site + "/build.json", {
+    redirect: "error",
+    credentials: "omit",
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+  });
+  assert.equal(response.status, 200);
+  const { app, commit } = await response.json();
+  assert.equal(app, "app-composer");
+  assert.equal(commit, target);
+  const player = await verifyRelease();
+  console.log(
+    new Date().toISOString(),
+    "Composer",
+    commit,
+    "Player",
+    player.source,
+  );
+}
+
+let build, headers;
+if (livePair) {
+  assert.equal(process.argv.length, 4, "Use --live-pair <Composer commit>");
+  assert.match(target, /^[a-f0-9]{40}$/);
+  await confirmPair();
+} else {
+  build = JSON.parse(bytes("build.json"));
+  assert.equal(build.source, source.commit);
+  assert.equal(
+    createHash("sha256").update(bytes("build.json")).digest("hex"),
+    source.releaseFileSha256,
+  );
+  for (const [name, sum] of Object.entries(build.sha256))
+    assert.equal(createHash("sha256").update(bytes(name)).digest("hex"), sum);
+  headers = Object.fromEntries(
+    bytes("_headers")
+      .toString()
+      .trim()
+      .split("\n")
+      .slice(1)
+      .map((s) => s.trim().split(": ")),
+  );
+  assert.match(base, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/);
+}
 for (const [engine, width] of [
   [chromium, 1366],
   [webkit, 390],
@@ -33,11 +63,14 @@ for (const [engine, width] of [
 ]) {
   const browser = await engine.launch();
   try {
+    if (livePair) console.log(engine.name(), browser.version(), width);
     const context = await browser.newContext({
       viewport: { width, height: 844 },
+      serviceWorkers: livePair ? "block" : "allow",
       reducedMotion: "reduce",
     });
     context.setDefaultTimeout(10000);
+    if (livePair) context.setDefaultNavigationTimeout(30000);
     let wrong = false,
       offline = false;
     await context.routeWebSocket("**/*", () => {});
@@ -45,6 +78,10 @@ for (const [engine, width] of [
       const req = r.request(),
         u = new URL(req.url());
       if (req.method() !== "GET") return r.abort();
+      if (livePair)
+        return u.origin === site || u.origin === service
+          ? r.continue()
+          : r.abort();
       if (u.origin === site) {
         const response = await context.request.get(
           base + u.pathname + u.search,
@@ -78,7 +115,10 @@ for (const [engine, width] of [
       page.on("pageerror", (err) =>
         console.error("client", err.message.slice(0, 130)),
       );
-      await page.goto(site + "/play/" + id, { waitUntil: "domcontentloaded" });
+      const url = site + "/play/" + id;
+      const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+      assert.equal(response.status(), 200);
+      assert.equal(page.url().replace(/\/$/, ""), url);
       await page.locator("[data-player-card]").waitFor();
       return page;
     };
@@ -92,6 +132,13 @@ for (const [engine, width] of [
         console.error("provider", e.message.slice(0, 130)),
       );
       await popup.waitForLoadState("domcontentloaded");
+      if (livePair)
+        assert.equal(
+          popup.url(),
+          source.origin +
+            "#" +
+            new URL(page.url()).pathname.split("/").filter(Boolean).at(-1),
+        );
       return popup;
     };
     const allow = async (page, popup) => {
@@ -220,7 +267,7 @@ for (const [engine, width] of [
     await y.getByText(/window was blocked/).waitFor();
     await guest(y);
     console.log(width, "closed, denied, blocked, re-link passed");
-    if (width === 1366) {
+    if (width === 1366 && !livePair) {
       wrong = true;
       const mismatch = await open(a);
       await mismatch.locator("#card").waitFor();
@@ -248,3 +295,4 @@ for (const [engine, width] of [
     await browser.close();
   }
 }
+if (livePair) await confirmPair();
