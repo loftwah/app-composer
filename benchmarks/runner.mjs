@@ -27,7 +27,7 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { validateBenchmarkSuite } from "../src/lib/benchmark-suite.mjs";
+import { indexBenchmarkRows, validateBenchmarkSuite } from "../src/lib/benchmark-suite.mjs";
 
 const exec = promisify(execFile);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -196,16 +196,16 @@ export async function runSuitePack(pack, options = {}) {
           name: suite.name ?? moduleName,
           run: async (suiteContext) => {
             const checks = await suite.run(suiteContext);
-            const byId = new Map(
-              (Array.isArray(checks) ? checks : []).map((check) => [check?.id, check]),
-            );
+            const byId = indexBenchmarkRows(Array.isArray(checks) ? checks : []);
             return ids.map(
               (id) =>
                 byId.get(id) ?? {
                   id,
-                  name: `Check ${id} exists`,
+                  name: `Check ${id} appears exactly once`,
                   status: "fail",
-                  detail: `${moduleName} did not return the check ${id} named by the pack.`,
+                  detail: byId.has(id)
+                    ? `${moduleName} returned the check ${id} more than once.`
+                    : `${moduleName} did not return the check ${id} named by the pack.`,
                 },
             );
           },

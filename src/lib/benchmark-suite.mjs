@@ -75,6 +75,20 @@ function instant(value) {
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
 
+/**
+ * Keep a duplicate ID distinct from an absent one. A later pass cannot replace a failure.
+ * @template {{id?: string}} T
+ * @param {T[]} rows
+ */
+export function indexBenchmarkRows(rows) {
+  /** @type {Map<string, T | null>} */
+  const byId = new Map();
+  for (const row of rows) {
+    if (row?.id) byId.set(row.id, byId.has(row.id) ? null : row);
+  }
+  return byId;
+}
+
 /** @param {any} results @param {BenchmarkSuiteCheck} check @param {string} packId */
 export function findBenchmarkCheck(results, check, packId) {
   if (!Array.isArray(results?.suites)) return null;
@@ -82,10 +96,13 @@ export function findBenchmarkCheck(results, check, packId) {
   if (pack && (pack.id !== packId || pack.schema !== BENCHMARK_SUITE_SCHEMA || pack.providerFree !== true)) return null;
   /** @type {{id?: string, checks?: {id?: string, module?: string, status?: string, detail?: string}[]}[]} */
   const suites = results.suites;
-  const suite = suites.find((entry) => entry?.id === (pack ? packId : check.module));
-  return Array.isArray(suite?.checks)
-    ? suite.checks.find((entry) => entry?.id === check.id && (!pack || entry.module === check.module)) ?? null
-    : null;
+  const suite = indexBenchmarkRows(suites).get(pack ? packId : check.module);
+  const ambiguous = { status: "ambiguous", detail: "The run lists this suite or check more than once." };
+  if (suite === null) return ambiguous;
+  if (!Array.isArray(suite?.checks)) return null;
+  const rows = pack ? suite.checks.filter(entry => entry?.module === check.module) : suite.checks;
+  const found = indexBenchmarkRows(rows).get(check.id);
+  return found === null ? ambiguous : found ?? null;
 }
 
 /**

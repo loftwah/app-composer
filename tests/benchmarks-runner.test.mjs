@@ -191,3 +191,20 @@ test("--write records source, generatedAt, totals and suites", async (t) => {
   assert.equal(written.suites[0].checks[0].id, "fixture-pass-1");
   assert.deepEqual(JSON.parse(result.stdout), written);
 });
+
+test("a named pack cannot select a passing duplicate after a failing check", async t => {
+  const root = await tempRoot(t);
+  const check = PASSING.checks[0];
+  const directory = await writeSuite(root, "fixture-pass.mjs", suiteSource({
+    ...PASSING,
+    checks: [{ ...check, status: "fail" }, check],
+  }));
+  const pack = JSON.parse(await readFile(path.join(repoRoot, "benchmarks/suites/flow-01.json"), "utf8"));
+  pack.checks = [{ module: PASSING.id, id: check.id }];
+  await writeSuite(root, "flow-01.json", JSON.stringify(pack));
+  const run = await runCli(["--suites", directory, "--suite", pack.id]);
+  assert.equal(run.code, 1);
+  const report = JSON.parse(run.stdout);
+  assert.deepEqual(report.totals, { pass: 0, fail: 1, blocked: 0, checks: 1 });
+  assert.match(report.suites[0].checks[0].detail, /more than once/);
+});

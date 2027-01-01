@@ -181,3 +181,28 @@ test('the CLI accepts --suite and keeps the normal exit contract', async () => {
   assert.equal(json.pack.id, 'FLOW-01');
   assert.equal(json.pack.providerFree, true);
 });
+
+test('conflicting check and suite identities cannot establish recorded evidence', async () => {
+  const result = await runSuitePack(await findSuiteSpec('FLOW-01'));
+  const named = {
+    source: spec.evidence.source,
+    generatedAt: spec.evidence.recordedAt,
+    pack: { id: spec.id, schema: spec.schema, providerFree: true },
+    suites: [result],
+  };
+  for (const receipt of [named, latest]) {
+    const suite = receipt.suites.find(row => row.id === (receipt.pack ? spec.id : spec.checks[0].module));
+    const check = suite.checks.find(row => row.id === spec.checks[0].id);
+    const failed = { ...check, status: 'fail' };
+    for (const suites of [
+      [...receipt.suites, { ...suite, checks: [failed] }],
+      receipt.suites.map(row => row === suite ? { ...row, checks: [...row.checks, failed] } : row),
+    ]) {
+      const summary = assertBenchmarkSuite(spec, { results: { ...receipt, suites } });
+      assert.notEqual(summary.evidenceState, 'recorded');
+      assert.match(summary.evidenceNote, /ambiguous|multiple|more than once/i);
+    }
+  }
+  result.checks.push({ ...result.checks[0], module: 'unrelated-module' });
+  assert.equal(assertBenchmarkSuite(spec, { results: named }).evidenceState, 'recorded');
+});
