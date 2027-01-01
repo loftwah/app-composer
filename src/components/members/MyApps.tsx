@@ -742,17 +742,18 @@ export default function MyApps() {
         </div>
         <div hidden={view !== "apps"}>
           <h2>Tools shared with you</h2>
-          {grants.every((g) => g.app !== "guestbook") ? (
+          {grants.every((g) => g.app !== "guestbook") && (
             <p>
               No Guestbook actions are shared with you in this workspace. Your
               profile permissions are separate.
             </p>
-          ) : (
+          )}
+          {account && selected && (
             <GuestbookTools
-              key={`${account?.actor.subject}/${selected}`}
+              key={`${account.actor.subject}/${selected}`}
               grants={grants.filter((g) => g.app === "guestbook")}
               workspace={selected}
-              account={account!}
+              account={account}
               refreshAccess={() => load()}
               dirtyChanged={(value) => {
                 appDrafts.current.guestbook = value;

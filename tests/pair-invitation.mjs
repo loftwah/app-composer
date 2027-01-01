@@ -328,13 +328,61 @@ export async function checkInvitedGuest(book, pins, PNG, openMember) {
       await checkPublic(status === "approved");
     }
     await revoke("moderate");
+    // Removing a grant must never retarget a draft, its alias or consent.
+    const draft = apps.getByLabel("Your message");
+    const consent = apps.getByLabel(/I agree to publish/);
+    const selected = apps.getByLabel("Selected visitor book");
+    await draft.fill("Only for this visitor book");
+    await consent.check();
     await revoke("contribute");
+    await refresh();
+    await apps.getByText(/You can no longer post/).waitFor();
+    assert.equal(await draft.isEditable(), false);
+    assert.equal(await draft.inputValue(), "Only for this visitor book");
+    const other = "fictional-other-book";
+    f.sqlite
+      .prepare(
+        "INSERT INTO creator_app_resources(id,workspace_id,app,account_id,environment,target,state) VALUES(?,?,'guestbook',?,?,?,'ready')",
+      )
+      .run(other, workspace, account, environment, target);
+    assert((await f.grant(guest, "guestbook", other, "contribute")).ok);
+    await refresh();
+    await selected.locator("option[value='" + other + "']").waitFor({
+      state: "attached",
+    });
+    assert.equal(await selected.inputValue(), resource);
+    assert(await selected.isDisabled());
+    assert.equal(await submit.count(), 0);
+    await button(apps, "Discard draft").tap();
+    await submit.waitFor();
+    assert.equal(await selected.inputValue(), other);
+    assert.equal(await draft.inputValue(), "");
+    assert.equal(await consent.isChecked(), false);
+    assert.equal(await apps.getByLabel("Public alias").inputValue(), guest.name);
+    await draft.fill("Stay in the second book");
+    await consent.check();
+    assert((await f.grant(guest, "guestbook", resource, "contribute")).ok);
+    assert((await f.revoke(guest, "guestbook", other, "contribute")).ok);
+    await refresh();
+    await apps.getByText(/You can no longer post/).waitFor();
+    assert.equal(await selected.inputValue(), other);
+    assert.equal(await draft.inputValue(), "Stay in the second book");
+    assert.equal(await submit.count(), 0);
+    assert((await f.grant(guest, "guestbook", other, "contribute")).ok);
+    await refresh();
+    await submit.waitFor();
+    assert.equal(await selected.inputValue(), other);
+    assert.equal(await draft.inputValue(), "Stay in the second book");
+    assert.equal(await consent.isChecked(), false);
+    await draft.fill("");
+    assert((await f.revoke(guest, "guestbook", other, "contribute")).ok);
+    assert((await f.revoke(guest, "guestbook", resource, "contribute")).ok);
     await refresh();
     await apps.getByText(/No Guestbook actions/).waitFor();
     assert.equal((await send()).code, "FORBIDDEN");
     await checkPublic(false);
     console.log(
-      "People invitation, cancellation, acceptance, permission changes, My Apps submission, private media, approval, rejection, revoked review refusal, fresh decisions after regrant, restoration and withdrawal passed.",
+      "People invitation, cancellation, acceptance, permission changes, My Apps submission, private media, approval, rejection, revoked review refusal, fresh decisions after regrant, restoration, withdrawal and book-specific drafts after access changes passed.",
     );
   } finally {
     f.close();

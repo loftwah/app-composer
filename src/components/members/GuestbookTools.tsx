@@ -95,7 +95,8 @@ export default function GuestbookTools({
   const [message, setMessage] = useState("");
   const [fitsPostcard, setFitsPostcard] = useState(true);
   const messageErrorId = useId();
-  const [alias, setAlias] = useState((account.actor.name ?? "").slice(0, 60));
+  const defaultAlias = (account.actor.name ?? "").slice(0, 60);
+  const [alias, setAlias] = useState(defaultAlias);
   const [consent, setConsent] = useState(false);
   const [loaded, setList] = useState<{ grant: Grant; review: Review }>();
   const [busy, setBusy] = useState(false);
@@ -114,7 +115,8 @@ export default function GuestbookTools({
       (g) =>
         g.resource === selected && g.action === action && g.status !== "revoked",
     );
-  const canContribute = !!permission("contribute");
+  const contribution = permission("contribute");
+  const canContribute = !!contribution;
   const moderation = permission("moderate");
   // A contributor can lose and regain review access without changing books.
   const list =
@@ -126,19 +128,24 @@ export default function GuestbookTools({
   const membersOnly = grants.some(
     (g) => g.resource === selected && g.contributions === "members",
   );
-  // A grant change can remove the selected visitor book without remounting this
-  // panel. Fall back to the first current book so the controls never keep a
-  // silently dangling selection.
+  // Never move a draft or its receipt lookup to another visitor book.
+  const changed = busy || uncertain || !!message.trim();
+  const available = resources.includes(selected);
   useEffect(() => {
-    if (resources.includes(selected)) return;
+    if (available || changed) return;
     generation.current++;
     setSelected(resources[0] ?? "");
+    setAlias(defaultAlias);
     setList(undefined);
     setStatus("");
     setError("");
-  }, [resources.join("|"), selected]);
+  }, [resources.join("|"), available, changed, defaultAlias]);
   useEffect(() => {
-    const changed = busy || uncertain || !!message.trim();
+    if (!attempt.current) setConsent(false);
+    setRecovery(undefined);
+    recoveryObservation.current = undefined;
+  }, [selected, contribution?.id, contribution?.revision]);
+  useEffect(() => {
     dirtyChanged?.(changed);
     const leave = (event: BeforeUnloadEvent) => {
       if (changed) {
@@ -151,7 +158,7 @@ export default function GuestbookTools({
       window.removeEventListener("beforeunload", leave);
       dirtyChanged?.(false);
     };
-  }, [busy, uncertain, message, dirtyChanged]);
+  }, [changed, dirtyChanged]);
   useEffect(() => {
     live.current = true;
     return () => {
@@ -167,6 +174,12 @@ export default function GuestbookTools({
     capability: "contribute" | "moderate" | "contribution-status",
     input: Record<string, unknown>,
   ) => {
+    if (
+      capability !== "moderate" &&
+      attempt.current &&
+      attempt.current.resource !== selected
+    )
+      throw Error("This submission belongs to another visitor book.");
     const before = await memberSession();
     if (!sameAccount(account, before)) {
       setList(undefined);
@@ -246,22 +259,28 @@ export default function GuestbookTools({
       "Postcard submitted for review. It remains private until an authorised moderator approves it.",
     );
   };
+  if (!resources.length && !changed) return null;
   return (
     <section>
       <h3>Here / there</h3>
       <label className="member-scope">
         Selected visitor book
         <select
-          disabled={busy || uncertain || !!message.trim()}
+          disabled={changed}
           value={selected}
           onChange={(e) => {
             generation.current++;
             setSelected(e.target.value);
+            setAlias(defaultAlias);
+            setConsent(false);
             setList(undefined);
             setStatus("");
             setError("");
           }}
         >
+          {!available && (
+            <option value={selected}>Previous visitor book unavailable</option>
+          )}
           {resources.map((resource, index) => (
             <option key={resource} value={resource}>
               Shared visitor book {index + 1}
@@ -277,6 +296,38 @@ export default function GuestbookTools({
       <p role="status" aria-live="polite">
         {status}
       </p>
+      {!canContribute && (uncertain || !!message.trim()) && (
+        <div>
+          <p role="status">
+            You can no longer post to this visitor book. Copy your message or
+            refresh app permissions if the owner restores access.
+          </p>
+          <label>
+            Your message
+            <textarea readOnly value={message} />
+          </label>
+          {uncertain ? (
+            <p>
+              Ask the owner to check whether the message arrived before sending
+              it again.
+              {attempt.current && (
+                <code> {attempt.current.input.operationId}</code>
+              )}
+            </p>
+          ) : (
+            <button
+              disabled={busy}
+              onClick={() => {
+                setMessage("");
+                setAlias(defaultAlias);
+                setConsent(false);
+              }}
+            >
+              Discard draft
+            </button>
+          )}
+        </div>
+      )}
       {canContribute && (
         <details open>
           <summary>
