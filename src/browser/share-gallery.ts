@@ -623,23 +623,28 @@ export function mountShareGallery(wall: HTMLElement) {
 
   async function move(step: number) {
     if (!current) return;
-    const from = current;
     let links = artworkLinks();
-    const index = links.indexOf(from) + step;
+    const index = links.indexOf(current) + step;
     if (index === links.length && more && !more.hidden) {
-      if (!(await load())) {
+      // The grid can finish loading after the reader has left and reopened this tile.
+      const request = previewRequest;
+      const loadedPage = await load();
+      if (request?.signal.aborted || !dialog.open) return;
+      if (!loadedPage) {
+        if (content.querySelector("[data-gallery-page-retry]")) return;
         const retry = document.createElement("a");
+        retry.dataset.galleryPageRetry = "";
         retry.href = more.href;
         retry.textContent = "Continue to the next page";
         const message = document.createElement("p");
         message.setAttribute("role", "status");
         message.append("Couldn’t load the next artwork. ", retry);
-        if (current === from && dialog.open) content.append(message);
+        content.append(message);
         return;
       }
       links = artworkLinks();
     }
-    if (current === from && dialog.open && links[index])
+    if (dialog.open && links[index])
       await show(links[index], "replace");
   }
 
