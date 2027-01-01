@@ -108,3 +108,31 @@ test('takeaway choices have art and only exact brand aliases get a mark', async 
   assert.equal(isSpinBrand('Subway station'), false);
   assert.equal(isSpinBrand('Burgers'), false);
 });
+
+test('a broken rounds parameter cannot silently switch the draw mode', () => {
+  for (const value of ['', '0x3', '3e0', ' ', '1&rounds=3', '2', '23']) {
+    assert.equal(readPack(new URL('https://spin.loftwah.com/?preset=takeaway&rounds=' + value)), null, value);
+  }
+});
+
+test('two wheels share one icon request and a failed decode can retry', async (t) => {
+  const { loadSpinChoiceIcons, spinChoiceIcon } = await import('../src/browser/spin-art.mjs');
+  let attempts = 0;
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'Image');
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'Image', original);
+    else delete globalThis.Image;
+  });
+  globalThis.Image = class {
+    async decode() {
+      if (++attempts === 1) throw new Error('offline');
+    }
+  };
+  await Promise.all([loadSpinChoiceIcons(['Yes', 'Yes']), loadSpinChoiceIcons(['Yes'])]);
+  assert.equal(attempts, 1);
+  assert.equal(spinChoiceIcon('Yes'), undefined);
+  await loadSpinChoiceIcons(['Yes']);
+  assert.equal(attempts, 2);
+  assert.equal(spinChoiceIcon('Yes').src, '/spin-brand/choices/check.svg');
+  assert.equal(loadSpinChoiceIcons(['Yes']), null);
+});

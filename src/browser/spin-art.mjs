@@ -66,45 +66,57 @@ const choicesByIcon = {
   'circle-x': ['No'],
   scissors: ['Scissors'],
 };
+/** @param {string} label */
 const normalize = label => label?.toLowerCase().replace(/[’']/g, '').trim().replace(/\s+/g, ' ');
 const choiceIcons = new Map(Object.entries(choicesByIcon).flatMap(([icon, labels]) =>
   labels.map(label => [normalize(label), icon]),
 ));
 for(const place of dining) for(const {name,kind} of place.venues) choiceIcons.set(normalize(name),kind);
 for(const trip of trips)for(const place of trip.places)if(!choiceIcons.has(normalize(place.name)))choiceIcons.set(normalize(place.name),place.icon);
+/** @type {Map<string, {image?: HTMLImageElement, ready: Promise<void>}>} */
 const images = new Map();
 
+/** @param {string} label */
 const lookup = label => choiceIcons.get(normalize(label));
+/** @param {string} name */
 const iconUrl = name => `/spin-brand/choices/${name}.${rasterMarks.has(name) ? 'png' : 'svg'}`;
 
+/** @param {string} label */
 export function isSpinBrand(label) {
-  return Object.hasOwn(brandLabels, lookup(label));
+  const name = lookup(label);
+  return name !== undefined && Object.hasOwn(brandLabels, name);
 }
 
+/** @param {string} label */
 export function spinChoiceIconUrl(label) {
   const name = lookup(label);
   return name ? iconUrl(name) : '';
 }
 
+/** @param {string} label */
 export function spinChoiceIcon(label) {
-  return images.get(lookup(label))?.image;
+  const name = lookup(label);
+  return name ? images.get(name)?.image : undefined;
 }
 
+/** @param {string[]} labels */
 export function loadSpinChoiceIcons(labels) {
 
-  const names = new Set(labels.map(lookup).filter(Boolean));
+  const names = new Set(labels.map(lookup).filter(name => name !== undefined));
   const pending = [];
   for (const name of names) {
-    if (!images.has(name)) {
+    let entry = images.get(name);
+    if (!entry) {
       const image = new Image();
-      const entry = {};
       image.src = iconUrl(name);
-      entry.ready = image.decode().then(() => { entry.image = image; }).catch(() => { images.delete(name); });
-      images.set(name, entry);
-      pending.push(entry.ready);
-    } else if (!images.get(name).image) {
-      pending.push(images.get(name).ready);
+      /** @type {{image?: HTMLImageElement, ready: Promise<void>}} */
+      const loading = {
+        ready: image.decode().then(() => { loading.image = image; }).catch(() => { images.delete(name); }),
+      };
+      images.set(name, loading);
+      entry = loading;
     }
+    if (!entry.image) pending.push(entry.ready);
   }
   return pending.length ? Promise.all(pending) : null;
 }

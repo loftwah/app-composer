@@ -167,7 +167,7 @@ Separate checks covered 72 more. The other six were identical copies of the
 reviewed web-vitals bundle. The earlier [bridge inventory](runtime-source-coverage.md#earlier-inventory)
 retains the original six revisions and compiler commands.
 
-New content projects run `pnpm check:runtime` during both lint and type checking.
+New content projects run their [`check:runtime` script](../lib/content-model/site-template/package.json) during both lint and type checking.
 That command checks the Worker and React editor with their respective no-emit
 configurations. The generator captures the template files and records their
 hashes when it creates the project. The Get Ready packages ship their own

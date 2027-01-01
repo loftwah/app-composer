@@ -3,6 +3,7 @@ import { spinPresetById } from './spin-presets.mjs';
 import { spinTemplate, displayUrl } from './spin-display.mjs';
 import { validateSpinConfig, spinChoiceLimit } from './spin-protocol.mjs';
 
+/** @type {Record<string, [string, string]>} */
 export const prompts = {
   roadtrip: ['Road trip', 'Who gets the aux cord on a road trip?'],
   flatmate: ['Flatmates', 'Who would I share an apartment with?'],
@@ -29,6 +30,7 @@ export const prompts = {
   band: ['Band AU', 'Who fronts the band?'],
 };
 
+/** @param {string} id */
 function variants(id) {
   const entries = Object.entries(packQuestions(id));
   return Object.fromEntries(
@@ -38,11 +40,13 @@ function variants(id) {
     ]),
   );
 }
+/** @param {string | undefined} id */
 export function questionsFor(id) {
   const pack = lookupPack(id);
   if (!pack) return ['group', 'friday', 'shortlist', 'review'].map((key) => prompts[key][1]);
-  return [...new Set([pack.question, ...Object.values(variants(id))])];
+  return [...new Set([pack.question, ...Object.values(variants(pack.id))])];
 }
+/** @param {string} id @param {string} question */
 export function variantFor(id, question) {
   if (lookupPack(id)?.question === question) return undefined;
   return (
@@ -50,17 +54,20 @@ export function variantFor(id, question) {
     Object.keys(prompts).find((key) => prompts[key][1] === question)
   );
 }
+/** @param {string | null | undefined} id */
 export function lookupPack(id) {
-  return Object.hasOwn(spinPresetById, id) && spinPresetById[id].entries.length ? spinPresetById[id] : undefined;
+  return id && Object.hasOwn(spinPresetById, id) && spinPresetById[id].entries.length ? spinPresetById[id] : undefined;
 }
 
+/** @param {import("./spin-protocol.mjs").SpinConfig} config @param {string | undefined} id */
 export function packLink(config, id, slots = false) {
   const pack = lookupPack(id);
   if (!pack) return spinTemplate(config, slots);
-  const url = new URL(displayUrl('/?preset=' + id, slots));
-  if (config.bestOf !== 1) url.searchParams.set('rounds', String(config.bestOf));
+  const url = new URL(displayUrl('/?preset=' + pack.id, slots));
+  setPackRounds(url, config.bestOf);
+  /** @type {{q?: string, e?: (string | number | [number, number])[]}} */
   const diff = {};
-  const variant = variantFor(id, config.question);
+  const variant = variantFor(pack.id, config.question);
   if (variant) url.searchParams.set('variant', variant);
   else if (config.question !== pack.question) diff.q = config.question;
   if (config.entries.length !== pack.entries.length || config.entries.some((v, i) => v !== pack.entries[i])) {
@@ -70,7 +77,7 @@ export function packLink(config, id, slots = false) {
       const pos = positions.get(name);
       const prev = diff.e.at(-1);
       if (pos !== undefined && Array.isArray(prev) && prev[1] + 1 === pos) prev[1] = pos;
-      else if (pos !== undefined && Number.isInteger(prev) && prev + 1 === pos)
+      else if (pos !== undefined && typeof prev === 'number' && prev + 1 === pos)
         diff.e[diff.e.length - 1] = [prev, pos];
       else diff.e.push(pos ?? name);
     }
@@ -79,9 +86,12 @@ export function packLink(config, id, slots = false) {
   return url.href;
 }
 
+/** @param {URL} url */
 export function readPack(url) {
   const pack = lookupPack(url.searchParams.get('preset'));
   if (!pack) return null;
+  const rounds = url.searchParams.getAll('rounds');
+  if (rounds.length > 1 || !/^(0|[1-9][0-9]*)$/.test(rounds[0] ?? '1')) return null;
   try {
     const raw = new URLSearchParams(url.hash.slice(1)).get('mix');
     const diff = raw === null ? {} : JSON.parse(raw);
@@ -111,7 +121,7 @@ export function readPack(url) {
         } else entries.push(Number.isInteger(item) ? pack.entries[item] : item);
         if (entries.length > spinChoiceLimit) return null;
       }
-    const variant = url.searchParams.get('variant');
+    const variant = url.searchParams.get('variant') ?? '';
     const choices = variants(pack.id);
     return validateSpinConfig({
       question:
@@ -123,9 +133,15 @@ export function readPack(url) {
               ? prompts[variant][1]
               : pack.question,
       entries: diff.e ? entries : pack.entries,
-      bestOf: Number(url.searchParams.get('rounds') ?? 1),
+      bestOf: Number(rounds[0] ?? 1),
     });
   } catch {
     return null;
   }
+}
+
+/** @param {URL} url @param {number} bestOf */
+export function setPackRounds(url, bestOf) {
+  if (bestOf === 1) url.searchParams.delete('rounds');
+  else url.searchParams.set('rounds', String(bestOf));
 }
