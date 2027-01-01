@@ -15,7 +15,8 @@ import {
 } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { createRequire } from "node:module";
+import { unstable_splitSqlQuery } from "wrangler";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { reviewPairUpgrade } from "../src/lib/init-pair-recovery.mjs";
 import { validateSpec } from "../src/lib/spec.mjs";
@@ -58,7 +59,7 @@ function decode(text) {
   return spec;
 }
 
-async function load(dir, source, provider, token) {
+async function load(dir, source, provider, token, storage) {
   const { id, commit, manifestDigest } = source;
   const repository =
     process.env[id.toUpperCase() + "_ROOT"] ||
@@ -94,35 +95,19 @@ async function load(dir, source, provider, token) {
       resolve(path, id === "guestbook" ? "src/app.ts" : "src/worker.ts"),
     ).href
   );
-  const sqlite = new DatabaseSync(":memory:");
-  for (const name of readdirSync(resolve(path, "migrations")).sort())
-    sqlite.exec(readFileSync(resolve(path, "migrations", name), "utf8"));
-  function prepare(sql, params = []) {
-    return {
-      bind: (...values) => prepare(sql, values),
-      first: async () => sqlite.prepare(sql).get(...params) ?? null,
-      all: async () => ({ results: sqlite.prepare(sql).all(...params) }),
-      run: async () => sqlite.prepare(sql).run(...params),
-    };
+  const DB = await storage.getD1Database(id + "_db");
+  const MEDIA = await storage.getR2Bucket(id + "_media");
+  for (const name of readdirSync(resolve(path, "migrations")).sort()) {
+    const sql = readFileSync(resolve(path, "migrations", name), "utf8");
+    await DB.batch(
+      unstable_splitSqlQuery(sql).map((statement) => DB.prepare(statement)),
+    );
   }
-  const objects = new Map();
   const env = {
-    DB: { prepare },
+    DB,
+    MEDIA,
     OWNER_API_TOKEN: token,
     PUBLIC_ORIGIN: origin,
-    MEDIA: {
-      async put(key, data) {
-        objects.set(key, data);
-      },
-      async get(key) {
-        return objects.has(key)
-          ? { body: new Blob([objects.get(key)]).stream() }
-          : null;
-      },
-      async delete(key) {
-        objects.delete(key);
-      },
-    },
     ...(provider
       ? {
           PROVIDER_ORIGIN: origin,
@@ -159,7 +144,7 @@ async function load(dir, source, provider, token) {
     return response.json();
   }
   assert.equal((await (await request("/build.json")).json()).revision, commit);
-  return { fetch, request, post, sqlite, path };
+  return { fetch, request, post, DB, MEDIA, path };
 }
 
 // Use exactly the consumer and operator contracts, with no HTTP transport.
@@ -250,9 +235,9 @@ async function apply(pair, spec) {
     assert.ok(
       result.ok && result.revision === pins[id] && result.site === "operator",
     );
-    const stored = pair[id].sqlite
-      .prepare("SELECT value FROM settings WHERE id='config'")
-      .get().value;
+    const stored = await pair[id].DB.prepare(
+      "SELECT value FROM settings WHERE id='config'",
+    ).first("value");
     check(stored);
     const value = JSON.parse(stored);
     for (const [key, expected] of Object.entries(configuration))
@@ -265,9 +250,11 @@ async function apply(pair, spec) {
     check(await page.text());
   }
   for (const card of spec.cards) {
-    const prior = pair.showcase.sqlite
-      .prepare("SELECT title FROM cards WHERE url=?")
-      .get(card.url);
+    const prior = await pair.showcase.DB.prepare(
+      "SELECT title FROM cards WHERE url=?",
+    )
+      .bind(card.url)
+      .first();
     if (prior)
       assert.equal(
         prior.title,
@@ -287,12 +274,30 @@ async function withPair(spec, action) {
   mkdirSync(parent, { recursive: true });
   const dir = mkdtempSync(resolve(parent, "init-pair-"));
   const pair = {};
+  const { Miniflare, convertV4MiniflareOptions } = createRequire(
+    import.meta.resolve("wrangler"),
+  )("miniflare");
+  let storage;
   try {
+    storage = new Miniflare(
+      convertV4MiniflareOptions({
+        host: "127.0.0.1",
+        port: 0,
+        modules: true,
+        script:
+          "export default {fetch(){return new Response(null,{status:404})}}",
+        compatibilityDate: "2026-10-01",
+        d1Databases: ["guestbook_db", "showcase_db"],
+        r2Buckets: ["guestbook_media", "showcase_media"],
+        d1Persist: false,
+        r2Persist: false,
+      }),
+    );
     const runtime = { PUBLIC_ORIGIN: adminOrigin };
     for (const source of spec.sources) {
       const token = randomBytes(32).toString("hex");
       const binding = source.id.toUpperCase();
-      const service = await load(dir, source, pair.guestbook, token);
+      const service = await load(dir, source, pair.guestbook, token, storage);
       pair[source.id] = service;
       runtime[binding] = { fetch: service.fetch };
       runtime[binding + "_OWNER_TOKEN"] = token;
@@ -302,8 +307,11 @@ async function withPair(spec, action) {
     await action(pair);
   } finally {
     owners.delete(pair);
-    for (const app of Object.values(pair)) app.sqlite.close();
-    rmSync(dir, { recursive: true, force: true });
+    try {
+      await storage?.dispose();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   }
 }
 
@@ -335,7 +343,9 @@ async function serve(pair, action) {
       }
       return;
     }
-    if (!/^\/(?:item\/[\w-]+|media\/[\w-]+|build\.json)?$/.test(route)) {
+    if (
+      !/^\/(?:contribute|item\/[\w-]+|media\/[\w-]+|build\.json)?$/.test(route)
+    ) {
       res.writeHead(404).end();
       return;
     }
@@ -554,7 +564,7 @@ async function browserTest(url) {
         await apply(pair, remix);
         await apply(pair, remix);
         assert.equal(
-          showcase.sqlite.prepare("SELECT COUNT(*) n FROM cards").get().n,
+          await showcase.DB.prepare("SELECT COUNT(*) n FROM cards").first("n"),
           2,
         );
         await inspect(
@@ -592,7 +602,7 @@ async function browserTest(url) {
 
 if (process.argv[2] === "--card-order") {
   const { checkCardOrder } = await import("./pair-card-order.mjs");
-  await checkCardOrder({ withPair, owners, adminOrigin, origin });
+  await checkCardOrder({ withPair, serve, owners, adminOrigin, origin });
 } else if (process.argv[2] === "--handoff") {
   try {
     function read(file) {
@@ -609,10 +619,10 @@ if (process.argv[2] === "--card-order") {
     await withPair(spec, async (pair) => {
       await apply(pair, target);
       const count = () =>
-        pair.showcase.sqlite.prepare("SELECT COUNT(*) n FROM cards").get().n;
-      const initial = count();
+        pair.showcase.DB.prepare("SELECT COUNT(*) n FROM cards").first("n");
+      const initial = await count();
       await apply(pair, target);
-      assert.equal(count(), initial);
+      assert.equal(await count(), initial);
     });
     console.log(
       "Verified both local app handlers. Native admin read the saved settings for each app with its temporary key. Both apps refused the other key. Repeated link application passed. Temporary state discarded. No deployment.",

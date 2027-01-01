@@ -6,8 +6,84 @@ import { manageMiniapps } from "../src/lib/miniapp-admin.mjs";
 import { loadPlaywright } from "../scripts/lib/playwright.mjs";
 import { createRequire } from "node:module";
 import { explorerSpec } from "../src/lib/spec.mjs";
+// Use the real contribution form and the pinned handler. No anonymous POST
+// route is opened on the loopback server.
+async function sendPostcard({ chromium, pair, serve, caption, PNG }) {
+  const { guestbook } = pair;
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+    });
+    page.setDefaultTimeout(8000);
+    let submissions = 0,
+      submitted;
+    await serve(pair, async (base) => {
+      await page.route("**/*", async (route) => {
+        const req = route.request();
+        if (new URL(req.url()).origin !== base) return route.abort();
+        if (req.method() === "GET") return route.continue();
+        if (
+          req.method() !== "POST" ||
+          req.url() !== base + "/guestbook/api/guest-postcard"
+        )
+          return route.abort();
+        submissions++;
+        const payload = req.postDataJSON();
+        const response = await guestbook.request(
+          "/api/guest-postcard",
+          payload,
+        );
+        const result = await response.json();
+        if (response.status === 201)
+          submitted = {
+            id: result.id,
+            png: PNG.sync.read(Buffer.from(payload.png, "base64")),
+          };
+        await route.fulfill({ status: response.status, json: result });
+      });
+      await page.goto(base + "/guestbook/contribute");
+      const message = page.locator("#postcard-message");
+      await message.fill(caption);
+      await page.locator("[name=author]").fill("Fixture");
+      const picker = page.locator("#photo-file");
+      const file = PNG.sync.write(
+        new PNG({ width: 120, height: 90, fill: true }),
+      );
+      await picker.setInputFiles({
+        name: "fixture.png",
+        mimeType: "image/png",
+        buffer: file,
+      });
+      await page.getByRole("button", { name: "Remove photo" }).click();
+      assert.equal(await picker.evaluate((input) => input.files.length), 0);
+      assert.equal(await message.inputValue(), caption);
+      await page.getByText("Show the public guest code").click();
+      const code = await page.locator("#postcard-code-hint strong").innerText();
+      await page.locator("[name=code]").fill(code);
+      const consent = page.locator("[name=consent]");
+      const send = page.locator("button[type=submit]");
+      assert.equal(await consent.isChecked(), false);
+      await send.click();
+      assert(await consent.evaluate((el) => el.validity.valueMissing));
+      assert.equal(submissions, 0);
+      await consent.check();
+      await send.dblclick();
+      await page.getByRole("button", { name: "Message sent" }).waitFor();
+      assert(await send.isDisabled());
+      assert.equal(submissions, 1);
+      assert(submitted?.id);
+    });
+    return submitted;
+  } finally {
+    await browser.close();
+  }
+}
+
 export async function checkCardOrder({
   withPair,
+  serve,
   owners,
   adminOrigin,
   origin,
@@ -69,27 +145,38 @@ const Page=pages['/apps']; createRoot(document.getElementById('root')).render(<P
   await withPair(spec, async (pair) => {
     const { guestbook, showcase } = pair;
     const { PNG } = await import("pngjs");
-    const png = new PNG({ width: 120, height: 90 });
-    png.data.fill(221);
     const caption = "Lantern ferry";
-    const postcard = {
-      caption,
-      author: "Fixture",
-      code: "hunter2",
-      consent: true,
-      png: PNG.sync.write(png).toString("base64"),
-    };
+    const rows = () =>
+      guestbook.DB.prepare("SELECT id, status FROM photos").all();
+    const media = () => guestbook.MEDIA.list({ prefix: "photos/" });
+    assert.equal((await rows()).results.length, 0);
     await guestbook.post(
       "/api/guest-postcard",
-      { ...postcard, consent: false },
+      {
+        caption,
+        author: "Fixture",
+        code: "hunter2",
+        consent: false,
+        png: PNG.sync
+          .write(new PNG({ width: 120, height: 90, fill: true }))
+          .toString("base64"),
+      },
       400,
       false,
     );
-    const { id } = await guestbook.post(
-      "/api/guest-postcard",
-      postcard,
-      201,
-      false,
+    assert.equal((await rows()).results.length, 0);
+    assert.equal((await media()).objects.length, 0);
+    const { id, png } = await sendPostcard({
+      chromium,
+      pair,
+      serve,
+      caption,
+      PNG,
+    });
+    assert.deepEqual((await rows()).results, [{ id, status: "pending" }]);
+    assert.deepEqual(
+      (await media()).objects.map((o) => o.key),
+      ["photos/" + id + ".png"],
     );
     await guestbook.post(
       "/api/moderate",
@@ -232,7 +319,7 @@ const Page=pages['/apps']; createRoot(document.getElementById('root')).render(<P
       await checkVisibility(false);
       assert.deepEqual(errors, []);
       console.log(
-        "Consent, guest refusal, approval, feature, conflict, retained draft, retry, public order and withdrawal passed.",
+        "Isolated D1/R2, guest consent, double-submit protection, pending privacy, denied moderation, approval, feature, conflict, retained draft, retry, public order and withdrawal passed.",
       );
     } finally {
       await Promise.all(browsers.map((browser) => browser.close()));
