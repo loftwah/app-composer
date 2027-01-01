@@ -35,12 +35,14 @@ const productRoutes = new Map([
   ['/downloads', '/prints-desktop/downloads'],
 ]);
 
+/** @param {URL} url */
 export function isPrintsHost(url) {
   return url.hostname === new URL(printsOrigin).hostname;
 }
 
 // The public hostname exposes a small, read-only surface on the existing
 // Worker. Composer APIs, admin routes, and session headers stay on Composer.
+/** @param {Request} request */
 export function printsDomainRequest(request) {
   const url = new URL(request.url);
   if (!isPrintsHost(url)) return null;

@@ -6,6 +6,7 @@ export const beatRows = [
   { sound: "Rim", steps: [62] },
 ];
 
+/** @param {number} step */
 export function countStep(step) {
   return (Math.floor(step / 4) + 1) + ["", " e", " and", " a"][step % 4];
 }

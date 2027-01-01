@@ -1,6 +1,7 @@
 // MIT. Independent maintained copy from app-composer-linkcheck f79597bf28ffa69334f8a3d88866c277388a0d91, src/browser/public-url.ts.
 // MIT. URL syntax policy shared by the hosted inspector and report consumers.
 // This is not a DNS or network check; fetching also requires public egress.
+/** @param {unknown} input */
 export function publicUrl(input) {
     if (typeof input !== "string" ||
         input.length > 2048 ||

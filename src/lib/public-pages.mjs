@@ -42,6 +42,7 @@ const renamedPages = new Map([
   ['/articles/app-composer-tour', '/articles/maestro-tour'],
 ]);
 
+/** @param {string} pathname */
 function preferredPath(pathname) {
   const withoutSlash = pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   const renamed = renamedPages.get(withoutSlash);
@@ -52,6 +53,7 @@ function preferredPath(pathname) {
   return paths.has(withSlash) ? withSlash : pathname;
 }
 
+/** @param {string} pathname */
 export function publicPageCanonical(pathname) {
   const path = preferredPath(pathname);
   const url = new URL(maestroFrontDoor.has(path) ? maestroPublicOrigin : composerOrigin);
@@ -59,6 +61,11 @@ export function publicPageCanonical(pathname) {
   return url;
 }
 
+/**
+ * @param {Request} request
+ * @param {boolean} signedIn
+ * @param {string} productionOrigin
+ */
 export function maestroFrontDoorRedirect(request, signedIn, productionOrigin) {
   const url = new URL(request.url);
   if (signedIn || productionOrigin !== composerOrigin || url.origin !== composerOrigin ||
@@ -69,6 +76,7 @@ export function maestroFrontDoorRedirect(request, signedIn, productionOrigin) {
 
 const archivedAcademyPath = /^\/(?:depot-academy|loftwah-academy)(?:\/(?:index|paths|library|workshops|resilience-lab|linkarooie|workbench)(?:\.html)?)?\/?$/;
 
+/** @param {Request} request */
 export function academyRedirect(request) {
   const url = new URL(request.url);
   if (![composerOrigin, maestroPublicOrigin].includes(url.origin) ||
@@ -80,6 +88,7 @@ export function academyRedirect(request) {
 }
 
 // Older Discover pages linked to the directory as if it were a standalone page.
+/** @param {URL} url */
 export function taskDirectoryRedirect(url) {
   if (url.pathname !== '/jobs' && url.pathname !== '/jobs/') return null;
   return new Response(null, {
@@ -88,6 +97,7 @@ export function taskDirectoryRedirect(url) {
   });
 }
 
+/** @param {Request} request */
 export function publicPageRedirect(request) {
   const url = new URL(request.url);
   if (url.origin !== composerOrigin && url.origin !== 'http://composer.loftwah.com') return null;

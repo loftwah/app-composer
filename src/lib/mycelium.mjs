@@ -7,6 +7,10 @@ export const story = {
   keywords: 'mycelium fungi oyster bonsai trellis bazaar remote computer personal software spin draw cloudflare costs calculator agent remix',
 };
 
+/**
+ * @param {number} millions
+ * @param {number} ms
+ */
 export function workersCost(millions, ms) {
   return { base: 5, requests: Math.max(0, millions - 10) * 0.30,
     cpu: Math.max(0, millions * ms - 30) * 0.02 };

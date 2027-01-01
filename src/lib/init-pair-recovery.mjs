@@ -68,6 +68,11 @@ const contracts = [
   ],
 ];
 
+/**
+ * @param {unknown} a
+ * @param {unknown} b
+ * @returns {boolean}
+ */
 function sameData(a, b) {
   if (a === b) return true;
   if (
@@ -80,10 +85,14 @@ function sameData(a, b) {
     return false;
   return (
     Object.keys(a).length === Object.keys(b).length &&
-    Object.keys(a).every((k) => Object.hasOwn(b, k) && sameData(a[k], b[k]))
+    Object.keys(a).every(
+      (k) =>
+        Object.hasOwn(b, k) && sameData(Reflect.get(a, k), Reflect.get(b, k)),
+    )
   );
 }
 
+/** @param {Record<string, unknown> | null | undefined} input */
 export function reviewPairUpgrade(input) {
   if (
     input?.preset !== "composition" ||

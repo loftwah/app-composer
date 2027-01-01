@@ -1,5 +1,6 @@
 // Public workshop scenes are named explicitly. Private drawing and account
 // parameters stay with the original site.
+/** @param {URL | string} input */
 export function ldrawDestination(input) {
   const incoming = input instanceof URL ? input : new URL(input);
   const target = new URL("https://ldraw.loftwah.com/");

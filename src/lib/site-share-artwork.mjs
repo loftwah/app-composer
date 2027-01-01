@@ -1,5 +1,9 @@
 // Finished, single-render editorial artwork for public Composer entry points.
 // Explicit page artwork (real captures, user assets and data cards) takes priority.
+/**
+ * @param {string} name
+ * @param {string} alt
+ */
 const campaignCard = (name, alt, revision = "20261117") => ({
   path: `/brand/campaign/${name}-og-${revision}.jpg`,
   alt,
@@ -58,16 +62,19 @@ const cards = new Map([
   ['/media-studio/direct', mediaStudioShareArtwork],
 ]);
 
+/** @param {string} pathname */
 export function siteShareArtwork(pathname) {
   return cards.get(pathname.replace(/\/$/, '')) ?? composerShareArtwork;
 }
 
+/** @param {string} pathname */
 export function siteShareImageType(pathname) {
   if (/\.png$/i.test(pathname)) return 'image/png';
   if (/\.webp$/i.test(pathname)) return 'image/webp';
   return 'image/jpeg';
 }
 
+/** @param {string} title */
 export function composerPageTitle(title) {
   const name = title.replace(/\b(?:App )?Composer\b/g, "Maestro");
   return /\bMaestro\b/.test(name) ? name : `${name} · Maestro`;

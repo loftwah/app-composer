@@ -1,6 +1,10 @@
 import {validateSpec} from './spec.mjs';
 
 // The authored reference exposes these three fields; gallery layout is irrelevant.
+/**
+ * @param {unknown} input
+ * @param {string} origin
+ */
 export function helloConfiguration(input,origin,{allowVerifiedWorkersDev=false}={}) {
  const spec=validateSpec(input);
  if(spec.preset!=='hello')throw new Error('Use a Hello reference specification. Pair configuration uses pnpm compose.');

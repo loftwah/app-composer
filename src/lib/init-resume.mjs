@@ -6,6 +6,7 @@ import { validateSpec } from './spec.mjs';
 // the page script so the promise is unit-testable without a browser.
 export const INIT_DRAFT_KEY = 'composer:init:v1';
 
+/** @param {unknown} raw */
 export function savedInitDraftTitle(raw) {
   if (typeof raw !== 'string' || !raw) return null;
   try {

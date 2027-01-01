@@ -1,8 +1,13 @@
 // Check the relationship only. Each app still verifies its tracked bindings,
 // source and remote before release. No handles, file paths or secrets returned.
+/**
+ * @param {unknown} value
+ * @param {string[]} keys
+ * @returns {value is Record<string, unknown>}
+ */
 function shape(value, keys) {
   return (
-    value &&
+    value !== null &&
     typeof value === "object" &&
     !Array.isArray(value) &&
     Object.keys(value).length === keys.length &&
@@ -10,7 +15,9 @@ function shape(value, keys) {
   );
 }
 
+/** @param {unknown} value */
 function host(value) {
+  if (typeof value !== "string") return false;
   try {
     const { hostname } = new URL(value);
     return (
@@ -27,8 +34,14 @@ function host(value) {
     return false;
   }
 }
+/** @param {unknown} value */
 const name = (value) =>
   typeof value === "string" && /^[a-z][a-z0-9-]{1,61}[a-z0-9]$/.test(value);
+/**
+ * @param {unknown} row
+ * @param {string} app
+ * @param {string} extra
+ */
 const target = (row, app, extra) =>
   shape(row, [
     "version",
@@ -59,7 +72,9 @@ const target = (row, app, extra) =>
   name(row.database.name) &&
   typeof row.database.id === "string" &&
   /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(row.database.id);
+/** @param {unknown} records */
 export function checkPair(records) {
+  /** @param {string} message */
   const bad = (message) => ({ ok: false, message });
   if (!Array.isArray(records) || records.length !== 2)
     return bad("Choose one Guestbook file and one Linkarooie file.");

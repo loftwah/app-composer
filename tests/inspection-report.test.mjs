@@ -39,3 +39,10 @@ test('verified image fingerprints survive review and remain optional for older r
     assert.throws(() => validateInspectionReport({ ...fixture, images: [{ ...image, sha256: invalid }] }), /Invalid reported image SHA-256/);
   }
 });
+
+test("one image slot cannot carry conflicting outcomes", () => {
+  const missing = {kind:"Open Graph",status:"missing",message:"Missing"};
+  const failed = {...missing,status:"failed",message:"Unavailable"};
+  assert.throws(()=>validateInspectionReport({...report(),images:[missing,failed]}), /two results for Open Graph/);
+  assert.doesNotThrow(()=>validateInspectionReport({...report(),images:[missing,{...failed,kind:"X / Twitter"}]}));
+});

@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 const execute = promisify(execFile);
@@ -24,6 +25,10 @@ async function checkSources() {
 }
 
 const results = await Promise.allSettled([
+  execute(process.execPath, [
+    fileURLToPath(import.meta.resolve("typescript/bin/tsc")),
+    "-p", "tsconfig.runtime-js.json",
+  ]),
   generatedFiles(), checkSources(), checkSources(), checkSources(),
 ]);
 for (const result of results) {

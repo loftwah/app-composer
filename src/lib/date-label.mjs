@@ -4,6 +4,7 @@
 const REVIEWED = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** Returns "24 October 2026" for a plain ISO date, or null for anything else. */
+/** @param {unknown} value */
 export function reviewLabel(value) {
   if (typeof value !== 'string') return null;
   const match = REVIEWED.exec(value.trim());
@@ -20,6 +21,7 @@ export function reviewLabel(value) {
 }
 
 let formatter;
+/** @param {Date} date */
 export function longUtcDate(date) {
   formatter ??= new Intl.DateTimeFormat('en-AU', {
     day: 'numeric',
