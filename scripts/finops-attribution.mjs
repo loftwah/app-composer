@@ -20,7 +20,7 @@ import { apps } from '../src/lib/apps.ts';
 
 import {
   DEFAULT_DEADLINE_MS, DEFAULT_MAX_PAGES, DEFAULT_MAX_REQUESTS, DEFAULT_PER_PAGE,
-  DEFAULT_TIMEOUT_MS, providerListPath, readProviderJson,
+  DEFAULT_TIMEOUT_MS, readProviderPages, readProviderJson,
 } from '../src/lib/provider-inventory.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -28,8 +28,8 @@ const root = resolve(here, '..');
 const API = 'https://api.cloudflare.com/client/v4';
 export const readPaths = (account) => [
   `/accounts/${account}/`,
-  `/accounts/${account}/workers/scripts`,
-  `/accounts/${account}/d1/database`,
+  `/accounts/${account}/workers/scripts?per_page=${DEFAULT_PER_PAGE}&page=1`,
+  `/accounts/${account}/d1/database?per_page=${DEFAULT_PER_PAGE}&page=1`,
   `/accounts/${account}/r2/buckets`,
 ];
 
@@ -61,56 +61,18 @@ function reader(token, request) {
     const timeout = Math.min(DEFAULT_TIMEOUT_MS, deadline - Date.now());
     if (remaining === 0 || timeout <= 0) throw Object.assign(Error('Provider read budget exhausted.'), { budget: true });
     remaining--;
-    const reply = await readProviderJson(request, API + path, token, timeout).catch(error => {
+    return readProviderJson(request, API + path, token, timeout).catch(error => {
       // A provider message can echo private request data. Keep only its status.
       const status = Number.isInteger(error?.status) ? error.status : undefined;
       throw Object.assign(Error(status ? 'Provider read failed with HTTP ' + status : 'Provider read failed.'), { status });
     });
-    if (reply.status !== 200 || !reply.confirmed) throw Error('Provider read was not confirmed.');
-    return reply;
   };
 }
 
-async function inventory(read, account, path, kind, key, max) {
-  const items = [], seen = new Set();
-  let next = path, total, pages;
-  for (let page = 1; page <= DEFAULT_MAX_PAGES; page++) {
-    const {result, resultInfo: info} = await read(next);
-    const rows = kind === 'r2' ? result?.buckets : result;
-    if ((info != null && (typeof info !== 'object' || Array.isArray(info))) ||
-        !Array.isArray(rows) || rows.length + items.length > max ||
-        (info?.page !== undefined && info.page !== page) ||
-        (info?.count !== undefined && info.count !== rows.length))
-      throw Error('Invalid provider inventory page.');
-    for (const item of rows) {
-      const id = item?.[key];
-      if (typeof id !== 'string' || !id.trim() || seen.has(id)) throw Error('Invalid or repeated inventory identity.');
-      seen.add(id);
-      items.push(item);
-    }
-    if (info?.total_count !== undefined) {
-      total ??= info.total_count;
-      if (!Number.isSafeInteger(total) || total !== info.total_count || items.length > total)
-        throw Error('Inconsistent provider inventory count.');
-    }
-    if (info?.total_pages !== undefined) {
-      pages ??= info.total_pages;
-      if (!Number.isSafeInteger(pages) || pages !== info.total_pages || pages < page)
-        throw Error('Inconsistent provider page count.');
-    }
-    if (kind === 'r2' && info?.cursor != null && info.cursor !== '') {
-      if (typeof info.cursor !== 'string' || info.cursor.length > 4096) throw Error('Invalid bucket cursor.');
-      next = path + '?cursor=' + encodeURIComponent(info.cursor);
-    } else if (kind !== 'r2' && (page < pages || items.length < total)) {
-      next = providerListPath(account, kind === 'd1' ? '/d1/database' : '/workers/scripts', page + 1, info?.per_page ?? DEFAULT_PER_PAGE);
-    } else {
-      if ((total !== undefined && total !== items.length) || page < pages)
-        throw Error('Incomplete provider inventory.');
-      return items;
-    }
-    if (!rows.length) break;
-  }
-  throw Error('Provider inventory is incomplete at the page limit.');
+async function inventory(read, account, kind) {
+  const { items, state } = await readProviderPages(read, account, kind);
+  if (state !== 'complete') throw Error('Incomplete provider inventory for ' + kind + '.');
+  return items;
 }
 
 // R2 encodes integer counts as decimal strings. Never coerce missing values.
@@ -123,11 +85,11 @@ export async function collect({ token, account, now = new Date(), request = fetc
   if (!/^[a-f0-9]{32}$/.test(account ?? '')) throw new Error('Select the exact 32-character Cloudflare account id.');
   if (!token) throw new Error('No Cloudflare token is available for the read.');
   const read = reader(token, request);
-  const [identity, workerPath, databasePath, bucketPath] = readPaths(account);
+  const [identity, , , bucketPath] = readPaths(account);
   if ((await read(identity)).result?.id !== account) throw Error('The provider account does not match.');
-  const workers = await inventory(read, account, workerPath, 'worker', 'id', 1000);
-  const databases = await inventory(read, account, databasePath, 'd1', 'uuid', 500);
-  const buckets = await inventory(read, account, bucketPath, 'r2', 'name', 500);
+  const workers = await inventory(read, account, 'worker');
+  const databases = await inventory(read, account, 'd1');
+  const buckets = await inventory(read, account, 'r2');
   const r2 = [];
   for (const {name} of buckets) {
     if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(name)) throw Error('Invalid bucket name.');

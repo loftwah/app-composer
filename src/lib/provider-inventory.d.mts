@@ -265,7 +265,6 @@ export interface ProviderReadOptions {
     scope?: "composer" | "account";
 }
 export interface RawResult {
-    confirmed: boolean;
     resultInfo: unknown;
     status: number;
     result: unknown;
@@ -316,6 +315,10 @@ export declare class ProviderRefusal extends Error {
     status: number;
     constructor(status: number, message: string);
 }
+export declare function readProviderPages(read: (path: string) => Promise<RawResult | null | symbol>, account: string, kind: "worker" | "d1" | "r2", options?: Pick<ProviderReadOptions, "perPage" | "maxPages">): Promise<{
+    items: Record<string, unknown>[];
+    state: "complete" | "partial" | "inaccessible" | "unread";
+}>;
 export declare function readProviderInventory(options: ProviderReadOptions): Promise<ProviderSnapshot>;
 /**
  * Compare Composer's declared expectations with one bounded observation.

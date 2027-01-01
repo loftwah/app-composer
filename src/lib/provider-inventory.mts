@@ -294,7 +294,6 @@ interface RequestBudget {
   max: number;
 }
 export interface RawResult {
-  confirmed: boolean;
   resultInfo: unknown;
   status: number;
   result: unknown;
@@ -621,7 +620,14 @@ export async function readProviderJson(
       "Provider response was not valid JSON at status " + response.status + ".",
     );
   }
-  if (!response.ok || (record(parsed) && parsed.success === false)) {
+  if (
+    response.status !== 200 ||
+    !record(parsed) ||
+    parsed.success !== true ||
+    (parsed.errors !== undefined &&
+      (!Array.isArray(parsed.errors) || parsed.errors.length !== 0)) ||
+    (!Array.isArray(parsed.result) && !record(parsed.result))
+  ) {
     const errors = record(parsed) ? parsed.errors : null;
     const message =
       Array.isArray(errors) && record(errors[0])
@@ -631,13 +637,8 @@ export async function readProviderJson(
   }
   return {
     status: response.status,
-    result: record(parsed) ? parsed.result : null,
-    confirmed:
-      record(parsed) &&
-      parsed.success === true &&
-      (parsed.errors === undefined ||
-        (Array.isArray(parsed.errors) && parsed.errors.length === 0)),
-    resultInfo: record(parsed) ? parsed.result_info : undefined,
+    result: parsed.result,
+    resultInfo: parsed.result_info,
   };
 }
 
@@ -962,6 +963,114 @@ function databaseEnvironment(
   return hints[row.id] ?? "unverified";
 }
 
+// Account inventory requires complete lists. The owner check can retain a
+// verified prefix of the Worker list, but must report the missing pages.
+export async function readProviderPages(
+  read: (path: string) => Promise<RawResult | null | symbol>,
+  account: string,
+  kind: "worker" | "d1" | "r2",
+  options: Pick<ProviderReadOptions, "perPage" | "maxPages"> = {},
+) {
+  const perPage = Math.max(
+    1,
+    Math.min(options.perPage ?? DEFAULT_PER_PAGE, 50),
+  );
+  const limit = Math.max(1, Math.min(options.maxPages ?? DEFAULT_MAX_PAGES, 5));
+  const suffix = {
+    worker: "/workers/scripts",
+    d1: "/d1/database",
+    r2: "/r2/buckets",
+  }[kind];
+  const key = { worker: "id", d1: "uuid", r2: "name" }[kind];
+  const path = providerDetailPath(account, suffix);
+  let next =
+    kind === "r2" ? path : providerListPath(account, suffix, 1, perPage);
+  const items: Record<string, unknown>[] = [];
+  const seen = new Set<string>();
+  let total: number | undefined, pages: number | undefined;
+  const stop = (state: "unread" | "inaccessible" | "partial" | "complete") => ({
+    items,
+    state,
+  });
+  for (let page = 1; page <= limit; page++) {
+    const response = await read(next);
+    if (typeof response === "symbol") return stop("unread");
+    if (!response) return stop("inaccessible");
+    const { result, resultInfo: info } = response;
+    const batch = kind === "r2" && record(result) ? result.buckets : result;
+    if (
+      !Array.isArray(batch) ||
+      items.length + batch.length > (kind === "worker" ? 1000 : 500)
+    )
+      return stop("inaccessible");
+    if (info != null) {
+      if (
+        !record(info) ||
+        (info.page !== undefined && info.page !== page) ||
+        (info.count !== undefined && info.count !== batch.length)
+      )
+        return stop("inaccessible");
+      if (info.total_count !== undefined) {
+        if (
+          typeof info.total_count !== "number" ||
+          !Number.isSafeInteger(info.total_count) ||
+          info.total_count < items.length + batch.length ||
+          (total !== undefined && total !== info.total_count)
+        )
+          return stop("inaccessible");
+        total = info.total_count;
+      }
+      if (info.total_pages !== undefined) {
+        if (
+          typeof info.total_pages !== "number" ||
+          !Number.isSafeInteger(info.total_pages) ||
+          info.total_pages < page ||
+          (pages !== undefined && pages !== info.total_pages)
+        )
+          return stop("inaccessible");
+        pages = info.total_pages;
+      }
+    }
+    for (const item of batch) {
+      const id = record(item) ? stringOrNull(item[key]) : null;
+      if (!id || seen.has(id)) return stop("inaccessible");
+      seen.add(id);
+      items.push(item);
+    }
+    if (kind === "r2" && info?.cursor != null && info.cursor !== "") {
+      if (typeof info.cursor !== "string" || info.cursor.length > 4096)
+        return stop("inaccessible");
+      next = path + "?cursor=" + encodeURIComponent(info.cursor);
+    } else if (
+      kind !== "r2" &&
+      ((pages !== undefined && page < pages) ||
+        (total !== undefined && items.length < total) ||
+        (pages === undefined &&
+          total === undefined &&
+          batch.length === perPage))
+    ) {
+      const size = info?.per_page ?? perPage;
+      if (
+        typeof size !== "number" ||
+        !Number.isSafeInteger(size) ||
+        size < 1 ||
+        size > 50
+      )
+        return stop("inaccessible");
+      next = providerListPath(account, suffix, page + 1, size);
+    } else {
+      if (
+        (total !== undefined && total !== items.length) ||
+        (pages !== undefined && page < pages)
+      )
+        return stop("inaccessible");
+      return stop("complete");
+    }
+    if (!batch.length) return stop("inaccessible");
+  }
+  return stop("partial");
+}
+
 export async function readProviderInventory(
   options: ProviderReadOptions,
 ): Promise<ProviderSnapshot> {
@@ -974,10 +1083,6 @@ export async function readProviderInventory(
     );
   const request = options.request ?? fetch;
   const now = options.now ?? Date.now;
-  const maxPages = Math.max(
-    1,
-    Math.min(options.maxPages ?? DEFAULT_MAX_PAGES, 5),
-  );
   const perPage = Math.max(
     1,
     Math.min(options.perPage ?? DEFAULT_PER_PAGE, 50),
@@ -1029,9 +1134,7 @@ export async function readProviderInventory(
 
   const SKIPPED = Symbol("not-attempted");
   let skippedReads = 0;
-  async function get(
-    path: string,
-  ): Promise<{ result: unknown; status: number } | null | typeof SKIPPED> {
+  async function get(path: string): Promise<RawResult | null | typeof SKIPPED> {
     if (budget.used >= budget.max) {
       skippedReads++;
       return SKIPPED;
@@ -1090,42 +1193,26 @@ export async function readProviderInventory(
 
   const resources: ObservedResource[] = [];
   const listState = new Map<ProviderKind, ObservationState>();
-  let workersAtLimit = false;
-
-  const workerRows: Record<string, unknown>[] = [];
-  const seenWorkers = new Set<string>();
-  let workersRead = true;
-  for (let page = 1; page <= maxPages; page++) {
-    const path = providerListPath(account, "/workers/scripts", page, perPage);
-    const response = await get(path);
-    if (response === SKIPPED) {
-      workersRead = false;
-      listState.set("worker", "unread");
-      break;
-    }
-    if (!response) {
-      workersRead = false;
-      listState.set("worker", "inaccessible");
-      break;
-    }
-    const pageRows = rows(response.result);
-    const fresh = pageRows.filter((row) => {
-      const name = stringOrNull(row.id);
-      if (!name || seenWorkers.has(name)) return false;
-      seenWorkers.add(name);
-      return true;
-    });
-    workerRows.push(...fresh);
-    if (fresh.length === 0) break;
-    if (pageRows.length < perPage) break;
-    if (page === maxPages) {
-      workersAtLimit = true;
-      limitations.add(
-        "The Worker list reached its page limit. Later scripts were not read; the scan is partial.",
-      );
-    }
-  }
-  if (workersRead) listState.set("worker", "verified");
+  const { items: workerRows, state: workerState } = await readProviderPages(
+    get,
+    account,
+    "worker",
+    options,
+  );
+  const workersAtLimit = workerState === "partial";
+  const workersRead = workerState === "complete" || workersAtLimit;
+  listState.set(
+    "worker",
+    workerState === "unread"
+      ? "unread"
+      : workersRead
+        ? "verified"
+        : "inaccessible",
+  );
+  if (workersAtLimit)
+    limitations.add(
+      "The Worker list reached its page limit. Later scripts were not read; the scan is partial.",
+    );
   for (const row of workerRows) {
     const name = String(row.id ?? "");
     if (!inScope(name)) {

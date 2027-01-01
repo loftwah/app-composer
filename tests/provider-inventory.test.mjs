@@ -1434,3 +1434,45 @@ test("a real-shaped paginated D1 response with the declared database on an unrea
   assert.equal(result.state, "unverified");
   assert.match(result.detail, /pagination or cursor completeness/);
 });
+
+test("an HTTP 200 error envelope never verifies an inventory read", async () => {
+  for (const body of [
+    { success: true, errors: [{ message: "not authorised" }], result: [] },
+    { success: false, errors: [], result: [] },
+    { success: true, errors: {}, result: [] },
+    { result: [] },
+    { success: true, result: null },
+  ]) {
+    const snapshot = await readProviderInventory(
+      readOptions(async () => Response.json(body)),
+    );
+    assert.equal(snapshot.state, "inaccessible");
+    assert.equal(snapshot.resources.length, 0);
+    assert(snapshot.endpoints.length > 0);
+    assert(
+      snapshot.endpoints.every(
+        (endpoint) => endpoint.status === 200 && endpoint.state === "inaccessible",
+      ),
+    );
+  }
+});
+
+test("short Worker pages with a continuation cannot hide a failed second read", async () => {
+  const request = providerFetch();
+  const snapshot = await readProviderInventory(
+    readOptions(async (url, init) => {
+      const parsed = new URL(url);
+      if (!parsed.pathname.endsWith("/workers/scripts"))
+        return request(url, init);
+      if (parsed.searchParams.get("page") === "2") return denied(429);
+      return Response.json({
+        success: true,
+        result: [workerRow("composer-first")],
+        result_info: { page: 1, per_page: 1, total_count: 2 },
+      });
+    }),
+  );
+  assert.equal(snapshot.lists.worker, "refused");
+  assert.equal(snapshot.state, "partial");
+  assert(snapshot.endpoints.some((endpoint) => endpoint.status === 429));
+});
