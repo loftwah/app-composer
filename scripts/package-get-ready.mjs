@@ -4,9 +4,16 @@ import {closeSync,chmodSync,constants,fstatSync,lstatSync,mkdirSync,mkdtempSync,
 import {tmpdir} from 'node:os';
 import {basename,dirname,join,resolve,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {isDeepStrictEqual} from 'node:util';
 
 const repository=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const runtime=['input-fields.mjs','agent-host.mjs','platform.mjs','platform.d.mts','project-write.mjs','project-files.mjs','site-skills.mjs','site-skills.d.mts','site-skills.json','project-report.mjs','project-report.d.mts','project.mjs','project.d.mts','project-skills.json','domain.mjs','domain-report.mjs','domain-report.d.mts','check.mjs','cli.mjs','engine.mjs','index.mjs','index.d.mts','inspect.mjs','provider.mjs','local-checks.mjs','local.mjs','ownership.mjs','preferences.d.mts','preferences.mjs','report.d.mts','report.mjs','state.mjs','workspace-tools.mjs'];
+// Every reviewed declaration describes one public module. Do not let a
+// removed or redirected export also redefine what the consumer test imports.
+const entryPoints=Object.fromEntries(runtime.filter(file=>file.endsWith('.d.mts')).map(file=>{
+ const name=file.slice(0,-'.d.mts'.length);
+ return [name==='index'?'.':'./'+name,'./'+name+'.mjs'];
+}));
 const inputs=[...runtime,'README.md','package.json'];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const same=(a,b)=>a.dev===b.dev&&a.ino===b.ino&&a.size===b.size&&a.mtimeMs===b.mtimeMs&&a.ctimeMs===b.ctimeMs;
@@ -59,7 +66,9 @@ export function matchesBlobs(commit, paths, files) {
 export function captureGetReady({directory=join(repository,'lib/get-ready'),sourceBoundary=repository}={}){
  const files={};for(const name of inputs)files[name]=readPackageInput(join(directory,name),sourceBoundary);
  const manifest=JSON.parse(files['package.json']),expected=[...runtime,'README.md','LICENSE','SOURCE.json'].sort();
- if(manifest.name!=='@loftwah/get-ready'||manifest.version!=='0.10.0'||manifest.private!==true||JSON.stringify([...manifest.files].sort())!==JSON.stringify(expected)||manifest.scripts||manifest.dependencies||manifest.optionalDependencies||manifest.devDependencies)throw Error('Review package identity, file allowlist and dependency/lifecycle policy before changing them.');
+ if(manifest.name!=='@loftwah/get-ready'||manifest.version!=='0.10.0'||manifest.private!==true||JSON.stringify([...manifest.files].sort())!==JSON.stringify(expected)||manifest.scripts||manifest.dependencies||manifest.optionalDependencies||manifest.devDependencies||manifest.peerDependencies)throw Error('Review package identity, file allowlist and dependency/lifecycle policy before changing them.');
+ if(!isDeepStrictEqual(manifest.exports,entryPoints)||!isDeepStrictEqual(manifest.bin,{'get-ready':'./cli.mjs'}))
+  throw Error('Review the public Get Ready entry points and their declarations before packaging.');
  files.LICENSE=readPackageInput(join(repository,'LICENSE'));
  const hashes=Object.fromEntries(Object.entries(files).map(([name,bytes])=>[name,hash(bytes)]));
  const git=(args,encoding='utf8')=>execFileSync('git',args,{cwd:repository,encoding,stdio:['ignore','pipe','pipe']});

@@ -20,7 +20,6 @@ test('release archive installs independently, retains exact input provenance and
   execFileSync('npm',['install','--offline','--ignore-scripts','--no-audit','--no-fund','--package-lock=false',archive],{cwd:consumer,env,timeout:20000,stdio:'pipe'});
   const installed=join(consumer,'node_modules/@loftwah/get-ready');assert.equal(existsSync(join(installed,'.env')),false);assert.equal(existsSync(join(installed,'.private')),false);
   assert.equal(existsSync(join(consumer,'node_modules/typescript')),false,'an independent Get Ready consumer needs no compiler');assert.equal(existsSync(join(consumer,'node_modules/astro')),false,'an independent Get Ready consumer needs no Composer framework');
-  const exportsCheck=execFileSync(process.execPath,['--input-type=module','-e',"import{readFileSync}from'node:fs';const manifest=JSON.parse(readFileSync('./node_modules/@loftwah/get-ready/package.json','utf8'));for(const file of Object.values(manifest.exports))await import('./node_modules/@loftwah/get-ready/'+file.slice(2));console.log(Object.keys(manifest.exports).length);"],{cwd:consumer,env,encoding:'utf8'});assert.equal(Number(exportsCheck.trim()),Object.keys(JSON.parse(readFileSync(join(installed,'package.json'),'utf8')).exports).length,'every declared public export resolves from the packed archive');
   const proof=JSON.parse(readFileSync(join(installed,'SOURCE.json'),'utf8'));for(const [name,hash] of Object.entries(proof.files))assert.equal(createHash('sha256').update(readFileSync(join(installed,name))).digest('hex'),hash,name);
   assert.match(readFileSync(join(installed,'LICENSE'),'utf8'),/MIT License/);
   const cli=join(installed,'cli.mjs'),help=execFileSync(join(consumer,'node_modules/.bin/get-ready'),['--help'],{cwd:consumer,env,encoding:'utf8'});assert.match(help,/shared App Composer environment engine/);
@@ -36,6 +35,40 @@ test('release archive installs independently, retains exact input provenance and
   const invalid=spawnSync(process.execPath,[cli,'--workspace',consumer,'--clone-reference',join(root,'never-created'),'--deploy-reference'],{cwd:consumer,env,encoding:'utf8'});assert.notEqual(invalid.status,0);assert.equal(existsSync(join(consumer,'.private')),false);assert.equal(existsSync(join(root,'never-created')),false);
   const altered=JSON.parse(readFileSync(join(source,'package.json'),'utf8'));altered.scripts={prepack:'touch '+join(root,'should-not-execute')};writeFileSync(join(source,'package.json'),JSON.stringify(altered));assert.throws(()=>packageGetReady({directory:source,sourceBoundary:root,destinationBoundary:root,destination:output}),/lifecycle/);assert.equal(existsSync(join(root,'should-not-execute')),false);
  }finally{rmSync(root,{recursive:true});}
+});
+
+test("packing refuses missing, redirected or undeclared entry points and hidden install dependencies", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "composer-package-exports-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const directory = join(root, "source");
+  const destination = join(root, "out");
+  cpSync("lib/get-ready", directory, { recursive: true });
+  const path = join(directory, "package.json");
+  const reviewed = JSON.parse(readFileSync(path));
+  for (const edit of [
+    (pkg) => delete pkg.exports["./platform"],
+    (pkg) => (pkg.exports["./platform"] = "./project.mjs"),
+    (pkg) => (pkg.exports["./platform"] = "./platform.mts"),
+    (pkg) => (pkg.exports["./internal"] = "./engine.mjs"),
+    (pkg) => (pkg.bin["get-ready"] = "../cli.mjs"),
+    (pkg) => (pkg.peerDependencies = { typescript: "*" }),
+  ]) {
+    const manifest = structuredClone(reviewed);
+    edit(manifest);
+    writeFileSync(path, JSON.stringify(manifest));
+    assert.throws(
+      () =>
+        packageGetReady({
+          directory,
+          sourceBoundary: root,
+          destination,
+          destinationBoundary: root,
+        }),
+      /entry points|dependency/,
+      String(edit),
+    );
+    assert.equal(existsSync(join(destination, "get-ready-core.tgz")), false);
+  }
 });
 
 test('packaging refuses a substituted core file rather than following it into private data',()=>{
