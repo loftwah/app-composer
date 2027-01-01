@@ -5,7 +5,7 @@ import type { D1Database } from '@cloudflare/workers-types';
 import { readArtworkLikes, readDiscoverySignals } from '../lib/share-feedback.ts';
 import ShareQuickLike from './ShareQuickLike.astro';
 import { ArrowLeft, ArrowUpRight, Copy, Download, Maximize2, Package, Search, Share2, X } from '@lucide/astro';
-import { currentShareURL } from '../../public/brand/page-share-url.mjs';
+import { currentShareURL } from '../lib/page-share-url.ts';
 import { composerPageTitle } from '../lib/site-share-artwork.mjs';
 import { publicPageCanonical } from '../lib/public-pages.mjs';
 import { artworkFiles, artworkRevision, SHARE_CATALOGUE_ORIGIN, type CatalogueArtwork } from '../lib/share-catalogue-asset.ts';

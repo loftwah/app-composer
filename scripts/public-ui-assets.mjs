@@ -127,7 +127,11 @@ export function maintainPublicUiAssets(directories, { write = false, launcherOnl
     }
     regular(join(root, 'public'), true);
     regular(join(root, 'public/brand'), true);
-    return sources.map(({ name, bytes }) => {
+    // Linkarooie owns its controller and records successful share actions.
+    const selected = packageName === '@loftwah/composer-showcase'
+      ? sources.filter(({ name }) => name !== 'page-share.mjs')
+      : sources;
+    return selected.map(({ name, bytes }) => {
       const path = name === 'space-latin-20261018.woff2' && packageName === '@loftwah/composer-linkcheck'
         ? join(root, 'public', name)
         : join(root, 'public/brand', name);

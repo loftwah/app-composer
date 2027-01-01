@@ -1,6 +1,6 @@
 // The public PNG and native attachment are the same publication-bound bytes.
 // Only the QR is drawn locally; its address never goes to a third-party service.
-import { currentShareURL } from '../../public/brand/page-share-url.mjs';
+import { currentShareURL } from '../lib/page-share-url.ts';
 import { qrMatrix } from '../lib/qr-code.ts';
 
 interface ShareData {

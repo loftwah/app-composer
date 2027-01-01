@@ -35,11 +35,22 @@ unset NODE_V8_COVERAGE
 
 The remaining 106 paths include independently generated templates, static workshop examples and browser-only code such as Spin and SP-16. Use the owning project’s compiler for templates. Use the named browser journeys in `tests/spin-*.browser.mjs`, `tests/sp16*.browser.mjs`, `tests/tide-pool.browser.mjs` and `tests/migration-*.browser.mjs` for affected interaction changes. The scan verifies syntax and literal import targets only on files without a stronger result. Keep these exceptions visible when planning changes.
 
-The five original apps carry [an earlier checked launcher](https://github.com/loftwah/app-composer/blob/b5695f6b35d05d3a2bbd139da07e19d98be1ebae/public/brand/launcher.js), Git blob `35c9905c8b710a9349278cea3804c7c345396abc`. The five page-performance, web-vitals and page-share-url copies matched Composer. Linkarooie’s page-share dispatches a local event after successful copy or native sharing. A blanket replacement would remove that event.
+The five original apps carry [an earlier checked launcher](https://github.com/loftwah/app-composer/blob/b5695f6b35d05d3a2bbd139da07e19d98be1ebae/public/brand/launcher.js), Git blob `35c9905c8b710a9349278cea3804c7c345396abc`. At the time of the inventory the five page-performance, web-vitals and page-share-url copies matched Composer. Linkarooie’s page-share dispatches a local event after successful copy or native sharing. A blanket replacement would remove that event.
+
+Composer now emits the page sharing controller and URL helper from [strict TypeScript sources](source-maintenance.md#public-sharing-theme-and-launcher-assets). An incomplete share control used to prevent later ones from opening. The browser check puts a broken control before a working one and exercises both native and clipboard paths. Committed copies in independent apps remain on their own release schedules.
 
 ### Check the actual project
 
 A fresh Hello checkout at `0a522b7a` passed its frozen install, 68 tests, build and deployment dry run. A new Community workshops site used Node 22.23.4 and pnpm 12.9.1 independently. The [project quality command](https://composer.loftwah.com/downloads/project-quality.mjs) recorded successful check and build exits. Passing the number 5 as ContentLayout’s boolean article prop failed the project check with TS2322. Restoration returned zero errors and zero warnings. The 390 px no-JavaScript test submitted a second title search and returned to the collection.
+
+The other four reference apps also passed fresh `pnpm install --offline --frozen-lockfile`, `pnpm check` and `pnpm build` on Node 26.13.1 and pnpm 12.31.0. Each app rejected a string assigned to a number in its Worker and again in its browser source. After each pair of probes, the restored checkout passed `pnpm check:types`.
+
+| App | Revision | Tests passed | Browser file under `src/browser/` |
+| --- | --- | ---: | --- |
+| Carry / forward | `aad01bce` | 78 | `client.mts` |
+| Here / there | `152db235` | 202 | `guest-postcard.ts` |
+| Linkarooie | `cb3fee98` | 205 | `collection-studio.ts` |
+| Link Check | `f9e39cf2` | 163 | `app.ts` |
 
 Dev startup exposed a separate defect. EmDash generated `emdash-env.d.ts` after the clean build, expiring the quality report. New templates ignore only the generated root file. A second project stayed clean through the same browser journey. The regression requires a same-named file inside `src` and a new authored declaration to remain visible.
 

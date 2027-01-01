@@ -25,7 +25,9 @@ See [scoped collection authority and recovery](scoped-collection.md).
 
 ## Public sharing, theme and launcher assets
 
-Composer's `public/brand/` is the maintenance source for the MIT sharing/theme files (`page-share-url.mjs`, `page-share.mjs`, `page-share.css`, `theme-control.css`) and `launcher.css`. The launcher controller is authored as strict TypeScript in `src/browser/launcher.ts`; `node scripts/launcher-assets.mjs --write` type-checks and emits its readable `public/brand/launcher.js` distribution. `--check` type-checks and rejects stale generated output. Compilation emits in memory and creates no temporary project. Each independent app commits and deploys its own copy. There is no cross-origin asset fetch, Composer runtime dependency, package publication or automatic update.
+Edit `src/browser/page-share.ts` and `src/lib/page-share-url.ts` for public sharing. Astro checks both files. Run `node scripts/stack-share-assets.mjs --write` to emit the browser copies and `node tests/page-share.browser.mjs` to exercise copy, native sharing, cancellation and clipboard refusal. Linkarooie keeps its own `page-share.mjs` because it records successful shares. The shared operation skips that controller and still checks its URL helper.
+
+The sharing, theme and launcher styles live in `public/brand/`. The launcher controller is authored as strict TypeScript in `src/browser/launcher.ts`; `node scripts/launcher-assets.mjs --write` type-checks and emits its readable `public/brand/launcher.js` distribution. `--check` type-checks and rejects stale generated output. Compilation emits in memory and creates no temporary project. Each independent app commits and deploys its own copy. There is no cross-origin asset fetch, Composer runtime dependency, package publication or automatic update.
 
 Inspect existing copies with explicit checkout paths:
 
@@ -33,13 +35,13 @@ Inspect existing copies with explicit checkout paths:
 pnpm ui:assets --check /absolute/app-checkout /absolute/another-app-checkout
 ```
 
-After reviewing the source change, copy those six interaction files and the reviewed versioned assets into selected checkouts:
+After reviewing the source change, copy the shared interaction files and the reviewed versioned assets into selected checkouts:
 
 ```sh
 pnpm ui:assets --write /absolute/app-checkout /absolute/another-app-checkout
 ```
 
-Check is read-only and exits nonzero for different bytes. Write preflights every selected app and changes only different named files. It refuses unknown packages and linked destination files/directories. It preserves unrelated branding, configuration and content. Inspect existing edits and review each resulting Git diff before committing; this explicit write command replaces local edits in the six selected interaction files. A repeated write leaves matching files untouched. Updates still use each app's own review/release process and exact composition pins.
+Check is read-only and exits nonzero for different bytes. Write preflights every selected app and changes only different named files. It refuses unknown packages and linked destination files/directories. It preserves unrelated branding, configuration and content. Inspect existing edits and review each resulting Git diff before committing; this explicit write command replaces local edits in the selected interaction files. A repeated write leaves matching files untouched. Updates still use each app's own review/release process and exact composition pins.
 
 The same explicit operation distributes `space-latin-20261018.woff2`, all five `apps/*-small-20261018.webp` identities, the existing Launch Kit icon, the app-owned Paperwork SVG, the existing Media Studio discovery thumbnail, the source-bound LDraw typographic discovery tile and `composer-icon-20261022b-96.png`. Their exact reviewed SHA-256 identities are pinned in the maintainer. Run `pnpm ui:assets --source-only` to verify the launcher, source hashes and ImgBot exclusions without selecting an app. Missing versioned files use the source bytes. Hello, Carry / forward, Here / there and Linkarooie keep their reviewed image optimisations. Each exception requires the exact package, path and digest. Any other change to versioned bytes stops the operation before it writes to any checkout. Every parent directory must already exist and be unlinked. New font/pixel content requires a new filename, source hash and consumer update. The command has no default app paths and never touches owner image settings. Link Check retains its app-owned font location under `public/`; the other apps use `public/brand/`. Active CSS/preload/launcher references remain reviewed app-owned source.
 
