@@ -7,6 +7,7 @@ import {
   type StackPackageRow,
   type StackRemotePackage,
 } from "../lib/stack-status-contract";
+import fungi from "../../config/fungi-upstream.json";
 import "./stack-status-page.css";
 
 const reportSchema = z.object({
@@ -215,6 +216,31 @@ export function StackStatusPage() {
               <dd>
                 Recorded in the release receipt, not inferred from the build.{" "}
                 {snapshot.deployed.note}
+              </dd>
+            </div>
+            <div>
+              <dt>Fungi and Rune</dt>
+              <dd>
+                {Date.parse(report?.checkedAt ?? "") - Date.parse(fungi.reviewedAt) > 86400000
+                  ? "Review overdue"
+                  : "Reviewed"}{" "}
+                · {utc(fungi.reviewedAt)}
+                <details>
+                  <summary>Compare available and tested versions</summary>
+                  <p>
+                    npm lists Oyster {fungi.sources.find((item) => item.id === "npm-oyster")?.baseline} and
+                    Prints {fungi.sources.find((item) => item.id === "npm-prints")?.baseline}.
+                    The installed host and App versions are unknown.
+                  </p>
+                  <p>
+                    Spore {fungi.qualified.spore} passed the Team check.
+                    Prints Desktop {fungi.qualified.desktop} on Apple Silicon uses
+                    Rune <code>{fungi.qualified.rune.slice(0, 12)}</code>.
+                  </p>
+                  <a href="https://github.com/loftwah/app-composer/issues/1386">
+                    Check upstream changes before updating
+                  </a>
+                </details>
               </dd>
             </div>
           </dl>

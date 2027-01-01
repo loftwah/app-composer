@@ -1,0 +1,149 @@
+{
+  "schema": "composer.fungi-sources/1",
+  "reviewedAt": "2027-01-01T00:33:58Z",
+  "owners": {
+    "composer": {
+      "issue": "loftwah/app-composer#422",
+      "benefit": "Keep model selection and saved originals usable across host updates",
+      "proof": "Refresh models and import an existing output twice under the same workspace. Compare original bytes."
+    },
+    "desktop": {
+      "issue": "loftwah/prints-desktop#39",
+      "benefit": "Keep copied images and keyboard navigation working on the pinned renderer",
+      "proof": "Run compare-upstream and replay copy, resize and accessibility checks before changing pins."
+    },
+    "team": {
+      "issue": "loftwah/app-composer#1386",
+      "benefit": "Keep Team status and deployment checks reachable",
+      "proof": "Check the signed-in Team with a read-only CLI call and compare certificate errors."
+    }
+  },
+  "sources": [
+    {
+      "id": "oyster",
+      "owner": "composer",
+      "kind": "git",
+      "url": "https://api.github.com/repos/fungi-computer/oyster/commits?per_page=1",
+      "baseline": "9a7863b502a3e3000533e0087edadeb71b1d0445"
+    },
+    {
+      "id": "prints",
+      "owner": "composer",
+      "kind": "git",
+      "url": "https://api.github.com/repos/fungi-computer/prints/commits?per_page=1",
+      "baseline": "59e208253c4d7425ae51a2d76a5cc2750ebd89d7"
+    },
+    {
+      "id": "computer",
+      "owner": "composer",
+      "kind": "git",
+      "url": "https://api.github.com/repos/fungi-computer/computer/commits?per_page=1",
+      "baseline": "12b09909ed66269c38290f8f4737fcd0d1c5f66c"
+    },
+    {
+      "id": "darkroom",
+      "owner": "composer",
+      "kind": "git",
+      "url": "https://api.github.com/repos/fungi-computer/darkroom/commits?per_page=1",
+      "baseline": "55044eae7c396d78fee64e55d3f106d943167a19"
+    },
+    {
+      "id": "rune",
+      "owner": "desktop",
+      "kind": "git",
+      "url": "https://api.github.com/repos/anomalyco/rune/commits?per_page=1&sha=dev",
+      "baseline": "f5a03feb454ef6101b8ddb841319c0da6d119e48"
+    },
+    {
+      "id": "computer-contract",
+      "owner": "composer",
+      "kind": "git",
+      "url": "https://api.github.com/repos/fungi-computer/computer-contract/commits?per_page=1",
+      "baseline": "3b753d159e333dad7245473ab00289ce7c11fcc8"
+    },
+    {
+      "id": "shed",
+      "owner": "composer",
+      "kind": "git",
+      "url": "https://api.github.com/repos/fungi-computer/shed/commits?per_page=1",
+      "baseline": "00a8781216f6077928d9027115d5bf9967afbab8"
+    },
+    {
+      "id": "veil",
+      "owner": "composer",
+      "kind": "git",
+      "url": "https://api.github.com/repos/fungi-computer/veil/commits?per_page=1",
+      "baseline": "26064d6e6f78a26bb7a76d96b73372a34a19e1e5"
+    },
+    {
+      "id": "shiitake",
+      "owner": "composer",
+      "kind": "git",
+      "url": "https://api.github.com/repos/fungi-computer/shiitake/commits?per_page=1",
+      "baseline": null
+    },
+    {
+      "id": "npm-oyster",
+      "owner": "composer",
+      "url": "https://registry.npmjs.org/@fungi.computer%2foyster/latest",
+      "kind": "npm",
+      "baseline": "0.109.1"
+    },
+    {
+      "id": "npm-prints",
+      "owner": "composer",
+      "url": "https://registry.npmjs.org/@fungi.computer%2fprints/latest",
+      "kind": "npm",
+      "baseline": "0.36.10"
+    },
+    {
+      "id": "npm-spore",
+      "owner": "team",
+      "url": "https://registry.npmjs.org/@fungi.computer%2fspore/latest",
+      "kind": "npm",
+      "baseline": "0.38.7"
+    },
+    {
+      "id": "npm-darkroom",
+      "owner": "composer",
+      "url": "https://registry.npmjs.org/@fungi.computer%2fdarkroom/latest",
+      "kind": "npm",
+      "baseline": "0.17.15"
+    },
+    {
+      "id": "npm-computer",
+      "owner": "composer",
+      "url": "https://registry.npmjs.org/@fungi.computer%2fcomputer/latest",
+      "kind": "npm",
+      "baseline": "0.32.3"
+    },
+    {
+      "id": "versions",
+      "owner": "composer",
+      "url": "https://docs.fungi.computer/reference/versions-that-work-together",
+      "kind": "versions"
+    },
+    {
+      "id": "changelog",
+      "owner": "composer",
+      "url": "https://docs.fungi.computer/changelog",
+      "kind": "docs"
+    },
+    {
+      "id": "packages",
+      "owner": "composer",
+      "url": "https://docs.fungi.computer/reference/packages",
+      "kind": "docs"
+    }
+  ],
+  "qualified": {
+    "rune": "45e2375524e64ba4b45ea3f1800056c8a6774f91",
+    "desktop": "0.7.4",
+    "spore": "0.38.7"
+  },
+  "installed": {
+    "oyster": "Unknown. The production host has no confirmed build receipt.",
+    "prints": "Unknown. Remote App identity alone cannot confirm the revision.",
+    "spore": "0.38.7 in the isolated Team check"
+  }
+}
