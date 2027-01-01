@@ -34,6 +34,7 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "src/lib/spin-order-file.mjs",
       "src/lib/spin-protocol.mjs",
       "src/lib/spin-archive.mjs",
+      "src/browser/spin-files.mjs",
     ].map((path) => resolve(path)),
   );
   host.readFile = (path) => {

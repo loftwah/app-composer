@@ -15,6 +15,7 @@
   "files": [
     "lib/astro-website/worker-config.mjs",
     "lib/usage/schema.mjs",
+    "src/browser/spin-files.mjs",
     "src/lib/bodyboarding.mjs",
     "src/lib/composer-priority-rubric-version.mjs",
     "src/lib/creation-search.mjs",
