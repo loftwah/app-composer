@@ -197,6 +197,9 @@ test("an MCP reply is read from JSON or SSE and a refusal is surfaced", () => {
     "data: {\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"models\\\":[]}\"}]}}",
     "",
   ].join("\n");
+  const unrelated = 'data: {"jsonrpc":"2.0","id":1,"error":{"message":"other request"}}';
+  assert.deepEqual(readJsonRpcReply(sse + unrelated, 2), readJsonRpcReply(sse, 2));
+  assert.throws(() => readJsonRpcReply(unrelated, 2), { code: "UNREADABLE_REPLY" });
   const result = readJsonRpcReply(sse, 2);
   assert.deepEqual(readExecuteReply(result).payload, { models: [] });
   assert.throws(

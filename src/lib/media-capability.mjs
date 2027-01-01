@@ -84,12 +84,13 @@ export class MediaContractError extends Error {
   }
 }
 
-/** @param {string} code @param {string} message @param {number} [status] */
+/** @param {string} code @param {string} message @param {number} [status] @returns {never} */
 function fail(code, message, status = 400) {
   throw new MediaContractError(code, message, status);
 }
 
 /** An https origin with no credentials, path, query or fragment. */
+/** @param {unknown} value */
 export function normaliseHost(value) {
   if (typeof value !== "string" || !value.trim())
     fail(
@@ -126,6 +127,7 @@ export const requestIdPattern = /^media_request_[a-z0-9]{21}$/;
 /** A caller may supply the idempotency identity so a transport retry cannot
  * buy a second generation. A malformed id fails closed; it is never replaced
  * silently with a fresh one. */
+/** @param {unknown} value */
 export function readRequestId(value, random = Math.random) {
   if (value === undefined || value === null || value === "") return newRequestId(random);
   if (typeof value !== "string" || !requestIdPattern.test(value))
@@ -137,6 +139,7 @@ export function readRequestId(value, random = Math.random) {
 }
 
 /** A credential reference, never a credential. */
+/** @param {unknown} value */
 export function readCredentialRef(value) {
   if (typeof value !== "string" || !mediaCredentialRefs.test(value.trim()))
     fail(
@@ -148,6 +151,7 @@ export function readCredentialRef(value) {
 
 /** A workspace id, or the reserved custody scope. Custody is never a workspace
  * and never accepted as one. */
+/** @param {unknown} value */
 export function readWorkspaceScope(value) {
   if (value === mediaCustodyScope) return mediaCustodyScope;
   if (typeof value !== "string" || !/^[a-z0-9-]{6,64}$/.test(value))
@@ -155,6 +159,7 @@ export function readWorkspaceScope(value) {
   return value;
 }
 
+/** @param {unknown} value */
 export function readPrompt(value) {
   if (typeof value !== "string") fail("INVALID_PROMPT", "Write the prompt for this generation");
   const prompt = value.trim();
@@ -167,6 +172,7 @@ export function readPrompt(value) {
 }
 
 /** An absolute Computer path such as /media/prints/cover.png. */
+/** @param {unknown} value */
 export function readReferencePath(value) {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string") fail("INVALID_REFERENCE", "The reference path must be text");
@@ -177,6 +183,7 @@ export function readReferencePath(value) {
   return path;
 }
 
+/** @param {unknown} value @param {string} label @param {number} min @param {number} max */
 function finiteInteger(value, label, min, max) {
   const number = typeof value === "string" ? Number(value) : value;
   if (typeof number !== "number" || !Number.isInteger(number) || number < min || number > max)
@@ -184,22 +191,29 @@ function finiteInteger(value, label, min, max) {
   return number;
 }
 
+/** @param {unknown} value @returns {Record<string, unknown>} */
+function fields(value) {
+  return value && typeof value === "object" ? /** @type {Record<string, unknown>} */ (value) : {};
+}
+
 /** Flatten the runtime listModels reply into the shape this plugin stores. */
+/** @param {unknown} raw @param {string} checkedAt @returns {Catalogue} */
 export function readCatalogue(raw, checkedAt) {
-  const payload = raw;
+  const payload = fields(raw);
   if (!payload || !Array.isArray(payload.models))
     fail("INVALID_CATALOGUE", "The host did not return a model catalogue", 502);
   /** @type {CatalogueModel[]} */
   const models = [];
   for (const entry of payload.models) {
     if (!entry || typeof entry !== "object") continue;
-    const model = entry;
+    const model = fields(entry);
     const kind = model.kind;
     if (kind !== "image" && kind !== "video") continue;
     if (typeof model.id !== "string" || !model.id) continue;
-    const input = model.input ?? {};
-    const price = model.priceEstimate ?? {};
-    const video = model.video ?? null;
+    const input = fields(model.input);
+    const price = fields(model.priceEstimate);
+    const video = model.video ? fields(model.video) : null;
+    /** @type {unknown[]} */
     const formats = video && Array.isArray(video.formats) ? video.formats : [];
     models.push({
       id: model.id,
@@ -224,6 +238,7 @@ export function readCatalogue(raw, checkedAt) {
               typeof video.defaultAspectRatio === "string" ? video.defaultAspectRatio : "16:9",
             formats: formats
               .filter((format) => format && typeof format === "object")
+              .map(fields)
               .map((format) => ({
                 resolution: String(format.resolution ?? ""),
                 aspectRatio: String(format.aspectRatio ?? ""),
@@ -246,6 +261,7 @@ export function readCatalogue(raw, checkedAt) {
 }
 
 /** Compare the same workspace connection only. Never chain old snapshots. */
+/** @param {Catalogue | null} previous @param {Catalogue} next */
 export function catalogueChanges(previous, next) {
   if (!previous) return null;
   const before = new Map(previous.models.map((model) => [model.id, model]));
@@ -254,7 +270,7 @@ export function catalogueChanges(previous, next) {
   for (const [id, model] of after) {
     const old = before.get(id);
     if (!old) continue;
-    const fields = Object.keys(model).filter(
+    const fields = /** @type {(keyof CatalogueModel)[]} */ (Object.keys(model)).filter(
       (key) => JSON.stringify(model[key]) !== JSON.stringify(old[key]),
     );
     if (fields.length)
@@ -269,16 +285,17 @@ export function catalogueChanges(previous, next) {
 }
 
 /** 100,000 milliunits = US$1, matching Prints' own formatMoney. */
+/** @param {number | null} milliunits */
 export function formatCost(milliunits) {
-  if (!Number.isFinite(milliunits) || milliunits < 0) return "Unknown cost";
+  if (milliunits === null || !Number.isFinite(milliunits) || milliunits < 0) return "Unknown cost";
   if (milliunits === 0) return "US$0";
   const dollars = milliunits / 100_000;
   return "US$" + dollars.toFixed(dollars < 0.1 ? 3 : 2);
 }
 
-/** @returns {GenerationRequest} */
+/** @param {unknown} input @param {Catalogue} catalogue @returns {GenerationRequest} */
 export function readGeneration(input, catalogue) {
-  const body = input ?? {};
+  const body = fields(input);
   const kind = body.kind;
   if (kind !== "image" && kind !== "video") fail("INVALID_KIND", "Choose an image or a video");
   const modelId = typeof body.model === "string" ? body.model.trim() : "";
@@ -339,50 +356,43 @@ export function readGeneration(input, catalogue) {
   return request;
 }
 
+/** @param {GenerationRequest} request @param {CatalogueModel} model */
 export function estimateCostMilliunits(request, model) {
   return model.priceMilliunits;
 }
 
 /** The exact JS the host's code sandbox runs. Values that reach a user are
  * embedded as JSON literals, never string-concatenated into code. */
+/** @param {GenerationRequest} request */
 export function generateImageCode(request) {
-  const settings = {
-    model: request.model,
-    prompt: request.prompt,
-    width: request.width,
-    height: request.height,
-  };
-  if (request.referencePath) settings.references = [{ path: request.referencePath }];
-  return (
-    "const request = " +
-    JSON.stringify({ requestId: request.requestId, settings }) +
-    ";\n" +
-    "for (let attempt = 0; attempt < 3; attempt += 1) {\n" +
-    "  const reply = await env.PRINTS.generateImage(request);\n" +
-    "  if (reply && reply.retryAfterMs) { await new Promise((done) => setTimeout(done, Math.min(reply.retryAfterMs, 5000))); continue; }\n" +
-    "  return reply;\n" +
-    "}\n" +
-    'return { error: "pending", stage: "budget", retryable: true };'
-  );
+  return generationCode(request, "generateImage");
 }
 
+/** @param {GenerationRequest} request */
 export function generateVideoCode(request) {
+  return generationCode(request, "generateVideo");
+}
+
+/** @param {GenerationRequest} request @param {"generateImage" | "generateVideo"} method */
+function generationCode(request, method) {
   const settings = {
     model: request.model,
     prompt: request.prompt,
     width: request.width,
     height: request.height,
-    durationSeconds: request.durationSeconds,
-    resolution: request.resolution,
-    aspectRatio: request.aspectRatio,
+    ...(method === "generateVideo" ? {
+      durationSeconds: request.durationSeconds,
+      resolution: request.resolution,
+      aspectRatio: request.aspectRatio,
+    } : {}),
+    ...(request.referencePath ? { references: [{ path: request.referencePath }] } : {}),
   };
-  if (request.referencePath) settings.references = [{ path: request.referencePath }];
   return (
     "const request = " +
     JSON.stringify({ requestId: request.requestId, settings }) +
     ";\n" +
     "for (let attempt = 0; attempt < 3; attempt += 1) {\n" +
-    "  const reply = await env.PRINTS.generateVideo(request);\n" +
+    "  const reply = await env.PRINTS." + method + "(request);\n" +
     "  if (reply && reply.retryAfterMs) { await new Promise((done) => setTimeout(done, Math.min(reply.retryAfterMs, 5000))); continue; }\n" +
     "  return reply;\n" +
     "}\n" +
@@ -391,8 +401,9 @@ export function generateVideoCode(request) {
 }
 
 /** The host returns MCP content blocks; execute returns one JSON text block. */
+/** @param {unknown} result */
 export function readExecuteReply(result) {
-  const blocks = result?.content;
+  const blocks = fields(result).content;
   if (!Array.isArray(blocks) || !blocks.length)
     fail("EMPTY_REPLY", "The host returned no result", 502);
   const texts = blocks
@@ -416,8 +427,9 @@ export function readExecuteReply(result) {
 }
 
 /** A refusal is any reply that carries an `error` code from Prints or Media. */
-export function readRefusal(payload) {
-  if (!payload || typeof payload !== "object") return null;
+/** @param {unknown} input */
+export function readRefusal(input) {
+  const payload = fields(input);
   if (typeof payload.error !== "string" || !payload.error) return null;
   const message =
     typeof payload.message === "string" && payload.message
@@ -427,6 +439,7 @@ export function readRefusal(payload) {
 }
 
 /** Extract the JSON-RPC reply from a streamable-HTTP body (JSON or SSE). */
+/** @param {string} text @param {string | number} id @returns {unknown} */
 export function readJsonRpcReply(text, id) {
   const trimmed = (text ?? "").trim();
   if (!trimmed) fail("EMPTY_REPLY", "The host returned an empty MCP reply", 502);
@@ -439,10 +452,13 @@ export function readJsonRpcReply(text, id) {
   }
   for (const candidate of candidates.reverse()) {
     try {
-      const message = JSON.parse(candidate);
-      if (message.id !== undefined && message.error)
-        fail("HOST_ERROR", message.error.message ?? "The host refused the MCP call", 502);
-      if (message.id === id && message.result !== undefined) return message.result;
+      const message = fields(JSON.parse(candidate));
+      if (message.id !== id) continue;
+      if (message.error) {
+        const detail = fields(message.error).message;
+        fail("HOST_ERROR", typeof detail === "string" ? detail : "The host refused the MCP call", 502);
+      }
+      if (message.result !== undefined) return message.result;
     } catch (error) {
       if (error instanceof MediaContractError) throw error;
     }
@@ -450,9 +466,11 @@ export function readJsonRpcReply(text, id) {
   fail("UNREADABLE_REPLY", "The host's MCP reply could not be read", 502);
 }
 
+/** @param {Record<string, unknown> | null} row */
 export function readStatusRow(row) {
   const record = row ?? {};
   const enabled = Number(record.enabled) === 1;
+  /** @type {Catalogue | null} */
   let catalogue = null;
   if (typeof record.models_json === "string" && record.models_json) {
     try {
@@ -478,6 +496,7 @@ export function readStatusRow(row) {
 /** The wire shape of one workspace connection. A credential reference is not a
  * credential: the matching `_ORIGIN` / `_OWNER_KEY` values never leave Worker
  * secrets, D1 or a response body. */
+/** @param {Record<string, unknown> | null} row */
 export function connectionView(row) {
   const status = readStatusRow(row);
   return {
@@ -488,17 +507,27 @@ export function connectionView(row) {
     credentialRef: typeof row?.credential_ref === "string" ? row.credential_ref : "",
     credentialScope:
       row?.credential_scope === "deployment-legacy" ? "deployment-legacy" : "workspace",
-    revision: Number.isInteger(row?.revision) ? row.revision : 1,
+    revision: typeof row?.revision === "number" && Number.isInteger(row.revision) ? row.revision : 1,
   };
 }
 
 /** A connection may be used only while the workspace owner has it switched on.
  * `disable` is the workspace's revocation: it stops new work and retained-result
  * reads without deleting jobs, imports or the independent host. */
+/** @param {ReturnType<typeof connectionView> | null} connection @returns {connection is ReturnType<typeof connectionView>} */
 export function connectionEligible(connection) {
   return Boolean(connection && connection.enabled);
 }
 
+/**
+ * @typedef {{id:string,workspace_id:string|null,scope:string,connection_id:string|null,
+ * connection_revision:number,request_id:string,kind:MediaKind,state:string,prompt:string,model:string,
+ * settings_json:string,reference_path:string|null,cost_milliunits:number|null,output_json:string|null,
+ * error_code:string|null,created_at:string,updated_at:string,created_by:string,
+ * adopted_from:string|null,adopted_at:string|null,adopted_by:string|null,
+ * imported_key:string|null,imported_sha256:string|null,imported_bytes:number|null,imported_format:string|null}} MediaJobRow
+ * @param {MediaJobRow} row
+ */
 export function jobView(row) {
   let settings = {};
   try {

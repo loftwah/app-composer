@@ -150,6 +150,8 @@ test("switching starting points preserves unrelated settings and media defaults"
   const back = recommendationSpec(current, "media-studio");
   assert.equal(back.mediaStudio.projectName, "Paper & Light");
   assert.equal(back.config.title, "Paper & Light");
+  const named = mediaSpec({ mediaStudio: { ...current.mediaStudio, projectName: "Night Signals" } });
+  assert.equal(recommendationSpec(named, "media-studio").mediaStudio.projectName, "Night Signals");
 });
 
 test("the handoff and build plan carry the owned studio work without secrets", () => {

@@ -5,6 +5,7 @@ import { publicPageCanonical } from "./public-pages.mjs";
 const { crate, songs } = collection;
 // The fragment opens a finished board without replacing the visitor's device draft.
 // Each tile keeps its destination attached when moved in the Top Nine editor.
+/** @param {string} title @param {string} subtitle @param {[string, string][]} entries */
 function board(title, subtitle, entries) {
   return {
     game: "top-nine",
@@ -17,6 +18,7 @@ function board(title, subtitle, entries) {
     pages: entries.map(([, url]) => url),
   };
 }
+/** @param {ReturnType<typeof board>} result */
 function boardPath(result) {
   return `/top-nine#${new URLSearchParams({ result: JSON.stringify(result) })}`;
 }
@@ -49,11 +51,14 @@ const guestArt = [
   "stage-13", "gold", "vault", "stage-9",
 ];
 
+/** @param {unknown} snapshot */
 export function tekzPreviewArt(snapshot) {
+  if (!snapshot || typeof snapshot !== "object") return null;
+  const received = /** @type {Record<string, unknown>} */ (snapshot);
   for (const board of [guests, records]) {
-    if (["title", "subtitle", "byline", "profile", "game", "items", "pages"].some(
-      key => JSON.stringify(snapshot?.[key]) !== JSON.stringify(board[key]),
-    ) || snapshot.hrefs || snapshot.approvedCovers || snapshot.ranked) continue;
+    if (/** @type {const} */ (["title", "subtitle", "byline", "profile", "game", "items", "pages"]).some(
+      key => JSON.stringify(received[key]) !== JSON.stringify(board[key]),
+    ) || received.hrefs || received.approvedCovers || received.ranked) continue;
     return board.pages.map((url, i) => {
       const name = board === guests ? guestArt[i] : url.split("#record-")[1];
       return `${tekz.path}/${name}.webp`;
