@@ -39,7 +39,7 @@ function preserveInitPair(previous,read,files){
  if(rows.some(row=>!Array.isArray(row)||row.length!==2||!row.every(isPin)))
   throw Error('Unexpected Init recovery pair.');
  if(rows.some(([guestbook,showcase])=>guestbook===pins[0]&&showcase===pins[1]))return;
- const row='  // Installed together in composition '+previous.id+'.\n  ["'+pins[0]+'", "'+pins[1]+'"],\n';
+ const row='  ["'+pins[0]+'", "'+pins[1]+'"],\n';
  files.set(path,source.replace(/^const pairs = \[\n/m,match=>match+row));
 }
 
