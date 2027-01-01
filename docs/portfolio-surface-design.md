@@ -178,6 +178,16 @@ Run `node scripts/layout-census.mjs > /tmp/composer-layout.json` from a clean ch
 
 For a new Astro site, generate and build the starter, then start its local preview. From the Composer checkout, run `node scripts/check-generated-layout.mjs http://127.0.0.1:4321` with the actual preview port. This checks a long filename, Enter and Back on the generated home and first post. It adds text only in the browser. Follow with a visual check of the title, article, navigation and any chosen widget. Doubled text and a narrow CSS viewport exercise reflow separately from browser zoom.
 
+### Check independent app actions
+
+For [#2022](https://github.com/loftwah/app-composer/issues/2022), run `node scripts/layout-census.mjs --independent-actions > /tmp/composer-actions.json` with Playwright, Chromium and WebKit installed. Use `COMPOSER_REPOS` for the directory containing the sibling repositories if they sit elsewhere. The default census stays offline.
+
+The `independentActions` rows join Project Map owners to the historical project IDs. A missing parent means the app was absent from that seed. Each visit starts signed out and blocks writes. Check the release and mount separately. A null source list means the matching commit could not be read locally. Repeat an unstable visit after the release settles.
+
+Use the route, width and state to find the control again. The node index follows document order within the control selector. Roles use a digest of the accessible name and an occurrence number. No field values are saved. Candidate file locations match literal IDs or labels. Review the owning handler, including delegated events and generated controls, before interpreting a match. Repeated controls across views and shared launchers describe the same underlying actions.
+
+Only the launcher check activates controls here. It checks keyboard or touch opening, focus, empty and matching searches, clearing and Escape. Other actions start untested. Use `node tests/independent-handoffs.browser.mjs` with the sibling Launch Kit built for public download, import, proof and search checks. Use `node tests/init-pair.integration.mjs --card-order` for invited and public postcard submission, owner review, visitor reads, card order and withdrawal on disposable storage. Keep conditional states, native controls and unavailable roles open until a separate replay reads back the outcome.
+
 ### Check contrast and recovery
 
 Run `node scripts/layout-census.mjs --materials` for the [#2028](https://github.com/loftwah/app-composer/issues/2028) inspection list. Join each row to the source, plugin route or app ID in the same report. The list includes direct Astro imports, native plugin components, generated pages and HTML entry points. A suggested state can be unavailable for a particular role. Record why and keep the row open until the intended role has been checked. A source count cannot tell you how many people can complete a task.

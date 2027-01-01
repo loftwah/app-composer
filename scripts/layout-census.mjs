@@ -171,4 +171,12 @@ const report = {
 };
 if (process.argv.includes("--materials"))
   report.materials = materialLedger(report, root);
+if (process.argv.includes("--independent-actions")) {
+  const { independentActions } = await import("./lib/independent-actions.mjs");
+  report.independentActions = await independentActions(
+    report,
+    root,
+    seed.currentProjectMappings,
+  );
+}
 console.log(JSON.stringify(report, null, 2));

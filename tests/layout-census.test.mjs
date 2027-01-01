@@ -10,6 +10,7 @@ test("layout census separates templates, scoped admin routes and mounted consume
       encoding: "utf8",
     }),
   );
+  assert(!("independentActions" in report));
   const sources = execFileSync("git", ["ls-files", "src/pages/*.astro"], {
     encoding: "utf8",
   })
@@ -130,4 +131,41 @@ test("conditional admin pages follow the cabinet setting and reject unknown spre
       enabled ? ["1", "2", "3"] : ["1", "3"],
     );
   assert.throws(() => adminRows(pages("[...discover()]"), {}), /Unknown admin/);
+});
+
+test("independent action inventory separates duplicate roles and discards labels, values and record IDs", async () => {
+  const { inventoryControls } =
+    await import("../scripts/lib/independent-actions.mjs");
+  const page = {
+    locator: () => ({
+      ariaSnapshot: async () =>
+        '- button "Save"\n- button "Save"\n- textbox "Private field": private value',
+      evaluateAll: (describe) =>
+        describe([
+          {
+            localName: "input",
+            id: "private-record-id",
+            getAttribute: () => null,
+            getClientRects: () => [],
+            matches: () => true,
+            closest: () => null,
+          },
+        ]),
+    }),
+  };
+  const source = {
+    references: new Map(),
+    labels: new Map([["Save", new Set(["index.html:45"])]]),
+  };
+  const result = await inventoryControls(page, source);
+  assert.equal(result.roles.length, 3);
+  assert.deepEqual(result.roles[0].candidates, ["index.html:45"]);
+  assert.notEqual(result.roles[0].id, result.roles[1].id);
+  assert.equal(result.nodes[0].visible, false);
+  assert.equal(result.nodes[0].disabled, true);
+  assert.doesNotMatch(JSON.stringify(result), /private|Save/i);
+  assert.deepEqual(
+    (await inventoryControls(page, null)).roles.map((r) => r.id),
+    result.roles.map((r) => r.id),
+  );
 });
