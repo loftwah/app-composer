@@ -1,88 +1,18 @@
 import { useState } from "react";
-import traceJson from "../lib/effect/run-trace.json";
 import {
+  trace,
   LINKCHECK_COMMIT,
   copyText,
   linkcheckSource,
   outcomeLine,
   progressLine,
-} from "../lib/effect/linkcheck.mjs";
+} from "../lib/effect/linkcheck.ts";
 import "../styles/effect-demo.css";
 
-type PhaseState = "pass" | "block" | "review";
-type Phase = {
-  id: string;
-  title: string;
-  detail: string;
-  state: PhaseState;
-  reads: number;
-  code?: string;
-  blocked?: boolean;
-};
-type Target = {
-  target: string;
-  label: string;
-  status: "verified" | "failed" | "uncertain";
-  attempts: number;
-  code: string;
-  message: string;
-  recovery: string;
-  reconciled: boolean;
-  findings: { pass: number; fix: number; review: number } | null;
-  images: { verified: number; failed: number; missing: number } | null;
-  bytes: number | null;
-};
-type Report = {
-  status: "complete" | "partial" | "failed";
-  totals: {
-    verified: number;
-    failed: number;
-    uncertain: number;
-    attempts: number;
-  };
-  recovery: string;
-  limits: {
-    targets: number;
-    concurrency: number;
-    attemptsPerTarget: number;
-    attemptTimeout: string;
-    retry: string;
-    persisted: boolean;
-  };
-  targets: Target[];
-};
-type Scenario = {
-  id: string;
-  name: string;
-  question: string;
-  expectation: string;
-  request: { contract: number; targets: string[] };
-  scope: string;
-  blocksAt: string | null;
-  script: string;
-  outcome:
-    | { kind: "refused"; code: string; message: string; target: string | null }
-    | { kind: "report"; report: Report };
-  observed: {
-    inspectorCalls: number;
-    peakConcurrency: number;
-    attempts: Record<string, number>;
-  };
-  phases: Phase[];
-};
-type Trace = {
-  engine: {
-    repository: string;
-    module: string;
-    tests: string;
-    effect: string;
-    label: string;
-  };
-  limits: Report["limits"];
-  scenarios: Scenario[];
-};
-
-const trace = traceJson as unknown as Trace;
+type Report = NonNullable<
+  (typeof trace.scenarios)[number]["outcome"]["report"]
+>;
+type Target = Report["targets"][number];
 const scenarios = trace.scenarios;
 
 const statusWord: Record<Target["status"], string> = {
@@ -126,10 +56,38 @@ function TargetCard({ target }: { target: Target }) {
   );
 }
 
+function Summary({ summary }: { summary: string }) {
+  const [copyStatus, setCopyStatus] = useState("");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopyStatus("Recorded summary copied with its source links.");
+    } catch {
+      setCopyStatus(
+        "Copy is unavailable here. The summary is in the panel below.",
+      );
+    }
+  }
+
+  return (
+    <div className="effect-share">
+      <button type="button" className="secondary" onClick={copy}>
+        Copy run summary
+      </button>
+      <span className="effect-copy-status" role="status">
+        {copyStatus}
+      </span>
+      <details>
+        <summary>Run summary text</summary>
+        <pre>{summary}</pre>
+      </details>
+    </div>
+  );
+}
+
 export default function EffectRunDemo() {
   const [selected, setSelected] = useState(scenarios[0].id);
   const [revealed, setRevealed] = useState(0);
-  const [copyStatus, setCopyStatus] = useState("");
   const scenario =
     scenarios.find((entry) => entry.id === selected) ?? scenarios[0];
   const complete = revealed >= scenario.phases.length;
@@ -139,24 +97,10 @@ export default function EffectRunDemo() {
   function choose(id: string) {
     setSelected(id);
     setRevealed(0);
-    setCopyStatus("");
   }
 
   function advance() {
-    setCopyStatus("");
-    setRevealed((count) =>
-      count >= scenario.phases.length ? 0 : count + 1,
-    );
-  }
-
-  async function copy() {
-    const summary = copyText(scenario, trace.engine, trace.limits);
-    try {
-      await navigator.clipboard.writeText(summary);
-      setCopyStatus("Recorded summary copied with its source links.");
-    } catch {
-      setCopyStatus("Copy is unavailable here. The summary is in the panel below.");
-    }
+    setRevealed((count) => (count >= scenario.phases.length ? 1 : count + 1));
   }
 
   return (
@@ -194,7 +138,11 @@ export default function EffectRunDemo() {
         </p>
       </div>
 
-      <section id="effect-run" className="effect-run" aria-labelledby="effect-run-title">
+      <section
+        id="effect-run"
+        className="effect-run"
+        aria-labelledby="effect-run-title"
+      >
         <div className="effect-run-head">
           <div>
             <p className="effect-kicker">Recorded run · synthetic</p>
@@ -204,7 +152,9 @@ export default function EffectRunDemo() {
             </a>
           </div>
           <p className={`effect-outcome-chip is-${complete ? "done" : "idle"}`}>
-            {complete ? "Finished" : `${revealed}/${scenario.phases.length} steps`}
+            {complete
+              ? "Finished"
+              : `${revealed}/${scenario.phases.length} steps`}
           </p>
         </div>
         <p className="effect-script">
@@ -222,7 +172,6 @@ export default function EffectRunDemo() {
               className="secondary"
               onClick={() => {
                 setRevealed(0);
-                setCopyStatus("");
               }}
               disabled={revealed === 0}
             >
@@ -285,7 +234,7 @@ export default function EffectRunDemo() {
               <div>
                 <p className="effect-kicker">Result</p>
                 <h3>
-                  {scenario.outcome.kind === "refused"
+                  {!scenario.outcome.report
                     ? "Refused before any read"
                     : reportWord[scenario.outcome.report.status]}
                 </h3>
@@ -293,7 +242,7 @@ export default function EffectRunDemo() {
               <p className="effect-result-line">{outcomeLine(scenario)}</p>
             </div>
 
-            {scenario.outcome.kind === "refused" ? (
+            {!scenario.outcome.report ? (
               <div className="effect-refusal">
                 <p>{scenario.outcome.message}</p>
                 <p className="effect-note">
@@ -334,18 +283,7 @@ export default function EffectRunDemo() {
               </>
             )}
 
-            <div className="effect-share">
-              <button type="button" className="secondary" onClick={copy}>
-                Copy run summary
-              </button>
-              <span className="effect-copy-status" role="status">
-                {copyStatus}
-              </span>
-              <details>
-                <summary>Run summary text</summary>
-                <pre>{copyText(scenario, trace.engine, trace.limits)}</pre>
-              </details>
-            </div>
+            <Summary summary={copyText(scenario, trace.engine, trace.limits)} />
           </div>
         )}
       </section>
@@ -356,7 +294,8 @@ export default function EffectRunDemo() {
         <a href={linkcheckSource(trace.engine.module)}>
           <code>{trace.engine.module}</code>
         </a>{" "}
-        (Effect {trace.engine.effect}, commit {LINKCHECK_COMMIT.slice(0, 7)}), with{" "}
+        (Effect {trace.engine.effect}, commit {LINKCHECK_COMMIT.slice(0, 7)}),
+        with{" "}
         <a href={linkcheckSource(trace.engine.tests)}>
           <code>{trace.engine.tests}</code>
         </a>{" "}

@@ -6,7 +6,7 @@ import {
   LINKCHECK_REPOSITORY,
   linkcheckSource,
   outcomeLine,
-} from "../src/lib/effect/linkcheck.mjs";
+} from "../src/lib/effect/linkcheck.ts";
 
 const trace = JSON.parse(
   readFileSync(

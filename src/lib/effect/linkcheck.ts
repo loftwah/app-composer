@@ -2,33 +2,38 @@
 // The trace itself is produced by Link Check's scripts/effect-demo-fixtures.mjs;
 // nothing here invents a result, adds a network call or claims a live check.
 
+import trace from "./run-trace.json" with { type: "json" };
+
+export { trace };
+type Scenario = (typeof trace.scenarios)[number];
+
 export const LINKCHECK_REPOSITORY =
   "https://github.com/loftwah/app-composer-linkcheck";
 
 // Exact Link Check commit that produced docs/effect/run-trace.json.
-export const LINKCHECK_COMMIT =
-  "99c204ab370a37eab90e6a4e0024506afb0f4a32";
+export const LINKCHECK_COMMIT = "99c204ab370a37eab90e6a4e0024506afb0f4a32";
 
-export function linkcheckSource(path) {
+export function linkcheckSource(path: string) {
   return `${LINKCHECK_REPOSITORY}/blob/${LINKCHECK_COMMIT}/${path}`;
 }
 
-export function outcomeLine(scenario) {
-  if (scenario.outcome.kind === "refused") {
+export function outcomeLine(scenario: Scenario) {
+  if (!scenario.outcome.report) {
     const reads = scenario.observed.inspectorCalls;
     return `${scenario.outcome.code}. ${reads} read${reads === 1 ? "" : "s"} attempted.`;
   }
   const { report } = scenario.outcome;
   const parts = [`${report.totals.verified} verified`];
   if (report.totals.failed) parts.push(`${report.totals.failed} failed`);
-  if (report.totals.uncertain) parts.push(`${report.totals.uncertain} uncertain`);
+  if (report.totals.uncertain)
+    parts.push(`${report.totals.uncertain} uncertain`);
   parts.push(
     `${report.totals.attempts} attempt${report.totals.attempts === 1 ? "" : "s"}`,
   );
   return `${parts.join(", ")}.`;
 }
 
-export function progressLine(scenario, revealed) {
+export function progressLine(scenario: Scenario, revealed: number) {
   const total = scenario.phases.length;
   if (revealed === 0) return "Ready to run the recorded check.";
   if (revealed >= total)
@@ -37,14 +42,18 @@ export function progressLine(scenario, revealed) {
   return `Step ${revealed} of ${total}: ${previous.title}.`;
 }
 
-export function copyText(scenario, engine, limits) {
+export function copyText(
+  scenario: Scenario,
+  engine: typeof trace.engine,
+  limits: typeof trace.limits,
+) {
   const lines = [
     "Link Check batch check - recorded demo (synthetic)",
     `Scenario: ${scenario.name}`,
     `Scripted origin: ${scenario.script}`,
     outcomeLine(scenario),
   ];
-  if (scenario.outcome.kind === "report") {
+  if (scenario.outcome.report) {
     const { report } = scenario.outcome;
     for (const target of report.targets)
       lines.push(

@@ -1,19 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import EffectRunDemo from '../components/EffectRunDemo.tsx';
-import traceJson from '../lib/effect/run-trace.json';
-import { LINKCHECK_COMMIT, linkcheckSource, outcomeLine } from '../lib/effect/linkcheck.mjs';
+import { trace, LINKCHECK_COMMIT, linkcheckSource, outcomeLine } from '../lib/effect/linkcheck.ts';
 
-const trace = traceJson as unknown as {
-  engine: { effect: string; module: string; tests: string };
-  scenarios: {
-    id: string;
-    name: string;
-    script: string;
-    outcome: { kind: string; code?: string; report?: { status: string } };
-    observed: { inspectorCalls: number };
-  }[];
-};
 const title = 'See a safe release check run';
 const description =
   'Watch five runs recorded from Link Check’s Effect 4 batch check: permission before reads, two reads at a time, one bounded retry and an honest uncertain result when an origin stops answering.';
