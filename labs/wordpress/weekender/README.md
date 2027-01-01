@@ -84,3 +84,28 @@ node scripts/wordpress-lab.mjs down --run "$source_run"
 ```
 
 Inspect `recovery.json` and `recovery-reader.json` next to the new registry. The reader requires the actual public titles, 404s for unpublished records and exact attachment bytes. It refuses redirects. Confirm both cleanup receipts report Docker shutdown and runtime directory removal. This exercise restores a disposable WordPress source. It cannot restore a hosted destination or preserve post-cutover writes. See the [recorded rehearsal](RECOVERY.md).
+
+## Check every original page before switching off WordPress
+
+The published article can look complete while its photograph still comes from WordPress. Use the original eleven-entry Weekender export on loopback, without the companion or tunnel. Keep the registry, source export and generated destination together. Start the reader on a separate localhost port. In the native import screen upload `source-wordpress-export.xml`, create the schema, leave guest writers unassigned and continue. Choose **Import Media**. Expect three blocked files on this local source. Leave the network restrictions intact. Use **Import Another File** to repeat the same export.
+
+From the repository root, substitute the two local paths for your run. The target is the reader's origin, without a trailing slash. The check makes anonymous GET requests and refuses redirects. It uses Chrome to parse the returned HTML offline. Set `WEBKIT_PATH` to the installed WebKit launcher for that engine.
+
+```sh
+run="$PWD/output/wordpress-weekender/run.json"
+reader=http://localhost:45193
+node tests/weekender-crawl.browser.mjs "$run" "$reader" > output/paired.json
+```
+
+Inspect the result before stopping the registered source. A hold exits with status 1. Check the affected IDs in the source inventory. To reproduce the missing image after a blocked transfer, keep the reader running and stop just the fictional source.
+
+```sh
+node scripts/wordpress-lab.mjs source-off --run "$run"
+node tests/weekender-crawl.browser.mjs "$run" "$reader" > output/reader-only.json
+```
+
+Open the first article in a fresh browser. Check the photograph and guide download. Before any wider trial, copy the files through approved transport, verify the destination bytes and repair remaining links. Repeat the source-off check. Close the browser and reader before lab cleanup.
+
+On 1 January 2027 the empty EmDash 1.5.0 project accepted all eleven records from WordPress 7.1.3. The same export went through the native wizard a second time with three media errors again. Seven public titles and bodies matched. Four unpublished URLs returned 404. Every one of the three reads of articles 7 through 10 found a source reference. With WordPress stopped, the first photograph disappeared in Chrome and WebKit even though the article still returned 200. Hold the migration.
+
+Each row reports elapsed milliseconds through the headers and through the decoded body, three samples per site with alternating order, and the [worksheet](https://maestro.loftwah.com/migration-example#compare) statistics. Each sample covers one HTML request. The first value approximates first-byte time. Cache state, regional response, Cloudflare costs and full media ownership require separate checks. With three samples the reported p95 is simply the maximum. A clean local result permits further investigation only.
