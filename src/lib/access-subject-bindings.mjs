@@ -2,6 +2,7 @@
  * Compatibility shim for EmDash 1.3.1's email-only external user lookup.
  * This checks an explicitly reviewed binding; it never provisions, merges,
  * changes a role, or derives a binding from an email address.
+ * @param {Record<string, unknown>} input
  */
 export function validateSubjectBindingInput(input) {
   if (!input || typeof input !== "object")
@@ -81,6 +82,11 @@ export const bindingInsertSql = `
   SELECT ?, ?, ?, ?, ?, id, ? FROM users WHERE id = ? AND email = ? AND disabled = 0
 `;
 
+/**
+ * @param {import("jose").JWTPayload} payload
+ * @param {string} jwt
+ * @param {import("./access-boundary.mjs").AccessRuntime} runtime
+ */
 export async function assertAccessSubjectBinding(payload, jwt, runtime) {
   const mode = runtime.CF_ACCESS_SUBJECT_BINDING;
   // Legacy operation is deliberate during owner-safe prebinding. A typo must
@@ -97,6 +103,11 @@ export async function assertAccessSubjectBinding(payload, jwt, runtime) {
   ) {
     throw new Error("Subject binding unavailable");
   }
+  /**
+   * @type {{user_id: string, idp_id: string, upstream_issuer: string,
+   *   upstream_subject: string, reviewed_by: string, revoked_at: string | null,
+   *   email: string, disabled: number, role: number} | null}
+   */
   const binding = await runtime.DB.prepare(
     `
     SELECT b.user_id, b.idp_id, b.upstream_issuer, b.upstream_subject, b.reviewed_by, b.revoked_at, u.email, u.disabled, u.role
@@ -137,6 +148,10 @@ export async function assertAccessSubjectBinding(payload, jwt, runtime) {
     },
   );
   if (!response.ok) throw new Error("Access identity unavailable");
+  /**
+   * @type {{user_uuid?: unknown, email?: unknown, idp?: {id?: unknown},
+   *   oidc_fields?: {iss?: unknown, sub?: unknown}} | null}
+   */
   const identity = await response.json();
   // Access sub is itself email-associated. A stable upstream OIDC principal is
   // also mandatory: a recycled email can retain the SAME Access sub.

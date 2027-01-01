@@ -1,6 +1,12 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { assertAccessSubjectBinding } from "./access-subject-bindings.mjs";
+
+/** @typedef {import("./access-boundary.mjs").AccessRuntime} AccessRuntime */
+/** @typedef {Parameters<typeof import("./access-boundary.mjs").protectResolvedAdministration>[1]} ResolvedUser */
+
+/** @type {Map<string, ReturnType<typeof createRemoteJWKSet>>} */
 const keySets = new Map();
+/** @param {string} message */
 const denied = (message) =>
   new Response(message, {
     status: 403,
@@ -10,6 +16,12 @@ const denied = (message) =>
       "X-Content-Type-Options": "nosniff",
     },
   });
+
+/**
+ * @param {Request} request
+ * @param {AccessRuntime} runtime
+ * @param {{user: ResolvedUser}} [resolved]
+ */
 async function administrationGuard(request, runtime, resolved) {
   let path = new URL(request.url).pathname;
   // Astro repeatedly decodes, collapses separators and resolves dot segments.
@@ -82,6 +94,7 @@ async function administrationGuard(request, runtime, resolved) {
   }
 }
 
+/** @type {typeof import("./access-boundary.mjs").protectAdministration} */
 export async function protectAdministration(request, runtime) {
   return administrationGuard(request, runtime);
 }
@@ -89,6 +102,7 @@ export async function protectAdministration(request, runtime) {
 // Runs after installed EmDash authentication and before Composer route dispatch.
 // EmDash fetches get-identity again and resolves by email; the resolved local ID
 // must still be the exact bound, enabled account with its current local role.
+/** @type {typeof import("./access-boundary.mjs").protectResolvedAdministration} */
 export async function protectResolvedAdministration(
   request,
   user,
