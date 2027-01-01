@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { composerOrigin, maestroPublicOrigin } from "./public-pages.mjs";
-import { safePage, PROFILE, SITE_LIMIT } from "./seo-pilot.mjs";
+import { safePage, sitePage, PROFILE, SITE_LIMIT } from "./seo-pilot.mjs";
 
 const rules = {
   "page-unreachable": [
@@ -139,7 +139,7 @@ const report = z.strictObject({
   findings: z
     .array(
       z.strictObject({
-        code: z.string().refine((s) => Object.hasOwn(rules, s)),
+        code: z.enum(/** @type {(keyof typeof rules)[]} */ (Object.keys(rules))),
         severity: z.enum(["warning", "error"]),
         url: z.string(),
         advice: z.string().max(500),
@@ -150,6 +150,7 @@ const report = z.strictObject({
 
 // Imported observations have no execution authority. Ignore their advice and
 // use maintained wording even when the file came from the local CLI.
+/** @param {unknown} input @param {string} origin */
 export function readAudit(input, origin) {
   const r = report.parse(input);
   const known = new Set(r.pages.map((p) => p.url));
@@ -162,7 +163,7 @@ export function readAudit(input, origin) {
     r.checkedPages > r.advertisedPages ||
     r.pages.some(
       (p) =>
-        !safePage(p.url, origin) ||
+        !sitePage(p.url, origin) ||
         (p.canonical != null && !safePage(p.canonical, origin)) ||
         (p.kind === "html" &&
           (p.status !== 200 ||
@@ -174,7 +175,7 @@ export function readAudit(input, origin) {
       (f) =>
         !known.has(f.url) &&
         ![origin + "/robots.txt", origin + "/sitemap.xml"].includes(f.url) &&
-        !(f.code === "repeated-location" && safePage(f.url, origin)),
+        !(f.code === "repeated-location" && sitePage(f.url, origin)),
     ) ||
     (r.complete &&
       (!r.stable ||
@@ -202,16 +203,26 @@ export function readAudit(input, origin) {
   };
 }
 
+/**
+ * @typedef {ReturnType<typeof readAudit>} Audit
+ * @typedef {Audit["findings"][number]} Finding
+ * @typedef {Pick<Finding,"code"|"severity"> & {key:string, category:string, action:string,
+ *   urls:Set<string>, count:number}} ReviewGroup
+ */
+
+/** @param {Audit} r */
 export function queueFor(r) {
-  const groups = new Map(),
-    pages = new Map(r.pages.map((p) => [p.url, p]));
+  /** @type {Map<string, ReviewGroup>} */
+  const groups = new Map();
+  const pages = new Map(r.pages.map((p) => [p.url, p]));
   const failed = new Set(),
     warned = new Set();
   for (const f of r.findings) {
     const [category, action] = rules[f.code],
       key = f.severity + " " + f.code;
-    if (!groups.has(key))
-      groups.set(key, {
+    let group = groups.get(key);
+    if (!group) {
+      group = {
         key,
         code: f.code,
         category,
@@ -219,8 +230,9 @@ export function queueFor(r) {
         severity: f.severity,
         urls: new Set(),
         count: 0,
-      });
-    const group = groups.get(key);
+      };
+      groups.set(key, group);
+    }
     group.urls.add(f.url);
     group.count++;
     if (pages.has(f.url)) (f.severity === "error" ? failed : warned).add(f.url);
@@ -269,6 +281,7 @@ export function compareChecks(before, after) {
     );
   const old = new Map(before.pages.map((p) => [p.url, p])),
     current = new Map(after.pages.map((p) => [p.url, p]));
+  /** @param {Audit} r @param {Finding} f */
   const has = (r, f) =>
     r.findings.some((g) => f.code === g.code && f.url === g.url);
   return {
@@ -283,7 +296,7 @@ export function compareChecks(before, after) {
     changed: after.pages.flatMap((p) => {
       const prior = old.get(p.url);
       if (!prior) return [];
-      return [
+      const keys = /** @type {const} */ ([
         "title",
         "description",
         "canonical",
@@ -291,7 +304,8 @@ export function compareChecks(before, after) {
         "internal",
         "structured",
         "alternates",
-      ].flatMap((key) =>
+      ]);
+      return keys.flatMap((key) =>
         prior[key] !== p[key]
           ? [
               {
@@ -309,7 +323,19 @@ export function compareChecks(before, after) {
 
 // Only URLs and maintained rule identifiers travel to the agent. Never append
 // an imported title, recommendation, query, file name or arbitrary page text.
+/** @param {Audit} report @param {ReturnType<typeof queueFor>["groups"][number]} group */
 export function reviewRequest(report, group) {
+  const urls = new Set(
+    report.findings
+      .filter((f) => f.code === group.code && f.severity === group.severity)
+      .map((f) => f.url),
+  );
+  if (
+    !urls.size ||
+    urls.size !== group.urls.length ||
+    !group.urls.every((url) => urls.delete(url))
+  )
+    throw Error("The review group does not match the current report.");
   return JSON.stringify(
     {
       contract: "composer.seo-review/1",
@@ -326,6 +352,12 @@ export function reviewRequest(report, group) {
     null,
     2,
   );
+}
+
+/** @param {string} property @param {string} origin */
+function matchesProperty(property, origin) {
+  return [composerOrigin, maestroPublicOrigin].includes(origin) &&
+    ["sc-domain:" + new URL(origin).hostname, origin + "/"].includes(property);
 }
 
 const question =
@@ -354,14 +386,12 @@ const performanceFile = z.strictObject({
   rowLimit: ordinal.min(1).max(25000),
   rows: z.array(queryPage).max(2500),
 });
+/** @param {unknown} input @param {string} origin */
 export function readSearch(input, origin) {
   const value = performanceFile.parse(input),
     seen = new Set();
   if (
-    ![composerOrigin, maestroPublicOrigin].includes(origin) ||
-    !["sc-domain:" + new URL(origin).hostname, origin + "/"].includes(
-      value.property,
-    ) ||
+    !matchesProperty(value.property, origin) ||
     Date.parse(value.endDate) - Date.parse(value.startDate) !== 27 * 86400000 ||
     Date.parse(value.retrieved) > Date.now() + 60000 ||
     Date.parse(value.endDate) > Date.parse(value.retrieved) ||
@@ -389,10 +419,11 @@ export function readSearch(input, origin) {
       };
     })
     .sort((a, b) => b.impressions - a.impressions || b.clicks - a.clicks);
+  /** @type {Map<string,number>} */
   const counts = new Map();
   for (const row of rows)
     counts.set(row.query, (counts.get(row.query) ?? 0) + 1);
-  for (const row of rows) row.shared = counts.get(row.query) > 1;
+  for (const row of rows) row.shared = (counts.get(row.query) ?? 0) > 1;
   return { ...value, rows };
 }
 
@@ -444,13 +475,11 @@ const crawlFile = z.strictObject({
   before: crawlWindow,
   after: crawlWindow,
 });
+/** @param {unknown} input @param {string} origin */
 export function readCrawl(input, origin) {
   const data = crawlFile.parse(input);
   if (
-    ![composerOrigin, maestroPublicOrigin].includes(origin) ||
-    !["sc-domain:" + new URL(origin).hostname, origin + "/"].includes(
-      data.property,
-    ) ||
+    !matchesProperty(data.property, origin) ||
     data.before.from > data.before.to ||
     data.after.from > data.after.to ||
     data.before.to >= data.after.from ||

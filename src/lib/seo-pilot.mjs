@@ -12,6 +12,7 @@ const published = new Set(publicPagePaths);
 const MAX_PAGES = 128;
 const MAX_BYTES = 1_048_576;
 
+/** @param {string} s */
 const entity = (s) =>
   s
     .replace(/&amp;/gi, "&")
@@ -19,14 +20,17 @@ const entity = (s) =>
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">");
+/** @param {unknown} s */
 const clean = (s) =>
   entity(String(s ?? ""))
     .replace(/\s+/g, " ")
     .trim();
 
+/** @param {string} html @param {string} name */
 function tags(html, name) {
   return [...html.matchAll(new RegExp(`<${name}\\b([^>]*)>`, "gi"))].map(
     (match) => {
+      /** @type {Record<string,string>} */
       const attrs = Object.create(null);
       for (const m of match[1].matchAll(
         /([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g,
@@ -38,6 +42,7 @@ function tags(html, name) {
   );
 }
 
+/** @param {string} html */
 function metadata(html) {
   const head = /<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(html)?.[1] ?? "";
   const title = clean(
@@ -45,6 +50,7 @@ function metadata(html) {
   );
   const metas = tags(head, "meta");
   const links = tags(head, "link");
+  /** @param {string} name */
   const getMeta = (name) =>
     metas.find(
       (a) =>
@@ -79,6 +85,7 @@ function metadata(html) {
   };
 }
 
+/** @param {unknown} raw @param {string} base */
 export function safePage(raw, base) {
   if (
     ![composerOrigin, maestroPublicOrigin].includes(base) ||
@@ -98,6 +105,13 @@ export function safePage(raw, base) {
   return raw;
 }
 
+/** @param {string} raw @param {string} base */
+export function sitePage(raw, base) {
+  const href = safePage(raw, base);
+  return href && publicPageCanonical(new URL(href).pathname).origin === base ? href : null;
+}
+
+/** @param {string} robots @param {string} path */
 function blockedBy(robots, path) {
   // Conservative for these two sites. Never override a disallow with a narrower allow.
   return robots.split(/\r?\n/).some((line) => {
@@ -107,7 +121,16 @@ function blockedBy(robots, path) {
     return path.startsWith(rule.split("*")[0].replace(/\$$/, ""));
   });
 }
+/**
+ * @typedef {ReturnType<typeof import("./seo-workbench.mjs").readAudit>} Audit
+ * @typedef {Audit["findings"][number]} Finding
+ * @typedef {{fetcher?:typeof fetch, now?:()=>Date, maestro?:boolean, signal?:AbortSignal,
+ *   onProgress?:(done:number, total:number)=>void, maxPages?:number}} ScanOptions
+ */
+
+/** @param {string} url @param {typeof fetch} fetcher @param {AbortSignal} [signal] */
 async function fetchText(url, fetcher, signal) {
+  signal?.throwIfAborted();
   const response = await fetcher(url, {
     method: "GET",
     redirect: "manual",
@@ -149,6 +172,7 @@ async function fetchText(url, fetcher, signal) {
   } finally {
     await reader.cancel().catch(() => {});
   }
+  signal?.throwIfAborted();
   const data = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) {
@@ -165,16 +189,19 @@ async function fetchText(url, fetcher, signal) {
 
 // The original one-window function keeps its 128-page maximum. The full-site
 // replay rechecks both public manifests across windows and after the final page.
+/** @param {ScanOptions} [options] */
 export function auditComposerSEO(options = {}) {
   const max = options.maxPages ?? MAX_PAGES;
   if (!Number.isInteger(max) || max < 1 || max > MAX_PAGES)
     return Promise.reject(Error(`maxPages must be 1–${MAX_PAGES}`));
   return scan(options, max, false);
 }
+/** @param {ScanOptions} [options] */
 export function auditSite(options = {}) {
   return scan(options, SITE_LIMIT, true);
 }
 
+/** @param {ScanOptions} options @param {number} maxPages @param {boolean} replay */
 async function scan(
   {
     fetcher = fetch,
@@ -187,21 +214,30 @@ async function scan(
   replay,
 ) {
   const base = maestro === true ? maestroPublicOrigin : composerOrigin;
-  const findings = [],
-    pages = [],
-    titles = new Map(),
-    accepted = [],
-    seen = new Set();
+  /** @type {Finding[]} */
+  const findings = [];
+  /** @type {Audit["pages"]} */
+  const pages = [];
+  /** @type {Map<string,string>} */
+  const titles = new Map();
+  /** @type {string[]} */
+  const accepted = [];
+  const seen = new Set();
   const startedAt = now().toISOString();
+  /** @param {Finding["severity"]} severity @param {string} url @param {Finding["code"]} code @param {string} advice */
   const add = (severity, url, code, advice) =>
     findings.push({ severity, url, code, advice });
   const robotsURL = base + "/robots.txt",
     mapURL = base + "/sitemap.xml";
-  let robots,
-    sitemap,
-    stable = null,
-    rejected = 0,
+  /** @type {Awaited<ReturnType<typeof fetchText>>} */
+  let robots;
+  /** @type {Awaited<ReturnType<typeof fetchText>>} */
+  let sitemap;
+  /** @type {boolean | null} */
+  let stable = null;
+  let rejected = 0,
     complete = false;
+  /** @returns {Audit} */
   const report = () => ({
     contract: 1,
     kind: "seo-pilot",
@@ -217,12 +253,14 @@ async function scan(
     pages,
     findings,
   });
+  /** @param {string} url */
   const get = (url) => fetchText(url, fetcher, signal);
   try {
     robots = await get(robotsURL);
     if (robots.status !== 200 || !/(?:user-agent|disallow):/i.test(robots.body))
       throw Error();
   } catch {
+    signal?.throwIfAborted();
     add(
       "error",
       robotsURL,
@@ -261,6 +299,7 @@ async function scan(
     )
       throw Error();
   } catch {
+    signal?.throwIfAborted();
     add(
       "error",
       mapURL,
@@ -300,12 +339,8 @@ async function scan(
     return report();
   }
   for (const loc of locs) {
-    const href = safePage(loc, base);
-    if (
-      !href ||
-      blockedBy(robots.body, href.slice(base.length)) ||
-      (replay && publicPageCanonical(new URL(href).pathname).origin !== base)
-    ) {
+    const href = replay ? sitePage(loc, base) : safePage(loc, base);
+    if (!href || blockedBy(robots.body, href.slice(base.length))) {
       rejected++;
       add(
         "warning",
@@ -350,7 +385,9 @@ async function scan(
         if (current.status === 200 && current.body === sitemap.body)
           return true;
       }
-    } catch {}
+    } catch {
+      signal?.throwIfAborted();
+    }
     complete = false;
     add(
       "error",
@@ -360,9 +397,11 @@ async function scan(
     );
     return false;
   }
+  /** @param {string} url */
   async function inspect(url) {
     try {
       const page = await get(url);
+      /** @type {Audit["pages"][number]} */
       const record = {
         url,
         status: page.status,
@@ -379,7 +418,7 @@ async function scan(
         );
         return;
       }
-      if (!/^text\/html$/i.test(record.type)) {
+      if (!/^text\/html$/i.test(record.type ?? "")) {
         record.kind = "non-html";
         if (replay) {
           complete = false;
@@ -516,6 +555,7 @@ async function scan(
         } else titles.set(m.title.toLowerCase(), url);
       }
     } catch {
+      signal?.throwIfAborted();
       complete = false;
       add(
         "error",
@@ -534,6 +574,7 @@ async function scan(
     const queue = accepted.slice(i, Math.min(total, i + (replay ? 4 : 1)));
     await Promise.all(queue.map(inspect));
     i += queue.length;
+    signal?.throwIfAborted();
     onProgress(i, total);
   }
   if (replay && stable !== false && total) stable = await unchanged();

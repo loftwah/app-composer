@@ -150,3 +150,54 @@ test("scope and comparable period required for chosen search and manual crawl da
   assert.throws(() => readSearch({ ...record, token: "secret" }, site));
   assert.throws(() => readCrawl(record, site));
 });
+
+test("cancellation while robots are pending prevents every later request", async () => {
+  const controller = new AbortController();
+  const calls = [];
+  const run = () => auditSite({
+    signal: controller.signal,
+    fetcher: async (url) => {
+      calls.push(url);
+      controller.abort();
+      return new Response("User-agent: *");
+    },
+  });
+  await assert.rejects(run, { name: "AbortError" });
+  assert.deepEqual(calls, [site + "/robots.txt"]);
+  await assert.rejects(run, { name: "AbortError" });
+  assert.equal(calls.length, 1);
+});
+
+test("an imported full-site audit follows the same canonical host as its scanner", async () => {
+  const r = await fixture({ urls: list.slice(0, 1) }).run();
+  const other = site + "/tour";
+  assert.equal((await fixture({ urls: [other] }).run()).rejected, 1);
+  assert.throws(() => readAudit({
+    ...r,
+    pages: [{ ...r.pages[0], url: other, canonical: other }],
+    findings: r.findings.map((f) => ({ ...f, url: other })),
+  }, site));
+});
+
+test("a review cannot carry URLs from a different or outdated group", async () => {
+  const r = readAudit(await fixture({ urls: list.slice(0, 2) }).run(), site);
+  const group = queueFor(r).groups.find((g) => g.code === "duplicate-title");
+  for (const urls of [[list[3]], [site + "/private"], [list[0]], [list[0], list[0]]])
+    assert.throws(() => reviewRequest(r, { ...group, urls }));
+  assert.throws(() => reviewRequest(r, { ...group, code: "unrecognised" }));
+  const request = JSON.parse(reviewRequest(r, group));
+  assert.deepEqual(request.permissions, []);
+  assert.equal(request.execution, "not-performed");
+});
+
+test("a cancelled sitemap read never becomes a partial report", async () => {
+  const controller = new AbortController();
+  await assert.rejects(auditSite({
+    signal: controller.signal,
+    fetcher: async (url) => {
+      if (url.endsWith("/robots.txt")) return new Response("User-agent: *");
+      controller.abort();
+      return new Response("<urlset><url></url></urlset>");
+    },
+  }), { name: "AbortError" });
+});
