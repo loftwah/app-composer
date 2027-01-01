@@ -109,7 +109,8 @@ const candidate = z
   })
   .strict();
 
-export const deliveryReceipt = z
+// Retain the original v1 read boundary for receipts already stored by earlier releases.
+export const storedDeliveryReceipt = z
   .object({
     schema: z.literal(deliveryReceiptSchema),
     mode: z.enum(deliveryModes),
@@ -297,7 +298,31 @@ export const deliveryReceipt = z
       issue(["verification"], "A passed verify run must record the live read.");
   });
 
-export type DeliveryReceipt = z.infer<typeof deliveryReceipt>;
+export type DeliveryReceipt = z.infer<typeof storedDeliveryReceipt>;
+
+// A release uses the guarded deploy's verifier. A standalone check records
+// its own verify step. Neither a local check nor a preview verifies production.
+export function verificationEvidence(receipt: DeliveryReceipt) {
+  const { mode, state, verification, target, steps } = receipt;
+  if (state !== "passed" || (mode !== "verify" && mode !== "release")) {
+    return verification.performed || verification.independent || verification.origin !== null
+      ? "conflict" : "none";
+  }
+  if (!verification.performed || !verification.independent || !target ||
+      verification.origin !== target.origin || receipt.error ||
+      steps.some(step => step.state !== "passed")) return "conflict";
+  const matching = steps.filter(step => step.id === mode);
+  if (matching.length !== 1) return "conflict";
+  if (mode === "verify" && (matching[0].command !== verification.verifier ||
+      receipt.release.attempted || receipt.release.performed)) return "conflict";
+  if (mode === "release" && receipt.release.failed) return "conflict";
+  return "recorded";
+}
+
+export const deliveryReceipt = storedDeliveryReceipt.refine(
+  receipt => verificationEvidence(receipt) !== "conflict",
+  { path: ["verification"], message: "Verification must match the recorded steps and target." },
+);
 
 export const deliveryRun = z
   .object({
@@ -322,7 +347,7 @@ export const deliveryRun = z
     generatedAt: z.iso.datetime(),
     recordedAt: z.iso.datetime(),
     recordedBy: text(120),
-    receipt: deliveryReceipt,
+    receipt: storedDeliveryReceipt,
   })
   .strict();
 

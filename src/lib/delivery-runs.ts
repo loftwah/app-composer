@@ -7,6 +7,8 @@ import { PluginRouteError } from "emdash";
 import type { D1Database } from "@cloudflare/workers-types";
 import {
   deliveryReceipt,
+  storedDeliveryReceipt,
+  verificationEvidence,
   maximumReceiptBytes,
   maximumStoredRuns,
   type DeliveryRun,
@@ -75,6 +77,7 @@ function optional(value: string | null | undefined) {
 }
 
 export function storedRun(row: Row): DeliveryRun {
+  const receipt = storedDeliveryReceipt.parse(JSON.parse(row.receipt_json));
   return {
     id: row.id,
     runner: row.runner as DeliveryRun["runner"],
@@ -93,11 +96,11 @@ export function storedRun(row: Row): DeliveryRun {
     artefactFiles: row.artefact_files,
     candidateDigest: row.candidate_digest,
     releasePerformed: row.release_performed === 1,
-    verificationPerformed: row.verification_performed === 1,
+    verificationPerformed: row.verification_performed === 1 && verificationEvidence(receipt) === "recorded",
     generatedAt: row.generated_at,
     recordedAt: row.recorded_at,
     recordedBy: row.recorded_by,
-    receipt: deliveryReceipt.parse(JSON.parse(row.receipt_json)),
+    receipt,
   };
 }
 

@@ -6,6 +6,7 @@ import {
   deliveryRunList,
   deliveryRunRecord,
   runnerLabels,
+  verificationEvidence,
   type DeliveryRun,
   type DeliveryRunList,
 } from "../lib/delivery-runs-contract";
@@ -43,7 +44,9 @@ function duration(ms: number) {
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`;
 }
 
-function StateChip({ state }: { state: DeliveryRun["state"] }) {
+function StateChip({ run }: { run: DeliveryRun }) {
+  const state = run.state === "passed" && verificationEvidence(run.receipt) === "conflict"
+    ? "unconfirmed" : run.state;
   return (
     <span className="dr-chip" data-state={state}>
       {state}
@@ -106,6 +109,7 @@ function RunDetail({
   liveCommit: string | null;
   liveError: string;
 }) {
+  const conflict = verificationEvidence(run.receipt) === "conflict";
   const checks = run.receipt.steps.filter((step) => step.state === "passed");
   const failures = run.receipt.steps.filter((step) => step.state !== "passed");
   return (
@@ -121,7 +125,7 @@ function RunDetail({
         </p>
         <div className="dr-run-heading">
           <h2 id={"dr-run-title-" + run.id}>{runnerLabels[run.runner]}</h2>
-          <StateChip state={run.state} />
+          <StateChip run={run} />
         </div>
         <p className="dr-run-id">
           {run.runUrl ? (
@@ -204,9 +208,11 @@ function RunDetail({
                 ? "Attempted; no confirmed release"
                 : "Not attempted"}
             {" · "}
-            {run.verificationPerformed
-              ? `verified via ${run.receipt.verification.verifier}`
-              : "no independent live read recorded"}
+            {conflict
+              ? "The verification details conflict."
+              : run.verificationPerformed
+                ? `verified via ${run.receipt.verification.verifier}`
+                : "no independent live read recorded"}
           </dd>
         </div>
         <div>
@@ -224,7 +230,9 @@ function RunDetail({
       </dl>
       <LiveComparison run={run} liveCommit={liveCommit} liveError={liveError} />
       <p className="dr-next">
-        {run.receipt.nextAction ?? "No next action recorded."}
+        {conflict
+          ? "Run an independent check again before relying on this receipt."
+          : run.receipt.nextAction ?? "No next action recorded."}
       </p>
       <details className="dr-bounded">
         <summary>View receipt details</summary>
@@ -509,7 +517,7 @@ export function DeliveryRunsPage() {
                   <span className="dr-item-mode">
                     {deliveryLabels[run.mode]}
                   </span>
-                  <StateChip state={run.state} />
+                  <StateChip run={run} />
                   <span className="dr-item-commit">
                     {run.commit ? run.commit.slice(0, 12) : "no commit"} ·{" "}
                     {stamp(run.generatedAt)}

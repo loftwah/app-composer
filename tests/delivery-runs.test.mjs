@@ -332,3 +332,66 @@ test("the EmDash policy dispatcher admits only an administrator to the delivery 
   assert.equal(written.created, true);
   assert.equal(written.runs.length, 1);
 });
+
+test("only a successful independent read of the recorded target can verify a receipt", async (t) => {
+  const { db, sqlite } = database();
+  const submit = receipt => manageDeliveryRuns(
+    context({ method: "POST", body: { action: "record", receipt } }), runtime(db),
+  );
+  const journey = mode => runDeliveryJourney({
+    workspace: workspaceFixture(t), mode, source, environment: { HOME: "/tmp" },
+    execute: async () => {}, verify: async () => {},
+  });
+  const verify = await journey("verify");
+  for (const mode of ["verify", "release"]) {
+    const run = mode === "verify" ? verify : await journey(mode);
+    assert.equal(run.state, "passed");
+    for (const patch of [
+      { independent: false }, { performed: false }, { origin: null },
+      { origin: "https://another.example" },
+    ]) {
+      await assert.rejects(submit({
+        ...run, verification: { ...run.verification, ...patch },
+      }), error => error.status === 400);
+    }
+    for (const patch of [
+      { target: null }, { steps: [] }, { state: "failed" },
+      { steps: [{ ...run.steps[0], state: "failed" }] },
+    ]) await assert.rejects(submit({ ...run, ...patch }), error => error.status === 400);
+  }
+  await assert.rejects(submit({
+    ...verify, steps: [{ ...verify.steps[0], command: "different verifier" }],
+  }), error => error.status === 400);
+  for (const mode of ["candidate", "local"]) {
+    await assert.rejects(submit({ ...await journey(mode), verification: verify.verification }),
+      error => error.status === 400);
+  }
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM composer_delivery_runs").get().n, 0);
+  for (const mode of ["verify", "release", "candidate", "local"]) {
+    const saved = deliveryRunRecord.parse(await submit(await journey(mode)));
+    assert.equal(saved.created, true);
+  }
+});
+
+test("historical conflicting evidence stays readable without certifying a live read", async (t) => {
+  const { db, sqlite } = database();
+  const receipt = await runDeliveryJourney({
+    workspace: workspaceFixture(t), mode: "verify", source,
+    environment: { HOME: "/tmp" }, verify: async () => {},
+  });
+  const record = value => manageDeliveryRuns(
+    context({ method: "POST", body: { action: "record", receipt: value } }), runtime(db),
+  );
+  const { id } = await record(receipt);
+  receipt.verification.independent = false;
+  sqlite.prepare("UPDATE composer_delivery_runs SET receipt_json=? WHERE id=?")
+    .run(JSON.stringify(receipt), id);
+  const next = deliveryRunRecord.parse(await record(await candidateReceipt(t)));
+  assert.equal(next.runs.length, 2);
+  const list = deliveryRunList.parse(await manageDeliveryRuns(context(), runtime(db)));
+  const historical = list.runs.find(run => run.id === id);
+  assert.equal(historical.receipt.state, "passed");
+  assert.equal(historical.receipt.verification.independent, false);
+  assert.equal(historical.verificationPerformed, false);
+  await assert.rejects(record(historical.receipt), error => error.status === 400);
+});
