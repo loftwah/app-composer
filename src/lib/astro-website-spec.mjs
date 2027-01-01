@@ -3,11 +3,14 @@
 // access and performs no build, upload or deployment. The generated handoff
 // treats every user-entered value as untrusted product text.
 
+import { isCalendarDate } from "../../lib/content-model/calendar-date.mjs";
 import starterPackage from "../../lib/astro-website/template/package.json" with { type: "json" };
 
 export const astroWebsiteSchema = "app-composer/astro-website/v1";
+const node = starterPackage.engines.node.match(/\d+\.\d+\.\d+/)?.[0];
+if (!node) throw new Error("The Astro starter must specify a Node version.");
 export const astroWebsiteToolchain = Object.freeze({
-  node: starterPackage.engines.node.match(/\d+\.\d+\.\d+/)[0],
+  node,
   pnpm: starterPackage.engines.pnpm,
 });
 
@@ -29,13 +32,15 @@ const limits = Object.freeze({
 const specKeys = new Set(["schema", "title", "description", "about", "firstPost"]);
 const postKeys = new Set(["title", "description", "date", "body"]);
 
-function isRecord(value) {
+/** @param {unknown} value @returns {value is Record<string, unknown>} */
+export function isWebsiteRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 // Every field is a plain string (never a String object, number or array).
 // Newlines and tabs are allowed only in the Markdown body; other control
 // characters are rejected everywhere so the JSON and YAML stay well formed.
+/** @param {unknown} value @param {string} label @param {number} max */
 function plainText(value, label, max, { required = true, lines = false } = {}) {
   if (typeof value !== "string") throw new Error(`${label} must be a plain string.`);
   const text = value.trim();
@@ -47,14 +52,14 @@ function plainText(value, label, max, { required = true, lines = false } = {}) {
 }
 
 // A calendar day, not an instant: plain YYYY-MM-DD with no time or timezone.
+/** @param {unknown} value */
 function calendarDay(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
     throw new Error("firstPost.date must be a plain YYYY-MM-DD date.");
   const year = Number(value.slice(0, 4));
   if (year < 1970 || year > 2100)
     throw new Error("firstPost.date must use a year between 1970 and 2100.");
-  const parsed = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value)
+  if (!isCalendarDate(value))
     throw new Error("firstPost.date must be a real calendar date in YYYY-MM-DD form.");
   return value;
 }
@@ -63,16 +68,17 @@ function calendarDay(value) {
  * Return a fresh, bounded record for a version-1 Astro website specification.
  * Unknown fields, missing fields, wrong types, out-of-range text and non-calendar
  * dates are rejected. The returned object shares no references with the input.
+ * @param {unknown} input
  */
 export function normalizeAstroWebsiteSpec(input) {
-  if (!isRecord(input)) throw new Error("The website specification must be an object.");
+  if (!isWebsiteRecord(input)) throw new Error("The website specification must be an object.");
   if (Object.keys(input).some((key) => !specKeys.has(key)))
     throw new Error("The website specification contains an unknown field.");
   for (const key of specKeys)
     if (!Object.hasOwn(input, key)) throw new Error(`The website specification is missing ${key}.`);
   if (input.schema !== astroWebsiteSchema)
     throw new Error(`schema must be exactly "${astroWebsiteSchema}".`);
-  if (!isRecord(input.firstPost)) throw new Error("firstPost must be an object.");
+  if (!isWebsiteRecord(input.firstPost)) throw new Error("firstPost must be an object.");
   if (Object.keys(input.firstPost).some((key) => !postKeys.has(key)))
     throw new Error("firstPost contains an unknown field.");
   for (const key of postKeys)
@@ -101,6 +107,7 @@ export function normalizeAstroWebsiteSpec(input) {
  * Build a bounded local-scaffold request for an authorised coding agent.
  * The command writes a new, absent directory from the downloaded spec file;
  * it does not sign in, build, publish or deploy anything.
+ * @param {unknown} spec
  */
 export function astroWebsiteAgentTask(spec) {
   const data = normalizeAstroWebsiteSpec(spec);

@@ -35,6 +35,8 @@
     "src/lib/access-boundary.mjs",
     "src/lib/access-subject-bindings.mjs",
     "src/lib/app-composer-tour.mjs",
+    "src/lib/astro-website-publishing.mjs",
+    "src/lib/astro-website-spec.mjs",
     "src/lib/benchmark-compare.mjs",
     "src/lib/benchmark-suite.mjs",
     "src/lib/blueprints.mjs",

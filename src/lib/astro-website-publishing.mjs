@@ -1,13 +1,20 @@
-import { astroWebsiteAgentTask, astroWebsiteToolchain, normalizeAstroWebsiteSpec } from './astro-website-spec.mjs';
+import { astroWebsiteAgentTask, astroWebsiteToolchain, isWebsiteRecord, normalizeAstroWebsiteSpec } from './astro-website-spec.mjs';
 import { createAstroWebsiteWorkerConfig } from '../../lib/astro-website/worker-config.mjs';
 
 const wrangler = 'pnpm dlx wrangler@4.158.0';
 export const astroWebsitePublishingSchema = 'app-composer/astro-website-publishing/v1';
 const targetFields = ['repository', 'accountId', 'worker', 'branch', 'previews'];
 
+/** @param {unknown} input @returns {input is Record<string, string>} */
+function isPublishingTarget(input) {
+  return isWebsiteRecord(input) &&
+    Object.keys(input).length === targetFields.length &&
+    targetFields.every(field => Object.hasOwn(input, field) && typeof input[field] === 'string');
+}
+
+/** @param {unknown} input */
 function normalizeAstroWebsitePublishingTarget(input) {
-  if (!input || typeof input !== 'object' || Object.keys(input).length !== targetFields.length ||
-      targetFields.some(field => !Object.hasOwn(input, field) || typeof input[field] !== 'string')) {
+  if (!isPublishingTarget(input)) {
     throw new Error('Check the five publishing settings.');
   }
   const repository = input.repository.trim();
@@ -36,8 +43,9 @@ function normalizeAstroWebsitePublishingTarget(input) {
   return { repository, accountId, worker, branch, previews: input.previews };
 }
 
+/** @param {unknown} input */
 export function normalizeAstroWebsitePublishingSetup(input) {
-  if (!input || typeof input !== 'object' || input.schema !== astroWebsitePublishingSchema ||
+  if (!isWebsiteRecord(input) || input.schema !== astroWebsitePublishingSchema ||
       Object.keys(input).length !== 3 || !Object.hasOwn(input, 'spec') || !Object.hasOwn(input, 'target')) {
     throw new Error('The saved publishing setup is not a supported version.');
   }
@@ -48,6 +56,7 @@ export function normalizeAstroWebsitePublishingSetup(input) {
   };
 }
 
+/** @param {unknown} spec @param {unknown} input */
 export function astroWebsitePublishingTask(spec, input) {
   const { repository, accountId, worker, branch, previews } = normalizeAstroWebsitePublishingTarget(input);
   const publicPreviews = previews === 'public';
@@ -93,6 +102,7 @@ export function astroWebsitePublishingTask(spec, input) {
 }
 
 /** Describe a follow-up change to an existing target without a new scaffold. */
+/** @param {unknown} input @param {unknown} change */
 export function astroWebsiteUpdateTask(input, change) {
   const target = normalizeAstroWebsitePublishingTarget(input);
   const requestedChange = typeof change === 'string' ? change.trim() : '';

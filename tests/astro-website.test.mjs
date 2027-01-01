@@ -353,3 +353,12 @@ test('the update handoff binds the change to an existing target and preserves th
   assert.throws(() => astroWebsiteUpdateTask(target, 'A'.repeat(2001)), /Describe the change/);
   assert.throws(() => astroWebsiteUpdateTask({ ...target, worker: 'wrong target' }, change));
 });
+
+test('the website starter observes the same leap days as content projects inside its own year range', async () => {
+  const { normalizeAstroWebsiteSpec } = await import('../src/lib/astro-website-spec.mjs');
+  const withDate = date => normalizeAstroWebsiteSpec(spec({firstPost: {...spec().firstPost, date}}));
+  for (const day of ['1970-01-01', '2000-02-29', '2028-02-29', '2100-12-31'])
+    assert.equal(withDate(day).firstPost.date, day);
+  for (const day of ['1969-12-31', '2027-02-29', '2100-02-29', '2101-01-01', '2028-02-29T00:00:00Z'])
+    assert.throws(() => withDate(day), /firstPost.date/);
+});
