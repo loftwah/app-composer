@@ -1,4 +1,6 @@
 // Regenerate from the owning checkout. Source enumeration alone never proves a visit.
+import cabinetConfig from "../config/display-cabinet.json" with { type: "json" };
+import { adminRows } from "./lib/admin-registration.mjs";
 import { materialLedger } from "./lib/material-ledger.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -56,9 +58,17 @@ for (const [source, text] of sources) {
           : ids.get(name?.text);
       if (!id || !ts.isArrayLiteralExpression(pages))
         throw Error("Check admin registration in " + source);
-      for (const row of pages.elements) {
+      const cabinet =
+        source === "src/lib/creator-plugin.ts" ? cabinetConfig : null;
+      for (const row of adminRows(pages, cabinet)) {
         const path = property(row, "path")?.text,
-          label = property(row, "label")?.text;
+          title = property(row, "label"),
+          label =
+            title && ts.isStringLiteral(title)
+              ? title.text
+              : title?.getText() === "cabinet.name"
+                ? cabinet?.name
+                : undefined;
         if (!path || !label) throw Error("Check admin path in " + source);
         panels.push({
           source,
@@ -159,5 +169,6 @@ const report = {
       (p.startsWith("src/pages/") && p.endsWith(".html.ts")),
   ),
 };
-if (process.argv.includes("--materials")) report.materials = materialLedger(report, root);
+if (process.argv.includes("--materials"))
+  report.materials = materialLedger(report, root);
 console.log(JSON.stringify(report, null, 2));

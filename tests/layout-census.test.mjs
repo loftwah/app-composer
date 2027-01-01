@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import cabinet from "../config/display-cabinet.json" with { type: "json" };
 import { projectMapInventory } from "../src/lib/project-map-inventory.ts";
 
 test("layout census separates templates, scoped admin routes and mounted consumers", () => {
@@ -17,6 +18,13 @@ test("layout census separates templates, scoped admin routes and mounted consume
   assert.deepEqual(
     report.templates.map((p) => p.source),
     sources,
+  );
+  const optional = report.adminRegistrations.filter(
+    (row) => row.route === "/_emdash/admin/plugins/composer-stacks/cabinet",
+  );
+  assert.deepEqual(
+    optional.map((row) => row.label),
+    cabinet.enabled ? [cabinet.name] : [],
   );
   const paths = report.adminRegistrations.map((x) => x.route);
   assert.equal(new Set(paths).size, paths.length);
@@ -107,4 +115,19 @@ test("the hosted Event trays recipe remains discoverable even when its route see
   );
   assert(trays.states.includes("Moss retained on reopen"));
   assert.equal(trays.check, "benchmarks/asset-hunter/event-trays/check.mjs");
+});
+
+test("conditional admin pages follow the cabinet setting and reject unknown spreads", async () => {
+  const { default: ts } = await import("typescript");
+  const { adminRows } = await import("../scripts/lib/admin-registration.mjs");
+  const pages = (source) =>
+    ts.createSourceFile("pages.ts", source, ts.ScriptTarget.Latest, true)
+      .statements[0].expression;
+  const rows = pages("[1, ...(cabinet.enabled ? [2] : []), 3]");
+  for (const enabled of [true, false])
+    assert.deepEqual(
+      adminRows(rows, { enabled }).map((n) => n.text),
+      enabled ? ["1", "2", "3"] : ["1", "3"],
+    );
+  assert.throws(() => adminRows(pages("[...discover()]"), {}), /Unknown admin/);
 });
