@@ -1,4 +1,5 @@
 import test from "node:test";
+import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import {
   mkdtempSync,
@@ -52,4 +53,62 @@ test("a shared refresh preserves the controller that records Linkarooie share ac
     readFileSync(join(brand, "page-share-url.mjs")),
     readFileSync("public/brand/page-share-url.mjs"),
   );
+});
+
+test("share-only refresh checks both apps before copying just their shared modules", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "page-share-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const apps = ["guestbook", "showcase"].map((id) => {
+    const app = join(root, id);
+    mkdirSync(join(app, "public/brand"), { recursive: true });
+    writeFileSync(
+      join(app, "package.json"),
+      JSON.stringify({ name: "@loftwah/composer-" + id }),
+    );
+    return app;
+  });
+  const file = (i, name) => join(apps[i], "public/brand", name);
+  const helper = "page-share-url.mjs";
+  const controller = "page-share.mjs";
+  for (const i of [0, 1]) {
+    writeFileSync(file(i, controller), "controller");
+    writeFileSync(file(i, "launcher.js"), "keep");
+  }
+  writeFileSync(file(0, helper), "before");
+  const run = (mode, ...flags) =>
+    spawnSync(
+      process.execPath,
+      ["scripts/public-ui-assets.mjs", mode, "--share-only", ...flags, ...apps],
+      { encoding: "utf8" },
+    );
+  const blocked = run("--write");
+  assert.equal(blocked.status, 1);
+  assert.match(blocked.stderr, /page-share-url.mjs/);
+  assert.equal(readFileSync(file(0, helper), "utf8"), "before");
+  writeFileSync(file(1, helper), "before");
+  assert.equal(run("--write", "--launcher-only").status, 1);
+  assert.throws(() =>
+    maintainPublicUiAssets(apps, { launcherOnly: true, shareOnly: true }),
+  );
+  const check = run("--check");
+  assert.equal(check.status, 1);
+  assert.equal(check.stdout.match(/^Differs /gm)?.length, 3);
+  assert.equal(readFileSync(file(0, helper), "utf8"), "before");
+  const write = run("--write");
+  assert.equal(write.status, 0, write.stderr);
+  assert.equal(write.stdout.match(/^Updated /gm)?.length, 3);
+  for (const i of [0, 1]) {
+    assert.deepEqual(
+      readFileSync(file(i, helper)),
+      readFileSync("public/brand/" + helper),
+    );
+    assert.equal(readFileSync(file(i, "launcher.js"), "utf8"), "keep");
+  }
+  assert.deepEqual(
+    readFileSync(file(0, controller)),
+    readFileSync("public/brand/" + controller),
+  );
+  assert.equal(readFileSync(file(1, controller), "utf8"), "controller");
+  assert.equal(run("--check").status, 0);
+  assert.doesNotMatch(run("--write").stdout, /^Updated /m);
 });

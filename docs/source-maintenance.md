@@ -27,6 +27,15 @@ See [scoped collection authority and recovery](scoped-collection.md).
 
 Edit `src/browser/page-share.ts` and `src/lib/page-share-url.ts` for public sharing. Astro checks both files. Run `node scripts/stack-share-assets.mjs --write` to emit the browser copies and `node tests/page-share.browser.mjs` to exercise copy, native sharing, cancellation and clipboard refusal. Linkarooie keeps its own `page-share.mjs` because it records successful shares. The shared operation skips that controller and still checks its URL helper.
 
+To update only the two sharing modules, check the emitted files first. Use the same checkout paths for each command. Linkarooie receives only the URL helper. This leaves each app’s styles, launcher and artwork untouched.
+
+```sh
+node scripts/stack-share-assets.mjs --check
+pnpm ui:assets --check --share-only /absolute/guestbook /absolute/showcase
+pnpm ui:assets --write --share-only /absolute/guestbook /absolute/showcase
+pnpm ui:assets --check --share-only /absolute/guestbook /absolute/showcase
+```
+
 The sharing, theme and launcher styles live in `public/brand/`. The launcher controller is authored as strict TypeScript in `src/browser/launcher.ts`; `node scripts/launcher-assets.mjs --write` type-checks and emits its readable `public/brand/launcher.js` distribution. `--check` type-checks and rejects stale generated output. Compilation emits in memory and creates no temporary project. Each independent app commits and deploys its own copy. There is no cross-origin asset fetch, Composer runtime dependency, package publication or automatic update.
 
 Inspect existing copies with explicit checkout paths:

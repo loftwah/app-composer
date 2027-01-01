@@ -6,9 +6,9 @@ import { randomUUID } from 'node:crypto';
 import { createHash } from 'node:crypto';
 import { launcherAsset } from './launcher-assets.mjs';
 
+const shareModules = ['page-share-url.mjs', 'page-share.mjs'];
 export const publicUiFiles = Object.freeze([
-  'page-share-url.mjs',
-  'page-share.mjs',
+  ...shareModules,
   'page-share.css',
   'theme-control.css',
   'launcher.js',
@@ -91,9 +91,11 @@ function regular(path, directory = false) {
 
 const launcherFile = name => name.startsWith('launcher.') || name === 'maestro-palette.css' || name === 'maestro-ink.svg';
 
-function checkedPublicUiSources({ launcherOnly = false } = {}) {
-  launcherAsset();
-  const sources = publicUiFiles.filter(name => !launcherOnly || launcherFile(name) || versionedAssets.has(name)).map(name => {
+function checkedPublicUiSources({ launcherOnly = false, shareOnly = false } = {}) {
+  if (launcherOnly && shareOnly) throw Error('Choose either --launcher-only or --share-only.');
+  if (!shareOnly) launcherAsset();
+  const files = shareOnly ? shareModules : publicUiFiles;
+  const sources = files.filter(name => !launcherOnly || launcherFile(name) || versionedAssets.has(name)).map(name => {
     const path = join(sourceDirectory, name);
     regular(path);
     const bytes = readFileSync(path);
@@ -101,6 +103,7 @@ function checkedPublicUiSources({ launcherOnly = false } = {}) {
       throw Error('Reviewed source identity changed; select a new version: ' + path);
     return { name, bytes };
   });
+  if (shareOnly) return sources;
   const { ignoredFiles } = JSON.parse(readFileSync(new URL('../.imgbotconfig', import.meta.url), 'utf8'));
   for (const name of versionedAssets.keys()) {
     if (/\.(svg|png|webp|jpe?g)$/i.test(name) && !ignoredFiles.includes(basename(name)))
@@ -109,9 +112,9 @@ function checkedPublicUiSources({ launcherOnly = false } = {}) {
   return sources;
 }
 
-export function maintainPublicUiAssets(directories, { write = false, launcherOnly = false } = {}) {
+export function maintainPublicUiAssets(directories, { write = false, launcherOnly = false, shareOnly = false } = {}) {
   if (!directories.length) throw Error('Select at least one absolute app checkout path.');
-  const sources = checkedPublicUiSources({ launcherOnly });
+  const sources = checkedPublicUiSources({ launcherOnly, shareOnly });
   const roots = new Set();
   // Preflight every selected destination before changing any file.
   const plans = directories.flatMap(directory => {
@@ -179,12 +182,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   try {
     const [mode, ...selected] = process.argv.slice(2);
     const launcherOnly = selected[0] === '--launcher-only';
-    const directories = launcherOnly ? selected.slice(1) : selected;
+    const shareOnly = selected[0] === '--share-only';
+    const directories = launcherOnly || shareOnly ? selected.slice(1) : selected;
+    if (directories.some(path => path.startsWith('--'))) throw Error('Use one optional scope before the checkout paths.');
     if (mode === '--source-only' && !selected.length) {
       console.log('Checked launcher and ' + checkedPublicUiSources().length + ' public source files.');
     } else {
       if (!['--check', '--write'].includes(mode)) throw Error('Use --source-only or specify --check or --write followed by absolute app checkout paths.');
-      const results = maintainPublicUiAssets(directories, { write: mode === '--write', launcherOnly });
+      const results = maintainPublicUiAssets(directories, { write: mode === '--write', launcherOnly, shareOnly });
       for (const item of results) console.log((item.changed ? (mode === '--write' ? 'Updated ' : 'Differs ') : 'Matches ') + item.path);
       if (mode === '--check' && results.some(item => item.changed)) process.exitCode = 1;
     }
