@@ -69,7 +69,7 @@ const draft = boardExamples.market;
 </section>
 
 <script>
-  import { boardDownload, boardExamples, boardFragment, boardMarkup, maxBoardFileBytes, readBoardFile, readBoardFragment } from '../lib/noticeboard.mjs';
+  import { boardDownload, boardExamples, boardFragment, boardMarkup, boardTitle, maxBoardFileBytes, readBoardFile, readBoardFragment } from '../lib/noticeboard.mjs';
   import boardStyles from '../styles/noticeboard-app.css?raw';
   import { noticeboardDeployment } from '../lib/noticeboard-deployment.mjs';
 
@@ -114,7 +114,7 @@ const draft = boardExamples.market;
     const sharedSources: Partial<Record<SharedSlot, string>> = {};
 
     function addSharedOption(id: SharedSlot | 'unsaved', draft: Draft) {
-      const option = new Option(draft.title || 'Untitled noticeboard', id);
+      const option = new Option(boardTitle(draft), id);
       const group = example.querySelector('optgroup') ?? example.appendChild(document.createElement('optgroup'));
       group.label = 'Shared copies';
       group.append(option);
@@ -150,6 +150,10 @@ const draft = boardExamples.market;
     }
 
     function paint(draft: Draft) {
+      const selected = example.selectedOptions[0];
+      if (selected?.parentElement instanceof HTMLOptGroupElement) {
+        selected.text = boardTitle(draft);
+      }
       canvas.innerHTML = boardMarkup(draft);
       file.href = boardDownload(draft, boardStyles);
       shareLink.href = '/noticeboard' + boardFragment(draft);

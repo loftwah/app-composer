@@ -35,10 +35,15 @@ const escaped = (value) => value.replace(/[&<>"']/g, (char) => /** @type {Record
 })[char]);
 
 /** @param {BoardDraft} draft */
+export function boardTitle(draft) {
+  return text(draft.title, 60) || "Untitled noticeboard";
+}
+
+/** @param {BoardDraft} draft */
 function boardFields(draft) {
   return {
     theme: Object.hasOwn(boardThemes, draft.theme) ? draft.theme : "market",
-    title: text(draft.title, 60) || "Untitled noticeboard",
+    title: boardTitle(draft),
     note: text(draft.note, 140),
     items: text(draft.items, 480).split(/\r?\n/).map((item) => text(item, 80)).filter(Boolean).slice(0, 5),
   };
@@ -57,7 +62,7 @@ export function boardMarkup(draft, standalone = false) {
 
 /** @param {BoardDraft} draft @param {string} css */
 export function boardHtml(draft, css) {
-  const title = escaped(text(draft.title, 60) || "Untitled noticeboard");
+  const title = escaped(boardTitle(draft));
   return `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
