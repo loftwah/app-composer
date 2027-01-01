@@ -86,7 +86,16 @@ type Status = {
   agentConfigured: boolean;
   actor?: { kind: string; id: string; role: string; admin: boolean; platformAdmin?: boolean };
   workspace?: { id: string; name: string | null };
-  catalogue: { models: Model[]; checkedAt: string } | null;
+  catalogue: {
+    models: Model[];
+    checkedAt: string;
+    changes?: {
+      since: string;
+      added: string[];
+      removed: string[];
+      changed: { id: string; fields: string[]; previousPrice: number; price: number }[];
+    } | null;
+  } | null;
   checkedAt: string | null;
   updatedAt: string | null;
   jobs: Job[];
@@ -154,7 +163,7 @@ export function MediaPage() {
 
   const apply = useCallback((data: Status) => {
     setStatus(data);
-    if (!data.enabled) setConfirmed(false);
+    setConfirmed(false);
   }, []);
 
   const load = useCallback(async () => {
@@ -185,7 +194,9 @@ export function MediaPage() {
     () => (status?.catalogue?.models ?? []).filter((entry) => entry.kind === kind),
     [status, kind],
   );
-  const model = models.find((entry) => entry.id === modelId) ?? models[0];
+  const model = modelId ? models.find((entry) => entry.id === modelId) : models[0];
+  const changes = status?.catalogue?.changes;
+  const selectedChange = changes?.changed.find((entry) => entry.id === modelId);
   const estimate = model?.priceMilliunits ?? 0;
 
   useEffect(() => {
@@ -197,10 +208,11 @@ export function MediaPage() {
       setDuration(model.video.defaultSeconds);
       setResolution(model.video.defaultResolution);
     }
-  }, [model?.id]);
+  }, [model?.id, status?.catalogue?.checkedAt]);
 
   const act = async (body: Record<string, unknown>, label: string) => {
     setBusy(label);
+    setConfirmed(false);
     setMessage("");
     try {
       const reply = await request(body);
@@ -217,7 +229,8 @@ export function MediaPage() {
       else if (job?.state === "completed")
         setMessage("Saved on the studio. Import it to keep a copy in this app.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "That action did not complete.");
+      const reason = error instanceof Error ? error.message : "That action did not complete.";
+      setMessage(label === "refresh" ? reason + " The last saved model list is still shown." : reason);
     } finally {
       setBusy("");
     }
@@ -392,6 +405,28 @@ export function MediaPage() {
       {status.enabled && status.catalogue ? (
         <section aria-labelledby="generate">
           <h2 id="generate">Generate</h2>
+          {changes && (
+            <details>
+              <summary>
+                Since {new Date(changes.since).toLocaleString()} · {changes.added.length} added,
+                {" "}{changes.removed.length} removed, {changes.changed.length} changed
+              </summary>
+              {changes.added.length > 0 && <p>Added {changes.added.join(", ")}</p>}
+              {changes.removed.length > 0 && <p>Removed {changes.removed.join(", ")}</p>}
+              {changes.changed.map((entry) => (
+                <p key={entry.id}>
+                  {entry.id} · {entry.fields.map((field) => field === "priceMilliunits"
+                    ? cost(entry.previousPrice) + " → " + cost(entry.price)
+                    : field.replace(/([A-Z])/g, " $1").toLowerCase()).join(", ")}
+                </p>
+              ))}
+            </details>
+          )}
+          {modelId && !model ? (
+            <p role="alert">{modelId} is unavailable for this kind. Choose another model.</p>
+          ) : selectedChange ? (
+            <p role="status">This model changed. Review the settings and price before sending.</p>
+          ) : null}
           <form className="cm-form" onSubmit={generate}>
             <div className="cm-row">
               <label>
@@ -412,7 +447,11 @@ export function MediaPage() {
               </label>
               <label>
                 Model
-                <select value={model?.id ?? ""} onChange={(event) => setModelId(event.target.value)}>
+                <select value={model?.id ?? ""} onChange={(event) => {
+                  setModelId(event.target.value);
+                  setConfirmed(false);
+                }}>
+                  {!model && <option value="">Choose a model</option>}
                   {models.map((entry) => (
                     <option key={entry.id} value={entry.id}>
                       {entry.label} · {cost(entry.priceMilliunits)}
@@ -522,7 +561,7 @@ export function MediaPage() {
               </span>
             </label>
             <p className="cm-estimate">
-              Estimate <strong>{cost(estimate)}</strong> for this request. The provider charges the
+              Estimate <strong>{model ? cost(estimate) : "Unknown"}</strong> for this request. The provider charges the
               studio owner&rsquo;s balance; the final cost is the studio&rsquo;s recorded amount.
             </p>
             <label className="cm-confirm">
@@ -534,7 +573,7 @@ export function MediaPage() {
               I understand this starts a new, potentially billed generation.
             </label>
             <div className="cm-actions">
-              <button type="submit" disabled={!confirmed || busy !== "" || prompt.trim().length < 3}>
+              <button type="submit" disabled={!model || !confirmed || busy !== "" || prompt.trim().length < 3}>
                 {busy === "generate" ? "Sending…" : kind === "video" ? "Animate the still" : "Create the still"}
               </button>
             </div>

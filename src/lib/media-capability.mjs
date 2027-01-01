@@ -240,7 +240,32 @@ export function readCatalogue(raw, checkedAt) {
   }
   if (!models.length)
     fail("INVALID_CATALOGUE", "The host returned no supported image or video models", 502);
+  if (new Set(models.map((model) => model.id)).size !== models.length)
+    fail("INVALID_CATALOGUE", "The host returned duplicate model IDs", 502);
   return { models, checkedAt };
+}
+
+/** Compare the same workspace connection only. Never chain old snapshots. */
+export function catalogueChanges(previous, next) {
+  if (!previous) return null;
+  const before = new Map(previous.models.map((model) => [model.id, model]));
+  const after = new Map(next.models.map((model) => [model.id, model]));
+  const changed = [];
+  for (const [id, model] of after) {
+    const old = before.get(id);
+    if (!old) continue;
+    const fields = Object.keys(model).filter(
+      (key) => JSON.stringify(model[key]) !== JSON.stringify(old[key]),
+    );
+    if (fields.length)
+      changed.push({ id, fields, previousPrice: old.priceMilliunits, price: model.priceMilliunits });
+  }
+  return {
+    since: previous.checkedAt,
+    added: [...after.keys()].filter((id) => !before.has(id)),
+    removed: [...before.keys()].filter((id) => !after.has(id)),
+    changed,
+  };
 }
 
 /** 100,000 milliunits = US$1, matching Prints' own formatMoney. */

@@ -199,7 +199,7 @@ function providerDouble(overrides = {}) {
         id: message.id,
         result: { content: [{ type: "text", text: JSON.stringify(payload) }] },
       });
-    if (code.includes("listModels")) return reply(cataloguePayload);
+    if (code.includes("listModels")) return reply(state.catalogue ?? cataloguePayload);
     if (code.includes("generateImage") || code.includes("generateVideo")) {
       if (state.result === "error")
         return jsonResponse(
@@ -922,4 +922,28 @@ test("owner custody is owner-only and adopts move exactly one row with a receipt
 
   // Adoption is a local provenance move: no provider call, no catalogue read.
   assert.equal(double.calls.length, 0);
+});
+
+test("model changes belong to one connection and a failed refresh keeps its last catalogue", async (t) => {
+  const { env } = deployment();
+  const double = useProvider(t, providerDouble());
+  const scope = await resolveSessionScope(env, { user: ownerA });
+  const enabled = await runAction(env, "enable", scope, { host: "https://oyster.example.workers.dev" });
+  const still = cataloguePayload.models[0];
+  double.state.catalogue = { models: [
+    { ...still, input: { ...still.input, maxReferences: 1 }, priceEstimate: { costMilliunits: 8000 } },
+    { ...still, id: "new-still" },
+  ] };
+  const refreshed = await runAction(env, "refresh", scope);
+  assert.deepEqual(refreshed.catalogue.changes, {
+    since: enabled.catalogue.checkedAt, added: ["new-still"], removed: [],
+    changed: [{ id: still.id, fields: ["maxReferences", "priceMilliunits"], previousPrice: 6561, price: 8000 }],
+  });
+  double.state.catalogue = { models: [still, still] };
+  await assert.rejects(runAction(env, "refresh", scope), /duplicate model IDs/);
+  assert.deepEqual((await runAction(env, "status", scope)).catalogue, refreshed.catalogue);
+  double.state.catalogue = cataloguePayload;
+  const again = await runAction(env, "refresh", scope);
+  assert.deepEqual(again.catalogue.changes.removed, ["new-still"]);
+  assert.ok(double.calls.every(({ code }) => !code.includes("generateImage")));
 });

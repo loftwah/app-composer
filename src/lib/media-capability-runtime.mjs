@@ -36,6 +36,7 @@ import {
   newRequestId,
   normaliseHost,
   readCatalogue,
+  catalogueChanges,
   readCredentialRef,
   readExecuteReply,
   readGeneration,
@@ -733,16 +734,17 @@ export async function refreshCatalogue(env, scope) {
   if (!current || !current.host)
     fail("SETUP_REQUIRED", "Connect this workspace's Oyster host before refreshing models", 409);
   const catalogue = await readModels(env, current);
-  await writeConnection(env, scope, {
-    connectionId: current.id,
-    label: current.label,
-    host: current.host,
-    installation: current.installation,
-    credentialRef: current.credentialRef,
-    credentialScope: current.credentialScope,
-    enabled: current.enabled,
-    modelsJson: JSON.stringify(catalogue),
-  });
+  const changes = catalogueChanges(current.catalogue, catalogue);
+  // A slow response must never restore a superseded host or a revoked grant.
+  const result = await requireDb(env)
+    .prepare(
+      "UPDATE media_workspace_connections SET models_json=?, revision=revision+1, updated_at=?, updated_by=? WHERE workspace_id=? AND connection_id=? AND revision=?",
+    )
+    .bind(JSON.stringify({ ...catalogue, changes }), now(), scope.actorId,
+      scope.workspaceId, current.id, current.revision)
+    .run();
+  if (Number(result?.meta?.changes ?? 0) !== 1)
+    fail("CONNECTION_CHANGED", "The connection changed during refresh. Reload the workspace.", 409);
   await recordEvent(env, scope, "refresh", current.id, { models: catalogue.models.length });
   return statusSnapshot(env, scope);
 }
