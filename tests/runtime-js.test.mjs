@@ -39,6 +39,8 @@ test("strict checks reach the Worker and browser implementations behind declarat
       "lib/delivery/owner-email.mjs",
       "src/lib/access-boundary.mjs",
       "src/lib/access-subject-bindings.mjs",
+      "src/lib/identity-kit.mjs",
+      "src/scripts/identity-kit.mjs",
       "src/lib/public-pages.mjs",
       "src/lib/inspection-report.mjs",
       "src/lib/init-resume.mjs",

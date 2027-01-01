@@ -9,17 +9,27 @@ import {
   source,
 } from "../lib/identity-kit.mjs";
 
-const kit = document.querySelector("[data-sleeve-kit]");
-const get = (s) => kit.querySelector(s);
-let draft = initial(new URLSearchParams(location.search)),
-  prior,
-  version = 0;
+/** @typedef {import("../lib/identity-kit.mjs").Sleeve} Sleeve */
+/** @param {string} selector @param {ParentNode} [scope] @returns {HTMLElement} */
+function get(selector, scope = kit) {
+  const node = scope.querySelector(selector);
+  if (!(node instanceof HTMLElement))
+    throw Error("Missing sleeve control: " + selector);
+  return node;
+}
+const kit = get("[data-sleeve-kit]", document);
 const file = get("[data-file]"),
   status = get("[data-status]"),
   undo = get("[data-undo]");
+if (!(file instanceof HTMLInputElement)) throw Error("Invalid sleeve controls");
+let draft = initial(new URLSearchParams(location.search)),
+  version = 0;
+/** @type {{draft: Sleeve, clean: string, stored: boolean} | undefined} */
+let prior;
 const storageKey = "maestro-sleeve-v1";
 let clean = JSON.stringify(draft),
   stored = false;
+/** @param {BeforeUnloadEvent} e */
 const warn = (e) => {
   e.preventDefault();
   e.returnValue = true;
@@ -43,6 +53,7 @@ function forgetSavedCopy() {
 window.addEventListener("storage", (event) => {
   if (event.key === storageKey || event.key === null) forgetSavedCopy();
 });
+/** @param {Sleeve} next */
 function replace(next, local = false) {
   if (
     clean !== JSON.stringify(draft) &&
@@ -56,6 +67,7 @@ function replace(next, local = false) {
   show(true);
   return true;
 }
+/** @param {string} path */
 const read = async (path) => {
   const res = await fetch(path, {
     redirect: "error",
@@ -74,8 +86,8 @@ function show(sync = false) {
   kit.querySelectorAll(".sk-side").forEach((side, i) => {
     const id = i ? draft.mark : reference,
       m = marks[id];
-    side.querySelector("[data-mark]").textContent = m.name;
-    side.querySelector(".sk-print").innerHTML = preview(
+    get("[data-mark]", side).textContent = m.name;
+    get(".sk-print", side).innerHTML = preview(
       { ...draft, mark: id },
       i ? "trial" : "reference",
     );
@@ -85,42 +97,52 @@ function show(sync = false) {
     side
       .querySelectorAll("[data-name]")
       .forEach((n) => (n.textContent = draft.name));
-    side.querySelector("[data-credit]").textContent = draft.credit;
+    get("[data-credit]", side).textContent = draft.credit;
   });
   const mark = marks[draft.mark];
   const critique = mark.era + " · " + mark.critique;
   if (get("[data-critique]").textContent !== critique)
     get("[data-critique]").textContent = critique;
   get("[data-digest]").textContent = mark.hash;
-  get("[data-original]").href = mark.original ?? mark.path;
+  const original = get("[data-original]");
+  if (!(original instanceof HTMLAnchorElement))
+    throw Error("Invalid sleeve link");
+  original.href = "original" in mark ? mark.original : mark.path;
   undo.hidden = !prior;
   if (sync) {
-    kit
-      .querySelectorAll("[data-key]")
-      .forEach((n) => (n.value = draft[n.dataset.key]));
-    kit
-      .querySelectorAll("input[type=radio]")
-      .forEach((n) => (n.checked = n.value === draft[n.name.slice(3)]));
+    for (const [control, key] of fields) {
+      if (control instanceof HTMLInputElement && control.type === "radio")
+        control.checked = control.value === draft[key];
+      else control.value = draft[key];
+    }
   }
 }
+/** @type {Map<HTMLInputElement | HTMLSelectElement, keyof Sleeve>} */
+const fields = new Map();
+for (const control of get(".sk-editor").querySelectorAll("input, select")) {
+  if (!(
+    control instanceof HTMLInputElement || control instanceof HTMLSelectElement
+  ))
+    continue;
+  const key = control.dataset.key ?? control.name.slice(3);
+  if (!Object.hasOwn(defaults, key)) continue;
+  const field = /** @type {keyof Sleeve} */ (key);
+  fields.set(control, field);
+  control.addEventListener("input", () => {
+    try {
+      draft = check({ ...draft, [field]: control.value });
+      prior = undefined;
+      show();
+    } catch {
+      control.value = draft[field];
+      status.textContent = "Use one line of plain text.";
+    }
+  });
+}
 show(true);
-get(".sk-editor").addEventListener("input", (e) => {
-  const control = e.target;
-  try {
-    draft = check({
-      ...draft,
-      [control.dataset.key ?? control.name.slice(3)]: control.value,
-    });
-    prior = undefined;
-    show();
-  } catch {
-    control.value = draft[control.dataset.key];
-    status.textContent = "Use one line of plain text.";
-  }
-});
 get("[data-open]").onclick = () => file.click();
 file.onchange = async () => {
-  const selected = file.files[0];
+  const selected = file.files?.[0];
   file.value = "";
   if (!selected) return;
   const current = ++version;
@@ -164,7 +186,6 @@ get("[data-preview]").onclick = () => {
 };
 for (const action of ["keep", "restore", "erase"]) {
   get("[data-" + action + "]").onclick = () => {
-    version++;
     try {
       const existing = localStorage.getItem(storageKey);
       if (action === "keep") {

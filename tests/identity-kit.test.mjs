@@ -60,6 +60,10 @@ test("unknown settings cannot choose a path, insert code, or strip credit", asyn
     initial(new URLSearchParams("mark=constructor&name=mine")),
     defaults,
   );
+  const inherited = { ...defaults, unexpected: "extra" };
+  delete inherited.mark;
+  Object.setPrototypeOf(inherited, { mark: "cue" });
+  assert.throws(() => check(inherited));
   for (const patch of [
     { mark: "__proto__" },
     { mark: "../../outside" },

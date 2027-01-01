@@ -1,5 +1,6 @@
 import captures from "../data/maestro-brand-captures.json" with { type: "json" };
 
+/** @param {string} name @param {keyof typeof captures} key @param {string} critique */
 function archive(name, key, critique) {
   return {
     name,
@@ -66,6 +67,12 @@ export const artworks = {
   echo: "Echo chamber",
   brass: "Brass section",
 };
+/**
+ * @typedef {{mark: keyof typeof marks, art: keyof typeof artworks, name: string,
+ *   title: string, credit: string, theme: "light" | "dark"}} Sleeve
+ * @typedef {(path: string) => ArrayBuffer | Uint8Array<ArrayBuffer> | Promise<ArrayBuffer | Uint8Array<ArrayBuffer>>} ReadMark
+ */
+/** @type {Sleeve} */
 export const defaults = {
   mark: "cue",
   art: "press",
@@ -76,37 +83,53 @@ export const defaults = {
 };
 export const rights = "Maestro by Loftwah · Identity study · Reuse unconfirmed";
 export const limit = 150000;
-const lengths = { name: 18, title: 25, credit: 28 };
+/** @template {object} T
+ * @param {T} options @param {unknown} key @returns {key is keyof T} */
+function known(options, key) {
+  return typeof key === "string" && Object.hasOwn(options, key);
+}
+/** @param {unknown} value @param {number} max @returns {value is string} */
+function lettering(value, max) {
+  return (
+    typeof value === "string" &&
+    value.length <= max &&
+    value.isWellFormed() &&
+    !/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ufffe\uffff]/u.test(value)
+  );
+}
+/** @param {unknown} input @returns {Sleeve} */
 export function check(input) {
   if (
-    !input ||
-    Object.keys(input).length !== Object.keys(defaults).length ||
-    typeof input.mark !== "string" ||
-    !Object.hasOwn(marks, input.mark) ||
-    typeof input.art !== "string" ||
-    !Object.hasOwn(artworks, input.art) ||
-    !["light", "dark"].includes(input.theme) ||
-    Object.entries(lengths).some(
-      ([key, max]) =>
-        typeof input[key] !== "string" ||
-        input[key].length > max ||
-        !input[key].isWellFormed() ||
-        /[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ufffe\uffff]/u.test(
-          input[key],
-        ),
+    input &&
+    typeof input === "object" &&
+    !Array.isArray(input) &&
+    Object.keys(input).length === Object.keys(defaults).length &&
+    Object.keys(defaults).every((key) => Object.hasOwn(input, key))
+  ) {
+    const { mark, art, name, title, credit, theme } =
+      /** @type {Record<string, unknown>} */ (input);
+    if (
+      known(marks, mark) &&
+      known(artworks, art) &&
+      (theme === "light" || theme === "dark") &&
+      lettering(name, 18) &&
+      lettering(title, 25) &&
+      lettering(credit, 28)
     )
-  )
-    throw Error("Use single-line lettering and a known mark and sleeve.");
-  return Object.fromEntries(Object.keys(defaults).map((k) => [k, input[k]]));
+      return { mark, art, name, title, credit, theme };
+  }
+  throw Error("Use single-line lettering and a known mark and sleeve.");
 }
+/** @param {URLSearchParams} search @returns {Sleeve} */
 export function initial(search) {
   const mark = search.get("mark");
   return {
     ...defaults,
-    mark: /** @type {keyof typeof marks} */ (Object.hasOwn(marks, mark) ? mark : defaults.mark),
-    ...(search.get("theme") === "light" && { theme: "light" }),
+    mark: known(marks, mark) ? mark : defaults.mark,
+    theme: search.get("theme") === "light" ? "light" : defaults.theme,
   };
 }
+/** @param {string} s */
 const xml = (s) =>
   s
     .replaceAll("&", "&amp;")
@@ -114,7 +137,9 @@ const xml = (s) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
+/** @param {number} n @param {(index: number) => string} fn */
 const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
+/** @param {Sleeve["art"]} art @param {string} id */
 function engraving(art, id) {
   if (art === "echo")
     return repeat(
@@ -140,9 +165,9 @@ function engraving(art, id) {
 }
 // The live preview uses same-origin files. Only the downloaded copy embeds
 // bytes, and only after comparing them with the reviewed asset digest.
-function draw(input, id, embedded) {
-  const s = check(input),
-    m = marks[s.mark],
+/** @param {Sleeve} s @param {string} id @param {string} [embedded] */
+function draw(s, id, embedded) {
+  const m = marks[s.mark],
     light = s.theme === "light";
   const [paper, ink, foil] = light
     ? ["#f1f2f4", "#0c1829", "#22527a"]
@@ -182,9 +207,11 @@ ${repeat(2, (i) => `<path d="M${76 + 1048 * i} 335v620" stroke-dasharray="2 13" 
 <text x="1135" y="1125" text-anchor="end" font-family="Arial,sans-serif" font-size="35" textLength="${creditWidth}" lengthAdjust="spacingAndGlyphs">${xml(s.credit)}</text>
 </g></svg>`;
 }
+/** @param {unknown} input @param {string} side */
 export function preview(input, side) {
-  return draw(input, side === "reference" ? "reference" : "trial");
+  return draw(check(input), side === "reference" ? "reference" : "trial");
 }
+/** @param {unknown} input @param {ReadMark} read */
 export async function source(input, read) {
   const s = check(input),
     m = marks[s.mark];
@@ -195,18 +222,20 @@ export async function source(input, read) {
   ).join("");
   if (hash !== m.hash)
     throw Error("The mark has changed. Reload its source before exporting.");
-  const embedded = m.original
-    ? `<image href="data:image/webp;base64,${btoa(String.fromCharCode(...new Uint8Array(bytes)))}" width="128" height="128"/>`
-    : new TextDecoder()
-        .decode(bytes)
-        .trim()
-        .replace(/<svg[^>]*>/, "")
-        .replace(/<\/svg>$/, "")
-        .replace(/ id="title"/g, "");
+  const embedded =
+    "original" in m
+      ? `<image href="data:image/webp;base64,${btoa(String.fromCharCode(...new Uint8Array(bytes)))}" width="128" height="128"/>`
+      : new TextDecoder()
+          .decode(bytes)
+          .trim()
+          .replace(/<svg[^>]*>/, "")
+          .replace(/<\/svg>$/, "")
+          .replace(/ id="title"/g, "");
   return draw(s, "sleeve", embedded);
 }
 // No imported SVG markup ever enters the page. Only the settings from a
 // byte-for-byte reproducible kit file can replace the current draft.
+/** @param {string} text @param {ReadMark} read */
 export async function reopen(text, read) {
   if (text.length > limit) throw Error("File too large");
   const data =

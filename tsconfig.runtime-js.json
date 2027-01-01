@@ -60,6 +60,7 @@
     "src/lib/hello-spec.mjs",
     "src/lib/hostile-waveform.mjs",
     "src/lib/house-is-the-robot.mjs",
+    "src/lib/identity-kit.mjs",
     "src/lib/important-admin-links.mjs",
     "src/lib/important-links.mjs",
     "src/lib/indexing.mjs",
@@ -130,6 +131,7 @@
     "src/lib/tinnitus-hearing-replay.mjs",
     "src/lib/tinnitus-lab.mjs",
     "src/miniapps/questions/public/model.mjs",
-    "src/miniapps/questions/public/questions.mjs"
+    "src/miniapps/questions/public/questions.mjs",
+    "src/scripts/identity-kit.mjs"
   ]
 }
